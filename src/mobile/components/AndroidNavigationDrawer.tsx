@@ -14,6 +14,7 @@ interface AndroidNavigationDrawerProps {
   profiles: BirthInput[];
   onSelectProfile: (id: string) => void;
   onOpenEditor: () => void;
+  onOpenProfiles: () => void;
   onNewKundli: () => void;
     onOpenBooklet: () => void;
   onOpenCommandPalette?: () => void;
@@ -54,7 +55,7 @@ const groups: DrawerGroup[] = [
 
 export const AndroidNavigationDrawer: React.FC<AndroidNavigationDrawerProps> = ({
   open, onClose, currentView, currentSubTab, onNavigate, activeInput, profiles, onSelectProfile,
-  onOpenEditor, onNewKundli, onOpenBooklet, onOpenCommandPalette,
+  onOpenEditor, onOpenProfiles, onNewKundli, onOpenBooklet, onOpenCommandPalette,
 }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
@@ -74,6 +75,7 @@ export const AndroidNavigationDrawer: React.FC<AndroidNavigationDrawerProps> = (
           <small>{activeInput.date} · {activeInput.time}</small>
           <small>{activeInput.city}{activeInput.country ? ', ' + activeInput.country : ''}</small>
           <button type="button" className="av-android-drawer-edit" onClick={() => { onOpenEditor(); onClose(); }}>{isHi ? 'जन्म विवरण संपादित करें' : 'Edit birth details'}</button>
+          <button type="button" className="av-android-drawer-edit" onClick={() => { onOpenProfiles(); onClose(); }}>{isHi ? 'सभी प्रोफ़ाइल देखें' : 'Manage all profiles'}</button>
         </section>
         {profiles.length > 1 && <section className="av-android-drawer-profiles"><label>{isHi ? 'प्रोफ़ाइल बदलें' : 'Switch profile'}</label><select value={activeInput.id} onChange={(event) => onSelectProfile(event.target.value)}>{profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name} · {profile.date}</option>)}</select></section>}
         {onOpenCommandPalette && <button type="button" className="av-android-drawer-search" onClick={() => { onClose(); onOpenCommandPalette(); }}><Search size={16} />{isHi ? 'सुविधा खोजें' : 'Search features'}<span>⌕</span></button>}
