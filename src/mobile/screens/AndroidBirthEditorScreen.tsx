@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, CalendarDays, Check, Clock3, Globe2, MapPin, Save, UserRound } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Globe2, MapPin, Save, UserRound } from 'lucide-react';
 import type { BirthInput } from '../../astro/types';
 import { getBirthTimeConfirmation, validateBirthInput, type BirthInputIssue } from '../../astro/birthValidation';
 import { formatOffsetString, getIanaOffsetMinutes, parseOffsetString } from '../../astro/time';
