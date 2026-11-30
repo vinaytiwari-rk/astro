@@ -15,6 +15,7 @@ import { AvMobileAppShell } from './components/layout/AvMobileAppShell';
 import { MobileHomeScreen } from './mobile/screens/MobileHomeScreen';
 import { MobileKundaliScreen } from './mobile/screens/MobileKundaliScreen';
 import { MobilePlanetaryDetailsScreen } from './mobile/screens/MobilePlanetaryDetailsScreen';
+import { MobileDashaScreen } from './mobile/screens/MobileDashaScreen';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
@@ -817,11 +818,9 @@ export function App() {
             )}
 
             {(currentView === 'multi-dasha' || currentView === 'dasha' || currentView === 'dashas') && (
-              <MultiDashaMatrixView
-                chart={chart}
-                settings={settings}
-                onNavigate={navigateTo}
-              />
+              Capacitor.getPlatform() === 'android'
+                ? <MobileDashaScreen chart={chart} />
+                : <MultiDashaMatrixView chart={chart} settings={settings} onNavigate={navigateTo} />
             )}
 
             {currentView === 'sudarshana' && (
