@@ -14112,3 +14112,27 @@ h1, h2, h3, h4, .serif-heading {
 .av-android-drawer-footer { display: flex; flex: 0 0 auto; gap: 8px; padding: 10px 13px calc(11px + env(safe-area-inset-bottom)); border-top: 1px solid #eee4d5; background: #fffdf7; }
 .av-android-drawer-footer button { display: flex; min-height: 38px; flex: 1; align-items: center; justify-content: center; gap: 7px; border: 1px solid #e6dac8; border-radius: 9px; color: #735a38; background: #fffaf0; font-size: 10px; font-weight: 750; }
 @media (min-width: 1024px) { .av-android-drawer-backdrop { display: none; } }
+
+/* Dedicated Android settings workspace */
+.av-android-settings { width: min(100%, 760px); min-height: 100%; margin: 0 auto; padding: 16px 14px calc(100px + env(safe-area-inset-bottom)); color: var(--text, #49331e); }
+.av-android-settings-header { display: flex; align-items: center; gap: 12px; margin: 0 0 17px; }
+.av-android-settings-header > button { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid #e6d9c6; border-radius: 12px; color: #755b37; background: #fffaf0; }
+.av-android-settings-header > div { flex: 1; }
+.av-android-settings-header > div > span { color: #a18458; font-size: 9px; font-weight: 850; letter-spacing: .12em; }
+.av-android-settings-header h1 { margin: 2px 0 0; color: #4a3521; font-size: 23px; font-weight: 850; }
+.av-android-settings-header-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 13px; color: #806039; background: #f5ead5; }
+.av-android-settings-section { display: flex; flex-direction: column; gap: 12px; margin: 0 0 13px; padding: 15px; border: 1px solid #e9dfd0; border-radius: 15px; background: #fffefa; box-shadow: 0 3px 14px rgba(71, 48, 20, .035); }
+.av-android-settings-section h2 { margin: 0 0 2px; color: #74562f; font-size: 12px; font-weight: 850; }
+.av-android-settings-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.av-android-settings-row > div, .av-android-settings-toggle > span { display: flex; flex-direction: column; gap: 3px; }
+.av-android-settings-row strong, .av-android-settings-toggle strong { color: #503b25; font-size: 11px; }
+.av-android-settings-row small, .av-android-settings-toggle small { color: #98866e; font-size: 9px; }
+.av-android-settings-theme { display: flex; align-items: center; gap: 6px; padding: 8px 11px; border: 1px solid #e4d3b6; border-radius: 9px; color: #795b32; background: #fff8e9; font-size: 10px; font-weight: 800; }
+.av-android-settings-field { display: flex; flex-direction: column; gap: 6px; color: #60492e; font-size: 10px; font-weight: 750; }
+.av-android-settings-field small { color: #9a896f; font-size: 9px; font-weight: 450; line-height: 1.45; }
+.av-android-settings-select { width: 100%; min-height: 39px; padding: 0 10px; border: 1px solid #e8dece; border-radius: 9px; outline: none; color: #4e3924; background: #fffdf8; font-size: 11px; }
+.av-android-settings-select:focus { border-color: #b8965b; box-shadow: 0 0 0 2px rgba(184, 150, 91, .12); }
+.av-android-settings-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.av-android-settings-toggle input { width: 19px; height: 19px; accent-color: #806039; }
+.av-android-settings-note { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 16px 0; color: #8c795d; font-size: 10px; }
+@media (min-width: 600px) { .av-android-settings { padding: 24px 22px 50px; } .av-android-settings-section { padding: 18px; } }
