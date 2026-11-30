@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { calculateChart } from './astro/calculator';
 import type { BirthInput, CalcSettings, ChartStyle } from './astro/types';
 import { shiftBirthInputTime } from './astro/workstationUtils';
@@ -11,6 +12,16 @@ import { AvProControlStrip } from './components/workstation/AvProControlStrip';
 import type { WorksheetId } from './components/workstation/workstationTypes';
 import { AvDesktopWorkstationHeader } from './components/layout/AvDesktopWorkstationHeader';
 import { AvMobileAppShell } from './components/layout/AvMobileAppShell';
+import { MobileHomeScreen } from './mobile/screens/MobileHomeScreen';
+import { MobileKundaliScreen } from './mobile/screens/MobileKundaliScreen';
+import { MobilePlanetaryDetailsScreen } from './mobile/screens/MobilePlanetaryDetailsScreen';
+import { MobileDashaScreen } from './mobile/screens/MobileDashaScreen';
+import { MobilePredictionsScreen } from './mobile/screens/MobilePredictionsScreen';
+import { AndroidNavigationDrawer } from './mobile/components/AndroidNavigationDrawer';
+import { AndroidSettingsScreen } from './mobile/screens/AndroidSettingsScreen';
+import { AndroidProfilesScreen } from './mobile/screens/AndroidProfilesScreen';
+import { AndroidBirthEditorScreen } from './mobile/screens/AndroidBirthEditorScreen';
+import { AndroidToolsScreen } from './mobile/screens/AndroidToolsScreen';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
@@ -199,7 +210,7 @@ export function App() {
   });
 
   // Current Active View in AV Astro Vibe (single unified shell across all tools & worksheets)
-  const [currentView, setCurrentView] = useState<string>('workstation');
+  const [currentView, setCurrentView] = useState<string>(() => Capacitor.getPlatform() === 'android' ? 'home' : 'workstation');
   const [activeWorksheet, setActiveWorksheet] = useState<WorksheetId>('main');
   const [rectifySeconds, setRectifySeconds] = useState<number>(0);
   const [workstationSubTab, setWorkstationSubTab] = useState<string>('1');
@@ -451,6 +462,15 @@ export function App() {
     }
   };
 
+  const startAndroidNewProfile = () => {
+    const newChart = createNowPrashnaInput();
+    newChart.id = `kundli-${Date.now()}`;
+    newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
+    setProfiles((prev) => [newChart, ...prev]);
+    setActiveId(newChart.id);
+    navigateTo('android-birth-editor');
+  };
+
   return (
     <LanguageProvider lang={language} setLang={setLanguage}>
       <ParasharaThemeProvider theme={theme} onThemeChange={setTheme}>
@@ -510,15 +530,8 @@ export function App() {
             activeInput={liveInput}
             profiles={profiles}
             onSelectProfile={(id) => setActiveId(id)}
-            onOpenEditor={() => setEditorOpen(true)}
-            onNewKundli={() => {
-              const newChart = createNowPrashnaInput();
-              newChart.id = `kundli-${Date.now()}`;
-              newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
-              setProfiles((prev) => [newChart, ...prev]);
-              setActiveId(newChart.id);
-              setEditorOpen(true);
-            }}
+            onOpenEditor={() => navigateTo('android-birth-editor')}
+            onNewKundli={startAndroidNewProfile}
             onOpenBooklet={() => setBookletOpen(true)}
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
@@ -534,61 +547,141 @@ export function App() {
             }}
           />
 
-        {/* Mobile Navigation Drawer */}
-        <MobileNavDrawer
-          open={drawerOpen}
-          onClose={() => setDrawerOpen(false)}
-          currentView={currentView}
-          onNavigate={navigateTo}
-          activeInput={activeInput}
-          profiles={profiles}
-          onSelectProfile={(id) => setActiveId(id)}
-          onOpenEditor={() => setEditorOpen(true)}
-          onNewKundli={() => {
-            const newChart = createNowPrashnaInput();
-            newChart.id = `kundli-${Date.now()}`;
-            newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
-            setProfiles((prev) => [newChart, ...prev]);
-            setActiveId(newChart.id);
-            setEditorOpen(true);
-          }}
-          onOpenSettings={() => setSettingsOpen(true)}
-          onOpenBooklet={() => setBookletOpen(true)}
-          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-          settings={settings}
-          onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
-          theme={theme}
-          onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
-        />
+        {/* Android has its own navigation drawer; mobile web keeps its existing drawer unchanged. */}
+        {Capacitor.getPlatform() === 'android' ? (
+          <AndroidNavigationDrawer
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            currentView={currentView}
+            currentSubTab={predictionsSubTab}
+            onNavigate={navigateTo}
+            activeInput={activeInput}
+            profiles={profiles}
+            onSelectProfile={(id) => setActiveId(id)}
+            onOpenEditor={() => navigateTo('android-birth-editor')}
+            onOpenProfiles={() => navigateTo('android-profiles')}
+            onNewKundli={startAndroidNewProfile}
+            onOpenBooklet={() => setBookletOpen(true)}
+            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          />
+        ) : (
+          <MobileNavDrawer
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            currentView={currentView}
+            onNavigate={navigateTo}
+            activeInput={activeInput}
+            profiles={profiles}
+            onSelectProfile={(id) => setActiveId(id)}
+            onOpenEditor={() => setEditorOpen(true)}
+            onNewKundli={() => {
+              const newChart = createNowPrashnaInput();
+              newChart.id = `kundli-${Date.now()}`;
+              newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
+              setProfiles((prev) => [newChart, ...prev]);
+              setActiveId(newChart.id);
+              setEditorOpen(true);
+            }}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenBooklet={() => setBookletOpen(true)}
+            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+            settings={settings}
+            onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
+            theme={theme}
+            onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
+          />
+        )}
 
         {/* View Router Shell */}
         <div className="workspace-shell">
           <main className={currentView === 'workstation' ? 'main-content is-av-desktop' : 'main-content'}>
             <React.Suspense fallback={<ViewLoadingFallback />}>
-            {currentView === 'home' && (
-              <OnlineJyotishHomePortal
-                chart={chart}
-                activeInput={activeInput}
-                profiles={profiles}
-                settings={settings}
-                onSelectProfile={(id) => setActiveId(id)}
-                onNavigate={navigateTo}
-                onOpenEditor={() => setEditorOpen(true)}
-                onOpenBooklet={() => setBookletOpen(true)}
-                onApplyBirthInput={(input) => handleApplyBirth(input, false)}
+            {currentView === 'android-birth-editor' && Capacitor.getPlatform() === 'android' && (
+              <AndroidBirthEditorScreen
+                initial={activeInput}
+                onSave={(input, saveAsNew) => {
+                  handleApplyBirth(input, saveAsNew);
+                  navigateTo('android-profiles');
+                }}
+                onBack={() => navigateTo('android-profiles')}
               />
             )}
 
-            {currentView === 'vedic-horoscope' && (
-              <OnlineJyotishVedicHoroscopeView
-                chart={chart}
+            {currentView === 'android-profiles' && Capacitor.getPlatform() === 'android' && (
+              <AndroidProfilesScreen
+                profiles={profiles}
                 activeInput={activeInput}
-                settings={settings}
-                onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
-                onApplyBirthInput={(input) => handleApplyBirth(input, false)}
-                onOpenBooklet={() => setBookletOpen(true)}
-                onNavigate={navigateTo}
+                onSelectProfile={(id) => setActiveId(id)}
+                onOpenEditor={() => navigateTo('android-birth-editor')}
+                onNewProfile={startAndroidNewProfile}
+                onBack={() => navigateTo('home')}
               />
+            )}
+
+            {currentView === 'android-tools' && Capacitor.getPlatform() === 'android' && (
+              <AndroidToolsScreen onNavigate={navigateTo} />
+            )}
+
+            {currentView === 'android-settings' && Capacitor.getPlatform() === 'android' && (
+              <AndroidSettingsScreen
+                settings={settings}
+                onChange={setSettings}
+                theme={theme}
+                onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
+                onBack={() => navigateTo('home')}
+              />
+            )}
+
+            {currentView === 'home' && (
+              Capacitor.getPlatform() === 'android' ? (
+                <MobileHomeScreen
+                  chart={chart}
+                  activeInput={activeInput}
+                  profiles={profiles}
+                  onNavigate={navigateTo}
+                  onOpenEditor={() => navigateTo('android-birth-editor')}
+                  settings={settings}
+                />
+              ) : (
+                <OnlineJyotishHomePortal
+                  chart={chart}
+                  activeInput={activeInput}
+                  profiles={profiles}
+                  settings={settings}
+                  onSelectProfile={(id) => setActiveId(id)}
+                  onNavigate={navigateTo}
+                  onOpenEditor={() => setEditorOpen(true)}
+                  onOpenBooklet={() => setBookletOpen(true)}
+                  onApplyBirthInput={(input) => handleApplyBirth(input, false)}
+                />
+              )
+            )}
+
+            {currentView === 'vedic-horoscope' && (
+              Capacitor.getPlatform() === 'android' ? (
+                <MobileKundaliScreen
+                  chart={chart}
+                  chartStyle={settings.chartStyle}
+                  onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
+                  onNavigate={navigateTo}
+                />
+              ) : (
+                <OnlineJyotishVedicHoroscopeView
+                  chart={chart}
+                  activeInput={activeInput}
+                  settings={settings}
+                  onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
+                  onApplyBirthInput={(input) => handleApplyBirth(input, false)}
+                  onOpenBooklet={() => setBookletOpen(true)}
+                  onNavigate={navigateTo}
+                />
+              )
+            )}
+
+            {currentView === 'planetary-details' && (
+              Capacitor.getPlatform() === 'android'
+                ? <MobilePlanetaryDetailsScreen chart={chart} />
+                : <CalculationsDossierView chart={chart} activeInput={activeInput} settings={settings} onNavigate={navigateTo} />
             )}
 
             {currentView === 'calculations' && (
@@ -634,12 +727,19 @@ export function App() {
             )}
 
             {currentView === 'predictions' && (
-              <PredictionsView
-                chart={chart}
-                chartStyle={settings.chartStyle}
-                activeSubTab={predictionsSubTab}
-                onSelectSubTab={setPredictionsSubTab}
-              />
+              Capacitor.getPlatform() === 'android'
+                ? <MobilePredictionsScreen
+                    chart={chart}
+                    chartStyle={settings.chartStyle}
+                    activeSubTab={predictionsSubTab}
+                    onSelectSubTab={setPredictionsSubTab}
+                  />
+                : <PredictionsView
+                    chart={chart}
+                    chartStyle={settings.chartStyle}
+                    activeSubTab={predictionsSubTab}
+                    onSelectSubTab={setPredictionsSubTab}
+                  />
             )}
 
             {(currentView === 'dossier' || currentView === 'life-dossier') && (
@@ -788,11 +888,9 @@ export function App() {
             )}
 
             {(currentView === 'multi-dasha' || currentView === 'dasha' || currentView === 'dashas') && (
-              <MultiDashaMatrixView
-                chart={chart}
-                settings={settings}
-                onNavigate={navigateTo}
-              />
+              Capacitor.getPlatform() === 'android'
+                ? <MobileDashaScreen chart={chart} />
+                : <MultiDashaMatrixView chart={chart} settings={settings} onNavigate={navigateTo} />
             )}
 
             {currentView === 'sudarshana' && (

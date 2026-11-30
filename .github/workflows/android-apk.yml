@@ -2,6 +2,8 @@ name: Build Android APK
 
 on:
   push:
+    branches: [main, feature/android-mobile-dashboard]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 

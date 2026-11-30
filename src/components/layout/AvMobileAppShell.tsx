@@ -95,7 +95,7 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
   // Determine active bottom navigation item
   const getActiveTab = (): 'home' | 'kundli' | 'dasha' | 'predictions' | 'milan' => {
     if (currentView === 'home') return 'home';
-    if (currentView === 'vedic-horoscope' || currentView === 'workstation' || currentView === 'calculations') return 'kundli';
+    if (currentView === 'vedic-horoscope' || currentView === 'workstation' || currentView === 'calculations' || currentView === 'planetary-details') return 'kundli';
     if (currentView === 'dasha' || currentView === 'multi-dasha' || currentView === 'dashas' || currentView === 'dasha-matrix-81' || currentView === 'sudarshana') return 'dasha';
     if (currentView === 'predictions' || currentView === 'life-dossier' || currentView === 'jaimini' || currentView === 'lal-kitab' || currentView === 'nadi') return 'predictions';
     if (currentView === 'marriage-matching' || currentView === 'kundali-milan' || currentView === 'fortune-calculators') return 'milan';
