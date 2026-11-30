@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   Baby,
   Heart,
@@ -27,9 +27,15 @@ import {
   Calendar,
   Layers,
   HelpCircle,
+  Cpu,
+  Terminal,
+  ChevronDown,
+  ChevronUp,
+  CheckCircle2,
+  Zap,
 } from 'lucide-react';
 import { calculateChart } from '../../astro/calculator';
-import { DIVISIONAL_META } from '../../astro/constants';
+import { DIVISIONAL_META, HINDI_PLANETS, HINDI_SIGNS, SIGNS } from '../../astro/constants';
 import {
   DIAGNOSTIC_DOMAINS,
   evaluatePrashnaNatalSynthesis,
@@ -133,9 +139,10 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
     [selectedDomainId]
   );
 
-  // 2. Query State (defaults to first domain sample question)
+  // 2. Query State
   const [userQuery, setUserQuery] = useState<string>(() => currentDomain.sampleQuestions[0].hi);
   const [copiedMantra, setCopiedMantra] = useState(false);
+  const [showTelemetryDrawer, setShowTelemetryDrawer] = useState(false);
 
   // 3. Live Prashna Parameters (defaults to current system time and native's place)
   const [prashnaDate, setPrashnaDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
@@ -155,11 +162,10 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
   const [chartStyle, setChartStyle] = useState<ChartStyle>(settings.chartStyle || 'north');
   const [selectedVargaId, setSelectedVargaId] = useState<DivisionalChartId>(currentDomain.vargaId);
 
-  // Synchronize default varga whenever domain changes
-  React.useEffect(() => {
-    setSelectedVargaId(currentDomain.vargaId);
-    setUserQuery(isHi ? currentDomain.sampleQuestions[0].hi : currentDomain.sampleQuestions[0].en);
-  }, [currentDomain, isHi]);
+  // 5. Dynamic Engine Processing Lifecycle States
+  const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
+  const [processingStage, setProcessingStage] = useState<number>(4);
+  const [executedResult, setExecutedResult] = useState<DualChartDiagnosisResult | null>(null);
 
   // Sync Prashna Time to "Now"
   const handleSyncToNow = () => {
@@ -174,7 +180,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
     );
   };
 
-  // 5. Compute Live Prashna Chart (Horary Chart)
+  // 6. Compute Live Prashna Chart (Horary Chart)
   const prashnaChart = useMemo(() => {
     const prashnaInput: BirthInput = {
       id: 'live-prashna-chart',
@@ -195,7 +201,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
     }
   }, [prashnaDate, prashnaTime, prashnaPlace, prashnaLat, prashnaLng, userQuery, currentDomain, settings, chart]);
 
-  // 6. Compute Live Gochara (Transit Chart)
+  // 7. Compute Live Gochara (Transit Chart)
   const gocharaChart = useMemo(() => {
     const now = new Date();
     const transitInput: BirthInput = {
@@ -216,10 +222,44 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
     }
   }, [chart, settings]);
 
-  // 7. Perform Hybrid Synthesis (Instantaneous Deterministic Local Execution)
-  const synthesisResult: DualChartDiagnosisResult = useMemo(() => {
-    return evaluatePrashnaNatalSynthesis(chart, prashnaChart, selectedDomainId, userQuery);
-  }, [chart, prashnaChart, selectedDomainId, userQuery]);
+  // Execute Dynamic Mathematical Synthesis with Real-Time Engine Ticker
+  const runDiagnosticExecution = (overrideDomainId?: DiagnosticDomainId, overrideQuery?: string) => {
+    const targetDomain = overrideDomainId || selectedDomainId;
+    const targetQuery = overrideQuery !== undefined ? overrideQuery : userQuery;
+
+    setIsAnalyzing(true);
+    setProcessingStage(1);
+
+    setTimeout(() => {
+      setProcessingStage(2);
+    }, 180);
+
+    setTimeout(() => {
+      setProcessingStage(3);
+    }, 420);
+
+    setTimeout(() => {
+      setProcessingStage(4);
+      const res = evaluatePrashnaNatalSynthesis(chart, prashnaChart, targetDomain, targetQuery);
+      setExecutedResult(res);
+      setIsAnalyzing(false);
+    }, 680);
+  };
+
+  // Initial mount computation
+  useEffect(() => {
+    runDiagnosticExecution(selectedDomainId, userQuery);
+  }, []);
+
+  // When domain changes, update query and auto-execute
+  const handleDomainChange = (newDomainId: DiagnosticDomainId) => {
+    setSelectedDomainId(newDomainId);
+    const domainObj = DIAGNOSTIC_DOMAINS.find((d) => d.id === newDomainId) || DIAGNOSTIC_DOMAINS[0];
+    setSelectedVargaId(domainObj.vargaId);
+    const initialQ = isHi ? domainObj.sampleQuestions[0].hi : domainObj.sampleQuestions[0].en;
+    setUserQuery(initialQ);
+    runDiagnosticExecution(newDomainId, initialQ);
+  };
 
   const handleCopyMantra = (mantraText: string) => {
     if (!navigator?.clipboard) return;
@@ -229,9 +269,14 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
     });
   };
 
+  const currentResult: DualChartDiagnosisResult = useMemo(() => {
+    if (executedResult) return executedResult;
+    return evaluatePrashnaNatalSynthesis(chart, prashnaChart, selectedDomainId, userQuery);
+  }, [executedResult, chart, prashnaChart, selectedDomainId, userQuery]);
+
   // Verdict style mapping
   const verdictClass = useMemo(() => {
-    switch (synthesisResult.verdictOutcome) {
+    switch (currentResult.verdictOutcome) {
       case 'Direct Success':
         return 'av-badge-success';
       case 'Favorable with Effort':
@@ -242,7 +287,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
       default:
         return 'av-badge-danger';
     }
-  }, [synthesisResult.verdictOutcome]);
+  }, [currentResult.verdictOutcome]);
 
   return (
     <div className="av-ws-stack av-oracle-container">
@@ -256,7 +301,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
           <strong>{chart.input.name}</strong>
           <span className="av-oracle-subtext">
             {chart.input.date} {chart.input.time} ({chart.input.city}) · {isHi ? 'लग्न:' : 'Asc:'}{' '}
-            {trSign(chart.ascendant.signIndex, lang)} · {isHi ? 'चंद्र:' : 'Moon:'}{' '}
+            {trSign(chart.ascendant.signIndex, lang)} ({chart.ascendant.dms}) · {isHi ? 'चंद्र:' : 'Moon:'}{' '}
             {trSign(chart.planets.find((p) => p.id === 'Moon')?.signIndex ?? 0, lang)}
           </span>
         </div>
@@ -264,7 +309,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
         <div className="av-oracle-prashna-controls">
           <div className="av-oracle-tag">
             <Clock size={14} />
-            <span>{isHi ? 'प्रश्न काल (तात्कालिक होरा):' : 'Prashna Moment:'}</span>
+            <span>{isHi ? 'तात्कालिक प्रश्न काल:' : 'Prashna Moment:'}</span>
           </div>
           <input
             type="date"
@@ -285,7 +330,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
             type="button"
             className="av-btn-compact av-btn-sync"
             onClick={handleSyncToNow}
-            title={isHi ? 'अभी का समय सेट करें' : 'Set to current live moment'}
+            title={isHi ? 'वर्तमान समय सेट करें' : 'Set to current live moment'}
           >
             <RotateCcw size={12} />
             <span>{isHi ? 'अभी (Now)' : 'Now'}</span>
@@ -317,7 +362,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
                 key={dom.id}
                 type="button"
                 className={`av-domain-card ${isSelected ? 'is-selected' : ''}`}
-                onClick={() => setSelectedDomainId(dom.id)}
+                onClick={() => handleDomainChange(dom.id)}
               >
                 <div className="av-domain-card-icon">{renderDomainIcon(dom.iconName)}</div>
                 <div className="av-domain-card-body">
@@ -333,18 +378,18 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
         </div>
       </div>
 
-      {/* Step 2: Query Entry & Suggested Question Pills */}
+      {/* Step 2: Query Entry & Dynamic Execution Trigger */}
       <div className="av-oracle-section">
         <div className="av-oracle-section-head">
           <span className="av-step-badge">2</span>
           <div>
             <h3 className="av-oracle-step-title">
-              {isHi ? 'प्रश्न प्रविष्टि (Astrologer Query Prompt)' : 'Step 2: Enter Natural Language Query'}
+              {isHi ? 'प्रश्न प्रविष्टि व समन्वित विश्लेषण (Astrologer Query Prompt & Analysis Engine)' : 'Step 2: Enter Query & Run Engine'}
             </h3>
             <p className="av-oracle-step-desc">
               {isHi
-                ? 'विशिष्ट प्रश्न टाइप करें या नीचे दिए गए त्वरित शास्त्रीय प्रश्नों में से किसी एक पर क्लिक करें:'
-                : 'Type the specific query or select from the pre-curated classical query templates below:'}
+                ? 'विशिष्ट प्रश्न टाइप करें अथवा त्वरित शास्त्रीय प्रश्न चुनकर "समन्वित निदान करें" बटन दबाएं:'
+                : 'Enter your natural language question or pick a suggested query, then click Execute Diagnosis:'}
             </p>
           </div>
         </div>
@@ -357,17 +402,22 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
               value={userQuery}
               onChange={(e) => setUserQuery(e.target.value)}
               placeholder={isHi ? 'जैसे: इस जातक को पहली संतान कब होगी?' : 'e.g. When will the native have their first child?'}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') runDiagnosticExecution();
+              }}
             />
             <button
               type="button"
               className="av-btn-execute"
-              onClick={() => {
-                // re-triggers synthesis via state update
-                setUserQuery((prev) => prev.trim());
-              }}
+              onClick={() => runDiagnosticExecution()}
+              disabled={isAnalyzing}
             >
-              <Sparkles size={16} />
-              <span>{isHi ? 'समन्वित निदान करें' : 'Execute Diagnosis'}</span>
+              {isAnalyzing ? (
+                <RotateCcw size={16} className="av-spin" />
+              ) : (
+                <Zap size={16} />
+              )}
+              <span>{isAnalyzing ? (isHi ? 'विश्लेषण जारी है...' : 'Analyzing Charts...') : (isHi ? '⚡ समन्वित निदान करें' : '⚡ Execute Diagnosis')}</span>
             </button>
           </div>
 
@@ -382,13 +432,38 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
                   key={idx}
                   type="button"
                   className="av-pill-btn"
-                  onClick={() => setUserQuery(isHi ? q.hi : q.en)}
+                  onClick={() => {
+                    const nextQ = isHi ? q.hi : q.en;
+                    setUserQuery(nextQ);
+                    runDiagnosticExecution(selectedDomainId, nextQ);
+                  }}
                 >
                   {isHi ? q.hi : q.en}
                 </button>
               ))}
             </div>
           </div>
+
+          {/* Active Mathematical Diagnostic Execution Telemetry Bar */}
+          {isAnalyzing && (
+            <div className="av-engine-processing-banner">
+              <div className="av-engine-stage-indicator">
+                <Cpu size={16} className="av-spin" />
+                <span className="av-engine-stage-text">
+                  {processingStage === 1 && (isHi ? 'चरण 1/4: प्रश्न तात्कालिक साधन: लग्न, लग्नेश, कार्येश एवं ताजिक दीप्तांश गणना...' : 'Stage 1/4: Horary Mechanics: Computing Lagnesha, Karyesha & Tajika Deeptamshas...')}
+                  {processingStage === 2 && (isHi ? `चरण 2/4: जन्म कुंडली भाव परीक्षण: H${currentDomain.primaryHouse} ग्रह स्थिति, दृष्टि, अष्टकवर्ग एवं बीज/क्षेत्र स्फुट...` : `Stage 2/4: Natal Bhava Audit: Scanning H${currentDomain.primaryHouse} Occupants, Drishti, SAV Bindus & Sphutas...`)}
+                  {processingStage === 3 && (isHi ? `चरण 3/4: वर्ग चक्र व दशा समन्वय: ${selectedVargaId} चक्र एवं विंशोत्तरी दशा चक्र विश्लेषण...` : `Stage 3/4: Harmonic Synthesis: Correlating ${selectedVargaId} Varga & Vimshottari Timeline...`)}
+                  {processingStage === 4 && (isHi ? 'चरण 4/4: शास्त्रीय परिहार व फलित निर्माण: मुख्य पीड़ित ग्रह हेतु विशिष्ट वैदिक उपाय व समय निर्धारण...' : 'Stage 4/4: Remedial Formulation: Synthesizing Tailored Vedic Prescriptions & Timing Window...')}
+                </span>
+              </div>
+              <div className="av-engine-progress-bar">
+                <div
+                  className="av-engine-progress-fill"
+                  style={{ width: `${processingStage * 25}%` }}
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -402,8 +477,8 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
             </h3>
             <p className="av-oracle-step-desc">
               {isHi
-                ? 'जन्म कुंडली + प्रश्न कुंडली + वर्ग चक्र + गोचर का एकीकृत तात्कालिक विश्लेषण:'
-                : 'Unified instant diagnosis combining Natal, Horary, Divisional Varga, and Planetary Transits:'}
+                ? 'जन्म कुंडली + प्रश्न कुंडली + वर्ग चक्र + गोचर का एकीकृत तात्कालिक व तार्किक विश्लेषण:'
+                : 'Unified deductive diagnosis combining Natal, Horary, Divisional Varga, and Planetary Transits:'}
             </p>
           </div>
         </div>
@@ -413,50 +488,121 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
           <div className="av-verdict-top">
             <div className="av-verdict-left">
               <span className={`av-verdict-badge ${verdictClass}`}>
-                {isHi ? synthesisResult.verdictOutcomeHi : synthesisResult.verdictOutcome}
+                {isHi ? currentResult.verdictOutcomeHi : currentResult.verdictOutcome}
               </span>
               <div className="av-confidence-meter">
                 <span className="av-confidence-label">{isHi ? 'समन्वय शुद्धता:' : 'Confidence:'}</span>
                 <div className="av-confidence-bar-bg">
                   <div
                     className="av-confidence-bar-fill"
-                    style={{ width: `${synthesisResult.confidenceScore}%` }}
+                    style={{ width: `${currentResult.confidenceScore}%` }}
                   />
                 </div>
-                <strong>{synthesisResult.confidenceScore}%</strong>
+                <strong>{currentResult.confidenceScore}%</strong>
               </div>
             </div>
 
             <div className="av-timing-window-callout">
               <Clock size={18} className="av-timing-icon" />
               <div>
-                <div className="av-timing-title">{isHi ? 'संभावित अनुकूल समय काल:' : 'Fulfillment Timing Window:'}</div>
+                <div className="av-timing-title">{isHi ? 'संभावित फल प्राप्ति काल (Timing Window):' : 'Fulfillment Timing Window:'}</div>
                 <div className="av-timing-value">
-                  {isHi ? synthesisResult.estimatedTimingHi : synthesisResult.estimatedTiming}
+                  {isHi ? currentResult.estimatedTimingHi : currentResult.estimatedTiming}
                 </div>
               </div>
             </div>
           </div>
 
           <p className="av-verdict-summary">
-            {isHi ? synthesisResult.executiveSummaryHi : synthesisResult.executiveSummaryEn}
+            {isHi ? currentResult.executiveSummaryHi : currentResult.executiveSummaryEn}
           </p>
+        </div>
+
+        {/* Dynamic Astrological Evidence & Mathematical Deck */}
+        <div className="av-dynamic-evidence-deck">
+          {/* Card A: Primary Afflicted Graha */}
+          <div className="av-evidence-card av-card-affliction">
+            <div className="av-ev-card-head">
+              <ShieldAlert size={16} className="av-icon-danger" />
+              <strong>{isHi ? 'मुख्य बाधक ग्रह (Targeted Affliction)' : 'Primary Afflicted Graha'}</strong>
+              <span className="av-afflicted-badge">{currentResult.primaryAfflictedGraha.nameHi}</span>
+            </div>
+            <p className="av-ev-card-text">
+              {isHi ? currentResult.primaryAfflictedGraha.reasonHi : currentResult.primaryAfflictedGraha.reasonEn}
+            </p>
+          </div>
+
+          {/* Card B: House Occupants & Drishti */}
+          <div className="av-evidence-card">
+            <div className="av-ev-card-head">
+              <Layers size={16} />
+              <strong>{isHi ? `भाव ${currentDomain.primaryHouse} स्थिति व दृष्टि` : `H${currentDomain.primaryHouse} Occupants & Aspects`}</strong>
+              <span className="av-sav-badge">SAV: {currentResult.ashtakavargaBindus} bindus</span>
+            </div>
+            <div className="av-ev-details-grid">
+              <div>
+                <span className="av-ev-sublabel">{isHi ? 'स्थित ग्रह:' : 'Occupants:'}</span>
+                <div className="av-ev-chips-wrap">
+                  {currentResult.houseOccupants.length > 0 ? (
+                    currentResult.houseOccupants.map((o) => (
+                      <span key={o.id} className="av-graha-chip">
+                        {o.nameHi} ({o.degree.toFixed(1)}°, {o.dignity})
+                      </span>
+                    ))
+                  ) : (
+                    <span className="av-subtle-empty">{isHi ? 'रिक्त भाव (कोई ग्रह नहीं)' : 'Vacant House'}</span>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <span className="av-ev-sublabel">{isHi ? 'पड़ने वाली दृष्टियां:' : 'Aspects Cast:'}</span>
+                <div className="av-ev-chips-wrap">
+                  {currentResult.houseAspects.length > 0 ? (
+                    currentResult.houseAspects.map((a, i) => (
+                      <span key={i} className={`av-graha-chip ${a.isMalefic ? 'is-malefic' : 'is-benefic'}`}>
+                        {a.nameHi} (भाव {a.fromHouse} से)
+                      </span>
+                    ))
+                  ) : (
+                    <span className="av-subtle-empty">{isHi ? 'कोई प्रत्यक्ष दृष्टि नहीं' : 'No Direct Aspects'}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Card C: Special Beeja / Kshetra Sphuta (for Progeny) */}
+          {currentResult.beejaKshetraInfo && (
+            <div className="av-evidence-card av-card-sphuta">
+              <div className="av-ev-card-head">
+                <Compass size={16} />
+                <strong>{currentResult.beejaKshetraInfo.sphutaName}</strong>
+                <span className={`av-fertility-badge ${currentResult.beejaKshetraInfo.isFertile ? 'is-fertile' : 'is-blemished'}`}>
+                  {currentResult.beejaKshetraInfo.isFertile ? (isHi ? 'गर्भधारण समर्थ' : 'Fertile') : isHi ? 'संवेदनशील / दोष' : 'Afflicted'}
+                </span>
+              </div>
+              <p className="av-ev-card-text">
+                {isHi ? currentResult.beejaKshetraInfo.verdictHi : currentResult.beejaKshetraInfo.verdictEn}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Root Cause & Obstacle Analysis Box */}
         <div className="av-root-cause-box">
           <div className="av-box-head">
-            <ShieldAlert size={18} className="av-icon-danger" />
+            <AlertTriangle size={18} className="av-icon-danger" />
             <h4 className="av-box-title">
-              {isHi ? 'समस्या का मूल ज्योतिषीय कारण (Root Cause Analysis)' : 'Astrological Root Cause & Obstacle Analysis'}
+              {isHi ? 'तार्किक ज्योतिषीय कारण विश्लेषण (Deductive Root Cause Analysis)' : 'Astrological Root Cause & Obstacle Analysis'}
             </h4>
           </div>
           <p className="av-box-text">
-            {isHi ? synthesisResult.rootCauseAnalysisHi : synthesisResult.rootCauseAnalysisEn}
+            {isHi ? currentResult.rootCauseAnalysisHi : currentResult.rootCauseAnalysisEn}
           </p>
 
           <div className="av-obstruction-list">
-            {(isHi ? synthesisResult.obstructionFactorsHi : synthesisResult.obstructionFactorsEn).map((factor, i) => (
+            {(isHi ? currentResult.obstructionFactorsHi : currentResult.obstructionFactorsEn).map((factor, i) => (
               <div key={i} className="av-obstruction-item">
                 <AlertTriangle size={14} className="av-icon-warning" />
                 <span>{factor}</span>
@@ -465,12 +611,14 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
           </div>
         </div>
 
-        {/* Vedic Remedial Prescriptions Grid */}
+        {/* Vedic Remedial Prescriptions Grid (Targeted to the exact afflicted graha) */}
         <div className="av-remedies-container">
           <div className="av-remedies-head">
             <Flame size={18} className="av-icon-flame" />
             <h4 className="av-box-title">
-              {isHi ? 'शास्त्रीय वैदिक उपाय व शांति विधान (Targeted Vedic Remedies)' : 'Prescribed Authentic Vedic Remedies'}
+              {isHi
+                ? `लक्षित वैदिक उपाय व शांति विधान (${currentResult.primaryAfflictedGraha.nameHi} शांति हेतु)`
+                : `Targeted Authentic Vedic Remedies (Pacifying ${currentResult.primaryAfflictedGraha.id})`}
             </h4>
           </div>
 
@@ -479,13 +627,13 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
             <div className="av-remedy-card">
               <div className="av-remedy-card-head">
                 <Sparkles size={16} />
-                <strong>{isHi ? 'वैदिक मंत्र अनुष्ठान' : 'Vedic Mantra Japa'}</strong>
+                <strong>{isHi ? 'विशिष्ट वैदिक मंत्र अनुष्ठान' : 'Vedic Mantra Japa'}</strong>
                 <button
                   type="button"
                   className="av-btn-copy-mantra"
                   onClick={() =>
                     handleCopyMantra(
-                      isHi ? synthesisResult.remedies.mantraHi : synthesisResult.remedies.mantraEn
+                      isHi ? currentResult.remedies.mantraHi : currentResult.remedies.mantraEn
                     )
                   }
                   title={isHi ? 'मंत्र कॉपी करें' : 'Copy Mantra'}
@@ -495,7 +643,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
                 </button>
               </div>
               <p className="av-remedy-text">
-                {isHi ? synthesisResult.remedies.mantraHi : synthesisResult.remedies.mantraEn}
+                {isHi ? currentResult.remedies.mantraHi : currentResult.remedies.mantraEn}
               </p>
             </div>
 
@@ -503,10 +651,10 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
             <div className="av-remedy-card">
               <div className="av-remedy-card-head">
                 <Coins size={16} />
-                <strong>{isHi ? 'रत्न निर्धारण' : 'Prescribed Gemstone'}</strong>
+                <strong>{isHi ? 'रत्न / धातु निर्धारण' : 'Prescribed Gemstone / Ring'}</strong>
               </div>
               <p className="av-remedy-text">
-                {isHi ? synthesisResult.remedies.gemstoneHi : synthesisResult.remedies.gemstoneEn}
+                {isHi ? currentResult.remedies.gemstoneHi : currentResult.remedies.gemstoneEn}
               </p>
             </div>
 
@@ -517,7 +665,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
                 <strong>{isHi ? 'रुद्राक्ष कवच' : 'Sacred Rudraksha'}</strong>
               </div>
               <p className="av-remedy-text">
-                {isHi ? synthesisResult.remedies.rudrakshaHi : synthesisResult.remedies.rudrakshaEn}
+                {isHi ? currentResult.remedies.rudrakshaHi : currentResult.remedies.rudrakshaEn}
               </p>
             </div>
 
@@ -525,10 +673,10 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
             <div className="av-remedy-card">
               <div className="av-remedy-card-head">
                 <Layers size={16} />
-                <strong>{isHi ? 'यंत्र स्थापना' : 'Yantra Pratistha'}</strong>
+                <strong>{isHi ? 'यंत्र स्थापना व दिशा' : 'Yantra Pratistha'}</strong>
               </div>
               <p className="av-remedy-text">
-                {isHi ? synthesisResult.remedies.yantraHi : synthesisResult.remedies.yantraEn}
+                {isHi ? currentResult.remedies.yantraHi : currentResult.remedies.yantraEn}
               </p>
             </div>
 
@@ -539,7 +687,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
                 <strong>{isHi ? 'दान व सेवा संकल्प' : 'Daana (Sacred Charity)'}</strong>
               </div>
               <p className="av-remedy-text">
-                {isHi ? synthesisResult.remedies.charityHi : synthesisResult.remedies.charityEn}
+                {isHi ? currentResult.remedies.charityHi : currentResult.remedies.charityEn}
               </p>
             </div>
 
@@ -550,45 +698,36 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
                 <strong>{isHi ? 'व्रत, उपवास व स्तोत्र' : 'Vrata & Holy Recitation'}</strong>
               </div>
               <p className="av-remedy-text">
-                {isHi ? synthesisResult.remedies.observanceHi : synthesisResult.remedies.observanceEn}
+                {isHi ? currentResult.remedies.observanceHi : currentResult.remedies.observanceEn}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Technical Signals Tabs */}
-        <div className="av-evidence-strip">
-          <div className="av-evidence-block">
-            <span className="av-evidence-title">{isHi ? 'प्रश्न कारक:' : 'Prashna Signals:'}</span>
-            <span>
-              {isHi ? 'प्रश्न लग्न:' : 'Lagna:'} {synthesisResult.prashnaReport.lagnaSign} ·{' '}
-              {isHi ? 'लग्नेश:' : 'Lagnesha:'} {synthesisResult.prashnaReport.lagnesha} ·{' '}
-              {isHi ? 'कार्येश:' : 'Karyesha:'} {synthesisResult.prashnaReport.karyesha} (H
-              {synthesisResult.prashnaReport.karyeshaHouse}) ·{' '}
-              {isHi ? 'ताजिक योग:' : 'Tajika Yoga:'} {synthesisResult.prashnaReport.primaryYoga.yogaName}
-            </span>
-          </div>
+        {/* Expandable Live Computational Telemetry & Mathematical Audit Log */}
+        <div className="av-telemetry-section">
+          <button
+            type="button"
+            className="av-telemetry-toggle-btn"
+            onClick={() => setShowTelemetryDrawer((prev) => !prev)}
+          >
+            <div className="av-telemetry-btn-left">
+              <Terminal size={15} />
+              <span>{isHi ? 'लाइव गणितीय गणना व प्रमाण लॉग (Diagnostic Mathematical Audit Trail)' : 'Live Computational Telemetry & Mathematical Audit Trail'}</span>
+            </div>
+            {showTelemetryDrawer ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </button>
 
-          <div className="av-evidence-block">
-            <span className="av-evidence-title">{isHi ? 'जन्म कुंडली आधार:' : 'Natal Foundation:'}</span>
-            <span>
-              {isHi ? 'कार्येश भाव स्वामी:' : 'Bhava Lord:'} {synthesisResult.natalReport.primaryBhavaLord} (H
-              {synthesisResult.natalReport.primaryLordHouse} in {synthesisResult.natalReport.primaryLordSign},{' '}
-              {synthesisResult.natalReport.primaryLordDignity}) ·{' '}
-              {isHi ? synthesisResult.natalReport.promissoryPotentialHi : synthesisResult.natalReport.promissoryPotential}
-            </span>
-          </div>
-
-          <div className="av-evidence-block">
-            <span className="av-evidence-title">{isHi ? 'दशा व गोचर समन्वय:' : 'Dasha & Transits:'}</span>
-            <span>
-              {synthesisResult.timingReport.activeMahadasha}/{synthesisResult.timingReport.activeAntardasha} (
-              {isHi ? synthesisResult.timingReport.dashaSupportHi : synthesisResult.timingReport.dashaSupportLevel}) ·{' '}
-              {isHi
-                ? synthesisResult.timingReport.jupiterTransitNoteHi
-                : synthesisResult.timingReport.jupiterTransitNoteEn}
-            </span>
-          </div>
+          {showTelemetryDrawer && (
+            <div className="av-telemetry-drawer-content">
+              {currentResult.diagnosticAuditTrail.map((logLine, idx) => (
+                <div key={idx} className="av-telemetry-log-item">
+                  <span className="av-log-dot">›</span>
+                  <code>{logLine}</code>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

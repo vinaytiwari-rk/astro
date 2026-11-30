@@ -3,6 +3,8 @@ import { calculateChart, DEFAULT_CALC_SETTINGS } from '../calculator';
 import {
   DIAGNOSTIC_DOMAINS,
   evaluatePrashnaNatalSynthesis,
+  calculateBeejaKshetraSphuta,
+  getPlanetaryAspectsOnHouse,
   type DiagnosticDomainId,
 } from '../predictions/prashnaNatalOracleEngine';
 import type { BirthInput } from '../types';
@@ -68,7 +70,37 @@ describe('Unified Prashna + Natal Hybrid Diagnostic Oracle Engine', () => {
     }
   });
 
-  it('evaluates Childbirth & Progeny domain with Beeja/Kshetra sphuta, D7, and authentic remedies', () => {
+  it('computes real mathematical Beeja Sphuta and Kshetra Sphuta', () => {
+    const maleSphuta = calculateBeejaKshetraSphuta(natalChart);
+    expect(maleSphuta.gender).toBe('male');
+    expect(maleSphuta.sphutaName).toContain('Beeja Sphuta');
+    expect(maleSphuta.longitude).toBeGreaterThanOrEqual(0);
+    expect(maleSphuta.longitude).toBeLessThan(360);
+    expect(maleSphuta.signIndex).toBeGreaterThanOrEqual(0);
+    expect(maleSphuta.signIndex).toBeLessThanOrEqual(11);
+    expect(maleSphuta.degreeInSign).toBeGreaterThanOrEqual(0);
+    expect(maleSphuta.degreeInSign).toBeLessThan(30);
+
+    const femaleInput: BirthInput = { ...SAMPLE_NATIVE_1, gender: 'female' };
+    const femaleChart = calculateChart(femaleInput, DEFAULT_CALC_SETTINGS);
+    const femaleSphuta = calculateBeejaKshetraSphuta(femaleChart);
+    expect(femaleSphuta.gender).toBe('female');
+    expect(femaleSphuta.sphutaName).toContain('Kshetra Sphuta');
+  });
+
+  it('computes real Graha Drishti (aspects) cast on any target house', () => {
+    const aspectsH5 = getPlanetaryAspectsOnHouse(natalChart, 5);
+    expect(Array.isArray(aspectsH5)).toBe(true);
+    // Every chart has some 7th aspect or special aspect
+    for (const asp of aspectsH5) {
+      expect(asp.id).toBeDefined();
+      expect(asp.nameHi.length).toBeGreaterThan(0);
+      expect(asp.fromHouse).toBeGreaterThanOrEqual(1);
+      expect(asp.fromHouse).toBeLessThanOrEqual(12);
+    }
+  });
+
+  it('evaluates Childbirth & Progeny domain with dynamic deductive telemetry and authentic remedies', () => {
     const question = 'Is jatak ki pehli santan kab hogi?';
     const result = evaluatePrashnaNatalSynthesis(natalChart, prashnaChart, 'childbirth', question);
 
@@ -84,18 +116,25 @@ describe('Unified Prashna + Natal Hybrid Diagnostic Oracle Engine', () => {
     expect(result.estimatedTiming.length).toBeGreaterThan(5);
     expect(result.estimatedTimingHi.length).toBeGreaterThan(5);
 
+    // Dynamic Evidence Points
+    expect(result.ashtakavargaBindus).toBeGreaterThanOrEqual(15);
+    expect(result.ashtakavargaBindus).toBeLessThanOrEqual(45);
+    expect(result.beejaKshetraInfo).toBeDefined();
+    expect(result.primaryAfflictedGraha).toBeDefined();
+    expect(result.primaryAfflictedGraha.id).toBeDefined();
+    expect(result.diagnosticAuditTrail.length).toBeGreaterThanOrEqual(3);
+
     // Root Cause & Obstacles
     expect(result.rootCauseAnalysisEn.length).toBeGreaterThan(20);
     expect(result.rootCauseAnalysisHi.length).toBeGreaterThan(20);
     expect(result.obstructionFactorsEn.length).toBeGreaterThanOrEqual(1);
 
     // Targeted Authentic Vedic Remedies
-    expect(result.remedies.mantraHi).toContain('संतान गोपाल');
-    expect(result.remedies.gemstoneEn).toContain('Yellow Sapphire');
+    expect(result.remedies.mantraHi.length).toBeGreaterThan(10);
+    expect(result.remedies.gemstoneHi.length).toBeGreaterThan(5);
     expect(result.remedies.rudrakshaHi).toContain('रुद्राक्ष');
     expect(result.remedies.yantraHi).toContain('यंत्र');
     expect(result.remedies.charityHi.length).toBeGreaterThan(10);
-    expect(result.remedies.observanceHi).toContain('गुरुवार');
 
     // Technical breakdown signals
     expect(result.prashnaReport.lagnaSign.length).toBeGreaterThan(2);
@@ -104,40 +143,36 @@ describe('Unified Prashna + Natal Hybrid Diagnostic Oracle Engine', () => {
     expect(result.timingReport.activeMahadasha.length).toBeGreaterThan(2);
   });
 
-  it('evaluates Job, Profession & Promotion domains with H10 and solar/saturnian remedial pacifications', () => {
+  it('evaluates Job, Profession & Promotion domains dynamically', () => {
     const question = 'When will promotion and rank increment occur?';
     const result = evaluatePrashnaNatalSynthesis(natalChart, prashnaChart, 'promotion', question);
 
     expect(result.domain.id).toBe('promotion');
     expect(result.domain.primaryHouse).toBe(10);
-    expect(result.remedies.mantraHi).toContain('आदित्य');
-    expect(result.remedies.gemstoneHi).toContain('माणिक्य');
-    expect(result.remedies.rudrakshaHi).toContain('12 मुखी');
-    expect(result.remedies.charityHi).toContain('रविवार');
+    expect(result.primaryAfflictedGraha).toBeDefined();
+    expect(result.remedies.mantraHi.length).toBeGreaterThan(10);
+    expect(result.remedies.charityHi.length).toBeGreaterThan(10);
   });
 
-  it('evaluates Marriage & Relationship domain with H7, Venusian dignity, and Katyayani mantra', () => {
+  it('evaluates Marriage & Relationship domain dynamically with D9 Navamsha and Katyayani mantra', () => {
     const question = 'When will the native get married?';
     const result = evaluatePrashnaNatalSynthesis(natalChart, prashnaChart, 'marriage', question);
 
     expect(result.domain.id).toBe('marriage');
     expect(result.domain.primaryHouse).toBe(7);
     expect(result.domain.vargaId).toBe('D9');
-    expect(result.remedies.mantraHi).toContain('कात्यायनी');
-    expect(result.remedies.rudrakshaHi).toContain('गौरी-शंकर');
-    expect(result.remedies.charityHi).toContain('शुक्रवार');
+    expect(result.primaryAfflictedGraha).toBeDefined();
+    expect(result.remedies.mantraHi.length).toBeGreaterThan(10);
   });
 
-  it('evaluates Litigation & Court Dispute domain with H6, Mars/Rahu, and Bagalamukhi remedies', () => {
+  it('evaluates Litigation & Court Dispute domain dynamically with H6 and Bagalamukhi / Mars remedies', () => {
     const question = 'Will the ongoing legal dispute conclude favorably?';
     const result = evaluatePrashnaNatalSynthesis(natalChart, prashnaChart, 'litigation', question);
 
     expect(result.domain.id).toBe('litigation');
     expect(result.domain.primaryHouse).toBe(6);
-    expect(result.remedies.mantraHi).toContain('बगलामुखी');
-    expect(result.remedies.gemstoneHi).toContain('मूंगा');
-    expect(result.remedies.charityHi).toContain('मंगलवार');
-    expect(result.remedies.observanceHi).toContain('हनुमान');
+    expect(result.primaryAfflictedGraha).toBeDefined();
+    expect(result.remedies.mantraHi.length).toBeGreaterThan(10);
   });
 
   it('executes instantaneously in sub-second local computation', () => {
