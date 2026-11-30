@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BookOpen, CalendarDays, ChevronDown, ChevronRight, Clock3, Compass, FileText, Home, Menu, MoonStar, Orbit, Plus, Search, Settings, Sparkles, Sun, X } from 'lucide-react';
 import type { BirthInput } from '../../astro/types';
+import type { LucideIcon } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 interface AndroidNavigationDrawerProps {
@@ -19,7 +20,10 @@ interface AndroidNavigationDrawerProps {
   onOpenCommandPalette?: () => void;
 }
 
-const groups = [
+type DrawerItem = { view: string; sub?: string; labelHi: string; labelEn: string; icon: LucideIcon };
+type DrawerGroup = { id: string; titleHi: string; titleEn: string; items: DrawerItem[] };
+
+const groups: DrawerGroup[] = [
   { id: 'charts', titleHi: 'कुंडली एवं ग्रह स्थिति', titleEn: 'Kundali & Planets', items: [
     { view: 'home', labelHi: 'होम डैशबोर्ड', labelEn: 'Home Dashboard', icon: Home },
     { view: 'vedic-horoscope', labelHi: 'जन्म कुंडली', labelEn: 'Birth Chart', icon: Compass },
