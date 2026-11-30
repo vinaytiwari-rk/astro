@@ -14136,3 +14136,29 @@ h1, h2, h3, h4, .serif-heading {
 .av-android-settings-toggle input { width: 19px; height: 19px; accent-color: #806039; }
 .av-android-settings-note { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 16px 0; color: #8c795d; font-size: 10px; }
 @media (min-width: 600px) { .av-android-settings { padding: 24px 22px 50px; } .av-android-settings-section { padding: 18px; } }
+
+/* Android native birth profile manager */
+.av-android-profiles { width: min(100%, 760px); min-height: 100%; margin: 0 auto; padding: 16px 14px calc(100px + env(safe-area-inset-bottom)); color: #4d3824; }
+.av-android-profiles-header { display: flex; align-items: center; gap: 12px; margin-bottom: 17px; }
+.av-android-profiles-header > button { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid #e6d9c6; border-radius: 12px; color: #755b37; background: #fffaf0; }
+.av-android-profiles-header > div { flex: 1; }
+.av-android-profiles-header > div > span { color: #a18458; font-size: 9px; font-weight: 850; letter-spacing: .12em; }
+.av-android-profiles-header h1 { margin: 2px 0 0; color: #4a3521; font-size: 22px; font-weight: 850; }
+.av-android-profiles-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 13px; color: #806039; background: #f5ead5; }
+.av-android-profiles-summary { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 13px; border: 1px solid #e7d7bb; border-radius: 14px; color: #806039; background: linear-gradient(135deg, #fff8e9, #fffefa); }
+.av-android-profiles-summary > div { display: flex; flex: 1; flex-direction: column; gap: 3px; }
+.av-android-profiles-summary strong { color: #4e3924; font-size: 12px; }
+.av-android-profiles-summary small { color: #98866e; font-size: 9px; }
+.av-android-profiles-summary button { display: flex; align-items: center; gap: 5px; padding: 8px 10px; border: 1px solid #dfc99f; border-radius: 9px; color: #fffaf0; background: #806039; font-size: 10px; font-weight: 800; }
+.av-android-profiles-list { display: flex; flex-direction: column; gap: 9px; }
+.av-android-profile-card { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid #e9dfd0; border-radius: 13px; background: #fffefa; }
+.av-android-profile-card.is-active { border-color: #c8ad7b; background: #fffaf0; box-shadow: 0 0 0 1px rgba(200, 173, 123, .16); }
+.av-android-profile-avatar { display: grid; width: 37px; height: 37px; flex: 0 0 auto; place-items: center; border-radius: 12px; color: #806039; background: #f4ead8; }
+.av-android-profile-details { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.av-android-profile-details strong { overflow: hidden; color: #4e3924; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.av-android-profile-details span { overflow: hidden; color: #96846b; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.av-android-profile-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+.av-android-profile-actions button { display: grid; min-width: 32px; min-height: 32px; place-items: center; padding: 0 8px; border: 1px solid #e5d7c1; border-radius: 8px; color: #765a34; background: #fffdf8; font-size: 9px; font-weight: 800; }
+.av-android-profile-active { display: flex; align-items: center; gap: 3px; color: #68804c; font-size: 9px; font-weight: 850; }
+.av-android-profiles-note { margin: 14px 3px; color: #98866e; font-size: 9px; line-height: 1.5; }
+@media (min-width: 600px) { .av-android-profiles { padding: 24px 22px 50px; } }
