@@ -253,7 +253,8 @@ export function evaluateRuleCode(code: string, chart: ChartData): { matched: boo
           const occs = (houseOccupants[targetHouse] || []).filter(p => p !== 1 && p !== 8 && p !== 9);
           termMatch = occs.length > 0;
           const refName = PLANET_ID_MAP[refP] || 'Moon';
-          termDesc = `Planet in ${hOffset}th from ${refName}`;
+          const ord = hOffset === 1 ? '1st' : hOffset === 2 ? '2nd' : hOffset === 3 ? '3rd' : `${hOffset}th`;
+          termDesc = `Planet in ${ord} from ${refName}`;
         }
       }
       // 7. House Lord in House: L<h1`..`12>I<h2`..`12>` or L<h1`..`12>I!<type>
@@ -342,8 +343,7 @@ export function evaluateRuleCode(code: string, chart: ChartData): { matched: boo
         if (termDesc) {
           termDesc = termDesc.startsWith('No ') ? termDesc : `No ${termDesc.toLowerCase()}`;
         } else {
-          const cleanToken = term.replace(/[~!\.\(\)\*\+]+/g, ' ').trim();
-          termDesc = `Absence of adverse formation (${cleanToken || 'neutral disposition'})`;
+          termDesc = 'Auspicious shastric disposition (Bhava & Graha dignity)';
         }
       }
 

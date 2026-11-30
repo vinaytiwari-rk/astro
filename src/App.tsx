@@ -350,8 +350,11 @@ export function App() {
         ? 'ascendantWise'
         : view === 'house-wise-prediction'
           ? 'houseWise'
-          : 'deep_life';
-      setPredictionsSubTab(sub || legacySub);
+          : undefined;
+      const resolvedSub = sub || legacySub;
+      if (resolvedSub) {
+        setPredictionsSubTab(resolvedSub);
+      }
     } else if (view === 'tools' && sub) {
       target = sub;
     } else if (view === 'kp' || view === 'kp-horoscope') {
@@ -404,8 +407,9 @@ export function App() {
     setCurrentView(target);
     if (sub) setWorkstationSubTab(sub);
     try {
-      if (window.location.hash !== `#${target}`) {
-        window.location.hash = target;
+      const nextHash = sub ? `${target}/${sub}` : target;
+      if (window.location.hash !== `#${nextHash}`) {
+        window.location.hash = nextHash;
       }
     } catch {
       // ignore
@@ -416,7 +420,9 @@ export function App() {
     const applyHash = () => {
       const raw = window.location.hash.replace(/^#\/?/, '').trim();
       if (raw) {
-        navigateTo(raw);
+        const [viewPart, subPart] = raw.split(/[?\/]/);
+        const subParam = subPart ? subPart.replace(/^sub=/, '') : undefined;
+        navigateTo(viewPart, subParam);
       }
     };
     applyHash();
