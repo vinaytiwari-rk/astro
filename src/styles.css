@@ -13706,3 +13706,171 @@ h1, h2, h3, h4, .serif-heading {
   .av-mobile-kundali { padding-right: 22px; padding-left: 22px; }
   .av-mobile-kundali-svg .vedic-chart-svg { max-width: 500px; }
 }
+
+/* Dedicated Android planetary details */
+.av-mobile-planets {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 18px 14px calc(96px + env(safe-area-inset-bottom));
+  color: var(--text);
+}
+.av-mobile-planets-heading { margin: 3px 2px 16px; }
+.av-mobile-planets-heading h1 {
+  margin: 6px 0 3px;
+  color: #382719;
+  font-size: 25px;
+  font-weight: 850;
+}
+.av-mobile-planets-heading p { margin: 0; color: #796b5c; font-size: 11px; }
+.av-mobile-planet-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 0 12px;
+  border: 1px solid #e8dbc5;
+  border-radius: 13px;
+  color: #98733a;
+  background: #fffefa;
+}
+.av-mobile-planet-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #493522;
+  background: transparent;
+  font-size: 12px;
+}
+.av-mobile-planet-picker {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 1px 12px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.av-mobile-planet-picker button {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  min-width: 83px;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+  padding: 10px;
+  border: 1px solid #e8dbc5;
+  border-radius: 12px;
+  color: #513a24;
+  background: #fffefa;
+  text-align: left;
+}
+.av-mobile-planet-picker button strong { font-size: 12px; }
+.av-mobile-planet-picker button span { color: #8a7964; font-size: 9px; }
+.av-mobile-planet-picker button small { color: #985b20; font-size: 9px; font-weight: 800; }
+.av-mobile-planet-picker button.is-active {
+  border-color: #a67a34;
+  color: #fff9e9;
+  background: linear-gradient(145deg, #56396f, #35245d);
+}
+.av-mobile-planet-picker button.is-active span,
+.av-mobile-planet-picker button.is-active small { color: #eadbb9; }
+.av-mobile-planet-empty { color: #7b6c59; font-size: 12px; }
+.av-mobile-selected-planet,
+.av-mobile-planet-facts {
+  overflow: hidden;
+  margin-bottom: 12px;
+  border: 1px solid #e7d9c2;
+  border-radius: 17px;
+  background: #fffefa;
+  box-shadow: 0 5px 18px rgba(82, 55, 24, .05);
+}
+.av-mobile-selected-planet { padding: 15px; }
+.av-mobile-selected-planet-top { display: flex; align-items: center; justify-content: space-between; }
+.av-mobile-selected-planet-top h2 { margin: 4px 0 2px; color: #3d2a1a; font-size: 22px; font-weight: 850; }
+.av-mobile-selected-planet-top p { margin: 0; color: #78664e; font-size: 11px; }
+.av-mobile-planet-symbol {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 15px;
+  color: #946b2d;
+  background: #f7edda;
+}
+.av-mobile-planet-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
+.av-mobile-planet-chips span {
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: #64451f;
+  background: #f7f0e4;
+  font-size: 9px;
+  font-weight: 750;
+}
+.av-mobile-planet-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 12px 0; }
+.av-mobile-planet-tabs button {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #e8dbc5;
+  border-radius: 11px;
+  color: #6e5b43;
+  background: #fffefa;
+  font-size: 11px;
+  font-weight: 750;
+}
+.av-mobile-planet-tabs button.is-active {
+  border-color: #a77b37;
+  color: #fff8e8;
+  background: #50356a;
+}
+.av-mobile-planet-facts { padding: 14px; }
+.av-mobile-planet-facts-title { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #98733a; }
+.av-mobile-planet-facts-title h3 { margin: 0; color: #3d2a1a; font-size: 14px; font-weight: 850; }
+.av-mobile-planet-fact-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid #f0e7d8;
+}
+.av-mobile-planet-fact-row span { color: #81705b; font-size: 10px; }
+.av-mobile-planet-fact-row strong { max-width: 58%; color: #4e3925; font-size: 10px; text-align: right; }
+.av-mobile-aspect-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid #f0e7d8;
+}
+.av-mobile-aspect-row > div { display: flex; flex-direction: column; gap: 3px; }
+.av-mobile-aspect-row strong { color: #4e3925; font-size: 11px; }
+.av-mobile-aspect-row span,
+.av-mobile-aspect-row small { color: #81705b; font-size: 9px; }
+.av-mobile-planet-no-aspects { color: #81705b; font-size: 11px; }
+.av-mobile-planet-disclaimer { margin: 4px 3px 0; color: #887a68; font-size: 9px; line-height: 1.5; }
+.av-mobile-planetary-cta {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 13px;
+  padding: 14px;
+  border: 1px solid #e7d9c2;
+  border-radius: 15px;
+  color: #65441f;
+  background: #fff8eb;
+  text-align: left;
+}
+.av-mobile-planetary-cta span { display: flex; flex-direction: column; gap: 4px; }
+.av-mobile-planetary-cta strong { color: #4a321d; font-size: 12px; }
+.av-mobile-planetary-cta small { color: #806c53; font-size: 10px; }
+@media (min-width: 600px) {
+  .av-mobile-planets { padding-right: 22px; padding-left: 22px; }
+}
