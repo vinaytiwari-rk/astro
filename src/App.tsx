@@ -473,7 +473,6 @@ export function App() {
             profiles={profiles}
             onSelectProfile={(id) => setActiveId(id)}
             onOpenEditor={() => setEditorOpen(true)}
-            onOpenProfiles={() => navigateTo('android-profiles')}
             onNewKundli={() => {
               const newChart = createNowPrashnaInput();
               newChart.id = `kundli-${Date.now()}`;
@@ -556,6 +555,7 @@ export function App() {
             profiles={profiles}
             onSelectProfile={(id) => setActiveId(id)}
             onOpenEditor={() => setEditorOpen(true)}
+            onOpenProfiles={() => navigateTo('android-profiles')}
             onNewKundli={() => {
               const newChart = createNowPrashnaInput();
               newChart.id = `kundli-${Date.now()}`;
