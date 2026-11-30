@@ -19,6 +19,7 @@ import { MobileDashaScreen } from './mobile/screens/MobileDashaScreen';
 import { MobilePredictionsScreen } from './mobile/screens/MobilePredictionsScreen';
 import { AndroidNavigationDrawer } from './mobile/components/AndroidNavigationDrawer';
 import { AndroidSettingsScreen } from './mobile/screens/AndroidSettingsScreen';
+import { AndroidProfilesScreen } from './mobile/screens/AndroidProfilesScreen';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
@@ -472,6 +473,7 @@ export function App() {
             profiles={profiles}
             onSelectProfile={(id) => setActiveId(id)}
             onOpenEditor={() => setEditorOpen(true)}
+            onOpenProfiles={() => navigateTo('android-profiles')}
             onNewKundli={() => {
               const newChart = createNowPrashnaInput();
               newChart.id = `kundli-${Date.now()}`;
@@ -597,6 +599,24 @@ export function App() {
         <div className="workspace-shell">
           <main className={currentView === 'workstation' ? 'main-content is-av-desktop' : 'main-content'}>
             <React.Suspense fallback={<ViewLoadingFallback />}>
+            {currentView === 'android-profiles' && Capacitor.getPlatform() === 'android' && (
+              <AndroidProfilesScreen
+                profiles={profiles}
+                activeInput={activeInput}
+                onSelectProfile={(id) => setActiveId(id)}
+                onOpenEditor={() => setEditorOpen(true)}
+                onNewProfile={() => {
+                  const newChart = createNowPrashnaInput();
+                  newChart.id = `kundli-${Date.now()}`;
+                  newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
+                  setProfiles((prev) => [newChart, ...prev]);
+                  setActiveId(newChart.id);
+                  setEditorOpen(true);
+                }}
+                onBack={() => navigateTo('home')}
+              />
+            )}
+
             {currentView === 'android-settings' && Capacitor.getPlatform() === 'android' && (
               <AndroidSettingsScreen
                 settings={settings}
