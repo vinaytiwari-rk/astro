@@ -18,6 +18,7 @@ import { MobilePlanetaryDetailsScreen } from './mobile/screens/MobilePlanetaryDe
 import { MobileDashaScreen } from './mobile/screens/MobileDashaScreen';
 import { MobilePredictionsScreen } from './mobile/screens/MobilePredictionsScreen';
 import { AndroidNavigationDrawer } from './mobile/components/AndroidNavigationDrawer';
+import { AndroidSettingsScreen } from './mobile/screens/AndroidSettingsScreen';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
@@ -561,7 +562,6 @@ export function App() {
               setActiveId(newChart.id);
               setEditorOpen(true);
             }}
-            onOpenSettings={() => setSettingsOpen(true)}
             onOpenBooklet={() => setBookletOpen(true)}
             onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
           />
@@ -597,6 +597,16 @@ export function App() {
         <div className="workspace-shell">
           <main className={currentView === 'workstation' ? 'main-content is-av-desktop' : 'main-content'}>
             <React.Suspense fallback={<ViewLoadingFallback />}>
+            {currentView === 'android-settings' && Capacitor.getPlatform() === 'android' && (
+              <AndroidSettingsScreen
+                settings={settings}
+                onChange={setSettings}
+                theme={theme}
+                onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
+                onBack={() => navigateTo('home')}
+              />
+            )}
+
             {currentView === 'home' && (
               Capacitor.getPlatform() === 'android' ? (
                 <MobileHomeScreen
