@@ -1,0 +1,172 @@
+[
+  {
+    "category": "Horoscope",
+    "code": "PH1",
+    "pages": 100
+  },
+  {
+    "category": "Horoscope",
+    "code": "PH2",
+    "pages": 100
+  },
+  {
+    "category": "Horoscope",
+    "code": "HC1",
+    "pages": 100
+  },
+  {
+    "category": "Horoscope",
+    "code": "HC2",
+    "pages": 250
+  },
+  {
+    "category": "Horoscope",
+    "code": "HC3",
+    "pages": 500
+  },
+  {
+    "category": "Horoscope",
+    "code": "HC4",
+    "pages": 1000
+  },
+  {
+    "category": "Horoscope",
+    "code": "KP1",
+    "pages": 100
+  },
+  {
+    "category": "Horoscope",
+    "code": "KP2",
+    "pages": 250
+  },
+  {
+    "category": "Horoscope",
+    "code": "HP1",
+    "pages": 250
+  },
+  {
+    "category": "Horoscope",
+    "code": "HP2",
+    "pages": 500
+  },
+  {
+    "category": "Horoscope",
+    "code": "HP3",
+    "pages": 1000
+  },
+  {
+    "category": "Horoscope",
+    "code": "HP4",
+    "pages": 1500
+  },
+  {
+    "category": "Horoscope",
+    "code": "HC1+",
+    "pages": 100
+  },
+  {
+    "category": "Horoscope",
+    "code": "HC2+",
+    "pages": 250
+  },
+  {
+    "category": "Horoscope",
+    "code": "HC3+",
+    "pages": 500
+  },
+  {
+    "category": "Horoscope",
+    "code": "HC4+",
+    "pages": 1000
+  },
+  {
+    "category": "Horoscope",
+    "code": "KP1+",
+    "pages": 100
+  },
+  {
+    "category": "Horoscope",
+    "code": "KP2+",
+    "pages": 250
+  },
+  {
+    "category": "Horoscope",
+    "code": "HP1+",
+    "pages": 250
+  },
+  {
+    "category": "Horoscope",
+    "code": "HP2+",
+    "pages": 500
+  },
+  {
+    "category": "Horoscope",
+    "code": "HP3+",
+    "pages": 1000
+  },
+  {
+    "category": "Horoscope",
+    "code": "HP4+",
+    "pages": 1500
+  },
+  {
+    "category": "Compatibility",
+    "code": "PC",
+    "pages": 50
+  },
+  {
+    "category": "Compatibility",
+    "code": "HM1",
+    "pages": 100
+  },
+  {
+    "category": "Compatibility",
+    "code": "HM2",
+    "pages": 200
+  },
+  {
+    "category": "Varshaphala",
+    "code": "PV",
+    "pages": 50
+  },
+  {
+    "category": "Varshaphala",
+    "code": "VC1",
+    "pages": 100
+  },
+  {
+    "category": "Varshaphala",
+    "code": "VC2",
+    "pages": 200
+  },
+  {
+    "category": "Varshaphala",
+    "code": "VP1",
+    "pages": 200
+  },
+  {
+    "category": "Varshaphala",
+    "code": "VP2",
+    "pages": 300
+  },
+  {
+    "category": "Varshaphala",
+    "code": "VC1+",
+    "pages": 100
+  },
+  {
+    "category": "Varshaphala",
+    "code": "VC2+",
+    "pages": 200
+  },
+  {
+    "category": "Varshaphala",
+    "code": "VP1+",
+    "pages": 200
+  },
+  {
+    "category": "Varshaphala",
+    "code": "VP2+",
+    "pages": 300
+  }
+]
