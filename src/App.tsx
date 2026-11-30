@@ -14,6 +14,7 @@ import { AvDesktopWorkstationHeader } from './components/layout/AvDesktopWorksta
 import { AvMobileAppShell } from './components/layout/AvMobileAppShell';
 import { MobileHomeScreen } from './mobile/screens/MobileHomeScreen';
 import { MobileKundaliScreen } from './mobile/screens/MobileKundaliScreen';
+import { MobilePlanetaryDetailsScreen } from './mobile/screens/MobilePlanetaryDetailsScreen';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
@@ -598,6 +599,7 @@ export function App() {
                   chart={chart}
                   chartStyle={settings.chartStyle}
                   onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
+                  onNavigate={navigateTo}
                 />
               ) : (
                 <OnlineJyotishVedicHoroscopeView
@@ -610,6 +612,12 @@ export function App() {
                   onNavigate={navigateTo}
                 />
               )
+            )}
+
+            {currentView === 'planetary-details' && (
+              Capacitor.getPlatform() === 'android'
+                ? <MobilePlanetaryDetailsScreen chart={chart} />
+                : <CalculationsDossierView chart={chart} activeInput={activeInput} settings={settings} onNavigate={navigateTo} />
             )}
 
             {currentView === 'calculations' && (
