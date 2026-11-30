@@ -3,11 +3,13 @@ import { ArrowLeftRight, ChartNoAxesCombined, Info, Layers3 } from 'lucide-react
 import { DIVISIONAL_META } from '../../astro/constants';
 import type { ChartData, ChartStyle, DivisionalChartId } from '../../astro/types';
 import { VedicChartSvg, type ChartBadgeItem } from '../../components/VedicChartSvg';
+import { ArrowRight } from 'lucide-react';
 
 interface MobileKundaliScreenProps {
   chart: ChartData;
   chartStyle: ChartStyle;
   onChangeChartStyle: (style: ChartStyle) => void;
+  onNavigate: (view: string, sub?: string) => void;
 }
 
 const VARGA_IDS: DivisionalChartId[] = [
@@ -21,6 +23,7 @@ export const MobileKundaliScreen: React.FC<MobileKundaliScreenProps> = ({
   chart,
   chartStyle,
   onChangeChartStyle,
+  onNavigate,
 }) => {
   const [selectedVarga, setSelectedVarga] = useState<DivisionalChartId>('D1');
   const selectedChart = chart.divisionalCharts[selectedVarga];
@@ -113,6 +116,11 @@ export const MobileKundaliScreen: React.FC<MobileKundaliScreenProps> = ({
           <span>{selectedMeta?.signification ?? selectedChart.signification}</span>
         </div>
       </section>
+
+      <button type="button" className="av-mobile-planetary-cta" onClick={() => onNavigate('planetary-details')}>
+        <span><strong>ग्रहों की विस्तृत स्थिति</strong><small>राशि, भाव, नक्षत्र, अंश और दृष्टियाँ</small></span>
+        <ArrowRight size={18} />
+      </button>
 
       <section className="av-mobile-planet-table-card">
         <div className="av-mobile-planet-table-heading">
