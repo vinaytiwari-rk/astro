@@ -16,14 +16,12 @@ const PLANET_ORDER: PlanetId[] = [
 export const MobilePlanetaryDetailsScreen: React.FC<MobilePlanetaryDetailsScreenProps> = ({ chart }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
-  const [selectedPlanetId, setSelectedPlanetId] = useState<PlanetId>(
-    (chart.planets.find((planet) => planet.id === 'Sun')?.id ?? chart.planets[0]?.id ?? 'Sun') as PlanetId
-  );
+  const [selectedPlanetId, setSelectedPlanetId] = useState<PlanetId>('Sun');
   const [search, setSearch] = useState('');
   const [activeSection, setActiveSection] = useState<'details' | 'aspects'>('details');
 
   const planets = useMemo(() => {
-    const ordered = chart.planets.filter((planet) => planet.id !== 'Asc').sort((a, b) => PLANET_ORDER.indexOf(a.id) - PLANET_ORDER.indexOf(b.id));
+    const ordered = chart.planets.filter((planet) => planet.id !== 'Asc').sort((a, b) => PLANET_ORDER.indexOf(a.id as PlanetId) - PLANET_ORDER.indexOf(b.id as PlanetId));
     const query = search.trim().toLocaleLowerCase();
     if (!query) return ordered;
     return ordered.filter((planet) => [
@@ -79,7 +77,7 @@ export const MobilePlanetaryDetailsScreen: React.FC<MobilePlanetaryDetailsScreen
             key={planet.id}
             type="button"
             className={selectedPlanet.id === planet.id ? 'is-active' : ''}
-            onClick={() => setSelectedPlanetId(planet.id)}
+            onClick={() => setSelectedPlanetId(planet.id as PlanetId)}
           >
             <strong>{trPlanet(planet.id, lang)}</strong>
             <span>{trSign(planet.signIndex, lang)} · {planet.houseNumber}</span>
