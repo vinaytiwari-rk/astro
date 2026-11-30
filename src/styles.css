@@ -13269,3 +13269,219 @@ h1, h2, h3, h4, .serif-heading {
 }
 
 
+
+
+/* Dedicated Android home dashboard */
+.av-mobile-home {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 18px 16px calc(92px + env(safe-area-inset-bottom));
+  color: var(--text);
+}
+.av-mobile-home-welcome {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 4px 0 18px;
+}
+.av-mobile-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8b641e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .035em;
+}
+.av-mobile-home-welcome h1 {
+  margin: 7px 0 4px;
+  color: #382719;
+  font-size: clamp(23px, 6vw, 29px);
+  line-height: 1.15;
+  font-weight: 800;
+}
+.av-mobile-home-welcome p {
+  margin: 0;
+  color: #786b5d;
+  font-size: 12px;
+}
+.av-mobile-edit-profile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e7d7b9;
+  border-radius: 14px;
+  color: #80531d;
+  background: #fffaf0;
+}
+.av-mobile-birth-card {
+  overflow: hidden;
+  padding: 17px;
+  border: 1px solid #e7d6b6;
+  border-radius: 19px;
+  background: linear-gradient(135deg, #fffdf7 0%, #f7edda 100%);
+  box-shadow: 0 8px 24px rgba(89, 57, 22, .07);
+}
+.av-mobile-birth-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #7d6a53;
+  font-size: 11px;
+  font-weight: 700;
+}
+.av-mobile-profile-count {
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: #79551c;
+  background: #f1e3c6;
+}
+.av-mobile-birth-card > strong {
+  display: block;
+  color: #3d2818;
+  font-size: 20px;
+}
+.av-mobile-birth-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 9px;
+  color: #665644;
+  font-size: 12px;
+}
+.av-mobile-birth-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.av-mobile-birth-place {
+  margin-top: 5px;
+  color: #806d59;
+  font-size: 11px;
+}
+.av-mobile-chart-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(151, 116, 59, .2);
+}
+.av-mobile-chart-facts div,
+.av-mobile-panchang-grid div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.av-mobile-chart-facts span,
+.av-mobile-panchang-grid span {
+  color: #8a7965;
+  font-size: 10px;
+}
+.av-mobile-chart-facts strong {
+  overflow: hidden;
+  color: #4b321b;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.av-mobile-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 23px 2px 12px;
+  color: #8c6828;
+}
+.av-mobile-section-heading h2 {
+  margin: 4px 0 0;
+  color: #382719;
+  font-size: 18px;
+  font-weight: 800;
+}
+.av-mobile-section-heading.compact {
+  margin: 0 0 14px;
+}
+.av-mobile-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.av-mobile-quick-card {
+  position: relative;
+  display: flex;
+  min-height: 136px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1px solid #eadcc5;
+  border-radius: 17px;
+  background: #fffefa;
+  color: #3d2b1c;
+  text-align: left;
+  box-shadow: 0 4px 14px rgba(89, 57, 22, .045);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.av-mobile-quick-card:active {
+  transform: scale(.985);
+  box-shadow: 0 2px 7px rgba(89, 57, 22, .08);
+}
+.av-mobile-quick-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  color: #8b611d;
+  background: #f7edd8;
+}
+.av-mobile-quick-title {
+  font-size: 14px;
+  font-weight: 800;
+}
+.av-mobile-quick-subtitle {
+  max-width: 88%;
+  margin-top: 4px;
+  color: #81715f;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.av-mobile-quick-arrow {
+  position: absolute;
+  right: 12px;
+  bottom: 13px;
+  color: #b18a47;
+}
+.av-mobile-panchang-card {
+  margin-top: 15px;
+  padding: 16px;
+  border: 1px solid #e9dcc6;
+  border-radius: 18px;
+  background: #fffefa;
+}
+.av-mobile-panchang-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px 12px;
+}
+.av-mobile-panchang-grid strong {
+  color: #4b321b;
+  font-size: 12px;
+}
+.av-mobile-home-note {
+  margin: 13px 4px 0;
+  color: #938575;
+  font-size: 10px;
+  line-height: 1.5;
+}
+@media (min-width: 700px) {
+  .av-mobile-home { padding-right: 24px; padding-left: 24px; }
+  .av-mobile-quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
