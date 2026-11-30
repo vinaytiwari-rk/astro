@@ -9,7 +9,7 @@ export type WorksheetId =
   | 'yogas_research'
   | 'matchmaking'
   | 'ephemeris_panchang'
-  | 'custom';
+  | 'oracle';
 
 export type CustomWidgetId =
   | 'd1_chart'
@@ -99,5 +99,5 @@ export const WORKSHEET_TABS: Array<{ id: WorksheetId; labelEn: string; labelHi: 
   { id: 'yogas_research', labelEn: '6. Yogas & Classical Systems', labelHi: '6. योग, पद्धतियां व शोध', shortcut: 'F6' },
   { id: 'matchmaking', labelEn: '7. Matchmaking & Synastry', labelHi: '7. विवाह मिलान व दशकूट', shortcut: 'F7' },
   { id: 'ephemeris_panchang', labelEn: '8. Ephemeris & Panchanga', labelHi: '8. पंचांग व ग्रह स्पष्ट', shortcut: 'F8' },
-  { id: 'custom', labelEn: '9. Custom Builder', labelHi: '9. कस्टम वर्कशीट', shortcut: 'F9' },
+  { id: 'oracle', labelEn: '9. Prashna & Natal Oracle', labelHi: '9. प्रश्न-जन्म समन्वित निदान', shortcut: 'F9' },
 ];

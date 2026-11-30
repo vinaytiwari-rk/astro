@@ -4,12 +4,12 @@ import type { AppLanguage } from '../../i18n/translations';
 import { DashaView } from '../DashaView';
 import { AvRasiPane, AvVargaPane } from './AvChartPaneWidget';
 import {
-  CustomBuilderWorksheet,
   EphemerisWorksheet,
   MatchmakingWorksheet,
   ResearchAndSystemsWorksheet,
   VargasWorksheet,
 } from './AvSpecialWorksheets';
+import { PrashnaNatalOracleWorksheet } from './PrashnaNatalOracleWorksheet';
 import {
   AshtakavargaSavWidget,
   BhavabalaWidget,
@@ -141,13 +141,13 @@ export const AvAstroVibeWorkstation: React.FC<AvAstroVibeWorkstationProps> = ({
         <EphemerisWorksheet chart={chart} settings={settings} lang={lang} />
       )}
 
-      {activeWorksheet === 'custom' && (
-        <CustomBuilderWorksheet
+      {activeWorksheet === 'oracle' && (
+        <PrashnaNatalOracleWorksheet
           chart={chart}
-          chartStyle={settings.chartStyle}
+          profiles={profiles}
+          settings={settings}
           lang={lang}
-          displayOptions={displayOptions}
-          onUpdateDisplayOptions={setDisplayOptions}
+          onAddAndLoadProfile={onAddAndLoadProfile}
         />
       )}
     </div>

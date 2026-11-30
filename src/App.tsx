@@ -246,7 +246,7 @@ export function App() {
       F6: 'yogas_research',
       F7: 'matchmaking',
       F8: 'ephemeris_panchang',
-      F9: 'custom',
+      F9: 'oracle',
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -326,7 +326,7 @@ export function App() {
       if (sub) {
         const wsIds: WorksheetId[] = [
           'main', 'vargas', 'strengths', 'dashas', 'transits',
-          'yogas_research', 'matchmaking', 'ephemeris_panchang', 'custom',
+          'yogas_research', 'matchmaking', 'ephemeris_panchang', 'oracle',
         ];
         if (wsIds.includes(sub as WorksheetId)) {
           setActiveWorksheet(sub as WorksheetId);
