@@ -7,6 +7,7 @@ interface AndroidNavigationDrawerProps {
   open: boolean;
   onClose: () => void;
   currentView: string;
+  currentSubTab?: string;
   onNavigate: (view: string, sub?: string) => void;
   activeInput: BirthInput;
   profiles: BirthInput[];
@@ -49,7 +50,7 @@ const groups = [
 ];
 
 export const AndroidNavigationDrawer: React.FC<AndroidNavigationDrawerProps> = ({
-  open, onClose, currentView, onNavigate, activeInput, profiles, onSelectProfile,
+  open, onClose, currentView, currentSubTab, onNavigate, activeInput, profiles, onSelectProfile,
   onOpenEditor, onNewKundli, onOpenSettings, onOpenBooklet, onOpenCommandPalette,
 }) => {
   const { lang } = useLanguage();
@@ -82,7 +83,7 @@ export const AndroidNavigationDrawer: React.FC<AndroidNavigationDrawerProps> = (
               </button>
               {isOpen && <div className="av-android-drawer-items">{group.items.map((item) => {
                 const Icon = item.icon;
-                const active = currentView === item.view && (item.sub ? currentView !== 'predictions' || true : true);
+                const active = currentView === item.view && (!item.sub || item.sub === currentSubTab);
                 return <button key={item.view + (item.sub ?? '')} type="button" className={`av-android-drawer-item ${active ? 'is-active' : ''}`} onClick={() => go(item.view, item.sub)}><Icon size={16} /><span>{isHi ? item.labelHi : item.labelEn}</span><ChevronRight size={14} /></button>;
               })}</div>}
             </section>;
