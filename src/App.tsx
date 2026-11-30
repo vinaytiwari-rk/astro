@@ -16,6 +16,7 @@ import { MobileHomeScreen } from './mobile/screens/MobileHomeScreen';
 import { MobileKundaliScreen } from './mobile/screens/MobileKundaliScreen';
 import { MobilePlanetaryDetailsScreen } from './mobile/screens/MobilePlanetaryDetailsScreen';
 import { MobileDashaScreen } from './mobile/screens/MobileDashaScreen';
+import { MobilePredictionsScreen } from './mobile/screens/MobilePredictionsScreen';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
@@ -664,12 +665,19 @@ export function App() {
             )}
 
             {currentView === 'predictions' && (
-              <PredictionsView
-                chart={chart}
-                chartStyle={settings.chartStyle}
-                activeSubTab={predictionsSubTab}
-                onSelectSubTab={setPredictionsSubTab}
-              />
+              Capacitor.getPlatform() === 'android'
+                ? <MobilePredictionsScreen
+                    chart={chart}
+                    chartStyle={settings.chartStyle}
+                    activeSubTab={predictionsSubTab}
+                    onSelectSubTab={setPredictionsSubTab}
+                  />
+                : <PredictionsView
+                    chart={chart}
+                    chartStyle={settings.chartStyle}
+                    activeSubTab={predictionsSubTab}
+                    onSelectSubTab={setPredictionsSubTab}
+                  />
             )}
 
             {(currentView === 'dossier' || currentView === 'life-dossier') && (
