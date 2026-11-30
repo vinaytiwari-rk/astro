@@ -10667,6 +10667,115 @@ h1, h2, h3, h4, .serif-heading {
   color: #fef3c7;
 }
 
+/* Row 1 Quick Utilities & Toolbar (Search, Portal, Palette, Lang, Settings) */
+.av-toolbar-quick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+
+.av-quick-search-btn,
+.av-portal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 5px;
+  border: 1px solid rgba(254, 243, 199, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--pl-header-text, #fef3c7);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.12s ease;
+}
+
+.av-quick-search-btn:hover,
+.av-portal-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.av-palette-picker-wrap {
+  position: relative;
+}
+
+.av-palette-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 5px;
+  border: 1px solid rgba(254, 243, 199, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--pl-header-text, #fef3c7);
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 140px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  transition: all 0.12s ease;
+}
+
+.av-palette-pill:hover,
+.av-palette-pill.is-active {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.av-palette-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid;
+  flex-shrink: 0;
+}
+
+.av-palette-lbl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.av-palette-icon {
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.av-lang-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(254, 243, 199, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--pl-header-text, #fef3c7);
+}
+
+.av-lang-globe {
+  color: var(--pl-header-text, #fef3c7);
+  flex-shrink: 0;
+}
+
+.av-lang-select {
+  background: transparent !important;
+  border: none !important;
+  color: var(--pl-header-text, #fef3c7) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 0 !important;
+  height: 20px !important;
+  cursor: pointer;
+  outline: none;
+}
+
 /* ============================================================== */
 /* AV ASTRO VIBE MODERN CONTROL STRIP & TOOLBAR (ROW 2)            */
 /* ============================================================== */

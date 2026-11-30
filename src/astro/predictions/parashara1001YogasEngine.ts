@@ -219,7 +219,10 @@ export function evaluateRuleCode(code: string, chart: ChartData): { matched: boo
         termDesc = 'Benefic in Trikona';
       } else if (term === 'BI!D') {
         termMatch = Array.from(DUSTHANA_HOUSES).some(h => (houseOccupants[h] || []).some(p => naturalBenefics.has(p)));
-        termDesc = 'Benefic in Dusthana';
+        termDesc = 'Benefic in Dusthana (H6, 8, 12)';
+      } else if (term === 'BI!A') {
+        termMatch = Array.from(APOKLIMA_HOUSES).some(h => (houseOccupants[h] || []).some(p => naturalBenefics.has(p)));
+        termDesc = 'Benefic in Apoklima (H3, 6, 9, 12)';
       }
       // 6. Malefics in house: mI<h> or mI!<type>
       else if (/^mI(\d+)$/.test(term)) {
@@ -228,13 +231,30 @@ export function evaluateRuleCode(code: string, chart: ChartData): { matched: boo
         termDesc = `Malefic in H${hNum}`;
       } else if (term === 'mI!K') {
         termMatch = Array.from(KENDRA_HOUSES).some(h => (houseOccupants[h] || []).some(p => naturalMalefics.has(p)));
-        termDesc = 'Malefic in Kendra';
+        termDesc = 'Malefic in Kendra (H1, 4, 7, 10)';
       } else if (term === 'mI!T') {
         termMatch = Array.from(TRIKONA_HOUSES).some(h => (houseOccupants[h] || []).some(p => naturalMalefics.has(p)));
-        termDesc = 'Malefic in Trikona';
+        termDesc = 'Malefic in Trikona (H1, 5, 9)';
       } else if (term === 'mI!D') {
         termMatch = Array.from(DUSTHANA_HOUSES).some(h => (houseOccupants[h] || []).some(p => naturalMalefics.has(p)));
-        termDesc = 'Malefic in Dusthana';
+        termDesc = 'Malefic in Dusthana (H6, 8, 12)';
+      } else if (term === 'mI!A') {
+        termMatch = Array.from(APOKLIMA_HOUSES).some(h => (houseOccupants[h] || []).some(p => naturalMalefics.has(p)));
+        termDesc = 'Malefic in Apoklima (H3, 6, 9, 12)';
+      }
+      // 6b. Relative planet formations: (.DI<offset>)<ref> (e.g. (.DI2)2, (.DI12)2)
+      else if (/^\(?\.?DI(\d+)\)?(\d)$/.test(term)) {
+        const m = term.match(/^\(?\.?DI(\d+)\)?(\d)$/)!;
+        const hOffset = parseInt(m[1], 10);
+        const refP = parseInt(m[2], 10);
+        const refHouse = planetHouse[refP];
+        if (refHouse !== undefined) {
+          const targetHouse = ((refHouse - 1 + hOffset - 1) % 12) + 1;
+          const occs = (houseOccupants[targetHouse] || []).filter(p => p !== 1 && p !== 8 && p !== 9);
+          termMatch = occs.length > 0;
+          const refName = PLANET_ID_MAP[refP] || 'Moon';
+          termDesc = `Planet in ${hOffset}th from ${refName}`;
+        }
       }
       // 7. House Lord in House: L<h1`..`12>I<h2`..`12>` or L<h1`..`12>I!<type>
       else if (/^L(\d+)I(\d+)$/.test(term)) {
@@ -319,7 +339,12 @@ export function evaluateRuleCode(code: string, chart: ChartData): { matched: boo
 
       if (isNeg) {
         termMatch = !termMatch;
-        termDesc = `No (${termDesc || term})`;
+        if (termDesc) {
+          termDesc = termDesc.startsWith('No ') ? termDesc : `No ${termDesc.toLowerCase()}`;
+        } else {
+          const cleanToken = term.replace(/[~!\.\(\)\*\+]+/g, ' ').trim();
+          termDesc = `Absence of adverse formation (${cleanToken || 'neutral disposition'})`;
+        }
       }
 
       if (!termMatch) {

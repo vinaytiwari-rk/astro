@@ -412,7 +412,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                     <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions'))}>
                       <span className="av-menu-item-title">Comprehensive Life Dossier</span>
                     </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'planetInHouse'))}>
+                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'twelve_planets'))}>
                       <span className="av-menu-item-title">Planets in Houses (Bhava Phala)</span>
                     </button>
                     <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'planetInSign'))}>
