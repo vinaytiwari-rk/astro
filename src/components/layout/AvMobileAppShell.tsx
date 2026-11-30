@@ -10,6 +10,7 @@ import {
   Heart,
   Home,
   Layers,
+  Menu,
   Moon,
   Palette,
   Plus,
@@ -43,6 +44,7 @@ export interface AvMobileAppShellProps {
   onOpenCommandPalette?: () => void;
   onOpenExplorer?: (tab: 'graha' | 'bhava') => void;
   onOpenKpQuickBox?: () => void;
+  onOpenDrawer?: () => void;
   rectifySeconds: number;
   onStepBirthSeconds: (sec: number) => void;
   onResetRectify: () => void;
@@ -63,6 +65,7 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
   onOpenCommandPalette,
   onOpenExplorer,
   onOpenKpQuickBox,
+  onOpenDrawer,
   rectifySeconds,
   onStepBirthSeconds,
   onResetRectify,
@@ -93,7 +96,7 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
   const getActiveTab = (): 'home' | 'kundli' | 'dasha' | 'predictions' | 'milan' => {
     if (currentView === 'home') return 'home';
     if (currentView === 'vedic-horoscope' || currentView === 'workstation' || currentView === 'calculations') return 'kundli';
-    if (currentView === 'dasha' || currentView === 'multi-dasha' || currentView === 'dasha-matrix-81' || currentView === 'sudarshana') return 'dasha';
+    if (currentView === 'dasha' || currentView === 'multi-dasha' || currentView === 'dashas' || currentView === 'dasha-matrix-81' || currentView === 'sudarshana') return 'dasha';
     if (currentView === 'predictions' || currentView === 'life-dossier' || currentView === 'jaimini' || currentView === 'lal-kitab' || currentView === 'nadi') return 'predictions';
     if (currentView === 'marriage-matching' || currentView === 'kundali-milan' || currentView === 'fortune-calculators') return 'milan';
     return 'home';
@@ -110,7 +113,7 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
         onNavigate('vedic-horoscope');
         break;
       case 'dasha':
-        onNavigate('dasha');
+        onNavigate('multi-dasha');
         break;
       case 'predictions':
         onNavigate('predictions', 'deep_life');
@@ -134,6 +137,17 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
       {/* ANDROID TOP APP BAR (56px)                                     */}
       {/* ============================================================== */}
       <header className="av-mobile-top-bar no-print" role="banner">
+        {/* Left Hamburger Menu Trigger */}
+        <button
+          type="button"
+          className="av-mobile-icon-btn av-mobile-menu-trigger"
+          onClick={onOpenDrawer}
+          title={isHi ? 'मुख्य मेनू' : 'Main Menu'}
+          aria-label="Open Navigation Menu"
+        >
+          <Menu size={18} />
+        </button>
+
         {/* Brand */}
         <div className="av-mobile-brand" onClick={() => onNavigate('home')}>
           <img src="/logo.png" alt="AV" className="av-mobile-logo" />
@@ -237,15 +251,15 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           {activeTab === 'predictions' && <div className="av-mobile-tab-indicator" />}
         </button>
 
-        {/* 5. Marriage Matching */}
+        {/* 5. Menu Drawer */}
         <button
           type="button"
-          className={`av-mobile-nav-tab ${activeTab === 'milan' ? 'is-active' : ''}`}
-          onClick={() => handleTabClick('milan')}
+          className="av-mobile-nav-tab"
+          onClick={onOpenDrawer}
+          title={isHi ? 'मुख्य मेनू' : 'Main Menu'}
         >
-          <Heart size={18} />
-          <span>{isHi ? 'मिलान' : 'Matching'}</span>
-          {activeTab === 'milan' && <div className="av-mobile-tab-indicator" />}
+          <Menu size={18} />
+          <span>{isHi ? 'मेनू' : 'Menu'}</span>
         </button>
       </nav>
 

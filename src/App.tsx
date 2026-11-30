@@ -357,6 +357,8 @@ export function App() {
       }
     } else if (view === 'tools' && sub) {
       target = sub;
+    } else if (view === 'dasha' || view === 'dashas') {
+      target = 'multi-dasha';
     } else if (view === 'kp' || view === 'kp-horoscope') {
       target = 'kp-horoscope';
     } else if (view === 'matching' || view === 'marriage-matching' || view === 'kundali-milan') {
@@ -522,6 +524,7 @@ export function App() {
             onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
             onOpenExplorer={(tab) => setExplorerModal({ open: true, tab })}
             onOpenKpQuickBox={() => setKpHoraryOpen(true)}
+            onOpenDrawer={() => setDrawerOpen(true)}
             rectifySeconds={rectifySeconds}
             onStepBirthSeconds={(sec) => setRectifySeconds((prev) => prev + sec)}
             onResetRectify={() => setRectifySeconds(0)}
@@ -784,7 +787,7 @@ export function App() {
               />
             )}
 
-            {currentView === 'multi-dasha' && (
+            {(currentView === 'multi-dasha' || currentView === 'dasha' || currentView === 'dashas') && (
               <MultiDashaMatrixView
                 chart={chart}
                 settings={settings}

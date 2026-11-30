@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Award,
   BookOpen,
   Calendar,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Compass,
   Edit3,
@@ -12,16 +14,18 @@ import {
   Heart,
   Home,
   Layers,
+  Palette,
   Plus,
+  Printer,
   Search,
   Settings,
   Shield,
   ShieldAlert,
   Sparkles,
   Star,
-  UserCheck,
   Users,
   X,
+  Zap,
 } from 'lucide-react';
 import { formatDateDmy } from '../../astro/time';
 import type { BirthInput, CalcSettings, ChartStyle } from '../../astro/types';
@@ -47,6 +51,23 @@ interface MobileNavDrawerProps {
   onToggleTheme: () => void;
 }
 
+interface NavDrawerItem {
+  view: string;
+  sub?: string;
+  labelEn: string;
+  labelHi: string;
+  icon: React.ReactNode;
+  badge?: string;
+}
+
+interface NavDrawerCategory {
+  id: string;
+  titleEn: string;
+  titleHi: string;
+  icon: React.ReactNode;
+  items: NavDrawerItem[];
+}
+
 export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   open,
   onClose,
@@ -68,6 +89,23 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   const { lang, setLang } = useLanguage();
   const isHi = lang === 'hi';
 
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    charts: true,
+    calculations: false,
+    dashas: true,
+    predictions: true,
+    milan: false,
+    classical: false,
+    tools: false,
+  });
+
+  const toggleSection = (id: string) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
   if (!open) return null;
 
   const handleItemClick = (view: string, sub?: string) => {
@@ -75,50 +113,101 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
     onClose();
   };
 
-  const getLinkLabel = (item: typeof navLinks[0]) => {
-    if (lang === 'hi') return item.labelHi;
-    if (lang === 'en') return item.labelEn;
-    const mapped = trNav(item.view, lang);
-    if (mapped && mapped !== item.view) return mapped;
-    return item.labelEn;
-  };
-
-  const navLinks: Array<{ view: string; sub?: string; labelEn: string; labelHi: string; icon: React.ReactNode }> = [
-    { view: 'home', labelEn: 'Home', labelHi: 'होम', icon: <Home size={16} /> },
-    { view: 'vedic-horoscope', labelEn: 'Janam Kundli (Horoscope)', labelHi: 'वैदिक जन्म कुंडली', icon: <FileText size={16} /> },
-    { view: 'calculations', labelEn: 'Astrological Calculations', labelHi: 'ज्योतिषीय गणना व तकनीकी विवरण', icon: <FileSpreadsheet size={16} /> },
-    { view: 'predictions', sub: 'deep_life', labelEn: 'Prediction', labelHi: 'फलादेश', icon: <Sparkles size={16} /> },
-    { view: 'marriage-matching', labelEn: 'Kundali Milan & Vivaha Muhurta', labelHi: 'कुण्डली मिलान व विवाह मुहूर्त', icon: <Heart size={16} /> },
-    { view: 'dual-transit', labelEn: 'Live Dual Transit & Event Machine', labelHi: 'द्वि-चक्र गोचर व टाइम मशीन', icon: <Clock size={16} /> },
-    { view: 'split-studio', labelEn: '4-Screen Split Studio Workstation', labelHi: '4-स्क्रीन ज्योतिषी वर्कस्टेशन', icon: <Compass size={16} /> },
-    { view: 'sarvatobhadra', labelEn: 'Sarvatobhadra 9x9 & Vedha', labelHi: 'सर्वतोभद्र चक्र व वेध फल', icon: <Sparkles size={16} /> },
-    { view: 'lal-kitab', labelEn: 'Lal Kitab System & Varshphal', labelHi: 'लाल किताब एवं वर्षफल', icon: <BookOpen size={16} /> },
-    { view: 'holistic-remedies', labelEn: 'Holistic Remedies & Vedic Chanting', labelHi: 'वैदिक समग्र उपचार व स्तोत्र', icon: <Heart size={16} /> },
-    { view: 'kp-horoscope', labelEn: 'KP Horoscope & Sub-Lords', labelHi: 'केपी पद्धति कुंडली', icon: <Compass size={16} /> },
-    { view: 'daily-panchanga', labelEn: "Daily Panchang & Hora", labelHi: 'दैनिक पंचांग व होरा', icon: <Calendar size={16} /> },
-    
-    { view: 'numerology', labelEn: 'Vedic Numerology (Mulank/Bhagyank)', labelHi: 'अंकज्योतिष (मूलांक, भाग्यांक व लो-शू)', icon: <Compass size={16} /> },
-    { view: 'festivals', labelEn: 'Hindu Festival Calendar 2026-2027', labelHi: 'हिंदू पर्व एवं व्रत कैलेंडर', icon: <Calendar size={16} /> },
-    { view: 'ashtakavarga', labelEn: 'Ashtakavarga Table (SAV 337)', labelHi: 'अष्टकवर्ग सारणी (SAV)', icon: <Sparkles size={16} /> },
-    { view: 'shadbala', labelEn: 'Shadbala Strengths', labelHi: 'षड्बल गणना', icon: <Sparkles size={16} /> },
-    { view: 'transit-today', labelEn: 'Live Transits (Gochar)', labelHi: 'आज का गोचर', icon: <Clock size={16} /> },
-    { view: 'baby-names', labelEn: 'Newborn Baby Names', labelHi: 'शिशु नामकरण व नामाक्षर', icon: <Star size={16} /> },
-    { view: 'gemstones', labelEn: 'Gemstone & Rudraksha', labelHi: 'वैदिक रत्न व रुद्राक्ष', icon: <Sparkles size={16} /> },
-    { view: 'choghadiya', labelEn: 'Choghadiya & Muhurta', labelHi: 'चौघड़िया मुहूर्त', icon: <Clock size={16} /> },
-    { view: 'transit-calendar', labelEn: '365-Day Transit Calendar', labelHi: '365-दिवसीय गोचर कैलेंडर', icon: <Calendar size={16} /> },
-    { view: 'financial-astrology', labelEn: 'Financial & Stock Market', labelHi: 'वित्तीय व शेयर बाजार ज्योतिष', icon: <Award size={16} /> },
-    { view: 'samudrika-shastra', labelEn: 'Samudrika & Palmistry', labelHi: 'सामुद्रिक शास्त्र व हस्तरेखा', icon: <Sparkles size={16} /> },
-    { view: 'interactive-palmistry', labelEn: 'Interactive Palmistry Q&A', labelHi: 'इंटरैक्टिव हस्तरेखा प्रश्नावली', icon: <Compass size={16} /> },
-    { view: 'fortune-calculators', labelEn: 'Relationship, Numerology & Longevity', labelHi: 'दांपत्य, अंकज्योतिष व आयुर्दाय', icon: <Heart size={16} /> },
-    { view: 'astrocartography', labelEn: 'Astrocartography (World Lines)', labelHi: 'एस्ट्रोकार्टोग्राफी (विश्व शक्ति रेखाएं)', icon: <Globe size={16} /> },
-    { view: 'celebrity-twins', labelEn: 'Celebrity Kundli Twin Matcher', labelHi: 'सेलिब्रिटी कुंडली ट्विन', icon: <Users size={16} /> },
-    { view: 'human-design', labelEn: 'Human Design & 9 Centers', labelHi: 'ह्यूमन डिज़ाइन व ९ चक्र', icon: <Layers size={16} /> },
-    { view: 'western-astrology', labelEn: 'Western Tropical Wheel', labelHi: 'पाश्चात्य 360° राशि चक्र', icon: <Compass size={16} /> },
-    { view: 'varshaphala', labelEn: 'Tajika Varshaphala (Solar Return)', labelHi: 'ताजिक वर्षफल व सौर प्रवेश', icon: <Calendar size={16} /> },
-    { view: 'life-event-timing', labelEn: 'Life Event Timing ("When will it happen?")', labelHi: 'सटीक घटना-काल ("कब क्या होगा?")', icon: <Clock size={16} /> },
-    { view: 'classical-doshas', labelEn: '18 Classical Doshas & Cancellations', labelHi: '१८ शास्त्रीय दोष व सक्रियता आयु', icon: <ShieldAlert size={16} /> },
-    { view: 'dasha-matrix-81', labelEn: '81 Dasha Combinations Matrix', labelHi: '८१ महादशा-अंतर्दशा फलकथन', icon: <Sparkles size={16} /> },
-    { view: 'kota-ayurdaya', labelEn: 'Kota Chakra, Longevity & Upagrahas', labelHi: 'कोटा चक्र, आयुर्दाय व उपग्रह', icon: <Shield size={16} /> },
+  const categories: NavDrawerCategory[] = [
+    {
+      id: 'charts',
+      titleEn: '1. Charts & Horoscopes',
+      titleHi: '१. कुंडलियां व चक्र',
+      icon: <Layers size={16} />,
+      items: [
+        { view: 'home', labelEn: 'Home Portal', labelHi: 'मुख्य पृष्ठ (होम)', icon: <Home size={15} /> },
+        { view: 'vedic-horoscope', labelEn: 'Vedic Janam Kundli (D1)', labelHi: 'वैदिक जन्म कुंडली (D1)', icon: <FileText size={15} /> },
+        { view: 'workstation', sub: 'vargas', labelEn: 'Divisional Vargas (D1-D60)', labelHi: 'षोडशवर्ग कुंडलियां (D1-D60)', icon: <Layers size={15} /> },
+        { view: 'split-studio', labelEn: '4-Screen Split Studio', labelHi: '४-स्क्रीन ज्योतिषी स्टूडियो', icon: <Compass size={15} /> },
+        { view: 'western-astrology', labelEn: 'Western Tropical 360° Wheel', labelHi: 'पाश्चात्य राशि चक्र', icon: <Compass size={15} /> },
+      ],
+    },
+    {
+      id: 'calculations',
+      titleEn: '2. Calculations & Strengths',
+      titleHi: '२. गणनाएं व षड्बल',
+      icon: <FileSpreadsheet size={16} />,
+      items: [
+        { view: 'calculations', labelEn: 'Astrological Calculations & Ephemeris', labelHi: 'ज्योतिषीय गणना व पंचांग विवरण', icon: <FileSpreadsheet size={15} /> },
+        { view: 'shadbala', labelEn: 'Shadbala Strengths & Ranks', labelHi: 'षड्बल गणना व ग्रह बल', icon: <Sparkles size={15} /> },
+        { view: 'ashtakavarga', labelEn: 'Ashtakavarga Matrix (SAV 337)', labelHi: 'अष्टकवर्ग सारणी (SAV 337)', icon: <Sparkles size={15} /> },
+        { view: 'kp-horoscope', labelEn: 'KP Horoscope & Sub-Lords', labelHi: 'केपी पद्धति कुंडली व उप-स्वामी', icon: <Compass size={15} /> },
+      ],
+    },
+    {
+      id: 'dashas',
+      titleEn: '3. Dashas & Transits',
+      titleHi: '३. दशाएं व गोचर',
+      icon: <Clock size={16} />,
+      items: [
+        { view: 'multi-dasha', labelEn: 'Multi-Dasha Matrix (Vimshottari, Yogini, Chara)', labelHi: 'विंशोत्तरी, योगिनी व चर दशा', icon: <Clock size={15} />, badge: '5 Levels' },
+        { view: 'dasha-matrix-81', labelEn: '81 Dasha Combinations Matrix', labelHi: '८१ महादशा-अंतर्दशा फलकथन', icon: <Sparkles size={15} /> },
+        { view: 'dual-transit', labelEn: 'Dual Transit Wheel & Time Machine', labelHi: 'द्वि-चक्र गोचर व टाइम मशीन', icon: <Clock size={15} /> },
+        { view: 'transit-calendar', labelEn: '365-Day Transit Calendar', labelHi: '३६५-दिवसीय गोचर कैलेंडर', icon: <Calendar size={15} /> },
+        { view: 'sarvatobhadra', labelEn: 'Sarvatobhadra 9x9 & Vedha', labelHi: 'सर्वतोभद्र चक्र व २८ नक्षत्र वेध', icon: <Sparkles size={15} /> },
+        { view: 'sudarshana', labelEn: 'Sudarshana Chakra', labelHi: 'सुदर्शन चक्र (लग्न-चंद्र-सूर्य)', icon: <Compass size={15} /> },
+      ],
+    },
+    {
+      id: 'predictions',
+      titleEn: '4. Predictions & Prashna Oracle',
+      titleHi: '४. फलादेश व प्रश्न ओरेकल',
+      icon: <Sparkles size={16} />,
+      items: [
+        { view: 'predictions', sub: 'deep_life', labelEn: 'Comprehensive Predictions (BPHS)', labelHi: 'सम्पूर्ण जीवन फलादेश (पाराशरी)', icon: <Sparkles size={15} /> },
+        { view: 'workstation', sub: 'oracle', labelEn: 'Prashna + Natal Dynamic Oracle', labelHi: 'प्रश्न व जन्म कुंडली हाइब्रिड ओरेकल', icon: <Sparkles size={15} />, badge: 'F9 / New' },
+        { view: 'life-event-timing', labelEn: 'Life Event Timing ("When will it happen?")', labelHi: 'सटीक घटना-काल ("कब क्या होगा?")', icon: <Clock size={15} /> },
+        { view: 'lal-kitab', labelEn: 'Lal Kitab System & Varshphal', labelHi: 'लाल किताब एवं वर्षफल', icon: <BookOpen size={15} /> },
+        { view: 'varshaphala', labelEn: 'Tajika Varshaphala (Solar Return)', labelHi: 'ताजिक वर्षफल व सौर प्रवेश', icon: <Calendar size={15} /> },
+        { view: 'numerology', labelEn: 'Vedic Numerology (Mulank/Bhagyank)', labelHi: 'अंकज्योतिष (मूलांक व लो-शू चक्र)', icon: <Compass size={15} /> },
+      ],
+    },
+    {
+      id: 'milan',
+      titleEn: '5. Milan & Muhurta',
+      titleHi: '५. मिलान व मुहूर्त',
+      icon: <Heart size={16} />,
+      items: [
+        { view: 'marriage-matching', sub: 'ashtakoota', labelEn: 'Kundali Milan & Vivaha Muhurta', labelHi: 'कुण्डली मिलान व विवाह मुहूर्त (३६ गुण)', icon: <Heart size={15} /> },
+        { view: 'daily-panchanga', labelEn: 'Daily Panchang & Hora Table', labelHi: 'दैनिक पंचांग व चौघड़िया', icon: <Calendar size={15} /> },
+        { view: 'choghadiya', labelEn: 'Choghadiya & Shubh Muhurta', labelHi: 'चौघड़िया मुहूर्त', icon: <Clock size={15} /> },
+        { view: 'muhurta', labelEn: 'Muhurta & Prashna Finder', labelHi: 'मुहूर्त व प्रश्न विचार', icon: <Clock size={15} /> },
+        { view: 'festivals', labelEn: 'Hindu Festival Calendar 2026-2027', labelHi: 'हिंदू पर्व एवं व्रत कैलेंडर', icon: <Calendar size={15} /> },
+        { view: 'baby-names', labelEn: 'Newborn Baby Names & Nakshatra', labelHi: 'शिशु नामकरण व नामाक्षर', icon: <Star size={15} /> },
+      ],
+    },
+    {
+      id: 'classical',
+      titleEn: '6. Classical References & Remedies',
+      titleHi: '६. शास्त्रीय ग्रंथ व उपचार',
+      icon: <BookOpen size={16} />,
+      items: [
+        { view: 'workstation', sub: 'classical_texts', labelEn: 'Classical Shastras (BPHS, Saravali, Garga)', labelHi: 'शास्त्रीय ग्रंथ (बृहतपाराशर, सारावली)', icon: <BookOpen size={15} /> },
+        { view: 'holistic-remedies', labelEn: 'Holistic Remedies & Vedic Mantras', labelHi: 'वैदिक समग्र उपचार व स्तोत्र', icon: <Heart size={15} /> },
+        { view: 'gemstones', labelEn: 'Gemstones & Rudraksha Guidance', labelHi: 'वैदिक रत्न व रुद्राक्ष परामर्श', icon: <Sparkles size={15} /> },
+        { view: 'classical-doshas', labelEn: '18 Classical Doshas & Remedial Age', labelHi: '१८ शास्त्रीय दोष व सक्रियता आयु', icon: <ShieldAlert size={15} /> },
+        { view: 'kota-ayurdaya', labelEn: 'Kota Chakra, Longevity & Upagrahas', labelHi: 'कोटा चक्र, आयुर्दाय व उपग्रह', icon: <Shield size={15} /> },
+      ],
+    },
+    {
+      id: 'tools',
+      titleEn: '7. Tools, Options & Print',
+      titleHi: '७. टूल्स व विकल्प',
+      icon: <Settings size={16} />,
+      items: [
+        { view: 'astrocartography', labelEn: 'Astrocartography (World Power Lines)', labelHi: 'एस्ट्रोकार्टोग्राफी (विश्व शक्ति रेखाएं)', icon: <Globe size={15} /> },
+        { view: 'human-design', labelEn: 'Human Design & 9 Energy Centers', labelHi: 'ह्यूमन डिज़ाइन व ९ चक्र', icon: <Layers size={15} /> },
+        { view: 'samudrika-shastra', labelEn: 'Samudrika Shastra & Palmistry', labelHi: 'सामुद्रिक शास्त्र व हस्तरेखा', icon: <Sparkles size={15} /> },
+        { view: 'celebrity-twins', labelEn: 'Celebrity Kundli Twin Matcher', labelHi: 'सेलिब्रिटी कुंडली ट्विन', icon: <Users size={15} /> },
+        { view: 'financial-astrology', labelEn: 'Financial & Market Astrology', labelHi: 'वित्तीय व शेयर बाजार ज्योतिष', icon: <Award size={15} /> },
+        { view: 'client-diary', labelEn: 'Client Consultation Diary', labelHi: 'क्लाइंट परामर्श डायरी', icon: <FileText size={15} /> },
+      ],
+    },
   ];
 
   return (
@@ -159,24 +248,37 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                 {formatDateDmy(activeInput.date)} · {activeInput.city}
               </span>
             </div>
-            <button
-              type="button"
-              className="pro-drawer-action-btn"
-              onClick={() => {
-                onOpenEditor();
-                onClose();
-              }}
-              title={trNav('edit', lang)}
-            >
-              <Edit3 size={15} />
-            </button>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <button
+                type="button"
+                className="pro-drawer-action-btn"
+                onClick={() => {
+                  onNewKundli();
+                  onClose();
+                }}
+                title={isHi ? 'नवीन जातक' : 'New Kundli'}
+              >
+                <Plus size={15} />
+              </button>
+              <button
+                type="button"
+                className="pro-drawer-action-btn"
+                onClick={() => {
+                  onOpenEditor();
+                  onClose();
+                }}
+                title={trNav('edit', lang)}
+              >
+                <Edit3 size={15} />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Navigation Items */}
-        <div className="pro-drawer-content">
+        <div className="pro-drawer-content" style={{ overflowY: 'auto', flex: 1, padding: '12px 14px' }}>
           {/* Quick Search Palette Trigger */}
-          <div style={{ padding: '0 0 12px 0' }}>
+          <div style={{ marginBottom: '10px' }}>
             <button
               type="button"
               onClick={() => {
@@ -189,30 +291,30 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                 justifyContent: 'space-between',
                 width: '100%',
                 padding: '9px 12px',
-                background: '#f8fafc',
-                border: '1px solid #cbd5e1',
+                background: 'var(--bg-elevated)',
+                border: '1.5px solid var(--border)',
                 borderRadius: '8px',
-                color: '#334155',
+                color: 'var(--text)',
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Search size={15} style={{ color: '#2563eb' }} />
+                <Search size={15} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
                 <span>{trNav('search', lang)} (Ctrl + K)</span>
               </span>
-              <kbd style={{ fontSize: '10px', background: '#e2e8f0', padding: '2px 5px', borderRadius: '4px' }}>
+              <kbd style={{ fontSize: '10px', background: 'rgba(0,0,0,0.1)', padding: '2px 5px', borderRadius: '4px' }}>
                 Ctrl K
               </kbd>
             </button>
           </div>
 
           {/* Regional Language Selector */}
-          <div style={{ padding: '0 0 12px 0' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#f1f5f9', padding: '6px 10px', borderRadius: '8px' }}>
-              <Globe size={15} style={{ color: '#0284c7' }} />
-              <span style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>
+          <div style={{ marginBottom: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--bg-elevated)', padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+              <Globe size={15} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
+              <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>
                 Language:
               </span>
               <select
@@ -231,39 +333,115 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             </div>
           </div>
 
-          <div className="pro-drawer-section">
-            <div className="pro-drawer-section-title">
-              {trNav('calculations', lang)} & {trNav('predictions', lang)}
-            </div>
-            <div className="pro-drawer-list">
-              {navLinks.map((item) => (
-                <button
-                  key={item.view}
-                  type="button"
-                  className={`pro-drawer-item ${currentView === item.view ? 'is-active' : ''}`}
-                  onClick={() => handleItemClick(item.view, item.sub)}
+          {/* 7 Grouped Logical Categories */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {categories.map((cat) => {
+              const isExpanded = expandedSections[cat.id];
+              return (
+                <div
+                  key={cat.id}
+                  style={{
+                    border: '1px solid var(--border)',
+                    borderRadius: '8px',
+                    overflow: 'hidden',
+                    background: 'var(--bg-elevated)',
+                  }}
                 >
-                  <span className="pro-drawer-item-icon">{item.icon}</span>
-                  <span className="pro-drawer-item-label">
-                    {getLinkLabel(item)}
-                  </span>
-                </button>
-              ))}
-            </div>
+                  {/* Category Header Toggle */}
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(cat.id)}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '10px 12px',
+                      background: isExpanded ? 'rgba(197, 155, 39, 0.08)' : 'transparent',
+                      border: 'none',
+                      color: 'var(--text)',
+                      fontWeight: 700,
+                      fontSize: '13px',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ color: 'var(--pl-accent-gold, #c59b27)' }}>{cat.icon}</span>
+                      <span>{isHi ? cat.titleHi : cat.titleEn}</span>
+                    </span>
+                    {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                  </button>
+
+                  {/* Category Items */}
+                  {isExpanded && (
+                    <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 6px 6px' }}>
+                      {cat.items.map((item) => {
+                        const isActive = currentView === item.view;
+                        return (
+                          <button
+                            key={`${item.view}-${item.sub || ''}`}
+                            type="button"
+                            className={`pro-drawer-item ${isActive ? 'is-active' : ''}`}
+                            onClick={() => handleItemClick(item.view, item.sub)}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              width: '100%',
+                              padding: '8px 10px',
+                              borderRadius: '6px',
+                              border: 'none',
+                              background: isActive ? 'var(--pl-accent-gold, #c59b27)' : 'transparent',
+                              color: isActive ? '#ffffff' : 'var(--text)',
+                              fontSize: '12.5px',
+                              fontWeight: isActive ? 700 : 500,
+                              cursor: 'pointer',
+                              textAlign: 'left',
+                              transition: 'background 0.12s ease',
+                              margin: '1px 0',
+                            }}
+                          >
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <span style={{ opacity: isActive ? 1 : 0.8 }}>{item.icon}</span>
+                              <span>{isHi ? item.labelHi : item.labelEn}</span>
+                            </span>
+                            {item.badge && (
+                              <span
+                                style={{
+                                  fontSize: '10px',
+                                  padding: '1px 6px',
+                                  borderRadius: '999px',
+                                  background: isActive ? 'rgba(0,0,0,0.25)' : 'rgba(197, 155, 39, 0.2)',
+                                  color: isActive ? '#ffffff' : 'var(--pl-accent-gold, #c59b27)',
+                                  fontWeight: 700,
+                                }}
+                              >
+                                {item.badge}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           {/* Quick PDF Report CTA */}
-          <div style={{ padding: '12px' }}>
+          <div style={{ marginTop: '16px', marginBottom: '20px' }}>
             <button
               type="button"
               className="oj-action-btn primary"
-              style={{ width: '100%', justifyContent: 'center' }}
+              style={{ width: '100%', justifyContent: 'center', padding: '10px 14px', fontSize: '13px', fontWeight: 700 }}
               onClick={() => {
                 onOpenBooklet();
                 onClose();
               }}
             >
-              <FileText size={15} />
+              <FileText size={16} />
               <span>{trNav('birthReport', lang)}</span>
             </button>
           </div>
