@@ -23,7 +23,7 @@ export const MobilePlanetaryDetailsScreen: React.FC<MobilePlanetaryDetailsScreen
   const [activeSection, setActiveSection] = useState<'details' | 'aspects'>('details');
 
   const planets = useMemo(() => {
-    const ordered = [...chart.planets].sort((a, b) => PLANET_ORDER.indexOf(a.id) - PLANET_ORDER.indexOf(b.id));
+    const ordered = chart.planets.filter((planet) => planet.id !== 'Asc').sort((a, b) => PLANET_ORDER.indexOf(a.id) - PLANET_ORDER.indexOf(b.id));
     const query = search.trim().toLocaleLowerCase();
     if (!query) return ordered;
     return ordered.filter((planet) => [
