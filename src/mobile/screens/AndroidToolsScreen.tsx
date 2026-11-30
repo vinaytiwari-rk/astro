@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Activity, CalendarDays, Calculator, Compass, Gem, Heart, Layers, MoonStar, Orbit, Sparkles, Star, Sun, Users, WandSparkles, Wrench, Clock3, BookOpen } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -44,6 +44,8 @@ const groups: ToolGroup[] = [
 export const AndroidToolsScreen: React.FC<AndroidToolsScreenProps> = ({ onNavigate }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
+  const [activeGroup, setActiveGroup] = useState(0);
+  const selectedGroup = groups[activeGroup];
   return (
     <main className="av-android-tools">
       <header className="av-android-tools-hero">
@@ -52,22 +54,23 @@ export const AndroidToolsScreen: React.FC<AndroidToolsScreenProps> = ({ onNaviga
         <p>{isHi ? 'अपनी जरूरत की सुविधा चुनें। हर कार्ड सीधे संबंधित टूल खोलेगा।' : 'Choose a feature. Each card opens its dedicated tool.'}</p>
         <div className="av-android-tools-hero-stats"><span><Sparkles size={14} /> {isHi ? 'वैदिक ज्योतिष' : 'Vedic Astrology'}</span><span><Layers size={14} /> {groups.reduce((n, g) => n + g.items.length, 0)} {isHi ? 'सुविधाएँ' : 'Features'}</span></div>
       </header>
-      {groups.map((group) => (
-        <section className="av-android-tools-section" key={group.titleEn}>
-          <div className="av-android-tools-section-heading"><h2>{isHi ? group.titleHi : group.titleEn}</h2><span>{group.items.length}</span></div>
-          <div className="av-android-tools-grid">
-            {group.items.map((item) => {
-              const Icon = item.icon;
-              return <button key={item.view + (item.sub || '') + item.titleEn} type="button" className={`av-android-tool-card tone-${item.tone}`} onClick={() => onNavigate(item.view, item.sub)}>
-                <span className="av-android-tool-icon"><Icon size={20} /></span>
-                <strong>{isHi ? item.titleHi : item.titleEn}</strong>
-                <small>{isHi ? item.detailHi : item.detailEn}</small>
-                <span className="av-android-tool-arrow">↗</span>
-              </button>;
-            })}
-          </div>
-        </section>
-      ))}
+      <div className="av-android-tools-tabs" role="tablist" aria-label={isHi ? 'टूल श्रेणी' : 'Tool categories'}>
+        {groups.map((group, index) => <button key={group.titleEn} type="button" role="tab" aria-selected={activeGroup === index} className={activeGroup === index ? 'is-active' : ''} onClick={() => setActiveGroup(index)}>{isHi ? group.titleHi : group.titleEn}</button>)}
+      </div>
+      <section className="av-android-tools-section" key={selectedGroup.titleEn}>
+        <div className="av-android-tools-section-heading"><h2>{isHi ? selectedGroup.titleHi : selectedGroup.titleEn}</h2><span>{selectedGroup.items.length}</span></div>
+        <div className="av-android-tools-grid">
+          {selectedGroup.items.map((item) => {
+            const Icon = item.icon;
+            return <button key={item.view + (item.sub || '') + item.titleEn} type="button" className={`av-android-tool-card tone-${item.tone}`} onClick={() => onNavigate(item.view, item.sub)}>
+              <span className="av-android-tool-icon"><Icon size={20} /></span>
+              <strong>{isHi ? item.titleHi : item.titleEn}</strong>
+              <small>{isHi ? item.detailHi : item.detailEn}</small>
+              <span className="av-android-tool-arrow">↗</span>
+            </button>;
+          })}
+        </div>
+      </section>
     </main>
   );
 };
