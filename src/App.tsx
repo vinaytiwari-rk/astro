@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { calculateChart } from './astro/calculator';
 import type { BirthInput, CalcSettings, ChartStyle } from './astro/types';
 import { shiftBirthInputTime } from './astro/workstationUtils';
@@ -11,6 +12,7 @@ import { AvProControlStrip } from './components/workstation/AvProControlStrip';
 import type { WorksheetId } from './components/workstation/workstationTypes';
 import { AvDesktopWorkstationHeader } from './components/layout/AvDesktopWorkstationHeader';
 import { AvMobileAppShell } from './components/layout/AvMobileAppShell';
+import { MobileHomeScreen } from './mobile/screens/MobileHomeScreen';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
@@ -199,7 +201,7 @@ export function App() {
   });
 
   // Current Active View in AV Astro Vibe (single unified shell across all tools & worksheets)
-  const [currentView, setCurrentView] = useState<string>('workstation');
+  const [currentView, setCurrentView] = useState<string>(() => Capacitor.getPlatform() === 'android' ? 'home' : 'workstation');
   const [activeWorksheet, setActiveWorksheet] = useState<WorksheetId>('main');
   const [rectifySeconds, setRectifySeconds] = useState<number>(0);
   const [workstationSubTab, setWorkstationSubTab] = useState<string>('1');
@@ -566,17 +568,27 @@ export function App() {
           <main className={currentView === 'workstation' ? 'main-content is-av-desktop' : 'main-content'}>
             <React.Suspense fallback={<ViewLoadingFallback />}>
             {currentView === 'home' && (
-              <OnlineJyotishHomePortal
-                chart={chart}
-                activeInput={activeInput}
-                profiles={profiles}
-                settings={settings}
-                onSelectProfile={(id) => setActiveId(id)}
-                onNavigate={navigateTo}
-                onOpenEditor={() => setEditorOpen(true)}
-                onOpenBooklet={() => setBookletOpen(true)}
-                onApplyBirthInput={(input) => handleApplyBirth(input, false)}
-              />
+              Capacitor.getPlatform() === 'android' ? (
+                <MobileHomeScreen
+                  chart={chart}
+                  activeInput={activeInput}
+                  profiles={profiles}
+                  onNavigate={navigateTo}
+                  onOpenEditor={() => setEditorOpen(true)}
+                />
+              ) : (
+                <OnlineJyotishHomePortal
+                  chart={chart}
+                  activeInput={activeInput}
+                  profiles={profiles}
+                  settings={settings}
+                  onSelectProfile={(id) => setActiveId(id)}
+                  onNavigate={navigateTo}
+                  onOpenEditor={() => setEditorOpen(true)}
+                  onOpenBooklet={() => setBookletOpen(true)}
+                  onApplyBirthInput={(input) => handleApplyBirth(input, false)}
+                />
+              )
             )}
 
             {currentView === 'vedic-horoscope' && (
