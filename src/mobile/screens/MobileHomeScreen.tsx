@@ -12,6 +12,7 @@ interface MobileHomeScreenProps {
 
 const quickLinks = [
   { title: 'जन्म कुंडली', subtitle: 'D1 एवं वर्ग कुंडलियाँ', view: 'vedic-horoscope', icon: Compass },
+  { title: 'ग्रह स्थिति', subtitle: 'ग्रह, भाव, नक्षत्र एवं दृष्टि', view: 'planetary-details', icon: Sparkles },
   { title: 'फलादेश', subtitle: 'जीवन एवं ग्रह आधारित विश्लेषण', view: 'predictions', sub: 'deep_life', icon: Sparkles },
   { title: 'दशा', subtitle: 'विंशोत्तरी एवं अन्य दशाएँ', view: 'multi-dasha', icon: Clock3 },
   { title: 'गोचर', subtitle: 'ग्रहों का वर्तमान गोचर', view: 'dual-transit', icon: ChartNoAxesCombined },
