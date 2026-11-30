@@ -19,14 +19,14 @@ import {
 import { computeAvakahadaChakra } from '../../astro/avakahadaChalit';
 import { computeAvasthasAndUpagrahas } from '../../astro/avasthasUpagrahas';
 import { computeComprehensiveSensitivePoints } from '../../astro/specialSensitivities';
-import { SIGNS } from '../../astro/constants';
+import { NAKSHATRAS, SIGNS } from '../../astro/constants';
 import type { BirthInput, ChartData, BodyPosition } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign } from '../../i18n/translations';
 
 interface NativeFullDetailsSheetProps {
   chart: ChartData;
-  activeInput: BirthInput;
+  activeInput?: BirthInput;
   isOpen?: boolean;
   onClose?: () => void;
   isInline?: boolean;
@@ -42,6 +42,8 @@ export const NativeFullDetailsSheet: React.FC<NativeFullDetailsSheetProps> = ({
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
   const [copied, setCopied] = useState(false);
+
+  const effectiveInput = activeInput || chart.input;
 
   // Computations
   const avakahada = useMemo(() => computeAvakahadaChakra(chart), [chart]);
@@ -85,14 +87,14 @@ export const NativeFullDetailsSheet: React.FC<NativeFullDetailsSheetProps> = ({
     lines.push('========================================================================');
     lines.push(`       AV ASTRO VIBE — COMPLETE NATIVE ASTROLOGICAL DATA SHEET         `);
     lines.push('========================================================================');
-    lines.push(`Native Name     : ${activeInput.name || 'New Native'}`);
-    lines.push(`Gender          : ${activeInput.gender || 'Not specified'}`);
-    lines.push(`Date of Birth   : ${activeInput.date}`);
-    lines.push(`Time of Birth   : ${activeInput.time} (Local Clock Time)`);
-    lines.push(`Place of Birth  : ${activeInput.city}, ${activeInput.country || ''}`);
-    lines.push(`Latitude        : ${activeInput.latitude}° (${activeInput.latitude >= 0 ? 'N' : 'S'})`);
-    lines.push(`Longitude       : ${activeInput.longitude}° (${activeInput.longitude >= 0 ? 'E' : 'W'})`);
-    lines.push(`Time Zone / UTC : ${activeInput.timezone} (${chart.offsetMinutesUsed ? (chart.offsetMinutesUsed >= 0 ? '+' : '-') + Math.floor(Math.abs(chart.offsetMinutesUsed) / 60) + ':' + (Math.abs(chart.offsetMinutesUsed) % 60) : '+05:30'})`);
+    lines.push(`Native Name     : ${effectiveInput.name || 'New Native'}`);
+    lines.push(`Gender          : ${effectiveInput.gender || 'Not specified'}`);
+    lines.push(`Date of Birth   : ${effectiveInput.date}`);
+    lines.push(`Time of Birth   : ${effectiveInput.time} (Local Clock Time)`);
+    lines.push(`Place of Birth  : ${effectiveInput.city}, ${effectiveInput.country || ''}`);
+    lines.push(`Latitude        : ${effectiveInput.latitude}° (${effectiveInput.latitude >= 0 ? 'N' : 'S'})`);
+    lines.push(`Longitude       : ${effectiveInput.longitude}° (${effectiveInput.longitude >= 0 ? 'E' : 'W'})`);
+    lines.push(`Time Zone / UTC : ${effectiveInput.timezone} (${chart.offsetMinutesUsed ? (chart.offsetMinutesUsed >= 0 ? '+' : '-') + Math.floor(Math.abs(chart.offsetMinutesUsed) / 60) + ':' + (Math.abs(chart.offsetMinutesUsed) % 60) : '+05:30'})`);
     lines.push(`Ayanamsa        : ${chart.ayanamsaDms || '23° 42\' 52"'} (Lahiri Chitrapaksha)`);
     lines.push(`Sunrise / Sunset: ${chart.panchang?.sunriseLocal || '06:00:00'} / ${chart.panchang?.sunsetLocal || '18:00:00'}`);
     lines.push(`Dinamana (Day)  : ${dinamana.hoursStr} (${dinamana.ghatisStr})`);
@@ -128,7 +130,7 @@ export const NativeFullDetailsSheet: React.FC<NativeFullDetailsSheetProps> = ({
 
     lines.push('========================================================================');
     return lines.join('\n');
-  }, [activeInput, chart, dinamana, avakahada, moon]);
+  }, [effectiveInput, chart, dinamana, avakahada, moon]);
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(fullTextSummary);
@@ -141,7 +143,7 @@ export const NativeFullDetailsSheet: React.FC<NativeFullDetailsSheetProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${(activeInput.name || 'native').replace(/[^a-z0-9]+/gi, '_')}_astro_data.txt`;
+    a.download = `${(effectiveInput.name || 'native').replace(/[^a-z0-9]+/gi, '_')}_astro_data.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -172,7 +174,7 @@ export const NativeFullDetailsSheet: React.FC<NativeFullDetailsSheetProps> = ({
             </h2>
           </div>
           <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: 'var(--text-muted, #64748b)' }}>
-            <strong>{activeInput.name || 'New Native'}</strong> · {activeInput.date} · {activeInput.time} · {activeInput.city}, {activeInput.country || ''}
+            <strong>{effectiveInput.name || 'New Native'}</strong> · {effectiveInput.date} · {effectiveInput.time} · {effectiveInput.city}, {effectiveInput.country || ''}
           </p>
         </div>
 
@@ -235,11 +237,11 @@ export const NativeFullDetailsSheet: React.FC<NativeFullDetailsSheetProps> = ({
           </div>
           <table className="av-table-dense" style={{ width: '100%', fontSize: '12px' }}>
             <tbody>
-              <tr><td style={{ color: '#888' }}>{isHi ? 'स्थान / शहर' : 'City / Place'}</td><td><strong>{activeInput.city}</strong></td></tr>
-              <tr><td style={{ color: '#888' }}>{isHi ? 'देश' : 'Country'}</td><td>{activeInput.country || 'India'}</td></tr>
-              <tr><td style={{ color: '#888' }}>{isHi ? 'अक्षांश (Latitude)' : 'Latitude'}</td><td className="mono">{activeInput.latitude}° ({activeInput.latitude >= 0 ? 'North' : 'South'})</td></tr>
-              <tr><td style={{ color: '#888' }}>{isHi ? 'देशांतर (Longitude)' : 'Longitude'}</td><td className="mono">{activeInput.longitude}° ({activeInput.longitude >= 0 ? 'East' : 'West'})</td></tr>
-              <tr><td style={{ color: '#888' }}>{isHi ? 'समय क्षेत्र' : 'Timezone'}</td><td className="mono">{activeInput.timezone} ({chart.offsetMinutesUsed ? (chart.offsetMinutesUsed >= 0 ? '+' : '-') + Math.floor(Math.abs(chart.offsetMinutesUsed) / 60) + ':' + (Math.abs(chart.offsetMinutesUsed) % 60) : '+05:30'})</td></tr>
+              <tr><td style={{ color: '#888' }}>{isHi ? 'स्थान / शहर' : 'City / Place'}</td><td><strong>{effectiveInput.city}</strong></td></tr>
+              <tr><td style={{ color: '#888' }}>{isHi ? 'देश' : 'Country'}</td><td>{effectiveInput.country || 'India'}</td></tr>
+              <tr><td style={{ color: '#888' }}>{isHi ? 'अक्षांश (Latitude)' : 'Latitude'}</td><td className="mono">{effectiveInput.latitude}° ({effectiveInput.latitude >= 0 ? 'North' : 'South'})</td></tr>
+              <tr><td style={{ color: '#888' }}>{isHi ? 'देशांतर (Longitude)' : 'Longitude'}</td><td className="mono">{effectiveInput.longitude}° ({effectiveInput.longitude >= 0 ? 'East' : 'West'})</td></tr>
+              <tr><td style={{ color: '#888' }}>{isHi ? 'समय क्षेत्र' : 'Timezone'}</td><td className="mono">{effectiveInput.timezone} ({chart.offsetMinutesUsed ? (chart.offsetMinutesUsed >= 0 ? '+' : '-') + Math.floor(Math.abs(chart.offsetMinutesUsed) / 60) + ':' + (Math.abs(chart.offsetMinutesUsed) % 60) : '+05:30'})</td></tr>
               <tr><td style={{ color: '#888' }}>{isHi ? 'अयनांश' : 'Ayanamsa'}</td><td className="mono"><strong>{chart.ayanamsaDms || '23° 42\' 52"'}</strong> (Lahiri)</td></tr>
             </tbody>
           </table>
@@ -393,21 +395,28 @@ export const NativeFullDetailsSheet: React.FC<NativeFullDetailsSheetProps> = ({
               })}
 
               {/* Special Lagnas & Upagrahas */}
-              {sensitivePoints?.points?.slice(0, 7).map((pt: any, idx: number) => (
-                <tr key={idx} style={{ opacity: 0.85 }}>
-                  <td style={{ color: '#666' }}>{pt.name}</td>
-                  <td>-</td>
-                  <td>{pt.signName || trSign(pt.signIndex, lang)}</td>
-                  <td className="mono">{pt.dms || toDms(pt.longitude || 0)}</td>
-                  <td>{pt.nakshatraName || '-'}</td>
-                  <td>{pt.pada || '-'}</td>
-                  <td>-</td>
-                  <td>-</td>
-                  <td>-</td>
-                  <td>-</td>
-                  <td>-</td>
-                </tr>
-              ))}
+              {sensitivePoints?.points?.slice(0, 10).map((pt: any, idx: number) => {
+                const nakIdx = Math.floor(((pt.longitude % 360) + 360) % 360 / (360 / 27));
+                const nakObj = NAKSHATRAS[nakIdx] || {};
+                const pada = Math.floor((((pt.longitude % 360) + 360) % 360 % (360 / 27)) / (360 / 108)) + 1;
+                const ptName = isHi ? (pt.nameHi || pt.nameEn || pt.id) : (pt.nameEn || pt.nameHi || pt.id);
+                const sName = isHi ? (pt.signNameHi || pt.signNameEn) : (pt.signNameEn || pt.signNameHi);
+                return (
+                  <tr key={idx} style={{ opacity: 0.9 }}>
+                    <td style={{ fontWeight: 600, color: 'var(--text-primary, #333)' }}>{ptName}</td>
+                    <td>-</td>
+                    <td>{sName || trSign(pt.signIndex, lang)}</td>
+                    <td className="mono">{pt.dms || toDms(pt.longitude || 0)}</td>
+                    <td>{nakObj.name ? `${nakObj.name}-${pada}` : '-'}</td>
+                    <td>{pada || '-'}</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

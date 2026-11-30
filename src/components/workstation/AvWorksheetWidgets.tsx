@@ -25,6 +25,7 @@ import { computeTimeOfTransits, computeVarshaphala12MonthlyCharts } from '../../
 import { trPlanet, trPlanetShort, trSign, trSignShort, type AppLanguage } from '../../i18n/translations';
 import { VedicChartSvg } from '../VedicChartSvg';
 import { AvRasiPane, AvVargaPane } from './AvChartPaneWidget';
+import { NativeFullDetailsSheet } from './NativeFullDetailsSheet';
 import type { ChartDisplayOptions, CustomWidgetId } from './workstationTypes';
 
 function fmtMsDate(ms: number, offsetMinutes: number): string {
@@ -41,7 +42,7 @@ function fmtMsDateTime(ms: number, offsetMinutes: number): string {
  * ============================================================ */
 export const PlanetsTableWidget: React.FC<{ chart: ChartData; lang: AppLanguage }> = ({ chart, lang }) => {
   const isHi = lang === 'hi';
-  const [subTab, setSubTab] = useState<'planets' | 'cusps' | 'panchanga'>('planets');
+  const [subTab, setSubTab] = useState<'planets' | 'cusps' | 'panchanga' | 'datasheet'>('planets');
   const avakahada = useMemo(() => computeAvakahadaChakra(chart), [chart]);
   const ghatak = useMemo(() => {
     const moon = chart.planets.find((p) => p.id === 'Moon');
@@ -64,10 +65,25 @@ export const PlanetsTableWidget: React.FC<{ chart: ChartData; lang: AppLanguage 
           <button type="button" className={subTab === 'panchanga' ? 'is-on' : ''} onClick={() => setSubTab('panchanga')}>
             {isHi ? 'पंचांग/अवकहड़ा' : 'Panchanga'}
           </button>
+          <button
+            type="button"
+            className={subTab === 'datasheet' ? 'is-on' : ''}
+            onClick={() => setSubTab('datasheet')}
+            style={{ fontWeight: 600, color: subTab === 'datasheet' ? '#fff' : 'var(--accent, #b45309)' }}
+            title={isHi ? 'जातक सम्पूर्ण विवरण (PL7 डेटा शीट)' : 'Complete Astrological Data Sheet'}
+          >
+            {isHi ? 'डेटा शीट' : 'Data Sheet'}
+          </button>
         </div>
       </div>
 
       <div className="av-pane-scroll">
+        {subTab === 'datasheet' && (
+          <div style={{ padding: '4px' }}>
+            <NativeFullDetailsSheet chart={chart} isInline />
+          </div>
+        )}
+
         {subTab === 'planets' && (
           <table className="av-table-dense">
             <thead>

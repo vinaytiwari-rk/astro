@@ -61,7 +61,7 @@ export const PatrikaBookInteractivePanel: React.FC<{
     { id: 'avastha_dasha', labelEn: '3. Avasthas & Dasha Support Index', labelHi: '3. अवस्था एवं दशा सपोर्ट इंडेक्स', icon: <Sparkles size={13} /> },
     { id: 'vargas_sav_purpose', labelEn: '4. Vaiseshikamsha, SAV & Purpose', labelHi: '4. षोडशवर्ग, SAV शोधन व जीवन उद्देश्य', icon: <Layers size={13} /> },
     { id: 'dosha_gems_gochar', labelEn: '5. Doshas, Gems, Nakshatra & 10Y Gochar', labelHi: '5. दोष, रत्न, नक्षत्र व 10-वर्षीय गोचर', icon: <Gem size={13} /> },
-    { id: 'classical_branches', labelEn: '6. Yogas, Bhrigu, KP & Lal Kitab', labelHi: '6. 300+ योग, भृगु, केपी व लाल किताब', icon: <Award size={13} /> },
+    { id: 'classical_branches', labelEn: '6. 1001 Yogas, Bhrigu, KP & Lal Kitab', labelHi: '6. 1001 योग, भृगु, केपी व लाल किताब', icon: <Award size={13} /> },
   ];
 
   const chHouses =
@@ -1558,7 +1558,7 @@ export const PatrikaBookFullPrintEdition: React.FC<{
           <div className="patrika-toc-spacer" />
           <section className="panel">
             <div className="panel-header patrika-chapter-head">
-              <h3>{isHi ? 'अध्याय 34: शास्त्रीय वैदिक योग (300+), भृगु सरल पद्धति, केपी 4-चरण व लाल किताब ऋण' : 'Ch 34: 300+ Classical Yogas, Bhrigu Saral Paddhati, KP 4-Step & Lal Kitab Heritage'}</h3>
+              <h3>{isHi ? 'अध्याय 34: 1,001 शास्त्रीय वैदिक योग, भृगु सरल पद्धति, केपी 4-चरण व लाल किताब ऋण' : 'Ch 34: 1,001 Classical Yogas, Bhrigu Saral Paddhati, KP 4-Step & Lal Kitab Heritage'}</h3>
             </div>
             <div className="pred-card-body">
               <h4 style={{ marginBottom: 6 }}>

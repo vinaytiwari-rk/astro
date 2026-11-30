@@ -642,7 +642,7 @@ export const BasicsView: React.FC<BasicsViewProps> = ({
 
               <optgroup label={isHi ? 'विस्तृत एवं अचूक फलादेश (Predictions)' : 'Comprehensive In-Depth Predictions & Phala'}>
                 <option value="twelve_planets">{isHi ? 'द्वादश ग्रह विस्तृत घटना फलादेश (9 वैदिक + 3 बाह्य ग्रह: हर्षल, नेपच्यून, प्लूटो)' : '12 Planets Detailed Event Predictions (Sun to Pluto)'}</option>
-                <option value="yogas">{isHi ? 'सक्रिय राजयोग व ग्रह युति फल (2-7 ग्रह युति व 300+ योग)' : 'Active Yogas & Conjunctions (2-7 Planet Stelliums)'}</option>
+                <option value="yogas">{isHi ? 'सक्रिय शास्त्रीय योग व ग्रह युति (1,001 शास्त्रीय योग व युति फल)' : '1,001 Classical Yogas & Conjunctions (Full Corpus)'}</option>
                 <option value="deep_predictions">{isHi ? 'विस्तृत समग्र जीवन फलादेश (व्यक्तित्व, धन, करियर, विवाह)' : 'Comprehensive Detailed Life Predictions (All Spheres)'}</option>
                 <option value="timeline">{isHi ? '120-वर्षीय जीवन घटनाक्रम रेखा व आयु मील के पत्थर' : '120-Year Complete Life Events Timeline & Milestones'}</option>
                 <option value="bhavas">{isHi ? 'द्वादश भाव संपूर्ण विस्तृत फलादेश (H1 से H12)' : '12 Bhavas Comprehensive Analysis'}</option>
