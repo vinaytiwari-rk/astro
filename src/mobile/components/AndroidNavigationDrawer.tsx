@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, CalendarDays, ChevronDown, ChevronRight, Clock3, Compass, FileText, Home, Menu, MoonStar, Orbit, Plus, Search, Settings, Sparkles, Sun, X } from 'lucide-react';
+import { BookOpen, CalendarDays, ChevronDown, ChevronRight, Clock3, Compass, FileText, Home, MoonStar, Orbit, Plus, Search, Settings, Sparkles, Sun, X } from 'lucide-react';
 import type { BirthInput } from '../../astro/types';
 import type { LucideIcon } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -15,8 +15,7 @@ interface AndroidNavigationDrawerProps {
   onSelectProfile: (id: string) => void;
   onOpenEditor: () => void;
   onNewKundli: () => void;
-  onOpenSettings: () => void;
-  onOpenBooklet: () => void;
+    onOpenBooklet: () => void;
   onOpenCommandPalette?: () => void;
 }
 
@@ -55,7 +54,7 @@ const groups: DrawerGroup[] = [
 
 export const AndroidNavigationDrawer: React.FC<AndroidNavigationDrawerProps> = ({
   open, onClose, currentView, currentSubTab, onNavigate, activeInput, profiles, onSelectProfile,
-  onOpenEditor, onNewKundli, onOpenSettings, onOpenBooklet, onOpenCommandPalette,
+  onOpenEditor, onNewKundli, onOpenBooklet, onOpenCommandPalette,
 }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
@@ -95,7 +94,7 @@ export const AndroidNavigationDrawer: React.FC<AndroidNavigationDrawerProps> = (
         </nav>
         <footer className="av-android-drawer-footer">
           <button type="button" onClick={() => { onOpenBooklet(); onClose(); }}><FileText size={16} />{isHi ? 'जन्म कुंडली रिपोर्ट' : 'Birth Chart Report'}</button>
-          <button type="button" onClick={() => { onOpenSettings(); onClose(); }}><Settings size={16} />{isHi ? 'सेटिंग्स' : 'Settings'}</button>
+          <button type="button" onClick={() => { onNavigate('android-settings'); onClose(); }}><Settings size={16} />{isHi ? 'सेटिंग्स' : 'Settings'}</button>
         </footer>
       </aside>
     </div>
