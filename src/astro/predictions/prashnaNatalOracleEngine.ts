@@ -19,24 +19,50 @@ import type { ChartData, NineGrahaId, PlanetId, DivisionalChartId, BodyPosition 
 import { computeTajikaAndKeralaPrashna, type PrashnaTheme, type TajikaYogaResult } from '../prashnaTajika';
 import { findActiveDashaPath, expandSookshmaDasha } from '../dasha';
 
+export type DiagnosticDomainCategory = 'family' | 'career_finance' | 'health_mind' | 'horary_mysteries';
+
+export interface CategoryMeta {
+  id: DiagnosticDomainCategory;
+  labelEn: string;
+  labelHi: string;
+  iconName: string;
+}
+
+export const DIAGNOSTIC_CATEGORIES: CategoryMeta[] = [
+  { id: 'family', labelEn: 'Family & Relations', labelHi: 'कुटुंब व संबंध', iconName: 'Users' },
+  { id: 'career_finance', labelEn: 'Career & Wealth', labelHi: 'आजीविका व धन', iconName: 'Briefcase' },
+  { id: 'health_mind', labelEn: 'Health & Mind', labelHi: 'स्वास्थ्य व मन', iconName: 'Activity' },
+  { id: 'horary_mysteries', labelEn: 'Horary Mysteries & Protection', labelHi: 'गूढ़ प्रश्न व रक्षा', iconName: 'Compass' },
+];
+
 export type DiagnosticDomainId =
   | 'childbirth'
   | 'marriage'
   | 'marital_life'
+  | 'parents'
+  | 'siblings'
   | 'job'
   | 'profession'
-  | 'income'
+  | 'partnership'
   | 'promotion'
+  | 'income'
   | 'litigation'
   | 'health'
   | 'disease'
+  | 'fear_anxiety'
+  | 'pets'
+  | 'theft'
+  | 'missing_person'
+  | 'evil_eye'
   | 'education'
   | 'property'
   | 'debt'
-  | 'travel';
+  | 'travel'
+  | 'spirituality';
 
 export interface DomainMeta {
   id: DiagnosticDomainId;
+  category: DiagnosticDomainCategory;
   labelEn: string;
   labelHi: string;
   shortDescEn: string;
@@ -53,8 +79,12 @@ export interface DomainMeta {
 }
 
 export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
+  // -------------------------------------------------------------
+  // FAMILY & RELATIONS (5 Domains)
+  // -------------------------------------------------------------
   {
     id: 'childbirth',
+    category: 'family',
     labelEn: 'Childbirth & Progeny',
     labelHi: 'संतान प्राप्ति व संतति',
     shortDescEn: 'Conception, pregnancy timing, progeny health, Beeja/Kshetra sphuta and D7 Saptamsha',
@@ -75,6 +105,7 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
   },
   {
     id: 'marriage',
+    category: 'family',
     labelEn: 'Marriage & Relationship',
     labelHi: 'विवाह व जीवनसाथी',
     shortDescEn: 'Marriage timing, partner characteristics, Upapada Lagna, and D9 Navamsha',
@@ -95,6 +126,7 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
   },
   {
     id: 'marital_life',
+    category: 'family',
     labelEn: 'Marital Harmony & Dispute',
     labelHi: 'दांपत्य सुख व सामंजस्य',
     shortDescEn: 'Marital peace, compatibility, resolving estrangement, and Mangalya Bhava',
@@ -114,7 +146,54 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     ],
   },
   {
+    id: 'parents',
+    category: 'family',
+    labelEn: 'Parents & Lineage',
+    labelHi: 'माता-पिता व पैतृक स्थिति',
+    shortDescEn: 'Father (H9/Sun) & Mother (H4/Moon) health, parental blessings, longevity, and D12 Dwadashamsha',
+    shortDescHi: 'पिता (नवम भाव/सूर्य) व माता (चतुर्थ भाव/चंद्र) का स्वास्थ्य, पैतृक सुख, दीर्घायु एवं D12 द्वादशांश',
+    iconName: 'Users',
+    primaryHouse: 9,
+    secondaryHouses: [4, 10, 1],
+    primaryKarakas: ['Sun', 'Moon', 'Jupiter'],
+    vargaId: 'D12',
+    vargaNameEn: 'D12 Dwadashamsha (Parents & Lineage)',
+    vargaNameHi: 'D12 द्वादशांश (माता-पिता व कुल)',
+    prashnaTheme: 'health_illness',
+    sampleQuestions: [
+      { en: 'How is the health and longevity outlook for native\'s father and mother?', hi: 'जातक के माता व पिता का स्वास्थ्य व आयु योग कैसा है?' },
+      { en: 'Will parental relationships improve and disputes resolve?', hi: 'माता-पिता के साथ संबंधों में मधुरता व पैतृक सामंजस्य कब बनेगा?' },
+      { en: 'Is there any Pitru Dosha or ancestral debt affecting the native?', hi: 'क्या कुंडली में कोई पितृ दोष या पैतृक ऋण बाधक है?' },
+    ],
+  },
+  {
+    id: 'siblings',
+    category: 'family',
+    labelEn: 'Siblings & Co-borns',
+    labelHi: 'भाई-बहन व सहोदर संबंध',
+    shortDescEn: 'Younger siblings (H3/Mars), elder siblings (H11/Jupiter), mutual harmony, and D3 Drekkana',
+    shortDescHi: 'अनुज (तृतीय भाव/मंगल), अग्रज (एकादश भाव/गुरु), सहोदर सुख, आपसी सहयोग एवं D3 द्रेष्काण',
+    iconName: 'UserCheck',
+    primaryHouse: 3,
+    secondaryHouses: [11, 9],
+    primaryKarakas: ['Mars', 'Jupiter', 'Mercury'],
+    vargaId: 'D3',
+    vargaNameEn: 'D3 Drekkana (Siblings & Courage)',
+    vargaNameHi: 'D3 द्रेष्काण (सहोदर व पराक्रम)',
+    prashnaTheme: 'children_education',
+    sampleQuestions: [
+      { en: 'How will the relationship with siblings and co-borns progress?', hi: 'भाई-बहनों के साथ संबंध व सहयोग कैसा रहेगा?' },
+      { en: 'Will the dispute over ancestral inheritance among siblings resolve?', hi: 'सहोदरों के मध्य पैतृक संपत्ति के विवाद का शांतिपूर्ण समाधान होगा?' },
+      { en: 'How is the health and prosperity outlook for younger/elder siblings?', hi: 'छोटे व बड़े भाई-बहनों की उन्नति व स्वास्थ्य का क्या योग है?' },
+    ],
+  },
+
+  // -------------------------------------------------------------
+  // CAREER & WEALTH (7 Domains)
+  // -------------------------------------------------------------
+  {
     id: 'job',
+    category: 'career_finance',
     labelEn: 'Job & Employment',
     labelHi: 'नौकरी व रोजगार',
     shortDescEn: 'New job timing, workplace stability, government vs private employment, and D10',
@@ -135,10 +214,11 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
   },
   {
     id: 'profession',
+    category: 'career_finance',
     labelEn: 'Profession & Business',
     labelHi: 'व्यवसाय व उद्यम',
-    shortDescEn: 'Independent enterprise, partnerships, trade profits, and Dashamsha D10',
-    shortDescHi: 'स्वतंत्र व्यवसाय, व्यापार में लाभ, साझेदारी एवं दशमांश चक्र',
+    shortDescEn: 'Independent enterprise, trade profits, market reputation, and Dashamsha D10',
+    shortDescHi: 'स्वतंत्र व्यवसाय, व्यापार में लाभ, साख व प्रतिष्ठा एवं दशमांश चक्र',
     iconName: 'Building',
     primaryHouse: 10,
     secondaryHouses: [7, 11, 2],
@@ -150,31 +230,33 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     sampleQuestions: [
       { en: 'Is starting an independent business venture favorable now?', hi: 'क्या नया व्यवसाय या स्टार्टअप प्रारंभ करना अभी शुभ है?' },
       { en: 'Which commercial industry / product line holds maximum profit?', hi: 'किस वस्तु या व्यापारिक क्षेत्र में सर्वाधिक लाभ का योग है?' },
-      { en: 'Will the proposed business partnership remain trustworthy?', hi: 'क्या प्रस्तावित व्यापारिक साझेदारी विश्वासपात्र और सफल रहेगी?' },
+      { en: 'Will business expansion and customer influx increase this quarter?', hi: 'क्या इस तिमाही में व्यापार का विस्तार और नए ग्राहकों का आगमन होगा?' },
     ],
   },
   {
-    id: 'income',
-    labelEn: 'Income, Wealth & Dhana',
-    labelHi: 'आय, धन व समृद्धि',
-    shortDescEn: 'Cash flow expansion, windfall gains, Lakshmi Yogas, and D2 Hora',
-    shortDescHi: 'धन लाभ, आर्थिक स्थिति में सुधार, लक्ष्मी योग एवं D2 होरा चक्र',
-    iconName: 'Coins',
-    primaryHouse: 11,
-    secondaryHouses: [2, 9, 5, 1],
-    primaryKarakas: ['Jupiter', 'Mercury', 'Venus'],
-    vargaId: 'D2',
-    vargaNameEn: 'D2 Hora (Wealth & Solvency)',
-    vargaNameHi: 'D2 होरा (धन व कोष)',
-    prashnaTheme: 'wealth_finance',
+    id: 'partnership',
+    category: 'career_finance',
+    labelEn: 'Partnership & Commercial Contracts',
+    labelHi: 'साझेदारी व व्यावसायिक अनुबंध',
+    shortDescEn: 'Business partnership compatibility, legal contract signing, mutual trust, and H7/D10',
+    shortDescHi: 'व्यापारिक साझेदार के साथ तालमेल, अनुबंध (कांट्रैक्ट), विश्वास एवं सप्तम भाव/D10 दशमांश',
+    iconName: 'Handshake',
+    primaryHouse: 7,
+    secondaryHouses: [10, 11, 2],
+    primaryKarakas: ['Mercury', 'Venus', 'Jupiter'],
+    vargaId: 'D10',
+    vargaNameEn: 'D10 Dashamsha (Commercial Alliances)',
+    vargaNameHi: 'D10 दशमांश (व्यापारिक गठबंधन)',
+    prashnaTheme: 'marriage_partnership',
     sampleQuestions: [
-      { en: 'When will the native experience a significant surge in income?', hi: 'जातक की आय और धन संचय में विशेष वृद्धि कब होगी?' },
-      { en: 'Are there hidden ancestral or windfall wealth yogas in chart?', hi: 'क्या जातक की कुंडली में पैतृक अथवा आकस्मिक धन प्राप्ति का योग है?' },
-      { en: 'Which Vedic remedies will unblock financial stagnation?', hi: 'आर्थिक तंगी व धन अवरोध दूर करने हेतु कौन से उपाय श्रेष्ठ हैं?' },
+      { en: 'Is entering into a business partnership advisable and profitable?', hi: 'क्या किसी नए साझेदार के साथ व्यापारिक साझेदारी करना शुभ व लाभप्रद रहेगा?' },
+      { en: 'Will the business partner remain honest and transparent?', hi: 'क्या व्यापारिक साझेदार निष्ठावान व पारदर्शी रहेगा अथवा धोखे का भय है?' },
+      { en: 'Should the existing partnership be renewed or dissolved amicably?', hi: 'क्या वर्तमान साझेदारी को आगे बढ़ाना चाहिए या अलग हो जाना श्रेयस्कर है?' },
     ],
   },
   {
     id: 'promotion',
+    category: 'career_finance',
     labelEn: 'Promotion & Authority',
     labelHi: 'पदोन्नति व मान-सम्मान',
     shortDescEn: 'Executive elevation, salary increments, leadership titles, and D10',
@@ -194,87 +276,29 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     ],
   },
   {
-    id: 'litigation',
-    labelEn: 'Litigation & Disputes',
-    labelHi: 'मुकदमा व न्यायालयीन विवाद',
-    shortDescEn: 'Court victory, property lawsuits, arbitration, and Shatru Bhava H6/D6',
-    shortDescHi: 'कोर्ट केस में विजय, कानूनी विवाद, शत्रु शमन एवं षष्ठांश (D6) चक्र',
-    iconName: 'Scale',
-    primaryHouse: 6,
-    secondaryHouses: [8, 12, 11],
-    primaryKarakas: ['Mars', 'Saturn', 'Rahu'],
-    vargaId: 'D6',
-    vargaNameEn: 'D6 Shashthamsha (Enemies & Disputes)',
-    vargaNameHi: 'D6 षष्ठांश (शत्रु, ऋण व विवाद)',
-    prashnaTheme: 'litigation_dispute',
+    id: 'income',
+    category: 'career_finance',
+    labelEn: 'Income, Wealth & Dhana',
+    labelHi: 'आय, धन व समृद्धि',
+    shortDescEn: 'Cash flow expansion, windfall gains, Lakshmi Yogas, and D2 Hora',
+    shortDescHi: 'धन लाभ, आर्थिक स्थिति में सुधार, लक्ष्मी योग एवं D2 होरा चक्र',
+    iconName: 'Coins',
+    primaryHouse: 11,
+    secondaryHouses: [2, 9, 5, 1],
+    primaryKarakas: ['Jupiter', 'Mercury', 'Venus'],
+    vargaId: 'D2',
+    vargaNameEn: 'D2 Hora (Wealth & Solvency)',
+    vargaNameHi: 'D2 होरा (धन व कोष)',
+    prashnaTheme: 'wealth_finance',
     sampleQuestions: [
-      { en: 'Will the native win the ongoing court lawsuit?', hi: 'क्या जातक न्यायालयीन मुकदमे में विजयी होगा?' },
-      { en: 'Is out-of-court settlement or mutual compromise indicated?', hi: 'क्या अदालत के बाहर समझौते का योग बन रहा है?' },
-      { en: 'When will the legal trial conclude definitively?', hi: 'यह कानूनी विवाद अंतिम रूप से कब समाप्त होगा?' },
-    ],
-  },
-  {
-    id: 'health',
-    labelEn: 'Health & Vitality',
-    labelHi: 'स्वास्थ्य व आरोग्य',
-    shortDescEn: 'Physical stamina, immune resilience, longevity, and Lagna Bhava',
-    shortDescHi: 'शारीरिक बल, रोग प्रतिरोधक क्षमता, दीर्घायु एवं लग्न भाव बल',
-    iconName: 'Activity',
-    primaryHouse: 1,
-    secondaryHouses: [8, 6, 9],
-    primaryKarakas: ['Sun', 'Moon', 'Mars'],
-    vargaId: 'D6',
-    vargaNameEn: 'D6 Shashthamsha (Health & Vigor)',
-    vargaNameHi: 'D6 षष्ठांश (आरोग्य व दैहिक बल)',
-    prashnaTheme: 'health_illness',
-    sampleQuestions: [
-      { en: 'How is the overall longevity and health outlook for the native?', hi: 'जातक का समग्र स्वास्थ्य व आयु योग कैसा है?' },
-      { en: 'When will recovery from the current physical ailment occur?', hi: 'वर्तमान अस्वस्थता से पूर्ण आरोग्य कब प्राप्त होगा?' },
-      { en: 'Which lifestyle and astrological remedies protect physical vitality?', hi: 'आरोग्य रक्षा हेतु कौन से वैदिक मंत्र व दिनचर्या उपयुक्त हैं?' },
-    ],
-  },
-  {
-    id: 'disease',
-    labelEn: 'Disease & Chronic Ailment',
-    labelHi: 'रोग व दीर्घकालिक व्याधि',
-    shortDescEn: 'Diagnosing chronic sickness, surgery timing, organ vulnerability, and Roga Bhava',
-    shortDescHi: 'दीर्घकालिक व्याधि, शल्य चिकित्सा (सर्जरी) योग, अवयव पीड़ा व रोग भाव',
-    iconName: 'Stethoscope',
-    primaryHouse: 6,
-    secondaryHouses: [8, 12, 1],
-    primaryKarakas: ['Saturn', 'Rahu', 'Sun'],
-    vargaId: 'D6',
-    vargaNameEn: 'D6 Shashthamsha (Medical Diagnosis)',
-    vargaNameHi: 'D6 षष्ठांश (रोग निदान व चिकित्सा)',
-    prashnaTheme: 'health_illness',
-    sampleQuestions: [
-      { en: 'What is the root astrological cause of this persistent illness?', hi: 'इस लंबे रोग का मूल ज्योतिषीय कारण क्या है?' },
-      { en: 'Will the proposed surgery or specialized treatment succeed?', hi: 'क्या प्रस्तावित शल्य चिकित्सा (ऑपरेशन) सफल रहेगी?' },
-      { en: 'Which Vedic remedial mantras will support medical healing?', hi: 'चिकित्सा के साथ कौन से वैदिक मंत्र व उपाय लाभकारी होंगे?' },
-    ],
-  },
-  {
-    id: 'education',
-    labelEn: 'Education & Examinations',
-    labelHi: 'शिक्षा व उच्च विद्या',
-    shortDescEn: 'Academic progress, competitive exam success, admission, and D24',
-    shortDescHi: 'शैक्षणिक प्रगति, प्रतियोगी परीक्षा में सफलता, प्रवेश एवं D24 चतुर्विंशांश',
-    iconName: 'GraduationCap',
-    primaryHouse: 5,
-    secondaryHouses: [4, 9, 11],
-    primaryKarakas: ['Mercury', 'Jupiter'],
-    vargaId: 'D24',
-    vargaNameEn: 'D24 Chaturvimshamsha (Learning & Wisdom)',
-    vargaNameHi: 'D24 चतुर्विंशांश (विद्या व ज्ञान)',
-    prashnaTheme: 'children_education',
-    sampleQuestions: [
-      { en: 'Will the native clear the competitive entrance examination?', hi: 'क्या जातक प्रतियोगी प्रवेश परीक्षा में सफल होगा?' },
-      { en: 'Which academic field / specialization promises greatest success?', hi: 'किस अध्ययन क्षेत्र या विषय में सर्वोत्तम सफलता का योग है?' },
-      { en: 'Will admission to the desired premier university be secured?', hi: 'क्या इच्छित प्रतिष्ठित विश्वविद्यालय में प्रवेश मिल जाएगा?' },
+      { en: 'When will the native experience a significant surge in income?', hi: 'जातक की आय और धन संचय में विशेष वृद्धि कब होगी?' },
+      { en: 'Are there hidden ancestral or windfall wealth yogas in chart?', hi: 'क्या जातक की कुंडली में पैतृक अथवा आकस्मिक धन प्राप्ति का योग है?' },
+      { en: 'Which Vedic remedies will unblock financial stagnation?', hi: 'आर्थिक तंगी व धन अवरोध दूर करने हेतु कौन से उपाय श्रेष्ठ हैं?' },
     ],
   },
   {
     id: 'property',
+    category: 'career_finance',
     labelEn: 'Property, Land & Vehicles',
     labelHi: 'भूमि, भवन व वाहन',
     shortDescEn: 'Purchasing real estate, construction, vehicle acquisition, and D4',
@@ -295,6 +319,7 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
   },
   {
     id: 'debt',
+    category: 'career_finance',
     labelEn: 'Debts & Financial Relief',
     labelHi: 'ऋण मुक्ति व आर्थिक संकट',
     shortDescEn: 'Loan clearance, resolving liabilities, and escaping financial entrapment',
@@ -313,8 +338,206 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
       { en: 'How can recurring debts and sudden expenses be arrested?', hi: 'बार-बार कर्ज लेने की स्थिति और अप्रत्याशित खर्चों पर रोक कैसे लगे?' },
     ],
   },
+
+  // -------------------------------------------------------------
+  // HEALTH & MIND (4 Domains)
+  // -------------------------------------------------------------
+  {
+    id: 'health',
+    category: 'health_mind',
+    labelEn: 'Health & Vitality',
+    labelHi: 'स्वास्थ्य व आरोग्य',
+    shortDescEn: 'Physical stamina, immune resilience, longevity, and Lagna Bhava',
+    shortDescHi: 'शारीरिक बल, रोग प्रतिरोधक क्षमता, दीर्घायु एवं लग्न भाव बल',
+    iconName: 'Activity',
+    primaryHouse: 1,
+    secondaryHouses: [8, 6, 9],
+    primaryKarakas: ['Sun', 'Moon', 'Mars'],
+    vargaId: 'D6',
+    vargaNameEn: 'D6 Shashthamsha (Health & Vigor)',
+    vargaNameHi: 'D6 षष्ठांश (आरोग्य व दैहिक बल)',
+    prashnaTheme: 'health_illness',
+    sampleQuestions: [
+      { en: 'How is the overall longevity and health outlook for the native?', hi: 'जातक का समग्र स्वास्थ्य व आयु योग कैसा है?' },
+      { en: 'When will recovery from the current physical ailment occur?', hi: 'वर्तमान अस्वस्थता से पूर्ण आरोग्य कब प्राप्त होगा?' },
+      { en: 'Which lifestyle and astrological remedies protect physical vitality?', hi: 'आरोग्य रक्षा हेतु कौन से वैदिक मंत्र व दिनचर्या उपयुक्त हैं?' },
+    ],
+  },
+  {
+    id: 'disease',
+    category: 'health_mind',
+    labelEn: 'Disease & Chronic Ailment',
+    labelHi: 'रोग व दीर्घकालिक व्याधि',
+    shortDescEn: 'Diagnosing chronic sickness, surgery timing, organ vulnerability, and Roga Bhava',
+    shortDescHi: 'दीर्घकालिक व्याधि, शल्य चिकित्सा (सर्जरी) योग, अवयव पीड़ा व रोग भाव',
+    iconName: 'Stethoscope',
+    primaryHouse: 6,
+    secondaryHouses: [8, 12, 1],
+    primaryKarakas: ['Saturn', 'Rahu', 'Sun'],
+    vargaId: 'D6',
+    vargaNameEn: 'D6 Shashthamsha (Medical Diagnosis)',
+    vargaNameHi: 'D6 षष्ठांश (रोग निदान व चिकित्सा)',
+    prashnaTheme: 'health_illness',
+    sampleQuestions: [
+      { en: 'What is the root astrological cause of this persistent illness?', hi: 'इस लंबे रोग का मूल ज्योतिषीय कारण क्या है?' },
+      { en: 'Will the proposed surgery or specialized treatment succeed?', hi: 'क्या प्रस्तावित शल्य चिकित्सा (ऑपरेशन) सफल रहेगी?' },
+      { en: 'Which Vedic remedial mantras will support medical healing?', hi: 'चिकित्सा के साथ कौन से वैदिक मंत्र व उपाय लाभकारी होंगे?' },
+    ],
+  },
+  {
+    id: 'fear_anxiety',
+    category: 'health_mind',
+    labelEn: 'Fear, Anxiety & Mental Confusion',
+    labelHi: 'भय, अनिद्रा, चिंता व मानसिक भ्रम',
+    shortDescEn: 'Manas (Moon), Buddhi (Mercury/H5), subconscious phobias (Rahu/Ketu), and mental peace',
+    shortDescHi: 'मन (चंद्र), बुद्धि (बुध/पंचम भाव), अवसाद, अनजाना भय (राहु), अनिद्रा व मानसिक शांति',
+    iconName: 'Brain',
+    primaryHouse: 5,
+    secondaryHouses: [1, 8, 12],
+    primaryKarakas: ['Moon', 'Mercury', 'Rahu'],
+    vargaId: 'D6',
+    vargaNameEn: 'D6 Shashthamsha (Mental Afflictions)',
+    vargaNameHi: 'D6 षष्ठांश (चित्त व मानसिक व्यथा)',
+    prashnaTheme: 'health_illness',
+    sampleQuestions: [
+      { en: 'What is causing this overwhelming fear, restlessness, and anxiety?', hi: 'मन में लगातार अनजाना भय, घबराहट और अशांति का मूल ज्योतिषीय कारण क्या है?' },
+      { en: 'Will mental clarity and peace of mind be restored soon?', hi: 'मानसिक भ्रम व अनिद्रा से मुक्ति पाकर चित्त में शांति कब लौटेगी?' },
+      { en: 'Which Vedic mantras and gems will pacify lunar and nervous affliction?', hi: 'चंद्रमा व स्नायु दुर्बलता को दूर करने हेतु कौन से मंत्र व उपाय सिद्ध हैं?' },
+    ],
+  },
+  {
+    id: 'pets',
+    category: 'health_mind',
+    labelEn: 'Pets & Domestic Animals',
+    labelHi: 'पालतू पशु व मूक जीव',
+    shortDescEn: 'Health of pets (dogs, cats, horses, cattle), animal recovery, missing pets, and H6/H4',
+    shortDescHi: 'पालतू श्वान, मार्जार, गो-धन, अश्व की सुरक्षा, बीमारी से आरोग्य, लापता पालतू पशु एवं भाव 6/4',
+    iconName: 'PawPrint',
+    primaryHouse: 6,
+    secondaryHouses: [4, 12],
+    primaryKarakas: ['Venus', 'Saturn', 'Ketu'],
+    vargaId: 'D1',
+    vargaNameEn: 'D1 Rashi / D6 (Pashu & Domestic Animals)',
+    vargaNameHi: 'D1 राशि / D6 (पशु व चतुष्पद जीव)',
+    prashnaTheme: 'health_illness',
+    sampleQuestions: [
+      { en: 'Will the sick pet (dog/cat/domestic animal) recover health fully?', hi: 'क्या अस्वस्थ पालतू पशु (कुत्ता/बिल्ली/पशु) पूर्णतः स्वस्थ हो जाएगा?' },
+      { en: 'When will the lost/missing domestic pet return home safely?', hi: 'लापता हुआ पालतू पशु कब तक सकुशल वापस मिल जाएगा?' },
+      { en: 'Is bringing a new pet into the household astrologically auspicious?', hi: 'क्या घर में नया पालतू पशु लाना परिवार के लिए शुभ व शांतिप्रद रहेगा?' },
+    ],
+  },
+
+  // -------------------------------------------------------------
+  // HORARY MYSTERIES & PROTECTION (7 Domains)
+  // -------------------------------------------------------------
+  {
+    id: 'theft',
+    category: 'horary_mysteries',
+    labelEn: 'Theft & Lost Wealth Recovery',
+    labelHi: 'चोरी, खोया धन व वस्तु प्राप्ति',
+    shortDescEn: 'Nashta Chinta (Prashna Marga): identity of thief, recovery probability, hidden place, and H7/H2/H4',
+    shortDescHi: 'नष्ट चिंता (प्रश्न मार्ग): चोर की दिशा व पहचान, खोई वस्तु की पुनः प्राप्ति व भाव 7/2/4',
+    iconName: 'KeyRound',
+    primaryHouse: 7,
+    secondaryHouses: [2, 4, 11],
+    primaryKarakas: ['Mars', 'Rahu', 'Mercury'],
+    vargaId: 'D2',
+    vargaNameEn: 'D2 Hora (Stolen Valuables & Recovery)',
+    vargaNameHi: 'D2 होरा (चोरी गया धन व आभूषण)',
+    prashnaTheme: 'litigation_dispute',
+    sampleQuestions: [
+      { en: 'Will the stolen money / gold / valuable item be recovered?', hi: 'क्या चोरी गया धन, स्वर्ण या मूल्यवान वस्तु वापस प्राप्त हो सकेगी?' },
+      { en: 'Who committed the theft — an insider/servant or an external stranger?', hi: 'चोरी किसी घरेलू/परिचित व्यक्ति ने की है अथवा किसी बाहरी अजनबी ने?' },
+      { en: 'In which direction and place is the missing article located?', hi: 'खोई हुई वस्तु किस दिशा अथवा स्थान पर रखी या छिपाई गई है?' },
+    ],
+  },
+  {
+    id: 'missing_person',
+    category: 'horary_mysteries',
+    labelEn: 'Missing Person & Safe Return',
+    labelHi: 'लापता व्यक्ति व सकुशल वापसी',
+    shortDescEn: 'Pravasinah Agamanam (Kerala Horary): safety of traveler, return timeline, whereabouts, and H12/H4',
+    shortDescHi: 'प्रवासी आगमन (केरल प्रश्न मार्ग): व्यक्ति की कुशलता, वापसी का समय, प्रवास की स्थिति व भाव 12/4',
+    iconName: 'Compass',
+    primaryHouse: 12,
+    secondaryHouses: [4, 1, 9],
+    primaryKarakas: ['Moon', 'Jupiter', 'Mercury'],
+    vargaId: 'D12',
+    vargaNameEn: 'D12 Dwadashamsha (Traveler Whereabouts)',
+    vargaNameHi: 'D12 द्वादशांश (प्रवासी की स्थिति व आगमन)',
+    prashnaTheme: 'litigation_dispute',
+    sampleQuestions: [
+      { en: 'Is the missing / untraceable person safe and alive?', hi: 'क्या लापता अथवा संपर्क से दूर व्यक्ति सकुशल और सुरक्षित है?' },
+      { en: 'When will the missing family member return home?', hi: 'लापता परिजन कब तक अपने घर लौट आएंगे?' },
+      { en: 'Is the person held against their will or away voluntarily?', hi: 'क्या व्यक्ति किसी बंधन/दबाव में है अथवा स्वेच्छा से दूर गया है?' },
+    ],
+  },
+  {
+    id: 'litigation',
+    category: 'horary_mysteries',
+    labelEn: 'Litigation & Disputes',
+    labelHi: 'मुकदमा व न्यायालयीन विवाद',
+    shortDescEn: 'Court victory, property lawsuits, arbitration, and Shatru Bhava H6/D6',
+    shortDescHi: 'कोर्ट केस में विजय, कानूनी विवाद, शत्रु शमन एवं षष्ठांश (D6) चक्र',
+    iconName: 'Scale',
+    primaryHouse: 6,
+    secondaryHouses: [8, 12, 11],
+    primaryKarakas: ['Mars', 'Saturn', 'Rahu'],
+    vargaId: 'D6',
+    vargaNameEn: 'D6 Shashthamsha (Enemies & Disputes)',
+    vargaNameHi: 'D6 षष्ठांश (शत्रु, ऋण व विवाद)',
+    prashnaTheme: 'litigation_dispute',
+    sampleQuestions: [
+      { en: 'Will the native win the ongoing court lawsuit?', hi: 'क्या जातक न्यायालयीन मुकदमे में विजयी होगा?' },
+      { en: 'Is out-of-court settlement or mutual compromise indicated?', hi: 'क्या अदालत के बाहर समझौते का योग बन रहा है?' },
+      { en: 'When will the legal trial conclude definitively?', hi: 'यह कानूनी विवाद अंतिम रूप से कब समाप्त होगा?' },
+    ],
+  },
+  {
+    id: 'evil_eye',
+    category: 'horary_mysteries',
+    labelEn: 'Evil Eye, Hexes & Nazar Dosha',
+    labelHi: 'नज़र दोष, नकारात्मक ऊर्जा व तंत्र रक्षा',
+    shortDescEn: 'Abhichara / Drishti Dosha diagnosis, negative vibrations, psychic attack protection, and H8/D6',
+    shortDescHi: 'अभिचार, नज़र दोष, अनिष्ट ऊर्जा का निवारण, तांत्रिक बाधा शांति एवं अष्टम भाव/D6',
+    iconName: 'ShieldAlert',
+    primaryHouse: 8,
+    secondaryHouses: [6, 12, 1],
+    primaryKarakas: ['Rahu', 'Mars', 'Ketu'],
+    vargaId: 'D6',
+    vargaNameEn: 'D6 Shashthamsha (Protection & Abhichara)',
+    vargaNameHi: 'D6 षष्ठांश (अनिष्ट व नकारात्मक ऊर्जा शांति)',
+    prashnaTheme: 'health_illness',
+    sampleQuestions: [
+      { en: 'Is there an active evil eye (Buri Nazar) or negative hex affecting the house/person?', hi: 'क्या जातक अथवा उसके घर पर किसी बुरी नज़र, तंत्र बाधा या नकारात्मक ऊर्जा का प्रभाव है?' },
+      { en: 'How to cleanse the aura and protect against jealous opponents?', hi: 'विरोधी ईर्ष्या व नजर दोष से सुरक्षा हेतु औरा शुद्धि व कवच कैसे धारण करें?' },
+      { en: 'Which protective Vedic Stotra (Sudarshana/Hanuman) will destroy evil influences?', hi: 'नकारात्मक ऊर्जा के समूल नाश हेतु कौन सा वैदिक कवच (सुदर्शन/हनुमान) सर्वश्रेष्ठ है?' },
+    ],
+  },
+  {
+    id: 'education',
+    category: 'horary_mysteries',
+    labelEn: 'Education & Examinations',
+    labelHi: 'शिक्षा व उच्च विद्या',
+    shortDescEn: 'Academic progress, competitive exam success, admission, and D24',
+    shortDescHi: 'शैक्षणिक प्रगति, प्रतियोगी परीक्षा में सफलता, प्रवेश एवं D24 चतुर्विंशांश',
+    iconName: 'GraduationCap',
+    primaryHouse: 5,
+    secondaryHouses: [4, 9, 11],
+    primaryKarakas: ['Mercury', 'Jupiter'],
+    vargaId: 'D24',
+    vargaNameEn: 'D24 Chaturvimshamsha (Learning & Wisdom)',
+    vargaNameHi: 'D24 चतुर्विंशांश (विद्या व ज्ञान)',
+    prashnaTheme: 'children_education',
+    sampleQuestions: [
+      { en: 'Will the native clear the competitive entrance examination?', hi: 'क्या जातक प्रतियोगी प्रवेश परीक्षा में सफल होगा?' },
+      { en: 'Which academic field / specialization promises greatest success?', hi: 'किस अध्ययन क्षेत्र या विषय में सर्वोत्तम सफलता का योग है?' },
+      { en: 'Will admission to the desired premier university be secured?', hi: 'क्या इच्छित प्रतिष्ठित विश्वविद्यालय में प्रवेश मिल जाएगा?' },
+    ],
+  },
   {
     id: 'travel',
+    category: 'horary_mysteries',
     labelEn: 'Foreign Travel & Relocation',
     labelHi: 'विदेश यात्रा व स्थानांतरण',
     shortDescEn: 'Overseas visa approval, foreign settlement, long-distance journeys, and D12',
@@ -331,6 +554,27 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
       { en: 'Will the foreign visa / work permit be granted?', hi: 'क्या विदेशी वीज़ा या वर्क परमिट स्वीकृत हो जाएगा?' },
       { en: 'Is permanent settlement abroad indicated in the charts?', hi: 'क्या विदेश में स्थायी निवास (पीआर/नागरिकता) का योग है?' },
       { en: 'When will the relocation / overseas journey commence?', hi: 'विदेश यात्रा या स्थानांतरण किस महीने में प्रारंभ होगा?' },
+    ],
+  },
+  {
+    id: 'spirituality',
+    category: 'horary_mysteries',
+    labelEn: 'Spirituality, Deeksha & Guru Kripa',
+    labelHi: 'अध्यात्म, दीक्षा व गुरु कृपा',
+    shortDescEn: 'Dharma Bhava (H9), Mantra Siddhi (H5), Moksha (H12), Ishta Devata, and D20 Vimshamsha',
+    shortDescHi: 'धर्म भाव (H9), मंत्र सिद्धि (H5), मोक्ष (H12), इष्ट देवता दर्शन, गुरु दीक्षा एवं D20 विंशांश',
+    iconName: 'Flame',
+    primaryHouse: 9,
+    secondaryHouses: [5, 12, 1],
+    primaryKarakas: ['Jupiter', 'Ketu', 'Sun'],
+    vargaId: 'D20',
+    vargaNameEn: 'D20 Vimshamsha (Spiritual Upasana & Moksha)',
+    vargaNameHi: 'D20 विंशांश (आध्यात्मिक साधना व सिद्धि)',
+    prashnaTheme: 'children_education',
+    sampleQuestions: [
+      { en: 'Who is the native\'s supreme Ishta Devata and most potent Sadhana path?', hi: 'जातक के सर्वोच्च इष्ट देव कौन हैं तथा साधना का कौन सा मार्ग सर्वाधिक फलदायी है?' },
+      { en: 'When will the native receive initiation (Deeksha) from a genuine enlightened Guru?', hi: 'सद्गुरु से दीक्षा व आध्यात्मिक मार्गदर्शन की प्राप्ति कब होगी?' },
+      { en: 'Is Kundalini awakening and deep meditative absorption indicated in chart?', hi: 'क्या कुंडली में उच्च ध्यान, कुंडलिनी जागरण एवं आध्यात्मिक उन्नति का प्रबल योग है?' },
     ],
   },
 ];
@@ -586,8 +830,12 @@ function buildDynamicVedicRemedies(afflictedGraha: NineGrahaId, domain: DomainMe
 
     case 'Rahu':
       return {
-        mantraEn: 'Rahu Beeja Mantra: "Om Bhraam Bhreem Bhroum Sah Rahave Namah" (108 times after sunset) + Sarpa Suktam',
-        mantraHi: 'राहु बीज मंत्र: "ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः" (नित्य 108 जप सूर्यास्त उपरांत) एवं सर्प सूक्तम्',
+        mantraEn: domain.id === 'evil_eye' || domain.id === 'fear_anxiety'
+          ? 'Sri Batuk Bhairava & Rahu Shanti Mantra: "Om Hreem Batukaya Apad-uddharanaya Kuru Kuru Batukaya Hreem Om Namah Shivaya" (108 times after sunset) to annihilate evil eye & psychic attacks'
+          : 'Rahu Beeja Mantra: "Om Bhraam Bhreem Bhroum Sah Rahave Namah" (108 times after sunset) + Sarpa Suktam',
+        mantraHi: domain.id === 'evil_eye' || domain.id === 'fear_anxiety'
+          ? 'श्री बटुक भैरव एवं राहु शांति मंत्र: "ॐ ह्रीं बटुकाय आपदुद्धारणाय कुरु कुरु बटुकाय ह्रीं ॐ नमः शिवाय" (सूर्यास्त उपरांत 108 जप, नजर दोष व अनिष्ट ऊर्जा निवारणार्थ)'
+          : 'राहु बीज मंत्र: "ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः" (नित्य 108 जप सूर्यास्त उपरांत) एवं सर्प सूक्तम्',
         gemstoneEn: 'Hessonite Garnet (Gomedh) 6.25 Ratti in silver or panchadhatu on middle finger on Saturday night',
         gemstoneHi: 'गोमेद (Hessonite) 6.25 रत्ती चांदी या पंचधातु में शनिवार रात्रि मध्यमा उंगली में धारण करें',
         rudrakshaEn: '8-Mukhi Rudraksha (Lord Ganesha / Asthamukhi) to dissolve karmic serpent obstacles',
@@ -602,8 +850,12 @@ function buildDynamicVedicRemedies(afflictedGraha: NineGrahaId, domain: DomainMe
 
     case 'Ketu':
       return {
-        mantraEn: 'Ketu Beeja Mantra: "Om Sraam Sreem Sroum Sah Ketave Namah" (108 times daily in morning)',
-        mantraHi: 'केतु बीज मंत्र: "ॐ स्रां स्रीं स्रौं सः केतवे नमः" (नित्य 108 जप प्रातः काल)',
+        mantraEn: domain.id === 'spirituality'
+          ? 'Moksha Karaka Ketu & Ganesha Mantra: "Om Gam Ganapataye Namah" + "Om Kem Ketave Namah" (108 times) for detachment, intuition & spiritual breakthrough'
+          : 'Ketu Beeja Mantra: "Om Sraam Sreem Sroum Sah Ketave Namah" (108 times daily in morning)',
+        mantraHi: domain.id === 'spirituality'
+          ? 'मोक्षकारक केतु व श्री गणेश महामंत्र: "ॐ गं गणपतये नमः" एवं "ॐ कें केतवे नमः" (108 जप साधना सिद्धि व मोक्ष मार्ग हेतु)'
+          : 'केतु बीज मंत्र: "ॐ स्रां स्रीं स्रौं सः केतवे नमः" (नित्य 108 जप प्रातः काल)',
         gemstoneEn: 'Cat’s Eye (Lehsuniya) 5.25 Ratti in silver on right middle/ring finger on Thursday/Tuesday night',
         gemstoneHi: 'लहसुनिया (Cat’s Eye) 5.25 रत्ती चांदी में मंगलवार/गुरुवार रात्रि धारण करें',
         rudrakshaEn: '9-Mukhi Rudraksha (Goddess Durga) for psychic clarity and dissolution of past life knots',
@@ -618,8 +870,12 @@ function buildDynamicVedicRemedies(afflictedGraha: NineGrahaId, domain: DomainMe
 
     case 'Mars':
       return {
-        mantraEn: 'Mangal Beeja Mantra: "Om Kraam Kreem Kroum Sah Bhaumaya Namah" (108 times daily on red sandalwood mala)',
-        mantraHi: 'मंगल बीज मंत्र: "ॐ क्रां क्रीं क्रौं सः भौमाय नमः" (नित्य 108 जप लाल चंदन माला पर) व ऋणमोचक मंगल स्तोत्र',
+        mantraEn: domain.id === 'evil_eye'
+          ? 'Sri Sudarshana Mahamantra & Hanuman Kavach: "Om Namo Bhagawate Maha Sudarshanaya Deeptre Jwalapari-vritaya Sarvadik-kshobhana-karaya Hum Phat Swaha" (108 times)'
+          : 'Mangal Beeja Mantra: "Om Kraam Kreem Kroum Sah Bhaumaya Namah" (108 times daily on red sandalwood mala) + Rinamochaka Mangala Stotra',
+        mantraHi: domain.id === 'evil_eye'
+          ? 'सुदर्शन महामंत्र एवं श्री हनुमान कवच: "ॐ नमो भगवते महासुदर्शनाय दीप्त्रे ज्वालापरीवृताय सर्वदिक्-क्षोभणकराय हुं फट् स्वाहा" (108 जप नजर दोष व नकारात्मक ऊर्जा नाश हेतु)'
+          : 'मंगल बीज मंत्र: "ॐ क्रां क्रीं क्रौं सः भौमाय नमः" (नित्य 108 जप लाल चंदन माला पर) व ऋणमोचक मंगल स्तोत्र',
         gemstoneEn: 'Italian Red Coral (Moonga) 7.25 Ratti in copper or gold on ring finger on Tuesday morning',
         gemstoneHi: 'त्रिकोणीय लाल मूंगा (Red Coral) 7.25 रत्ती तांबे या सोने में मंगलवार प्रातः अनामिका उंगली में धारण करें',
         rudrakshaEn: '3-Mukhi Rudraksha (Lord Agni) to incinerate past karmic impediments and bestow vitality',
@@ -686,8 +942,12 @@ function buildDynamicVedicRemedies(afflictedGraha: NineGrahaId, domain: DomainMe
 
     case 'Moon':
       return {
-        mantraEn: 'Chandra Beeja Mantra: "Om Shraam Shreem Shroum Sah Chandraya Namah" (108 times on pearl/sphatik mala at night)',
-        mantraHi: 'चंद्र बीज मंत्र: "ॐ श्रां श्रीं श्रौं सः चंद्राय नमः" (नित्य 108 जप स्फटिक माला पर रात्रि में) व शिव पंचाक्षर मंत्र',
+        mantraEn: domain.id === 'fear_anxiety'
+          ? 'Maha Mrityunjaya + Chandra Mantra: "Om Tryambakam Yajamahe Sugandhim Pushtivardhanam, Urvarukamiva Bandhanan Mrityor Mukshiya Maamritat" (108 times on Sphatik mala) for mental calm & nervous vitality'
+          : 'Chandra Beeja Mantra: "Om Shraam Shreem Shroum Sah Chandraya Namah" (108 times on pearl/sphatik mala at night) + Shiva Panchakshara Stotra',
+        mantraHi: domain.id === 'fear_anxiety'
+          ? 'महामृत्युंजय मंत्र: "ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्। उर्वारुकमिव बन्धनान् मृत्योर्मुक्षीय मामृतात्॥" (स्फटिक माला पर नित्य 108 जप मानसिक शांति व भय निवारण हेतु)'
+          : 'चंद्र बीज मंत्र: "ॐ श्रां श्रीं श्रौं सः चंद्राय नमः" (नित्य 108 जप स्फटिक माला पर रात्रि में) व शिव पंचाक्षर मंत्र',
         gemstoneEn: 'Natural South Sea Pearl (Moti) 6.5 Ratti in silver on right little finger on Monday evening',
         gemstoneHi: 'सच्चा मोती (Pearl) 6.5 रत्ती शुद्ध चांदी में सोमवार संध्या कनिष्ठिका उंगली में धारण करें',
         rudrakshaEn: '2-Mukhi Rudraksha (Ardhanarishwara) for emotional stability, intuition, and mental peace',
@@ -705,10 +965,14 @@ function buildDynamicVedicRemedies(afflictedGraha: NineGrahaId, domain: DomainMe
       return {
         mantraEn: domain.id === 'childbirth'
           ? 'Santana Gopala Mahamantra: "Om Devaki Suta Govinda Vasudeva Jagatpate, Dehi Me Tanayam Krishna Tvamaham Sharanam Gatah" (108 times daily at sunrise)'
-          : 'Brihaspati Beeja Mantra: "Om Graam Greem Groum Sah Gurave Namah" (108 times on yellow sandalwood mala)',
+          : domain.id === 'spirituality'
+            ? 'Guru Paduka & Gayatri Mantra: "Om Gurave Namah" + Sri Guru Gita recitation (108 times on yellow sandalwood mala) for spiritual initiation and divine wisdom'
+            : 'Brihaspati Beeja Mantra: "Om Graam Greem Groum Sah Gurave Namah" (108 times on yellow sandalwood mala)',
         mantraHi: domain.id === 'childbirth'
           ? 'संतान गोपाल महामंत्र: "देवकीसुत गोविंद वासुदेव जगत्पते। देहि मे तनयं कृष्ण त्वामहं शरणं गतः॥" (नित्य 108 जप प्रातः काल)'
-          : 'गुरु बीज मंत्र: "ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः" (नित्य 108 जप हल्दी/पीले चंदन की माला पर)',
+          : domain.id === 'spirituality'
+            ? 'गुरु पादुका मंत्र: "ॐ गुरुवे नमः" एवं श्री गुरु गीता पाठ (नित्य 108 जप हल्दी/पीले चंदन की माला पर आध्यात्मिक सिद्धि व ज्ञान हेतु)'
+            : 'गुरु बीज मंत्र: "ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः" (नित्य 108 जप हल्दी/पीले चंदन की माला पर)',
         gemstoneEn: 'Ceylon Yellow Sapphire (Pukhraj) 5.25 Ratti in gold/brass on right index finger on Thursday morning',
         gemstoneHi: 'पुखराज (Yellow Sapphire) 5.25 रत्ती सोने या अष्टधातु में गुरुवार प्रातः तर्जनी उंगली में धारण करें',
         rudrakshaEn: '5-Mukhi and 11-Mukhi Rudraksha tied in yellow silk thread around the neck',
@@ -791,6 +1055,33 @@ export function evaluatePrashnaNatalSynthesis(
     beejaKshetraInfo = calculateBeejaKshetraSphuta(natalChart);
     auditLogs.push(
       `[Sphuta Mathematics]: ${beejaKshetraInfo.sphutaName} computed at ${beejaKshetraInfo.longitude.toFixed(2)}° in ${beejaKshetraInfo.signName} (${beejaKshetraInfo.signHi}) ${beejaKshetraInfo.degreeInSign.toFixed(1)}°. Result: ${beejaKshetraInfo.isFertile ? 'Potent/Fertile' : 'Afflicted/Sterile'}.`
+    );
+  } else if (domain.id === 'theft') {
+    const prashna7thLord = prashnaTajika.karyesha;
+    const lagnaMovable = [0, 3, 6, 9].includes(prashnaChart.ascendant.signIndex);
+    const lagnaFixed = [1, 4, 7, 10].includes(prashnaChart.ascendant.signIndex);
+    auditLogs.push(
+      `[Prashna Marga Nashta Chinta]: Lagna Sign is ${lagnaMovable ? 'Chara (Movable - Article has moved or taken far)' : lagnaFixed ? 'Sthira (Fixed - Article is intact near place of theft)' : 'Dwisvabhava (Dual - Article is in transit or hidden)'}. Querent Lagnesha: ${prashnaTajika.lagnesha}, Thief Indicator (7th Lord): ${prashna7thLord}.`
+    );
+  } else if (domain.id === 'missing_person') {
+    const moonModality = prashnaMoon ? ([0, 3, 6, 9].includes(prashnaMoon.signIndex) ? 'Chara (Actively moving)' : [1, 4, 7, 10].includes(prashnaMoon.signIndex) ? 'Sthira (Stationary / sheltered)' : 'Dwisvabhava (Starting return journey)') : 'Undetermined';
+    auditLogs.push(
+      `[Kerala Pravasinah Agamanam]: Prashna Moon Modality: ${moonModality}. Traveler safe return indicator: ${prashnaTajika.primaryYoga.isFormed ? 'Positive Arrival (Ithasala Yoga active)' : 'Delayed Return'}.`
+    );
+  } else if (domain.id === 'fear_anxiety') {
+    const natalMoon = natalChart.planets.find((p) => p.id === 'Moon');
+    const moonAfflicted = natalMoon && (natalMoon.houseNumber === 6 || natalMoon.houseNumber === 8 || natalMoon.houseNumber === 12);
+    auditLogs.push(
+      `[Manas & Buddhi Diagnosis]: Natal Moon in H${natalMoon?.houseNumber || 1} (${natalMoon?.dignity || 'Neutral'}). Lunar Dusthana: ${moonAfflicted ? 'Afflicted (Anxiety/Insomnia trigger)' : 'Calm / Balanced'}.`
+    );
+  } else if (domain.id === 'evil_eye') {
+    const natalRahu = natalChart.planets.find((p) => p.id === 'Rahu');
+    auditLogs.push(
+      `[Abhichara & Protection Audit]: 8th House / Randhra Bhava evaluated. Rahu in H${natalRahu?.houseNumber || 1}. Sudarshana Kavach and Bhairava protection recommended.`
+    );
+  } else if (domain.id === 'spirituality') {
+    auditLogs.push(
+      `[D20 Vimshamsha & Moksha Trikona]: 9th Dharma Bhava & 12th Moksha Bhava evaluated for Deeksha, Ishta Devata siddhi, and Kundalini awakening.`
     );
   }
 
@@ -1081,13 +1372,53 @@ export function evaluatePrashnaNatalSynthesis(
           ? beejaKshetraInfo.verdictEn
           : domain.id === 'marriage'
             ? 'Upapada Lagna (UL) and Darakaraka alignment confirms marriage timing window'
-            : undefined,
+            : domain.id === 'marital_life'
+              ? '8th Mangalya Bhava & 2nd Kutumba Bhava protection evaluation'
+              : domain.id === 'parents'
+                ? 'D12 Dwadashamsha & 9th Pitru / 4th Matru Bhava lineage strength verified'
+                : domain.id === 'siblings'
+                  ? 'D3 Drekkana & 3rd Bhratri / 11th Jyeshtha Bhratri balance verified'
+                  : domain.id === 'partnership'
+                    ? '7th Saptama Bhava & Tajika Ithasala between Lagnesha & Karesha evaluated'
+                    : domain.id === 'pets'
+                      ? '6th Pashu Bhava & 4th Gau-Dhana quadrupeds protection evaluated'
+                      : domain.id === 'theft'
+                        ? 'Prashna Marga Nashta Chinta: 7th (Thief) & 2nd/4th (Recovery of Stolen Goods)'
+                        : domain.id === 'missing_person'
+                          ? 'Kerala Horary Pravasinah Agamanam: 12th (Absence) vs 4th/1st (Return Home)'
+                          : domain.id === 'fear_anxiety'
+                            ? '5th Buddhi & 1st Manas / Moon affliction diagnosis'
+                            : domain.id === 'evil_eye'
+                              ? '8th Randhra & 6th Shatru/Abhichara negative vibration clearing'
+                              : domain.id === 'spirituality'
+                                ? 'D20 Vimshamsha & 9th Dharma / 12th Moksha Upasana guidance'
+                                : undefined,
       specialPointNoteHi:
         domain.id === 'childbirth' && beejaKshetraInfo
           ? beejaKshetraInfo.verdictHi
           : domain.id === 'marriage'
             ? 'उपपद लग्न (UL) एवं दारककारक का समन्वय विवाह काल की पुष्टि करता है'
-            : undefined,
+            : domain.id === 'marital_life'
+              ? 'अष्टम मांगल्य भाव एवं द्वितीय कुटुंब भाव की सुरक्षा का परीक्षण'
+              : domain.id === 'parents'
+                ? 'D12 द्वादशांश एवं नवम पितृ/चतुर्थ मातृ भाव से पैतृक कुल बल का परीक्षण'
+                : domain.id === 'siblings'
+                  ? 'D3 द्रेष्काण एवं तृतीय अनुज/एकादश अग्रज भाव से सहोदर सुख का परीक्षण'
+                  : domain.id === 'partnership'
+                    ? 'सप्तम भाव एवं लग्नेश-कार्येश के मध्य ताजिक इत्थशाल योग का विश्लेषण'
+                    : domain.id === 'pets'
+                      ? 'षष्ठम पशु भाव एवं चतुर्थ भाव से मूक जीवों की सुरक्षा व आरोग्य की पुष्टि'
+                      : domain.id === 'theft'
+                        ? 'प्रश्न मार्ग नष्ट चिंता: सप्तम (चोर) एवं द्वितीय/चतुर्थ (खोए धन की वापसी)'
+                        : domain.id === 'missing_person'
+                          ? 'केरल प्रश्न मार्ग प्रवासी आगमन: द्वादश (प्रवास) बनाम चतुर्थ/लग्न (गृह वापसी)'
+                          : domain.id === 'fear_anxiety'
+                            ? 'पंचम बुद्धि व लग्न/चंद्र मानस की स्थिति से भय व भ्रम का निदान'
+                            : domain.id === 'evil_eye'
+                              ? 'अष्टम रंध्र व षष्ठम शत्रु/अभिचार से नकारात्मक ऊर्जा का शमन'
+                              : domain.id === 'spirituality'
+                                ? 'D20 विंशांश एवं नवम धर्म/द्वादश मोक्ष से गुरु दीक्षा व उपासना दर्शन'
+                                : undefined,
     },
     timingReport: {
       activeMahadasha: md,

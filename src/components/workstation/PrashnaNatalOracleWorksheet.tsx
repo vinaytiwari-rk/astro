@@ -33,13 +33,23 @@ import {
   ChevronUp,
   CheckCircle2,
   Zap,
+  Users,
+  UserCheck,
+  Handshake,
+  PawPrint,
+  KeyRound,
+  Brain,
+  Filter,
+  Search,
 } from 'lucide-react';
 import { calculateChart } from '../../astro/calculator';
 import { DIVISIONAL_META, HINDI_PLANETS, HINDI_SIGNS, SIGNS } from '../../astro/constants';
 import {
   DIAGNOSTIC_DOMAINS,
+  DIAGNOSTIC_CATEGORIES,
   evaluatePrashnaNatalSynthesis,
   type DiagnosticDomainId,
+  type DiagnosticDomainCategory,
   type DomainMeta,
   type DualChartDiagnosisResult,
 } from '../../astro/predictions/prashnaNatalOracleEngine';
@@ -57,7 +67,7 @@ interface PrashnaNatalOracleWorksheetProps {
   onSelectProfile?: (profile: BirthInput) => void;
 }
 
-// Icon mapper for 14 diagnostic domains
+// Icon mapper for 23 diagnostic domains
 function renderDomainIcon(iconName: string) {
   const size = 20;
   switch (iconName) {
@@ -67,10 +77,16 @@ function renderDomainIcon(iconName: string) {
       return <Heart size={size} />;
     case 'HeartCrack':
       return <HeartCrack size={size} />;
+    case 'Users':
+      return <Users size={size} />;
+    case 'UserCheck':
+      return <UserCheck size={size} />;
     case 'Briefcase':
       return <Briefcase size={size} />;
     case 'Building':
       return <TrendingUp size={size} />;
+    case 'Handshake':
+      return <Handshake size={size} />;
     case 'Coins':
       return <Coins size={size} />;
     case 'Award':
@@ -81,6 +97,16 @@ function renderDomainIcon(iconName: string) {
       return <Activity size={size} />;
     case 'Stethoscope':
       return <Stethoscope size={size} />;
+    case 'Brain':
+      return <Brain size={size} />;
+    case 'PawPrint':
+      return <PawPrint size={size} />;
+    case 'KeyRound':
+      return <KeyRound size={size} />;
+    case 'Compass':
+      return <Compass size={size} />;
+    case 'ShieldAlert':
+      return <ShieldAlert size={size} />;
     case 'GraduationCap':
       return <GraduationCap size={size} />;
     case 'Home':
@@ -89,6 +115,8 @@ function renderDomainIcon(iconName: string) {
       return <CreditCard size={size} />;
     case 'Plane':
       return <Plane size={size} />;
+    case 'Flame':
+      return <Flame size={size} />;
     default:
       return <Sparkles size={size} />;
   }
@@ -134,10 +162,40 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
 
   // 1. Active Domain State (defaults to Childbirth & Progeny)
   const [selectedDomainId, setSelectedDomainId] = useState<DiagnosticDomainId>('childbirth');
+  const [selectedCategory, setSelectedCategory] = useState<'all' | DiagnosticDomainCategory>('all');
+  const [domainSearchQuery, setDomainSearchQuery] = useState('');
+
   const currentDomain: DomainMeta = useMemo(
     () => DIAGNOSTIC_DOMAINS.find((d) => d.id === selectedDomainId) || DIAGNOSTIC_DOMAINS[0],
     [selectedDomainId]
   );
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: DIAGNOSTIC_DOMAINS.length };
+    for (const d of DIAGNOSTIC_DOMAINS) {
+      counts[d.category] = (counts[d.category] || 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  const filteredDomains = useMemo(() => {
+    return DIAGNOSTIC_DOMAINS.filter((dom) => {
+      if (selectedCategory !== 'all' && dom.category !== selectedCategory) {
+        return false;
+      }
+      if (!domainSearchQuery.trim()) return true;
+      const q = domainSearchQuery.toLowerCase().trim();
+      return (
+        dom.labelEn.toLowerCase().includes(q) ||
+        dom.labelHi.toLowerCase().includes(q) ||
+        dom.shortDescEn.toLowerCase().includes(q) ||
+        dom.shortDescHi.toLowerCase().includes(q) ||
+        `h${dom.primaryHouse}`.includes(q) ||
+        `भाव ${dom.primaryHouse}`.includes(q) ||
+        dom.vargaId.toLowerCase().includes(q)
+      );
+    });
+  }, [selectedCategory, domainSearchQuery]);
 
   // 2. Query State
   const [userQuery, setUserQuery] = useState<string>(() => currentDomain.sampleQuestions[0].hi);
@@ -344,18 +402,68 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
           <span className="av-step-badge">1</span>
           <div>
             <h3 className="av-oracle-step-title">
-              {isHi ? 'समस्या का क्षेत्र चुनें (Problem Domain Classification)' : 'Step 1: Select Problem Domain'}
+              {isHi ? 'समस्या का क्षेत्र चुनें (Problem Domain Classification — 23 Classical Vedic Domains)' : 'Step 1: Select Problem Domain (23 Domains)'}
             </h3>
             <p className="av-oracle-step-desc">
               {isHi
-                ? 'जिस विषय से संबंधित जातक का प्रश्न है, उस श्रेणी का चयन करें:'
-                : 'Select the life area or subject category corresponding to the querent’s problem:'}
+                ? 'जिस विषय से संबंधित जातक का प्रश्न है, उस श्रेणी व भाव का चयन करें (माता-पिता, सहोदर, साझेदारी, पशु, चोरी, लापता व्यक्ति, भय-भ्रम, नज़र दोष आदि):'
+                : 'Select the life area or subject category corresponding to the querent’s problem (parents, siblings, partnership, pets, theft, missing person, fear/anxiety, evil eye, etc.):'}
             </p>
           </div>
         </div>
 
+        {/* Category Filter Pills & Quick Search */}
+        <div className="av-category-filter-strip">
+          <div className="av-category-pills">
+            <button
+              type="button"
+              className={`av-cat-pill ${selectedCategory === 'all' ? 'is-active' : ''}`}
+              onClick={() => setSelectedCategory('all')}
+            >
+              <span>{isHi ? 'सभी विषय' : 'All Domains'}</span>
+              <span className="av-cat-pill-count">{categoryCounts.all}</span>
+            </button>
+            {DIAGNOSTIC_CATEGORIES.map((cat) => {
+              const isActive = selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`av-cat-pill ${isActive ? 'is-active' : ''}`}
+                  onClick={() => setSelectedCategory(cat.id)}
+                >
+                  <span>{isHi ? cat.labelHi : cat.labelEn}</span>
+                  <span className="av-cat-pill-count">{categoryCounts[cat.id] || 0}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="av-domain-search-wrap">
+            <Search size={13} className="av-domain-search-icon" />
+            <input
+              type="text"
+              className="av-domain-search-input"
+              value={domainSearchQuery}
+              onChange={(e) => setDomainSearchQuery(e.target.value)}
+              placeholder={isHi ? 'खोजें (जैसे: माता, चोरी, भय, पशु, H7)...' : 'Filter domains (e.g. theft, parents, fear)...'}
+            />
+            {domainSearchQuery && (
+              <button
+                type="button"
+                className="av-domain-search-clear"
+                onClick={() => setDomainSearchQuery('')}
+                title="Clear filter"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* 23 Problem Domain Grid */}
         <div className="av-domain-grid">
-          {DIAGNOSTIC_DOMAINS.map((dom) => {
+          {filteredDomains.map((dom) => {
             const isSelected = dom.id === selectedDomainId;
             return (
               <button
@@ -363,6 +471,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
                 type="button"
                 className={`av-domain-card ${isSelected ? 'is-selected' : ''}`}
                 onClick={() => handleDomainChange(dom.id)}
+                title={isHi ? dom.shortDescHi : dom.shortDescEn}
               >
                 <div className="av-domain-card-icon">{renderDomainIcon(dom.iconName)}</div>
                 <div className="av-domain-card-body">
@@ -376,6 +485,27 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
             );
           })}
         </div>
+
+        {filteredDomains.length === 0 && (
+          <div className="av-no-domains-alert">
+            <AlertTriangle size={16} />
+            <span>
+              {isHi
+                ? 'इस फ़िल्टर से कोई समस्या क्षेत्र मेल नहीं खाया। सभी 23 विषय देखने हेतु "सभी विषय" पर क्लिक करें।'
+                : 'No problem domains matched your filter. Click "All Domains" to view all 23 available domains.'}
+            </span>
+            <button
+              type="button"
+              className="av-btn-link-xs"
+              onClick={() => {
+                setSelectedCategory('all');
+                setDomainSearchQuery('');
+              }}
+            >
+              {isHi ? 'फ़िल्टर हटाएं (Show All)' : 'Clear Filters'}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Step 2: Query Entry & Dynamic Execution Trigger */}

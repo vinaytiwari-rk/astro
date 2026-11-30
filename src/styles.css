@@ -12339,10 +12339,141 @@ h1, h2, h3, h4, .serif-heading {
   margin: 3px 0 0 0;
 }
 
-/* 14 Problem Domain Grid */
+/* Category Filter Strip & Search for 23 Diagnostic Domains */
+.av-category-filter-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.av-category-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.av-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle, #f5efe6);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.av-cat-pill:hover {
+  border-color: var(--pl-accent-gold, #c59b27);
+  background: rgba(197, 155, 39, 0.08);
+}
+
+.av-cat-pill.is-active {
+  background: var(--pl-accent-gold, #c59b27);
+  color: #fff;
+  border-color: var(--pl-accent-gold, #c59b27);
+  box-shadow: 0 2px 6px rgba(197, 155, 39, 0.35);
+}
+
+.av-cat-pill-count {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.08);
+  font-weight: 700;
+}
+
+.av-cat-pill.is-active .av-cat-pill-count {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.av-domain-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 220px;
+}
+
+.av-domain-search-icon {
+  position: absolute;
+  left: 9px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.av-domain-search-input {
+  width: 100%;
+  padding: 5px 26px 5px 28px;
+  font-size: 11.5px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.av-domain-search-input:focus {
+  border-color: var(--pl-accent-gold, #c59b27);
+  box-shadow: 0 0 0 2px rgba(197, 155, 39, 0.15);
+}
+
+.av-domain-search-clear {
+  position: absolute;
+  right: 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 11px;
+  padding: 2px 4px;
+}
+
+.av-domain-search-clear:hover {
+  color: var(--text);
+}
+
+.av-no-domains-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: rgba(197, 155, 39, 0.08);
+  border: 1px dashed var(--pl-accent-gold, #c59b27);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 12.5px;
+  margin-top: 10px;
+}
+
+.av-btn-link-xs {
+  background: none;
+  border: none;
+  color: var(--pl-accent-gold, #c59b27);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 12px;
+  margin-left: auto;
+}
+
+/* 23 Problem Domain Grid */
 .av-domain-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 10px;
 }
 
