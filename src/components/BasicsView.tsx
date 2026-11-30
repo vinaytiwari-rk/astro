@@ -891,7 +891,7 @@ export const BasicsView: React.FC<BasicsViewProps> = ({
           />
         )}
 
-        {/* TOOL: 300+ Classical Vedic Yogas & Conjunctions */}
+        {/* TOOL: 1,001 Classical Vedic Yogas & Conjunctions */}
         {consoleTool === 'yogas' && (
           <PredictionsView
             chart={chart}

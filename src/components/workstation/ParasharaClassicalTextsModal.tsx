@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   CheckCircle,
@@ -60,6 +60,29 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
   const [selectedSignifCat, setSelectedSignifCat] = useState('Bhava');
   const [selectedSignifItem, setSelectedSignifItem] = useState('');
 
+  // Synchronize tab and category when props change or modal opens
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+    if (initialCategory) {
+      setSelectedYogaCategory(initialCategory);
+      if (initialTab === 'significations' && significationsData[initialCategory as keyof typeof significationsData]) {
+        setSelectedSignifCat(initialCategory);
+      }
+    }
+  }, [initialTab, initialCategory, isOpen]);
+
+  // Synchronize item selection when category changes
+  useEffect(() => {
+    const items = Object.keys(significationsData[selectedSignifCat as keyof typeof significationsData] || {});
+    if (items.length > 0) {
+      setSelectedSignifItem(items[0]);
+    } else {
+      setSelectedSignifItem('');
+    }
+  }, [selectedSignifCat]);
+
   // 1001 Yogas filtered
   const filteredYogas = useMemo(() => {
     return search1001ParasharaYogas(yogaQuery, selectedYogaCategory);
@@ -115,11 +138,11 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
             </div>
             <div>
               <div className="av-classical-modal-title">
-                <h2>Classical Jyotish References & 1001 Yogas Library</h2>
-                <span className="av-classical-badge">AV Astro Vibe Classical Edition</span>
+                <h2>Vedic Classical Scriptures & 1001 Yogas Library</h2>
+                <span className="av-classical-badge">Authentic Shastric Edition</span>
               </div>
               <div className="av-classical-subtitle">
-                Authentic scriptures: BPHS (101 Ch), Saravali (56 Ch), Hora Sara (32 Ch), Garga Hora (6 Ch) & 1,001 Classical Yogas
+                Canonical Scriptures: Brihat Parashara Hora Shastra (101 Ch), Saravali (56 Ch), Hora Sara (32 Ch), Garga Hora (6 Ch) & 1,001 Classical Yogas
               </div>
             </div>
           </div>
@@ -473,11 +496,10 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
                 </h3>
                 {selectedSignifItem ? (
                   <div
-                    style={{ fontSize: 13, lineHeight: 1.7 }}
-                    dangerouslySetInnerHTML={{
-                      __html: currentSignifItems[selectedSignifItem],
-                    }}
-                  />
+                    style={{ fontSize: 13, lineHeight: 1.8, fontFamily: 'serif', whiteSpace: 'pre-wrap', color: 'var(--text, #1e293b)' }}
+                  >
+                    {currentSignifItems[selectedSignifItem]}
+                  </div>
                 ) : (
                   <p style={{ fontSize: 12, opacity: 0.6 }}>Select an item from the list to view its classical significations.</p>
                 )}

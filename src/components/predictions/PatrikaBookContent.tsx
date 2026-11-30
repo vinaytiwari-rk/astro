@@ -663,7 +663,7 @@ export const PatrikaBookInteractivePanel: React.FC<{
         </div>
       )}
 
-      {/* SECTION 6: 300+ Classical Yogas, Bhrigu Saral Paddhati, KP 4-Step & Lal Kitab */}
+      {/* SECTION 6: 1,001 Classical Yogas, Bhrigu Saral Paddhati, KP 4-Step & Lal Kitab */}
       {tab === 'classical_branches' && (
         <div className="view-stack">
           {/* Classical Yogas */}

@@ -84,7 +84,7 @@ export const ParasharaClassicalInterpretationsPanel: React.FC<ParasharaClassical
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span className="badge" style={{ background: 'var(--accent, #b45309)', color: '#fff', fontSize: '11px', padding: '3px 8px' }}>
-                PL7 Classical Engine
+                Vedic Classical Engine
               </span>
               <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text, #1e293b)' }}>
                 {isHi ? 'शास्त्रीय फलित एवं 1001 शास्त्रीय योग' : 'Authentic Classical Interpretations & 1,001 Yogas'}

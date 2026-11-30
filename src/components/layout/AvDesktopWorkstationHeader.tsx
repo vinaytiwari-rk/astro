@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BarChart3,
   BookOpen,
   Calendar,
   Check,
@@ -21,6 +22,7 @@ import {
   Moon,
   Palette,
   Plus,
+  Printer,
   RotateCcw,
   Search,
   Settings,
@@ -240,7 +242,9 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               className={`av-menu-trigger ${openMenu === 'charts' ? 'is-open' : ''}`}
               onClick={() => toggleMenu('charts')}
             >
-              <span><u>C</u>harts</span>
+              <BarChart3 size={13} className="text-amber-400" />
+              <span>Charts</span>
+              <ChevronDown size={11} style={{ opacity: 0.6 }} />
             </button>
             {openMenu === 'charts' && (
               <div className="av-menu-dropdown has-scroll">
@@ -268,7 +272,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
                   <span className="av-menu-item-title">Planetary deities</span>
                 </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
+                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'drishtiWise'))}>
                   <span className="av-menu-item-title">Aspects on planets</span>
                 </button>
                 <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('dashas'); })}>
@@ -319,10 +323,10 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('btr'))}>
                   <span className="av-menu-item-title">Rectification</span>
                 </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => openClassicalReader('bphs'))}>
+                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'parashara_interpretations'))}>
                   <span className="av-menu-item-title">Chart tutor</span>
                 </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('multi-dasha'))}>
+                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'dashaWise'))}>
                   <span className="av-menu-item-title">Dasha effects</span>
                 </button>
               </div>
@@ -336,7 +340,9 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               className={`av-menu-trigger ${openMenu === 'reports' ? 'is-open' : ''}`}
               onClick={() => toggleMenu('reports')}
             >
-              <span><u>R</u>eports</span>
+              <FileText size={13} className="text-amber-400" />
+              <span>Reports</span>
+              <ChevronDown size={11} style={{ opacity: 0.6 }} />
             </button>
             {openMenu === 'reports' && (
               <div className="av-menu-dropdown">
@@ -406,16 +412,16 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                     <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions'))}>
                       <span className="av-menu-item-title">Comprehensive Life Dossier</span>
                     </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => openClassicalReader('significations', 'Bhava'))}>
+                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'planetInHouse'))}>
                       <span className="av-menu-item-title">Planets in Houses (Bhava Phala)</span>
                     </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => openClassicalReader('significations', 'Rashi'))}>
+                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'planetInSign'))}>
                       <span className="av-menu-item-title">Planets in Signs (Rashi Phala)</span>
                     </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => openClassicalReader('significations', 'Graha'))}>
-                      <span className="av-menu-item-title">House Lords in Houses</span>
+                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'bhavesha144'))}>
+                      <span className="av-menu-item-title">House Lords in Houses (144 Combinations)</span>
                     </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => openClassicalReader('significations', 'Nakshatra'))}>
+                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'planetInNakshatra'))}>
                       <span className="av-menu-item-title">Nakshatra & Pada Predictions</span>
                     </button>
                   </div>
@@ -602,7 +608,9 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               className={`av-menu-trigger ${openMenu === 'classical' ? 'is-open' : ''}`}
               onClick={() => toggleMenu('classical')}
             >
-              <span><u>C</u>lassical references</span>
+              <BookOpen size={13} className="text-amber-400" />
+              <span>Classical References</span>
+              <ChevronDown size={11} style={{ opacity: 0.6 }} />
             </button>
             {openMenu === 'classical' && (
               <div className="av-menu-dropdown has-scroll">
@@ -666,7 +674,9 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               className={`av-menu-trigger ${openMenu === 'options' ? 'is-open' : ''}`}
               onClick={() => toggleMenu('options')}
             >
-              <span><u>O</u>ptions</span>
+              <Settings size={13} className="text-amber-400" />
+              <span>Options</span>
+              <ChevronDown size={11} style={{ opacity: 0.6 }} />
             </button>
             {openMenu === 'options' && (
               <div className="av-menu-dropdown has-scroll">
@@ -743,7 +753,9 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               className={`av-menu-trigger ${openMenu === 'print' ? 'is-open' : ''}`}
               onClick={() => toggleMenu('print')}
             >
-              <span><u>P</u>rint</span>
+              <Printer size={13} className="text-amber-400" />
+              <span>Print</span>
+              <ChevronDown size={11} style={{ opacity: 0.6 }} />
             </button>
             {openMenu === 'print' && (
               <div className="av-menu-dropdown">
@@ -771,11 +783,13 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               className={`av-menu-trigger ${openMenu === 'research' ? 'is-open' : ''}`}
               onClick={() => toggleMenu('research')}
             >
-              <span><u>R</u>esearch</span>
+              <Search size={13} className="text-amber-400" />
+              <span>Research</span>
+              <ChevronDown size={11} style={{ opacity: 0.6 }} />
             </button>
             {openMenu === 'research' && (
               <div className="av-menu-dropdown">
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('yogas')}>
+                <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('yogas_research'); })}>
                   <span className="av-menu-item-title">1001 Yogas Statistical Audit</span>
                 </button>
                 <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('matching'))}>

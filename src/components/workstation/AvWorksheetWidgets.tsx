@@ -70,7 +70,7 @@ export const PlanetsTableWidget: React.FC<{ chart: ChartData; lang: AppLanguage 
             className={subTab === 'datasheet' ? 'is-on' : ''}
             onClick={() => setSubTab('datasheet')}
             style={{ fontWeight: 600, color: subTab === 'datasheet' ? '#fff' : 'var(--accent, #b45309)' }}
-            title={isHi ? 'जातक सम्पूर्ण विवरण (PL7 डेटा शीट)' : 'Complete Astrological Data Sheet'}
+            title={isHi ? 'जातक सम्पूर्ण विवरण (सम्पूर्ण ज्योतिषीय डेटा शीट)' : 'Complete Astrological Data Sheet'}
           >
             {isHi ? 'डेटा शीट' : 'Data Sheet'}
           </button>
