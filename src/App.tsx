@@ -13,6 +13,7 @@ import type { WorksheetId } from './components/workstation/workstationTypes';
 import { AvDesktopWorkstationHeader } from './components/layout/AvDesktopWorkstationHeader';
 import { AvMobileAppShell } from './components/layout/AvMobileAppShell';
 import { MobileHomeScreen } from './mobile/screens/MobileHomeScreen';
+import { MobileKundaliScreen } from './mobile/screens/MobileKundaliScreen';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
@@ -592,15 +593,23 @@ export function App() {
             )}
 
             {currentView === 'vedic-horoscope' && (
-              <OnlineJyotishVedicHoroscopeView
-                chart={chart}
-                activeInput={activeInput}
-                settings={settings}
-                onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
-                onApplyBirthInput={(input) => handleApplyBirth(input, false)}
-                onOpenBooklet={() => setBookletOpen(true)}
-                onNavigate={navigateTo}
-              />
+              Capacitor.getPlatform() === 'android' ? (
+                <MobileKundaliScreen
+                  chart={chart}
+                  chartStyle={settings.chartStyle}
+                  onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
+                />
+              ) : (
+                <OnlineJyotishVedicHoroscopeView
+                  chart={chart}
+                  activeInput={activeInput}
+                  settings={settings}
+                  onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
+                  onApplyBirthInput={(input) => handleApplyBirth(input, false)}
+                  onOpenBooklet={() => setBookletOpen(true)}
+                  onNavigate={navigateTo}
+                />
+              )
             )}
 
             {currentView === 'calculations' && (
