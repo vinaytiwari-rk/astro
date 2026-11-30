@@ -17,6 +17,7 @@ import { MobileKundaliScreen } from './mobile/screens/MobileKundaliScreen';
 import { MobilePlanetaryDetailsScreen } from './mobile/screens/MobilePlanetaryDetailsScreen';
 import { MobileDashaScreen } from './mobile/screens/MobileDashaScreen';
 import { MobilePredictionsScreen } from './mobile/screens/MobilePredictionsScreen';
+import { AndroidNavigationDrawer } from './mobile/components/AndroidNavigationDrawer';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
@@ -540,32 +541,57 @@ export function App() {
             }}
           />
 
-        {/* Mobile Navigation Drawer */}
-        <MobileNavDrawer
-          open={drawerOpen}
-          onClose={() => setDrawerOpen(false)}
-          currentView={currentView}
-          onNavigate={navigateTo}
-          activeInput={activeInput}
-          profiles={profiles}
-          onSelectProfile={(id) => setActiveId(id)}
-          onOpenEditor={() => setEditorOpen(true)}
-          onNewKundli={() => {
-            const newChart = createNowPrashnaInput();
-            newChart.id = `kundli-${Date.now()}`;
-            newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
-            setProfiles((prev) => [newChart, ...prev]);
-            setActiveId(newChart.id);
-            setEditorOpen(true);
-          }}
-          onOpenSettings={() => setSettingsOpen(true)}
-          onOpenBooklet={() => setBookletOpen(true)}
-          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-          settings={settings}
-          onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
-          theme={theme}
-          onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
-        />
+        {/* Android has its own navigation drawer; mobile web keeps its existing drawer unchanged. */}
+        {Capacitor.getPlatform() === 'android' ? (
+          <AndroidNavigationDrawer
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            currentView={currentView}
+            currentSubTab={predictionsSubTab}
+            onNavigate={navigateTo}
+            activeInput={activeInput}
+            profiles={profiles}
+            onSelectProfile={(id) => setActiveId(id)}
+            onOpenEditor={() => setEditorOpen(true)}
+            onNewKundli={() => {
+              const newChart = createNowPrashnaInput();
+              newChart.id = `kundli-${Date.now()}`;
+              newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
+              setProfiles((prev) => [newChart, ...prev]);
+              setActiveId(newChart.id);
+              setEditorOpen(true);
+            }}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenBooklet={() => setBookletOpen(true)}
+            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          />
+        ) : (
+          <MobileNavDrawer
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            currentView={currentView}
+            onNavigate={navigateTo}
+            activeInput={activeInput}
+            profiles={profiles}
+            onSelectProfile={(id) => setActiveId(id)}
+            onOpenEditor={() => setEditorOpen(true)}
+            onNewKundli={() => {
+              const newChart = createNowPrashnaInput();
+              newChart.id = `kundli-${Date.now()}`;
+              newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
+              setProfiles((prev) => [newChart, ...prev]);
+              setActiveId(newChart.id);
+              setEditorOpen(true);
+            }}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenBooklet={() => setBookletOpen(true)}
+            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+            settings={settings}
+            onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
+            theme={theme}
+            onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
+          />
+        )}
 
         {/* View Router Shell */}
         <div className="workspace-shell">
