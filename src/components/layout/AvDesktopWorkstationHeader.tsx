@@ -296,7 +296,6 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
         >
           <img src="/logo.png" alt="AV Astro Vibe" className="av-logo-sm" />
           <span className="av-brand-name">AV ASTRO VIBE</span>
-          <span className="av-brand-edition">Pro Workstation</span>
         </div>
 
         {/* The Exact 6 Menus (Windows, Help, File, and Edit removed per specifications) */}
