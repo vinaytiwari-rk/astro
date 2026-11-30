@@ -9,6 +9,11 @@ import type { AstroToolCategory } from './components/onlinejyotish/OnlineJyotish
 import type { SpecificCalculatorId } from './components/onlinejyotish/FortuneCalculatorsView';
 import { AvProControlStrip } from './components/workstation/AvProControlStrip';
 import type { WorksheetId } from './components/workstation/workstationTypes';
+import { AvDesktopWorkstationHeader } from './components/layout/AvDesktopWorkstationHeader';
+import { AvMobileAppShell } from './components/layout/AvMobileAppShell';
+import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
+import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
+import { KpHoraryModal } from './components/workstation/KpHoraryModal';
 
 // Modals lazy-loaded on demand
 const BirthEditorModal = React.lazy(() => import('./components/BirthEditorModal').then(m => ({ default: m.BirthEditorModal })));
@@ -219,6 +224,11 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [bookletOpen, setBookletOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [explorerModal, setExplorerModal] = useState<{ open: boolean; tab: 'graha' | 'bhava' }>({
+    open: false,
+    tab: 'graha',
+  });
+  const [kpHoraryOpen, setKpHoraryOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -435,59 +445,85 @@ export function App() {
 
   return (
     <LanguageProvider lang={language} setLang={setLanguage}>
-      <div className={bookletOpen ? 'app-shell has-booklet-open' : 'app-shell'}>
-        {/* Unified Single AV Astro Vibe Header across all views & worksheets */}
-        <DropdownNavHeader
-          currentView={currentView}
-          onNavigate={navigateTo}
-          activeInput={liveInput}
-          profiles={profiles}
-          onSelectProfile={(id) => setActiveId(id)}
-          onOpenEditor={() => setEditorOpen(true)}
-          onNewKundli={() => {
-            const newChart = createNowPrashnaInput();
-            newChart.id = `kundli-${Date.now()}`;
-            newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
-            setProfiles((prev) => [newChart, ...prev]);
-            setActiveId(newChart.id);
-            setEditorOpen(true);
-          }}
-          onOpenBooklet={() => setBookletOpen(true)}
-          onOpenSettings={() => setSettingsOpen(true)}
-          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-          settings={settings}
-          onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
-          theme={theme}
-          onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
-        />
+      <ParasharaThemeProvider theme={theme} onThemeChange={setTheme}>
+        <div className={bookletOpen ? 'app-shell has-booklet-open' : 'app-shell'}>
+          {/* Desktop Workstation Header (Visible on Desktop >= 1024px) */}
+          <AvDesktopWorkstationHeader
+            currentView={currentView}
+            onNavigate={navigateTo}
+            chart={chart}
+            activeInput={liveInput}
+            profiles={profiles}
+            onSelectProfile={(id) => setActiveId(id)}
+            onOpenEditor={() => setEditorOpen(true)}
+            onNewKundli={() => {
+              const newChart = createNowPrashnaInput();
+              newChart.id = `kundli-${Date.now()}`;
+              newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
+              setProfiles((prev) => [newChart, ...prev]);
+              setActiveId(newChart.id);
+              setEditorOpen(true);
+            }}
+            onOpenBooklet={() => setBookletOpen(true)}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+            onOpenExplorer={(tab) => setExplorerModal({ open: true, tab })}
+            onOpenKpQuickBox={() => setKpHoraryOpen(true)}
+            settings={settings}
+            onUpdateSettings={(next) => setSettings(next)}
+            onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
+            theme={theme}
+            onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
+            activeWorksheet={activeWorksheet}
+            onSelectWorksheet={(ws) => {
+              setCurrentView('workstation');
+              setActiveWorksheet(ws);
+            }}
+            rectifySeconds={rectifySeconds}
+            onStepBirthSeconds={(sec) => setRectifySeconds((prev) => prev + sec)}
+            onResetRectify={() => setRectifySeconds(0)}
+            onCommitRectify={() => {
+              handleApplyBirth(liveInput, false);
+              setRectifySeconds(0);
+            }}
+            onImportXmlChart={(imported) => {
+              setProfiles((prev) => [imported, ...prev]);
+              setActiveId(imported.id);
+              setCurrentView('workstation');
+              setActiveWorksheet('main');
+            }}
+          />
 
-        {/* Unified Global Pro Control Strip (Live Time Stepper, Ayanamsha, XML I/O & F1-F9 Worksheets) */}
-        <AvProControlStrip
-          chart={chart}
-          activeInput={liveInput}
-          settings={settings}
-          lang={language}
-          currentView={currentView}
-          activeWorksheet={activeWorksheet}
-          rectifySeconds={rectifySeconds}
-          onSelectWorksheet={(ws) => {
-            setCurrentView('workstation');
-            setActiveWorksheet(ws);
-          }}
-          onStepBirthSeconds={(sec) => setRectifySeconds((prev) => prev + sec)}
-          onResetRectify={() => setRectifySeconds(0)}
-          onCommitRectify={() => {
-            handleApplyBirth(liveInput, false);
-            setRectifySeconds(0);
-          }}
-          onUpdateSettings={(next) => setSettings(next)}
-          onImportXmlChart={(imported) => {
-            setProfiles((prev) => [imported, ...prev]);
-            setActiveId(imported.id);
-            setCurrentView('workstation');
-            setActiveWorksheet('main');
-          }}
-        />
+          {/* Dedicated Android / Mobile App Shell (Visible on Mobile < 1024px) */}
+          <AvMobileAppShell
+            currentView={currentView}
+            onNavigate={navigateTo}
+            chart={chart}
+            activeInput={liveInput}
+            profiles={profiles}
+            onSelectProfile={(id) => setActiveId(id)}
+            onOpenEditor={() => setEditorOpen(true)}
+            onNewKundli={() => {
+              const newChart = createNowPrashnaInput();
+              newChart.id = `kundli-${Date.now()}`;
+              newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
+              setProfiles((prev) => [newChart, ...prev]);
+              setActiveId(newChart.id);
+              setEditorOpen(true);
+            }}
+            onOpenBooklet={() => setBookletOpen(true)}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+            onOpenExplorer={(tab) => setExplorerModal({ open: true, tab })}
+            onOpenKpQuickBox={() => setKpHoraryOpen(true)}
+            rectifySeconds={rectifySeconds}
+            onStepBirthSeconds={(sec) => setRectifySeconds((prev) => prev + sec)}
+            onResetRectify={() => setRectifySeconds(0)}
+            onCommitRectify={() => {
+              handleApplyBirth(liveInput, false);
+              setRectifySeconds(0);
+            }}
+          />
 
         {/* Mobile Navigation Drawer */}
         <MobileNavDrawer
@@ -909,13 +945,6 @@ export function App() {
           </main>
         </div>
 
-        {/* Mobile Bottom Navigation Bar */}
-        <MobileBottomNav
-          currentView={currentView}
-          onNavigate={navigateTo}
-          onOpenDrawer={() => setDrawerOpen(true)}
-        />
-
         {/* Modals */}
         <React.Suspense fallback={null}>
           {editorOpen && (
@@ -950,6 +979,22 @@ export function App() {
           )}
         </React.Suspense>
 
+        {/* Parashara Explorer Modal (Graha & Bhava Explorer) */}
+        <ParasharaExplorerModal
+          open={explorerModal.open}
+          onClose={() => setExplorerModal((prev) => ({ ...prev, open: false }))}
+          chart={chart}
+          lang={language}
+          initialTab={explorerModal.tab}
+        />
+
+        {/* KP 1-249 Horary Quick Box Modal */}
+        <KpHoraryModal
+          open={kpHoraryOpen}
+          onClose={() => setKpHoraryOpen(false)}
+          lang={language}
+        />
+
         {/* Global Command Palette & Quick Search Modal (Ctrl + K) */}
         <GlobalCommandPaletteModal
           isOpen={isCommandPaletteOpen}
@@ -959,6 +1004,7 @@ export function App() {
           }}
         />
       </div>
+      </ParasharaThemeProvider>
     </LanguageProvider>
   );
 }
