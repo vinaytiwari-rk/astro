@@ -21,6 +21,7 @@ import { AndroidNavigationDrawer } from './mobile/components/AndroidNavigationDr
 import { AndroidSettingsScreen } from './mobile/screens/AndroidSettingsScreen';
 import { AndroidProfilesScreen } from './mobile/screens/AndroidProfilesScreen';
 import { AndroidBirthEditorScreen } from './mobile/screens/AndroidBirthEditorScreen';
+import { AndroidToolsScreen } from './mobile/screens/AndroidToolsScreen';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
@@ -617,6 +618,10 @@ export function App() {
               />
             )}
 
+            {currentView === 'android-tools' && Capacitor.getPlatform() === 'android' && (
+              <AndroidToolsScreen onNavigate={navigateTo} />
+            )}
+
             {currentView === 'android-settings' && Capacitor.getPlatform() === 'android' && (
               <AndroidSettingsScreen
                 settings={settings}
@@ -634,7 +639,8 @@ export function App() {
                   activeInput={activeInput}
                   profiles={profiles}
                   onNavigate={navigateTo}
-                  onOpenEditor={() => setEditorOpen(true)}
+                  onOpenEditor={() => navigateTo('android-birth-editor')}
+                  settings={settings}
                 />
               ) : (
                 <OnlineJyotishHomePortal
