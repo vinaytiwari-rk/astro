@@ -9,7 +9,12 @@ import { computeJaimini } from '../../astro/jaimini';
 import { computeKpReport } from '../../astro/kp';
 import { computeDeepGochar } from '../../astro/predictions/gocharDeep';
 import { computeLifeSnapshotDossierReport } from '../../astro/predictions/lifeSnapshotDossierEngine';
-import { PARASHARA_LIGHT_YOGAS_CORPUS } from '../../astro/predictions/parasharasLightYogasKb';
+import {
+  evaluate1001ParasharaYogas,
+  getAll1001ParasharaYogas,
+  search1001ParasharaYogas,
+  type ParasharaYogaItem,
+} from '../../astro/predictions/parashara1001YogasEngine';
 import { getSadeSatiCurrentStatus } from '../../astro/sadeSatiTransits';
 import { computeShadPhalaHouses } from '../../astro/shadPhalaEngine';
 import { formatDateDmy, formatLocalDateTimeFromUtc } from '../../astro/time';
@@ -800,15 +805,62 @@ export const VarshaphalaSummaryWidget: React.FC<{ chart: ChartData; chartStyle: 
 export const YogasActiveWidget: React.FC<{ chart: ChartData; lang: AppLanguage }> = ({ chart, lang }) => {
   const [query, setQuery] = useState('');
   const [viewMode, setViewMode] = useState<'chart' | 'encyclopedia'>('chart');
-  const filteredCorpus = useMemo(
-    () =>
-      PARASHARA_LIGHT_YOGAS_CORPUS.filter(
-        (y) =>
-          !query.trim() ||
-          `${y.nameEn} ${y.conditionEn} ${y.category}`.toLowerCase().includes(query.toLowerCase())
-      ).slice(0, 60),
-    [query]
-  );
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+
+  // Evaluate the authentic 1,001 Classical Yogas on the native's chart
+  const evaluated = useMemo(() => evaluate1001ParasharaYogas(chart), [chart]);
+
+  // Combine evaluated active 1001 yogas with any high-confidence chart yogas
+  const activeYogas = useMemo(() => {
+    const list: Array<{
+      name: string;
+      category: string;
+      condition: string;
+      result: string;
+      source?: string;
+      ruleCode?: string;
+    }> = [];
+
+    // 1. Add matching 1001 classical yogas
+    for (const y of evaluated.activeYogas) {
+      list.push({
+        name: y.name,
+        category: y.category || 'Classical Yogas',
+        condition: y.matchReason || y.condition,
+        result: y.result,
+        source: y.source,
+        ruleCode: y.ruleCode,
+      });
+    }
+
+    // 2. Add existing chart yogas if not already represented
+    for (const cy of chart.yogas || []) {
+      if (!list.some((item) => item.name.toLowerCase() === cy.name.toLowerCase())) {
+        list.push({
+          name: cy.name,
+          category: cy.category || 'Raja Yoga',
+          condition: cy.description || '',
+          result: `${cy.strength ? cy.strength + ' strength. ' : ''}${cy.description}`,
+          source: 'Brihat Parashara Hora Shastra',
+        });
+      }
+    }
+
+    if (!query.trim()) return list;
+    const q = query.toLowerCase();
+    return list.filter(
+      (y) =>
+        y.name.toLowerCase().includes(q) ||
+        y.category.toLowerCase().includes(q) ||
+        y.condition.toLowerCase().includes(q) ||
+        y.result.toLowerCase().includes(q)
+    );
+  }, [evaluated, chart.yogas, query]);
+
+  // Search full 1,001 Classical Yogas corpus
+  const encyclopediaYogas = useMemo(() => {
+    return search1001ParasharaYogas(query, selectedCategory).slice(0, 80);
+  }, [query, selectedCategory]);
 
   return (
     <div className="av-pane-card">
@@ -816,54 +868,102 @@ export const YogasActiveWidget: React.FC<{ chart: ChartData; lang: AppLanguage }
         <div className="av-pane-title">
           {viewMode === 'chart'
             ? lang === 'hi'
-              ? `सक्रिय कुंडली योग (${chart.yogas.length})`
-              : `Chart Yoga Analyzer (${chart.yogas.length} Found)`
+              ? `सक्रिय शास्त्रीय योग (${activeYogas.length} योग प्राप्त)`
+              : `Active Classical Yogas (${activeYogas.length} Found)`
             : lang === 'hi'
-              ? 'शास्त्रीय योग विश्वकोश'
-              : 'Classical Yoga Dictionary'}
+              ? `शास्त्रीय 1001 योग विश्वकोश (1,001 Yogas)`
+              : `1001 Classical Yogas Corpus (1,001 Total)`}
         </div>
         <div className="av-subtabs-xs">
-          <button type="button" className={viewMode === 'chart' ? 'is-on' : ''} onClick={() => setViewMode('chart')}>
-            Chart ({chart.yogas.length})
+          <button
+            type="button"
+            className={viewMode === 'chart' ? 'is-on' : ''}
+            onClick={() => setViewMode('chart')}
+          >
+            {lang === 'hi' ? `सक्रिय (${activeYogas.length})` : `Active (${activeYogas.length})`}
           </button>
-          <button type="button" className={viewMode === 'encyclopedia' ? 'is-on' : ''} onClick={() => setViewMode('encyclopedia')}>
-            Dictionary ({PARASHARA_LIGHT_YOGAS_CORPUS.length})
+          <button
+            type="button"
+            className={viewMode === 'encyclopedia' ? 'is-on' : ''}
+            onClick={() => setViewMode('encyclopedia')}
+          >
+            {lang === 'hi' ? '1001 योग कोष' : '1,001 Yogas Corpus'}
           </button>
         </div>
       </div>
 
       <div className="av-pane-scroll">
-        {viewMode === 'encyclopedia' && (
+        <div style={{ display: 'flex', gap: '6px', marginBottom: '8px', padding: '0 4px' }}>
           <input
             type="text"
             className="av-input-search"
-            placeholder="Filter Yogas (e.g. Gaja, Budhaditya, Nabhasa, Raja)..."
+            style={{ flex: 1 }}
+            placeholder={
+              lang === 'hi'
+                ? 'योग खोजें (जैसे Gajakesari, Nabhasa, Raja, Dhana, Ruchaka)...'
+                : 'Filter 1,001 Yogas (e.g. Gajakesari, Nabhasa, Raja, Dhana, Malavya)...'
+            }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-        )}
+          {viewMode === 'encyclopedia' && (
+            <select
+              className="av-select-xs"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              aria-label="Filter category"
+            >
+              <option value="All">All Categories</option>
+              <option value="Raja Yogas">Raja Yogas</option>
+              <option value="Dhana Yogas">Dhana Yogas</option>
+              <option value="Pancha Mahapurusha">Pancha Mahapurusha</option>
+              <option value="Nabhasa Yogas">Nabhasa Yogas</option>
+              <option value="Ashraya Yogas">Ashraya Yogas</option>
+              <option value="Chandra Yogas">Chandra Yogas</option>
+              <option value="Surya Yogas">Surya Yogas</option>
+              <option value="Daridra Yogas">Daridra Yogas</option>
+            </select>
+          )}
+        </div>
+
         <table className="av-table-dense">
           <thead>
             <tr>
-              <th>Yoga</th>
-              <th>Category</th>
-              <th>Details / Condition</th>
+              <th style={{ width: '22%' }}>{lang === 'hi' ? 'योग नाम' : 'Classical Yoga'}</th>
+              <th style={{ width: '18%' }}>{lang === 'hi' ? 'श्रेणी' : 'Category'}</th>
+              <th>{lang === 'hi' ? 'शास्त्रीय फल व ग्रह स्थिति' : 'Classical Condition & Results'}</th>
             </tr>
           </thead>
           <tbody>
             {viewMode === 'chart'
-              ? chart.yogas.map((y, idx) => (
+              ? activeYogas.map((y, idx) => (
                   <tr key={idx}>
-                    <td><strong>{y.name}</strong></td>
-                    <td>{y.category} ({y.strength})</td>
-                    <td>{y.description}</td>
+                    <td>
+                      <strong style={{ color: 'var(--accent, #b45309)' }}>{y.name}</strong>
+                      {y.source && <div style={{ fontSize: '10px', color: '#888' }}>{y.source}</div>}
+                    </td>
+                    <td>
+                      <span className="av-tag-sm">{y.category}</span>
+                    </td>
+                    <td>
+                      <div style={{ marginBottom: '2px', fontWeight: 500 }}>{y.condition}</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted, #666)' }}>{y.result}</div>
+                    </td>
                   </tr>
                 ))
-              : filteredCorpus.map((y) => (
+              : encyclopediaYogas.map((y) => (
                   <tr key={y.id}>
-                    <td><strong>{y.nameEn}</strong></td>
-                    <td>{y.category}</td>
-                    <td><strong>If:</strong> {y.conditionEn} <em>Result:</em> {y.resultEn}</td>
+                    <td>
+                      <strong>{y.name}</strong>
+                      <div style={{ fontSize: '10px', color: '#888' }}>#{y.id} · {y.source}</div>
+                    </td>
+                    <td>
+                      <span className="av-tag-sm">{y.category}</span>
+                    </td>
+                    <td>
+                      <div style={{ marginBottom: '2px' }}><strong>Rule:</strong> {y.condition}</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted, #666)' }}>{y.result}</div>
+                    </td>
                   </tr>
                 ))}
           </tbody>

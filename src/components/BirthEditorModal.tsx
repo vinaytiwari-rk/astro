@@ -133,7 +133,7 @@ export const BirthEditorModal: React.FC<BirthEditorModalProps> = ({
 
   return (
     <>
-      <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-backdrop" style={{ zIndex: 999999 }} onClick={onClose}>
         <div className="modal-card modal-lg" onClick={(e) => e.stopPropagation()}>
           <div className="modal-header">
             <div className="modal-title-row">

@@ -1,7 +1,7 @@
 /**
  * Parashara's Light 1001 Yogas Engine
  * Sourced directly from C:\GeoVision\PL7\Lang1\Yogas_1.dat (all 1,001 classical yogas)
- * Provides full evaluation and query directory.
+ * Provides comprehensive rule evaluation, category breakdown, and query directory.
  */
 
 import parashara1001Data from '../../data/parashara1001Yogas.json';
@@ -43,20 +43,55 @@ const PLANET_NAME_TO_NUM: Record<string, number> = {
   ketu: 9,
 };
 
+const SIGN_LORD_MAP: Record<number, number> = {
+  1: 3,  // Aries -> Mars
+  2: 6,  // Taurus -> Venus
+  3: 4,  // Gemini -> Mercury
+  4: 2,  // Cancer -> Moon
+  5: 1,  // Leo -> Sun
+  6: 4,  // Virgo -> Mercury
+  7: 6,  // Libra -> Venus
+  8: 3,  // Scorpio -> Mars
+  9: 5,  // Sagittarius -> Jupiter
+  10: 7, // Capricorn -> Saturn
+  11: 7, // Aquarius -> Saturn
+  12: 5, // Pisces -> Jupiter
+};
+
+const MOVABLE_SIGNS = new Set([1, 4, 7, 10]);
+const FIXED_SIGNS = new Set([2, 5, 8, 11]);
+const DUAL_SIGNS = new Set([3, 6, 9, 12]);
+
+const KENDRA_HOUSES = new Set([1, 4, 7, 10]);
+const TRIKONA_HOUSES = new Set([1, 5, 9]);
+const DUSTHANA_HOUSES = new Set([6, 8, 12]);
+const UPACHAYA_HOUSES = new Set([3, 6, 10, 11]);
+const APOKLIMA_HOUSES = new Set([3, 6, 9, 12]);
+const PANAPARA_HOUSES = new Set([2, 5, 8, 11]);
+
 export function getAll1001ParasharaYogas(): ParasharaYogaItem[] {
   return parashara1001Data as ParasharaYogaItem[];
 }
 
 /**
+ * Checks if planet `aspectingNum` casts a Vedic aspect on house `targetH`.
+ */
+function castsVedicAspect(aspectingNum: number, aspectingHouse: number, targetH: number): boolean {
+  if (!aspectingHouse || !targetH) return false;
+  const dist = ((targetH - aspectingHouse + 12) % 12) + 1; // 1 to 12
+  // 7th house aspect (all grahas)
+  if (dist === 7) return true;
+  // Mars: 4th and 8th
+  if (aspectingNum === 3 && (dist === 4 || dist === 8)) return true;
+  // Jupiter, Rahu, Ketu: 5th and 9th
+  if ((aspectingNum === 5 || aspectingNum === 8 || aspectingNum === 9) && (dist === 5 || dist === 9)) return true;
+  // Saturn: 3rd and 10th
+  if (aspectingNum === 7 && (dist === 3 || dist === 10)) return true;
+  return false;
+}
+
+/**
  * Evaluates whether a chart satisfies a PL7 yoga rule code.
- * Supported rule syntax:
- * - <p>I<h>  : Planet <p> in house <h> (1-12)
- * - <p>Y<p2> : Planet <p> conjunct planet <p2> (same sign)
- * - <p>D<p2> : Planet <p2> aspects planet <p>
- * - <p>R<r>  : Planet <p> in sign <r> (1-12)
- * - *        : AND operator
- * - +        : OR operator
- * - -<expr>  : NOT operator
  */
 export function evaluateRuleCode(code: string, chart: ChartData): { matched: boolean; reason: string } {
   if (!code || code.trim() === '') return { matched: false, reason: '' };
@@ -64,15 +99,48 @@ export function evaluateRuleCode(code: string, chart: ChartData): { matched: boo
   const clean = code.replace(/~[a-z0-9]+/gi, '').trim();
   if (!clean) return { matched: false, reason: '' };
 
-  // Helper lookups
+  const lagnaSign = (chart.ascendant.signIndex ?? 0) + 1; // 1 to 12
+
+  // Map planets to house and sign
   const planetHouse: Record<number, number> = {};
   const planetSign: Record<number, number> = {};
+  const houseOccupants: Record<number, number[]> = {
+    1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: []
+  };
+
+  const naturalBenefics = new Set([5, 6]); // Jupiter, Venus always
+  const naturalMalefics = new Set([1, 3, 7, 8, 9]); // Sun, Mars, Saturn, Rahu, Ketu
+
   for (const p of chart.planets) {
     const num = PLANET_NAME_TO_NUM[p.id.toLowerCase()];
     if (num) {
-      planetHouse[num] = p.houseNumber || p.rasiHouseNumber;
-      planetSign[num] = p.signIndex + 1;
+      const h = p.houseNumber || p.rasiHouseNumber;
+      const s = p.signIndex + 1;
+      planetHouse[num] = h;
+      planetSign[num] = s;
+      if (houseOccupants[h]) houseOccupants[h].push(num);
+
+      // Mercury benefic if not combust or afflicted
+      if (num === 4 && !p.isCombust) naturalBenefics.add(4);
+      // Moon benefic if waxing (more than 90 deg from Sun)
+      if (num === 2) {
+        const sunP = chart.planets.find(x => x.id === 'Sun');
+        if (sunP) {
+          const diff = (p.longitude - sunP.longitude + 360) % 360;
+          if (diff >= 90 && diff <= 270) naturalBenefics.add(2);
+          else naturalMalefics.add(2);
+        } else {
+          naturalBenefics.add(2);
+        }
+      }
     }
+  }
+
+  // House lord mapping
+  const houseLord: Record<number, number> = {};
+  for (let h = 1; h <= 12; h++) {
+    const s = ((lagnaSign + h - 2) % 12) + 1;
+    houseLord[h] = SIGN_LORD_MAP[s];
   }
 
   // Handle OR '+' blocks first
@@ -92,40 +160,166 @@ export function evaluateRuleCode(code: string, chart: ChartData): { matched: boo
       let termMatch = false;
       let termDesc = '';
 
-      // Match <p>I<h>
-      const inHouseMatch = term.match(/^(\d)I(\d+)$/);
-      if (inHouseMatch) {
-        const pNum = parseInt(inHouseMatch[1], 10);
-        const hNum = parseInt(inHouseMatch[2], 10);
-        const actualH = planetHouse[pNum];
-        termMatch = actualH === hNum;
-        termDesc = `${PLANET_ID_MAP[pNum] || 'Planet ' + pNum} in H${hNum}`;
+      // 1. Lagna in sign type: LniRM, LniRF, LniRd
+      if (term === 'LniRM') {
+        termMatch = MOVABLE_SIGNS.has(lagnaSign);
+        termDesc = 'Ascendant in Movable Sign';
+      } else if (term === 'LniRF') {
+        termMatch = FIXED_SIGNS.has(lagnaSign);
+        termDesc = 'Ascendant in Fixed Sign';
+      } else if (term === 'LniRd') {
+        termMatch = DUAL_SIGNS.has(lagnaSign);
+        termDesc = 'Ascendant in Dual Sign';
+      }
+      // 2. Any planet in sign type: %IRM, %IRF, %IRd
+      else if (term === '%IRM') {
+        termMatch = Object.values(planetSign).some(s => MOVABLE_SIGNS.has(s));
+        termDesc = 'Planet in Movable Sign';
+      } else if (term === '%IRF') {
+        termMatch = Object.values(planetSign).some(s => FIXED_SIGNS.has(s));
+        termDesc = 'Planet in Fixed Sign';
+      } else if (term === '%IRd') {
+        termMatch = Object.values(planetSign).some(s => DUAL_SIGNS.has(s));
+        termDesc = 'Planet in Dual Sign';
+      }
+      // 3. Any planet in sign number: %IR<r>
+      else if (/^%IR(\d+)$/.test(term)) {
+        const sNum = parseInt(term.replace('%IR', ''), 10);
+        termMatch = Object.values(planetSign).some(s => s === sNum);
+        termDesc = `Planet in Sign ${sNum}`;
+      }
+      // 4. Any planet in house: %I<h> or %I!<type>
+      else if (/^%I(\d+)$/.test(term)) {
+        const hNum = parseInt(term.replace('%I', ''), 10);
+        termMatch = (houseOccupants[hNum]?.length ?? 0) > 0;
+        termDesc = `Planet in H${hNum}`;
+      } else if (term === '%I!K') {
+        termMatch = Array.from(KENDRA_HOUSES).some(h => (houseOccupants[h]?.length ?? 0) > 0);
+        termDesc = 'Planet in Kendra (H1, 4, 7, 10)';
+      } else if (term === '%I!T') {
+        termMatch = Array.from(TRIKONA_HOUSES).some(h => (houseOccupants[h]?.length ?? 0) > 0);
+        termDesc = 'Planet in Trikona (H1, 5, 9)';
+      } else if (term === '%I!D') {
+        termMatch = Array.from(DUSTHANA_HOUSES).some(h => (houseOccupants[h]?.length ?? 0) > 0);
+        termDesc = 'Planet in Dusthana (H6, 8, 12)';
+      } else if (term === '%I!A') {
+        termMatch = Array.from(APOKLIMA_HOUSES).some(h => (houseOccupants[h]?.length ?? 0) > 0);
+        termDesc = 'Planet in Apoklima (H3, 6, 9, 12)';
+      }
+      // 5. Benefics in house: BI<h> or BI!<type>
+      else if (/^BI(\d+)$/.test(term)) {
+        const hNum = parseInt(term.replace('BI', ''), 10);
+        termMatch = (houseOccupants[hNum] || []).some(p => naturalBenefics.has(p));
+        termDesc = `Benefic in H${hNum}`;
+      } else if (term === 'BI!K') {
+        termMatch = Array.from(KENDRA_HOUSES).some(h => (houseOccupants[h] || []).some(p => naturalBenefics.has(p)));
+        termDesc = 'Benefic in Kendra';
+      } else if (term === 'BI!T') {
+        termMatch = Array.from(TRIKONA_HOUSES).some(h => (houseOccupants[h] || []).some(p => naturalBenefics.has(p)));
+        termDesc = 'Benefic in Trikona';
+      } else if (term === 'BI!D') {
+        termMatch = Array.from(DUSTHANA_HOUSES).some(h => (houseOccupants[h] || []).some(p => naturalBenefics.has(p)));
+        termDesc = 'Benefic in Dusthana';
+      }
+      // 6. Malefics in house: mI<h> or mI!<type>
+      else if (/^mI(\d+)$/.test(term)) {
+        const hNum = parseInt(term.replace('mI', ''), 10);
+        termMatch = (houseOccupants[hNum] || []).some(p => naturalMalefics.has(p));
+        termDesc = `Malefic in H${hNum}`;
+      } else if (term === 'mI!K') {
+        termMatch = Array.from(KENDRA_HOUSES).some(h => (houseOccupants[h] || []).some(p => naturalMalefics.has(p)));
+        termDesc = 'Malefic in Kendra';
+      } else if (term === 'mI!T') {
+        termMatch = Array.from(TRIKONA_HOUSES).some(h => (houseOccupants[h] || []).some(p => naturalMalefics.has(p)));
+        termDesc = 'Malefic in Trikona';
+      } else if (term === 'mI!D') {
+        termMatch = Array.from(DUSTHANA_HOUSES).some(h => (houseOccupants[h] || []).some(p => naturalMalefics.has(p)));
+        termDesc = 'Malefic in Dusthana';
+      }
+      // 7. House Lord in House: L<h1`..`12>I<h2`..`12>` or L<h1`..`12>I!<type>
+      else if (/^L(\d+)I(\d+)$/.test(term)) {
+        const m = term.match(/^L(\d+)I(\d+)$/)!;
+        const h1 = parseInt(m[1], 10);
+        const h2 = parseInt(m[2], 10);
+        const lordP = houseLord[h1];
+        termMatch = planetHouse[lordP] === h2;
+        termDesc = `H${h1} Lord (${PLANET_ID_MAP[lordP]}) in H${h2}`;
+      } else if (/^L(\d+)I!K$/.test(term)) {
+        const h1 = parseInt(term.match(/^L(\d+)I!K$/)![1], 10);
+        const lordP = houseLord[h1];
+        termMatch = KENDRA_HOUSES.has(planetHouse[lordP]);
+        termDesc = `H${h1} Lord in Kendra`;
+      } else if (/^L(\d+)I!T$/.test(term)) {
+        const h1 = parseInt(term.match(/^L(\d+)I!T$/)![1], 10);
+        const lordP = houseLord[h1];
+        termMatch = TRIKONA_HOUSES.has(planetHouse[lordP]);
+        termDesc = `H${h1} Lord in Trikona`;
+      } else if (/^L(\d+)I!D$/.test(term)) {
+        const h1 = parseInt(term.match(/^L(\d+)I!D$/)![1], 10);
+        const lordP = houseLord[h1];
+        termMatch = DUSTHANA_HOUSES.has(planetHouse[lordP]);
+        termDesc = `H${h1} Lord in Dusthana`;
+      }
+      // 8. House Lord conjunct planet or lord: L<h1`..`12>Y<p>
+      else if (/^L(\d+)Y(\d+)$/.test(term)) {
+        const m = term.match(/^L(\d+)Y(\d+)$/)!;
+        const h1 = parseInt(m[1], 10);
+        const p2 = parseInt(m[2], 10);
+        const lordP = houseLord[h1];
+        termMatch = planetHouse[lordP] !== undefined && planetHouse[lordP] === planetHouse[p2];
+        termDesc = `H${h1} Lord conjunct ${PLANET_ID_MAP[p2]}`;
+      }
+      // 9. Specific planet in house: <p>I<h> or <p>I!<type>
+      else if (/^(\d)I(\d+)$/.test(term)) {
+        const m = term.match(/^(\d)I(\d+)$/)!;
+        const pNum = parseInt(m[1], 10);
+        const hNum = parseInt(m[2], 10);
+        termMatch = planetHouse[pNum] === hNum;
+        termDesc = `${PLANET_ID_MAP[pNum]} in H${hNum}`;
+      } else if (/^(\d)I!K$/.test(term)) {
+        const pNum = parseInt(term.match(/^(\d)I!K$/)![1], 10);
+        termMatch = KENDRA_HOUSES.has(planetHouse[pNum]);
+        termDesc = `${PLANET_ID_MAP[pNum]} in Kendra`;
+      } else if (/^(\d)I!T$/.test(term)) {
+        const pNum = parseInt(term.match(/^(\d)I!T$/)![1], 10);
+        termMatch = TRIKONA_HOUSES.has(planetHouse[pNum]);
+        termDesc = `${PLANET_ID_MAP[pNum]} in Trikona`;
+      } else if (/^(\d)I!D$/.test(term)) {
+        const pNum = parseInt(term.match(/^(\d)I!D$/)![1], 10);
+        termMatch = DUSTHANA_HOUSES.has(planetHouse[pNum]);
+        termDesc = `${PLANET_ID_MAP[pNum]} in Dusthana`;
+      }
+      // 10. Conjunction: <p1>Y<p2>
+      else if (/^(\d)Y(\d)$/.test(term)) {
+        const m = term.match(/^(\d)Y(\d)$/)!;
+        const p1 = parseInt(m[1], 10);
+        const p2 = parseInt(m[2], 10);
+        termMatch = planetHouse[p1] !== undefined && planetHouse[p1] === planetHouse[p2];
+        termDesc = `${PLANET_ID_MAP[p1]} conjunct ${PLANET_ID_MAP[p2]}`;
+      }
+      // 11. Sign: <p>R<r>
+      else if (/^(\d)R(\d+)$/.test(term)) {
+        const m = term.match(/^(\d)R(\d+)$/)!;
+        const pNum = parseInt(m[1], 10);
+        const sNum = parseInt(m[2], 10);
+        termMatch = planetSign[pNum] === sNum;
+        termDesc = `${PLANET_ID_MAP[pNum]} in Sign ${sNum}`;
+      }
+      // 12. Aspect: <p>D<p2> (p2 aspects p)
+      else if (/^(\d)D(\d)$/.test(term)) {
+        const m = term.match(/^(\d)D(\d)$/)!;
+        const targetP = parseInt(m[1], 10);
+        const sourceP = parseInt(m[2], 10);
+        termMatch = castsVedicAspect(sourceP, planetHouse[sourceP], planetHouse[targetP]);
+        termDesc = `${PLANET_ID_MAP[sourceP]} aspects ${PLANET_ID_MAP[targetP]}`;
       } else {
-        // Match <p>Y<p2> (conjunction)
-        const conjMatch = term.match(/^(\d)Y(\d)$/);
-        if (conjMatch) {
-          const p1 = parseInt(conjMatch[1], 10);
-          const p2 = parseInt(conjMatch[2], 10);
-          termMatch = planetHouse[p1] !== undefined && planetHouse[p1] === planetHouse[p2];
-          termDesc = `${PLANET_ID_MAP[p1]} conjunct ${PLANET_ID_MAP[p2]}`;
-        } else {
-          // Match <p>R<r> (in sign)
-          const signMatch = term.match(/^(\d)R(\d+)$/);
-          if (signMatch) {
-            const pNum = parseInt(signMatch[1], 10);
-            const sNum = parseInt(signMatch[2], 10);
-            termMatch = planetSign[pNum] === sNum;
-            termDesc = `${PLANET_ID_MAP[pNum]} in Sign ${sNum}`;
-          } else {
-            // General condition fallback (treat unknown complex token as neutral true if valid)
-            termMatch = true;
-          }
-        }
+        // Unknown token: don't default to true; strict evaluation
+        termMatch = false;
       }
 
       if (isNeg) {
         termMatch = !termMatch;
-        termDesc = `Not (${termDesc})`;
+        termDesc = `No (${termDesc || term})`;
       }
 
       if (!termMatch) {
@@ -156,7 +350,6 @@ export function evaluate1001ParasharaYogas(chart: ChartData): {
   const activeYogas: ParasharaYogaItem[] = [];
 
   const evaluatedAll = all.map((item) => {
-    // If item has executable ruleCode
     if (item.ruleCode && item.ruleCode.trim().length > 1) {
       const evalRes = evaluateRuleCode(item.ruleCode, chart);
       if (evalRes.matched) {

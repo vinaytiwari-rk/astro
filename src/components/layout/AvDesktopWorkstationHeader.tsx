@@ -39,6 +39,7 @@ import { LANGUAGE_LABELS, trPlanet, trSign, type AppLanguage } from '../../i18n/
 import { useParasharaTheme } from '../../theme/ParasharaThemeContext';
 import { WORKSHEET_TABS, type WorksheetId } from '../workstation/workstationTypes';
 import { ParasharaClassicalTextsModal } from '../workstation/ParasharaClassicalTextsModal';
+import { NativeFullDetailsSheet } from '../workstation/NativeFullDetailsSheet';
 
 const AYANAMSA_LABELS: Array<{ id: AyanamsaId; label: string }> = [
   { id: 'lahiri', label: 'Lahiri (Chitra)' },
@@ -115,6 +116,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
 
   // Classical references modal state
   const [classicalModalOpen, setClassicalModalOpen] = useState(false);
+  const [nativeSheetOpen, setNativeSheetOpen] = useState(false);
   const [classicalModalTab, setClassicalModalTab] = useState<
     'bphs' | 'saravali' | 'horasara' | 'gargahora' | 'yogas' | 'significations'
   >('yogas');
@@ -229,180 +231,9 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
           <span className="av-brand-edition">Pro Workstation</span>
         </div>
 
-        {/* The Exact 8 Menus (Windows and Help removed) */}
+        {/* The Exact 6 Menus (Windows, Help, File, and Edit removed per specifications) */}
         <nav className="av-menubar" aria-label="Desktop Workstation Menu">
-          {/* 1. File */}
-          <div className="av-menu-wrap">
-            <button
-              type="button"
-              className={`av-menu-trigger ${openMenu === 'file' ? 'is-open' : ''}`}
-              onClick={() => toggleMenu('file')}
-            >
-              <span><u>F</u>ile</span>
-            </button>
-            {openMenu === 'file' && (
-              <div className="av-menu-dropdown">
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onNewKundli)}>
-                  <span className="av-menu-item-title">New</span>
-                  <kbd className="av-kbd">Ctrl+N</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenEditor)}>
-                  <span className="av-menu-item-title">Open...</span>
-                  <kbd className="av-kbd">Ctrl+O</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('history'))}>
-                  <span className="av-menu-item-title">File Manager...</span>
-                  <kbd className="av-kbd">Ctrl+M</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(handleXmlExport)}>
-                  <span className="av-menu-item-title">Save</span>
-                  <kbd className="av-kbd">Ctrl+S</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(handleXmlExport)}>
-                  <span className="av-menu-item-title">Save As...</span>
-                </button>
-
-                {/* Submenu: Save To */}
-                <div
-                  className={`av-menu-item-with-submenu ${activeSubmenu === 'save_to' ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveSubmenu('save_to')}
-                >
-                  <button type="button" className="av-menu-item">
-                    <span className="av-menu-item-title">Save To</span>
-                    <span className="av-menu-arrow">▶</span>
-                  </button>
-                  <div className="av-submenu-dropdown">
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(handleXmlExport)}>
-                      <span className="av-menu-item-title">GeoVision XML (*.xml)</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="av-menu-item"
-                      onClick={() =>
-                        handleAction(() => {
-                          const json = JSON.stringify(activeInput, null, 2);
-                          const blob = new Blob([json], { type: 'application/json' });
-                          const url = URL.createObjectURL(blob);
-                          const a = document.createElement('a');
-                          a.href = url;
-                          a.download = `${activeInput.name || 'chart'}.json`;
-                          a.click();
-                          URL.revokeObjectURL(url);
-                        })
-                      }
-                    >
-                      <span className="av-menu-item-title">JSON Chart Data (*.json)</span>
-                    </button>
-                  </div>
-                </div>
-
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onNewKundli)}>
-                  <span className="av-menu-item-title">Close</span>
-                  <kbd className="av-kbd">Ctrl+W</kbd>
-                </button>
-                <div className="av-menu-sep" />
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenBooklet)}>
-                  <span className="av-menu-item-title">Model Printing</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => window.print())}>
-                  <span className="av-menu-item-title">Print screen...</span>
-                  <kbd className="av-kbd">Ctrl+P</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenBooklet)}>
-                  <span className="av-menu-item-title">Printer Setup</span>
-                </button>
-                <button
-                  type="button"
-                  className="av-menu-item"
-                  onClick={() =>
-                    handleAction(() => {
-                      navigator.clipboard?.writeText(
-                        `${activeInput.name}: ${activeInput.date} ${activeInput.time}, ${activeInput.city}`
-                      );
-                    })
-                  }
-                >
-                  <span className="av-menu-item-title">Copy screen to Clipboard</span>
-                  <kbd className="av-kbd">Ctrl+C</kbd>
-                </button>
-                <div className="av-menu-sep" />
-
-                {/* Submenu: Language */}
-                <div
-                  className={`av-menu-item-with-submenu ${activeSubmenu === 'lang' ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveSubmenu('lang')}
-                >
-                  <button type="button" className="av-menu-item">
-                    <span className="av-menu-item-title">Language</span>
-                    <span className="av-menu-arrow">▶</span>
-                  </button>
-                  <div className="av-submenu-dropdown">
-                    {Object.entries(LANGUAGE_LABELS).map(([k, v]) => (
-                      <button
-                        key={k}
-                        type="button"
-                        className="av-menu-item"
-                        onClick={() => handleAction(() => setLang(k as AppLanguage))}
-                      >
-                        <span className="av-menu-item-title">{v}</span>
-                        {lang === k && <Check size={11} className="text-amber-500" />}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="av-menu-sep" />
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => window.close())}>
-                  <span className="av-menu-item-title">Exit</span>
-                  <kbd className="av-kbd">Ctrl+Q</kbd>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* 2. Edit */}
-          <div className="av-menu-wrap">
-            <button
-              type="button"
-              className={`av-menu-trigger ${openMenu === 'edit' ? 'is-open' : ''}`}
-              onClick={() => toggleMenu('edit')}
-            >
-              <span><u>E</u>dit</span>
-            </button>
-            {openMenu === 'edit' && (
-              <div className="av-menu-dropdown">
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenEditor)}>
-                  <span className="av-menu-item-title">Birth data</span>
-                  <kbd className="av-kbd">Ctrl+B</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('numerology'))}>
-                  <span className="av-menu-item-title">Anka value</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('notes'))}>
-                  <span className="av-menu-item-title">Notes</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions'))}>
-                  <span className="av-menu-item-title">Events</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenEditor)}>
-                  <span className="av-menu-item-title">Native's current location</span>
-                </button>
-                <div className="av-menu-sep" />
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenSettings)}>
-                  <span className="av-menu-item-title">Astrologer's location</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenSettings)}>
-                  <span className="av-menu-item-title">Astrologer specific settings</span>
-                </button>
-                <div className="av-menu-sep" />
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenBooklet)}>
-                  <span className="av-menu-item-title">Cover page text</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* 3. Charts */}
+          {/* 1. Charts */}
           <div className="av-menu-wrap">
             <button
               type="button"
@@ -416,6 +247,10 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('main'); })}>
                   <span className="av-menu-item-title">Birth chart I</span>
                   <kbd className="av-kbd">F1</kbd>
+                </button>
+                <button type="button" className="av-menu-item" onClick={() => handleAction(() => setNativeSheetOpen(true))}>
+                  <span className="av-menu-item-title" style={{ fontWeight: 600, color: 'var(--accent, #b45309)' }}>Native Full Astrological Data Sheet</span>
+                  <kbd className="av-kbd">Ctrl+B</kbd>
                 </button>
                 <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('vargas'); })}>
                   <span className="av-menu-item-title">Vargas I</span>
@@ -524,8 +359,8 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                     <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
                       <span className="av-menu-item-title">Bhava Chalit & Cusps</span>
                     </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onOpenExplorer?.('graha'))}>
-                      <span className="av-menu-item-title">Basic Astrological Details</span>
+                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => setNativeSheetOpen(true))}>
+                      <span className="av-menu-item-title" style={{ fontWeight: 600, color: 'var(--accent, #b45309)' }}>Basic Astrological Details</span>
                     </button>
                   </div>
                 </div>
@@ -1122,6 +957,15 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
           </button>
           <button
             type="button"
+            className="av-btn-compact"
+            onClick={() => setNativeSheetOpen(true)}
+            title={isHi ? 'सम्पूर्ण ज्योतिषीय डेटा शीट' : 'Native Full Astrological Data Sheet'}
+          >
+            <FileSpreadsheet size={12} />
+            <span>{isHi ? 'डेटा शीट' : 'Data Sheet'}</span>
+          </button>
+          <button
+            type="button"
             className="av-btn-compact is-primary"
             onClick={onOpenBooklet}
             title={isHi ? 'बृहत् कुंडली PDF बुकलेट' : 'Print PDF Booklet'}
@@ -1293,6 +1137,14 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
         initialTab={classicalModalTab}
         initialCategory={classicalModalCat}
         chart={chart}
+      />
+
+      {/* Native's Complete Astrological Data Sheet Modal */}
+      <NativeFullDetailsSheet
+        chart={chart}
+        activeInput={activeInput}
+        isOpen={nativeSheetOpen}
+        onClose={() => setNativeSheetOpen(false)}
       />
     </div>
   );

@@ -144,17 +144,8 @@ export const ResearchAndSystemsWorksheet: React.FC<{
 
   return (
     <div className="av-grid-2">
-      {/* Left Pane: Active Classical Yogas & Encyclopedia */}
-      <div className="av-pane-card">
-        <div className="av-pane-header">
-          <div className="av-pane-title">
-            {isHi ? 'सक्रिय शास्त्रीय योग एवं फलित कोष' : 'Active Classical Yogas & Dictionary'}
-          </div>
-        </div>
-        <div className="av-pane-inner-fill">
-          <YogasActiveWidget chart={chart} lang={lang} />
-        </div>
-      </div>
+      {/* Left Pane: 1001 Classical Yogas & Chart Evaluator */}
+      <YogasActiveWidget chart={chart} lang={lang} />
 
       {/* Right Pane: KP / Jaimini / Lal Kitab / 360 Dossier */}
       <div className="av-pane-card">

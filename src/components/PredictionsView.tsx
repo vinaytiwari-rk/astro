@@ -34,6 +34,7 @@ import {
 } from './predictions/PlanetSignNakshatraPanels';
 import { AdvancedTechniquesPanel } from './predictions/AdvancedTechniquesPanel';
 import { PastLifeFuturePanel } from './predictions/PastLifeFuturePanel';
+import { ParasharaClassicalInterpretationsPanel } from './predictions/ParasharaClassicalInterpretationsPanel';
 import { ActiveYogasAndYutiPanel } from './predictions/ActiveYogasAndYutiPanel';
 import { TwelvePlanetsPanel } from './predictions/TwelvePlanetsPanel';
 import { AscendantWisePanel } from './predictions/AscendantWisePanel';
@@ -53,6 +54,7 @@ interface PredictionsViewProps {
 }
 
 export type PredSubTab =
+  | 'parashara_interpretations'
   | 'prasnaMargaSuite'
   | 'specializedVedic'
   | 'parasharaKala'
@@ -81,7 +83,18 @@ export type PredSubTab =
   | 'divisional';
 
 function normalizeSubTab(id?: string): PredSubTab {
-  if (!id) return 'deep_life';
+  if (!id) return 'parashara_interpretations';
+  if (
+    id === 'parashara_interpretations' ||
+    id === 'classical_interpretations' ||
+    id === 'interpretations' ||
+    id === 'horoscope_interpretations' ||
+    id === 'parashara_1001_yogas' ||
+    id === '1001_yogas' ||
+    id === 'parashara'
+  ) {
+    return 'parashara_interpretations';
+  }
   if (
     id === 'prasnaMargaSuite' ||
     id === 'prasnaMarga' ||
@@ -210,6 +223,7 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
 
   // Pure prediction systems. Calculations and specialized horary modules reside in their dedicated workstations.
   const predictionPills: Array<{ id: PredSubTab; labelEn: string; labelHi: string }> = [
+    { id: 'parashara_interpretations', labelEn: '1001 Yogas & Classical Interpretations', labelHi: '1001 योग व शास्त्रीय फलित' },
     { id: 'deep_life', labelEn: 'General Prediction', labelHi: 'सामान्य फलादेश' },
     { id: 'houseWise', labelEn: 'House-wise Prediction', labelHi: 'भाववार फलादेश' },
     { id: 'twelve_planets', labelEn: '12 Planets in Houses', labelHi: '12 ग्रह फलादेश' },
@@ -299,6 +313,10 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
         <ParamayusLockBanner status={report.paramayus} />
       ) : (
         <div className="view-stack">
+          {currentTab === 'parashara_interpretations' && (
+            <ParasharaClassicalInterpretationsPanel chart={chart} />
+          )}
+
           {currentTab === 'ascendantWise' && (
             <AscendantWisePanel chart={chart} />
           )}
