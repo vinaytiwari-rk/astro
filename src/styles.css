@@ -13962,3 +13962,45 @@ h1, h2, h3, h4, .serif-heading {
 .av-mobile-dasha-no-children { color: #88765e; font-size: 11px; }
 .av-mobile-dasha-note { margin: 4px 3px 0; color: #887a68; font-size: 9px; line-height: 1.5; }
 @media (min-width: 600px) { .av-mobile-dasha { padding-right: 22px; padding-left: 22px; } }
+
+.av-mobile-dasha-system-tabs {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  margin: 0 -2px 13px;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+}
+.av-mobile-dasha-system-tabs::-webkit-scrollbar { display: none; }
+.av-mobile-dasha-system-tabs button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid #e5d8c4;
+  border-radius: 999px;
+  color: #705a3d;
+  background: #fffefa;
+  font-size: 10px;
+  font-weight: 750;
+}
+.av-mobile-dasha-system-tabs button.is-active {
+  border-color: #9a743a;
+  color: #fff9eb;
+  background: #76552d;
+  box-shadow: 0 3px 8px rgba(94, 65, 28, .15);
+}
+.av-mobile-dasha-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 11px 12px;
+  border: 1px solid #e9d7b6;
+  border-radius: 12px;
+  color: #76582e;
+  background: #fff8e9;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.av-mobile-dasha-info svg { flex: 0 0 auto; margin-top: 1px; }
+.av-mobile-dasha-current-note { margin: 12px 0 0; color: #f0e3ca; font-size: 10px; line-height: 1.45; }
