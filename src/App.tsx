@@ -20,6 +20,7 @@ import { MobilePredictionsScreen } from './mobile/screens/MobilePredictionsScree
 import { AndroidNavigationDrawer } from './mobile/components/AndroidNavigationDrawer';
 import { AndroidSettingsScreen } from './mobile/screens/AndroidSettingsScreen';
 import { AndroidProfilesScreen } from './mobile/screens/AndroidProfilesScreen';
+import { AndroidBirthEditorScreen } from './mobile/screens/AndroidBirthEditorScreen';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
@@ -460,6 +461,15 @@ export function App() {
     }
   };
 
+  const startAndroidNewProfile = () => {
+    const newChart = createNowPrashnaInput();
+    newChart.id = `kundli-${Date.now()}`;
+    newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
+    setProfiles((prev) => [newChart, ...prev]);
+    setActiveId(newChart.id);
+    navigateTo('android-birth-editor');
+  };
+
   return (
     <LanguageProvider lang={language} setLang={setLanguage}>
       <ParasharaThemeProvider theme={theme} onThemeChange={setTheme}>
@@ -519,15 +529,8 @@ export function App() {
             activeInput={liveInput}
             profiles={profiles}
             onSelectProfile={(id) => setActiveId(id)}
-            onOpenEditor={() => setEditorOpen(true)}
-            onNewKundli={() => {
-              const newChart = createNowPrashnaInput();
-              newChart.id = `kundli-${Date.now()}`;
-              newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
-              setProfiles((prev) => [newChart, ...prev]);
-              setActiveId(newChart.id);
-              setEditorOpen(true);
-            }}
+            onOpenEditor={() => navigateTo('android-birth-editor')}
+            onNewKundli={startAndroidNewProfile}
             onOpenBooklet={() => setBookletOpen(true)}
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
@@ -554,16 +557,9 @@ export function App() {
             activeInput={activeInput}
             profiles={profiles}
             onSelectProfile={(id) => setActiveId(id)}
-            onOpenEditor={() => setEditorOpen(true)}
+            onOpenEditor={() => navigateTo('android-birth-editor')}
             onOpenProfiles={() => navigateTo('android-profiles')}
-            onNewKundli={() => {
-              const newChart = createNowPrashnaInput();
-              newChart.id = `kundli-${Date.now()}`;
-              newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
-              setProfiles((prev) => [newChart, ...prev]);
-              setActiveId(newChart.id);
-              setEditorOpen(true);
-            }}
+            onNewKundli={startAndroidNewProfile}
             onOpenBooklet={() => setBookletOpen(true)}
             onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
           />
@@ -599,20 +595,24 @@ export function App() {
         <div className="workspace-shell">
           <main className={currentView === 'workstation' ? 'main-content is-av-desktop' : 'main-content'}>
             <React.Suspense fallback={<ViewLoadingFallback />}>
+            {currentView === 'android-birth-editor' && Capacitor.getPlatform() === 'android' && (
+              <AndroidBirthEditorScreen
+                initial={activeInput}
+                onSave={(input, saveAsNew) => {
+                  handleApplyBirth(input, saveAsNew);
+                  navigateTo('android-profiles');
+                }}
+                onBack={() => navigateTo('android-profiles')}
+              />
+            )}
+
             {currentView === 'android-profiles' && Capacitor.getPlatform() === 'android' && (
               <AndroidProfilesScreen
                 profiles={profiles}
                 activeInput={activeInput}
                 onSelectProfile={(id) => setActiveId(id)}
-                onOpenEditor={() => setEditorOpen(true)}
-                onNewProfile={() => {
-                  const newChart = createNowPrashnaInput();
-                  newChart.id = `kundli-${Date.now()}`;
-                  newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
-                  setProfiles((prev) => [newChart, ...prev]);
-                  setActiveId(newChart.id);
-                  setEditorOpen(true);
-                }}
+                onOpenEditor={() => navigateTo('android-birth-editor')}
+                onNewProfile={startAndroidNewProfile}
                 onBack={() => navigateTo('home')}
               />
             )}
