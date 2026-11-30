@@ -115,6 +115,72 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
   const [palettePickerOpen, setPalettePickerOpen] = useState(false);
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+
+  const toggleSection = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setCollapsedSections((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const renderAccordionSection = (
+    id: string,
+    title: string,
+    items: Array<{
+      label: string;
+      shortcut?: string;
+      badge?: string;
+      badgeColor?: string;
+      highlight?: boolean;
+      onClick: () => void;
+    }>
+  ) => {
+    const isExpanded = !collapsedSections[id];
+    return (
+      <div className="av-submenu-accordion" key={id}>
+        <button
+          type="button"
+          className="av-submenu-toggle"
+          onClick={(e) => toggleSection(id, e)}
+        >
+          <span className="av-submenu-toggle-left">{title}</span>
+          <ChevronDown size={12} className={`av-chevron ${isExpanded ? 'is-open' : ''}`} />
+        </button>
+        {isExpanded && (
+          <div className="av-submenu-items">
+            {items.map((item, idx) => (
+              <button
+                key={idx}
+                type="button"
+                className="av-submenu-subitem"
+                onClick={() => handleAction(item.onClick)}
+              >
+                <span
+                  className="av-submenu-subitem-title"
+                  style={item.highlight ? { fontWeight: 700, color: 'var(--accent, #b45309)' } : undefined}
+                >
+                  {item.label}
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  {item.badge && (
+                    <span
+                      style={{
+                        fontSize: '9.5px',
+                        fontWeight: 700,
+                        color: item.badgeColor || 'var(--pl-accent, #b45309)',
+                      }}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                  {item.shortcut && <kbd className="av-kbd">{item.shortcut}</kbd>}
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   // Classical references modal state
   const [classicalModalOpen, setClassicalModalOpen] = useState(false);
@@ -243,365 +309,174 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               onClick={() => toggleMenu('charts')}
             >
               <BarChart3 size={13} className="text-amber-400" />
-              <span>Charts</span>
+              <span>{isHi ? 'कुंडलियां (Charts)' : 'Charts'}</span>
               <ChevronDown size={11} style={{ opacity: 0.6 }} />
             </button>
             {openMenu === 'charts' && (
-              <div className="av-menu-dropdown has-scroll">
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('main'); })}>
-                  <span className="av-menu-item-title">Birth chart I</span>
-                  <kbd className="av-kbd">F1</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => setNativeSheetOpen(true))}>
-                  <span className="av-menu-item-title" style={{ fontWeight: 600, color: 'var(--accent, #b45309)' }}>Native Full Astrological Data Sheet</span>
-                  <kbd className="av-kbd">Ctrl+B</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('vargas'); })}>
-                  <span className="av-menu-item-title">Vargas I</span>
-                  <kbd className="av-kbd">F2</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('sudarshana'))}>
-                  <span className="av-menu-item-title">Sudarshan Chakra</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
-                  <span className="av-menu-item-title">Lordships</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onOpenExplorer?.('graha'))}>
-                  <span className="av-menu-item-title">Interpreting Grahas</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
-                  <span className="av-menu-item-title">Planetary deities</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'drishtiWise'))}>
-                  <span className="av-menu-item-title">Aspects on planets</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('dashas'); })}>
-                  <span className="av-menu-item-title">Dashas - Nakshatra based</span>
-                  <kbd className="av-kbd">F4</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('ephemeris_panchang'); })}>
-                  <span className="av-menu-item-title">Calendar</span>
-                  <kbd className="av-kbd">F8</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('vargas'))}>
-                  <span className="av-menu-item-title">Navamsha ages</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('transits'); })}>
-                  <span className="av-menu-item-title">Animated transits I</span>
-                  <kbd className="av-kbd">F5</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('compatibility'))}>
-                  <span className="av-menu-item-title">Animated Transits - Partner</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
-                  <span className="av-menu-item-title">Graphical Ephemeris</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => { onNavigate('workstation'); onSelectWorksheet('strengths'); }}>
-                  <span className="av-menu-item-title">Ashtakavarga - Samudaya</span>
-                  <kbd className="av-kbd">F3</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions'))}>
-                  <span className="av-menu-item-title">Events 1-10</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions'))}>
-                  <span className="av-menu-item-title">Events 11-20</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('muhurta'))}>
-                  <span className="av-menu-item-title">Muhurta</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('muhurta'))}>
-                  <span className="av-menu-item-title">Muhurta - dashas _balas</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('varshaphala'))}>
-                  <span className="av-menu-item-title">Varshaphala I</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('matchmaking'); })}>
-                  <span className="av-menu-item-title">Compatibility - Composite</span>
-                  <kbd className="av-kbd">F7</kbd>
-                </button>
-                <div className="av-menu-sep" />
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('btr'))}>
-                  <span className="av-menu-item-title">Rectification</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'parashara_interpretations'))}>
-                  <span className="av-menu-item-title">Chart tutor</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'dashaWise'))}>
-                  <span className="av-menu-item-title">Dasha effects</span>
-                </button>
+              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
+                {renderAccordionSection('charts_natal', isHi ? 'लग्न व षोडशवर्ग कुंडलियां' : 'Natal & Divisional Charts', [
+                  { label: isHi ? 'लग्न कुंडली (Lagna D1)' : 'Birth Chart (Lagna D1)', shortcut: 'F1', onClick: () => { onNavigate('workstation'); onSelectWorksheet('main'); } },
+                  { label: isHi ? 'सम्पूर्ण ज्योतिषीय डेटा शीट' : 'Native Astrological Data Sheet', shortcut: 'Ctrl+B', highlight: true, onClick: () => setNativeSheetOpen(true) },
+                  { label: isHi ? 'षोडशवर्ग कुंडलियां (D1–D60)' : 'Shodashvarga Charts (D1 to D60)', shortcut: 'F2', onClick: () => { onNavigate('workstation'); onSelectWorksheet('vargas'); } },
+                  { label: isHi ? 'सुदर्शन चक्र (त्रि-लग्न चक्र)' : 'Sudarshan Chakra', onClick: () => onNavigate('sudarshana') },
+                  { label: isHi ? 'भाव चलित व कस्प चक्र' : 'Bhava Chalit & Cuspal Chart', onClick: () => onNavigate('calculations') },
+                ])}
+
+                {renderAccordionSection('charts_transits', isHi ? 'गोचर व विशिष्ट चक्र' : 'Transits & Wheels', [
+                  { label: isHi ? 'सजीव गोचर चक्र (Animated Transits)' : 'Real-Time Animated Gochara', shortcut: 'F5', onClick: () => { onNavigate('workstation'); onSelectWorksheet('transits'); } },
+                  { label: isHi ? 'दोहरा गोचर चक्र (जन्म + गोचर)' : 'Dual Transit Wheel (Natal + Gochar)', onClick: () => onNavigate('transit-today') },
+                  { label: isHi ? 'सर्वतोभद्र चक्र (SBC)' : 'Sarvatobhadra Chakra (SBC)', onClick: () => onNavigate('sbc') },
+                  { label: isHi ? 'कोटा चक्र व दुर्ग पथ' : 'Kota Chakra (Fortress Chart)', onClick: () => onNavigate('kota-chakra') },
+                ])}
+
+                {renderAccordionSection('charts_annual', isHi ? 'वार्षिक, युगल व प्रश्न' : 'Annual, Composite & Horary', [
+                  { label: isHi ? 'वर्षफल (ताजिक वार्षिक कुंडली)' : 'Varshaphala (Tajika Solar Return)', onClick: () => onNavigate('varshaphala') },
+                  { label: isHi ? 'प्रश्न कुंडली कार्यशाला' : 'Prashna Horary Workstation', onClick: () => onNavigate('prashna') },
+                  { label: isHi ? 'युगल मिलान व संयुक्त चक्र' : 'Couple Compatibility Composite', shortcut: 'F7', onClick: () => { onNavigate('workstation'); onSelectWorksheet('matchmaking'); } },
+                  { label: isHi ? '4-स्क्रीन ज्योतिषी स्प्लिट स्टूडियो' : '4-Screen Astrologer Split Studio', onClick: () => onNavigate('split-studio') },
+                ])}
               </div>
             )}
           </div>
 
-          {/* 4. Reports (With Complete Flyout Submenus!) */}
+          {/* 2. Calculations */}
           <div className="av-menu-wrap">
             <button
               type="button"
-              className={`av-menu-trigger ${openMenu === 'reports' ? 'is-open' : ''}`}
-              onClick={() => toggleMenu('reports')}
+              className={`av-menu-trigger ${openMenu === 'calculations' ? 'is-open' : ''}`}
+              onClick={() => toggleMenu('calculations')}
             >
-              <FileText size={13} className="text-amber-400" />
-              <span>Reports</span>
+              <Sparkles size={13} className="text-amber-400" />
+              <span>{isHi ? 'गणनाएं (Calculations)' : 'Calculations'}</span>
               <ChevronDown size={11} style={{ opacity: 0.6 }} />
             </button>
-            {openMenu === 'reports' && (
-              <div className="av-menu-dropdown">
-                {/* Horoscope Submenu */}
-                <div
-                  className={`av-menu-item-with-submenu ${activeSubmenu === 'rep_horo' ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveSubmenu('rep_horo')}
-                >
-                  <button type="button" className="av-menu-item">
-                    <span className="av-menu-item-title">Horoscope</span>
-                    <span className="av-menu-arrow">▶</span>
-                  </button>
-                  <div className="av-submenu-dropdown">
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('main'); })}>
-                      <span className="av-menu-item-title">Birth Chart & Planets Table</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('vargas'); })}>
-                      <span className="av-menu-item-title">Shodashvarga Summary (D1-D60)</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
-                      <span className="av-menu-item-title">Bhava Chalit & Cusps</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => setNativeSheetOpen(true))}>
-                      <span className="av-menu-item-title" style={{ fontWeight: 600, color: 'var(--accent, #b45309)' }}>Basic Astrological Details</span>
-                    </button>
-                  </div>
-                </div>
+            {openMenu === 'calculations' && (
+              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
+                {renderAccordionSection('calc_strengths', isHi ? 'षड्बल व ग्रह-भाव बल' : 'Planetary & House Strengths', [
+                  { label: isHi ? 'षड्बल व भावबल सम्पूर्ण विश्लेषण' : 'Shadbala & Bhavabala Complete', shortcut: 'F3', onClick: () => { onNavigate('workstation'); onSelectWorksheet('strengths'); } },
+                  { label: isHi ? 'विंशोपक व सप्तवर्गीय बल' : 'Vimsopaka & Saptavargiya Bala', onClick: () => onNavigate('shadbala') },
+                  { label: isHi ? 'ग्रह अवस्थाएं (बालादि, जागृतादि)' : 'Planetary Avasthas (Baaladi, Deepta)', onClick: () => onNavigate('calculations') },
+                ])}
 
-                {/* Calculations Submenu */}
-                <div
-                  className={`av-menu-item-with-submenu ${activeSubmenu === 'rep_calc' ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveSubmenu('rep_calc')}
-                >
-                  <button type="button" className="av-menu-item">
-                    <span className="av-menu-item-title">Calculations</span>
-                    <span className="av-menu-arrow">▶</span>
-                  </button>
-                  <div className="av-submenu-dropdown">
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('strengths'); })}>
-                      <span className="av-menu-item-title">Shadbala Breakdown (6-fold)</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('ashtakavarga'))}>
-                      <span className="av-menu-item-title">Ashtakavarga Matrix (SAV 337)</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
-                      <span className="av-menu-item-title">Bhavabala Strengths</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
-                      <span className="av-menu-item-title">Upagrahas & Special Lagnas</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
-                      <span className="av-menu-item-title">Vimsopaka Bala</span>
-                    </button>
-                  </div>
-                </div>
+                {renderAccordionSection('calc_ashtakavarga', isHi ? 'अष्टकवर्ग गणित' : 'Ashtakavarga Matrix', [
+                  { label: isHi ? 'सर्वाष्टकवर्ग (SAV 337 रेखाएं)' : 'Samudaya Ashtakavarga (SAV 337)', onClick: () => onNavigate('ashtakavarga') },
+                  { label: isHi ? 'भिन्नाष्टकवर्ग (BAV 8 ग्रह)' : 'Bhinna Ashtakavarga (BAV 8 Grahas)', onClick: () => onNavigate('ashtakavarga') },
+                  { label: isHi ? 'कक्षा गोचर सारणी व प्रस्तारक' : 'Kakshya Transit Matrix & Prastara', onClick: () => onNavigate('ashtakavarga') },
+                ])}
 
-                {/* Interpretations Submenu */}
-                <div
-                  className={`av-menu-item-with-submenu ${activeSubmenu === 'rep_interp' ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveSubmenu('rep_interp')}
-                >
-                  <button type="button" className="av-menu-item">
-                    <span className="av-menu-item-title">Interpretations</span>
-                    <span className="av-menu-arrow">▶</span>
-                  </button>
-                  <div className="av-submenu-dropdown">
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions'))}>
-                      <span className="av-menu-item-title">Comprehensive Life Dossier</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'twelve_planets'))}>
-                      <span className="av-menu-item-title">Planets in Houses (Bhava Phala)</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'planetInSign'))}>
-                      <span className="av-menu-item-title">Planets in Signs (Rashi Phala)</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'bhavesha144'))}>
-                      <span className="av-menu-item-title">House Lords in Houses (144 Combinations)</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions', 'planetInNakshatra'))}>
-                      <span className="av-menu-item-title">Nakshatra & Pada Predictions</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Dashas Submenu */}
-                <div
-                  className={`av-menu-item-with-submenu ${activeSubmenu === 'rep_dasha' ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveSubmenu('rep_dasha')}
-                >
-                  <button type="button" className="av-menu-item">
-                    <span className="av-menu-item-title">Dashas</span>
-                    <span className="av-menu-arrow">▶</span>
-                  </button>
-                  <div className="av-submenu-dropdown">
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('dashas'); })}>
-                      <span className="av-menu-item-title">Vimshottari 5-Tier (Prana Dasha)</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('multi-dasha'))}>
-                      <span className="av-menu-item-title">Yogini Dasha (36-Year)</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('multi-dasha'))}>
-                      <span className="av-menu-item-title">Char Dasha (Jaimini)</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('multi-dasha'))}>
-                      <span className="av-menu-item-title">Tribhagi Dasha (80-Year)</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('multi-dasha'))}>
-                      <span className="av-menu-item-title">Ashtottari Dasha (108-Year)</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('multi-dasha'))}>
-                      <span className="av-menu-item-title">Kalachakra Dasha</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Varshaphala Submenu */}
-                <div
-                  className={`av-menu-item-with-submenu ${activeSubmenu === 'rep_varsha' ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveSubmenu('rep_varsha')}
-                >
-                  <button type="button" className="av-menu-item">
-                    <span className="av-menu-item-title">Varshaphala</span>
-                    <span className="av-menu-arrow">▶</span>
-                  </button>
-                  <div className="av-submenu-dropdown">
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('varshaphala'))}>
-                      <span className="av-menu-item-title">Varshaphala Annual Chart</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('varshaphala'))}>
-                      <span className="av-menu-item-title">Muntha & Varsha Lord</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('varshaphala'))}>
-                      <span className="av-menu-item-title">16 Tajik Yogas</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('varshaphala'))}>
-                      <span className="av-menu-item-title">Patyayini & Mudda Dasha</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Compatibility Submenu */}
-                <div
-                  className={`av-menu-item-with-submenu ${activeSubmenu === 'rep_compat' ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveSubmenu('rep_compat')}
-                >
-                  <button type="button" className="av-menu-item">
-                    <span className="av-menu-item-title">Compatibility</span>
-                    <span className="av-menu-arrow">▶</span>
-                  </button>
-                  <div className="av-submenu-dropdown">
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('compatibility'))}>
-                      <span className="av-menu-item-title">Ashtakoota 36-Guna Milan</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('compatibility'))}>
-                      <span className="av-menu-item-title">Dashakoota 10-Porutham</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('compatibility'))}>
-                      <span className="av-menu-item-title">Nadi & Manglik Dosha Analysis</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('compatibility'))}>
-                      <span className="av-menu-item-title">Composite Partner Chart</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Astronomy Submenu */}
-                <div
-                  className={`av-menu-item-with-submenu ${activeSubmenu === 'rep_astro' ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveSubmenu('rep_astro')}
-                >
-                  <button type="button" className="av-menu-item">
-                    <span className="av-menu-item-title">Astronomy</span>
-                    <span className="av-menu-arrow">▶</span>
-                  </button>
-                  <div className="av-submenu-dropdown">
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
-                      <span className="av-menu-item-title">Planetary Longitudes & Speeds</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
-                      <span className="av-menu-item-title">Astronomical Ephemeris</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
-                      <span className="av-menu-item-title">Declinations & Kranti</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Remedies Submenu */}
-                <div
-                  className={`av-menu-item-with-submenu ${activeSubmenu === 'rep_rem' ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveSubmenu('rep_rem')}
-                >
-                  <button type="button" className="av-menu-item">
-                    <span className="av-menu-item-title">Remedies</span>
-                    <span className="av-menu-arrow">▶</span>
-                  </button>
-                  <div className="av-submenu-dropdown">
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('remedies'))}>
-                      <span className="av-menu-item-title">Gemstone Recommendations (Ratna)</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('remedies'))}>
-                      <span className="av-menu-item-title">Rudraksha Prescription</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('remedies'))}>
-                      <span className="av-menu-item-title">Yantra & Mantra Sadhana</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Astrology Lessons Submenu */}
-                <div
-                  className={`av-menu-item-with-submenu ${activeSubmenu === 'rep_less' ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveSubmenu('rep_less')}
-                >
-                  <button type="button" className="av-menu-item">
-                    <span className="av-menu-item-title">Astrology Lessons</span>
-                    <span className="av-menu-arrow">▶</span>
-                  </button>
-                  <div className="av-submenu-dropdown">
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => openClassicalReader('bphs'))}>
-                      <span className="av-menu-item-title">12 Houses Significator Guide</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => openClassicalReader('significations', 'Graha'))}>
-                      <span className="av-menu-item-title">9 Grahas Karakatvas</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => openClassicalReader('significations', 'Nakshatra'))}>
-                      <span className="av-menu-item-title">27 Nakshatras Astronomical Guide</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Miscellaneous Submenu */}
-                <div
-                  className={`av-menu-item-with-submenu ${activeSubmenu === 'rep_misc' ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveSubmenu('rep_misc')}
-                >
-                  <button type="button" className="av-menu-item">
-                    <span className="av-menu-item-title">Miscellaneous</span>
-                    <span className="av-menu-arrow">▶</span>
-                  </button>
-                  <div className="av-submenu-dropdown">
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('prashna'))}>
-                      <span className="av-menu-item-title">Prashna Horary Tool</span>
-                    </button>
-                    <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('btr'))}>
-                      <span className="av-menu-item-title">BTR Rectification Engine</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="av-menu-sep" />
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenBooklet)}>
-                  <span className="av-menu-item-title">Reports overview</span>
-                </button>
+                {renderAccordionSection('calc_special', isHi ? 'उपग्रह, विशेष लग्न व सहम' : 'Special Points & Sahams', [
+                  { label: isHi ? 'अप्रकाशीय उपग्रह (मांदि, गुलिक, धूम)' : 'Upagrahas (Mandi, Gulika, Dhuma)', onClick: () => onNavigate('calculations') },
+                  { label: isHi ? 'विशेष लग्न (होरा, घटी, वर्णद, श्री)' : 'Special Lagnas (Hora, Ghati, Varnada, Sree)', onClick: () => onNavigate('calculations') },
+                  { label: isHi ? 'जैमिनी चर कारक व आरूढ़ पद' : 'Jaimini Chara Karakas & Arudha Padas', onClick: () => onNavigate('calculations') },
+                  { label: isHi ? '50 ताजिक सहम सारणी' : '50 Tajika Sahams Table', onClick: () => onNavigate('varshaphala') },
+                ])}
               </div>
             )}
           </div>
 
-          {/* 5. Classical references (Connected to BPHS, Saravali, Hora Sara, Garga Hora, 1001 Yogas!) */}
+          {/* 3. Dashas */}
+          <div className="av-menu-wrap">
+            <button
+              type="button"
+              className={`av-menu-trigger ${openMenu === 'dashas' ? 'is-open' : ''}`}
+              onClick={() => toggleMenu('dashas')}
+            >
+              <Clock size={13} className="text-amber-400" />
+              <span>{isHi ? 'दशाएं (Dashas)' : 'Dashas'}</span>
+              <ChevronDown size={11} style={{ opacity: 0.6 }} />
+            </button>
+            {openMenu === 'dashas' && (
+              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
+                {renderAccordionSection('dashas_nakshatra', isHi ? 'नक्षत्र आधारित दशाएं' : 'Nakshatra Dasha Systems', [
+                  { label: isHi ? 'विंशोत्तरी दशा (5-स्तरीय पदानुक्रम)' : 'Vimshottari Dasha 5-Tier Hierarchy', shortcut: 'F4', onClick: () => { onNavigate('workstation'); onSelectWorksheet('dashas'); } },
+                  { label: isHi ? 'योगिनी दशा (36-वर्षीय चक्र)' : 'Yogini Dasha (36-Year Cycle)', onClick: () => onNavigate('dashas') },
+                  { label: isHi ? 'अष्टोत्तरी दशा (108-वर्षीय प्रणाली)' : 'Ashtottari Dasha (108-Year System)', onClick: () => onNavigate('dashas') },
+                  { label: isHi ? 'त्रिभागी दशा (80-वर्षीय प्रणाली)' : 'Tribhagi Dasha (80-Year System)', onClick: () => onNavigate('dashas') },
+                ])}
+
+                {renderAccordionSection('dashas_rashi', isHi ? 'राशि व विशेष दशाएं' : 'Rashi & Special Dasha Systems', [
+                  { label: isHi ? 'जैमिनी चर दशा' : 'Jaimini Chara Dasha', onClick: () => onNavigate('dashas') },
+                  { label: isHi ? 'कालचक्र दशा (देह व जीव)' : 'Kalachakra Dasha (Deha & Jiva)', onClick: () => onNavigate('dashas') },
+                  { label: isHi ? 'मंडूक दशा (मेढक छलांग गति)' : 'Mandook Dasha (Frog Jump)', onClick: () => onNavigate('dashas') },
+                  { label: isHi ? 'मुद्दा दशा (वार्षिक वर्षफल)' : 'Mudda Dasha (Annual Varshaphala)', onClick: () => onNavigate('varshaphala') },
+                  { label: isHi ? '81 दशा संघनित मैट्रिक्स' : '81 Condensed Dasha Matrix', onClick: () => onNavigate('dashas') },
+                ])}
+              </div>
+            )}
+          </div>
+
+          {/* 4. Predictions & Oracle */}
+          <div className="av-menu-wrap">
+            <button
+              type="button"
+              className={`av-menu-trigger ${openMenu === 'predictions' ? 'is-open' : ''}`}
+              onClick={() => toggleMenu('predictions')}
+            >
+              <Sparkles size={13} className="text-amber-400" />
+              <span>{isHi ? 'फलादेश व ओरेकल (Predictions)' : 'Predictions & Oracle'}</span>
+              <ChevronDown size={11} style={{ opacity: 0.6 }} />
+            </button>
+            {openMenu === 'predictions' && (
+              <div className="av-menu-dropdown has-scroll" style={{ width: '320px' }}>
+                {renderAccordionSection('pred_oracle', isHi ? 'नैदानिक ओरेकल व डॉसियर' : 'Diagnostics & Oracle', [
+                  { label: isHi ? 'प्रश्न व जन्म हाइब्रिड ओरेकल (23 डोमेन)' : 'Prashna & Natal Hybrid Oracle (23 Domains)', shortcut: 'F9', highlight: true, onClick: () => { onNavigate('workstation'); onSelectWorksheet('oracle'); } },
+                  { label: isHi ? '360° जीवन स्नैपशॉट डॉसियर (16 आयाम)' : '360° Life Matrix Snapshot Dossier (16 Pillars)', onClick: () => onNavigate('general-prediction') },
+                  { label: isHi ? 'संपूर्ण जीवन फलादेश रिपोर्ट' : 'Comprehensive Life Prophecy Report', onClick: () => onNavigate('general-prediction') },
+                ])}
+
+                {renderAccordionSection('pred_bhava', isHi ? 'भाव, राशि व ग्रह फल' : 'Bhava, Rashi & Graha Analysis', [
+                  { label: isHi ? '12 भावों में 9 ग्रहों का फल' : '12 Planets in Houses Analysis', onClick: () => onNavigate('predictions', 'grahaWise') },
+                  { label: isHi ? '12 राशियों में ग्रहों का फल' : '12 Planets in Signs Analysis', onClick: () => onNavigate('predictions', 'grahaWise') },
+                  { label: isHi ? '144 भावेश संयोजन फल (Bhavesha)' : '144 Bhava Lord Combinations (Bhavesha)', onClick: () => onNavigate('predictions', 'bhavaWise') },
+                  { label: isHi ? '27 नक्षत्र व पाद फलादेश' : '27 Nakshatras & Pada Phala', onClick: () => onNavigate('predictions', 'nakshatraWise') },
+                ])}
+
+                {renderAccordionSection('pred_yogas', isHi ? 'योग, दोष व उपाय' : 'Yogas, Doshas & Remedies', [
+                  { label: isHi ? '1,001 शास्त्रीय पाराशर योग लाइब्रेरी' : '1,001 Classical Parashara Yogas Library', badge: '1001 Yogas', badgeColor: '#10b981', onClick: () => openClassicalReader('yogas') },
+                  { label: isHi ? 'शास्त्रीय दोष व भंग (मांगलिक, कालसर्प, पितृ)' : 'Classical Doshas & Bhanga (Manglik, Kalsarpa)', onClick: () => onNavigate('doshas') },
+                  { label: isHi ? 'साढ़े साती व ढैय्या गहन विश्लेषण' : 'Sade Sati & Dhaiya Deep Analysis', onClick: () => onNavigate('transit-today') },
+                  { label: isHi ? 'वैदिक रत्न व रुद्राक्ष परामर्श' : 'Astrological Remedies & Gemstones', onClick: () => onNavigate('gemstones') },
+                ])}
+              </div>
+            )}
+          </div>
+
+          {/* 5. Muhurta & Tools */}
+          <div className="av-menu-wrap">
+            <button
+              type="button"
+              className={`av-menu-trigger ${openMenu === 'muhurta' ? 'is-open' : ''}`}
+              onClick={() => toggleMenu('muhurta')}
+            >
+              <Calendar size={13} className="text-amber-400" />
+              <span>{isHi ? 'मुहूर्त व टूल्स (Muhurta & Tools)' : 'Muhurta & Tools'}</span>
+              <ChevronDown size={11} style={{ opacity: 0.6 }} />
+            </button>
+            {openMenu === 'muhurta' && (
+              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
+                {renderAccordionSection('tool_panchang', isHi ? 'पंचांग व शुभ समय' : 'Panchang & Auspicious Times', [
+                  { label: isHi ? 'द्रिक पंचांग कैलेंडर' : 'Drik Panchang Calendar', shortcut: 'F8', onClick: () => { onNavigate('workstation'); onSelectWorksheet('ephemeris_panchang'); } },
+                  { label: isHi ? 'चौघड़िया मुहूर्त (दिन व रात)' : 'Choghadiya Timings (Day & Night)', onClick: () => onNavigate('choghadiya') },
+                  { label: isHi ? 'होरा समय (24 ग्रह होरा चक्र)' : 'Hora Timings (24 Planetary Hours)', onClick: () => onNavigate('hora') },
+                  { label: isHi ? 'शुभ मुहूर्त व तिथि चयन' : 'Shubh Muhurta & Tithi Finder', onClick: () => onNavigate('muhurta') },
+                ])}
+
+                {renderAccordionSection('tool_compat', isHi ? 'कुंडली मिलान व संबंध' : 'Compatibility & Relationship', [
+                  { label: isHi ? 'अष्टकूट गुण मिलान (36 गुण)' : '36-Guna Milan (Ashtakoota Matching)', onClick: () => onNavigate('marriage-matching') },
+                  { label: isHi ? 'दश कूट मिलान (10 Poruthams)' : '10-Porutham South Indian Matching', onClick: () => onNavigate('marriage-matching') },
+                  { label: isHi ? 'युगल गोचर व संयुक्त कुंडली' : 'Partner Transits & Composite Chart', onClick: () => onNavigate('compatibility') },
+                ])}
+
+                {renderAccordionSection('tool_verify', isHi ? 'सत्यापन व उपकरण' : 'Verification & Ephemeris', [
+                  { label: isHi ? 'जन्म समय संशोधन (BTR Engine)' : 'Birth Time Rectification (BTR Engine)', onClick: () => onNavigate('btr') },
+                  { label: isHi ? 'स्विस एफिमरिस खगोलीय सारणी' : 'High-Precision Swiss Ephemeris', onClick: () => onNavigate('ephemeris') },
+                  { label: isHi ? 'परामर्श डायरी व क्लाइंट नोट्स' : 'Client Consultation Diary', onClick: () => onNavigate('diary') },
+                ])}
+              </div>
+            )}
+          </div>
+
+          {/* 6. Classical References */}
           <div className="av-menu-wrap">
             <button
               type="button"
@@ -609,198 +484,61 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               onClick={() => toggleMenu('classical')}
             >
               <BookOpen size={13} className="text-amber-400" />
-              <span>Classical References</span>
+              <span>{isHi ? 'शास्त्रीय ग्रंथ (Classical References)' : 'Classical References'}</span>
               <ChevronDown size={11} style={{ opacity: 0.6 }} />
             </button>
             {openMenu === 'classical' && (
-              <div className="av-menu-dropdown has-scroll">
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('bphs')}>
-                  <span className="av-menu-item-title">Brihat Parashara Hora Shastra</span>
-                  <span className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">101 Ch</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('bphs')}>
-                  <span className="av-menu-item-title">BPHS Sanskrit</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('saravali')}>
-                  <span className="av-menu-item-title">Saravali</span>
-                  <span className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">56 Ch</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('horasara')}>
-                  <span className="av-menu-item-title">Hora Sara</span>
-                  <span className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">32 Ch</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('gargahora')}>
-                  <span className="av-menu-item-title">Garga Hora</span>
-                  <span className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">6 Ch</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('yogas')}>
-                  <span className="av-menu-item-title">1001 Yogas</span>
-                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">1,001 Yogas</span>
-                </button>
-                <div className="av-menu-sep" />
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('predictions'))}>
-                  <span className="av-menu-item-title">Horoscope Interpretation</span>
-                </button>
-                <div className="av-menu-sep" />
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('significations', 'Graha')}>
-                  <span className="av-menu-item-title">Planetary Significations (Karakas)</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('significations', 'Lagna')}>
-                  <span className="av-menu-item-title">Ascendant effects</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('significations', 'Rashi')}>
-                  <span className="av-menu-item-title">Significations of signs</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('significations', 'Bhava')}>
-                  <span className="av-menu-item-title">Signification of houses</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('significations', 'Nakshatra')}>
-                  <span className="av-menu-item-title">Nakshatra descriptions</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('significations', 'Drekkana')}>
-                  <span className="av-menu-item-title">Drekkana descriptions</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('significations', 'Bhava')}>
-                  <span className="av-menu-item-title">Lordship effects</span>
-                </button>
+              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
+                {renderAccordionSection('class_texts', isHi ? 'प्रामाणिक ज्योतिष ग्रंथ' : 'Canonical Scriptures', [
+                  { label: 'Brihat Parashara Hora Shastra', badge: '101 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('bphs') },
+                  { label: 'BPHS Sanskrit Original', onClick: () => openClassicalReader('bphs') },
+                  { label: 'Saravali by Kalyana Varma', badge: '56 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('saravali') },
+                  { label: 'Hora Sara by Prithuyasas', badge: '32 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('horasara') },
+                  { label: 'Garga Hora by Sage Gargacharya', badge: '6 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('gargahora') },
+                ])}
+
+                {renderAccordionSection('class_yogas', isHi ? 'योग कोश व कारकत्व' : 'Yogas & Karakatvas', [
+                  { label: '1,001 Classical Parashara Yogas', badge: '1001 Yogas', badgeColor: '#10b981', highlight: true, onClick: () => openClassicalReader('yogas') },
+                  { label: isHi ? 'ग्रह कारकत्व व नैसर्गिक गुण' : 'Planetary Significations (Graha Karakas)', onClick: () => openClassicalReader('significations', 'Graha') },
+                  { label: isHi ? 'द्वादश भाव कारकत्व' : 'House Significations (Bhava Karakas)', onClick: () => openClassicalReader('significations', 'Bhava') },
+                  { label: isHi ? 'लग्न फल व स्वरूप' : 'Ascendant Effects (Lagna Karakatva)', onClick: () => openClassicalReader('significations', 'Lagna') },
+                ])}
               </div>
             )}
           </div>
 
-          {/* 6. Options */}
+          {/* 7. Options & Print */}
           <div className="av-menu-wrap">
             <button
               type="button"
               className={`av-menu-trigger ${openMenu === 'options' ? 'is-open' : ''}`}
               onClick={() => toggleMenu('options')}
             >
-              <Settings size={13} className="text-amber-400" />
-              <span>Options</span>
+              <Printer size={13} className="text-amber-400" />
+              <span>{isHi ? 'विकल्प व प्रिंट (Options & Print)' : 'Options & Print'}</span>
               <ChevronDown size={11} style={{ opacity: 0.6 }} />
             </button>
             {openMenu === 'options' && (
-              <div className="av-menu-dropdown has-scroll">
-                <button
-                  type="button"
-                  className="av-menu-item"
-                  onClick={() =>
-                    handleAction(() => {
-                      const next = settings.chartStyle === 'north' ? 'south' : settings.chartStyle === 'south' ? 'east' : 'north';
-                      onChangeChartStyle(next);
-                    })
-                  }
-                >
-                  <span className="av-menu-item-title">Chart style</span>
-                  <span className="text-[10px] text-stone-500 capitalize">{settings.chartStyle}</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenSettings)}>
-                  <span className="av-menu-item-title">Display options</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenSettings)}>
-                  <span className="av-menu-item-title">Fonts</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => { setOpenMenu(null); setPalettePickerOpen(true); }}>
-                  <span className="av-menu-item-title">Color Coding</span>
-                  <span className="text-[10px] text-amber-600 font-semibold">{isHi ? currentPaletteMeta.nameHi : currentPaletteMeta.nameEn}</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenBooklet)}>
-                  <span className="av-menu-item-title">Printing options</span>
-                </button>
-                <div className="av-menu-sep" />
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenSettings)}>
-                  <span className="av-menu-item-title">Calculation options</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenSettings)}>
-                  <span className="av-menu-item-title">Dasha options</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenSettings)}>
-                  <span className="av-menu-item-title">Nature of Planets</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenSettings)}>
-                  <span className="av-menu-item-title">Yoga options</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenSettings)}>
-                  <span className="av-menu-item-title">Panchang options</span>
-                </button>
-                <div className="av-menu-sep" />
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenSettings)}>
-                  <span className="av-menu-item-title">System options</span>
-                </button>
-                <div className="av-menu-sep" />
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenEditor)}>
-                  <span className="av-menu-item-title">Change Location Tool</span>
-                  <kbd className="av-kbd">F8</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onStepBirthSeconds(60))}>
-                  <span className="av-menu-item-title">Change-time Tool</span>
-                  <kbd className="av-kbd">F9</kbd>
-                </button>
-                <div className="av-menu-sep" />
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onResetRectify)}>
-                  <span className="av-menu-item-title">Reset all options settings now</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenSettings)}>
-                  <span className="av-menu-item-title">Accounting</span>
-                </button>
-              </div>
-            )}
-          </div>
+              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
+                {renderAccordionSection('opt_display', isHi ? 'दृश्य व गणना विकल्प' : 'Display & Calculations', [
+                  { label: isHi ? 'कुंडली शैली: उत्तर भारतीय' : 'Chart Style: North Indian', onClick: () => onChangeChartStyle('north') },
+                  { label: isHi ? 'कुंडली शैली: दक्षिण भारतीय' : 'Chart Style: South Indian', onClick: () => onChangeChartStyle('south') },
+                  { label: isHi ? 'कुंडली शैली: पूर्व भारतीय' : 'Chart Style: East Indian', onClick: () => onChangeChartStyle('east') },
+                  { label: isHi ? 'वैदिक रंग पैलेट चयनकर्ता' : 'Authentic Vedic Color Palette', onClick: () => setPalettePickerOpen(true) },
+                  { label: isHi ? 'अयनांश व गणना सेटिंग्स' : 'Calculation & Ayanamsha Settings', onClick: onOpenSettings },
+                ])}
 
-          {/* 7. Print */}
-          <div className="av-menu-wrap">
-            <button
-              type="button"
-              className={`av-menu-trigger ${openMenu === 'print' ? 'is-open' : ''}`}
-              onClick={() => toggleMenu('print')}
-            >
-              <Printer size={13} className="text-amber-400" />
-              <span>Print</span>
-              <ChevronDown size={11} style={{ opacity: 0.6 }} />
-            </button>
-            {openMenu === 'print' && (
-              <div className="av-menu-dropdown">
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => window.print())}>
-                  <span className="av-menu-item-title">Print screen...</span>
-                  <kbd className="av-kbd">Ctrl+P</kbd>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenBooklet)}>
-                  <span className="av-menu-item-title">Model Printing</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenBooklet)}>
-                  <span className="av-menu-item-title">Brihat Kundli PDF Booklet</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(onOpenBooklet)}>
-                  <span className="av-menu-item-title">Complete Astrological Dossier</span>
-                </button>
-              </div>
-            )}
-          </div>
+                {renderAccordionSection('opt_print', isHi ? 'प्रिंटिंग व PDF रिपोर्ट' : 'Printing & PDF Export', [
+                  { label: isHi ? 'स्क्रीन प्रिंट करें (Print Screen)' : 'Print Screen (Quick Print)', shortcut: 'Ctrl+P', onClick: () => window.print() },
+                  { label: isHi ? 'बृहत् जन्म पत्रिका PDF बुकलेट' : 'Janam Patrika PDF Booklet', highlight: true, onClick: onOpenBooklet },
+                  { label: isHi ? 'सम्पूर्ण ज्योतिषीय जीवन डॉसियर PDF' : 'Complete Astrological Dossier PDF', onClick: onOpenBooklet },
+                ])}
 
-          {/* 8. Research */}
-          <div className="av-menu-wrap">
-            <button
-              type="button"
-              className={`av-menu-trigger ${openMenu === 'research' ? 'is-open' : ''}`}
-              onClick={() => toggleMenu('research')}
-            >
-              <Search size={13} className="text-amber-400" />
-              <span>Research</span>
-              <ChevronDown size={11} style={{ opacity: 0.6 }} />
-            </button>
-            {openMenu === 'research' && (
-              <div className="av-menu-dropdown">
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => { onNavigate('workstation'); onSelectWorksheet('yogas_research'); })}>
-                  <span className="av-menu-item-title">1001 Yogas Statistical Audit</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('matching'))}>
-                  <span className="av-menu-item-title">Twin Matchmaking Verification</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => handleAction(() => onNavigate('calculations'))}>
-                  <span className="av-menu-item-title">Celebrity Charts Backtesting</span>
-                </button>
-                <button type="button" className="av-menu-item" onClick={() => openClassicalReader('bphs')}>
-                  <span className="av-menu-item-title">Classical Sutras Concordance</span>
-                </button>
+                {renderAccordionSection('opt_quick', isHi ? 'त्वरित उपकरण' : 'Quick Tools', [
+                  { label: isHi ? 'स्थान व अक्षांश बदलें' : 'Change Location / City', shortcut: 'F8', onClick: onOpenEditor },
+                  { label: isHi ? 'समय सुधार स्टेपर टूल (+/-)' : 'Time Stepper Tool (+/-)', shortcut: 'F9', onClick: () => onStepBirthSeconds(60) },
+                  { label: isHi ? 'समस्त सेटिंग्स रीसेट करें' : 'Reset All Settings to Default', onClick: onResetRectify },
+                ])}
               </div>
             )}
           </div>
@@ -821,15 +559,15 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             </button>
           )}
 
-          {/* Portal View */}
+          {/* Home View */}
           <button
             type="button"
             className="av-portal-btn"
             onClick={() => onNavigate('home')}
-            title={isHi ? 'पोर्टल व्यू पर लौटें' : 'Portal View'}
+            title={isHi ? 'होम पेज पर लौटें' : 'Home'}
           >
             <Home size={12} />
-            <span>{isHi ? 'पोर्टल व्यू' : 'Portal'}</span>
+            <span>{isHi ? 'होम' : 'Home'}</span>
           </button>
 
           {/* Palette Picker Pill */}
