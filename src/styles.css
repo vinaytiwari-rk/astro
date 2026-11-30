@@ -13485,3 +13485,224 @@ h1, h2, h3, h4, .serif-heading {
   .av-mobile-home { padding-right: 24px; padding-left: 24px; }
   .av-mobile-quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+
+/* Dedicated Android Kundali workspace */
+.av-mobile-kundali {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 18px 14px calc(96px + env(safe-area-inset-bottom));
+  color: var(--text);
+}
+.av-mobile-kundali-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 3px 2px 17px;
+}
+.av-mobile-kundali-heading h1 {
+  margin: 6px 0 3px;
+  color: #382719;
+  font-size: 25px;
+  font-weight: 850;
+}
+.av-mobile-kundali-heading p {
+  margin: 0;
+  color: #796b5c;
+  font-size: 11px;
+}
+.av-mobile-kundali-style {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 116px;
+}
+.av-mobile-kundali-style label,
+.av-mobile-varga-selector > label {
+  color: #816c50;
+  font-size: 10px;
+  font-weight: 750;
+}
+.av-mobile-kundali-style select,
+.av-mobile-varga-selector select {
+  min-height: 38px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid #e5d4b6;
+  border-radius: 11px;
+  color: #51391f;
+  background: #fffdf7;
+  font-size: 11px;
+}
+.av-mobile-varga-selector {
+  margin-bottom: 13px;
+  padding: 13px;
+  border: 1px solid #e9dcc5;
+  border-radius: 16px;
+  background: #fffefa;
+}
+.av-mobile-varga-featured {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.av-mobile-varga-featured button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  border: 1px solid #e9ddc8;
+  border-radius: 12px;
+  color: #64451f;
+  background: #fbf5e9;
+  font-size: 15px;
+  font-weight: 850;
+}
+.av-mobile-varga-featured button span {
+  overflow: hidden;
+  max-width: 100%;
+  color: #8b7b67;
+  font-size: 9px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.av-mobile-varga-featured button.is-active {
+  border-color: #a77a31;
+  color: #fff8e8;
+  background: linear-gradient(145deg, #53346f, #35245d);
+  box-shadow: 0 5px 13px rgba(57, 35, 91, .18);
+}
+.av-mobile-varga-featured button.is-active span { color: #e8d9b6; }
+.av-mobile-varga-selector > label {
+  display: block;
+  margin-bottom: 6px;
+}
+.av-mobile-varga-selector select { width: 100%; }
+.av-mobile-kundali-chart-card,
+.av-mobile-planet-table-card {
+  overflow: hidden;
+  margin-bottom: 13px;
+  border: 1px solid #e7d9c2;
+  border-radius: 18px;
+  background: #fffefa;
+  box-shadow: 0 5px 18px rgba(82, 55, 24, .05);
+}
+.av-mobile-kundali-chart-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 15px 5px;
+}
+.av-mobile-kundali-chart-title > div > span {
+  color: #9a763b;
+  font-size: 10px;
+  font-weight: 800;
+}
+.av-mobile-kundali-chart-title h2 {
+  margin: 3px 0 0;
+  color: #3d2a1a;
+  font-size: 17px;
+  font-weight: 850;
+}
+.av-mobile-chart-style-tag {
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: #61427a;
+  background: #f0e9f8;
+  font-size: 9px;
+  font-weight: 750;
+}
+.av-mobile-kundali-svg {
+  padding: 0 8px;
+}
+.av-mobile-kundali-svg .vedic-chart-card {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.av-mobile-kundali-svg .vedic-chart-header {
+  display: none;
+}
+.av-mobile-kundali-svg .vedic-chart-svg {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  margin: 0 auto;
+}
+.av-mobile-kundali-signification {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0 14px 14px;
+  padding: 10px;
+  border-radius: 11px;
+  color: #715d42;
+  background: #f8f1e4;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.av-mobile-kundali-signification svg { flex: 0 0 auto; color: #9a722d; }
+.av-mobile-planet-table-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 15px 11px;
+  color: #92703a;
+}
+.av-mobile-planet-table-heading h2 {
+  margin: 3px 0 0;
+  color: #3d2a1a;
+  font-size: 16px;
+  font-weight: 850;
+}
+.av-mobile-planet-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.av-mobile-planet-table-scroll table {
+  width: 100%;
+  min-width: 440px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.av-mobile-planet-table-scroll th {
+  padding: 9px 10px;
+  color: #7c674c;
+  background: #f7f0e4;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.av-mobile-planet-table-scroll td {
+  padding: 10px;
+  border-top: 1px solid #f0e7d8;
+  color: #5c4a37;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.av-mobile-planet-table-scroll td strong { color: #47301c; }
+.av-mobile-planet-status {
+  display: inline-flex;
+  padding: 3px 7px;
+  border-radius: 999px;
+  color: #17664c;
+  background: #e5f4e9;
+  font-size: 9px;
+  font-weight: 750;
+}
+.av-mobile-planet-status.retro {
+  color: #945018;
+  background: #fff0dc;
+}
+@media (min-width: 600px) {
+  .av-mobile-kundali { padding-right: 22px; padding-left: 22px; }
+  .av-mobile-kundali-svg .vedic-chart-svg { max-width: 500px; }
+}
