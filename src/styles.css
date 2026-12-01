@@ -14316,3 +14316,74 @@ h1, h2, h3, h4, .serif-heading {
 .av-mobile-prediction-option.is-active .av-mobile-prediction-option-icon { color: #fff; background: rgba(255,255,255,.18); }
 .av-mobile-prediction-option.is-active .av-mobile-prediction-option-copy strong { color: #fff; }
 @media (min-width: 600px) { .av-mobile-predictions { padding-right: 22px; padding-left: 22px; } }
+
+
+/* Advanced planetary relationship explorer */
+.av-mobile-planet-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.av-mobile-planet-tabs button { min-width: 0; padding: 0 5px; font-size: 10px; }
+.av-mobile-relationship-note {
+  margin: 0 0 8px;
+  color: #806f5a;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.av-mobile-relationship-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border: 0;
+  border-top: 1px solid #f0e7d8;
+  color: #4e3925;
+  background: transparent;
+  text-align: left;
+}
+.av-mobile-relationship-row > span { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.av-mobile-relationship-row strong { color: #4e3925; font-size: 11px; }
+.av-mobile-relationship-row small { color: #81705b; font-size: 9px; }
+.av-mobile-relationship-row b { flex: 0 0 auto; color: #8b642d; font-size: 10px; }
+.av-mobile-dispositor-chain {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 10px;
+  border-radius: 12px;
+  color: #8b642d;
+  background: #fbf4e8;
+}
+.av-mobile-dispositor-chain strong {
+  padding: 6px 8px;
+  border: 1px solid #ead9bc;
+  border-radius: 8px;
+  color: #50366a;
+  background: #fffefa;
+  font-size: 10px;
+}
+.av-mobile-dispositor-chain small { color: #806f5a; font-size: 10px; }
+.av-mobile-varga-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.av-mobile-varga-cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid #eadfcf;
+  border-radius: 11px;
+  background: #fffaf1;
+}
+.av-mobile-varga-cell strong { color: #946b2d; font-size: 11px; }
+.av-mobile-varga-cell span { color: #493522; font-size: 11px; font-weight: 800; }
+.av-mobile-varga-cell small { color: #81705b; font-size: 9px; line-height: 1.4; }
+@media (max-width: 360px) {
+  .av-mobile-planet-tabs { gap: 4px; }
+  .av-mobile-planet-tabs button { font-size: 9px; }
+  .av-mobile-varga-grid { gap: 5px; }
+  .av-mobile-varga-cell { padding: 8px 6px; }
+}
