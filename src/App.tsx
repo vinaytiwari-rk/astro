@@ -49,6 +49,7 @@ const SplitStudioWorkstationView = React.lazy(() => import('./components/onlinej
 const MultiDashaMatrixView = React.lazy(() => import('./components/onlinejyotish/MultiDashaMatrixView').then(m => ({ default: m.MultiDashaMatrixView })));
 const SudarshanaChakraView = React.lazy(() => import('./components/onlinejyotish/SudarshanaChakraView').then(m => ({ default: m.SudarshanaChakraView })));
 const ClientConsultationDiaryView = React.lazy(() => import('./components/onlinejyotish/ClientConsultationDiaryView').then(m => ({ default: m.ClientConsultationDiaryView })));
+const ActualLifeEventsDiary = React.lazy(() => import('./components/mobile/ActualLifeEventsDiary').then(m => ({ default: m.ActualLifeEventsDiary })));
 const TransitCalendar365View = React.lazy(() => import('./components/onlinejyotish/TransitCalendar365View').then(m => ({ default: m.TransitCalendar365View })));
 const FinancialAstrologyView = React.lazy(() => import('./components/onlinejyotish/FinancialAstrologyView').then(m => ({ default: m.FinancialAstrologyView })));
 const SamudrikaShastraView = React.lazy(() => import('./components/onlinejyotish/SamudrikaShastraView').then(m => ({ default: m.SamudrikaShastraView })));
@@ -487,7 +488,7 @@ export function App() {
       'prasna-marga', 'beeja-kshetra', 'synastry', 'btr', 'muhurta', 'prashna', 'nadi',
       'holistic-remedies', 'remedies', 'dual-transit', 'transit-wheel', 'sarvatobhadra',
       'lal-kitab', 'split-studio', 'multi-chart', 'multi-dasha', 'dasha', 'dashas',
-      'sudarshana', 'client-diary', 'transit-calendar', 'financial-astrology',
+      'sudarshana', 'client-diary', 'actual-life-diary', 'transit-calendar', 'financial-astrology',
       'samudrika-shastra', 'astrocartography', 'celebrity-twins', 'human-design',
       'western-astrology', 'life-event-timing', 'classical-doshas', 'dasha-matrix-81',
       'kota-ayurdaya', 'fortune-calculators', 'interactive-palmistry', 'numerology',
@@ -941,6 +942,10 @@ export function App() {
                 activeInput={activeInput}
                 onNavigate={navigateTo}
               />
+            )}
+
+            {currentView === 'actual-life-diary' && (
+              <ActualLifeEventsDiary activeInput={activeInput} />
             )}
 
             {currentView === 'transit-calendar' && (
