@@ -90,7 +90,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
           style={{
             padding: '18px 20px',
             background: 'linear-gradient(135deg, #2a1205 0%, #5c2808 55%, #8b4513 100%)',
-            color: '#fef3c7',
+            color: '#fffaf0',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -103,7 +103,9 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                background: 'rgba(254, 243, 199, 0.16)',
+                background: '#fff1c2',
+                color: '#422006',
+                border: '1px solid rgba(255, 241, 194, 0.9)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -112,12 +114,12 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
               {hasUpdate ? <Sparkles size={20} /> : <Smartphone size={20} />}
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 900, color: '#fffaf0', lineHeight: 1.3, textShadow: '0 1px 2px rgba(0,0,0,0.55)' }}>
                 {hasUpdate
                   ? isHi ? 'नया ऐप अपडेट उपलब्ध है!' : 'New App Update Available'
                   : isHi ? 'ऐप संस्करण व अपडेट' : 'App Version & Updates'}
               </h3>
-              <div style={{ fontSize: '12px', opacity: 0.85 }}>
+              <div style={{ fontSize: '12px', opacity: 1, color: '#ffedc2', textShadow: '0 1px 2px rgba(0,0,0,0.45)' }}>
                 {installed
                   ? `AV Astro Vibe v${installed.version} (Build ${installed.buildCode})`
                   : 'AV Astro Vibe'}
