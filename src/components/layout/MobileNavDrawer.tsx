@@ -211,6 +211,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         { view: 'celebrity-twins', labelEn: 'Celebrity Kundli Twin Matcher', labelHi: 'सेलिब्रिटी कुंडली ट्विन', icon: <Users size={15} /> },
         { view: 'financial-astrology', labelEn: 'Financial & Market Astrology', labelHi: 'वित्तीय व शेयर बाजार ज्योतिष', icon: <Award size={15} /> },
         { view: 'client-diary', labelEn: 'Client Consultation Diary', labelHi: 'क्लाइंट परामर्श डायरी', icon: <FileText size={15} /> },
+        { view: 'actual-life-diary', labelEn: 'Actual Life Events Diary', labelHi: 'वास्तविक जीवन घटनाक्रम डायरी', icon: <Calendar size={15} /> },
       ],
     },
   ];
