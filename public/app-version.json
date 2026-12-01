@@ -1,12 +1,12 @@
 {
-  "version": "1.2.0",
-  "buildCode": 3,
+  "version": "1.2.1",
+  "buildCode": 4,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-01",
   "title": "AV Astro Vibe v1.2.0",
   "notes": [
     "Planetary Relationship Explorer: conjunctions, aspects, dispositor chain, divisional comparison and natural friendship",
-    "Android app version and build number updated",
+    "Update availability banner contrast improved for clear visibility",
     "In-app updater downloads the published APK from GitHub Releases"
   ],
   "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/latest/download/av-astro-vibe.apk",
