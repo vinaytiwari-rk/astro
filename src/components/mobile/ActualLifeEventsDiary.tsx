@@ -39,8 +39,15 @@ const categoryIcons: Record<EventCategory, React.ReactNode> = {
   health: <Stethoscope size={17} />, travel: <Plane size={17} />, spiritual: <Sparkles size={17} />,
   other: <CircleHelp size={17} />,
 };
+const localToday = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 const emptyDraft = (): EventDraft => ({
-  date: new Date().toISOString().slice(0, 10), category: 'career', title: '', details: '', outcome: 'neutral',
+  date: localToday(), category: 'career', title: '', details: '', outcome: 'neutral',
 });
 const formatDate = (value: string) => {
   const [year, month, day] = value.split('-');
@@ -140,7 +147,7 @@ export const ActualLifeEventsDiary: React.FC<Props> = ({ activeInput }) => {
           <button type="button" onClick={() => { setFormOpen(false); setEditingId(null); }} aria-label="Close" style={{ border: 0, background: 'transparent', color: 'var(--text-muted)' }}><X size={19} /></button>
         </div>
         <label style={{ display: 'grid', gap: 5, fontSize: 12, fontWeight: 650 }}>{isHi ? 'घटना की तारीख' : 'Event date'}
-          <input required type="date" max={new Date().toISOString().slice(0, 10)} value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} style={fieldStyle} />
+          <input required type="date" max={localToday()} value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} style={fieldStyle} />
         </label>
         <label style={{ display: 'grid', gap: 5, fontSize: 12, fontWeight: 650 }}>{isHi ? 'घटना की श्रेणी' : 'Event category'}
           <select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value as EventCategory })} style={fieldStyle}>
