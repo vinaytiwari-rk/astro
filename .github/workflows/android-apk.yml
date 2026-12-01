@@ -33,8 +33,26 @@ jobs:
           npm run build
           npx cap sync android
 
+      - name: Configure persistent Android signing keystore
+        env:
+          AV_KEYSTORE_BASE64: ${{ secrets.AV_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          if [ -z "$AV_KEYSTORE_BASE64" ]; then
+            echo "::error::Persistent Android signing key is not configured. Add AV_KEYSTORE_BASE64, AV_KEYSTORE_PASS, AV_KEY_ALIAS and AV_KEY_PASS repository secrets. A stable signing key is required for in-place app updates."
+            exit 1
+          fi
+          mkdir -p android/app
+          echo "$AV_KEYSTORE_BASE64" | base64 --decode > android/app/av-release.jks
+          test -s android/app/av-release.jks
+          echo "AV_KEYSTORE_PATH=av-release.jks" >> "$GITHUB_ENV"
+
       - name: Build Android Release APK
         working-directory: android
+        env:
+          AV_KEYSTORE_PASS: ${{ secrets.AV_KEYSTORE_PASS }}
+          AV_KEY_ALIAS: ${{ secrets.AV_KEY_ALIAS }}
+          AV_KEY_PASS: ${{ secrets.AV_KEY_PASS }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease
