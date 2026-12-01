@@ -1,10 +1,11 @@
 {
-  "version": "1.2.1",
-  "buildCode": 4,
+  "version": "1.2.2",
+  "buildCode": 5,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-01",
-  "title": "AV Astro Vibe v1.2.0",
+  "title": "AV Astro Vibe v1.2.2",
   "notes": [
+    "Actual Life Events Diary for Android, with profile-specific local records, search, filtering, edit and delete.",
     "Planetary Relationship Explorer: conjunctions, aspects, dispositor chain, divisional comparison and natural friendship",
     "Update availability banner contrast improved for clear visibility",
     "In-app updater downloads the published APK from GitHub Releases"
