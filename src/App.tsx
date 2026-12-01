@@ -11,6 +11,9 @@ import { AvProControlStrip } from './components/workstation/AvProControlStrip';
 import type { WorksheetId } from './components/workstation/workstationTypes';
 import { AvDesktopWorkstationHeader } from './components/layout/AvDesktopWorkstationHeader';
 import { AvMobileAppShell } from './components/layout/AvMobileAppShell';
+import { useIsMobile } from './hooks/useIsMobile';
+import { MobileAppHome } from './components/mobile/MobileAppHome';
+import { MobileKundliScreen } from './components/mobile/MobileKundliScreen';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
@@ -198,8 +201,15 @@ export function App() {
     return t === 'dark' ? 'dark' : 'light';
   });
 
-  // Current Active View in AV Astro Vibe (single unified shell across all tools & worksheets)
-  const [currentView, setCurrentView] = useState<string>('workstation');
+  const isMobile = useIsMobile();
+
+  // Current Active View in AV Astro Vibe (mobile starts on dedicated mobile home, desktop on workstation unless hash specifies)
+  const [currentView, setCurrentView] = useState<string>(() => {
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 1023px)').matches) {
+      return 'home';
+    }
+    return 'workstation';
+  });
   const [activeWorksheet, setActiveWorksheet] = useState<WorksheetId>('main');
   const [rectifySeconds, setRectifySeconds] = useState<number>(0);
   const [workstationSubTab, setWorkstationSubTab] = useState<string>('1');
@@ -566,29 +576,58 @@ export function App() {
           <main className={currentView === 'workstation' ? 'main-content is-av-desktop' : 'main-content'}>
             <React.Suspense fallback={<ViewLoadingFallback />}>
             {currentView === 'home' && (
-              <OnlineJyotishHomePortal
-                chart={chart}
-                activeInput={activeInput}
-                profiles={profiles}
-                settings={settings}
-                onSelectProfile={(id) => setActiveId(id)}
-                onNavigate={navigateTo}
-                onOpenEditor={() => setEditorOpen(true)}
-                onOpenBooklet={() => setBookletOpen(true)}
-                onApplyBirthInput={(input) => handleApplyBirth(input, false)}
-              />
+              isMobile ? (
+                <MobileAppHome
+                  chart={chart}
+                  activeInput={activeInput}
+                  profiles={profiles}
+                  settings={settings}
+                  onSelectProfile={(id) => setActiveId(id)}
+                  onNavigate={navigateTo}
+                  onOpenEditor={() => setEditorOpen(true)}
+                  onOpenBooklet={() => setBookletOpen(true)}
+                  onApplyBirthInput={(input) => handleApplyBirth(input, false)}
+                  onCreateNewProfile={(input) => {
+                    handleApplyBirth(input, true);
+                  }}
+                />
+              ) : (
+                <OnlineJyotishHomePortal
+                  chart={chart}
+                  activeInput={activeInput}
+                  profiles={profiles}
+                  settings={settings}
+                  onSelectProfile={(id) => setActiveId(id)}
+                  onNavigate={navigateTo}
+                  onOpenEditor={() => setEditorOpen(true)}
+                  onOpenBooklet={() => setBookletOpen(true)}
+                  onApplyBirthInput={(input) => handleApplyBirth(input, false)}
+                />
+              )
             )}
 
             {currentView === 'vedic-horoscope' && (
-              <OnlineJyotishVedicHoroscopeView
-                chart={chart}
-                activeInput={activeInput}
-                settings={settings}
-                onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
-                onApplyBirthInput={(input) => handleApplyBirth(input, false)}
-                onOpenBooklet={() => setBookletOpen(true)}
-                onNavigate={navigateTo}
-              />
+              isMobile ? (
+                <MobileKundliScreen
+                  chart={chart}
+                  activeInput={activeInput}
+                  settings={settings}
+                  onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
+                  onOpenEditor={() => setEditorOpen(true)}
+                  onOpenBooklet={() => setBookletOpen(true)}
+                  onNavigate={navigateTo}
+                />
+              ) : (
+                <OnlineJyotishVedicHoroscopeView
+                  chart={chart}
+                  activeInput={activeInput}
+                  settings={settings}
+                  onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
+                  onApplyBirthInput={(input) => handleApplyBirth(input, false)}
+                  onOpenBooklet={() => setBookletOpen(true)}
+                  onNavigate={navigateTo}
+                />
+              )
             )}
 
             {currentView === 'calculations' && (

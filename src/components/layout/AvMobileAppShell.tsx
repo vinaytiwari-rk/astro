@@ -1,34 +1,23 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  BookOpen,
-  Calendar,
+  ArrowLeft,
   Check,
   Clock,
   Compass,
   Edit3,
-  FileText,
-  Heart,
   Home,
-  Layers,
   Menu,
-  Moon,
-  Palette,
   Plus,
   RotateCcw,
   Search,
-  Settings,
   Sparkles,
-  Star,
-  Sun,
   User,
   X,
-  Zap,
 } from 'lucide-react';
 import { formatDateTimeDmyAmPm } from '../../astro/time';
 import type { BirthInput, CalcSettings, ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { trPlanet, trSign, type AppLanguage } from '../../i18n/translations';
-import { useParasharaTheme } from '../../theme/ParasharaThemeContext';
+import { trSign } from '../../i18n/translations';
 
 export interface AvMobileAppShellProps {
   currentView: string;
@@ -73,7 +62,6 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
 }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
-  const { palette, setPalette, palettes } = useParasharaTheme();
 
   const [btrSheetOpen, setBtrSheetOpen] = useState(false);
   const [profileSheetOpen, setProfileSheetOpen] = useState(false);
@@ -124,51 +112,87 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
     }
   };
 
-  // Cycle palette on tap
-  const cyclePalette = () => {
-    const currentIdx = palettes.findIndex((p) => p.id === palette);
-    const nextIdx = (currentIdx + 1) % palettes.length;
-    setPalette(palettes[nextIdx].id);
+  const getMobileScreenTitle = (): string => {
+    switch (currentView) {
+      case 'home':
+        return 'AV Astro Vibe';
+      case 'vedic-horoscope':
+        return isHi ? 'जन्म कुंडली' : 'Janam Kundli';
+      case 'multi-dasha':
+      case 'dasha':
+      case 'dashas':
+        return isHi ? 'दशा चक्र' : 'Dasha Matrix';
+      case 'predictions':
+        return isHi ? 'फलादेश' : 'Predictions';
+      case 'marriage-matching':
+      case 'kundali-milan':
+        return isHi ? 'कुंडली मिलान' : 'Kundli Milan';
+      case 'daily-panchanga':
+        return isHi ? 'दैनिक पंचांग' : 'Daily Panchang';
+      case 'workstation':
+        return isHi ? 'ज्योतिष ओरेकल' : 'Workstation & Oracle';
+      case 'calculations':
+        return isHi ? 'गणना विवरण' : 'Calculations';
+      case 'holistic-remedies':
+        return isHi ? 'वैदिक उपाय' : 'Vedic Remedies';
+      default:
+        return 'AV Astro Vibe';
+    }
   };
+
+  const isHome = currentView === 'home';
 
   return (
     <>
       {/* ============================================================== */}
-      {/* ANDROID TOP APP BAR (56px)                                     */}
+      {/* NATIVE MOBILE TOP APP BAR (56px + Safe Area)                    */}
       {/* ============================================================== */}
       <header className="av-mobile-top-bar no-print" role="banner">
-        {/* Left Hamburger Menu Trigger */}
-        <button
-          type="button"
-          className="av-mobile-icon-btn av-mobile-menu-trigger"
-          onClick={onOpenDrawer}
-          title={isHi ? 'मुख्य मेनू' : 'Main Menu'}
-          aria-label="Open Navigation Menu"
-        >
-          <Menu size={18} />
-        </button>
+        <div className="av-mobile-top-left">
+          {isHome ? (
+            <button
+              type="button"
+              className="av-mobile-icon-btn av-mobile-menu-trigger"
+              onClick={onOpenDrawer}
+              title={isHi ? 'मुख्य मेनू' : 'Main Menu'}
+              aria-label="Open Navigation Menu"
+            >
+              <Menu size={18} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="av-mobile-icon-btn"
+              onClick={() => onNavigate('home')}
+              title={isHi ? 'होम पर वापस जाएं' : 'Back to Home'}
+              aria-label="Back to Home"
+            >
+              <ArrowLeft size={18} />
+            </button>
+          )}
 
-        {/* Brand */}
-        <div className="av-mobile-brand" onClick={() => onNavigate('home')}>
-          <img src="/logo.png" alt="AV" className="av-mobile-logo" />
-          <div className="av-mobile-title-block">
-            <span className="av-mobile-brand-title">AV Astro Vibe</span>
+          {/* Brand or Screen Title */}
+          <div className="av-mobile-brand" onClick={() => onNavigate('home')}>
+            {isHome && <img src="/logo.png" alt="AV" className="av-mobile-logo" />}
+            <div className="av-mobile-title-block">
+              <span className="av-mobile-brand-title">{getMobileScreenTitle()}</span>
+            </div>
           </div>
         </div>
 
-        {/* Center: Profile Chip (tap to open Profile Switcher) */}
-        <div
-          className="av-mobile-profile-pill"
-          onClick={() => setProfileSheetOpen(true)}
-          title={isHi ? 'प्रोफ़ाइल बदलें' : 'Switch Profile'}
-        >
-          <User size={12} />
-          <span>{activeInput.name}</span>
-        </div>
-
-        {/* Right Tools: Rectify, Search, Palette Switch */}
+        {/* Right Compact Native Actions */}
         <div className="av-mobile-actions">
-          {/* Quick Rectify Button (shows delta badge if changed) */}
+          <button
+            type="button"
+            className="av-mobile-profile-pill"
+            onClick={() => setProfileSheetOpen(true)}
+            title={isHi ? 'प्रोफ़ाइल बदलें' : 'Switch Profile'}
+          >
+            <User size={12} />
+            <span>{activeInput.name}</span>
+          </button>
+
+          {/* Quick Rectify Button */}
           <button
             type="button"
             className={`av-mobile-icon-btn ${rectifySeconds !== 0 ? 'is-rectified' : ''}`}
@@ -188,17 +212,6 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
             aria-label="Search"
           >
             <Search size={16} />
-          </button>
-
-          {/* Color Palette Toggle */}
-          <button
-            type="button"
-            className="av-mobile-icon-btn"
-            onClick={cyclePalette}
-            title={isHi ? 'रंग बदलें' : 'Toggle Theme Palette'}
-            aria-label="Palette"
-          >
-            <Palette size={16} />
           </button>
         </div>
       </header>

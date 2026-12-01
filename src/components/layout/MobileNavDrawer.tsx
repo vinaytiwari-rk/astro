@@ -31,6 +31,7 @@ import { formatDateDmy } from '../../astro/time';
 import type { BirthInput, CalcSettings, ChartStyle } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LANGUAGE_LABELS, type AppLanguage, trNav } from '../../i18n/translations';
+import { useParasharaTheme } from '../../theme/ParasharaThemeContext';
 
 interface MobileNavDrawerProps {
   open: boolean;
@@ -88,6 +89,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
 }) => {
   const { lang, setLang } = useLanguage();
   const isHi = lang === 'hi';
+  const { palette, setPalette, palettes } = useParasharaTheme();
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     charts: true,
@@ -311,7 +313,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
           </div>
 
           {/* Regional Language Selector */}
-          <div style={{ marginBottom: '12px' }}>
+          <div style={{ marginBottom: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--bg-elevated)', padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
               <Globe size={15} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
               <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>
@@ -331,6 +333,58 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                 ))}
               </select>
             </div>
+          </div>
+
+          {/* Theme Palette & Calculation Settings Strip */}
+          <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: 'var(--bg-elevated)', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Palette size={14} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
+              <div style={{ display: 'flex', gap: '6px' }}>
+                {palettes.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPalette(p.id)}
+                    title={isHi ? p.nameHi : p.nameEn}
+                    aria-label={p.nameEn}
+                    style={{
+                      width: '20px',
+                      height: '20px',
+                      borderRadius: '50%',
+                      background: p.previewBg,
+                      border: palette === p.id ? `2.5px solid ${p.previewAccent}` : '1.5px solid var(--border-strong, #94a3b8)',
+                      boxShadow: palette === p.id ? '0 0 0 2px rgba(197,155,39,0.28)' : 'none',
+                      cursor: 'pointer',
+                      padding: 0,
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                onOpenSettings();
+                onClose();
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '4px 9px',
+                borderRadius: '6px',
+                border: '1px solid var(--border)',
+                background: 'var(--bg-subtle, rgba(0,0,0,0.04))',
+                color: 'var(--text)',
+                fontSize: '11.5px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <Settings size={13} />
+              <span>{isHi ? 'सेटिंग्स' : 'Settings'}</span>
+            </button>
           </div>
 
           {/* 7 Grouped Logical Categories */}

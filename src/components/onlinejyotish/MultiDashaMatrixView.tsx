@@ -165,9 +165,9 @@ export const MultiDashaMatrixView: React.FC<MultiDashaMatrixViewProps> = ({
   }, [activeVim, activeYogini, activeChara]);
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1280px', margin: '0 auto' }}>
+    <div className="av-dasha-matrix-page">
       {/* Page Header */}
-      <div style={{ marginBottom: '24px' }}>
+      <div className="av-dasha-matrix-head">
         <div
           style={{
             display: 'inline-flex',
@@ -187,10 +187,10 @@ export const MultiDashaMatrixView: React.FC<MultiDashaMatrixViewProps> = ({
           <Clock size={13} />
           {isHi ? 'त्रिवेणी दशा संगम प्रणाली' : 'Triple Dasha Convergence Engine'}
         </div>
-        <h1 style={{ margin: '0 0 6px', fontSize: '24px', fontFamily: 'Cinzel, Playfair Display, serif', color: 'var(--text)' }}>
+        <h1 className="av-dasha-matrix-title">
           {isHi ? 'दशा तुलनात्मक चक्र (Multi-Dasha Comparison Matrix)' : 'Multi-Dasha Comparison & Convergence Matrix'}
         </h1>
-        <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)', maxWidth: '780px', lineHeight: '1.5' }}>
+        <p className="av-dasha-matrix-sub">
           {isHi
             ? 'विंशोत्तरी (120 वर्ष), योगिनी (36 वर्ष), जैमिनी चर दशा (राशि आधारित) एवं अष्टोत्तरी (108 वर्ष) का समानांतर विश्लेषण। जब तीनों दशाएं एक साथ किसी भाव को सक्रिय करती हैं, तो घटना अवश्य घटित होती है।'
             : 'Simultaneous cross-referencing of Vimshottari (Nakshatra), Yogini (Cyclic), Jaimini Chara (Rashi), and Ashtottari Dashas for bulletproof timing precision.'}
@@ -198,7 +198,7 @@ export const MultiDashaMatrixView: React.FC<MultiDashaMatrixViewProps> = ({
       </div>
 
       {/* 4 Multi-Dasha Active Cards Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', marginBottom: '28px' }}>
+      <div className="av-dasha-cards-grid">
         {/* 1. Vimshottari */}
         <div
           style={{

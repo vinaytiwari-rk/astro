@@ -134,10 +134,10 @@ export const CalculationsDossierView: React.FC<CalculationsDossierViewProps> = (
   ];
 
   return (
-    <div className="view-stack" style={{ maxWidth: 1200, margin: '0 auto', padding: '10px 16px' }}>
+    <div className="view-stack av-calc-dossier-root">
       {/* 1. Header Banner */}
       <div
-        className="card"
+        className="card av-calc-header-card"
         style={{
           borderLeft: '4px solid var(--accent, #d97706)',
           background: 'var(--bg-elevated)',
@@ -166,7 +166,7 @@ export const CalculationsDossierView: React.FC<CalculationsDossierViewProps> = (
 
       {/* 2. Sub-Nav Pills */}
       <div
-        className="card"
+        className="card prediction-subnav-pills-wrap"
         style={{
           padding: '8px 12px',
           background: 'var(--bg-elevated)',
@@ -176,6 +176,16 @@ export const CalculationsDossierView: React.FC<CalculationsDossierViewProps> = (
           flexWrap: 'wrap',
         }}
       >
+        <div
+          className="prediction-subnav-pills"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            flexWrap: 'wrap',
+            width: '100%',
+          }}
+        >
         {navPills.map((pill) => {
           const isActive = activeTab === pill.id;
           return (
@@ -192,6 +202,8 @@ export const CalculationsDossierView: React.FC<CalculationsDossierViewProps> = (
                 fontSize: '12.5px',
                 padding: '6px 12px',
                 borderRadius: '6px',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
               }}
             >
               {pill.icon}
@@ -199,6 +211,7 @@ export const CalculationsDossierView: React.FC<CalculationsDossierViewProps> = (
             </button>
           );
         })}
+        </div>
       </div>
 
       {/* 3. SUB-TAB 1: PANCHANGA & FOUNDATIONS */}
