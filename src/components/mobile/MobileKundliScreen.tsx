@@ -1,15 +1,19 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity,
+  ArrowDownRight,
   Award,
   Clock,
   Compass,
   Download,
   Edit3,
+  Eye,
+  GitBranch,
   Layers,
   ShieldAlert,
   Sparkles,
   Sun,
+  Users,
 } from 'lucide-react';
 import { computeAvakahadaChakra, computeBhavaChalitPlacements, computeGhatakChakra } from '../../astro/avakahadaChalit';
 import { DIVISIONAL_META, SIGNS } from '../../astro/constants';
@@ -18,7 +22,7 @@ import { computeDeepGochar } from '../../astro/predictions/gocharDeep';
 import { computeIshtaDevata } from '../../astro/predictions/specializedVedicEngines';
 import { computeGemstoneAndRudraksha } from '../../astro/rashifalBabyRudraksha';
 import { formatDateDmy, formatDateTimeDmyAmPm } from '../../astro/time';
-import type { BirthInput, CalcSettings, ChartData, ChartStyle, DivisionalChartId } from '../../astro/types';
+import type { BirthInput, CalcSettings, ChartData, ChartStyle, DivisionalChartId, PlanetId, SevenPlanetId } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trPlanetShort, trSign } from '../../i18n/translations';
 import { VedicChartSvg, type ChartBadgeItem } from '../VedicChartSvg';
@@ -54,6 +58,8 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
 
   const [activeTab, setActiveTab] = useState<KundliTab>('charts');
   const [selectedVarga, setSelectedVarga] = useState<DivisionalChartId>('D1');
+  const [relationshipExplorerOpen, setRelationshipExplorerOpen] = useState(false);
+  const [relationshipPlanetId, setRelationshipPlanetId] = useState<PlanetId>('Sun');
 
   const sun = useMemo(() => chart.planets.find((p) => p.id === 'Sun') || chart.ascendant, [chart]);
   const moon = useMemo(() => chart.planets.find((p) => p.id === 'Moon') || chart.ascendant, [chart]);
@@ -116,6 +122,31 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
   const selectedMeta = DIVISIONAL_META.find((m) => m.id === selectedVarga);
   const mangal = useMemo(() => doshas.doshas.find((d) => d.name.includes('Manglik')) ?? doshas.doshas[0], [doshas]);
   const kaalSarp = useMemo(() => doshas.doshas.find((d) => d.name.includes('Kala Sarpa')) ?? doshas.doshas[1], [doshas]);
+
+  const relationshipPlanet = chart.planets.find((planet) => planet.id === relationshipPlanetId) ?? chart.planets[0];
+  const relationshipAspectsOut = chart.aspects.filter((aspect) => aspect.from === relationshipPlanet.id);
+  const relationshipAspectsIn = chart.aspects.filter((aspect) => aspect.to === relationshipPlanet.id);
+  const relationshipSameSign = chart.planets.filter((planet) =>
+    planet.id !== relationshipPlanet.id && planet.signIndex === relationshipPlanet.signIndex
+  );
+  const relationshipSameHouse = chart.planets.filter((planet) =>
+    planet.id !== relationshipPlanet.id && planet.houseNumber === relationshipPlanet.houseNumber
+  );
+  const relationshipDispositorChain = useMemo(() => {
+    const chain: PlanetId[] = [];
+    const visited = new Set<string>([relationshipPlanet.id]);
+    let current = relationshipPlanet;
+    for (let step = 0; step < 9; step += 1) {
+      const lord = current.signLord;
+      if (!lord || visited.has(lord)) break;
+      chain.push(lord);
+      visited.add(lord);
+      const next = chart.planets.find((planet) => planet.id === lord);
+      if (!next) break;
+      current = next;
+    }
+    return chain;
+  }, [chart.planets, relationshipPlanet]);
 
   const majorTransits = useMemo(
     () => gochar.items.filter((it) => ['Saturn', 'Jupiter', 'Rahu', 'Ketu'].includes(it.planet)),
@@ -333,6 +364,127 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
               </div>
             );
           })}
+
+          <section className="mob-relationship-explorer">
+            <button
+              type="button"
+              className="mob-relationship-explorer-toggle"
+              aria-expanded={relationshipExplorerOpen}
+              onClick={() => setRelationshipExplorerOpen((open) => !open)}
+            >
+              <span>
+                <strong>{isHi ? 'ग्रह संबंध विश्लेषण' : 'Planetary Relationship Explorer'}</strong>
+                <small>{isHi ? 'युति, दृष्टि, राशि स्वामी और वर्ग कुंडली तुलना' : 'Conjunctions, aspects, dispositors and divisional comparison'}</small>
+              </span>
+              <span>{relationshipExplorerOpen ? '−' : '+'}</span>
+            </button>
+
+            {relationshipExplorerOpen && (
+              <div className="mob-relationship-explorer-body">
+                <label className="mob-relationship-select-label" htmlFor="mob-relationship-planet">
+                  {isHi ? 'ग्रह चुनें' : 'Select planet'}
+                </label>
+                <select
+                  id="mob-relationship-planet"
+                  value={relationshipPlanet.id}
+                  onChange={(event) => setRelationshipPlanetId(event.target.value as PlanetId)}
+                  className="mob-relationship-select"
+                >
+                  {chart.planets.map((planet) => (
+                    <option key={planet.id} value={planet.id}>{trPlanet(planet.id, lang)}</option>
+                  ))}
+                </select>
+
+                <div className="mob-relationship-summary">
+                  <strong>{trPlanet(relationshipPlanet.id, lang)}</strong>
+                  <span>{trSign(relationshipPlanet.signIndex, lang)} · {relationshipPlanet.dms} · H{relationshipPlanet.houseNumber}</span>
+                  <small>{isHi ? 'राशि स्वामी:' : 'Sign lord:'} {trPlanet(relationshipPlanet.signLord, lang)} · {isHi ? 'नक्षत्र स्वामी:' : 'Nakshatra lord:'} {trPlanet(relationshipPlanet.nakshatraLord, lang)}</small>
+                </div>
+
+                <div className="mob-relationship-section">
+                  <h4><Users size={14} /> {isHi ? 'समान राशि और भाव' : 'Same Sign & House'}</h4>
+                  <div className="mob-relationship-pair">
+                    <span>{isHi ? 'एक ही राशि' : 'Same sign'}</span>
+                    <strong>{relationshipSameSign.length ? relationshipSameSign.map((planet) => trPlanet(planet.id, lang)).join(', ') : '—'}</strong>
+                  </div>
+                  <div className="mob-relationship-pair">
+                    <span>{isHi ? 'एक ही भाव' : 'Same house'}</span>
+                    <strong>{relationshipSameHouse.length ? relationshipSameHouse.map((planet) => trPlanet(planet.id, lang)).join(', ') : '—'}</strong>
+                  </div>
+                  {relationshipSameSign.map((planet) => (
+                    <div className="mob-relationship-pair" key={planet.id}>
+                      <span>{trPlanet(planet.id, lang)} · {isHi ? 'अंशांतर' : 'Degree separation'}</span>
+                      <strong>{Math.min(Math.abs(relationshipPlanet.longitude - planet.longitude) % 360, 360 - (Math.abs(relationshipPlanet.longitude - planet.longitude) % 360)).toFixed(2)}°</strong>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mob-relationship-section">
+                  <h4><Eye size={14} /> {isHi ? 'दृष्टि विश्लेषण' : 'Aspect Analysis'}</h4>
+                  <div className="mob-relationship-pair"><span>{isHi ? 'इस ग्रह से' : 'Cast by this planet'}</span><strong>{relationshipAspectsOut.length}</strong></div>
+                  {relationshipAspectsOut.map((aspect, index) => (
+                    <div className="mob-relationship-pair" key={`out-${aspect.to}-${index}`}>
+                      <span>{trPlanet(aspect.to, lang)} · {aspect.type}</span><strong>{aspect.strengthPercent.toFixed(1)}% · {aspect.orbDeg.toFixed(2)}°</strong>
+                    </div>
+                  ))}
+                  <div className="mob-relationship-pair"><span>{isHi ? 'इस ग्रह पर' : 'Received by this planet'}</span><strong>{relationshipAspectsIn.length}</strong></div>
+                  {relationshipAspectsIn.map((aspect, index) => (
+                    <div className="mob-relationship-pair" key={`in-${aspect.from}-${index}`}>
+                      <span>{trPlanet(aspect.from, lang)} · {aspect.type}</span><strong>{aspect.strengthPercent.toFixed(1)}% · {aspect.orbDeg.toFixed(2)}°</strong>
+                    </div>
+                  ))}
+                  {!relationshipAspectsOut.length && !relationshipAspectsIn.length && <small>{isHi ? 'दृष्टि डेटा उपलब्ध नहीं है।' : 'No aspect data available.'}</small>}
+                </div>
+
+                <div className="mob-relationship-section">
+                  <h4><GitBranch size={14} /> {isHi ? 'राशि स्वामी की श्रृंखला' : 'Dispositor Chain'}</h4>
+                  <div className="mob-relationship-chain">
+                    <strong>{trPlanet(relationshipPlanet.id, lang)}</strong>
+                    {relationshipDispositorChain.map((planetId, index) => (
+                      <React.Fragment key={`${planetId}-${index}`}><ArrowDownRight size={13} /><strong>{trPlanet(planetId, lang)}</strong></React.Fragment>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mob-relationship-section">
+                  <h4><Layers size={14} /> {isHi ? 'वर्ग कुंडली तुलना' : 'Divisional Chart Comparison'}</h4>
+                  <div className="mob-relationship-vargas">
+                    {(['D1', 'D9', 'D10', 'D7', 'D12', 'D60'] as const).map((vargaId) => {
+                      const placement = vargaId === 'D1'
+                        ? relationshipPlanet
+                        : chart.divisionalCharts[vargaId]?.placements.find((item) => item.id === relationshipPlanet.id);
+                      return (
+                        <div key={vargaId}>
+                          <strong>{vargaId}</strong>
+                          <span>{placement ? trSign(placement.signIndex, lang) : '—'}</span>
+                          <small>{placement ? `H${vargaId === 'D1' ? relationshipPlanet.houseNumber : ('houseFromVargaLagna' in placement ? placement.houseFromVargaLagna : '—')}` : '—'}</small>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {(['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as SevenPlanetId[]).includes(relationshipPlanet.id as SevenPlanetId) && (
+                  <div className="mob-relationship-section">
+                    <h4><Users size={14} /> {isHi ? 'नैसर्गिक ग्रह मैत्री' : 'Natural Planetary Friendship'}</h4>
+                    {(['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as SevenPlanetId[])
+                      .filter((planetId) => planetId !== relationshipPlanet.id)
+                      .map((planetId) => (
+                        <div className="mob-relationship-pair" key={planetId}>
+                          <span>{trPlanet(planetId, lang)}</span>
+                          <strong>{chart.maitriMatrix[relationshipPlanet.id as SevenPlanetId]?.[planetId] ?? '—'}</strong>
+                        </div>
+                      ))}
+                  </div>
+                )}
+                <p className="mob-relationship-note">
+                  {isHi
+                    ? 'यह सुविधा मौजूदा कुंडली गणना से प्राप्त डेटा को व्यवस्थित करती है। यह किसी ग्रह की नई गणना या फलादेश नियम लागू नहीं करती।'
+                    : 'This explorer organizes values already present in the calculated chart. It does not alter astronomical calculations or prediction rules.'}
+                </p>
+              </div>
+            )}
+          </section>
         </div>
       )}
 
