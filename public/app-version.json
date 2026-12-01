@@ -1,0 +1,15 @@
+{
+  "version": "1.1.0",
+  "buildCode": 2,
+  "minSupportedBuild": 1,
+  "releasedAt": "2026-12-01",
+  "title": "AV Astro Vibe v1.1.0",
+  "notes": [
+    "Live Daily & Weekly ClickAstro Horoscope RSS feeds via Vercel Edge proxy",
+    "Predictions overlap fix: 360 Life Matrix Dossier no longer covers predictions",
+    "Print Screen & PDF Patrika Booklet fixed for all palettes plus native Android print",
+    "Deduplicated navigation menus & added in-app Update Screen (no uninstall required)"
+  ],
+  "apkUrl": "https://astrovibeav.vercel.app/downloads/av-astro-vibe-latest.apk",
+  "releasePageUrl": "https://astrovibeav.vercel.app/"
+}

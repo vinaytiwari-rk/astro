@@ -30,6 +30,7 @@ export interface AvMobileAppShellProps {
   onNewKundli: () => void;
   onOpenBooklet: () => void;
   onOpenSettings: () => void;
+  onCheckUpdates?: () => void;
   onOpenCommandPalette?: () => void;
   onOpenExplorer?: (tab: 'graha' | 'bhava') => void;
   onOpenKpQuickBox?: () => void;
@@ -104,7 +105,7 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
         onNavigate('multi-dasha');
         break;
       case 'predictions':
-        onNavigate('predictions', 'deep_life');
+        onNavigate('predictions', 'parashara_interpretations');
         break;
       case 'milan':
         onNavigate('marriage-matching', 'ashtakoota');

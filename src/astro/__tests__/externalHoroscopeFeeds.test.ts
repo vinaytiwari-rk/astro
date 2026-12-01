@@ -71,6 +71,31 @@ describe('External ClickAstro Feeds & Enhanced Thematic Domain Horoscope', () =>
     expect(parsed).toHaveLength(12);
   });
 
+  it('parses all 12 signs cleanly with CDATA wrappers and HTML entities', () => {
+    const signs = [
+      'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+      'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces',
+    ];
+    const itemsXml = signs
+      .map(
+        (sign) => `<item>
+          <title><![CDATA[${sign} Horoscope Dec 1 2026]]></title>
+          <link>https://www.clickastro.com/${sign.toLowerCase()}-horoscope-daily</link>
+          <description><![CDATA[<p>Strength &amp; clarity guide ${sign}&rsquo;s path today with steady progress.</p>]]></description>
+          <pubDate>Tue, 1 Dec 2026 02:45:15 IST</pubDate>
+        </item>`
+      )
+      .join('\n');
+    const xml = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>${itemsXml}</channel></rss>`;
+
+    const parsed = parseClickAstroRssXml(xml, 'daily');
+    expect(parsed).toHaveLength(12);
+    expect(parsed[0].title).toBe('Aries Horoscope Dec 1 2026');
+    expect(parsed[0].pubDateFormatted).toBe('01-12-2026');
+    expect(parsed[0].description).toBe("Strength & clarity guide Aries's path today with steady progress.");
+    expect(parsed[11].signNameEn).toBe('Pisces');
+  });
+
   it('fetches feeds cleanly in offline mode with cached status', async () => {
     const dailyRes = await fetchClickAstroFeed('daily', false);
     expect(dailyRes.status).toBe('cached');

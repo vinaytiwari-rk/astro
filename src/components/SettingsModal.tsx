@@ -16,6 +16,7 @@ interface SettingsModalProps {
   settings: CalcSettings;
   onChange: (next: CalcSettings) => void;
   onClose: () => void;
+  onCheckUpdates?: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -23,6 +24,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   settings,
   onChange,
   onClose,
+  onCheckUpdates,
 }) => {
   const { lang, t } = useLanguage();
   if (!open) return null;
@@ -192,8 +194,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </label>
         </div>
 
-        <div className="modal-footer">
-          <span />
+        <div className="modal-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {onCheckUpdates ? (
+            <button type="button" className="btn btn-secondary" onClick={onCheckUpdates}>
+              {lang === 'hi' ? 'ऐप अपडेट जांचें (Check Updates)' : 'Check for App Updates'}
+            </button>
+          ) : (
+            <span />
+          )}
           <button type="button" className="btn btn-primary" onClick={onClose}>
             {t.common.done}
           </button>

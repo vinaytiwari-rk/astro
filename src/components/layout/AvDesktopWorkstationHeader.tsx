@@ -42,6 +42,7 @@ import { useParasharaTheme } from '../../theme/ParasharaThemeContext';
 import { WORKSHEET_TABS, type WorksheetId } from '../workstation/workstationTypes';
 import { ParasharaClassicalTextsModal } from '../workstation/ParasharaClassicalTextsModal';
 import { NativeFullDetailsSheet } from '../workstation/NativeFullDetailsSheet';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 const AYANAMSA_LABELS: Array<{ id: AyanamsaId; label: string }> = [
   { id: 'lahiri', label: 'Lahiri (Chitra)' },
@@ -64,6 +65,7 @@ export interface AvDesktopWorkstationHeaderProps {
   onNewKundli: () => void;
   onOpenBooklet: () => void;
   onOpenSettings: () => void;
+  onCheckUpdates?: () => void;
   onOpenCommandPalette?: () => void;
   onOpenExplorer?: (tab: 'graha' | 'bhava') => void;
   onOpenKpQuickBox?: () => void;
@@ -92,6 +94,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
   onNewKundli,
   onOpenBooklet,
   onOpenSettings,
+  onCheckUpdates,
   onOpenCommandPalette,
   onOpenExplorer,
   onOpenKpQuickBox,
@@ -354,20 +357,18 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 {renderAccordionSection('calc_strengths', isHi ? 'षड्बल व ग्रह-भाव बल' : 'Planetary & House Strengths', [
                   { label: isHi ? 'षड्बल व भावबल सम्पूर्ण विश्लेषण' : 'Shadbala & Bhavabala Complete', shortcut: 'F3', onClick: () => { onNavigate('workstation'); onSelectWorksheet('strengths'); } },
                   { label: isHi ? 'विंशोपक व सप्तवर्गीय बल' : 'Vimsopaka & Saptavargiya Bala', onClick: () => onNavigate('shadbala') },
-                  { label: isHi ? 'ग्रह अवस्थाएं (बालादि, जागृतादि)' : 'Planetary Avasthas (Baaladi, Deepta)', onClick: () => onNavigate('calculations') },
+                  { label: isHi ? 'सम्पूर्ण गणना (अवस्था, उपग्रह, विशेष लग्न, भाव चलित)' : 'Complete Calculations (Avasthas, Upagrahas, Chalit)', onClick: () => onNavigate('calculations') },
                 ])}
 
-                {renderAccordionSection('calc_ashtakavarga', isHi ? 'अष्टकवर्ग गणित' : 'Ashtakavarga Matrix', [
-                  { label: isHi ? 'सर्वाष्टकवर्ग (SAV 337 रेखाएं)' : 'Samudaya Ashtakavarga (SAV 337)', onClick: () => onNavigate('ashtakavarga') },
-                  { label: isHi ? 'भिन्नाष्टकवर्ग (BAV 8 ग्रह)' : 'Bhinna Ashtakavarga (BAV 8 Grahas)', onClick: () => onNavigate('ashtakavarga') },
-                  { label: isHi ? 'कक्षा गोचर सारणी व प्रस्तारक' : 'Kakshya Transit Matrix & Prastara', onClick: () => onNavigate('ashtakavarga') },
+                {renderAccordionSection('calc_ashtakavarga', isHi ? 'अष्टकवर्ग व केपी गणित' : 'Ashtakavarga & KP System', [
+                  { label: isHi ? 'अष्टकवर्ग मैट्रिक्स (SAV 337, BAV 8 व कक्षा)' : 'Ashtakavarga Matrix (SAV 337, BAV & Kakshya)', onClick: () => onNavigate('ashtakavarga') },
+                  { label: isHi ? 'केपी कुंडली व उप-स्वामी (KP Sub-Lords)' : 'KP Horoscope & Sub-Lords', onClick: () => onNavigate('kp-horoscope') },
+                  { label: isHi ? 'केपी एंटरप्राइज़ 4-स्टेप प्रणाली' : 'KP Enterprise 4-Step Workstation', onClick: () => onNavigate('kp-enterprise') },
                 ])}
 
-                {renderAccordionSection('calc_special', isHi ? 'उपग्रह, विशेष लग्न व सहम' : 'Special Points & Sahams', [
-                  { label: isHi ? 'अप्रकाशीय उपग्रह (मांदि, गुलिक, धूम)' : 'Upagrahas (Mandi, Gulika, Dhuma)', onClick: () => onNavigate('calculations') },
-                  { label: isHi ? 'विशेष लग्न (होरा, घटी, वर्णद, श्री)' : 'Special Lagnas (Hora, Ghati, Varnada, Sree)', onClick: () => onNavigate('calculations') },
-                  { label: isHi ? 'जैमिनी चर कारक व आरूढ़ पद' : 'Jaimini Chara Karakas & Arudha Padas', onClick: () => onNavigate('calculations') },
-                  { label: isHi ? '50 ताजिक सहम सारणी' : '50 Tajika Sahams Table', onClick: () => onNavigate('varshaphala') },
+                {renderAccordionSection('calc_special', isHi ? 'जैमिनी व ताजिक प्रणालियाँ' : 'Jaimini & Tajika Systems', [
+                  { label: isHi ? 'जैमिनी चर कारक व आरूढ़ पद' : 'Jaimini Chara Karakas & Arudha Padas', onClick: () => onNavigate('jaimini') },
+                  { label: isHi ? 'वर्षफल एवं 50 ताजिक सहम' : 'Varshaphala & 50 Tajika Sahams', onClick: () => onNavigate('varshaphala') },
                 ])}
               </div>
             )}
@@ -386,19 +387,16 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             </button>
             {openMenu === 'dashas' && (
               <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
-                {renderAccordionSection('dashas_nakshatra', isHi ? 'नक्षत्र आधारित दशाएं' : 'Nakshatra Dasha Systems', [
+                {renderAccordionSection('dashas_nakshatra', isHi ? 'दशा प्रणालियाँ' : 'Dasha Systems', [
                   { label: isHi ? 'विंशोत्तरी दशा (5-स्तरीय पदानुक्रम)' : 'Vimshottari Dasha 5-Tier Hierarchy', shortcut: 'F4', onClick: () => { onNavigate('workstation'); onSelectWorksheet('dashas'); } },
-                  { label: isHi ? 'योगिनी दशा (36-वर्षीय चक्र)' : 'Yogini Dasha (36-Year Cycle)', onClick: () => onNavigate('dashas') },
-                  { label: isHi ? 'अष्टोत्तरी दशा (108-वर्षीय प्रणाली)' : 'Ashtottari Dasha (108-Year System)', onClick: () => onNavigate('dashas') },
-                  { label: isHi ? 'त्रिभागी दशा (80-वर्षीय प्रणाली)' : 'Tribhagi Dasha (80-Year System)', onClick: () => onNavigate('dashas') },
+                  { label: isHi ? 'बृहत् दशा मैट्रिक्स (योगिनी, अष्टोत्तरी, चर, कालचक्र)' : 'Multi-Dasha Matrix (Yogini, Ashtottari, Chara, Kalachakra)', onClick: () => onNavigate('dashas') },
+                  { label: isHi ? '81 महादशा-अंतर्दशा संयोजन' : '81 Condensed Dasha Matrix', onClick: () => onNavigate('dasha-matrix-81') },
                 ])}
 
-                {renderAccordionSection('dashas_rashi', isHi ? 'राशि व विशेष दशाएं' : 'Rashi & Special Dasha Systems', [
-                  { label: isHi ? 'जैमिनी चर दशा' : 'Jaimini Chara Dasha', onClick: () => onNavigate('dashas') },
-                  { label: isHi ? 'कालचक्र दशा (देह व जीव)' : 'Kalachakra Dasha (Deha & Jiva)', onClick: () => onNavigate('dashas') },
-                  { label: isHi ? 'मंडूक दशा (मेढक छलांग गति)' : 'Mandook Dasha (Frog Jump)', onClick: () => onNavigate('dashas') },
+                {renderAccordionSection('dashas_rashi', isHi ? 'काल-निर्णय व गोचर प्रभाव' : 'Timing & Transit Cycles', [
+                  { label: isHi ? 'सटीक घटना-काल ("कब क्या होगा?")' : 'Life Event Timing ("When will it happen?")', onClick: () => onNavigate('life-event-timing') },
+                  { label: isHi ? 'साढ़े साती व ढैय्या गहन विश्लेषण' : 'Sade Sati & Dhaiya Deep Analysis', onClick: () => onNavigate('sade-sati') },
                   { label: isHi ? 'मुद्दा दशा (वार्षिक वर्षफल)' : 'Mudda Dasha (Annual Varshaphala)', onClick: () => onNavigate('varshaphala') },
-                  { label: isHi ? '81 दशा संघनित मैट्रिक्स' : '81 Condensed Dasha Matrix', onClick: () => onNavigate('dashas') },
                 ])}
               </div>
             )}
@@ -417,10 +415,10 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             </button>
             {openMenu === 'predictions' && (
               <div className="av-menu-dropdown has-scroll" style={{ width: '320px' }}>
-                {renderAccordionSection('pred_oracle', isHi ? 'नैदानिक ओरेकल व डॉसियर' : 'Diagnostics & Oracle', [
+                {renderAccordionSection('pred_oracle', isHi ? 'नैदानिक ओरेकल व मुख्य फलादेश' : 'Oracle & Core Predictions', [
                   { label: isHi ? 'प्रश्न व जन्म हाइब्रिड ओरेकल (23 डोमेन)' : 'Prashna & Natal Hybrid Oracle (23 Domains)', shortcut: 'F9', highlight: true, onClick: () => { onNavigate('workstation'); onSelectWorksheet('oracle'); } },
-                  { label: isHi ? '360° जीवन स्नैपशॉट डॉसियर (16 आयाम)' : '360° Life Matrix Snapshot Dossier (16 Pillars)', onClick: () => onNavigate('general-prediction') },
-                  { label: isHi ? 'संपूर्ण जीवन फलादेश रिपोर्ट' : 'Comprehensive Life Prophecy Report', onClick: () => onNavigate('general-prediction') },
+                  { label: isHi ? 'शास्त्रीय व 1001 योग फलादेश' : 'Classical Yogas & Interpretations', onClick: () => onNavigate('predictions', 'parashara_interpretations') },
+                  { label: isHi ? '360° जीवन मैट्रिक्स डॉसियर (16 आयाम)' : '360° Life Matrix Snapshot Dossier (16 Pillars)', onClick: () => onNavigate('predictions', 'deep_life') },
                 ])}
 
                 {renderAccordionSection('pred_bhava', isHi ? 'भाव, राशि व ग्रह फल' : 'Bhava, Rashi & Graha Analysis', [
@@ -428,13 +426,15 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: isHi ? '12 राशियों में ग्रहों का फल' : '12 Planets in Signs Analysis', onClick: () => onNavigate('predictions', 'planetInSign') },
                   { label: isHi ? '144 भावेश संयोजन फल (Bhavesha)' : '144 Bhava Lord Combinations (Bhavesha)', onClick: () => onNavigate('predictions', 'bhavesha144') },
                   { label: isHi ? '27 नक्षत्र व पाद फलादेश' : '27 Nakshatras & Pada Phala', onClick: () => onNavigate('predictions', 'planetInNakshatra') },
+                  { label: isHi ? 'द्वादश भाववार फलादेश' : '12 Houses (Bhava-wise) Prediction', onClick: () => onNavigate('predictions', 'houseWise') },
+                  { label: isHi ? 'दशा एवं गोचर फलादेश' : 'Dasha & Transit Predictions', onClick: () => onNavigate('predictions', 'dashaWise') },
                 ])}
 
-                {renderAccordionSection('pred_yogas', isHi ? 'योग, दोष व उपाय' : 'Yogas, Doshas & Remedies', [
-                  { label: isHi ? '1,001 शास्त्रीय पाराशर योग लाइब्रेरी' : '1,001 Classical Parashara Yogas Library', badge: '1001 Yogas', badgeColor: '#10b981', onClick: () => openClassicalReader('yogas') },
+                {renderAccordionSection('pred_yogas', isHi ? 'दोष, लाल किताब व उपाय' : 'Doshas, Lal Kitab & Remedies', [
                   { label: isHi ? 'शास्त्रीय दोष व भंग (मांगलिक, कालसर्प, पितृ)' : 'Classical Doshas & Bhanga (Manglik, Kalsarpa)', onClick: () => onNavigate('classical-doshas') },
-                  { label: isHi ? 'साढ़े साती व ढैय्या गहन विश्लेषण' : 'Sade Sati & Dhaiya Deep Analysis', onClick: () => onNavigate('sade-sati') },
+                  { label: isHi ? 'लाल किताब एवं वर्षफल उपाय' : 'Lal Kitab System & Remedies', onClick: () => onNavigate('lal-kitab') },
                   { label: isHi ? 'वैदिक रत्न व रुद्राक्ष परामर्श' : 'Astrological Remedies & Gemstones', onClick: () => onNavigate('gemstones') },
+                  { label: isHi ? 'वैदिक समग्र उपचार व मंत्र' : 'Holistic Remedies & Vedic Mantras', onClick: () => onNavigate('holistic-remedies') },
                 ])}
               </div>
             )}
@@ -466,9 +466,10 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: isHi ? 'युगल गोचर व संयुक्त कुंडली' : 'Partner Transits & Composite Chart', onClick: () => onNavigate('synastry') },
                 ])}
 
-                {renderAccordionSection('tool_verify', isHi ? 'सत्यापन व उपकरण' : 'Verification & Ephemeris', [
+                {renderAccordionSection('tool_verify', isHi ? 'अन्य ज्योतिष उपकरण व फ़ीड' : 'Tools, Feed & Client Records', [
+                  { label: isHi ? 'दैनिक व साप्ताहिक लाइव राशिफल फ़ीड' : 'Live Daily & Weekly Horoscope Feed', highlight: true, onClick: () => onNavigate('rashifal') },
+                  { label: isHi ? 'शिशु नामकरण व नामाक्षर' : 'Newborn Baby Names & Nakshatra', onClick: () => onNavigate('baby-names') },
                   { label: isHi ? 'जन्म समय संशोधन (BTR Engine)' : 'Birth Time Rectification (BTR Engine)', onClick: () => onNavigate('btr') },
-                  { label: isHi ? 'स्विस एफिमरिस खगोलीय सारणी' : 'High-Precision Swiss Ephemeris', onClick: () => onNavigate('calculations') },
                   { label: isHi ? 'परामर्श डायरी व क्लाइंट नोट्स' : 'Client Consultation Diary', onClick: () => onNavigate('client-diary') },
                 ])}
               </div>
@@ -490,7 +491,6 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
                 {renderAccordionSection('class_texts', isHi ? 'प्रामाणिक ज्योतिष ग्रंथ' : 'Canonical Scriptures', [
                   { label: 'Brihat Parashara Hora Shastra', badge: '101 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('bphs') },
-                  { label: 'BPHS Sanskrit Original', onClick: () => openClassicalReader('bphs') },
                   { label: 'Saravali by Kalyana Varma', badge: '56 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('saravali') },
                   { label: 'Hora Sara by Prithuyasas', badge: '32 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('horasara') },
                   { label: 'Garga Hora by Sage Gargacharya', badge: '6 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('gargahora') },
@@ -528,15 +528,17 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 ])}
 
                 {renderAccordionSection('opt_print', isHi ? 'प्रिंटिंग व PDF रिपोर्ट' : 'Printing & PDF Export', [
-                  { label: isHi ? 'स्क्रीन प्रिंट करें (Print Screen)' : 'Print Screen (Quick Print)', shortcut: 'Ctrl+P', onClick: () => window.print() },
-                  { label: isHi ? 'बृहत् जन्म पत्रिका PDF बुकलेट' : 'Janam Patrika PDF Booklet', highlight: true, onClick: onOpenBooklet },
-                  { label: isHi ? 'सम्पूर्ण ज्योतिषीय जीवन डॉसियर PDF' : 'Complete Astrological Dossier PDF', onClick: onOpenBooklet },
+                  { label: isHi ? 'स्क्रीन प्रिंट करें (Print Screen)' : 'Print Screen (Quick Print)', shortcut: 'Ctrl+P', onClick: () => triggerAppPrint(`${activeInput.name || 'AV Astro Vibe'} - Screen Print`) },
+                  { label: isHi ? 'बृहत् जन्म पत्रिका PDF बुकलेट' : 'Complete Janam Patrika PDF Booklet', highlight: true, onClick: onOpenBooklet },
                 ])}
 
-                {renderAccordionSection('opt_quick', isHi ? 'त्वरित उपकरण' : 'Quick Tools', [
+                {renderAccordionSection('opt_quick', isHi ? 'त्वरित उपकरण व अपडेट' : 'Quick Tools & Updates', [
                   { label: isHi ? 'स्थान व अक्षांश बदलें' : 'Change Location / City', shortcut: 'F8', onClick: onOpenEditor },
                   { label: isHi ? 'समय सुधार स्टेपर टूल (+/-)' : 'Time Stepper Tool (+/-)', shortcut: 'F9', onClick: () => onStepBirthSeconds(60) },
-                  { label: isHi ? 'समस्त सेटिंग्स रीसेट करें' : 'Reset All Settings to Default', onClick: onResetRectify },
+                  ...(onCheckUpdates
+                    ? [{ label: isHi ? 'ऐप अपडेट जांचें (Check Update)' : 'Check for App Updates', highlight: true, onClick: onCheckUpdates }]
+                    : []),
+                  { label: isHi ? 'समय सुधार रीसेट करें' : 'Reset Rectification Offset', onClick: onResetRectify },
                 ])}
               </div>
             )}

@@ -14,14 +14,18 @@ const LanguageContext = createContext<LanguageContextValue>({
 });
 
 export const LanguageProvider: React.FC<{
-  lang: AppLanguage;
-  setLang: (lang: AppLanguage) => void;
+  lang?: AppLanguage;
+  language?: AppLanguage;
+  setLang?: (lang: AppLanguage) => void;
   children: React.ReactNode;
-}> = ({ lang, setLang, children }) => (
-  <LanguageContext.Provider value={{ lang, setLang, t: UI_TEXT[lang] }}>
-    {children}
-  </LanguageContext.Provider>
-);
+}> = ({ lang, language, setLang = () => {}, children }) => {
+  const resolvedLang: AppLanguage = (lang || language || 'en') as AppLanguage;
+  return (
+    <LanguageContext.Provider value={{ lang: resolvedLang, setLang, t: UI_TEXT[resolvedLang] ?? UI_TEXT.en }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+};
 
 export function useLanguage(): LanguageContextValue {
   return useContext(LanguageContext);

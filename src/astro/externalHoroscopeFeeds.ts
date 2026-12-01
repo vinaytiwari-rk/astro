@@ -437,9 +437,86 @@ export const CLICKASTRO_WEEKLY_FEED_SNAPSHOT: FeedSignHoroscope[] = [
 ];
 
 // Parser helper for RSS XML text
-export function parseClickAstroRssXml(xmlText: string, period: 'daily' | 'weekly'): FeedSignHoroscope[] {
-  const items: FeedSignHoroscope[] = [];
-  const itemMatches = xmlText.match(/<item>([\s\S]*?)<\/item>/gi) || [];
+const FEED_CACHE_KEY_PREFIX = 'av_clickastro_live_feed_v1_';
+const FEED_CACHE_TTL_MS = 15 * 60 * 1000;
+
+function cleanRssText(raw: string): string {
+  const withoutCdata = raw
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1')
+    .replace(/<[^>]+>/g, ' ');
+  return withoutCdata
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0*39;|&apos;|&rsquo;|&lsquo;/gi, "'")
+    .replace(/&rdquo;|&ldquo;/gi, '"')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function formatRssPubDate(pubDate: string, period: 'daily' | 'weekly'): string {
+  const dateMatch = pubDate.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+  if (dateMatch) {
+    const day = dateMatch[1].padStart(2, '0');
+    const monthMap: Record<string, string> = {
+      Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
+      Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12',
+    };
+    const month = monthMap[dateMatch[2].slice(0, 3)] || '12';
+    return `${day}-${month}-${dateMatch[3]}`;
+  }
+  const parsedDate = pubDate ? new Date(pubDate) : null;
+  if (parsedDate && !Number.isNaN(parsedDate.getTime())) {
+    const dd = String(parsedDate.getDate()).padStart(2, '0');
+    const mm = String(parsedDate.getMonth() + 1).padStart(2, '0');
+    const yyyy = parsedDate.getFullYear();
+    return `${dd}-${mm}-${yyyy}`;
+  }
+  return period === 'daily' ? '01-12-2026' : '01-12-2026';
+}
+
+function buildLiveFeedItem(
+  signIdx: number,
+  period: 'daily' | 'weekly',
+  title: string,
+  link: string,
+  pubDate: string,
+  description: string
+): FeedSignHoroscope {
+  const fallback =
+    period === 'daily'
+      ? CLICKASTRO_DAILY_FEED_SNAPSHOT[signIdx]
+      : CLICKASTRO_WEEKLY_FEED_SNAPSHOT[signIdx];
+  const pubDateFormatted = formatRssPubDate(pubDate, period);
+  const cleanDesc = description || fallback.description;
+  const isSameAsSnapshot = cleanDesc === fallback.description;
+
+  return {
+    signIndex: signIdx,
+    signNameEn: SIGN_NAMES_EN[signIdx],
+    signNameHi: SIGN_NAMES_HI[signIdx],
+    period,
+    title: title || fallback.title,
+    link: link || fallback.link,
+    pubDate: pubDate || fallback.pubDate,
+    pubDateFormatted,
+    description: cleanDesc,
+    descriptionHi: isSameAsSnapshot
+      ? fallback.descriptionHi
+      : `${SIGN_NAMES_HI[signIdx]} लाइव वेब राशिफल (${pubDateFormatted}): लाइव अंग्रेज़ी फ़ीड प्राप्त हो चुकी है — विस्तृत फलादेश नीचे मूल पाठ में देखें।`,
+    keyThemesEn: fallback ? fallback.keyThemesEn : ['Astrological guidance'],
+    keyThemesHi: fallback ? fallback.keyThemesHi : ['ज्योतिषीय मार्गदर्शन'],
+  };
+}
+
+function parseClickAstroRssXmlStrict(
+  xmlText: string,
+  period: 'daily' | 'weekly'
+): { items: FeedSignHoroscope[]; liveCount: number } {
+  const bySign = new Map<number, FeedSignHoroscope>();
+  const itemMatches = xmlText.match(/<item\b[^>]*>([\s\S]*?)<\/item>/gi) || [];
 
   for (const block of itemMatches) {
     const titleMatch = block.match(/<title>([\s\S]*?)<\/title>/i);
@@ -447,69 +524,127 @@ export function parseClickAstroRssXml(xmlText: string, period: 'daily' | 'weekly
     const descMatch = block.match(/<description>([\s\S]*?)<\/description>/i);
     const pubDateMatch = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i);
 
-    const title = titleMatch ? titleMatch[1].trim() : '';
-    const link = linkMatch ? linkMatch[1].trim() : '';
-    const description = descMatch ? descMatch[1].trim() : '';
-    const pubDate = pubDateMatch ? pubDateMatch[1].trim() : '';
+    const title = cleanRssText(titleMatch ? titleMatch[1] : '');
+    const link = cleanRssText(linkMatch ? linkMatch[1] : '');
+    const description = cleanRssText(descMatch ? descMatch[1] : '');
+    const pubDate = cleanRssText(pubDateMatch ? pubDateMatch[1] : '');
 
-    // Match sign from title (e.g. "Aries Horoscope Nov 21 2026")
+    // Match sign from title (e.g. "Aries Horoscope Dec 1 2026")
     const signIdx = SIGN_NAMES_EN.findIndex((s) => title.toLowerCase().includes(s.toLowerCase()));
-    if (signIdx === -1) continue;
+    if (signIdx === -1 || bySign.has(signIdx)) continue;
 
-    // Format pubDate (e.g. "Sat, 21 Nov 2026 12:15:53 IST" -> "21-11-2026")
-    let pubDateFormatted = '21-11-2026';
-    const dateMatch = pubDate.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
-    if (dateMatch) {
-      const day = dateMatch[1].padStart(2, '0');
-      const monthMap: Record<string, string> = {
-        Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
-        Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12',
-      };
-      const month = monthMap[dateMatch[2].slice(0, 3)] || '11';
-      pubDateFormatted = `${day}-${month}-${dateMatch[3]}`;
-    }
-
-    const fallback =
-      period === 'daily'
-        ? CLICKASTRO_DAILY_FEED_SNAPSHOT[signIdx]
-        : CLICKASTRO_WEEKLY_FEED_SNAPSHOT[signIdx];
-
-    items.push({
-      signIndex: signIdx,
-      signNameEn: SIGN_NAMES_EN[signIdx],
-      signNameHi: SIGN_NAMES_HI[signIdx],
-      period,
-      title,
-      link: link || fallback.link,
-      pubDate,
-      pubDateFormatted,
-      description: description || fallback.description,
-      descriptionHi: fallback ? fallback.descriptionHi : description,
-      keyThemesEn: fallback ? fallback.keyThemesEn : ['Astrological guidance'],
-      keyThemesHi: fallback ? fallback.keyThemesHi : ['ज्योतिषीय मार्गदर्शन'],
-    });
+    bySign.set(
+      signIdx,
+      buildLiveFeedItem(signIdx, period, title, link, pubDate, description)
+    );
   }
 
-  // Sort by signIndex (Aries 0 to Pisces 11)
-  items.sort((a, b) => a.signIndex - b.signIndex);
-
-  return items.length === 12
-    ? items
-    : period === 'daily'
-    ? CLICKASTRO_DAILY_FEED_SNAPSHOT
-    : CLICKASTRO_WEEKLY_FEED_SNAPSHOT;
+  const items = Array.from(bySign.values()).sort((a, b) => a.signIndex - b.signIndex);
+  return { items, liveCount: items.length };
 }
 
-// Live fetcher with automated fallback
+export function parseClickAstroRssXml(xmlText: string, period: 'daily' | 'weekly'): FeedSignHoroscope[] {
+  const { items, liveCount } = parseClickAstroRssXmlStrict(xmlText, period);
+  if (liveCount === 12) {
+    return items;
+  }
+  return period === 'daily' ? CLICKASTRO_DAILY_FEED_SNAPSHOT : CLICKASTRO_WEEKLY_FEED_SNAPSHOT;
+}
+
+function parseRss2JsonPayload(
+  rawJson: string,
+  period: 'daily' | 'weekly'
+): FeedSignHoroscope[] | null {
+  try {
+    const parsed = JSON.parse(rawJson) as {
+      status?: string;
+      items?: Array<{
+        title?: string;
+        link?: string;
+        pubDate?: string;
+        description?: string;
+        content?: string;
+      }>;
+    };
+    if (parsed?.status !== 'ok' || !Array.isArray(parsed.items)) {
+      return null;
+    }
+    const bySign = new Map<number, FeedSignHoroscope>();
+    for (const entry of parsed.items) {
+      const title = cleanRssText(entry.title || '');
+      const signIdx = SIGN_NAMES_EN.findIndex((s) => title.toLowerCase().includes(s.toLowerCase()));
+      if (signIdx === -1 || bySign.has(signIdx)) continue;
+      const desc = cleanRssText(entry.description || entry.content || '');
+      bySign.set(
+        signIdx,
+        buildLiveFeedItem(signIdx, period, title, entry.link || '', entry.pubDate || '', desc)
+      );
+    }
+    if (bySign.size === 12) {
+      return Array.from(bySign.values()).sort((a, b) => a.signIndex - b.signIndex);
+    }
+  } catch {
+    // ignore json parse failure
+  }
+  return null;
+}
+
+async function fetchWithTimeout(url: string, timeoutMs = 6500): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+    if (!res.ok) return null;
+    return await res.text();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function readCachedLiveFeed(period: 'daily' | 'weekly'): { items: FeedSignHoroscope[]; fresh: boolean } | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const raw = localStorage.getItem(`${FEED_CACHE_KEY_PREFIX}${period}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { savedAt: number; items: FeedSignHoroscope[] };
+    if (!Array.isArray(parsed?.items) || parsed.items.length !== 12) return null;
+    const fresh = Date.now() - parsed.savedAt < FEED_CACHE_TTL_MS;
+    return { items: parsed.items, fresh };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedLiveFeed(period: 'daily' | 'weekly', items: FeedSignHoroscope[]): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(
+      `${FEED_CACHE_KEY_PREFIX}${period}`,
+      JSON.stringify({ savedAt: Date.now(), items })
+    );
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+// Live fetcher with Vercel Edge API + CORS fallback + offline snapshot
 export async function fetchClickAstroFeed(
   period: 'daily' | 'weekly',
-  allowNetwork = true
+  allowNetwork = true,
+  forceRefresh = false
 ): Promise<{ items: FeedSignHoroscope[]; status: 'online' | 'cached' }> {
+  const cachedEntry = readCachedLiveFeed(period);
   if (!allowNetwork || typeof fetch === 'undefined') {
     return {
-      items: period === 'daily' ? CLICKASTRO_DAILY_FEED_SNAPSHOT : CLICKASTRO_WEEKLY_FEED_SNAPSHOT,
+      items: cachedEntry?.items ?? (period === 'daily' ? CLICKASTRO_DAILY_FEED_SNAPSHOT : CLICKASTRO_WEEKLY_FEED_SNAPSHOT),
       status: 'cached',
     };
+  }
+
+  if (!forceRefresh && cachedEntry?.fresh) {
+    return { items: cachedEntry.items, status: 'online' };
   }
 
   const feedUrl =
@@ -517,44 +652,48 @@ export async function fetchClickAstroFeed(
       ? 'https://feeds.feedburner.com/clickastro/daily-horoscope'
       : 'https://feeds.feedburner.com/clickastro/weekly-horoscope';
 
-  // In browser environments, directly fetching cross-origin RSS can be blocked by CORS.
-  // We try direct fetch, then public CORS proxy, and fall back cleanly to cached snapshot.
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
+  const xmlEndpoints: string[] = [];
+  const isHttpWeb =
+    typeof window !== 'undefined' &&
+    (window.location?.protocol === 'http:' || window.location?.protocol === 'https:') &&
+    window.location?.hostname !== 'localhost';
 
-    const directRes = await fetch(feedUrl, { signal: controller.signal }).catch(() => null);
-    clearTimeout(timeout);
+  if (isHttpWeb) {
+    xmlEndpoints.push(`/api/clickastro-feed?period=${period}`);
+  }
+  xmlEndpoints.push(
+    `https://astrovibeav.vercel.app/api/clickastro-feed?period=${period}`,
+    `https://corsproxy.io/?url=${encodeURIComponent(feedUrl)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}`,
+    feedUrl
+  );
 
-    if (directRes && directRes.ok) {
-      const xml = await directRes.text();
-      const parsed = parseClickAstroRssXml(xml, period);
-      if (parsed.length === 12) {
-        return { items: parsed, status: 'online' };
+  for (const endpoint of xmlEndpoints) {
+    const text = await fetchWithTimeout(endpoint, 6500);
+    if (text && text.includes('<item')) {
+      const { items, liveCount } = parseClickAstroRssXmlStrict(text, period);
+      if (liveCount === 12) {
+        writeCachedLiveFeed(period, items);
+        return { items, status: 'online' };
       }
     }
+  }
 
-    // Try CORS proxy
-    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}`;
-    const proxyController = new AbortController();
-    const proxyTimeout = setTimeout(() => proxyController.abort(), 4000);
-
-    const proxyRes = await fetch(proxyUrl, { signal: proxyController.signal }).catch(() => null);
-    clearTimeout(proxyTimeout);
-
-    if (proxyRes && proxyRes.ok) {
-      const xml = await proxyRes.text();
-      const parsed = parseClickAstroRssXml(xml, period);
-      if (parsed.length === 12) {
-        return { items: parsed, status: 'online' };
-      }
+  // Secondary JSON RSS relay fallback
+  const rss2JsonText = await fetchWithTimeout(
+    `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`,
+    6500
+  );
+  if (rss2JsonText) {
+    const jsonItems = parseRss2JsonPayload(rss2JsonText, period);
+    if (jsonItems) {
+      writeCachedLiveFeed(period, jsonItems);
+      return { items: jsonItems, status: 'online' };
     }
-  } catch {
-    // Network or parse exception -> fallback cleanly
   }
 
   return {
-    items: period === 'daily' ? CLICKASTRO_DAILY_FEED_SNAPSHOT : CLICKASTRO_WEEKLY_FEED_SNAPSHOT,
+    items: cachedEntry?.items ?? (period === 'daily' ? CLICKASTRO_DAILY_FEED_SNAPSHOT : CLICKASTRO_WEEKLY_FEED_SNAPSHOT),
     status: 'cached',
   };
 }

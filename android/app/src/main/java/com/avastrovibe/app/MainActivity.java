@@ -1,14 +1,35 @@
 package com.avastrovibe.app;
 
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
+import android.provider.Settings;
 import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -36,6 +57,172 @@ public class MainActivity extends BridgeActivity {
                 v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
                 return WindowInsetsCompat.CONSUMED;
             });
+        }
+
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            WebView webView = getBridge().getWebView();
+            webView.addJavascriptInterface(new AndroidPrintBridge(), "AndroidPrintBridge");
+            webView.addJavascriptInterface(new AndroidAppUpdater(), "AndroidAppUpdater");
+        }
+    }
+
+    private void dispatchProgressEvent(String status, int percent, String message) {
+        new Handler(Looper.getMainLooper()).post(() -> {
+            if (getBridge() == null || getBridge().getWebView() == null) return;
+            String safeMsg = message == null ? "" : message.replace("'", "\\'");
+            String js = "window.dispatchEvent(new CustomEvent('av-apk-progress',{detail:{status:'"
+                + status + "',percent:" + percent + ",message:'" + safeMsg + "'}}));";
+            getBridge().getWebView().evaluateJavascript(js, null);
+        });
+    }
+
+    private class AndroidPrintBridge {
+        @JavascriptInterface
+        public void printPage(final String jobName) {
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    if (getBridge() == null || getBridge().getWebView() == null) return;
+                    PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    if (printManager == null) return;
+                    String safeJob = (jobName == null || jobName.trim().isEmpty())
+                        ? "AV Astro Vibe Report"
+                        : jobName.trim();
+                    PrintDocumentAdapter printAdapter = getBridge().getWebView().createPrintDocumentAdapter(safeJob);
+                    printManager.print(
+                        safeJob,
+                        printAdapter,
+                        new PrintAttributes.Builder()
+                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                            .build()
+                    );
+                } catch (Exception ignored) {
+                    // Fallback handled in web layer
+                }
+            });
+        }
+    }
+
+    private class AndroidAppUpdater {
+        @JavascriptInterface
+        public long getInstalledVersionCode() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    return info.getLongVersionCode();
+                }
+                return info.versionCode;
+            } catch (Exception e) {
+                return 2L;
+            }
+        }
+
+        @JavascriptInterface
+        public String getInstalledVersionName() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return info.versionName != null ? info.versionName : "1.1.0";
+            } catch (Exception e) {
+                return "1.1.0";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean canInstallPackages() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                return getPackageManager().canRequestPackageInstalls();
+            }
+            return true;
+        }
+
+        @JavascriptInterface
+        public void openInstallPermissionSettings() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    Intent intent = new Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())
+                    );
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                });
+            }
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallApk(final String apkUrl) {
+            if (apkUrl == null || apkUrl.trim().isEmpty()) {
+                dispatchProgressEvent("error", 0, "Missing APK URL");
+                return;
+            }
+
+            new Thread(() -> {
+                HttpURLConnection conn = null;
+                try {
+                    dispatchProgressEvent("downloading", 5, "Connecting...");
+                    URL url = new URL(apkUrl.trim());
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setInstanceFollowRedirects(true);
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(30000);
+                    conn.connect();
+
+                    if (conn.getResponseCode() < 200 || conn.getResponseCode() >= 300) {
+                        dispatchProgressEvent("error", 0, "Update file unavailable (HTTP " + conn.getResponseCode() + ")");
+                        return;
+                    }
+
+                    int totalLength = conn.getContentLength();
+                    File updatesDir = new File(getCacheDir(), "updates");
+                    if (!updatesDir.exists()) {
+                        updatesDir.mkdirs();
+                    }
+                    File outApk = new File(updatesDir, "av-astro-vibe-update.apk");
+                    if (outApk.exists()) {
+                        outApk.delete();
+                    }
+
+                    try (InputStream input = new BufferedInputStream(conn.getInputStream());
+                         FileOutputStream output = new FileOutputStream(outApk)) {
+                        byte[] buffer = new byte[16384];
+                        long downloaded = 0;
+                        int count;
+                        int lastPct = 5;
+                        while ((count = input.read(buffer)) != -1) {
+                            output.write(buffer, 0, count);
+                            downloaded += count;
+                            if (totalLength > 0) {
+                                int pct = (int) ((downloaded * 95) / totalLength);
+                                if (pct >= lastPct + 5) {
+                                    lastPct = pct;
+                                    dispatchProgressEvent("downloading", pct, "Downloading update...");
+                                }
+                            }
+                        }
+                        output.flush();
+                    }
+
+                    dispatchProgressEvent("installing", 100, "Launching package updater...");
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        try {
+                            Uri apkUri = FileProvider.getUriForFile(
+                                MainActivity.this,
+                                getPackageName() + ".fileprovider",
+                                outApk
+                            );
+                            Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                            installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(installIntent);
+                        } catch (Exception ex) {
+                            dispatchProgressEvent("error", 0, "Could not launch installer: " + ex.getMessage());
+                        }
+                    });
+                } catch (Exception e) {
+                    dispatchProgressEvent("error", 0, "Download error: " + e.getMessage());
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }).start();
         }
     }
 }

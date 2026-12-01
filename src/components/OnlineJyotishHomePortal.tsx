@@ -194,7 +194,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
 
   useEffect(() => {
     let active = true;
-    fetchClickAstroFeed(portalFeedPeriod, false).then((res) => {
+    fetchClickAstroFeed(portalFeedPeriod, true).then((res) => {
       if (active) {
         setPortalFeedItems(res.items);
         setPortalFeedStatus(res.status);
@@ -207,7 +207,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
 
   const handlePortalRefreshFeed = async () => {
     setPortalIsRefreshingFeed(true);
-    const res = await fetchClickAstroFeed(portalFeedPeriod, true);
+    const res = await fetchClickAstroFeed(portalFeedPeriod, true, true);
     setPortalFeedItems(res.items);
     setPortalFeedStatus(res.status);
     setPortalIsRefreshingFeed(false);

@@ -99,7 +99,7 @@ export const AstroSageToolsView: React.FC<AstroSageToolsViewProps> = ({ chart, r
 
   useEffect(() => {
     let active = true;
-    fetchClickAstroFeed(feedPeriod, false).then((res) => {
+    fetchClickAstroFeed(feedPeriod, true).then((res) => {
       if (active) {
         setFeedItems(res.items);
         setFeedStatus(res.status);
@@ -112,7 +112,7 @@ export const AstroSageToolsView: React.FC<AstroSageToolsViewProps> = ({ chart, r
 
   const handleRefreshFeed = async () => {
     setIsRefreshingFeed(true);
-    const res = await fetchClickAstroFeed(feedPeriod, true);
+    const res = await fetchClickAstroFeed(feedPeriod, true, true);
     setFeedItems(res.items);
     setFeedStatus(res.status);
     setIsRefreshingFeed(false);

@@ -16,6 +16,9 @@ import { MobileAppHome } from './components/mobile/MobileAppHome';
 import { MobileKundliScreen } from './components/mobile/MobileKundliScreen';
 import { MobileSplashOverlay } from './components/mobile/MobileSplashOverlay';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
+import { ViewErrorBoundary } from './components/common/ViewErrorBoundary';
+import { AppUpdateModal } from './components/common/AppUpdateModal';
+import { checkForAppUpdate, type UpdateCheckResult } from './utils/appUpdater';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
 import { ParasharaClassicalTextsModal } from './components/workstation/ParasharaClassicalTextsModal';
@@ -215,10 +218,31 @@ export function App() {
   const [activeWorksheet, setActiveWorksheet] = useState<WorksheetId>('main');
   const [rectifySeconds, setRectifySeconds] = useState<number>(0);
   const [workstationSubTab, setWorkstationSubTab] = useState<string>('1');
-  const [predictionsSubTab, setPredictionsSubTab] = useState<string>('deep_life');
+  const [predictionsSubTab, setPredictionsSubTab] = useState<string>('parashara_interpretations');
   const [marriageSubTab, setMarriageSubTab] = useState<MarriageSubTab>('ashtakoota');
   const [fortuneCalcSubTab, setFortuneCalcSubTab] = useState<SpecificCalculatorId>('overview');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateState, setUpdateState] = useState<UpdateCheckResult | null>(null);
+
+  const runUpdateCheck = async (openModal = false) => {
+    if (openModal) setUpdateModalOpen(true);
+    setCheckingUpdate(true);
+    const res = await checkForAppUpdate();
+    setUpdateState(res);
+    setCheckingUpdate(false);
+    if (res.hasUpdate) {
+      setUpdateModalOpen(true);
+    }
+  };
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void runUpdateCheck(false);
+    }, 2200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const [language, setLanguage] = useState<AppLanguage>(() => {
     try {
@@ -357,28 +381,41 @@ export function App() {
       view === 'predictions' ||
       view === 'general-prediction' ||
       view === 'planet-wise-prediction' ||
+      view === 'planets-prediction' ||
       view === 'ascendant-wise-prediction' ||
       view === 'house-wise-prediction' ||
+      view === 'bhava-wise-prediction' ||
+      view === 'sambhavit' ||
       view === 'sambhavit-falkathan' ||
-      view === 'falkathan'
+      view === 'falkathan' ||
+      view === 'dasha-predictions'
     ) {
       target = 'predictions';
-      const legacySub = view === 'planet-wise-prediction' || view === 'ascendant-wise-prediction'
-        ? 'ascendantWise'
-        : view === 'house-wise-prediction'
-          ? 'houseWise'
-          : undefined;
+      const legacySub =
+        view === 'planet-wise-prediction' || view === 'planets-prediction' || view === 'ascendant-wise-prediction'
+          ? 'ascendantWise'
+          : view === 'house-wise-prediction' || view === 'bhava-wise-prediction'
+            ? 'houseWise'
+            : view === 'dasha-predictions'
+              ? 'dashaWise'
+              : view === 'general-prediction' || view === 'sambhavit' || view === 'sambhavit-falkathan' || view === 'falkathan'
+                ? 'deep_life'
+                : undefined;
       const resolvedSub = sub || legacySub;
       if (resolvedSub) {
         setPredictionsSubTab(resolvedSub);
       }
-    } else if (view === 'tools' && sub) {
-      target = sub;
+    } else if (view === 'tools') {
+      target = sub && ['ashtakavarga', 'shadbala', 'transit-today', 'baby-names', 'gemstones', 'choghadiya'].includes(sub)
+        ? sub
+        : 'ashtakavarga';
     } else if (view === 'dasha' || view === 'dashas') {
       target = 'multi-dasha';
+    } else if (view === 'daily-rashifal') {
+      target = 'rashifal';
     } else if (view === 'kp' || view === 'kp-horoscope') {
       target = 'kp-horoscope';
-    } else if (view === 'matching' || view === 'marriage-matching' || view === 'kundali-milan') {
+    } else if (view === 'matching' || view === 'marriage-matching' || view === 'kundali-milan' || view === 'match') {
       target = 'marriage-matching';
       if (sub && ['ashtakoota', 'dashakoota', 'dosha-parihara', 'tribala-pooja', 'muhurta', 'synastry-d9'].includes(sub)) {
         setMarriageSubTab(sub as MarriageSubTab);
@@ -397,13 +434,20 @@ export function App() {
       target = 'client-diary';
     } else if (view === 'ephemeris') {
       target = 'calculations';
-    } else if (view === 'sambhavit' || view === 'sambhavit-falkathan' || view === 'falkathan' || view === 'general-prediction') {
-      target = 'general-prediction';
-    } else if (view === 'planet-wise-prediction' || view === 'planets-prediction') {
-      target = 'planet-wise-prediction';
-    } else if (view === 'house-wise-prediction' || view === 'bhava-wise-prediction') {
-      target = 'house-wise-prediction';
-    } else if (view === 'vedic' || view === 'vedic-horoscope' || view === 'janam-kundli') {
+    } else if (view === 'strength') {
+      target = 'shadbala';
+    } else if (view === 'transits') {
+      target = 'transit-today';
+    } else if (view === 'vargas') {
+      setCurrentView('workstation');
+      setActiveWorksheet('vargas');
+      return;
+    } else if (view === 'branches') {
+      setCurrentView('workstation');
+      return;
+    } else if (view === 'basics' || view === 'hub') {
+      target = 'home';
+    } else if (view === 'vedic' || view === 'vedic-horoscope' || view === 'janam-kundli' || view === 'kundli') {
       target = 'vedic-horoscope';
     } else if (view === 'calculations' || view === 'astrological-calculations') {
       target = 'calculations';
@@ -433,6 +477,24 @@ export function App() {
       if (sub) {
         setFortuneCalcSubTab(sub as SpecificCalculatorId);
       }
+    }
+
+    const validRenderedViews = new Set([
+      'home', 'vedic-horoscope', 'calculations', 'kp-horoscope', 'marriage-matching',
+      'daily-panchanga', 'predictions', 'dossier', 'life-dossier', 'festivals',
+      'ashtakavarga', 'shadbala', 'transit-today', 'baby-names', 'gemstones', 'choghadiya',
+      'sade-sati', 'jaimini', 'varshaphala', 'kp-enterprise', 'medical-astrology',
+      'prasna-marga', 'beeja-kshetra', 'synastry', 'btr', 'muhurta', 'prashna', 'nadi',
+      'holistic-remedies', 'remedies', 'dual-transit', 'transit-wheel', 'sarvatobhadra',
+      'lal-kitab', 'split-studio', 'multi-chart', 'multi-dasha', 'dasha', 'dashas',
+      'sudarshana', 'client-diary', 'transit-calendar', 'financial-astrology',
+      'samudrika-shastra', 'astrocartography', 'celebrity-twins', 'human-design',
+      'western-astrology', 'life-event-timing', 'classical-doshas', 'dasha-matrix-81',
+      'kota-ayurdaya', 'fortune-calculators', 'interactive-palmistry', 'numerology',
+      'rashifal', 'astro_tools', 'parashara-workstation', 'software-suite', 'workstation',
+    ]);
+    if (!validRenderedViews.has(target)) {
+      target = 'home';
     }
 
     setCurrentView(target);
@@ -505,6 +567,9 @@ export function App() {
             }}
             onOpenBooklet={() => setBookletOpen(true)}
             onOpenSettings={() => setSettingsOpen(true)}
+            onCheckUpdates={() => {
+              void runUpdateCheck(true);
+            }}
             onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
             onOpenExplorer={(tab) => setExplorerModal({ open: true, tab })}
             onOpenKpQuickBox={() => setKpHoraryOpen(true)}
@@ -552,6 +617,9 @@ export function App() {
             }}
             onOpenBooklet={() => setBookletOpen(true)}
             onOpenSettings={() => setSettingsOpen(true)}
+            onCheckUpdates={() => {
+              void runUpdateCheck(true);
+            }}
             onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
             onOpenExplorer={(tab) => setExplorerModal({ open: true, tab })}
             onOpenKpQuickBox={() => setKpHoraryOpen(true)}
@@ -584,6 +652,9 @@ export function App() {
             setEditorOpen(true);
           }}
           onOpenSettings={() => setSettingsOpen(true)}
+          onCheckUpdates={() => {
+            void runUpdateCheck(true);
+          }}
           onOpenBooklet={() => setBookletOpen(true)}
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
           settings={settings}
@@ -595,6 +666,7 @@ export function App() {
         {/* View Router Shell */}
         <div className="workspace-shell">
           <main className={currentView === 'workstation' ? 'main-content is-av-desktop' : 'main-content'}>
+            <ViewErrorBoundary viewKey={currentView} onResetHome={() => navigateTo('home')}>
             <React.Suspense fallback={<ViewLoadingFallback />}>
             {currentView === 'home' && (
               isMobile ? (
@@ -1011,6 +1083,7 @@ export function App() {
               />
             )}
             </React.Suspense>
+            </ViewErrorBoundary>
           </main>
         </div>
 
@@ -1034,8 +1107,22 @@ export function App() {
               onClose={() => setSettingsOpen(false)}
               settings={settings}
               onChange={setSettings}
+              onCheckUpdates={() => {
+                setSettingsOpen(false);
+                void runUpdateCheck(true);
+              }}
             />
           )}
+
+          <AppUpdateModal
+            open={updateModalOpen}
+            onClose={() => setUpdateModalOpen(false)}
+            updateState={updateState}
+            checking={checkingUpdate}
+            onRecheck={() => {
+              void runUpdateCheck(true);
+            }}
+          />
 
           {bookletOpen && (
             <KundaliBookletModal

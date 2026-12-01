@@ -537,7 +537,7 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
               <Clock size={15} />
               <span>{isHi ? 'दशा चक्र' : 'Full Dasha'}</span>
             </button>
-            <button type="button" className="mob-cta-primary" onClick={() => onNavigate('predictions', 'deep_life')}>
+            <button type="button" className="mob-cta-primary" onClick={() => onNavigate('predictions', 'parashara_interpretations')}>
               <Award size={15} />
               <span>{isHi ? 'फलादेश पढ़ें' : 'Predictions'}</span>
             </button>

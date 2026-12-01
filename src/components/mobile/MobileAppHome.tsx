@@ -228,7 +228,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
     {
       id: 'predictions',
       view: 'predictions',
-      sub: 'deep_life',
+      sub: 'parashara_interpretations',
       label: isHi ? 'फलादेश' : 'Predict',
       icon: <Zap size={22} strokeWidth={1.9} />,
       gradient: 'linear-gradient(135deg, #f59e0b 0%, #b45309 100%)',

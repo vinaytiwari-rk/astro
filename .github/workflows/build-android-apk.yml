@@ -1,0 +1,53 @@
+name: Build & Publish Android Update APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Configure persistent Android signing keystore
+        shell: bash
+        run: |
+          if [ -n "${{ secrets.AV_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.AV_KEYSTORE_BASE64 }}" | base64 --decode > android/app/av-release.jks
+            echo "AV_KEYSTORE_PATH=av-release.jks" >> $GITHUB_ENV
+          fi
+
+      - name: Build Android APK
+        env:
+          AV_KEYSTORE_PASS: ${{ secrets.AV_KEYSTORE_PASS }}
+          AV_KEY_ALIAS: ${{ secrets.AV_KEY_ALIAS }}
+          AV_KEY_PASS: ${{ secrets.AV_KEY_PASS }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: av-astro-vibe-apk
+          path: android/app/build/outputs/apk/release/*.apk

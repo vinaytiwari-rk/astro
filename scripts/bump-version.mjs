@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+
+const [, , nextVersion, nextBuildRaw, ...noteParts] = process.argv;
+if (!nextVersion || !nextBuildRaw || Number.isNaN(Number(nextBuildRaw))) {
+  console.error('Usage: node scripts/bump-version.mjs <version> <buildCode> [releaseNote]');
+  process.exit(1);
+}
+
+const buildCode = Number(nextBuildRaw);
+const releaseNote = noteParts.join(' ').trim() || `AV Astro Vibe v${nextVersion} improvements & fixes`;
+const root = process.cwd();
+
+// 1. Update src/version.ts
+const versionTsPath = path.join(root, 'src', 'version.ts');
+fs.writeFileSync(
+  versionTsPath,
+  `export const APP_VERSION = '${nextVersion}';\nexport const APP_BUILD_CODE = ${buildCode};\nexport const APP_MANIFEST_URL = 'https://astrovibeav.vercel.app/app-version.json';\n`,
+  'utf8'
+);
+
+// 2. Update public/app-version.json
+const manifestPath = path.join(root, 'public', 'app-version.json');
+const existingManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+existingManifest.version = nextVersion;
+existingManifest.buildCode = buildCode;
+existingManifest.releasedAt = new Date().toISOString().slice(0, 10);
+existingManifest.title = `AV Astro Vibe v${nextVersion}`;
+existingManifest.notes = [releaseNote, ...(existingManifest.notes || []).slice(0, 3)];
+fs.writeFileSync(manifestPath, JSON.stringify(existingManifest, null, 2) + '\n', 'utf8');
+
+// 3. Update android/gradle.properties version properties
+const gradlePropsPath = path.join(root, 'android', 'gradle.properties');
+let gradleProps = fs.readFileSync(gradlePropsPath, 'utf8');
+if (/^AV_VERSION_CODE=/m.test(gradleProps)) {
+  gradleProps = gradleProps.replace(/^AV_VERSION_CODE=.*$/m, `AV_VERSION_CODE=${buildCode}`);
+} else {
+  gradleProps += `\nAV_VERSION_CODE=${buildCode}\n`;
+}
+if (/^AV_VERSION_NAME=/m.test(gradleProps)) {
+  gradleProps = gradleProps.replace(/^AV_VERSION_NAME=.*$/m, `AV_VERSION_NAME=${nextVersion}`);
+} else {
+  gradleProps += `AV_VERSION_NAME=${nextVersion}\n`;
+}
+fs.writeFileSync(gradlePropsPath, gradleProps, 'utf8');
+
+console.log(`Bumped version to v${nextVersion} (buildCode=${buildCode}) across src/version.ts, public/app-version.json, and android/gradle.properties.`);

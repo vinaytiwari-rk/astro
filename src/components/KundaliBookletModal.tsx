@@ -31,6 +31,7 @@ import { ParamayusLockBanner } from './ParamayusLockBanner';
 import { ParasharaBookletFolios } from './ParasharaBookletFolios';
 import { VedicChartSvg } from './VedicChartSvg';
 import { PatrikaBookFullPrintEdition } from './predictions/PatrikaBookContent';
+import { triggerAppPrint } from '../utils/printHelper';
 
 interface KundaliBookletModalProps {
   open: boolean;
@@ -153,7 +154,7 @@ export const KundaliBookletModal: React.FC<KundaliBookletModalProps> = ({
   };
 
   const handlePrint = () => {
-    window.print();
+    triggerAppPrint(`${chart.input.name || 'Janam'} - AV Astro Vibe Patrika`);
   };
 
   const toBadges = (varga: 'D1' | 'D9' | 'D10') =>

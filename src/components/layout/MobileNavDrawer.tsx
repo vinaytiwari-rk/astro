@@ -44,6 +44,7 @@ interface MobileNavDrawerProps {
   onOpenEditor: () => void;
   onNewKundli: () => void;
   onOpenSettings: () => void;
+  onCheckUpdates?: () => void;
   onOpenBooklet: () => void;
   onOpenCommandPalette?: () => void;
   settings: CalcSettings;
@@ -80,6 +81,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   onOpenEditor,
   onNewKundli,
   onOpenSettings,
+  onCheckUpdates,
   onOpenBooklet,
   onOpenCommandPalette,
   settings,
@@ -161,7 +163,8 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       titleHi: '४. फलादेश व प्रश्न ओरेकल',
       icon: <Sparkles size={16} />,
       items: [
-        { view: 'predictions', sub: 'deep_life', labelEn: 'Comprehensive Predictions (BPHS)', labelHi: 'सम्पूर्ण जीवन फलादेश (पाराशरी)', icon: <Sparkles size={15} /> },
+        { view: 'predictions', sub: 'parashara_interpretations', labelEn: 'Classical & Yogas Predictions (BPHS)', labelHi: 'शास्त्रीय व १००१ योग फलादेश', icon: <Sparkles size={15} /> },
+        { view: 'predictions', sub: 'deep_life', labelEn: '360° Life Matrix Snapshot Dossier', labelHi: '३६०° जीवन मैट्रिक्स डॉसियर', icon: <Award size={15} /> },
         { view: 'workstation', sub: 'oracle', labelEn: 'Prashna + Natal Dynamic Oracle', labelHi: 'प्रश्न व जन्म कुंडली हाइब्रिड ओरेकल', icon: <Sparkles size={15} />, badge: 'F9 / New' },
         { view: 'life-event-timing', labelEn: 'Life Event Timing ("When will it happen?")', labelHi: 'सटीक घटना-काल ("कब क्या होगा?")', icon: <Clock size={15} /> },
         { view: 'lal-kitab', labelEn: 'Lal Kitab System & Varshphal', labelHi: 'लाल किताब एवं वर्षफल', icon: <BookOpen size={15} /> },
@@ -486,8 +489,8 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             })}
           </div>
 
-          {/* Quick PDF Report CTA */}
-          <div style={{ marginTop: '16px', marginBottom: '20px' }}>
+          {/* Quick PDF Report & Update CTA */}
+          <div style={{ marginTop: '16px', marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <button
               type="button"
               className="oj-action-btn primary"
@@ -500,6 +503,20 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               <FileText size={16} />
               <span>{trNav('birthReport', lang)}</span>
             </button>
+            {onCheckUpdates && (
+              <button
+                type="button"
+                className="oj-action-btn secondary"
+                style={{ width: '100%', justifyContent: 'center', padding: '9px 14px', fontSize: '12.5px', fontWeight: 600 }}
+                onClick={() => {
+                  onCheckUpdates();
+                  onClose();
+                }}
+              >
+                <Sparkles size={15} />
+                <span>{isHi ? 'ऐप अपडेट जांचें (Check Updates)' : 'Check for App Updates'}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

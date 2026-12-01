@@ -39,7 +39,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       <button
         type="button"
         className={`pro-mob-btn ${currentView === 'predictions' ? 'is-active' : ''}`}
-        onClick={() => onNavigate('predictions', 'deep_life')}
+        onClick={() => onNavigate('predictions', 'parashara_interpretations')}
       >
         <Sparkles size={18} />
         <span className="pro-mob-label">{trNav('predictions', lang)}</span>

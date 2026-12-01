@@ -8,6 +8,16 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 5173,
     open: false,
+    proxy: {
+      '/api/clickastro-feed': {
+        target: 'https://feeds.feedburner.com',
+        changeOrigin: true,
+        rewrite: (path) =>
+          path.includes('period=weekly')
+            ? '/clickastro/weekly-horoscope'
+            : '/clickastro/daily-horoscope',
+      },
+    },
   },
   build: {
     rollupOptions: {

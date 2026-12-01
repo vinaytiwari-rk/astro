@@ -9793,10 +9793,9 @@ h1, h2, h3, h4, .serif-heading {
 }
 
 .dossier-sticky-toolbar {
-  position: sticky;
-  top: 8px;
-  z-index: 12;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .signal-pill {
@@ -9885,14 +9884,83 @@ h1, h2, h3, h4, .serif-heading {
     print-color-adjust: exact !important;
   }
 
+  :root,
+  html,
+  body,
+  [data-pl-palette],
+  [data-theme='dark'],
+  [data-theme='light'],
+  .app-shell {
+    --bg: #ffffff !important;
+    --bg-elevated: #ffffff !important;
+    --bg-card: #ffffff !important;
+    --bg-subtle: #f8fafc !important;
+    --text: #111827 !important;
+    --text-muted: #4b5563 !important;
+    --border: #cbd5e1 !important;
+    --accent: #9a3412 !important;
+    --pl-menu-text: #111827 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
   .dropdown-nav-header,
   .pro-header,
   .dossier-sticky-toolbar,
   .oj-panchang-control-bar,
   .oj-breadcrumbs,
   .btn,
-  .oj-action-btn {
+  .oj-action-btn,
+  .av-desktop-chrome,
+  .av-control-strip,
+  .av-worksheet-tabs,
+  .av-strip-row,
+  .av-pro-strip,
+  .av-unified-strip,
+  .av-mobile-top-bar,
+  .av-mobile-bottom-nav,
+  .av-dropdown-menu,
+  .app-splash-overlay,
+  .update-modal-backdrop {
     display: none !important;
+  }
+
+  .app-shell,
+  .workspace-shell,
+  .main-content,
+  .av-workstation-root {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .av-grid-4,
+  .av-grid-2,
+  .oj-two-col-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  .av-widget-card,
+  .av-chart-panel,
+  .oj-page-header-card {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .booklet-cover {
@@ -9919,12 +9987,15 @@ h1, h2, h3, h4, .serif-heading {
     box-shadow: none !important;
     border: 1px solid #d6d3d1 !important;
     background: #ffffff !important;
+    color: #111827 !important;
   }
 
   .oj-table th,
   .oj-table td {
     padding: 5px 8px !important;
     font-size: 11px !important;
+    color: #111827 !important;
+    border-color: #cbd5e1 !important;
   }
 }
 
