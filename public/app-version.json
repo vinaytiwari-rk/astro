@@ -1,15 +1,14 @@
 {
-  "version": "1.1.0",
-  "buildCode": 2,
+  "version": "1.2.0",
+  "buildCode": 3,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-01",
-  "title": "AV Astro Vibe v1.1.0",
+  "title": "AV Astro Vibe v1.2.0",
   "notes": [
-    "Live Daily & Weekly ClickAstro Horoscope RSS feeds via Vercel Edge proxy",
-    "Predictions overlap fix: 360 Life Matrix Dossier no longer covers predictions",
-    "Print Screen & PDF Patrika Booklet fixed for all palettes plus native Android print",
-    "Deduplicated navigation menus & added in-app Update Screen (no uninstall required)"
+    "Planetary Relationship Explorer: conjunctions, aspects, dispositor chain, divisional comparison and natural friendship",
+    "Android app version and build number updated",
+    "In-app updater downloads the published APK from GitHub Releases"
   ],
-  "apkUrl": "https://astrovibeav.vercel.app/downloads/av-astro-vibe-latest.apk",
-  "releasePageUrl": "https://astrovibeav.vercel.app/"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/latest/download/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/latest"
 }
