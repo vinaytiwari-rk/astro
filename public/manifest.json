@@ -1,21 +1,23 @@
 {
   "short_name": "AV Astro Vibe",
-  "name": "AV Astro Vibe - Vedic Astrology & Parashara Workstation",
+  "name": "AV Astro Vibe — Vedic Astrology & Kundli",
   "icons": [
     {
-      "src": "/logo.png",
+      "src": "/icon-192.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "192x192",
+      "purpose": "any maskable"
     },
     {
-      "src": "/logo.png",
+      "src": "/icon-512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any maskable"
     }
   ],
   "start_url": "/",
-  "background_color": "#fcf8ef",
-  "theme_color": "#432818",
+  "background_color": "#1c0c05",
+  "theme_color": "#2c1508",
   "display": "standalone",
   "orientation": "portrait-primary"
 }

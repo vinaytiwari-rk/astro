@@ -200,72 +200,79 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
 
   const activeRashi = rashifalReport[selectedRashiIdx] || rashifalReport[0];
 
-  const appGridTools = [
+  const appGridTools: Array<{
+    id: string;
+    view: string;
+    sub?: string;
+    label: string;
+    icon: React.ReactNode;
+    gradient: string;
+    glow: string;
+  }> = [
     {
       id: 'kundli',
       view: 'vedic-horoscope',
       label: isHi ? 'कुंडली' : 'Kundli',
-      icon: <Compass size={22} />,
-      tint: 'rgba(180, 83, 9, 0.14)',
-      color: '#b45309',
-    },
-    {
-      id: 'oracle',
-      view: 'workstation',
-      sub: 'oracle',
-      label: isHi ? 'प्रश्न ओरेकल' : 'Oracle',
-      icon: <Sparkles size={22} />,
-      tint: 'rgba(124, 58, 237, 0.14)',
-      color: '#7c3aed',
+      icon: <Compass size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #d97706 0%, #92400e 100%)',
+      glow: 'rgba(217, 119, 6, 0.28)',
     },
     {
       id: 'dasha',
       view: 'multi-dasha',
-      label: isHi ? 'दशा चक्र' : 'Dashas',
-      icon: <Clock size={22} />,
-      tint: 'rgba(2, 132, 199, 0.14)',
-      color: '#0284c7',
+      label: isHi ? 'दशाएं' : 'Dashas',
+      icon: <Clock size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #0284c7 0%, #1e40af 100%)',
+      glow: 'rgba(2, 132, 199, 0.28)',
     },
     {
       id: 'predictions',
       view: 'predictions',
       sub: 'deep_life',
       label: isHi ? 'फलादेश' : 'Predict',
-      icon: <Zap size={22} />,
-      tint: 'rgba(217, 119, 6, 0.16)',
-      color: '#d97706',
+      icon: <Zap size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #f59e0b 0%, #b45309 100%)',
+      glow: 'rgba(245, 158, 11, 0.28)',
     },
     {
       id: 'milan',
       view: 'marriage-matching',
       label: isHi ? 'मिलान' : 'Match',
-      icon: <Heart size={22} />,
-      tint: 'rgba(225, 29, 72, 0.14)',
-      color: '#e11d48',
+      icon: <Heart size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #e11d48 0%, #9f1239 100%)',
+      glow: 'rgba(225, 29, 72, 0.26)',
     },
     {
       id: 'panchang',
       view: 'daily-panchanga',
       label: isHi ? 'पंचांग' : 'Panchang',
-      icon: <Calendar size={22} />,
-      tint: 'rgba(5, 150, 105, 0.14)',
-      color: '#059669',
+      icon: <Calendar size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #059669 0%, #065f46 100%)',
+      glow: 'rgba(5, 150, 105, 0.26)',
+    },
+    {
+      id: 'varshaphal',
+      view: 'varshaphala',
+      label: isHi ? 'वर्षफल' : 'Varshaphal',
+      icon: <Sun size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%)',
+      glow: 'rgba(124, 58, 237, 0.26)',
     },
     {
       id: 'remedies',
       view: 'holistic-remedies',
       label: isHi ? 'उपाय व रत्न' : 'Remedies',
-      icon: <Flame size={22} />,
-      tint: 'rgba(234, 88, 12, 0.14)',
-      color: '#ea580c',
+      icon: <Flame size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #ea580c 0%, #9a3412 100%)',
+      glow: 'rgba(234, 88, 12, 0.26)',
     },
     {
       id: 'booklet',
       view: 'booklet',
       label: isHi ? 'PDF पत्रिका' : 'PDF Report',
-      icon: <FileText size={22} />,
-      tint: 'rgba(71, 85, 105, 0.14)',
-      color: '#334155',
+      icon: <FileText size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #475569 0%, #1e293b 100%)',
+      glow: 'rgba(71, 85, 105, 0.26)',
     },
   ];
 
@@ -377,7 +384,11 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
             >
               <div
                 className="mob-app-tile-icon"
-                style={{ backgroundColor: tool.tint, color: tool.color }}
+                style={{
+                  background: tool.gradient,
+                  color: '#ffffff',
+                  boxShadow: `0 6px 14px ${tool.glow}`,
+                }}
               >
                 {tool.icon}
               </div>
@@ -518,7 +529,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
             className="mob-link-inline-btn"
             onClick={() => onNavigate('rashifal')}
           >
-            <span>{isHi ? 'वार्षिक फल' : 'Yearly'}</span>
+            <span>{isHi ? 'वार्षिक व विस्तृत फल' : 'Full Forecast'}</span>
             <ArrowRight size={13} />
           </button>
         </div>
@@ -555,20 +566,15 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
               {isHi ? activeRashi.dailyHi : activeRashi.dailyEn}
             </p>
 
-            {/* Compact 5-domain score bars */}
+            {/* Concise 3-pill highlight metrics so Home stays clean */}
             {activeRashi.thematicDomains && (
-              <div className="mob-domain-bars">
-                {activeRashi.thematicDomains.map((dom) => {
+              <div className="mob-domain-pills-row">
+                {activeRashi.thematicDomains.slice(0, 3).map((dom) => {
                   const barColor = dom.score >= 80 ? '#10b981' : dom.score >= 65 ? '#3b82f6' : '#f59e0b';
                   return (
-                    <div key={dom.domainId} className="mob-domain-bar-item">
-                      <div className="mob-domain-bar-top">
-                        <span>{isHi ? dom.domainNameHi : dom.domainNameEn}</span>
-                        <strong style={{ color: barColor }}>{dom.score}%</strong>
-                      </div>
-                      <div className="mob-mini-track">
-                        <div className="mob-mini-fill" style={{ width: `${dom.score}%`, backgroundColor: barColor }} />
-                      </div>
+                    <div key={dom.domainId} className="mob-domain-chip-mini">
+                      <span className="mob-domain-chip-lbl">{isHi ? dom.domainNameHi : dom.domainNameEn}</span>
+                      <strong style={{ color: barColor }}>{dom.score}%</strong>
                     </div>
                   );
                 })}

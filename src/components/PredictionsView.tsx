@@ -142,13 +142,14 @@ function normalizeSubTab(id?: string): PredSubTab {
   if (id === 'gocharWise' || id === 'gochar' || id === 'gocharwise' || id === 'transits') return 'gocharWise';
   if (id === 'houseWise' || id === 'house' || id === 'housewise' || id === 'bhavas_12' || id === 'bhavas') return 'houseWise';
   if (id === 'educationWise' || id === 'education' || id === 'vidya' || id === 'studies') return 'educationWise';
-  if (id === 'twelve_planets' || id === 'planets' || id === 'graha' || id === 'planetWise' || id === 'grahaPhala' || id === 'planetInHouse') return 'twelve_planets';
+  if (id === 'twelve_planets' || id === 'planets' || id === 'graha' || id === 'grahaWise' || id === 'planetWise' || id === 'grahaPhala' || id === 'planetInHouse') return 'twelve_planets';
   if (id === 'ascendantWise' || id === 'ascendant' || id === 'lagnaWise' || id === 'lagna') return 'ascendantWise';
-  if (id === 'planetInNakshatra' || id === 'nakshatra' || id === 'nakshatras') return 'planetInNakshatra';
+  if (id === 'planetInNakshatra' || id === 'nakshatra' || id === 'nakshatras' || id === 'nakshatraWise') return 'planetInNakshatra';
   if (id === 'planetInSign' || id === 'planetinsign' || id === 'rasi' || id === 'rashi' || id === 'sign') return 'planetInSign';
   if (id === 'yutiWise' || id === 'yuti' || id === 'conjunction') return 'yutiWise';
   if (id === 'drishtiWise' || id === 'drishti' || id === 'aspect') return 'drishtiWise';
   if (id === 'yogaWise' || id === 'yoga' || id === 'yogas') return 'yogaWise';
+  if (id === 'bhavesha144' || id === 'bhavaWise') return 'bhavesha144';
   if (
     id === 'active_yogas_yuti' ||
     id === 'classical_yogas' ||

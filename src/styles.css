@@ -201,10 +201,19 @@ select, input, textarea {
   color: inherit;
 }
 
-html,
+html {
+  overflow-x: clip;
+  max-width: 100vw;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
 body,
 #root {
   overflow-x: clip;
+  overflow-y: visible;
   max-width: 100vw;
   width: 100%;
   margin: 0;
@@ -248,9 +257,11 @@ h1, h2, h3, h4, .serif-heading {
 }
 
 .app-shell {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 /* Top Header — Slim Single-Row Icon Utility Bar */
@@ -399,7 +410,8 @@ h1, h2, h3, h4, .serif-heading {
   min-height: calc(100vh - 105px);
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .workspace-shell.is-home-portal {
@@ -1066,7 +1078,8 @@ h1, h2, h3, h4, .serif-heading {
   margin: 0 auto;
   padding: 14px 18px 36px;
   flex: 1;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .main-content.is-av-desktop {
@@ -4584,11 +4597,12 @@ h1, h2, h3, h4, .serif-heading {
     display: flex;
   }
   .main-content {
-    padding-bottom: 74px;
+    padding-bottom: 84px;
     width: 100%;
     max-width: 100vw;
     box-sizing: border-box;
-    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
   }
   .hide-on-mobile {
     display: none !important;
@@ -5954,7 +5968,8 @@ h1, h2, h3, h4, .serif-heading {
   .dossier-studio-container {
     padding: 8px 10px calc(80px + env(safe-area-inset-bottom)) !important;
     max-width: 100vw !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
     box-sizing: border-box !important;
   }
   .dossier-hero-header {
@@ -7844,7 +7859,7 @@ h1, h2, h3, h4, .serif-heading {
   .oj-tab-pills-row {
     display: flex !important;
     overflow-x: auto !important;
-    overflow-y: hidden !important;
+    overflow-y: visible !important;
     flex-wrap: nowrap !important;
     gap: 10px !important;
     padding: 4px 12px 10px 4px !important;
@@ -7874,7 +7889,7 @@ h1, h2, h3, h4, .serif-heading {
   .oj-category-pills-row {
     display: flex !important;
     overflow-x: auto !important;
-    overflow-y: hidden !important;
+    overflow-y: visible !important;
     flex-wrap: nowrap !important;
     gap: 10px !important;
     padding: 4px 12px 10px 4px !important;
@@ -7904,7 +7919,7 @@ h1, h2, h3, h4, .serif-heading {
   .oj-varga-selector-bar {
     display: flex !important;
     overflow-x: auto !important;
-    overflow-y: hidden !important;
+    overflow-y: visible !important;
     flex-wrap: nowrap !important;
     gap: 10px !important;
     padding: 4px 12px 10px 4px !important;
@@ -11804,19 +11819,22 @@ h1, h2, h3, h4, .serif-heading {
     padding-bottom: 72px !important;
   }
 
-  /* Mobile Top App Bar (56px Material/Vedic Native) */
+  /* Mobile Top App Bar (54px + Safe Area Inset) */
   .av-mobile-top-bar {
     position: sticky;
     top: 0;
     z-index: 999;
-    height: 56px;
-    background: var(--pl-header-bg, linear-gradient(90deg, #3e1f0e 0%, #5c2e12 60%, #7c4018 100%));
+    min-height: calc(54px + env(safe-area-inset-top, 0px));
+    background: var(--pl-header-bg, linear-gradient(135deg, #241005 0%, #441f0b 55%, #653112 100%));
     color: var(--pl-header-text, #fef3c7);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 12px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    gap: 8px;
+    padding: max(env(safe-area-inset-top, 0px), 6px) 12px 6px;
+    border-bottom: 1px solid rgba(254, 240, 178, 0.18);
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.24);
+    box-sizing: border-box;
   }
 
   .av-mobile-brand {
@@ -11824,14 +11842,36 @@ h1, h2, h3, h4, .serif-heading {
     align-items: center;
     gap: 8px;
     cursor: pointer;
+    min-width: 0;
   }
 
   .av-mobile-logo {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    object-fit: cover;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: contain;
+    background: transparent;
+    filter: drop-shadow(0 2px 6px rgba(254, 240, 178, 0.32));
+    flex-shrink: 0;
+  }
+
+  .pro-drawer-logo-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #3e1f0e 0%, #1c0c05 100%);
+    border: 1.5px solid rgba(229, 179, 64, 0.65);
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .pro-drawer-logo-badge .app-brand-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 
   .av-mobile-title-block {
@@ -11895,21 +11935,24 @@ h1, h2, h3, h4, .serif-heading {
     font-weight: 800;
   }
 
-  /* Mobile Bottom Navigation Bar (Fixed 60px) */
+  /* Mobile Bottom Navigation Bar (Fixed Frosted 62px + Safe Area) */
   .av-mobile-bottom-nav {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    height: 60px;
+    min-height: calc(60px + env(safe-area-inset-bottom, 0px));
     z-index: 1000;
-    background: var(--pl-menu-bg, var(--bg-elevated));
-    border-top: 1.5px solid var(--border);
+    background: var(--pl-menu-bg, rgba(255, 253, 249, 0.94));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(197, 155, 39, 0.28);
     display: flex;
     align-items: center;
     justify-content: space-around;
-    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.14);
+    padding: 2px 4px env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
   }
 
   .av-mobile-nav-tab {
@@ -12484,14 +12527,133 @@ h1, h2, h3, h4, .serif-heading {
   }
 
   .mob-app-tile-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.12s ease;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    transition: transform 0.14s ease, filter 0.14s ease;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .mob-domain-pills-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .mob-domain-chip-mini {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+  }
+
+  .mob-domain-chip-lbl {
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* In-App Mobile Splash / Flash Screen */
+  .av-mobile-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    background: radial-gradient(circle at 50% 42%, #3e1f0e 0%, #1c0c05 68%, #110703 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 1;
+    transition: opacity 0.35s ease;
+  }
+
+  .av-mobile-splash.is-fading {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .av-splash-glow {
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(229, 179, 64, 0.22) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .av-splash-emblem-wrap {
+    position: relative;
+    width: 136px;
+    height: 136px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .av-splash-orbit-ring {
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    border: 1px dashed rgba(254, 240, 178, 0.35);
+    animation: avSpinKeyframe 18s linear infinite;
+  }
+
+  .av-splash-logo {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 22px rgba(229, 179, 64, 0.4));
+    animation: avModalScale 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .av-splash-title {
+    margin: 0;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #fef0b2;
+    text-align: center;
+  }
+
+  .av-splash-subtitle {
+    margin: 6px 0 22px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: rgba(217, 174, 96, 0.85);
+    text-align: center;
+  }
+
+  .av-splash-loader-track {
+    width: 140px;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+
+  .av-splash-loader-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #c59b27, #fef0b2);
+    animation: avSplashLoad 1.05s ease-out forwards;
+    transform-origin: left;
+  }
+
+  @keyframes avSplashLoad {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
   }
 
   .mob-app-tile-label {
@@ -12832,15 +12994,14 @@ h1, h2, h3, h4, .serif-heading {
     color: #ffffff;
   }
 
-  /* Segmented Tab Strip */
+  /* Segmented Tab Strip (kept inline so it never hides dates/time below header) */
   .mob-seg-tabs-rail {
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 4px;
-    position: sticky;
-    top: 60px;
-    z-index: 40;
+    position: relative;
+    z-index: 10;
   }
 
   .mob-seg-tab {

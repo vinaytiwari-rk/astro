@@ -14,9 +14,11 @@ import { AvMobileAppShell } from './components/layout/AvMobileAppShell';
 import { useIsMobile } from './hooks/useIsMobile';
 import { MobileAppHome } from './components/mobile/MobileAppHome';
 import { MobileKundliScreen } from './components/mobile/MobileKundliScreen';
+import { MobileSplashOverlay } from './components/mobile/MobileSplashOverlay';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { KpHoraryModal } from './components/workstation/KpHoraryModal';
+import { ParasharaClassicalTextsModal } from './components/workstation/ParasharaClassicalTextsModal';
 
 // Modals lazy-loaded on demand
 const BirthEditorModal = React.lazy(() => import('./components/BirthEditorModal').then(m => ({ default: m.BirthEditorModal })));
@@ -234,6 +236,7 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [bookletOpen, setBookletOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [classicalModalOpen, setClassicalModalOpen] = useState(false);
   const [explorerModal, setExplorerModal] = useState<{ open: boolean; tab: 'graha' | 'bhava' }>({
     open: false,
     tab: 'graha',
@@ -331,6 +334,10 @@ export function App() {
       setBookletOpen(true);
       return;
     }
+    if (view === 'classical-texts' || (view === 'workstation' && sub === 'classical_texts')) {
+      setClassicalModalOpen(true);
+      return;
+    }
     if (view === 'workstation') {
       setCurrentView('workstation');
       if (sub) {
@@ -376,8 +383,20 @@ export function App() {
       if (sub && ['ashtakoota', 'dashakoota', 'dosha-parihara', 'tribala-pooja', 'muhurta', 'synastry-d9'].includes(sub)) {
         setMarriageSubTab(sub as MarriageSubTab);
       }
-    } else if (view === 'panchang' || view === 'daily-panchanga' || view === 'daily-panchang') {
+    } else if (view === 'panchang' || view === 'daily-panchanga' || view === 'daily-panchang' || view === 'hora') {
       target = 'daily-panchanga';
+    } else if (view === 'sbc') {
+      target = 'sarvatobhadra';
+    } else if (view === 'kota-chakra') {
+      target = 'kota-ayurdaya';
+    } else if (view === 'doshas') {
+      target = 'classical-doshas';
+    } else if (view === 'compatibility') {
+      target = 'synastry';
+    } else if (view === 'diary') {
+      target = 'client-diary';
+    } else if (view === 'ephemeris') {
+      target = 'calculations';
     } else if (view === 'sambhavit' || view === 'sambhavit-falkathan' || view === 'falkathan' || view === 'general-prediction') {
       target = 'general-prediction';
     } else if (view === 'planet-wise-prediction' || view === 'planets-prediction') {
@@ -419,6 +438,7 @@ export function App() {
     setCurrentView(target);
     if (sub) setWorkstationSubTab(sub);
     try {
+      window.scrollTo({ top: 0, behavior: 'auto' });
       const nextHash = sub ? `${target}/${sub}` : target;
       if (window.location.hash !== `#${nextHash}`) {
         window.location.hash = nextHash;
@@ -464,6 +484,7 @@ export function App() {
   return (
     <LanguageProvider lang={language} setLang={setLanguage}>
       <ParasharaThemeProvider theme={theme} onThemeChange={setTheme}>
+        <MobileSplashOverlay enabled={isMobile} />
         <div className={bookletOpen ? 'app-shell has-booklet-open' : 'app-shell'}>
           {/* Desktop Workstation Header (Visible on Desktop >= 1024px) */}
           <AvDesktopWorkstationHeader
@@ -1041,6 +1062,13 @@ export function App() {
           open={kpHoraryOpen}
           onClose={() => setKpHoraryOpen(false)}
           lang={language}
+        />
+
+        {/* Classical Shastras & 1,001 Yogas Modal (accessible from Mobile Drawer & Commands) */}
+        <ParasharaClassicalTextsModal
+          isOpen={classicalModalOpen}
+          onClose={() => setClassicalModalOpen(false)}
+          chart={chart}
         />
 
         {/* Global Command Palette & Quick Search Modal (Ctrl + K) */}

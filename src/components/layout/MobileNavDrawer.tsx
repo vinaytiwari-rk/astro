@@ -223,7 +223,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         {/* Drawer Header */}
         <div className="pro-drawer-header">
           <div className="pro-drawer-brand">
-            <img src="/logo.png" alt="AV Astro Vibe" className="app-brand-logo" />
+            <div className="pro-drawer-logo-badge">
+              <img src="/logo.png" alt="AV Astro Vibe" className="app-brand-logo" />
+            </div>
             <div>
               <div className="pro-drawer-title">AV Astro Vibe</div>
               <div className="pro-drawer-sub">

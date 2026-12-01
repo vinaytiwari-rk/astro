@@ -323,9 +323,9 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
 
                 {renderAccordionSection('charts_transits', isHi ? 'गोचर व विशिष्ट चक्र' : 'Transits & Wheels', [
                   { label: isHi ? 'सजीव गोचर चक्र (Animated Transits)' : 'Real-Time Animated Gochara', shortcut: 'F5', onClick: () => { onNavigate('workstation'); onSelectWorksheet('transits'); } },
-                  { label: isHi ? 'दोहरा गोचर चक्र (जन्म + गोचर)' : 'Dual Transit Wheel (Natal + Gochar)', onClick: () => onNavigate('transit-today') },
-                  { label: isHi ? 'सर्वतोभद्र चक्र (SBC)' : 'Sarvatobhadra Chakra (SBC)', onClick: () => onNavigate('sbc') },
-                  { label: isHi ? 'कोटा चक्र व दुर्ग पथ' : 'Kota Chakra (Fortress Chart)', onClick: () => onNavigate('kota-chakra') },
+                  { label: isHi ? 'दोहरा गोचर चक्र (जन्म + गोचर)' : 'Dual Transit Wheel (Natal + Gochar)', onClick: () => onNavigate('dual-transit') },
+                  { label: isHi ? 'सर्वतोभद्र चक्र (SBC)' : 'Sarvatobhadra Chakra (SBC)', onClick: () => onNavigate('sarvatobhadra') },
+                  { label: isHi ? 'कोटा चक्र व दुर्ग पथ' : 'Kota Chakra (Fortress Chart)', onClick: () => onNavigate('kota-ayurdaya') },
                 ])}
 
                 {renderAccordionSection('charts_annual', isHi ? 'वार्षिक, युगल व प्रश्न' : 'Annual, Composite & Horary', [
@@ -424,16 +424,16 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 ])}
 
                 {renderAccordionSection('pred_bhava', isHi ? 'भाव, राशि व ग्रह फल' : 'Bhava, Rashi & Graha Analysis', [
-                  { label: isHi ? '12 भावों में 9 ग्रहों का फल' : '12 Planets in Houses Analysis', onClick: () => onNavigate('predictions', 'grahaWise') },
-                  { label: isHi ? '12 राशियों में ग्रहों का फल' : '12 Planets in Signs Analysis', onClick: () => onNavigate('predictions', 'grahaWise') },
-                  { label: isHi ? '144 भावेश संयोजन फल (Bhavesha)' : '144 Bhava Lord Combinations (Bhavesha)', onClick: () => onNavigate('predictions', 'bhavaWise') },
-                  { label: isHi ? '27 नक्षत्र व पाद फलादेश' : '27 Nakshatras & Pada Phala', onClick: () => onNavigate('predictions', 'nakshatraWise') },
+                  { label: isHi ? '12 भावों में 9 ग्रहों का फल' : '12 Planets in Houses Analysis', onClick: () => onNavigate('predictions', 'twelve_planets') },
+                  { label: isHi ? '12 राशियों में ग्रहों का फल' : '12 Planets in Signs Analysis', onClick: () => onNavigate('predictions', 'planetInSign') },
+                  { label: isHi ? '144 भावेश संयोजन फल (Bhavesha)' : '144 Bhava Lord Combinations (Bhavesha)', onClick: () => onNavigate('predictions', 'bhavesha144') },
+                  { label: isHi ? '27 नक्षत्र व पाद फलादेश' : '27 Nakshatras & Pada Phala', onClick: () => onNavigate('predictions', 'planetInNakshatra') },
                 ])}
 
                 {renderAccordionSection('pred_yogas', isHi ? 'योग, दोष व उपाय' : 'Yogas, Doshas & Remedies', [
                   { label: isHi ? '1,001 शास्त्रीय पाराशर योग लाइब्रेरी' : '1,001 Classical Parashara Yogas Library', badge: '1001 Yogas', badgeColor: '#10b981', onClick: () => openClassicalReader('yogas') },
-                  { label: isHi ? 'शास्त्रीय दोष व भंग (मांगलिक, कालसर्प, पितृ)' : 'Classical Doshas & Bhanga (Manglik, Kalsarpa)', onClick: () => onNavigate('doshas') },
-                  { label: isHi ? 'साढ़े साती व ढैय्या गहन विश्लेषण' : 'Sade Sati & Dhaiya Deep Analysis', onClick: () => onNavigate('transit-today') },
+                  { label: isHi ? 'शास्त्रीय दोष व भंग (मांगलिक, कालसर्प, पितृ)' : 'Classical Doshas & Bhanga (Manglik, Kalsarpa)', onClick: () => onNavigate('classical-doshas') },
+                  { label: isHi ? 'साढ़े साती व ढैय्या गहन विश्लेषण' : 'Sade Sati & Dhaiya Deep Analysis', onClick: () => onNavigate('sade-sati') },
                   { label: isHi ? 'वैदिक रत्न व रुद्राक्ष परामर्श' : 'Astrological Remedies & Gemstones', onClick: () => onNavigate('gemstones') },
                 ])}
               </div>
@@ -456,20 +456,20 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 {renderAccordionSection('tool_panchang', isHi ? 'पंचांग व शुभ समय' : 'Panchang & Auspicious Times', [
                   { label: isHi ? 'द्रिक पंचांग कैलेंडर' : 'Drik Panchang Calendar', shortcut: 'F8', onClick: () => { onNavigate('workstation'); onSelectWorksheet('ephemeris_panchang'); } },
                   { label: isHi ? 'चौघड़िया मुहूर्त (दिन व रात)' : 'Choghadiya Timings (Day & Night)', onClick: () => onNavigate('choghadiya') },
-                  { label: isHi ? 'होरा समय (24 ग्रह होरा चक्र)' : 'Hora Timings (24 Planetary Hours)', onClick: () => onNavigate('hora') },
+                  { label: isHi ? 'होरा समय (24 ग्रह होरा चक्र)' : 'Hora Timings (24 Planetary Hours)', onClick: () => onNavigate('daily-panchanga') },
                   { label: isHi ? 'शुभ मुहूर्त व तिथि चयन' : 'Shubh Muhurta & Tithi Finder', onClick: () => onNavigate('muhurta') },
                 ])}
 
                 {renderAccordionSection('tool_compat', isHi ? 'कुंडली मिलान व संबंध' : 'Compatibility & Relationship', [
-                  { label: isHi ? 'अष्टकूट गुण मिलान (36 गुण)' : '36-Guna Milan (Ashtakoota Matching)', onClick: () => onNavigate('marriage-matching') },
-                  { label: isHi ? 'दश कूट मिलान (10 Poruthams)' : '10-Porutham South Indian Matching', onClick: () => onNavigate('marriage-matching') },
-                  { label: isHi ? 'युगल गोचर व संयुक्त कुंडली' : 'Partner Transits & Composite Chart', onClick: () => onNavigate('compatibility') },
+                  { label: isHi ? 'अष्टकूट गुण मिलान (36 गुण)' : '36-Guna Milan (Ashtakoota Matching)', onClick: () => onNavigate('marriage-matching', 'ashtakoota') },
+                  { label: isHi ? 'दश कूट मिलान (10 Poruthams)' : '10-Porutham South Indian Matching', onClick: () => onNavigate('marriage-matching', 'dashakoota') },
+                  { label: isHi ? 'युगल गोचर व संयुक्त कुंडली' : 'Partner Transits & Composite Chart', onClick: () => onNavigate('synastry') },
                 ])}
 
                 {renderAccordionSection('tool_verify', isHi ? 'सत्यापन व उपकरण' : 'Verification & Ephemeris', [
                   { label: isHi ? 'जन्म समय संशोधन (BTR Engine)' : 'Birth Time Rectification (BTR Engine)', onClick: () => onNavigate('btr') },
-                  { label: isHi ? 'स्विस एफिमरिस खगोलीय सारणी' : 'High-Precision Swiss Ephemeris', onClick: () => onNavigate('ephemeris') },
-                  { label: isHi ? 'परामर्श डायरी व क्लाइंट नोट्स' : 'Client Consultation Diary', onClick: () => onNavigate('diary') },
+                  { label: isHi ? 'स्विस एफिमरिस खगोलीय सारणी' : 'High-Precision Swiss Ephemeris', onClick: () => onNavigate('calculations') },
+                  { label: isHi ? 'परामर्श डायरी व क्लाइंट नोट्स' : 'Client Consultation Diary', onClick: () => onNavigate('client-diary') },
                 ])}
               </div>
             )}
