@@ -112,7 +112,7 @@ public class MainActivity extends BridgeActivity {
                 }
                 return info.versionCode;
             } catch (Exception e) {
-                return 4L;
+                return 5L;
             }
         }
 
@@ -120,9 +120,9 @@ public class MainActivity extends BridgeActivity {
         public String getInstalledVersionName() {
             try {
                 PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
-                return info.versionName != null ? info.versionName : "1.2.1";
+                return info.versionName != null ? info.versionName : "1.2.2";
             } catch (Exception e) {
-                return "1.2.1";
+                return "1.2.2";
             }
         }
 
