@@ -24,6 +24,7 @@ import { MediniClassicalLibraryView } from './pages/MediniClassicalLibraryView';
 import { MediniCountryChartsView } from './pages/MediniCountryChartsView';
 import { MediniEclipsesEventsView } from './pages/MediniEclipsesEventsView';
 import { MediniEconomyComparisonView } from './pages/MediniEconomyComparisonView';
+import { MediniForecastsView } from './pages/MediniForecastsView';
 import { MediniGeographyExplorer } from './pages/MediniGeographyExplorer';
 import { MediniHistoricalEventsView } from './pages/MediniHistoricalEventsView';
 import { MediniPlanetaryCyclesView } from './pages/MediniPlanetaryCyclesView';
@@ -85,7 +86,7 @@ export const MEDINI_MENUS: MediniNavItem[] = [
   { id: 'eclipse-planetary-events', labelEn: 'Eclipse & Planetary Events', labelHi: 'ग्रहण व खगोलीय घटनाएँ', scopeSummary: 'Solar/Lunar eclipses, Graha Yuddha, planetary rise/set & comets', phaseTarget: 'Active (Phase 4)', icon: <Sun size={15} /> },
   { id: 'planetary-cycles', labelEn: 'Planetary Cycles', labelHi: 'ग्रह चक्र', scopeSummary: 'Jupiter/Saturn cycles, Mesha & Monthly Sankranti, Samvatsara cycles', phaseTarget: 'Active (Phase 4)', icon: <Calendar size={15} /> },
   { id: 'regional-analysis', labelEn: 'Regional Analysis', labelHi: 'क्षेत्रीय विश्लेषण', scopeSummary: 'Continent, State/Province, District/County & Coastal/Border zones', phaseTarget: 'Active (Phase 3)', icon: <MapPin size={15} /> },
-  { id: 'annual-monthly-forecast', labelEn: 'Annual & Monthly Forecast', labelHi: 'वार्षिक व मासिक पूर्वानुमान', scopeSummary: 'Structured immutable forecast snapshots & exportable reports', phaseTarget: 'Phase 8', icon: <Calendar size={15} /> },
+  { id: 'annual-monthly-forecast', labelEn: 'Annual & Monthly Forecast', labelHi: 'वार्षिक व मासिक पूर्वानुमान', scopeSummary: 'Structured immutable forecast snapshots & versioned revisions', phaseTarget: 'Active (Phase 8)', icon: <Calendar size={15} /> },
   { id: 'classical-library', labelEn: 'Classical Research Library', labelHi: 'शास्त्रीय ग्रंथ पुस्तकालय', scopeSummary: 'Verified Brihat Samhita & classical Samhita rule registry', phaseTarget: 'Active (Phase 3)', icon: <BookOpen size={15} /> },
   { id: 'historical-events', labelEn: 'Historical Event Research', labelHi: 'ऐतिहासिक घटना शोध', scopeSummary: 'Deduplicated historical event records & official scientific data feeds', phaseTarget: 'Active (Phase 6)', icon: <History size={15} /> },
   { id: 'prediction-verification', labelEn: 'Prediction Verification', labelHi: 'भविष्यवाणी सत्यापन केंद्र', scopeSummary: 'Immutable snapshots, outcomes (Match/Partial/Miss/False Positive) & backtests', phaseTarget: 'Phase 9', icon: <BarChart3 size={15} /> },
@@ -352,6 +353,14 @@ export const MediniApp: React.FC<MediniAppProps> = ({
             <MediniWeatherAgriComparisonView settings={mediniSettings} isHi={isHi} />
           )}
 
+          {activeMenu === 'annual-monthly-forecast' && (
+            <MediniForecastsView
+              settings={mediniSettings}
+              experimentalRules={experimentalRules}
+              isHi={isHi}
+            />
+          )}
+
           {activeMenu === 'historical-events' && (
             <MediniHistoricalEventsView selectedCountryId={mediniSettings.selectedCountryId} isHi={isHi} />
           )}
@@ -378,6 +387,7 @@ export const MediniApp: React.FC<MediniAppProps> = ({
             activeMenu !== 'eclipse-planetary-events' &&
             activeMenu !== 'planetary-cycles' &&
             activeMenu !== 'regional-analysis' &&
+            activeMenu !== 'annual-monthly-forecast' &&
             activeMenu !== 'classical-library' &&
             activeMenu !== 'historical-events' &&
             activeMenu !== 'data-sources-settings' && (
