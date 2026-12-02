@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Activity, Bell, Calendar, Clock, Compass, Sparkles } from 'lucide-react';
 import { buildDashaTransitLabReport } from '../../astro/research/dashaTransitLabEngine';
-import { getLocalTodayIso } from '../../astro/time';
+import { formatDateDmy, getLocalTodayIso } from '../../astro/time';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign } from '../../i18n/translations';
@@ -35,8 +35,8 @@ export const DashaTransitLabView: React.FC<DashaTransitLabViewProps> = ({
       <div className="oj-page-header-card">
         <div className="oj-header-badge">
           {isHi
-            ? 'फेज़ 3 · उन्नत दशा एवं गोचर शोध प्रयोगशाला (Module 5)'
-            : 'Phase 3 · Advanced Dasha & Transit Laboratory (Module 5)'}
+            ? 'उन्नत दशा एवं गोचर तुलना केंद्र'
+            : 'Advanced Dasha & Transit Research'}
         </div>
         <h1 className="oj-page-title">
           {isHi
@@ -221,8 +221,8 @@ export const DashaTransitLabView: React.FC<DashaTransitLabViewProps> = ({
             <Compass size={16} style={{ color: 'var(--accent)' }} />
             <span>
               {isHi
-                ? `पुनर्निर्मित ग्रहीय स्नैपशॉट (${lab.targetDateIso} · ${lab.targetTimeStr})`
-                : `Rebuilt Ephemeris Snapshot (${lab.targetDateIso} · ${lab.targetTimeStr})`}
+                ? `पुनर्निर्मित ग्रहीय स्नैपशॉट (${formatDateDmy(lab.targetDateIso)} · ${lab.targetTimeStr})`
+                : `Rebuilt Ephemeris Snapshot (${formatDateDmy(lab.targetDateIso)} · ${lab.targetTimeStr})`}
             </span>
           </h3>
           <div style={{ marginBottom: '10px', fontSize: '12.5px', color: 'var(--text-muted)', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>

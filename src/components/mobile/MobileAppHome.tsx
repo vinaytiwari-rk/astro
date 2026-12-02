@@ -418,7 +418,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
         </div>
         <div className="mob-oracle-banner-body">
           <div className="mob-oracle-banner-tag">
-            {mh.prashnaNatalBadge}
+            {mh.natalOracleBadge}
           </div>
           <div className="mob-oracle-banner-title">
             {mh.askOracleTitle}

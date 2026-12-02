@@ -672,13 +672,9 @@ export const DropdownNavHeader: React.FC<DropdownNavHeaderProps> = ({
                   onMouseLeave={handleMenuMouseLeave}
                   style={getDropdownMenuInlineStyle()}
                 >
-                  <button type="button" onClick={() => handleLinkClick('prasna-marga')}>
-                    <strong>{isHi ? 'प्रश्न मार्ग (Prasna Marga)' : 'Prasna Marga (Horary)'}</strong>
-                    <span className="oj-dd-sub">{isHi ? 'आरूढ़ लग्न, त्रिसफुट, अष्टमंगल प्रश्न व तात्कालिक फल' : 'Arudha, Trisphuta, Ashtamangala & Horary'}</span>
-                  </button>
                   <button type="button" onClick={() => handleLinkClick('medical-astrology')}>
                     <strong>{isHi ? 'चिकित्सा फलित (Medical Astrology)' : 'Medical Astrology & Tridosha'}</strong>
-                    <span className="oj-dd-sub">{isHi ? 'रोग परीक्षा, वात-पित्त-कफ त्रिदोष व बाधक स्थान' : 'Tridosha Roga Prasna & Organ Vulnerability'}</span>
+                    <span className="oj-dd-sub">{isHi ? 'रोग परीक्षण, वात-पित्त-कफ त्रिदोष व बाधक स्थान' : 'Tridosha Constitution & Organ Vulnerability'}</span>
                   </button>
                   <button type="button" onClick={() => handleLinkClick('beeja-kshetra')}>
                     <strong>{isHi ? 'बीज एवं क्षेत्र स्फुट (Beeja & Kshetra Sphuta)' : 'Beeja & Kshetra Sphutas'}</strong>
@@ -791,7 +787,7 @@ export const DropdownNavHeader: React.FC<DropdownNavHeaderProps> = ({
                     <span className="oj-dd-sub">{isHi ? 'हस्त रेखाएं, पर्वत व मत्स्य-त्रिशूल चिन्ह' : 'Palm Lines, Mounts & Sacred Marks'}</span>
                   </button>
                   <button type="button" onClick={() => handleLinkClick('life-event-timing')}>
-                    <strong>{isHi ? 'सटीक घटना-काल (Life Event Timing)' : 'Life Event Timing Engine'}</strong>
+                    <strong>{isHi ? 'सटीक घटना-काल (Life Event Timing)' : 'Life Event Timing'}</strong>
                     <span className="oj-dd-sub">{isHi ? 'विवाह, संतान, पदोन्नति, विदेश कब?' : 'Exact Marriage, Career & Progeny Windows'}</span>
                   </button>
                   <button type="button" onClick={() => handleLinkClick('classical-doshas')}>
@@ -801,10 +797,6 @@ export const DropdownNavHeader: React.FC<DropdownNavHeaderProps> = ({
                   <button type="button" onClick={() => handleLinkClick('muhurta')}>
                     <strong>{isHi ? 'शुभ मुहूर्त फाइंडर (90 Days)' : 'Auspicious Muhurta Finder'}</strong>
                     <span className="oj-dd-sub">{isHi ? 'विवाह, गृह प्रवेश, वाहन, व्यापार मुहूर्त' : 'Marriage, House, Vehicle & Business'}</span>
-                  </button>
-                  <button type="button" onClick={() => handleLinkClick('prashna')}>
-                    <strong>{isHi ? 'केपी प्रश्न कुण्डली (1–249)' : 'KP Prashna Horary (1–249)'}</strong>
-                    <span className="oj-dd-sub">{isHi ? 'तात्कालिक प्रश्न: हाँ/ना/सशर्त उत्तर' : 'Instant Yes/No/Conditional Outcome'}</span>
                   </button>
                   <button type="button" onClick={() => handleLinkClick('btr')}>
                     <strong>{isHi ? 'जन्म समय संशोधन (BTR)' : 'Birth Time Rectification (BTR)'}</strong>

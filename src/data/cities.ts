@@ -598,17 +598,17 @@ export const DEFAULT_SETTINGS: CalcSettings = {
   horaMode: 'parashara',
 };
 
-export function createNowPrashnaInput(): BirthInput {
+export function createNewNativeDraft(): BirthInput {
   const now = new Date();
-  const istOffset = 330; // Default to New Delhi IST for quick Prashna, or browser local
+  const istOffset = 330;
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
   const pad = (n: number) => String(n).padStart(2, '0');
   const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
   return {
-    id: 'sample-prashna',
-    name: 'Current Moment (Prashna)',
+    id: `kundli-${Date.now()}`,
+    name: 'New Native',
     gender: 'other',
     date,
     time,
@@ -618,7 +618,7 @@ export function createNowPrashnaInput(): BirthInput {
     country: 'India',
     latitude: 28.6139,
     longitude: 77.209,
-    notes: 'Live Prashna chart computed for current system time.',
+    notes: 'New birth chart entry.',
   };
 }
 

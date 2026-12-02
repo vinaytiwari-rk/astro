@@ -41,7 +41,7 @@ import { computeBhriguSaralPaddhati } from './bhriguSaralPaddhati';
 import { computeKpFourStepReport } from './kpFourStepEngine';
 import { computeLalKitabSystemReport } from './lalKitabSystem';
 import { computeBhavarthaRatnakaraReport } from './bhavarthaRatnakara';
-import { computeDashaBhuktiMutualAxis } from './dashaPrashna';
+import { computeDashaBhuktiMutualAxis } from './dashaAnalysis';
 import type {
   DashaPrediction,
   DivisionalPredictionItem,

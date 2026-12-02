@@ -17,7 +17,7 @@ import {
   getAifasYoginiMaha,
   getAifasYoginiSub,
 } from '../../astro/predictions/aifasYoginiDashaKb';
-import { predictDashaDetail } from '../../astro/predictions/dashaPrashna';
+import { predictDashaDetail } from '../../astro/predictions/dashaAnalysis';
 import { getDashaCombinationInsight } from '../../astro/predictions/dashaCombinations81';
 import {
   computePropheticDashaEvents,

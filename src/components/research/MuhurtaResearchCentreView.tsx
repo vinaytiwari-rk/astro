@@ -43,8 +43,8 @@ export const MuhurtaResearchCentreView: React.FC<MuhurtaResearchCentreViewProps>
       <div className="oj-page-header-card">
         <div className="oj-header-badge">
           {isHi
-            ? 'फेज़ 3 · उन्नत पंचांग एवं मुहूर्त शोध केंद्र (Module 6)'
-            : 'Phase 3 · Advanced Panchang & Muhurta Centre (Module 6)'}
+            ? 'उन्नत पंचांग एवं मुहूर्त केंद्र'
+            : 'Advanced Panchang & Muhurta Centre'}
         </div>
         <h1 className="oj-page-title">
           {isHi

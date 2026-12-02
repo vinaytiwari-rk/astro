@@ -53,7 +53,6 @@ import {
   localizeDashaDetailHi,
   localizeMatchResultHi,
   localizePredictionReportHi,
-  localizePrashnaHi,
   localizeSpecializedSuiteHi,
 } from '../../i18n/hindiPredictions';
 import {
@@ -69,9 +68,7 @@ import { getBhavesha144Entry } from '../predictions/bhavesha144';
 import { inspectCustomDrishti } from '../predictions/drishtiPredictions';
 import {
   predictDashaDetail,
-  analyzePrashnaChart,
-  getKpHoraryLongitude,
-} from '../predictions/dashaPrashna';
+} from '../predictions/dashaAnalysis';
 import { generatePredictionReport } from '../predictions/engine';
 import { computePatrikaBookData } from '../predictions/patrikaBook';
 import { inspectHypotheticalNakshatra } from '../predictions/planetInNakshatra';
@@ -659,20 +656,6 @@ describe('Jyotish Hora Astronomical & Vedic Engine', () => {
     expect(dashaPred.score).toBeGreaterThanOrEqual(25);
     expect(dashaPred.activatedHouses.length).toBeGreaterThan(0);
     expect(dashaPred.d9AndD10Note.length).toBeGreaterThan(0);
-
-    expect(getKpHoraryLongitude(1)).toBe(0);
-    expect(getKpHoraryLongitude(249)).toBeGreaterThan(355);
-
-    const prashna = analyzePrashnaChart(
-      vivekChart,
-      'Will this career promotion succeed?',
-      'career',
-      108
-    );
-    expect(prashna.queryHouse).toBe(10);
-    expect(prashna.horaryAscSign).toBeDefined();
-    expect(prashna.outcomeScore).toBeGreaterThanOrEqual(20);
-    expect(prashna.tajikaYoga.length).toBeGreaterThan(0);
   });
 
   it('computes Avasthas, Upagrahas, Ashtottari/Narayana/Sudarshana, BTR, Muhurta Finder, 10-Yr Calendar & i18n', () => {
@@ -754,12 +737,6 @@ describe('Jyotish Hora Astronomical & Vedic Engine', () => {
       'mahadasha'
     );
     expect(hiDasha.mdSummary).toMatch(/[\u0900-\u097F]/);
-
-    const hiPrashna = localizePrashnaHi(
-      analyzePrashnaChart(chart, 'Career check', 'career'),
-      chart
-    );
-    expect(hiPrashna.tajikaDetail).toMatch(/[\u0900-\u097F]/);
 
     const livingMatchPartner = calculateChart(SAMPLE_CHARTS[4], DEFAULT_SETTINGS);
     const hiMatch = localizeMatchResultHi(

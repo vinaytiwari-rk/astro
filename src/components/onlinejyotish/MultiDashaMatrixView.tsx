@@ -299,7 +299,7 @@ export const MultiDashaMatrixView: React.FC<MultiDashaMatrixViewProps> = ({
             {trSign(activeChara?.signIndex || 0, lang)} ({activeChara?.signName})
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px' }}>
-            {isHi ? 'अवधि:' : 'Span:'} <strong>{activeChara?.years} वर्ष ({activeChara?.startDate || (activeChara?.startMs ? new Date(activeChara.startMs).getFullYear() : '')}–{activeChara?.endDate || (activeChara?.endMs ? new Date(activeChara.endMs).getFullYear() : '')})</strong>
+            {isHi ? 'अवधि:' : 'Span:'} <strong>{activeChara?.years} {isHi ? 'वर्ष' : 'yrs'} ({activeChara?.startDate ? formatDateDmy(activeChara.startDate) : (activeChara?.startMs ? new Date(activeChara.startMs).getFullYear() : '')} – {activeChara?.endDate ? formatDateDmy(activeChara.endDate) : (activeChara?.endMs ? new Date(activeChara.endMs).getFullYear() : '')})</strong>
           </div>
 
           <div style={{ height: '6px', background: 'var(--bg-subtle)', borderRadius: '9999px', overflow: 'hidden', marginBottom: '8px' }}>
@@ -307,9 +307,9 @@ export const MultiDashaMatrixView: React.FC<MultiDashaMatrixViewProps> = ({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)' }}>
-            <span>{activeChara?.startDate || (activeChara?.startMs ? new Date(activeChara.startMs).getFullYear() : '')}</span>
+            <span>{activeChara?.startDate ? formatDateDmy(activeChara.startDate) : (activeChara?.startMs ? new Date(activeChara.startMs).getFullYear() : '')}</span>
             <span>{isHi ? 'चर दृष्टि सक्रिय' : 'Chara Drishti'}</span>
-            <span>{activeChara?.endDate || (activeChara?.endMs ? new Date(activeChara.endMs).getFullYear() : '')}</span>
+            <span>{activeChara?.endDate ? formatDateDmy(activeChara.endDate) : (activeChara?.endMs ? new Date(activeChara.endMs).getFullYear() : '')}</span>
           </div>
         </div>
 
@@ -344,9 +344,9 @@ export const MultiDashaMatrixView: React.FC<MultiDashaMatrixViewProps> = ({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)' }}>
-            <span>{activeAshtottari?.startDate}</span>
+            <span>{activeAshtottari?.startDate ? formatDateDmy(activeAshtottari.startDate) : ''}</span>
             <span>108-वर्षीय</span>
-            <span>{activeAshtottari?.endDate}</span>
+            <span>{activeAshtottari?.endDate ? formatDateDmy(activeAshtottari.endDate) : ''}</span>
           </div>
         </div>
 
@@ -384,9 +384,9 @@ export const MultiDashaMatrixView: React.FC<MultiDashaMatrixViewProps> = ({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)' }}>
-            <span>{activeKalachakra?.startDate}</span>
+            <span>{activeKalachakra?.startDate ? formatDateDmy(activeKalachakra.startDate) : ''}</span>
             <span>{isHi ? activeKalachakra?.gatiHi : activeKalachakra?.gati}</span>
-            <span>{activeKalachakra?.endDate}</span>
+            <span>{activeKalachakra?.endDate ? formatDateDmy(activeKalachakra.endDate) : ''}</span>
           </div>
         </div>
 
@@ -421,9 +421,9 @@ export const MultiDashaMatrixView: React.FC<MultiDashaMatrixViewProps> = ({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)' }}>
-            <span>{activeMandook?.startDate}</span>
+            <span>{activeMandook?.startDate ? formatDateDmy(activeMandook.startDate) : ''}</span>
             <span>H{activeMandook?.houseFromLagna}</span>
-            <span>{activeMandook?.endDate}</span>
+            <span>{activeMandook?.endDate ? formatDateDmy(activeMandook.endDate) : ''}</span>
           </div>
         </div>
       </div>

@@ -50,7 +50,7 @@ export const CalculationAuditView: React.FC<CalculationAuditViewProps> = ({
   );
 
   return (
-    <div className="oj-page-container" style={{ maxWidth: '1240px', margin: '0 auto', padding: '16px' }}>
+    <div className="oj-page-container" style={{ width: '100%', maxWidth: '100%', padding: '16px', boxSizing: 'border-box' }}>
       <div className="oj-page-header-card">
         <div className="oj-header-badge-row">
           <span className="oj-badge-pill">

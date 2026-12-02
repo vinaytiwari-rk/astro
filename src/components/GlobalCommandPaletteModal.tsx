@@ -46,7 +46,7 @@ export const COMMAND_REGISTRY: CommandPaletteItem[] = [
   {
     id: 'event-intelligence',
     titleHi: 'संयुक्त जीवन घटना फलादेश (+ कारण व्याख्या)',
-    titleEn: 'Combined Event Prediction Engine (+ Why Explanation)',
+    titleEn: 'Combined Event Prediction (+ Why Explanation)',
     descriptionHi: 'जन्म कुंडली + दशा + गोचर + वर्ग पुष्टि द्वारा घटना संभावना व विरोधी संकेतों का कारण',
     descriptionEn: 'Synthesizes Natal, Dasha, Gochar & Varga scores with inspectable reasons & counter-signals',
     categoryHi: 'कोर शोध प्रयोगशाला',
@@ -399,7 +399,7 @@ export const COMMAND_REGISTRY: CommandPaletteItem[] = [
   {
     id: 'sade-sati',
     titleHi: 'शनि साढ़े साती एवं ढैया संपूर्ण विश्लेषण',
-    titleEn: 'Shani Sade Sati & Dhaiya Engine',
+    titleEn: 'Shani Sade Sati & Dhaiya Analysis',
     descriptionHi: 'साढ़े साती के तीनों चरण, चांदी/सोना/तांबा/लोहा पाया एवं शास्त्रीय उपाय',
     descriptionEn: 'Saturn 7.5 year cycle across 3 phases with Paya and classical upayas',
     categoryHi: 'गोचर एवं संचरण',
@@ -493,18 +493,6 @@ export const COMMAND_REGISTRY: CommandPaletteItem[] = [
     keywords: ['panchang', 'tithi', 'choghadiya', 'rahu kalam', 'muhurta', 'पंचांग', 'चौघड़िया'],
     targetView: 'daily-panchanga',
     iconType: 'calendar',
-  },
-  {
-    id: 'prasna-marga',
-    titleHi: 'प्रश्न मार्ग एवं दैवज्ञ वल्लभ (Horary Astrology)',
-    titleEn: 'Prasna Marga & Horary Workstation',
-    descriptionHi: 'तात्कालिक प्रश्न कुंडली, आरूढ़, उदयारूढ़ एवं कार्य सिद्धि योग',
-    descriptionEn: 'Instant horary chart, Arudha, and classical query fulfillment yogas',
-    categoryHi: 'पंचांग व मुहूर्त',
-    categoryEn: 'Panchang & Muhurta',
-    keywords: ['prashna', 'horary', 'prasna marga', 'query', 'प्रश्न'],
-    targetView: 'prasna-marga',
-    iconType: 'compass',
   },
   {
     id: 'life-dossier',

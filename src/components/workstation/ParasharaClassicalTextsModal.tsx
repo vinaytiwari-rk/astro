@@ -164,7 +164,7 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
             className={`av-classical-tab-btn ${activeTab === 'yogas' ? 'is-active' : ''}`}
           >
             <Sparkles size={14} />
-            <span>1001 Classical Yogas Engine</span>
+            <span>1001 Classical Yogas</span>
           </button>
           <button
             type="button"
@@ -287,7 +287,7 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
                       </div>
                       {selectedYoga.ruleCode && (
                         <div style={{ marginTop: 8, fontSize: 11, fontFamily: 'monospace', background: 'rgba(0,0,0,0.06)', padding: '2px 8px', borderRadius: 4, display: 'inline-block' }}>
-                          Classical Engine Rule: {selectedYoga.ruleCode}
+                          Classical Rule ID: {selectedYoga.ruleCode}
                         </div>
                       )}
                     </div>

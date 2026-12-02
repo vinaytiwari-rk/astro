@@ -47,13 +47,13 @@ export const CombinedEventPredictionView: React.FC<
       <div className="oj-page-header-card">
         <div className="oj-header-badge">
           {isHi
-            ? 'फेज़ 1 · संयुक्त भविष्यवाणी व स्पष्टीकरण इंजन (Module 2)'
-            : 'Phase 1 · Prediction Intelligence & Explanation Engine (Module 2)'}
+            ? 'समेकित जीवन घटना विश्लेषण'
+            : 'Integrated Life Event Analysis'}
         </div>
         <h1 className="oj-page-title">
           {isHi
             ? 'संयुक्त जीवन घटना फलादेश एवं कारण विश्लेषण'
-            : 'Combined Event Prediction Engine & Transparent Explanation'}
+            : 'Combined Event Prediction & Transparent Explanation'}
         </h1>
         <p className="oj-page-subtitle">
           {isHi

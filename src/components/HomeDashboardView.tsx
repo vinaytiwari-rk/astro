@@ -284,7 +284,6 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
     { id: 'lalkitab', titleEn: 'Lal Kitab & Debt', titleHi: 'लाल किताब व ऋण', icon: <Flame size={18} />, onClick: () => onNavigate('predictions', 'branchesNumerology', 'lal_kitab') },
     { id: 'kp', titleEn: 'KP System & Cusps', titleHi: 'KP पध्दति व भाव', icon: <Layers size={18} />, onClick: () => onNavigate('predictions', 'branchesNumerology', 'kp') },
     { id: 'varsha', titleEn: 'Varshaphal (Tajika)', titleHi: 'वर्षफल व मुंथा', icon: <Sun size={18} />, onClick: () => onNavigate('predictions', 'branchesNumerology', 'varshaphal') },
-    { id: 'prashna', titleEn: 'Prashna Horary', titleHi: 'प्रश्न कुंडली (1–249)', icon: <HelpCircle size={18} />, onClick: () => onNavigate('prashna') },
     { id: 'gems', titleEn: 'Gemstones & Rudraksha', titleHi: 'रत्न व रुद्राक्ष', icon: <Gem size={18} />, onClick: () => onNavigate('astro_tools', 'gems_rudraksha') },
   ];
 

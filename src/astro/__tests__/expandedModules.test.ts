@@ -2,12 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { calculateChart } from '../calculator';
 import { DEFAULT_SETTINGS, SAMPLE_CHARTS } from '../../data/cities';
 import { computeBhriguChakraAndNadiAmsas } from '../predictions/bhriguChakraPaddhati';
-import { computeTajikaAndKeralaPrashna } from '../prashnaTajika';
 import { computeTransitCalendar365 } from '../transitCalendar365';
 import { computeFinancialAstrology } from '../financialAstrology';
 import { computeSamudrikaShastra } from '../samudrikaShastra';
 
-describe('Expanded Astrological Modules (BNN/BCP, Tajika Prashna, Transit Calendar, Financial & Samudrika)', () => {
+describe('Expanded Astrological Modules (BNN/BCP, Transit Calendar, Financial & Samudrika)', () => {
   const chart = calculateChart(SAMPLE_CHARTS[0], DEFAULT_SETTINGS);
 
   it('computes Bhrigu Chakra Paddhati (BCP) 120-Year Wheel and Deva Keralam 150 Nadi Amsas', () => {
@@ -32,24 +31,6 @@ describe('Expanded Astrological Modules (BNN/BCP, Tajika Prashna, Transit Calend
 
     expect(report.moonNadiAmsa.amsaNumber).toBeGreaterThanOrEqual(1);
     expect(report.moonNadiAmsa.amsaNumber).toBeLessThanOrEqual(150);
-  });
-
-  it('computes Tajika Neelakanthi 16-Yogas and Kerala Prashna Marga Arudha', () => {
-    const tajika = computeTajikaAndKeralaPrashna(chart, 'career_job', 'Will I get promoted?');
-
-    expect(tajika.theme).toBe('career_job');
-    expect(tajika.karyeshaHouse).toBe(10);
-    expect(tajika.lagnesha).toBeTruthy();
-    expect(tajika.karyesha).toBeTruthy();
-    expect(tajika.primaryYoga).toBeDefined();
-    expect(tajika.probabilityScore).toBeGreaterThanOrEqual(0);
-    expect(tajika.probabilityScore).toBeLessThanOrEqual(100);
-
-    // Kerala Prashna Marga
-    expect(tajika.keralaPrashnaMarga.arudhaSignName).toBeTruthy();
-    expect(tajika.keralaPrashnaMarga.badhakaSignName).toBeTruthy();
-    expect(tajika.keralaPrashnaMarga.badhakaLord).toBeTruthy();
-    expect(tajika.keralaPrashnaMarga.deepaLakshanaHi).toMatch(/[\u0900-\u097F]/);
   });
 
   it('computes Personalized 365-Day Transit Calendar & Heatmap with Chandrashtama detection', () => {

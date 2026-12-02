@@ -13,10 +13,8 @@ import { computeSudarshanaChakra, computeAdvancedDashas } from '../advancedDasha
 import { computeYoginiDasha } from '../dasha';
 import { computeCharaDasha } from '../jaimini';
 import { findAuspiciousMuhurtas } from '../muhurtaFinder';
-import { computePrashnaKP } from '../prashnaKP';
 import { computeComprehensiveNadiReport } from '../nadiAstrology';
 import { computeBhriguChakraAndNadiAmsas } from '../predictions/bhriguChakraPaddhati';
-import { computeTajikaAndKeralaPrashna } from '../prashnaTajika';
 import { computeFinancialAstrology } from '../financialAstrology';
 import { computeSamudrikaShastra } from '../samudrikaShastra';
 import { computeTransitCalendar365 } from '../transitCalendar365';
@@ -103,7 +101,7 @@ describe('Advanced Views and Calculation Engines Sanity Test', () => {
     const advDasha = computeAdvancedDashas(chart);
     expect(advDasha.ashtottari.length).toBeGreaterThan(0);
 
-    // 10. Muhurta & Prashna & Nadi
+    // 10. Muhurta & Nadi
     const muhurta = findAuspiciousMuhurtas({
       purpose: 'marriage',
       startDate: '2026-11-18',
@@ -114,17 +112,11 @@ describe('Advanced Views and Calculation Engines Sanity Test', () => {
     });
     expect(muhurta).toBeDefined();
 
-    const prashna = computePrashnaKP(chart, 108, 'job_career');
-    expect(prashna).toBeDefined();
-
     const nadi = computeComprehensiveNadiReport(chart);
     expect(nadi).toBeDefined();
 
     const bcp = computeBhriguChakraAndNadiAmsas(chart);
     expect(bcp).toBeDefined();
-
-    const tajikaPrashna = computeTajikaAndKeralaPrashna(chart, 'career_job');
-    expect(tajikaPrashna).toBeDefined();
 
     // 11. Financial, Samudrika & Transit Calendar
     const fin = computeFinancialAstrology(chart);

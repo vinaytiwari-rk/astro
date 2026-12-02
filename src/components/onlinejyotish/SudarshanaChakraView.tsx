@@ -31,7 +31,7 @@ export const SudarshanaChakraView: React.FC<SudarshanaChakraViewProps> = ({
   }, [chart, targetYear]);
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1280px', margin: '0 auto' }}>
+    <div style={{ padding: '18px', width: '100%', boxSizing: 'border-box' }}>
       {/* Header */}
       <div style={{ marginBottom: '20px' }}>
         <div

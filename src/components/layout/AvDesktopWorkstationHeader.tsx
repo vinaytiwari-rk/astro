@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { expandPranaDasha, expandSookshmaDasha, findActiveDashaPath } from '../../astro/dasha';
 import { parseGeovisionChartXml, serializeChartToGeovisionXml } from '../../astro/geovisionXml';
+import { formatDateDmy } from '../../astro/time';
 import type { AyanamsaId, BirthInput, CalcSettings, ChartData, ChartStyle } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LANGUAGE_LABELS, trPlanet, trSign, type AppLanguage } from '../../i18n/translations';
@@ -331,9 +332,8 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: isHi ? 'कोटा चक्र व दुर्ग पथ' : 'Kota Chakra (Fortress Chart)', onClick: () => onNavigate('kota-ayurdaya') },
                 ])}
 
-                {renderAccordionSection('charts_annual', isHi ? 'वार्षिक, युगल व प्रश्न' : 'Annual, Composite & Horary', [
+                {renderAccordionSection('charts_annual', isHi ? 'वार्षिक एवं युगल चक्र' : 'Annual & Composite Charts', [
                   { label: isHi ? 'वर्षफल (ताजिक वार्षिक कुंडली)' : 'Varshaphala (Tajika Solar Return)', onClick: () => onNavigate('varshaphala') },
-                  { label: isHi ? 'प्रश्न कुंडली कार्यशाला' : 'Prashna Horary Workstation', onClick: () => onNavigate('prashna') },
                   { label: isHi ? 'युगल मिलान व संयुक्त चक्र' : 'Couple Compatibility Composite', shortcut: 'F7', onClick: () => { onNavigate('workstation'); onSelectWorksheet('matchmaking'); } },
                   { label: isHi ? '4-स्क्रीन ज्योतिषी स्प्लिट स्टूडियो' : '4-Screen Astrologer Split Studio', onClick: () => onNavigate('split-studio') },
                 ])}
@@ -393,8 +393,8 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: isHi ? '81 महादशा-अंतर्दशा संयोजन' : '81 Condensed Dasha Matrix', onClick: () => onNavigate('dasha-matrix-81') },
                 ])}
 
-                {renderAccordionSection('dashas_rashi', isHi ? 'काल-निर्णय, दशा-गोचर लैब व गोचर' : 'Timing, Dasha Lab & Transit Cycles', [
-                  { label: isHi ? 'उन्नत दशा एवं गोचर शोध लैब' : 'Advanced Dasha & Transit Laboratory', badge: 'Phase 3', badgeColor: '#0ea5e9', highlight: true, onClick: () => onNavigate('dasha-transit-lab') },
+                {renderAccordionSection('dashas_rashi', isHi ? 'काल-निर्णय, दशा-गोचर व संक्रांति' : 'Timing & Transit Cycles', [
+                  { label: isHi ? 'उन्नत दशा एवं गोचर विश्लेषण' : 'Advanced Dasha & Transit Analysis', highlight: true, onClick: () => onNavigate('dasha-transit-lab') },
                   { label: isHi ? 'सटीक घटना-काल ("कब क्या होगा?")' : 'Life Event Timing ("When will it happen?")', onClick: () => onNavigate('life-event-timing') },
                   { label: isHi ? 'साढ़े साती व ढैय्या गहन विश्लेषण' : 'Sade Sati & Dhaiya Deep Analysis', onClick: () => onNavigate('sade-sati') },
                   { label: isHi ? 'मुद्दा दशा (वार्षिक वर्षफल)' : 'Mudda Dasha (Annual Varshaphala)', onClick: () => onNavigate('varshaphala') },
@@ -416,11 +416,11 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             </button>
             {openMenu === 'predictions' && (
               <div className="av-menu-dropdown has-scroll" style={{ width: '320px' }}>
-                {renderAccordionSection('pred_oracle', isHi ? 'कोर शोध व संयुक्त फलादेश (Research Lab)' : 'Core Research & Combined Prediction', [
-                  { label: isHi ? 'प्रश्न व जन्म हाइब्रिड ओरेकल (23 डोमेन)' : 'Prashna & Natal Hybrid Oracle (23 Domains)', shortcut: 'F9', highlight: true, onClick: () => { onNavigate('workstation'); onSelectWorksheet('oracle'); } },
-                  { label: isHi ? 'ग्रह संबंध व क्रॉस-वर्ग अन्वेषक' : 'Planetary Relationship & Cross-Varga Explorer', badge: 'Research', badgeColor: '#0ea5e9', onClick: () => onNavigate('relationship-explorer') },
-                  { label: isHi ? 'संयुक्त जीवन घटना फलादेश (कारण सहित)' : 'Combined Event Engine (+ Why Explanation)', badge: 'Research', badgeColor: '#0ea5e9', onClick: () => onNavigate('event-intelligence') },
-                  { label: isHi ? 'जीवन घटना बनाम दशा-गोचर शोध प्रयोगशाला' : 'Life Events & Timing Research Lab', badge: 'Lab', badgeColor: '#10b981', onClick: () => onNavigate('timing-research-lab') },
+                {renderAccordionSection('pred_oracle', isHi ? 'समेकित फलादेश व शोध' : 'Integrated Prediction & Research', [
+                  { label: isHi ? 'समेकित जन्म कुंडली ओरेकल (23 क्षेत्र)' : 'Natal Chart Integrated Oracle (23 Domains)', shortcut: 'F9', highlight: true, onClick: () => { onNavigate('workstation'); onSelectWorksheet('oracle'); } },
+                  { label: isHi ? 'ग्रह संबंध व क्रॉस-वर्ग अन्वेषक' : 'Planetary Relationship & Cross-Varga Explorer', onClick: () => onNavigate('relationship-explorer') },
+                  { label: isHi ? 'संयुक्त जीवन घटना फलादेश (कारण सहित)' : 'Combined Life Event Forecast (+ Why)', onClick: () => onNavigate('event-intelligence') },
+                  { label: isHi ? 'जीवन घटना बनाम दशा-गोचर विश्लेषण' : 'Life Events & Historical Timing Review', onClick: () => onNavigate('timing-research-lab') },
                   { label: isHi ? 'शास्त्रीय व 1001 योग फलादेश' : 'Classical Yogas & Interpretations', onClick: () => onNavigate('predictions', 'parashara_interpretations') },
                   { label: isHi ? '360° जीवन मैट्रिक्स डॉसियर (16 आयाम)' : '360° Life Matrix Snapshot Dossier (16 Pillars)', onClick: () => onNavigate('predictions', 'deep_life') },
                 ])}
@@ -458,26 +458,25 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             {openMenu === 'muhurta' && (
               <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
                 {renderAccordionSection('tool_panchang', isHi ? 'पंचांग व शुभ मुहूर्त' : 'Panchang & Muhurta', [
-                  { label: isHi ? 'उन्नत पंचांग व मुहूर्त शोध केंद्र' : 'Advanced Panchang & Muhurta Centre', badge: 'Phase 3', badgeColor: '#0ea5e9', highlight: true, onClick: () => onNavigate('muhurta-research-centre') },
-                  { label: isHi ? 'द्रिक पंचांग कैलेंडर' : 'Drik Panchang Calendar', shortcut: 'F8', onClick: () => { onNavigate('workstation'); onSelectWorksheet('ephemeris_panchang'); } },
+                  { label: isHi ? 'उन्नत पंचांग व मुहूर्त केंद्र' : 'Advanced Panchang & Muhurta Centre', highlight: true, onClick: () => onNavigate('muhurta-research-centre') },
                   { label: isHi ? 'चौघड़िया मुहूर्त (दिन व रात)' : 'Choghadiya Timings (Day & Night)', onClick: () => onNavigate('choghadiya') },
                   { label: isHi ? 'होरा समय (24 ग्रह होरा चक्र)' : 'Hora Timings (24 Planetary Hours)', onClick: () => onNavigate('daily-panchanga') },
                   { label: isHi ? 'शुभ मुहूर्त व तिथि चयन' : 'Shubh Muhurta & Tithi Finder', onClick: () => onNavigate('muhurta') },
                 ])}
 
-                {renderAccordionSection('tool_compat', isHi ? 'कुंडली मिलान व संबंध शोध' : 'Compatibility & Matching Research', [
-                  { label: isHi ? 'गहन कुंडली तुलना व दशा-सिंक लैब' : 'Deep Kundali Comparison & Dasha Sync Lab', badge: 'Phase 3', badgeColor: '#0ea5e9', highlight: true, onClick: () => onNavigate('matching-research-lab') },
-                  { label: isHi ? 'सामान्य द्वि-कुंडली तुलना स्टूडियो' : 'Kundli Comparison Studio (Any 2 Charts)', badge: 'Compare', badgeColor: '#6366f1', onClick: () => onNavigate('kundli-comparison') },
+                {renderAccordionSection('tool_compat', isHi ? 'कुंडली मिलान व संबंध तुलना' : 'Compatibility & Chart Comparison', [
+                  { label: isHi ? 'गहन कुंडली मिलान व दशा सामंजस्य' : 'Deep Kundali Matching & Dasha Sync', highlight: true, onClick: () => onNavigate('matching-research-lab') },
+                  { label: isHi ? 'द्वि-कुंडली तुलना स्टूडियो (2 चार्ट)' : 'Kundli Comparison Studio (Any 2 Charts)', onClick: () => onNavigate('kundli-comparison') },
                   { label: isHi ? 'अष्टकूट गुण मिलान (36 गुण)' : '36-Guna Milan (Ashtakoota Matching)', onClick: () => onNavigate('marriage-matching', 'ashtakoota') },
                   { label: isHi ? 'दश कूट मिलान (10 Poruthams)' : '10-Porutham South Indian Matching', onClick: () => onNavigate('marriage-matching', 'dashakoota') },
                   { label: isHi ? 'युगल गोचर व संयुक्त कुंडली' : 'Partner Transits & Composite Chart', onClick: () => onNavigate('synastry') },
                 ])}
 
-                {renderAccordionSection('tool_verify', isHi ? 'गणना ऑडिट, बैकअप व उपकरण' : 'Calculation Audit & Client Tools', [
-                  { label: isHi ? 'खगोलीय व गणितीय गणना ऑडिट केंद्र' : 'Astro Calculation Audit Center (Invariants)', badge: 'Audit', badgeColor: '#059669', highlight: true, onClick: () => onNavigate('calculation-audit') },
+                {renderAccordionSection('tool_verify', isHi ? 'गणना सत्यापन, बैकअप व उपकरण' : 'Calculation Verification & Tools', [
+                  { label: isHi ? 'खगोलीय व गणितीय गणना सत्यापन केंद्र' : 'Astro Calculation Audit Center', highlight: true, onClick: () => onNavigate('calculation-audit') },
                   { label: isHi ? 'दैनिक व साप्ताहिक लाइव राशिफल फ़ीड' : 'Live Daily & Weekly Horoscope Feed', onClick: () => onNavigate('rashifal') },
                   { label: isHi ? 'शिशु नामकरण व नामाक्षर' : 'Newborn Baby Names & Nakshatra', onClick: () => onNavigate('baby-names') },
-                  { label: isHi ? 'जन्म समय संशोधन (BTR Engine)' : 'Birth Time Rectification (BTR Engine)', onClick: () => onNavigate('btr') },
+                  { label: isHi ? 'जन्म समय संशोधन (BTR)' : 'Birth Time Rectification (BTR)', onClick: () => onNavigate('btr') },
                   { label: isHi ? 'परामर्श डायरी व क्लाइंट नोट्स' : 'Client Consultation Diary', onClick: () => onNavigate('client-diary') },
                 ])}
               </div>
@@ -504,9 +503,9 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: 'Garga Hora by Sage Gargacharya', badge: '6 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('gargahora') },
                 ])}
 
-                {renderAccordionSection('class_yogas', isHi ? 'योग कोश, शोध पुस्तकालय व परीक्षण' : 'Yogas, Classical Rules & Testing', [
-                  { label: isHi ? '7-ग्रंथ शास्त्रीय नियम पुस्तकालय (लाइव)' : '7-Treatise Classical Rule Library', badge: 'Phase 2', badgeColor: '#0ea5e9', highlight: true, onClick: () => onNavigate('classical-library') },
-                  { label: isHi ? 'नियम परीक्षण व विरोधाभास जांच केंद्र' : 'Rule Testing & Conflict Audit Centre', badge: 'Test Lab', badgeColor: '#10b981', onClick: () => onNavigate('rule-testing-centre') },
+                {renderAccordionSection('class_yogas', isHi ? 'योग कोश व शास्त्रीय नियम' : 'Yogas & Classical Rules', [
+                  { label: isHi ? '7-ग्रंथ शास्त्रीय नियम पुस्तकालय' : '7-Treatise Classical Rule Library', highlight: true, onClick: () => onNavigate('classical-library') },
+                  { label: isHi ? 'नियम सत्यापन व योग तुलना' : 'Rule Testing & Yoga Verification', onClick: () => onNavigate('rule-testing-centre') },
                   { label: '1,001 Classical Parashara Yogas', badge: '1001 Yogas', badgeColor: '#10b981', onClick: () => openClassicalReader('yogas') },
                   { label: isHi ? 'ग्रह कारकत्व व नैसर्गिक गुण' : 'Planetary Significations (Graha Karakas)', onClick: () => openClassicalReader('significations', 'Graha') },
                   { label: isHi ? 'द्वादश भाव कारकत्व' : 'House Significations (Bhava Karakas)', onClick: () => openClassicalReader('significations', 'Bhava') },
@@ -543,8 +542,8 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 ])}
 
                 {renderAccordionSection('opt_quick', isHi ? 'त्वरित उपकरण व अपडेट' : 'Quick Tools & Updates', [
-                  { label: isHi ? 'स्थान व अक्षांश बदलें' : 'Change Location / City', shortcut: 'F8', onClick: onOpenEditor },
-                  { label: isHi ? 'समय सुधार स्टेपर टूल (+/-)' : 'Time Stepper Tool (+/-)', shortcut: 'F9', onClick: () => onStepBirthSeconds(60) },
+                  { label: isHi ? 'स्थान व अक्षांश बदलें' : 'Change Location / City', onClick: onOpenEditor },
+                  { label: isHi ? 'समय सुधार स्टेपर टूल (+/-)' : 'Time Stepper Tool (+/-)', onClick: () => onStepBirthSeconds(60) },
                   ...(onCheckUpdates
                     ? [{ label: isHi ? 'ऐप अपडेट जांचें (Check Update)' : 'Check for App Updates', highlight: true, onClick: onCheckUpdates }]
                     : []),
@@ -693,7 +692,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             >
               {profiles.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({p.date}, {p.time} · {p.city})
+                  {p.name} ({formatDateDmy(p.date)}, {p.time} · {p.city})
                 </option>
               ))}
             </select>
@@ -874,7 +873,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
       <div className="av-strip-row" style={{ padding: '3px 10px', fontSize: '11px', background: 'var(--bg-subtle)' }}>
         <div className="av-strip-metrics">
           <span>
-            <strong>{activeInput.name}</strong> · {activeInput.date} · {activeInput.time} · {activeInput.city}
+            <strong>{activeInput.name}</strong> · {formatDateDmy(activeInput.date)} · {activeInput.time} · {activeInput.city}
           </span>
           <span>
             <strong>Asc:</strong> {trSign(chart.ascendant.signIndex, lang)} {chart.ascendant.shortDms}

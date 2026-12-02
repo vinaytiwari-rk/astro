@@ -20,8 +20,7 @@ export type MainTab =
   | 'tools'
   | 'astro_tools'
   | 'match'
-  | 'hub'
-  | 'prashna';
+  | 'hub';
 
 export interface RouteRequest {
   tab: MainTab;

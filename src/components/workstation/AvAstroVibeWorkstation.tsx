@@ -4,7 +4,6 @@ import type { AppLanguage } from '../../i18n/translations';
 import { DashaView } from '../DashaView';
 import { AvRasiPane, AvVargaPane } from './AvChartPaneWidget';
 import {
-  EphemerisWorksheet,
   MatchmakingWorksheet,
   ResearchAndSystemsWorksheet,
   VargasWorksheet,
@@ -135,10 +134,6 @@ export const AvAstroVibeWorkstation: React.FC<AvAstroVibeWorkstationProps> = ({
           settings={settings}
           lang={lang}
         />
-      )}
-
-      {activeWorksheet === 'ephemeris_panchang' && (
-        <EphemerisWorksheet chart={chart} settings={settings} lang={lang} />
       )}
 
       {activeWorksheet === 'oracle' && (

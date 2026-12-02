@@ -1,9 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { findAuspiciousMuhurtas, type MuhurtaPurpose } from '../../astro/muhurtaFinder';
-import { computePrashnaKP, type PrashnaCategory } from '../../astro/prashnaKP';
 import { computeComprehensiveNadiReport } from '../../astro/nadiAstrology';
 import { computeBhriguChakraAndNadiAmsas } from '../../astro/predictions/bhriguChakraPaddhati';
-import { computeTajikaAndKeralaPrashna, type PrashnaTheme } from '../../astro/prashnaTajika';
 import { formatDateDmy, getLocalTodayIso } from '../../astro/time';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -15,7 +13,6 @@ import {
   CheckCircle2,
   Compass,
   Flame,
-  HelpCircle,
   Layers,
   Printer,
   Shield,
@@ -26,14 +23,14 @@ import {
 
 interface MuhurtaPrashnaViewProps {
   chart: ChartData;
-  initialTab?: 'muhurta' | 'prashna' | 'nadi';
+  initialTab?: 'muhurta' | 'nadi';
 }
 
 export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, initialTab = 'muhurta' }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
-  const [activeTab, setActiveTab] = useState<'muhurta' | 'prashna' | 'nadi'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'muhurta' | 'nadi'>(initialTab === 'nadi' ? 'nadi' : 'muhurta');
 
   // Muhurta State
   const [purpose, setPurpose] = useState<MuhurtaPurpose>('marriage');
@@ -55,29 +52,6 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
     });
   }, [purpose, startDate, daysCount, chart.input, natalMoon]);
 
-  // KP Prashna State
-  const [horaryNum, setHoraryNum] = useState(108);
-  const [prashnaCat, setPrashnaCat] = useState<PrashnaCategory>('job_career');
-  const [tajikaTheme, setTajikaTheme] = useState<PrashnaTheme>('career_job');
-  const [questionText, setQuestionText] = useState('Will I get the new job offer this month?');
-
-  const prashnaReport = useMemo(() => {
-    return computePrashnaKP({
-      horaryNumber: horaryNum,
-      question: questionText,
-      category: prashnaCat,
-      questionDate: getLocalTodayIso(chart.input.timezone),
-      questionTime: new Date().toTimeString().slice(0, 8),
-      latitude: chart.input.latitude,
-      longitude: chart.input.longitude,
-      timezone: chart.input.timezone,
-    });
-  }, [horaryNum, questionText, prashnaCat, chart.input]);
-
-  const tajikaReport = useMemo(() => {
-    return computeTajikaAndKeralaPrashna(chart, tajikaTheme, questionText);
-  }, [chart, tajikaTheme, questionText]);
-
   // Nadi Reports (14 Agastya Kandams + BCP + Deva Keralam 150 Amsas)
   const nadiReport = useMemo(() => computeComprehensiveNadiReport(chart), [chart]);
   const bcpReport = useMemo(() => computeBhriguChakraAndNadiAmsas(chart), [chart]);
@@ -86,16 +60,16 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
   const activeBcpForecast = bcpReport.timeline120Years[selectedBcpAge] || bcpReport.currentYearForecast;
 
   return (
-    <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
+    <div style={{ padding: '20px', width: '100%', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
         <div>
           <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: 'var(--text)' }}>
-            {isHi ? 'मुहूर्त महा-इंजन, प्रश्न तंत्र एवं नाड़ी ज्योतिष' : 'Electional Muhurta, Prashna Tantra & Nadi Shastra'}
+            {isHi ? 'मुहूर्त चयन एवं नाड़ी ज्योतिष केंद्र' : 'Electional Muhurta & Nadi Shastra'}
           </h2>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
             {isHi
-              ? 'विवाह त्रिबल शुद्धि, ताजिक षोडश योग (इत्थशाल), केरल प्रश्न मार्ग, भृगु चक्र पद्धति व देव केरळम् 150 नाड़ी अंश'
-              : 'Tribal Shuddhi Vivaha Muhurta, Tajika 16 Yogas (Ithasala), Kerala Prashna, Bhrigu Chakra Paddhati & Deva Keralam 150 Nadi Amsas'}
+              ? 'विवाह त्रिबल शुद्धि, पंचांग शोधन, भृगु चक्र पद्धति एवं देव केरळम् 150 नाड़ी अंश'
+              : 'Tribal Shuddhi Vivaha Muhurta, Panchang Purification, Bhrigu Chakra Paddhati & Deva Keralam 150 Nadi Amsas'}
           </p>
         </div>
 
@@ -108,14 +82,6 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
           >
             <Calendar size={13} style={{ marginRight: '5px' }} />
             {isHi ? 'मुहूर्त चयनकर्ता' : 'Muhurta Finder'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('prashna')}
-            className={`oj-tab-pill ${activeTab === 'prashna' ? 'is-active' : ''}`}
-          >
-            <HelpCircle size={13} style={{ marginRight: '5px' }} />
-            {isHi ? 'ताजिक व केपी प्रश्न' : 'Tajika & KP Prashna'}
           </button>
           <button
             type="button"
@@ -237,132 +203,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
         </div>
       )}
 
-      {/* Tab 2: Prashna Tantra (Tajika Neelakanthi + Kerala + KP) */}
-      {activeTab === 'prashna' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* Controls Bar */}
-          <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', background: 'var(--bg-elevated)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-            <div style={{ flex: '1 1 240px' }}>
-              <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-                {isHi ? 'प्रश्न का विषय (Tajika Theme):' : 'Prashna Theme:'}
-              </label>
-              <select
-                value={tajikaTheme}
-                onChange={(e) => {
-                  const val = e.target.value as PrashnaTheme;
-                  setTajikaTheme(val);
-                  if (val === 'career_job') setPrashnaCat('job_career');
-                  else if (val === 'marriage_partnership') setPrashnaCat('marriage');
-                  else if (val === 'wealth_finance') setPrashnaCat('wealth_business');
-                  else if (val === 'health_illness') setPrashnaCat('health_recovery');
-                  else if (val === 'property_vehicle') setPrashnaCat('property_vehicle');
-                  else if (val === 'children_education') setPrashnaCat('education');
-                  else if (val === 'litigation_dispute') setPrashnaCat('litigation_court');
-                }}
-                style={{ width: '100%', padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-subtle)', color: 'var(--text)', fontWeight: 600 }}
-              >
-                <option value="career_job">{isHi ? 'आजीविका व नौकरी' : 'Career / Job'}</option>
-                <option value="marriage_partnership">{isHi ? 'विवाह व दांपत्य' : 'Marriage & Spouse'}</option>
-                <option value="wealth_finance">{isHi ? 'धन संचय व लाभ' : 'Wealth & Finance'}</option>
-                <option value="health_illness">{isHi ? 'रोग व स्वास्थ्य' : 'Health & Recovery'}</option>
-                <option value="property_vehicle">{isHi ? 'भूमि व वाहन' : 'Property & Vehicles'}</option>
-                <option value="children_education">{isHi ? 'संतान व विद्या' : 'Children & Intellect'}</option>
-                <option value="litigation_dispute">{isHi ? 'कोर्ट व विवाद' : 'Litigation & Disputes'}</option>
-              </select>
-            </div>
-
-            <div style={{ flex: '2 1 300px' }}>
-              <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-                {isHi ? 'जातक का तात्कालिक प्रश्न:' : 'Querent Question:'}
-              </label>
-              <input
-                type="text"
-                value={questionText}
-                onChange={(e) => setQuestionText(e.target.value)}
-                style={{ width: '100%', padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-subtle)', color: 'var(--text)', fontWeight: 600 }}
-              />
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-                KP Seed (1–249):
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={249}
-                value={horaryNum}
-                onChange={(e) => setHoraryNum(Number(e.target.value))}
-                style={{ width: '80px', padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-subtle)', color: 'var(--text)', fontWeight: 600 }}
-              />
-            </div>
-          </div>
-
-          {/* Tajika Neelakanthi Primary Verdict Hero */}
-          <div style={{ padding: '20px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.08)', border: '1.5px solid #2563eb' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <span style={{ fontSize: '12px', fontWeight: 700, color: '#2563eb', textTransform: 'uppercase' }}>
-                {isHi ? 'ताजिक नीलकंठी षोडश योग निर्णय' : 'Tajika Neelakanthi 16-Yoga Verdict'}
-              </span>
-              <span style={{ padding: '3px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 700, background: '#2563eb', color: '#fff' }}>
-                {isHi ? `सफलता संभावना: ${tajikaReport.probabilityScore}%` : `Outcome Probability: ${tajikaReport.probabilityScore}%`}
-              </span>
-            </div>
-            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)', marginBottom: '6px' }}>
-              {isHi ? tajikaReport.primaryYoga.yogaNameHi : tajikaReport.primaryYoga.yogaName}
-            </div>
-            <p style={{ margin: '0 0 10px', fontSize: '13.5px', lineHeight: 1.6, color: 'var(--text)' }}>
-              {isHi ? tajikaReport.verdictHi : tajikaReport.verdictEn}
-            </p>
-            <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              {isHi
-                ? `लग्नेश: ${tajikaReport.lagneshaHi} · कार्येश: ${tajikaReport.karyeshaHi} (भाव ${tajikaReport.karyeshaHouse}) · दीप्तांश दूरी: ${tajikaReport.primaryYoga.orbDistanceDeg}°`
-                : `Querent Lord: ${tajikaReport.lagnesha} · Significator: ${tajikaReport.karyesha} (H${tajikaReport.karyeshaHouse}) · Orb Separation: ${tajikaReport.primaryYoga.orbDistanceDeg}°`}
-            </div>
-          </div>
-
-          {/* Kerala Prashna Marga Arudha Card */}
-          <div style={{ padding: '18px 20px', borderRadius: '8px', background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: '16px', fontWeight: 700, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Compass size={16} color="var(--accent)" />
-              <span>{isHi ? 'केरल प्रश्न मार्ग (आरूढ़ लग्न व बाधक निर्णय)' : 'Kerala Prashna Marga (Arudha & Badhaka Assessment)'}</span>
-            </h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
-              <div>
-                <strong style={{ fontSize: '13px', color: 'var(--text)' }}>
-                  {isHi ? `आरूढ़ लग्न: ${tajikaReport.keralaPrashnaMarga.arudhaSignHi}` : `Arudha Lagna: ${tajikaReport.keralaPrashnaMarga.arudhaSignName}`}
-                </strong>
-                <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                  {isHi ? tajikaReport.keralaPrashnaMarga.deepaLakshanaHi : tajikaReport.keralaPrashnaMarga.deepaLakshanaEn}
-                </p>
-              </div>
-              <div>
-                <strong style={{ fontSize: '13px', color: '#dc2626' }}>
-                  {isHi ? `बाधक स्थान: ${tajikaReport.keralaPrashnaMarga.badhakaSignHi} (${tajikaReport.keralaPrashnaMarga.badhakaLordHi})` : `Badhaka Sign: ${tajikaReport.keralaPrashnaMarga.badhakaSignName} (${tajikaReport.keralaPrashnaMarga.badhakaLord})`}
-                </strong>
-                <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                  {isHi ? tajikaReport.keralaPrashnaMarga.tamboolaVerdictHi : tajikaReport.keralaPrashnaMarga.tamboolaVerdictEn}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* KP Prashna Sub-Lord Result */}
-          <div style={{ padding: '18px 20px', borderRadius: '8px', background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: '16px', fontWeight: 700, color: 'var(--text)' }}>
-              {isHi ? `केपी होरारी (बीज #${horaryNum}) — उप-स्वामी परीक्षण` : `KP Horary (Seed #${horaryNum}) — Cuspal Sub-Lord Verification`}
-            </h3>
-            <div style={{ fontSize: '14px', fontWeight: 600, color: prashnaReport.verdict.outcome.includes('Favorable') ? '#059669' : '#dc2626', marginBottom: '6px' }}>
-              {isHi ? prashnaReport.verdict.outcomeHi : prashnaReport.verdict.outcome}
-            </div>
-            <p style={{ margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: 'var(--text-muted)' }}>
-              {isHi ? 'लग्न नक्षत्र स्वामी:' : 'Asc Star:'} {prashnaReport.ascendant.starLord} · {isHi ? 'उप-स्वामी:' : 'Sub-Lord:'} {prashnaReport.ascendant.subLord} · {isHi ? 'राशि:' : 'Sign:'} {prashnaReport.ascendant.signName} {prashnaReport.ascendant.dms}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Tab 3: Nadi Shastra (BCP + Deva Keralam 150 Amsas + 14 Kandams) */}
+      {/* Tab 2: Nadi Shastra (BCP + Deva Keralam 150 Amsas + 14 Kandams) */}
       {activeTab === 'nadi' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Deva Keralam 150 Nadi Amsa Hero */}

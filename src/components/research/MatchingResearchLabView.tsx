@@ -51,8 +51,8 @@ export const MatchingResearchLabView: React.FC<MatchingResearchLabViewProps> = (
       <div className="oj-page-header-card">
         <div className="oj-header-badge">
           {isHi
-            ? 'फेज़ 3 · कुंडली तुलना एवं विवाह मिलान शोध केंद्र (Module 7)'
-            : 'Phase 3 · Kundali Comparison & Matching Research (Module 7)'}
+            ? 'कुंडली तुलना एवं विवाह मिलान केंद्र'
+            : 'Kundali Comparison & Matching Analysis'}
         </div>
         <h1 className="oj-page-title">
           {isHi

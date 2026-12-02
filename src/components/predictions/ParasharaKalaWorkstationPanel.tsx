@@ -176,7 +176,7 @@ export const ParasharaKalaWorkstationPanel: React.FC<ParasharaKalaWorkstationPan
           className={`sw-tab-btn ${activeTab === 'bhavabala' ? 'is-active' : ''}`}
         >
           <Activity className="h-4 w-4" />
-          {isHi ? 'सम्पूर्ण भावबल' : 'Bhavabala Engine'}
+          {isHi ? 'सम्पूर्ण भावबल' : 'Bhavabala Strength'}
           <span className="sw-tab-badge">{bhavabalaReport.averageRupas} Rupas</span>
         </button>
       </div>

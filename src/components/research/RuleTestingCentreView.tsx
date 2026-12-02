@@ -61,8 +61,8 @@ export const RuleTestingCentreView: React.FC<RuleTestingCentreViewProps> = ({
       <div className="oj-page-header-card">
         <div className="oj-header-badge">
           {isHi
-            ? 'फेज़ 2 · नियम परीक्षण, योग सत्यापन एवं विरोधाभास जांच केंद्र (Module 8)'
-            : 'Phase 2 · Astro Data, Conflict Audit & Rule Testing Centre (Module 8)'}
+            ? 'शास्त्रीय नियम सत्यापन एवं विरोधाभास जांच'
+            : 'Classical Rule Verification & Conflict Review'}
         </div>
         <h1 className="oj-page-title">
           {isHi

@@ -25,7 +25,7 @@ const RESEARCH_TABS: Array<{
   labelHi: string;
 }> = [
   { view: 'relationship-explorer', labelEn: '1. Relationship', labelHi: '1. ग्रह संबंध' },
-  { view: 'event-intelligence', labelEn: '2. Event Engine', labelHi: '2. संयुक्त घटना' },
+  { view: 'event-intelligence', labelEn: '2. Combined Events', labelHi: '2. संयुक्त घटना' },
   { view: 'timing-research-lab', labelEn: '3. Timing Lab', labelHi: '3. घटना शोध' },
   { view: 'classical-library', labelEn: '4. Classical Texts', labelHi: '4. शास्त्रीय नियम' },
   { view: 'rule-testing-centre', labelEn: '5. Rule Testing', labelHi: '5. नियम परीक्षण' },

@@ -73,13 +73,13 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
   };
 
   return (
-    <div className="sw-chassis" style={{ maxWidth: '1240px', margin: '0 auto 24px auto' }}>
+    <div className="sw-chassis" style={{ width: '100%', maxWidth: '100%', margin: '0 0 24px 0', boxSizing: 'border-box' }}>
       {/* ── 1. Software Titlebar ── */}
       <div className="sw-titlebar">
         <div className="sw-title-left">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span className="sw-badge sw-badge-warning">
-              {isHi ? 'वैदिक अंकशास्त्र एवं लो-शू चक्र' : 'Vedic & Lo Shu Numerology Engine'}
+              {isHi ? 'वैदिक अंकशास्त्र एवं लो-शू चक्र' : 'Vedic & Lo Shu Numerology'}
             </span>
             <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
               Vedic Mulank · Bhagyank · Chaldean Namank · 3×3 Lo Shu Grid · 8 Planes &amp; Rajayogas

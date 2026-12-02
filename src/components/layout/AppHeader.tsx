@@ -73,7 +73,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         return 'dasha_transits';
       case 'branches':
       case 'astro_tools':
-      case 'prashna':
       case 'hub':
         return 'branches';
       case 'match':

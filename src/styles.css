@@ -4719,9 +4719,9 @@ h1, h2, h3, h4, .serif-heading {
    SPLIT-STUDIO LIFE DOSSIER STYLES (स्प्लिट-स्टूडियो गोपनीय जीवन आलेख)
    ========================================================================== */
 .dossier-studio-container {
-  max-width: 1680px;
+  max-width: 100%;
   width: 100%;
-  margin: 0 auto;
+  margin: 0;
   padding: 12px 16px 40px;
   box-sizing: border-box;
   overflow-x: hidden;
@@ -7977,9 +7977,9 @@ h1, h2, h3, h4, .serif-heading {
    ========================================================================== */
 
 .oj-page-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 16px 20px 48px;
+  max-width: 100%;
+  margin: 0;
+  padding: 14px 18px 48px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -9337,8 +9337,9 @@ h1, h2, h3, h4, .serif-heading {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  max-width: 1200px;
-  margin: 0 auto;
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
 }
 
 .sss-moorti-card {
@@ -12231,7 +12232,7 @@ h1, h2, h3, h4, .serif-heading {
 
   /* Responsive Layout Spacing & Shared Views on Mobile (< 1024px) */
   .main-content {
-    padding: 10px 10px 80px !important;
+    padding: 10px 10px calc(88px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   .av-mobile-top-left {
@@ -13409,9 +13410,11 @@ h1, h2, h3, h4, .serif-heading {
 
 /* Desktop Dasha Matrix Wrapper defaults */
 .av-dasha-matrix-page {
-  padding: 24px;
-  max-width: 1280px;
-  margin: 0 auto;
+  padding: 18px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
 }
 
 .av-dasha-matrix-head {

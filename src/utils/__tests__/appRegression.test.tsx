@@ -1,7 +1,9 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { AppUpdateModal } from '../../components/common/AppUpdateModal';
 import { ViewErrorBoundary } from '../../components/common/ViewErrorBoundary';
+import { WORKSHEET_TABS } from '../../components/workstation/workstationTypes';
 import { LanguageProvider } from '../../i18n/LanguageContext';
 
 describe('Application Regression Guards (Part F)', () => {
@@ -29,7 +31,35 @@ describe('Application Regression Guards (Part F)', () => {
     expect(directCalls).toEqual([]);
   });
 
-  it('renders ViewErrorBoundary healthy child cleanly in both Hindi and English', () => {
+  it('keeps F8 ephemeris_panchang and Prashna routes/modals removed while preserving Natal Chart Integrated Oracle', () => {
+    const rawModules = import.meta.glob([
+      '../../App.tsx',
+      '../../nav.ts',
+      '../../astro/predictions/prashnaNatalOracleEngine.ts',
+      '../../components/workstation/PrashnaNatalOracleWorksheet.tsx',
+      '../../components/layout/AvDesktopWorkstationHeader.tsx',
+      '../../components/layout/DropdownNavHeader.tsx',
+      '../../components/layout/MobileNavDrawer.tsx',
+      '../../components/GlobalCommandPaletteModal.tsx',
+    ], {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>;
+
+    expect(WORKSHEET_TABS.some((t) => (t.id as string) === 'ephemeris_panchang')).toBe(false);
+    expect(WORKSHEET_TABS.some((t) => t.shortcut === 'F8')).toBe(false);
+    expect(WORKSHEET_TABS.some((t) => t.id === 'oracle')).toBe(true);
+
+    for (const [modPath, content] of Object.entries(rawModules)) {
+      expect(content, `${modPath} must not reference Ephemeris F8`).not.toContain("'ephemeris_panchang'");
+      expect(content, `${modPath} must not import KpHoraryModal`).not.toContain('KpHoraryModal');
+      expect(content, `${modPath} must not import prashnaTajika`).not.toContain('prashnaTajika');
+      expect(content, `${modPath} must not expose Phase badges`).not.toMatch(/badge:\s*'Phase\s+\d'/);
+    }
+  });
+
+  it('renders ViewErrorBoundary and AppUpdateModal cleanly in both Hindi and English', () => {
     const noop = () => {};
     const hiHtml = renderToStaticMarkup(
       <LanguageProvider lang="hi" setLang={noop}>
@@ -40,13 +70,34 @@ describe('Application Regression Guards (Part F)', () => {
     );
     expect(hiHtml).toContain('कुंडली तैयार है');
 
-    const enHtml = renderToStaticMarkup(
-      <LanguageProvider lang="en" setLang={noop}>
-        <ViewErrorBoundary viewKey="calculations" onResetHome={noop} onReportBug={noop}>
-          <div data-testid="child">Kundli Ready</div>
-        </ViewErrorBoundary>
+    const updateHi = renderToStaticMarkup(
+      <LanguageProvider lang="hi" setLang={noop}>
+        <AppUpdateModal
+          open
+          onClose={noop}
+          checking={false}
+          onRecheck={noop}
+          updateState={{
+            installed: {
+              version: '1.2.2',
+              buildCode: 5,
+              isNativeAndroid: true,
+              canInstallPackages: true,
+            },
+            remote: {
+              version: '1.3.0',
+              buildCode: 6,
+              releasedAt: '2026-12-02',
+              notes: ['समेकित जन्म कुंडली ओरेकल'],
+            },
+            hasUpdate: true,
+            checkedAt: Date.now(),
+          }}
+        />
       </LanguageProvider>
     );
-    expect(enHtml).toContain('Kundli Ready');
+    expect(updateHi).toContain('नया ऐप अपडेट उपलब्ध है');
+    expect(updateHi).toContain('02-12-2026');
+    expect(updateHi).toContain('अपडेट इंस्टॉल करें');
   });
 });

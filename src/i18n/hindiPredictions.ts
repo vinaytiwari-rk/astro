@@ -8,7 +8,7 @@ import type {
 import type { AvasthaUpagrahaReport } from '../astro/avasthasUpagrahas';
 import type { BtrSnapshot } from '../astro/btr';
 import type { MuhurtaCandidate, MultiYearCalendarReport } from '../astro/muhurtaCalendar';
-import type { DashaPredictionDetail, PrashnaAnalysis } from '../astro/predictions/dashaPrashna';
+import type { DashaPredictionDetail } from '../astro/predictions/dashaAnalysis';
 import type { FamilyChildhoodReport, FamilyMemberReading, KundaliDoshaReport } from '../astro/predictions/familyDoshas';
 import type { DeepGocharReport } from '../astro/predictions/gocharDeep';
 import type { SpecializedAstrologySuite } from '../astro/predictions/specialized';
@@ -1081,65 +1081,6 @@ export function localizeDashaDetailHi(
       .replace(/In D9 Navamsa & D10 Dasamsa/i, 'नवांश (D9) व दशमांश (D10) में'),
     keyEffects: detail.keyEffects.map((ef) => replaceEnTermsWithHi(ef)),
     guidance: `इस दशा अवधि में (${detail.startDate} से ${detail.endDate}) सक्रिय भावों (${houseListHi(detail.activatedHouses)}) से जुड़े कर्म, संयम और मंत्र-साधना विशेष फलदायी रहेंगे।`,
-  };
-}
-
-export function localizePrashnaHi(
-  analysis: PrashnaAnalysis,
-  horaryChart: ChartData
-): PrashnaAnalysis {
-  const catLabelsHi: Record<string, string> = {
-    general: 'सामान्य जीवन व निर्णय',
-    career: 'करियर, नौकरी व पदोन्नति',
-    marriage: 'विवाह, प्रेम व संबंध',
-    wealth: 'धन, व्यापार व आर्थिक लाभ',
-    education: 'शिक्षा, परीक्षा व विद्या',
-    health: 'स्वास्थ्य व रोग निवारण',
-    litigation: 'न्यायालय, विवाद व शत्रु विजय',
-    travel: 'यात्रा एवं विदेश गमन',
-    property: 'भूमि, मकान एवं वाहन',
-    lost_object: 'खोई हुई वस्तु / गुम व्यक्ति',
-  };
-
-  const lagnaLHi = planetToHi(analysis.lagnaLord);
-  const karyHi = planetToHi(analysis.karyesha);
-  const hAscSign = trSign(horaryChart.ascendant.signIndex, 'hi');
-  const hMoon = horaryChart.planets.find((p) => p.id === 'Moon')!;
-
-  return {
-    ...analysis,
-    categoryLabel: catLabelsHi[analysis.category] ?? analysis.categoryLabel,
-    horaryAscSign: analysis.horaryAscSign ? signToHi(analysis.horaryAscSign) : hAscSign,
-    lagnaLordPlacement: replaceEnTermsWithHi(analysis.lagnaLordPlacement),
-    karyeshaPlacement: replaceEnTermsWithHi(analysis.karyeshaPlacement),
-    tajikaYoga: replaceEnTermsWithHi(analysis.tajikaYoga),
-    tajikaDetail: `ताजिक विश्लेषण: लग्नेश ${lagnaLHi} और कार्येश (${analysis.queryHouse}वें भावेश) ${karyHi} के बीच ${replaceEnTermsWithHi(analysis.tajikaYoga)} योग बन रहा है, जो प्रश्न की सफलता/गति को दर्शाता है (${analysis.outcomeScore}/100)।`,
-    moonCondition: `प्रश्न चंद्रमा ${trSign(hMoon.signIndex, 'hi')} (${hMoon.rasiHouseNumber}वें भाव, ${trTerm(horaryChart.panchang.nakshatra.name, 'hi')} नक्षत्र) में होकर मन व कार्य की तत्काल परिस्थिति दर्शाते हैं।`,
-    panchangOmen: `प्रश्न शकुन: ${trTerm(horaryChart.panchang.vara.name, 'hi')}, ${trTerm(horaryChart.panchang.tithi.name, 'hi')} तिथि, ${trTerm(horaryChart.panchang.yoga.name, 'hi')} योग एवं ${trTerm(horaryChart.panchang.karana.name, 'hi')} करण।`,
-    timingEstimate: replaceEnTermsWithHi(analysis.timingEstimate)
-      .replace(/Short term \/ Movable/gi, 'शीघ्र (चर लग्न/राशि)')
-      .replace(/Medium term/gi, 'मध्यम अवधि (प्रयास सहित)')
-      .replace(/Long term \/ Fixed/gi, 'दीर्घ अवधि / धैर्य (स्थिर राशि)')
-      .replace(/weeks?/gi, 'सप्ताह')
-      .replace(/months?/gi, 'माह')
-      .replace(/days?/gi, 'दिन'),
-    lostObjectDirection: replaceEnTermsWithHi(analysis.lostObjectDirection)
-      .replace(/East/gi, 'पूर्व')
-      .replace(/West/gi, 'पश्चिम')
-      .replace(/North/gi, 'उत्तर')
-      .replace(/South/gi, 'दक्षिण'),
-    kpHoraryNote: `KP प्रश्न कुंडली: ${analysis.queryHouse}वें भाव व लग्न उप-स्वामी (Sub-Lord) के कार्येश संबंध से सफलता अंक ${analysis.outcomeScore}/100 बनते हैं।`,
-    keyInsights: [
-      `लग्न ${hAscSign} (स्वामी ${lagnaLHi}) प्रश्नकर्ता की वर्तमान मानसिक व भौतिक स्थिति दर्शाता है।`,
-      `कार्य भाव (${analysis.queryHouse}वां भाव — ${HOUSE_DOMAIN_HI[analysis.queryHouse]}) और कार्येश ${karyHi} की युति/दृष्टि कार्य सिद्धि की सूचक है।`,
-      `समग्र प्रश्न परिणाम: ${trBadge(analysis.verdict, 'hi')}।`,
-    ],
-    advice:
-      analysis.outcomeScore >= 70
-        ? 'प्रश्न कुंडली अत्यंत अनुकूल संकेत दे रही है; आत्मविश्वास के साथ शुभ समय में कार्य प्रारंभ करें।'
-        : analysis.outcomeScore >= 50
-          ? 'सफलता संभव है, परंतु योजना, स्पष्ट संवाद और धैर्यपूर्वक प्रयास आवश्यक होंगे।'
-          : 'अभी परिस्थितियाँ पूरी तरह अनुकूल नहीं हैं; कुछ समय प्रतीक्षा कर रणनीति संशोधित करना श्रेयस्कर है।',
   };
 }
 

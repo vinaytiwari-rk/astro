@@ -45,6 +45,8 @@ interface MobileNavDrawerProps {
   onNewKundli: () => void;
   onOpenSettings: () => void;
   onCheckUpdates?: () => void;
+  onOpenBackupRestore?: () => void;
+  onOpenBugReport?: () => void;
   onOpenBooklet: () => void;
   onOpenCommandPalette?: () => void;
   settings: CalcSettings;
@@ -82,6 +84,8 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   onNewKundli,
   onOpenSettings,
   onCheckUpdates,
+  onOpenBackupRestore,
+  onOpenBugReport,
   onOpenBooklet,
   onOpenCommandPalette,
   settings,
@@ -141,6 +145,8 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         { view: 'shadbala', labelEn: 'Shadbala Strengths & Ranks', labelHi: 'षड्बल गणना व ग्रह बल', icon: <Sparkles size={15} /> },
         { view: 'ashtakavarga', labelEn: 'Ashtakavarga Matrix (SAV 337)', labelHi: 'अष्टकवर्ग सारणी (SAV 337)', icon: <Sparkles size={15} /> },
         { view: 'kp-horoscope', labelEn: 'KP Horoscope & Sub-Lords', labelHi: 'केपी पद्धति कुंडली व उप-स्वामी', icon: <Compass size={15} /> },
+        { view: 'kp-enterprise', labelEn: 'KP Enterprise 4-Step Analysis', labelHi: 'केपी एंटरप्राइज़ 4-स्टेप प्रणाली', icon: <Compass size={15} /> },
+        { view: 'jaimini', labelEn: 'Jaimini Charakarakas & Arudhas', labelHi: 'जैमिनी चर कारक व आरूढ़ पद', icon: <Compass size={15} /> },
       ],
     },
     {
@@ -149,9 +155,10 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       titleHi: '३. दशाएं व गोचर',
       icon: <Clock size={16} />,
       items: [
-        { view: 'dasha-transit-lab', labelEn: 'Advanced Dasha & Transit Lab', labelHi: 'उन्नत दशा एवं गोचर शोध लैब', icon: <Clock size={15} />, badge: 'Lab' },
-        { view: 'multi-dasha', labelEn: 'Multi-Dasha Matrix (Vimshottari, Yogini, Chara)', labelHi: 'विंशोत्तरी, योगिनी व चर दशा', icon: <Clock size={15} />, badge: '5 Levels' },
+        { view: 'dasha-transit-lab', labelEn: 'Advanced Dasha & Transit Analysis', labelHi: 'उन्नत दशा एवं गोचर तुलना', icon: <Clock size={15} /> },
+        { view: 'multi-dasha', labelEn: 'Multi-Dasha Matrix (Vimshottari, Yogini, Chara)', labelHi: 'विंशोत्तरी, योगिनी व चर दशा', icon: <Clock size={15} /> },
         { view: 'dasha-matrix-81', labelEn: '81 Dasha Combinations Matrix', labelHi: '८१ महादशा-अंतर्दशा फलकथन', icon: <Sparkles size={15} /> },
+        { view: 'sade-sati', labelEn: 'Sade Sati & Dhaiya Timeline', labelHi: 'शनि साढ़े साती व ढैय्या', icon: <Shield size={15} /> },
         { view: 'dual-transit', labelEn: 'Dual Transit Wheel & Time Machine', labelHi: 'द्वि-चक्र गोचर व टाइम मशीन', icon: <Clock size={15} /> },
         { view: 'transit-calendar', labelEn: '365-Day Transit Calendar', labelHi: '३६५-दिवसीय गोचर कैलेंडर', icon: <Calendar size={15} /> },
         { view: 'sarvatobhadra', labelEn: 'Sarvatobhadra 9x9 & Vedha', labelHi: 'सर्वतोभद्र चक्र व २८ नक्षत्र वेध', icon: <Sparkles size={15} /> },
@@ -160,17 +167,19 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
     },
     {
       id: 'predictions',
-      titleEn: '4. Predictions & Prashna Oracle',
-      titleHi: '४. फलादेश व प्रश्न ओरेकल',
+      titleEn: '4. Predictions & Natal Oracle',
+      titleHi: '४. फलादेश व कुंडली ओरेकल',
       icon: <Sparkles size={16} />,
       items: [
-        { view: 'relationship-explorer', labelEn: 'Planetary Relationship Explorer (D1–D60)', labelHi: 'ग्रह संबंध व क्रॉस-वर्ग अन्वेषक', icon: <Compass size={15} />, badge: 'Research' },
-        { view: 'event-intelligence', labelEn: 'Combined Event Prediction (+ Why)', labelHi: 'संयुक्त घटना फलादेश (कारण सहित)', icon: <Sparkles size={15} />, badge: 'Research' },
-        { view: 'timing-research-lab', labelEn: 'Life Events & Timing Research Lab', labelHi: 'जीवन घटना शोध प्रयोगशाला', icon: <Clock size={15} />, badge: 'Lab' },
+        { view: 'workstation', sub: 'oracle', labelEn: 'Natal Chart Integrated Oracle', labelHi: 'समेकित जन्म कुंडली ओरेकल', icon: <Sparkles size={15} /> },
+        { view: 'relationship-explorer', labelEn: 'Planetary Relationship Explorer (D1–D60)', labelHi: 'ग्रह संबंध व क्रॉस-वर्ग अन्वेषक', icon: <Compass size={15} /> },
+        { view: 'event-intelligence', labelEn: 'Combined Event Prediction (+ Why)', labelHi: 'संयुक्त घटना फलादेश (कारण सहित)', icon: <Sparkles size={15} /> },
+        { view: 'timing-research-lab', labelEn: 'Life Events & Historical Timing Review', labelHi: 'जीवन घटना व काल-निर्णय तुलना', icon: <Clock size={15} /> },
         { view: 'predictions', sub: 'parashara_interpretations', labelEn: 'Classical & Yogas Predictions (BPHS)', labelHi: 'शास्त्रीय व १००१ योग फलादेश', icon: <Sparkles size={15} /> },
         { view: 'predictions', sub: 'deep_life', labelEn: '360° Life Matrix Snapshot Dossier', labelHi: '३६०° जीवन मैट्रिक्स डॉसियर', icon: <Award size={15} /> },
-        { view: 'workstation', sub: 'oracle', labelEn: 'Prashna + Natal Dynamic Oracle', labelHi: 'प्रश्न व जन्म कुंडली हाइब्रिड ओरेकल', icon: <Sparkles size={15} />, badge: 'F9 / New' },
         { view: 'life-event-timing', labelEn: 'Life Event Timing ("When will it happen?")', labelHi: 'सटीक घटना-काल ("कब क्या होगा?")', icon: <Clock size={15} /> },
+        { view: 'medical-astrology', labelEn: 'Medical Astrology & Tridosha', labelHi: 'चिकित्सा ज्योतिष व त्रिदोष', icon: <Heart size={15} /> },
+        { view: 'beeja-kshetra', labelEn: 'Beeja & Kshetra Sphutas (Progeny)', labelHi: 'बीज व क्षेत्र स्फुट (संतान योग)', icon: <Sparkles size={15} /> },
         { view: 'lal-kitab', labelEn: 'Lal Kitab System & Varshphal', labelHi: 'लाल किताब एवं वर्षफल', icon: <BookOpen size={15} /> },
         { view: 'varshaphala', labelEn: 'Tajika Varshaphala (Solar Return)', labelHi: 'ताजिक वर्षफल व सौर प्रवेश', icon: <Calendar size={15} /> },
         { view: 'numerology', labelEn: 'Vedic Numerology (Mulank/Bhagyank)', labelHi: 'अंकज्योतिष (मूलांक व लो-शू चक्र)', icon: <Compass size={15} /> },
@@ -182,14 +191,15 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       titleHi: '५. मिलान व मुहूर्त',
       icon: <Heart size={16} />,
       items: [
-        { view: 'matching-research-lab', labelEn: 'Kundali Matching & Dasha Sync Research', labelHi: 'कुंडली तुलना व दशा-सिंक शोध', icon: <Heart size={15} />, badge: 'Lab' },
-        { view: 'kundli-comparison', labelEn: 'Kundli Comparison Studio (2 Charts)', labelHi: 'द्वि-कुंडली तुलना स्टूडियो', icon: <Compass size={15} />, badge: 'Studio' },
-        { view: 'calculation-audit', labelEn: 'Astro Calculation Audit Center', labelHi: 'ज्योतिषीय गणना ऑडिट केंद्र', icon: <Compass size={15} />, badge: 'Audit' },
-        { view: 'muhurta-research-centre', labelEn: 'Advanced Panchang & Muhurta Centre', labelHi: 'उन्नत पंचांग व मुहूर्त केंद्र', icon: <Calendar size={15} />, badge: 'Lab' },
+        { view: 'matching-research-lab', labelEn: 'Kundali Matching & Dasha Sync', labelHi: 'कुंडली तुलना व दशा-सिंक', icon: <Heart size={15} /> },
+        { view: 'kundli-comparison', labelEn: 'Kundli Comparison Studio (2 Charts)', labelHi: 'द्वि-कुंडली तुलना स्टूडियो', icon: <Compass size={15} /> },
+        { view: 'calculation-audit', labelEn: 'Astro Calculation Audit Center', labelHi: 'ज्योतिषीय गणना ऑडिट केंद्र', icon: <Shield size={15} /> },
+        { view: 'muhurta-research-centre', labelEn: 'Advanced Panchang & Muhurta Centre', labelHi: 'उन्नत पंचांग व मुहूर्त केंद्र', icon: <Calendar size={15} /> },
         { view: 'marriage-matching', sub: 'ashtakoota', labelEn: 'Kundali Milan & Vivaha Muhurta', labelHi: 'कुण्डली मिलान व विवाह मुहूर्त (३६ गुण)', icon: <Heart size={15} /> },
-        { view: 'daily-panchanga', labelEn: 'Daily Panchang & Hora Table', labelHi: 'दैनिक पंचांग व चौघड़िया', icon: <Calendar size={15} /> },
+        { view: 'daily-panchanga', labelEn: 'Daily Panchang & Hora Table', labelHi: 'दैनिक पंचांग व होरा', icon: <Calendar size={15} /> },
         { view: 'choghadiya', labelEn: 'Choghadiya & Shubh Muhurta', labelHi: 'चौघड़िया मुहूर्त', icon: <Clock size={15} /> },
-        { view: 'muhurta', labelEn: 'Muhurta & Prashna Finder', labelHi: 'मुहूर्त व प्रश्न विचार', icon: <Clock size={15} /> },
+        { view: 'muhurta', labelEn: 'Muhurta & Nadi Shastra', labelHi: 'शुभ मुहूर्त व नाड़ी शास्त्र', icon: <Clock size={15} /> },
+        { view: 'rashifal', labelEn: 'Daily & Weekly Rashifal Feed', labelHi: 'दैनिक व साप्ताहिक राशिफल', icon: <Star size={15} /> },
         { view: 'festivals', labelEn: 'Hindu Festival Calendar 2026-2027', labelHi: 'हिंदू पर्व एवं व्रत कैलेंडर', icon: <Calendar size={15} /> },
         { view: 'baby-names', labelEn: 'Newborn Baby Names & Nakshatra', labelHi: 'शिशु नामकरण व नामाक्षर', icon: <Star size={15} /> },
       ],
@@ -200,8 +210,8 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       titleHi: '६. शास्त्रीय ग्रंथ व उपचार',
       icon: <BookOpen size={16} />,
       items: [
-        { view: 'classical-library', labelEn: '7-Treatise Classical Rule Library', labelHi: '७-शास्त्रीय ग्रंथ व नियम पुस्तकालय', icon: <BookOpen size={15} />, badge: 'Research' },
-        { view: 'rule-testing-centre', labelEn: 'Rule Testing & 1001 Yoga Audit', labelHi: 'नियम परीक्षण व विरोधाभास केंद्र', icon: <Sparkles size={15} />, badge: 'Audit' },
+        { view: 'classical-library', labelEn: '7-Treatise Classical Rule Library', labelHi: '७-शास्त्रीय ग्रंथ व नियम पुस्तकालय', icon: <BookOpen size={15} /> },
+        { view: 'rule-testing-centre', labelEn: 'Rule Testing & 1001 Yoga Verification', labelHi: 'नियम परीक्षण व योग सत्यापन', icon: <Sparkles size={15} /> },
         { view: 'workstation', sub: 'classical_texts', labelEn: 'Original Scriptures Reader (BPHS, Saravali)', labelHi: 'मूल शास्त्रीय ग्रंथ वाचक (बृहतपाराशर)', icon: <BookOpen size={15} /> },
         { view: 'holistic-remedies', labelEn: 'Holistic Remedies & Vedic Mantras', labelHi: 'वैदिक समग्र उपचार व स्तोत्र', icon: <Heart size={15} /> },
         { view: 'gemstones', labelEn: 'Gemstones & Rudraksha Guidance', labelHi: 'वैदिक रत्न व रुद्राक्ष परामर्श', icon: <Sparkles size={15} /> },
@@ -211,10 +221,13 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
     },
     {
       id: 'tools',
-      titleEn: '7. Tools, Options & Print',
-      titleHi: '७. टूल्स व विकल्प',
+      titleEn: '7. Tools, Diaries & Utilities',
+      titleHi: '७. टूल्स व डायरी',
       icon: <Settings size={16} />,
       items: [
+        { view: 'parashara-workstation', labelEn: 'Advanced Predictive Workstation', labelHi: 'उन्नत फलित कार्यशाला', icon: <Sparkles size={15} /> },
+        { view: 'btr', labelEn: 'Birth Time Rectification (BTR)', labelHi: 'जन्म समय संशोधन (BTR)', icon: <Clock size={15} /> },
+        { view: 'synastry', labelEn: 'Synastry & Partner Composite', labelHi: 'द्वि-कुंडली व युगल संयोग', icon: <Heart size={15} /> },
         { view: 'astrocartography', labelEn: 'Astrocartography (World Power Lines)', labelHi: 'एस्ट्रोकार्टोग्राफी (विश्व शक्ति रेखाएं)', icon: <Globe size={15} /> },
         { view: 'human-design', labelEn: 'Human Design & 9 Energy Centers', labelHi: 'ह्यूमन डिज़ाइन व ९ चक्र', icon: <Layers size={15} /> },
         { view: 'samudrika-shastra', labelEn: 'Samudrika Shastra & Palmistry', labelHi: 'सामुद्रिक शास्त्र व हस्तरेखा', icon: <Sparkles size={15} /> },
@@ -500,7 +513,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             })}
           </div>
 
-          {/* Quick PDF Report & Update CTA */}
+          {/* Quick PDF Report, Backup/Restore, Bug Report & Update CTAs */}
           <div style={{ marginTop: '16px', marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <button
               type="button"
@@ -514,6 +527,20 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               <FileText size={16} />
               <span>{trNav('birthReport', lang)}</span>
             </button>
+            {onOpenBackupRestore && (
+              <button
+                type="button"
+                className="oj-action-btn secondary"
+                style={{ width: '100%', justifyContent: 'center', padding: '9px 14px', fontSize: '12.5px', fontWeight: 600 }}
+                onClick={() => {
+                  onOpenBackupRestore();
+                  onClose();
+                }}
+              >
+                <Shield size={15} />
+                <span>{isHi ? 'बैकअप व रीस्टोर केंद्र' : 'Backup & Restore Center'}</span>
+              </button>
+            )}
             {onCheckUpdates && (
               <button
                 type="button"
@@ -525,7 +552,21 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                 }}
               >
                 <Sparkles size={15} />
-                <span>{isHi ? 'ऐप अपडेट जांचें (Check Updates)' : 'Check for App Updates'}</span>
+                <span>{isHi ? 'ऐप अपडेट जांचें' : 'Check for App Updates'}</span>
+              </button>
+            )}
+            {onOpenBugReport && (
+              <button
+                type="button"
+                className="oj-action-btn secondary"
+                style={{ width: '100%', justifyContent: 'center', padding: '9px 14px', fontSize: '12.5px', fontWeight: 600 }}
+                onClick={() => {
+                  onOpenBugReport();
+                  onClose();
+                }}
+              >
+                <ShieldAlert size={15} />
+                <span>{isHi ? 'बग रिपोर्ट भेजें' : 'Report a Bug'}</span>
               </button>
             )}
           </div>

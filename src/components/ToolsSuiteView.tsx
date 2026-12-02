@@ -721,7 +721,7 @@ export const ToolsSuiteView: React.FC<ToolsSuiteViewProps> = ({
               <h3>
                 {lang === 'hi'
                   ? 'बार्हस्पत्य 60-संवत्सर, चंद्र मास, शूल एवं वास निर्णय'
-                  : '60-Year Samvatsara, Lunar Masa, Shoola & Vaasa Residence Engine'}
+                  : '60-Year Samvatsara, Lunar Masa, Shoola & Vaasa Residence'}
               </h3>
               {(lang === 'hi' ? deepPanchang.specialTithiHi : deepPanchang.specialTithiEn) && (
                 <span className="tag tag-varg">

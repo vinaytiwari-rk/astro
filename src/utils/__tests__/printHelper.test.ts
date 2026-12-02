@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { triggerAppPrint } from '../printHelper';
+import { resetPrintLockForTests, triggerAppPrint } from '../printHelper';
 
 describe('Centralized Print Engine (triggerAppPrint)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    resetPrintLockForTests();
   });
 
   afterEach(() => {
+    resetPrintLockForTests();
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
@@ -46,6 +48,30 @@ describe('Centralized Print Engine (triggerAppPrint)', () => {
     const result = await promise;
 
     expect(result).toEqual({ ok: true, method: 'browser' });
+    expect(browserPrint).toHaveBeenCalledTimes(1);
+  });
+
+  it('prevents duplicate concurrent print triggers while a print job is already active', async () => {
+    const browserPrint = vi.fn();
+    const onError = vi.fn();
+    vi.stubGlobal('window', {
+      setTimeout: globalThis.setTimeout.bind(globalThis),
+      print: browserPrint,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    });
+
+    const firstPromise = triggerAppPrint({ title: 'First Print' });
+    const duplicateResult = await triggerAppPrint({ title: 'Duplicate Tap', onError });
+
+    expect(duplicateResult.ok).toBe(false);
+    expect(duplicateResult.error).toContain('already in progress');
+    expect(onError).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(100);
+    const firstResult = await firstPromise;
+    expect(firstResult.ok).toBe(true);
     expect(browserPrint).toHaveBeenCalledTimes(1);
   });
 

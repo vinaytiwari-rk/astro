@@ -1,26 +1,48 @@
 /**
- * Unified Prashna + Natal Hybrid Diagnostic Oracle Engine
- * Combines Horary Chart (Prashna Kundali), Natal Chart (Janma Kundali),
- * Relevant Divisional Varga (D7, D9, D10, D6, D24, D4, etc.),
- * Active Dasha Path, and Current Transits (Gochara).
+ * Natal Chart Integrated Oracle (Pure Birth-Chart Synthesis)
  *
- * 100% Dynamic, Astronomical & Deductive:
- * - Computes real house occupants and degrees.
- * - Computes real planetary aspects (Graha Drishti) on the domain house.
- * - Computes real Ashtakavarga SAV bindus.
- * - Computes real Beeja / Kshetra Sphuta for progeny.
- * - Computes real Tajika Ithasala/Ishrafa degree orb separation.
- * - Identifies the specific primary afflicted graha and formulates tailored Vedic remedies.
- * - Scans real Vimshottari Dasha spans for exact timeline windows.
+ * Integrates 14 classical Vedic astrology pillars strictly from the native's birth chart
+ * and target-date planetary transits (Gochara) — without horary/Prashna substitution:
+ *  1. D1 Birth Chart (Ascendant, House Occupants, Bhava Lordship)
+ *  2. Relevant Divisional Charts (D9 Navamsha + Domain Varga D2/D3/D4/D6/D7/D10/D12/D20/D24)
+ *  3. Planetary Strength (Shadbala Rupas/Ratio, Vimshopaka Bala, Ashtakavarga SAV Bindus)
+ *  4. Functional Benefic & Malefic Lordship (Yogakaraka, Trikona, Kendra, Badhaka)
+ *  5. House & House Lord Placement Analysis
+ *  6. Planetary Aspects (Parashara Graha Drishti)
+ *  7. Planetary Conjunctions (Yuti with exact orb degrees)
+ *  8. Nakshatra & Dispositor Chain Analysis (D1->Dispositor->Root)
+ *  9. Yoga & Dosha Analysis (+ Beeja / Kshetra Sphuta where applicable)
+ * 10. Vimshottari Mahadasha
+ * 11. Vimshottari Antardasha & MD-AD Mutual Axis
+ * 12. Vimshottari Pratyantardasha
+ * 13. Gochara / Transit on Explicit Target Date
+ * 14. Integrated Synthesis, Conflict Resolution, Birth-Time Sensitivity & Auditable Evidence Trail
  */
 
-import { SIGNS, HINDI_SIGNS, NINE_GRAHAS, HINDI_PLANETS, VIMSHOTTARI_YEARS } from '../constants';
-import type { ChartData, NineGrahaId, PlanetId, DivisionalChartId, BodyPosition } from '../types';
-import { computeTajikaAndKeralaPrashna, type PrashnaTheme, type TajikaYogaResult } from '../prashnaTajika';
-import { findActiveDashaPath, expandSookshmaDasha } from '../dasha';
-import { formatEpochMsToLocalIso } from '../time';
+import { calculateChart } from '../calculator';
+import {
+  SIGNS,
+  HINDI_SIGNS,
+  HINDI_PLANETS,
+} from '../constants';
+import type {
+  ChartData,
+  NineGrahaId,
+  SevenPlanetId,
+  DivisionalChartId,
+  DashaPeriod,
+} from '../types';
+import { findActiveDashaPath } from '../dasha';
+import { formatDateDmy, formatEpochMsToLocalIso, getLocalTodayIso } from '../time';
+import { getFunctionalLordship } from './functionalLordship';
+import { computeBadhakaAndFunctionalDoshas } from './badhakaAndKendradhipatya';
+import { computeDashaBhuktiMutualAxis } from './dashaAnalysis';
 
-export type DiagnosticDomainCategory = 'family' | 'career_finance' | 'health_mind' | 'horary_mysteries';
+export type DiagnosticDomainCategory =
+  | 'family'
+  | 'career_finance'
+  | 'health_mind'
+  | 'protection_dharma';
 
 export interface CategoryMeta {
   id: DiagnosticDomainCategory;
@@ -33,7 +55,7 @@ export const DIAGNOSTIC_CATEGORIES: CategoryMeta[] = [
   { id: 'family', labelEn: 'Family & Relations', labelHi: 'कुटुंब व संबंध', iconName: 'Users' },
   { id: 'career_finance', labelEn: 'Career & Wealth', labelHi: 'आजीविका व धन', iconName: 'Briefcase' },
   { id: 'health_mind', labelEn: 'Health & Mind', labelHi: 'स्वास्थ्य व मन', iconName: 'Activity' },
-  { id: 'horary_mysteries', labelEn: 'Horary Mysteries & Protection', labelHi: 'गूढ़ प्रश्न व रक्षा', iconName: 'Compass' },
+  { id: 'protection_dharma', labelEn: 'Education, Travel & Protection', labelHi: 'विद्या, रक्षा व अध्यात्म', iconName: 'Compass' },
 ];
 
 export type DiagnosticDomainId =
@@ -75,21 +97,17 @@ export interface DomainMeta {
   vargaId: DivisionalChartId;
   vargaNameEn: string;
   vargaNameHi: string;
-  prashnaTheme: PrashnaTheme;
   sampleQuestions: { en: string; hi: string }[];
 }
 
 export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
-  // -------------------------------------------------------------
-  // FAMILY & RELATIONS (5 Domains)
-  // -------------------------------------------------------------
   {
     id: 'childbirth',
     category: 'family',
     labelEn: 'Childbirth & Progeny',
     labelHi: 'संतान प्राप्ति व संतति',
-    shortDescEn: 'Conception, pregnancy timing, progeny health, Beeja/Kshetra sphuta and D7 Saptamsha',
-    shortDescHi: 'गर्भधारण काल, संतान सुख, बीज/क्षेत्र स्फुट एवं सप्तमांश (D7) चक्र विश्लेषण',
+    shortDescEn: 'Progeny promise, Putra Bhava (H5), Beeja/Kshetra Sphuta, D9 & D7 Saptamsha',
+    shortDescHi: 'संतान सुख, पंचम भाव व पंचमेश, बीज/क्षेत्र स्फुट, D9 एवं D7 सप्तमांश चक्र',
     iconName: 'Baby',
     primaryHouse: 5,
     secondaryHouses: [2, 9, 11],
@@ -97,11 +115,10 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D7',
     vargaNameEn: 'D7 Saptamsha (Children & Lineage)',
     vargaNameHi: 'D7 सप्तमांश (संतान व कुल वृद्धि)',
-    prashnaTheme: 'children_education',
     sampleQuestions: [
-      { en: 'When will the native have their first child?', hi: 'इस जातक को पहली संतान की प्राप्ति कब होगी?' },
-      { en: 'Is there any medical or karmic dosha delaying pregnancy?', hi: 'क्या संतान प्राप्ति में कोई चिकित्सीय या कर्म दोष बाधक है?' },
-      { en: 'Will IVF / medical assistance yield success?', hi: 'क्या आईवीएफ या चिकित्सकीय सहायता से सफलता मिलेगी?' },
+      { en: 'What does the birth chart show regarding progeny and timing?', hi: 'जन्म कुंडली में संतान योग एवं अनुकूल दशा-गोचर काल कब है?' },
+      { en: 'Are there astrological obstacles in the 5th house or Beeja/Kshetra Sphuta?', hi: 'क्या पंचम भाव या बीज/क्षेत्र स्फुट में कोई बाधा या संवेदनशीलता है?' },
+      { en: 'How strong is Jupiter and D7 Saptamsha for progeny bliss?', hi: 'संतान सुख हेतु गुरु, पंचमेश एवं D7 सप्तमांश की स्थिति कैसी है?' },
     ],
   },
   {
@@ -109,8 +126,8 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     category: 'family',
     labelEn: 'Marriage & Relationship',
     labelHi: 'विवाह व जीवनसाथी',
-    shortDescEn: 'Marriage timing, partner characteristics, Upapada Lagna, and D9 Navamsha',
-    shortDescHi: 'विवाह का समय, जीवनसाथी का स्वरूप, उपपद लग्न एवं नवांश (D9) विश्लेषण',
+    shortDescEn: 'Marriage prospects, 7th Bhava, Venus/Jupiter, Upapada & D9 Navamsha',
+    shortDescHi: 'विवाह योग, सप्तम भाव व सप्तमेश, शुक्र/गुरु बल एवं D9 नवांश विश्लेषण',
     iconName: 'HeartHandshake',
     primaryHouse: 7,
     secondaryHouses: [2, 11],
@@ -118,20 +135,19 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D9',
     vargaNameEn: 'D9 Navamsha (Spouse & Dharma)',
     vargaNameHi: 'D9 नवांश (जीवनसाथी व धर्म)',
-    prashnaTheme: 'marriage_partnership',
     sampleQuestions: [
-      { en: 'When will the native get married?', hi: 'जातक का विवाह कब तक संपन्न होगा?' },
-      { en: 'Will it be an arranged or love marriage?', hi: 'विवाह पारंपरिक (अरेंज्ड) होगा या प्रेम विवाह?' },
-      { en: 'Where will the prospective spouse come from?', hi: 'जीवनसाथी किस दिशा या क्षेत्र से प्राप्त होगा?' },
+      { en: 'Which Dasha and Gochar windows favor marriage in this birth chart?', hi: 'कुंडली में विवाह हेतु कौन-सी दशा व गोचर अवधि अनुकूल है?' },
+      { en: 'How strong are the 7th house, 7th lord, and D9 Navamsha?', hi: 'सप्तम भाव, सप्तमेश और D9 नवांश कुंडली की शक्ति कैसी है?' },
+      { en: 'What partner traits and marriage nature are indicated in D1 + D9?', hi: 'D1 व D9 के अनुसार जीवनसाथी का स्वभाव और दांपत्य योग कैसा है?' },
     ],
   },
   {
     id: 'marital_life',
     category: 'family',
-    labelEn: 'Marital Harmony & Dispute',
+    labelEn: 'Marital Harmony & Bond',
     labelHi: 'दांपत्य सुख व सामंजस्य',
-    shortDescEn: 'Marital peace, compatibility, resolving estrangement, and Mangalya Bhava',
-    shortDescHi: 'वैवाहिक शांति, मतभेद निवारण, संबंध सामंजस्य एवं मांगल्य भाव',
+    shortDescEn: 'Marital stability, 7th/2nd/4th/8th/12th balance, D9 alignment & remedies',
+    shortDescHi: 'वैवाहिक सामंजस्य, सप्तम/द्वितीय/अष्टम भाव संतुलन, D9 नवांश व शांति उपाय',
     iconName: 'HeartCrack',
     primaryHouse: 7,
     secondaryHouses: [2, 4, 8, 12],
@@ -139,11 +155,10 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D9',
     vargaNameEn: 'D9 Navamsha (Marital Bond)',
     vargaNameHi: 'D9 नवांश (वैवाहिक संबंध)',
-    prashnaTheme: 'marriage_partnership',
     sampleQuestions: [
-      { en: 'How to resolve recurring marital conflict and discord?', hi: 'दांपत्य कलह व आपसी मनमुटाव का निवारण कैसे हो?' },
-      { en: 'Will separation or divorce take place or can it be averted?', hi: 'क्या तलाक या अलगाव की स्थिति टल सकती है?' },
-      { en: 'When will emotional peace and reconciliation return?', hi: 'वैवाहिक जीवन में पुनः शांति व सामंजस्य कब लौटेगा?' },
+      { en: 'What astrological factors affect marital harmony in the birth chart?', hi: 'कुंडली में दांपत्य सामंजस्य को प्रभावित करने वाले मुख्य ग्रह कारण क्या हैं?' },
+      { en: 'Are benefics supporting the 7th house or D9 Navamsha?', hi: 'क्या सप्तम भाव और नवांश पर शुभ ग्रहों की रक्षा दृष्टि विद्यमान है?' },
+      { en: 'When does planetary timing bring stability and reconciliation?', hi: 'दशा व गोचर के अनुसार दांपत्य शांति व स्थिरता का समय कब आएगा?' },
     ],
   },
   {
@@ -151,8 +166,8 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     category: 'family',
     labelEn: 'Parents & Lineage',
     labelHi: 'माता-पिता व पैतृक स्थिति',
-    shortDescEn: 'Father (H9/Sun) & Mother (H4/Moon) health, parental blessings, longevity, and D12 Dwadashamsha',
-    shortDescHi: 'पिता (नवम भाव/सूर्य) व माता (चतुर्थ भाव/चंद्र) का स्वास्थ्य, पैतृक सुख, दीर्घायु एवं D12 द्वादशांश',
+    shortDescEn: 'Father (H9/Sun) & Mother (H4/Moon) strength, ancestral lineage & D12 Dwadashamsha',
+    shortDescHi: 'पिता (नवम भाव/सूर्य) व माता (चतुर्थ भाव/चंद्र) बल, पैतृक सुख एवं D12 द्वादशांश',
     iconName: 'Users',
     primaryHouse: 9,
     secondaryHouses: [4, 10, 1],
@@ -160,11 +175,10 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D12',
     vargaNameEn: 'D12 Dwadashamsha (Parents & Lineage)',
     vargaNameHi: 'D12 द्वादशांश (माता-पिता व कुल)',
-    prashnaTheme: 'health_illness',
     sampleQuestions: [
-      { en: 'How is the health and longevity outlook for native\'s father and mother?', hi: 'जातक के माता व पिता का स्वास्थ्य व आयु योग कैसा है?' },
-      { en: 'Will parental relationships improve and disputes resolve?', hi: 'माता-पिता के साथ संबंधों में मधुरता व पैतृक सामंजस्य कब बनेगा?' },
-      { en: 'Is there any Pitru Dosha or ancestral debt affecting the native?', hi: 'क्या कुंडली में कोई पितृ दोष या पैतृक ऋण बाधक है?' },
+      { en: 'How well placed are Sun, Moon, 9th house, and D12 Dwadashamsha?', hi: 'कुंडली में सूर्य, चंद्र, नवम भाव व D12 द्वादशांश की स्थिति कैसी है?' },
+      { en: 'What blessings or strains appear in parental houses?', hi: 'माता-पिता से संबंधित भावों में कौन से शुभ व संवेदनशील योग हैं?' },
+      { en: 'Are there ancestral remedies indicated by afflicted luminaries?', hi: 'सूर्य/चंद्र की पीड़ा हेतु कौन से पैतृक व वैदिक उपाय लाभकारी हैं?' },
     ],
   },
   {
@@ -172,8 +186,8 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     category: 'family',
     labelEn: 'Siblings & Co-borns',
     labelHi: 'भाई-बहन व सहोदर संबंध',
-    shortDescEn: 'Younger siblings (H3/Mars), elder siblings (H11/Jupiter), mutual harmony, and D3 Drekkana',
-    shortDescHi: 'अनुज (तृतीय भाव/मंगल), अग्रज (एकादश भाव/गुरु), सहोदर सुख, आपसी सहयोग एवं D3 द्रेष्काण',
+    shortDescEn: 'Younger siblings (H3/Mars), elder siblings (H11/Jupiter) & D3 Drekkana',
+    shortDescHi: 'अनुज (तृतीय भाव/मंगल), अग्रज (एकादश भाव/गुरु), सहोदर सहयोग व D3 द्रेष्काण',
     iconName: 'UserCheck',
     primaryHouse: 3,
     secondaryHouses: [11, 9],
@@ -181,24 +195,19 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D3',
     vargaNameEn: 'D3 Drekkana (Siblings & Courage)',
     vargaNameHi: 'D3 द्रेष्काण (सहोदर व पराक्रम)',
-    prashnaTheme: 'children_education',
     sampleQuestions: [
-      { en: 'How will the relationship with siblings and co-borns progress?', hi: 'भाई-बहनों के साथ संबंध व सहयोग कैसा रहेगा?' },
-      { en: 'Will the dispute over ancestral inheritance among siblings resolve?', hi: 'सहोदरों के मध्य पैतृक संपत्ति के विवाद का शांतिपूर्ण समाधान होगा?' },
-      { en: 'How is the health and prosperity outlook for younger/elder siblings?', hi: 'छोटे व बड़े भाई-बहनों की उन्नति व स्वास्थ्य का क्या योग है?' },
+      { en: 'What does D1 + D3 Drekkana indicate for sibling harmony and courage?', hi: 'सहोदर संबंध और पराक्रम के विषय में D1 व D3 द्रेष्काण क्या दर्शाते हैं?' },
+      { en: 'How strong are Mars and the 3rd house dispositor?', hi: 'मंगल और तृतीयेश की स्थिति कुंडली में कितनी प्रबल है?' },
+      { en: 'Which periods bring support or caution in sibling matters?', hi: 'भाई-बहनों के संबंध में कौन-सी दशा व गोचर अनुकूल या सावधानी वाला है?' },
     ],
   },
-
-  // -------------------------------------------------------------
-  // CAREER & WEALTH (7 Domains)
-  // -------------------------------------------------------------
   {
     id: 'job',
     category: 'career_finance',
     labelEn: 'Job & Employment',
     labelHi: 'नौकरी व रोजगार',
-    shortDescEn: 'New job timing, workplace stability, government vs private employment, and D10',
-    shortDescHi: 'नई नौकरी का समय, पद स्थिरता, सरकारी बनाम निजी सेवा एवं दशमांश (D10)',
+    shortDescEn: 'Service stability, H10/H6/H2 synergy, Saturn/Sun strength & D10 Dashamsha',
+    shortDescHi: 'नौकरी स्थायित्व, दशम/षष्ठ भाव समन्वय, शनि-सूर्य बल एवं D10 दशमांश',
     iconName: 'Briefcase',
     primaryHouse: 10,
     secondaryHouses: [6, 2, 11],
@@ -206,11 +215,10 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D10',
     vargaNameEn: 'D10 Dashamsha (Career & Status)',
     vargaNameHi: 'D10 दशमांश (कर्म व पद प्रतिष्ठा)',
-    prashnaTheme: 'career_job',
     sampleQuestions: [
-      { en: 'When will the native secure a new or better job?', hi: 'जातक को नई अथवा बेहतर नौकरी कब मिलेगी?' },
-      { en: 'Is there a favorable yoga for government service (Sarkari Naukri)?', hi: 'क्या जातक की कुंडली में सरकारी नौकरी का प्रबल योग है?' },
-      { en: 'Should the native switch jobs or stay in current role?', hi: 'क्या वर्तमान नौकरी बदलना उचित रहेगा या यहीं टिके रहें?' },
+      { en: 'What does the natal chart + Dasha show for job stability and change?', hi: 'जन्म कुंडली और वर्तमान दशा नौकरी स्थायित्व या बदलाव के क्या संकेत देती है?' },
+      { en: 'Is there natal support for government or institutional leadership?', hi: 'क्या कुंडली में प्रशासनिक, सरकारी अथवा उच्च संस्थागत सेवा के योग हैं?' },
+      { en: 'How do current Gochar transits support the 10th house?', hi: 'वर्तमान गोचर गुरु और शनि दशम भाव को किस प्रकार प्रभावित कर रहे हैं?' },
     ],
   },
   {
@@ -218,8 +226,8 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     category: 'career_finance',
     labelEn: 'Profession & Business',
     labelHi: 'व्यवसाय व उद्यम',
-    shortDescEn: 'Independent enterprise, trade profits, market reputation, and Dashamsha D10',
-    shortDescHi: 'स्वतंत्र व्यवसाय, व्यापार में लाभ, साख व प्रतिष्ठा एवं दशमांश चक्र',
+    shortDescEn: 'Independent enterprise, trade gains, H10/H7/H11 & D10 Dashamsha',
+    shortDescHi: 'स्वतंत्र व्यापार, उद्यम लाभ, दशम/सप्तम/एकादश भाव व D10 दशमांश',
     iconName: 'Building',
     primaryHouse: 10,
     secondaryHouses: [7, 11, 2],
@@ -227,11 +235,10 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D10',
     vargaNameEn: 'D10 Dashamsha (Business & Commerce)',
     vargaNameHi: 'D10 दशमांश (व्यापार व कीर्ति)',
-    prashnaTheme: 'career_job',
     sampleQuestions: [
-      { en: 'Is starting an independent business venture favorable now?', hi: 'क्या नया व्यवसाय या स्टार्टअप प्रारंभ करना अभी शुभ है?' },
-      { en: 'Which commercial industry / product line holds maximum profit?', hi: 'किस वस्तु या व्यापारिक क्षेत्र में सर्वाधिक लाभ का योग है?' },
-      { en: 'Will business expansion and customer influx increase this quarter?', hi: 'क्या इस तिमाही में व्यापार का विस्तार और नए ग्राहकों का आगमन होगा?' },
+      { en: 'Does the birth chart support independent enterprise and commerce?', hi: 'क्या जन्म कुंडली स्वतंत्र व्यवसाय व व्यापारिक उद्यम का समर्थन करती है?' },
+      { en: 'Which planets shape the native’s professional aptitude in D1 & D10?', hi: 'D1 व D10 दशमांश के अनुसार जातक का प्रमुख कार्यक्षेत्र किस ग्रह से जुड़ता है?' },
+      { en: 'What obstacles appear in Mercury, 10th lord, or 7th lord?', hi: 'बुध, दशमेश या सप्तमेश पर कौन से बाधक प्रभाव दिख रहे हैं?' },
     ],
   },
   {
@@ -239,8 +246,8 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     category: 'career_finance',
     labelEn: 'Partnership & Commercial Contracts',
     labelHi: 'साझेदारी व व्यावसायिक अनुबंध',
-    shortDescEn: 'Business partnership compatibility, legal contract signing, mutual trust, and H7/D10',
-    shortDescHi: 'व्यापारिक साझेदार के साथ तालमेल, अनुबंध (कांट्रैक्ट), विश्वास एवं सप्तम भाव/D10 दशमांश',
+    shortDescEn: 'Business alliances, contractual trust, H7/H10/H11 & D10 Dashamsha',
+    shortDescHi: 'व्यापारिक साझेदारी, अनुबंध संतुलन, सप्तम/दशम भाव व D10 दशमांश',
     iconName: 'Handshake',
     primaryHouse: 7,
     secondaryHouses: [10, 11, 2],
@@ -248,11 +255,10 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D10',
     vargaNameEn: 'D10 Dashamsha (Commercial Alliances)',
     vargaNameHi: 'D10 दशमांश (व्यापारिक गठबंधन)',
-    prashnaTheme: 'marriage_partnership',
     sampleQuestions: [
-      { en: 'Is entering into a business partnership advisable and profitable?', hi: 'क्या किसी नए साझेदार के साथ व्यापारिक साझेदारी करना शुभ व लाभप्रद रहेगा?' },
-      { en: 'Will the business partner remain honest and transparent?', hi: 'क्या व्यापारिक साझेदार निष्ठावान व पारदर्शी रहेगा अथवा धोखे का भय है?' },
-      { en: 'Should the existing partnership be renewed or dissolved amicably?', hi: 'क्या वर्तमान साझेदारी को आगे बढ़ाना चाहिए या अलग हो जाना श्रेयस्कर है?' },
+      { en: 'Is joint business partnership favorable in this natal chart?', hi: 'क्या जन्म कुंडली के अनुसार संयुक्त साझेदारी में कार्य करना लाभप्रद है?' },
+      { en: 'How strong are the 7th lord and Mercury for contracts?', hi: 'व्यावसायिक अनुबंध हेतु सप्तमेश व बुध कितने सबल हैं?' },
+      { en: 'Are there cautionary aspects on the 7th house or partnership karakas?', hi: 'क्या सप्तम भाव या साझेदारी कारकों पर कोई सावधानीजनक दृष्टि है?' },
     ],
   },
   {
@@ -260,8 +266,8 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     category: 'career_finance',
     labelEn: 'Promotion & Authority',
     labelHi: 'पदोन्नति व मान-सम्मान',
-    shortDescEn: 'Executive elevation, salary increments, leadership titles, and D10',
-    shortDescHi: 'उच्च पद प्राप्ति, वेतन वृद्धि, नेतृत्व सम्मान एवं दशमांश प्रभाव',
+    shortDescEn: 'Career elevation, authority, H10/H11/H9 yogas & D10 Dashamsha',
+    shortDescHi: 'पदोन्नति, अधिकार प्राप्ति, दशम/एकादश/नवम भाव राजयोग व D10 दशमांश',
     iconName: 'Award',
     primaryHouse: 10,
     secondaryHouses: [11, 1, 9],
@@ -269,11 +275,10 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D10',
     vargaNameEn: 'D10 Dashamsha (Executive Eminence)',
     vargaNameHi: 'D10 दशमांश (अधिकार व पदवृद्धि)',
-    prashnaTheme: 'career_job',
     sampleQuestions: [
-      { en: 'When will the native receive their pending promotion?', hi: 'जातक की प्रतीक्षित पदोन्नति (प्रमोशन) कब होगी?' },
-      { en: 'Will the management appraisal favor the native this cycle?', hi: 'क्या इस मूल्यांकन चक्र में वरिष्ठ अधिकारियों का सहयोग मिलेगा?' },
-      { en: 'How to overcome workplace politics and secure leadership?', hi: 'कार्यालय की राजनीति पर विजय प्राप्त कर उच्च पद कैसे प्राप्त करें?' },
+      { en: 'What supports authority, recognition, and promotion in D1 + D10?', hi: 'D1 व D10 में पदोन्नति और मान-सम्मान के कौन से प्रमुख योग हैं?' },
+      { en: 'Is the running Antardasha connected to the 10th or 11th house?', hi: 'क्या वर्तमान अंतर्दशा दशम या एकादश भाव से सक्रिय संबंध बना रही है?' },
+      { en: 'Which remedies strengthen leadership authority (Sun/10th lord)?', hi: 'नेतृत्व क्षमता व पदवृद्धि के लिए कौन से ग्रहों की शांति/उपासना लाभप्रद है?' },
     ],
   },
   {
@@ -281,8 +286,8 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     category: 'career_finance',
     labelEn: 'Income, Wealth & Dhana',
     labelHi: 'आय, धन व समृद्धि',
-    shortDescEn: 'Cash flow expansion, windfall gains, Lakshmi Yogas, and D2 Hora',
-    shortDescHi: 'धन लाभ, आर्थिक स्थिति में सुधार, लक्ष्मी योग एवं D2 होरा चक्र',
+    shortDescEn: 'Financial flow, Dhana Yogas, H11/H2/H9 strength & D2 Hora',
+    shortDescHi: 'धन प्राप्ति, लाभ व कोष भाव (11/2/9), धनयोग एवं D2 होरा चक्र',
     iconName: 'Coins',
     primaryHouse: 11,
     secondaryHouses: [2, 9, 5, 1],
@@ -290,11 +295,10 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D2',
     vargaNameEn: 'D2 Hora (Wealth & Solvency)',
     vargaNameHi: 'D2 होरा (धन व कोष)',
-    prashnaTheme: 'wealth_finance',
     sampleQuestions: [
-      { en: 'When will the native experience a significant surge in income?', hi: 'जातक की आय और धन संचय में विशेष वृद्धि कब होगी?' },
-      { en: 'Are there hidden ancestral or windfall wealth yogas in chart?', hi: 'क्या जातक की कुंडली में पैतृक अथवा आकस्मिक धन प्राप्ति का योग है?' },
-      { en: 'Which Vedic remedies will unblock financial stagnation?', hi: 'आर्थिक तंगी व धन अवरोध दूर करने हेतु कौन से उपाय श्रेष्ठ हैं?' },
+      { en: 'How strong are the Dhana and Labha Bhava combinations in this chart?', hi: 'कुंडली में धन भाव (2) व लाभ भाव (11) के योग कितने प्रबल हैं?' },
+      { en: 'Does D2 Hora confirm steady accumulation and prosperity?', hi: 'क्या D2 होरा चक्र स्थायी आर्थिक सुदृढ़ता की पुष्टि करता है?' },
+      { en: 'How do running Dasha & transits influence income right now?', hi: 'वर्तमान दशा और गोचर आय वृद्धि में क्या भूमिका निभा रहे हैं?' },
     ],
   },
   {
@@ -302,8 +306,8 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     category: 'career_finance',
     labelEn: 'Property, Land & Vehicles',
     labelHi: 'भूमि, भवन व वाहन',
-    shortDescEn: 'Purchasing real estate, construction, vehicle acquisition, and D4',
-    shortDescHi: 'अचल संपत्ति क्रय, गृह निर्माण, वाहन प्राप्ति एवं D4 चतुर्मांश चक्र',
+    shortDescEn: 'Real estate, home comfort, vehicles, Mars/Venus, H4 & D4 Chaturthamsha',
+    shortDescHi: 'गृह-भूमि योग, वाहन सुख, मंगल-शुक्र स्थिति, चतुर्थ भाव व D4 चतुर्मांश',
     iconName: 'Home',
     primaryHouse: 4,
     secondaryHouses: [11, 2, 9],
@@ -311,20 +315,19 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D4',
     vargaNameEn: 'D4 Chaturthamsha (Real Estate & Fortune)',
     vargaNameHi: 'D4 चतुर्मांश (भूमि, भवन व भाग्य)',
-    prashnaTheme: 'property_vehicle',
     sampleQuestions: [
-      { en: 'When will the native acquire their own home or land?', hi: 'जातक को अपना निजी मकान या भूमि कब प्राप्त होगी?' },
-      { en: 'Is this real estate deal / property purchase favorable and clean?', hi: 'क्या यह संपत्ति सौदा सुरक्षित, विवादमुक्त और लाभकारी है?' },
-      { en: 'When will the purchase of a new four-wheeler / vehicle occur?', hi: 'नया वाहन खरीदने का योग कब बन रहा है?' },
+      { en: 'Does the birth chart promise immovable property and conveyance?', hi: 'कुंडली में भूमि, मकान और वाहन प्राप्ति का योग कैसा है?' },
+      { en: 'How strong are the 4th lord, Mars, and D4 Chaturthamsha?', hi: 'चतुर्थेश, मंगल और D4 चतुर्मांश की स्थिति कितनी अनुकूल है?' },
+      { en: 'When do Dasha and transits activate the 4th house of assets?', hi: 'चतुर्थ भाव (संपत्ति) को सक्रिय करने वाली दशा व गोचर काल कब है?' },
     ],
   },
   {
     id: 'debt',
     category: 'career_finance',
     labelEn: 'Debts & Financial Relief',
-    labelHi: 'ऋण मुक्ति व आर्थिक संकट',
-    shortDescEn: 'Loan clearance, resolving liabilities, and escaping financial entrapment',
-    shortDescHi: 'कर्ज मुक्ति, ऋण चुकता होने का समय, देनदारियों का समाधान व वित्तीय राहत',
+    labelHi: 'ऋण मुक्ति व आर्थिक सुधार',
+    shortDescEn: 'Liabilities (H6), expenditures (H12), solvency stabilization & D2 Hora',
+    shortDescHi: 'ऋण भार (भाव 6), व्यय नियंत्रण (भाव 12), आर्थिक संतुलन व D2 होरा',
     iconName: 'CreditCard',
     primaryHouse: 6,
     secondaryHouses: [12, 8, 2],
@@ -332,24 +335,19 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D2',
     vargaNameEn: 'D2 Hora (Solvency & Liabilities)',
     vargaNameHi: 'D2 होरा (ऋण व शोधन क्षमता)',
-    prashnaTheme: 'wealth_finance',
     sampleQuestions: [
-      { en: 'When will the native become completely debt-free?', hi: 'जातक कर्ज से पूर्णतः कब तक मुक्त हो जाएगा?' },
-      { en: 'Will the bank loan / restructuring request be approved?', hi: 'क्या बैंक ऋण या पुनर्गठन आवेदन स्वीकृत हो जाएगा?' },
-      { en: 'How can recurring debts and sudden expenses be arrested?', hi: 'बार-बार कर्ज लेने की स्थिति और अप्रत्याशित खर्चों पर रोक कैसे लगे?' },
+      { en: 'What planetary influences trigger debt or heavy expenditure in the chart?', hi: 'कुंडली में कर्ज व अनियंत्रित व्यय को बढ़ाने वाले कौन से ग्रह कारण हैं?' },
+      { en: 'How does the 6th vs 11th house balance show repayment capacity?', hi: 'षष्ठ व एकादश भाव के संतुलन से ऋण मुक्ति की क्षमता कैसी दिखती है?' },
+      { en: 'Which remedies help stabilize financial discipline during tough Dashas?', hi: 'कठिन दशा में आर्थिक स्थिरता हेतु कौन से वैदिक उपाय सहायक हैं?' },
     ],
   },
-
-  // -------------------------------------------------------------
-  // HEALTH & MIND (4 Domains)
-  // -------------------------------------------------------------
   {
     id: 'health',
     category: 'health_mind',
     labelEn: 'Health & Vitality',
     labelHi: 'स्वास्थ्य व आरोग्य',
-    shortDescEn: 'Physical stamina, immune resilience, longevity, and Lagna Bhava',
-    shortDescHi: 'शारीरिक बल, रोग प्रतिरोधक क्षमता, दीर्घायु एवं लग्न भाव बल',
+    shortDescEn: 'Constitutional stamina, Lagna & Lagnesha strength, Sun/Moon & D6 Shashthamsha',
+    shortDescHi: 'शारीरिक शक्ति, लग्न व लग्नेश बल, सूर्य-चंद्र स्थिति एवं D6 षष्ठांश',
     iconName: 'Activity',
     primaryHouse: 1,
     secondaryHouses: [8, 6, 9],
@@ -357,171 +355,159 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D6',
     vargaNameEn: 'D6 Shashthamsha (Health & Vigor)',
     vargaNameHi: 'D6 षष्ठांश (आरोग्य व दैहिक बल)',
-    prashnaTheme: 'health_illness',
     sampleQuestions: [
-      { en: 'How is the overall longevity and health outlook for the native?', hi: 'जातक का समग्र स्वास्थ्य व आयु योग कैसा है?' },
-      { en: 'When will recovery from the current physical ailment occur?', hi: 'वर्तमान अस्वस्थता से पूर्ण आरोग्य कब प्राप्त होगा?' },
-      { en: 'Which lifestyle and astrological remedies protect physical vitality?', hi: 'आरोग्य रक्षा हेतु कौन से वैदिक मंत्र व दिनचर्या उपयुक्त हैं?' },
+      { en: 'How strong is the Lagna, Lagna lord, and Sun for overall vitality?', hi: 'समग्र स्वास्थ्य हेतु लग्न, लग्नेश और सूर्य की स्थिति कैसी है?' },
+      { en: 'Are there dusthana (6/8/12) afflictions affecting physical energy?', hi: 'क्या ६/८/१२ भावों या पाप प्रभाव से जीवन-शक्ति प्रभावित हो रही है?' },
+      { en: 'What preventive habits and Vedic observances bolster immunity?', hi: 'स्वास्थ्य रक्षा के लिए कौन से वैदिक उपाय व संयम लाभकारी हैं?' },
     ],
   },
   {
     id: 'disease',
     category: 'health_mind',
-    labelEn: 'Disease & Chronic Ailment',
-    labelHi: 'रोग व दीर्घकालिक व्याधि',
-    shortDescEn: 'Diagnosing chronic sickness, surgery timing, organ vulnerability, and Roga Bhava',
-    shortDescHi: 'दीर्घकालिक व्याधि, शल्य चिकित्सा (सर्जरी) योग, अवयव पीड़ा व रोग भाव',
+    labelEn: 'Disease & Chronic Vulnerability',
+    labelHi: 'रोग व स्वास्थ्य संवेदनशीलता',
+    shortDescEn: '6th Bhava (Roga), 8th/12th links, planetary vulnerabilities & D6 Shashthamsha',
+    shortDescHi: 'षष्ठ रोग भाव, अष्टम-द्वादश संवेदनशीलता, ग्रह पीड़ा एवं D6 षष्ठांश',
     iconName: 'Stethoscope',
     primaryHouse: 6,
     secondaryHouses: [8, 12, 1],
     primaryKarakas: ['Saturn', 'Rahu', 'Sun'],
     vargaId: 'D6',
-    vargaNameEn: 'D6 Shashthamsha (Medical Diagnosis)',
-    vargaNameHi: 'D6 षष्ठांश (रोग निदान व चिकित्सा)',
-    prashnaTheme: 'health_illness',
+    vargaNameEn: 'D6 Shashthamsha (Health Vulnerabilities)',
+    vargaNameHi: 'D6 षष्ठांश (रोग व स्वास्थ्य संतुलन)',
     sampleQuestions: [
-      { en: 'What is the root astrological cause of this persistent illness?', hi: 'इस लंबे रोग का मूल ज्योतिषीय कारण क्या है?' },
-      { en: 'Will the proposed surgery or specialized treatment succeed?', hi: 'क्या प्रस्तावित शल्य चिकित्सा (ऑपरेशन) सफल रहेगी?' },
-      { en: 'Which Vedic remedial mantras will support medical healing?', hi: 'चिकित्सा के साथ कौन से वैदिक मंत्र व उपाय लाभकारी होंगे?' },
+      { en: 'Which planets and houses indicate constitutional health sensitivities?', hi: 'कुंडली में कौन से ग्रह और भाव शारीरिक स्वास्थ्य संवेदनशीलता दर्शाते हैं?' },
+      { en: 'Does current Dasha/transit activate the 6th or 8th house?', hi: 'क्या वर्तमान दशा या गोचर षष्ठ अथवा अष्टम भाव को सक्रिय कर रहा है?' },
+      { en: 'Which classical health-supportive mantras and charity fit this chart?', hi: 'इस कुंडली के अनुसार आरोग्य शांति हेतु कौन सा मंत्र व दान उपयुक्त है?' },
     ],
   },
   {
     id: 'fear_anxiety',
     category: 'health_mind',
-    labelEn: 'Fear, Anxiety & Mental Confusion',
-    labelHi: 'भय, अनिद्रा, चिंता व मानसिक भ्रम',
-    shortDescEn: 'Manas (Moon), Buddhi (Mercury/H5), subconscious phobias (Rahu/Ketu), and mental peace',
-    shortDescHi: 'मन (चंद्र), बुद्धि (बुध/पंचम भाव), अवसाद, अनजाना भय (राहु), अनिद्रा व मानसिक शांति',
+    labelEn: 'Mind, Stress & Emotional Balance',
+    labelHi: 'मन, तनाव व भावनात्मक संतुलन',
+    shortDescEn: 'Moon (Manas), Mercury (Buddhi/H5), emotional resilience & mental clarity',
+    shortDescHi: 'चंद्र (मन), बुध/पंचम भाव (बुद्धि), मानसिक शांति व भावनात्मक स्थिरता',
     iconName: 'Brain',
     primaryHouse: 5,
     secondaryHouses: [1, 8, 12],
     primaryKarakas: ['Moon', 'Mercury', 'Rahu'],
     vargaId: 'D6',
-    vargaNameEn: 'D6 Shashthamsha (Mental Afflictions)',
-    vargaNameHi: 'D6 षष्ठांश (चित्त व मानसिक व्यथा)',
-    prashnaTheme: 'health_illness',
+    vargaNameEn: 'D6 Shashthamsha (Mental Resilience)',
+    vargaNameHi: 'D6 षष्ठांश (चित्त व मानसिक शांति)',
     sampleQuestions: [
-      { en: 'What is causing this overwhelming fear, restlessness, and anxiety?', hi: 'मन में लगातार अनजाना भय, घबराहट और अशांति का मूल ज्योतिषीय कारण क्या है?' },
-      { en: 'Will mental clarity and peace of mind be restored soon?', hi: 'मानसिक भ्रम व अनिद्रा से मुक्ति पाकर चित्त में शांति कब लौटेगी?' },
-      { en: 'Which Vedic mantras and gems will pacify lunar and nervous affliction?', hi: 'चंद्रमा व स्नायु दुर्बलता को दूर करने हेतु कौन से मंत्र व उपाय सिद्ध हैं?' },
+      { en: 'What natal factors affect Moon, Mercury, and emotional calmness?', hi: 'कुंडली में चंद्र, बुध और मानसिक शांति को प्रभावित करने वाले कारण क्या हैं?' },
+      { en: 'Is current Dasha or transit creating temporary mental pressure?', hi: 'क्या वर्तमान दशा अथवा गोचर से मानसिक दबाव या अस्थिरता आ रही है?' },
+      { en: 'Which grounding remedies pacify lunar/nervous stress?', hi: 'मन व स्नायु तंत्र की शांति हेतु कौन से सात्विक उपाय और मंत्र श्रेष्ठ हैं?' },
     ],
   },
   {
     id: 'pets',
     category: 'health_mind',
-    labelEn: 'Pets & Domestic Animals',
-    labelHi: 'पालतू पशु व मूक जीव',
-    shortDescEn: 'Health of pets (dogs, cats, horses, cattle), animal recovery, missing pets, and H6/H4',
-    shortDescHi: 'पालतू श्वान, मार्जार, गो-धन, अश्व की सुरक्षा, बीमारी से आरोग्य, लापता पालतू पशु एवं भाव 6/4',
+    labelEn: 'Pets, Nature & Domestic Harmony',
+    labelHi: 'पशु-पालन व गृह सौहार्द',
+    shortDescEn: '6th house service/care, 4th house domestic peace & compassionate seva',
+    shortDescHi: 'षष्ठ भाव से मूक जीव सेवा व चतुर्थ भाव से गृह सुख-शांति विश्लेषण',
     iconName: 'PawPrint',
     primaryHouse: 6,
     secondaryHouses: [4, 12],
     primaryKarakas: ['Venus', 'Saturn', 'Ketu'],
     vargaId: 'D1',
-    vargaNameEn: 'D1 Rashi / D6 (Pashu & Domestic Animals)',
-    vargaNameHi: 'D1 राशि / D6 (पशु व चतुष्पद जीव)',
-    prashnaTheme: 'health_illness',
+    vargaNameEn: 'D1 Rashi / D6 (Service & Care)',
+    vargaNameHi: 'D1 राशि / D6 (पशु सेवा व गृह सौहार्द)',
     sampleQuestions: [
-      { en: 'Will the sick pet (dog/cat/domestic animal) recover health fully?', hi: 'क्या अस्वस्थ पालतू पशु (कुत्ता/बिल्ली/पशु) पूर्णतः स्वस्थ हो जाएगा?' },
-      { en: 'When will the lost/missing domestic pet return home safely?', hi: 'लापता हुआ पालतू पशु कब तक सकुशल वापस मिल जाएगा?' },
-      { en: 'Is bringing a new pet into the household astrologically auspicious?', hi: 'क्या घर में नया पालतू पशु लाना परिवार के लिए शुभ व शांतिप्रद रहेगा?' },
+      { en: 'What does the 4th and 6th house show about domestic peace and pet care?', hi: 'चतुर्थ व षष्ठ भाव से गृह सुख तथा पालतू जीव सेवा का क्या योग बनता है?' },
+      { en: 'How is Ketu/Saturn connected to service and compassionate karmic merit?', hi: 'केतु और शनि के माध्यम से सेवा व करुणा का कर्म योग कैसा है?' },
+      { en: 'Are benefics nurturing domestic happiness?', hi: 'क्या शुभ ग्रह गृह व परिवार में सौहार्द बढ़ा रहे हैं?' },
     ],
   },
-
-  // -------------------------------------------------------------
-  // HORARY MYSTERIES & PROTECTION (7 Domains)
-  // -------------------------------------------------------------
   {
     id: 'theft',
-    category: 'horary_mysteries',
-    labelEn: 'Theft & Lost Wealth Recovery',
-    labelHi: 'चोरी, खोया धन व वस्तु प्राप्ति',
-    shortDescEn: 'Nashta Chinta (Prashna Marga): identity of thief, recovery probability, hidden place, and H7/H2/H4',
-    shortDescHi: 'नष्ट चिंता (प्रश्न मार्ग): चोर की दिशा व पहचान, खोई वस्तु की पुनः प्राप्ति व भाव 7/2/4',
+    category: 'protection_dharma',
+    labelEn: 'Asset Security & Risk Vigilance',
+    labelHi: 'संपत्ति सुरक्षा व हानि सतर्कता',
+    shortDescEn: 'Natal vulnerability to sudden loss (H2/H8/H12) and wealth protection remedies',
+    shortDescHi: 'द्वितीय/अष्टम/द्वादश भाव द्वारा धन सुरक्षा, जोखिम सतर्कता व रक्षण उपाय',
     iconName: 'KeyRound',
-    primaryHouse: 7,
-    secondaryHouses: [2, 4, 11],
+    primaryHouse: 2,
+    secondaryHouses: [4, 8, 12],
     primaryKarakas: ['Mars', 'Rahu', 'Mercury'],
     vargaId: 'D2',
-    vargaNameEn: 'D2 Hora (Stolen Valuables & Recovery)',
-    vargaNameHi: 'D2 होरा (चोरी गया धन व आभूषण)',
-    prashnaTheme: 'litigation_dispute',
+    vargaNameEn: 'D2 Hora (Asset Safeguarding)',
+    vargaNameHi: 'D2 होरा (धन व संपत्ति सुरक्षा)',
     sampleQuestions: [
-      { en: 'Will the stolen money / gold / valuable item be recovered?', hi: 'क्या चोरी गया धन, स्वर्ण या मूल्यवान वस्तु वापस प्राप्त हो सकेगी?' },
-      { en: 'Who committed the theft — an insider/servant or an external stranger?', hi: 'चोरी किसी घरेलू/परिचित व्यक्ति ने की है अथवा किसी बाहरी अजनबी ने?' },
-      { en: 'In which direction and place is the missing article located?', hi: 'खोई हुई वस्तु किस दिशा अथवा स्थान पर रखी या छिपाई गई है?' },
+      { en: 'What natal windows call for extra caution in asset & financial security?', hi: 'कुंडली के अनुसार धन व संपत्ति सुरक्षा में किन अवधियों में अतिरिक्त सतर्कता रखें?' },
+      { en: 'How strong is the 2nd house of accumulated wealth against 12th-house loss?', hi: 'द्वितीय संचित धन भाव द्वादश व्यय भाव की तुलना में कितना सुरक्षित है?' },
+      { en: 'Which remedies protect assets from sudden deceit or loss?', hi: 'अचानक हानि या धोखे से बचाव हेतु कौन से ग्रह उपाय उपयोगी हैं?' },
     ],
   },
   {
     id: 'missing_person',
-    category: 'horary_mysteries',
-    labelEn: 'Missing Person & Safe Return',
-    labelHi: 'लापता व्यक्ति व सकुशल वापसी',
-    shortDescEn: 'Pravasinah Agamanam (Kerala Horary): safety of traveler, return timeline, whereabouts, and H12/H4',
-    shortDescHi: 'प्रवासी आगमन (केरल प्रश्न मार्ग): व्यक्ति की कुशलता, वापसी का समय, प्रवास की स्थिति व भाव 12/4',
+    category: 'protection_dharma',
+    labelEn: 'Distance, Separation & Homecoming',
+    labelHi: 'प्रवास, दूरी व गृह-प्रत्यागमन',
+    shortDescEn: '4th Bhava (home) vs 12th Bhava (distant residence), family connection & D12',
+    shortDescHi: 'चतुर्थ गृह भाव बनाम द्वादश प्रवास भाव, पारिवारिक जुड़ाव व D12 विश्लेषण',
     iconName: 'Compass',
     primaryHouse: 12,
     secondaryHouses: [4, 1, 9],
     primaryKarakas: ['Moon', 'Jupiter', 'Mercury'],
     vargaId: 'D12',
-    vargaNameEn: 'D12 Dwadashamsha (Traveler Whereabouts)',
-    vargaNameHi: 'D12 द्वादशांश (प्रवासी की स्थिति व आगमन)',
-    prashnaTheme: 'litigation_dispute',
+    vargaNameEn: 'D12 Dwadashamsha (Roots & Residence)',
+    vargaNameHi: 'D12 द्वादशांश (गृह एवं प्रवास स्थिति)',
     sampleQuestions: [
-      { en: 'Is the missing / untraceable person safe and alive?', hi: 'क्या लापता अथवा संपर्क से दूर व्यक्ति सकुशल और सुरक्षित है?' },
-      { en: 'When will the missing family member return home?', hi: 'लापता परिजन कब तक अपने घर लौट आएंगे?' },
-      { en: 'Is the person held against their will or away voluntarily?', hi: 'क्या व्यक्ति किसी बंधन/दबाव में है अथवा स्वेच्छा से दूर गया है?' },
+      { en: 'What does the 4th vs 12th house balance show about distance from home?', hi: 'चतुर्थ व द्वादश भाव के संतुलन से घर से दूरी या वापसी का क्या संकेत है?' },
+      { en: 'How do Moon and the 4th lord influence family reunion periods?', hi: 'चंद्र और चतुर्थेश परिवार से मिलन और स्थिरता में कैसी भूमिका निभाते हैं?' },
+      { en: 'What transits bring clarity in distant communication or homecoming?', hi: 'किन गोचर अवधियों में पारिवारिक संवाद और प्रत्यागमन सुगम होता है?' },
     ],
   },
   {
     id: 'litigation',
-    category: 'horary_mysteries',
-    labelEn: 'Litigation & Disputes',
-    labelHi: 'मुकदमा व न्यायालयीन विवाद',
-    shortDescEn: 'Court victory, property lawsuits, arbitration, and Shatru Bhava H6/D6',
-    shortDescHi: 'कोर्ट केस में विजय, कानूनी विवाद, शत्रु शमन एवं षष्ठांश (D6) चक्र',
+    category: 'protection_dharma',
+    labelEn: 'Litigation & Conflict Resolution',
+    labelHi: 'विवाद व न्यायालयीन स्थिति',
+    shortDescEn: '6th Bhava (disputes), 11th gains, strength of 6th vs 10th lord & D6',
+    shortDescHi: 'षष्ठ भाव (विवाद/प्रतिस्पर्धा), एकादश लाभ, षष्ठेश-लग्नेश तुलना व D6',
     iconName: 'Scale',
     primaryHouse: 6,
     secondaryHouses: [8, 12, 11],
     primaryKarakas: ['Mars', 'Saturn', 'Rahu'],
     vargaId: 'D6',
-    vargaNameEn: 'D6 Shashthamsha (Enemies & Disputes)',
-    vargaNameHi: 'D6 षष्ठांश (शत्रु, ऋण व विवाद)',
-    prashnaTheme: 'litigation_dispute',
+    vargaNameEn: 'D6 Shashthamsha (Conflicts & Resolution)',
+    vargaNameHi: 'D6 षष्ठांश (प्रतिस्पर्धा व विवाद समाधान)',
     sampleQuestions: [
-      { en: 'Will the native win the ongoing court lawsuit?', hi: 'क्या जातक न्यायालयीन मुकदमे में विजयी होगा?' },
-      { en: 'Is out-of-court settlement or mutual compromise indicated?', hi: 'क्या अदालत के बाहर समझौते का योग बन रहा है?' },
-      { en: 'When will the legal trial conclude definitively?', hi: 'यह कानूनी विवाद अंतिम रूप से कब समाप्त होगा?' },
+      { en: 'Is the Lagna lord stronger than the 6th lord in this chart?', hi: 'क्या इस कुंडली में लग्नेश षष्ठेश से अधिक बलवान है?' },
+      { en: 'When does Dasha/transit favor peaceful arbitration or resolution?', hi: 'दशा और गोचर के अनुसार विवाद का शांतिपूर्ण समाधान कब संभव है?' },
+      { en: 'Which remedies calm aggressive Mars/Rahu conflict triggers?', hi: 'विवाद व शत्रुता शांत करने हेतु कौन से वैदिक उपाय श्रेष्ठ हैं?' },
     ],
   },
   {
     id: 'evil_eye',
-    category: 'horary_mysteries',
-    labelEn: 'Evil Eye, Hexes & Nazar Dosha',
-    labelHi: 'नज़र दोष, नकारात्मक ऊर्जा व तंत्र रक्षा',
-    shortDescEn: 'Abhichara / Drishti Dosha diagnosis, negative vibrations, psychic attack protection, and H8/D6',
-    shortDescHi: 'अभिचार, नज़र दोष, अनिष्ट ऊर्जा का निवारण, तांत्रिक बाधा शांति एवं अष्टम भाव/D6',
+    category: 'protection_dharma',
+    labelEn: 'Aura Protection & Spiritual Shield',
+    labelHi: 'नकारात्मक प्रभाव व रक्षा कवच',
+    shortDescEn: '8th Bhava / Rahu-Ketu resilience, Lagna protection & Sattvic Kavach',
+    shortDescHi: 'अष्टम भाव व राहु-केतु संतुलन, लग्न रक्षा एवं सात्विक स्तोत्र कवच',
     iconName: 'ShieldAlert',
     primaryHouse: 8,
     secondaryHouses: [6, 12, 1],
     primaryKarakas: ['Rahu', 'Mars', 'Ketu'],
     vargaId: 'D6',
-    vargaNameEn: 'D6 Shashthamsha (Protection & Abhichara)',
-    vargaNameHi: 'D6 षष्ठांश (अनिष्ट व नकारात्मक ऊर्जा शांति)',
-    prashnaTheme: 'health_illness',
+    vargaNameEn: 'D6 Shashthamsha (Protection & Resilience)',
+    vargaNameHi: 'D6 षष्ठांश (रक्षा एवं अरिष्ट निवारण)',
     sampleQuestions: [
-      { en: 'Is there an active evil eye (Buri Nazar) or negative hex affecting the house/person?', hi: 'क्या जातक अथवा उसके घर पर किसी बुरी नज़र, तंत्र बाधा या नकारात्मक ऊर्जा का प्रभाव है?' },
-      { en: 'How to cleanse the aura and protect against jealous opponents?', hi: 'विरोधी ईर्ष्या व नजर दोष से सुरक्षा हेतु औरा शुद्धि व कवच कैसे धारण करें?' },
-      { en: 'Which protective Vedic Stotra (Sudarshana/Hanuman) will destroy evil influences?', hi: 'नकारात्मक ऊर्जा के समूल नाश हेतु कौन सा वैदिक कवच (सुदर्शन/हनुमान) सर्वश्रेष्ठ है?' },
+      { en: 'Are Rahu, Ketu, or 8th-house placements causing sudden stress?', hi: 'क्या राहु, केतु या अष्टम भाव की स्थिति से अकारण बाधा अनुभव हो रही है?' },
+      { en: 'How strong is Jupiter’s protective aspect on Lagna or Moon?', hi: 'क्या गुरु की शुभ दृष्टि लग्न या चंद्र की रक्षा कर रही है?' },
+      { en: 'Which authentic Vedic Kavach or Stotra offers steady protection?', hi: 'नकारात्मकता से रक्षा हेतु कौन सा वैदिक स्तोत्र व कवच सर्वश्रेष्ठ है?' },
     ],
   },
   {
     id: 'education',
-    category: 'horary_mysteries',
+    category: 'protection_dharma',
     labelEn: 'Education & Examinations',
     labelHi: 'शिक्षा व उच्च विद्या',
-    shortDescEn: 'Academic progress, competitive exam success, admission, and D24',
-    shortDescHi: 'शैक्षणिक प्रगति, प्रतियोगी परीक्षा में सफलता, प्रवेश एवं D24 चतुर्विंशांश',
+    shortDescEn: '5th/4th/9th houses, Mercury/Jupiter intellect & D24 Chaturvimshamsha',
+    shortDescHi: 'पंचम/चतुर्थ/नवम भाव, बुध-गुरु प्रज्ञा एवं D24 चतुर्विंशांश',
     iconName: 'GraduationCap',
     primaryHouse: 5,
     secondaryHouses: [4, 9, 11],
@@ -529,41 +515,39 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D24',
     vargaNameEn: 'D24 Chaturvimshamsha (Learning & Wisdom)',
     vargaNameHi: 'D24 चतुर्विंशांश (विद्या व ज्ञान)',
-    prashnaTheme: 'children_education',
     sampleQuestions: [
-      { en: 'Will the native clear the competitive entrance examination?', hi: 'क्या जातक प्रतियोगी प्रवेश परीक्षा में सफल होगा?' },
-      { en: 'Which academic field / specialization promises greatest success?', hi: 'किस अध्ययन क्षेत्र या विषय में सर्वोत्तम सफलता का योग है?' },
-      { en: 'Will admission to the desired premier university be secured?', hi: 'क्या इच्छित प्रतिष्ठित विश्वविद्यालय में प्रवेश मिल जाएगा?' },
+      { en: 'How strong are the 4th, 5th, and 9th houses for academic excellence?', hi: 'शैक्षणिक सफलता हेतु चतुर्थ, पंचम व नवम भाव की शक्ति कैसी है?' },
+      { en: 'What does D24 Chaturvimshamsha indicate about higher education?', hi: 'उच्च शिक्षा व शोध के विषय में D24 चतुर्विंशांश क्या दर्शाता है?' },
+      { en: 'Are current Dashas supportive for competitive focus and memory?', hi: 'क्या वर्तमान दशा परीक्षा तैयारी व एकाग्रता के लिए अनुकूल है?' },
     ],
   },
   {
     id: 'travel',
-    category: 'horary_mysteries',
+    category: 'protection_dharma',
     labelEn: 'Foreign Travel & Relocation',
     labelHi: 'विदेश यात्रा व स्थानांतरण',
-    shortDescEn: 'Overseas visa approval, foreign settlement, long-distance journeys, and D12',
-    shortDescHi: 'वीज़ा स्वीकृति, विदेश में स्थायी निवास (पीआर), दूरस्थ यात्रा व स्थानांतरण',
+    shortDescEn: '9th/12th houses, Rahu/Moon mobility, relocation windows & D12',
+    shortDescHi: 'नवम/द्वादश भाव, राहु-चंद्र गतिशीलता, स्थानांतरण योग व D12',
     iconName: 'Plane',
     primaryHouse: 12,
     secondaryHouses: [9, 3, 7],
     primaryKarakas: ['Rahu', 'Moon', 'Jupiter'],
     vargaId: 'D12',
-    vargaNameEn: 'D12 Dwadashamsha (Foreign Resettlement)',
+    vargaNameEn: 'D12 Dwadashamsha (Travel & Resettlement)',
     vargaNameHi: 'D12 द्वादशांश (विदेश वास व यात्रा)',
-    prashnaTheme: 'career_job',
     sampleQuestions: [
-      { en: 'Will the foreign visa / work permit be granted?', hi: 'क्या विदेशी वीज़ा या वर्क परमिट स्वीकृत हो जाएगा?' },
-      { en: 'Is permanent settlement abroad indicated in the charts?', hi: 'क्या विदेश में स्थायी निवास (पीआर/नागरिकता) का योग है?' },
-      { en: 'When will the relocation / overseas journey commence?', hi: 'विदेश यात्रा या स्थानांतरण किस महीने में प्रारंभ होगा?' },
+      { en: 'Does the birth chart contain strong 9th/12th foreign settlement yogas?', hi: 'क्या कुंडली में नवम व द्वादश भाव द्वारा दीर्घ यात्रा या विदेश योग हैं?' },
+      { en: 'Are Rahu, Moon, or the 12th lord active in the running Dasha?', hi: 'क्या वर्तमान दशा में राहु, चंद्र अथवा द्वादशेश सक्रिय हैं?' },
+      { en: 'How do Jupiter/Saturn transits align with relocation houses?', hi: 'गुरु व शनि का गोचर यात्रा और स्थान परिवर्तन भावों को कैसे छू रहा है?' },
     ],
   },
   {
     id: 'spirituality',
-    category: 'horary_mysteries',
-    labelEn: 'Spirituality, Deeksha & Guru Kripa',
-    labelHi: 'अध्यात्म, दीक्षा व गुरु कृपा',
-    shortDescEn: 'Dharma Bhava (H9), Mantra Siddhi (H5), Moksha (H12), Ishta Devata, and D20 Vimshamsha',
-    shortDescHi: 'धर्म भाव (H9), मंत्र सिद्धि (H5), मोक्ष (H12), इष्ट देवता दर्शन, गुरु दीक्षा एवं D20 विंशांश',
+    category: 'protection_dharma',
+    labelEn: 'Spirituality, Deeksha & Sadhana',
+    labelHi: 'अध्यात्म, दीक्षा व उपासना',
+    shortDescEn: 'Dharma (H9), Mantra (H5), Moksha (H12), Ketu/Jupiter & D20 Vimshamsha',
+    shortDescHi: 'धर्म (H9), मंत्र सिद्धि (H5), मोक्ष (H12), केतु-गुरु व D20 विंशांश',
     iconName: 'Flame',
     primaryHouse: 9,
     secondaryHouses: [5, 12, 1],
@@ -571,11 +555,10 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
     vargaId: 'D20',
     vargaNameEn: 'D20 Vimshamsha (Spiritual Upasana & Moksha)',
     vargaNameHi: 'D20 विंशांश (आध्यात्मिक साधना व सिद्धि)',
-    prashnaTheme: 'children_education',
     sampleQuestions: [
-      { en: 'Who is the native\'s supreme Ishta Devata and most potent Sadhana path?', hi: 'जातक के सर्वोच्च इष्ट देव कौन हैं तथा साधना का कौन सा मार्ग सर्वाधिक फलदायी है?' },
-      { en: 'When will the native receive initiation (Deeksha) from a genuine enlightened Guru?', hi: 'सद्गुरु से दीक्षा व आध्यात्मिक मार्गदर्शन की प्राप्ति कब होगी?' },
-      { en: 'Is Kundalini awakening and deep meditative absorption indicated in chart?', hi: 'क्या कुंडली में उच्च ध्यान, कुंडलिनी जागरण एवं आध्यात्मिक उन्नति का प्रबल योग है?' },
+      { en: 'What does D20 Vimshamsha + 9th/12th axis show for spiritual growth?', hi: 'आध्यात्मिक साधना के लिए D20 विंशांश एवं नवम/द्वादश अक्ष क्या दर्शाते हैं?' },
+      { en: 'Which planet leads toward contemplative wisdom and Sadhana?', hi: 'कुंडली में ध्यान, भक्ति या ज्ञान योग की ओर कौन सा ग्रह प्रेरित कर रहा है?' },
+      { en: 'Which authentic Upasana and mantra discipline aligns best?', hi: 'इस कुंडली के अनुसार कौन सी उपासना व साधना सर्वाधिक अनुकूल है?' },
     ],
   },
 ];
@@ -585,6 +568,7 @@ export interface GrahaAspect {
   nameHi: string;
   fromHouse: number;
   aspectType: string;
+  aspectTypeHi: string;
   isMalefic: boolean;
 }
 
@@ -601,24 +585,58 @@ export interface BeejaKshetraAudit {
   verdictHi: string;
 }
 
-export interface DualChartDiagnosisResult {
+export interface NatalAlignmentTier {
+  band: 'Strong Alignment' | 'Favorable Potential' | 'Mixed / Conditional' | 'Challenging / Patience Needed';
+  bandEn: string;
+  bandHi: string;
+}
+
+export interface NatalSynthesisBreakdown {
+  d1FoundationEn: string;
+  d1FoundationHi: string;
+  vargaD9En: string;
+  vargaD9Hi: string;
+  domainVargaEn: string;
+  domainVargaHi: string;
+  strengthSummaryEn: string;
+  strengthSummaryHi: string;
+  functionalRoleEn: string;
+  functionalRoleHi: string;
+  houseLordAnalysisEn: string;
+  houseLordAnalysisHi: string;
+  drishtiSummaryEn: string;
+  drishtiSummaryHi: string;
+  yutiSummaryEn: string;
+  yutiSummaryHi: string;
+  nakshatraDispositorEn: string;
+  nakshatraDispositorHi: string;
+  yogasDoshasEn: string;
+  yogasDoshasHi: string;
+  conflictResolutionEn: string;
+  conflictResolutionHi: string;
+  birthTimeSensitivity: {
+    level: 'low' | 'moderate' | 'high';
+    noticeEn: string;
+    noticeHi: string;
+  };
+}
+
+export interface NatalIntegratedDiagnosisResult {
   domain: DomainMeta;
   question: string;
-  verdictOutcome: 'Direct Success' | 'Favorable with Effort' | 'Delayed Fruition' | 'Challenging / Obstacles';
-  verdictOutcomeHi: string;
-  confidenceScore: number; // 0..100
-  estimatedTiming: string;
-  estimatedTimingHi: string;
-  executiveSummaryEn: string;
-  executiveSummaryHi: string;
-
-  // Root Cause Diagnosis
-  rootCauseAnalysisEn: string;
-  rootCauseAnalysisHi: string;
+  targetDateIso: string;
+  targetDateDmy: string;
+  alignment: NatalAlignmentTier;
+  supportingFactorsEn: string[];
+  supportingFactorsHi: string[];
   obstructionFactorsEn: string[];
   obstructionFactorsHi: string[];
-
-  // Dynamic Astrological Evidence Points
+  executiveSummaryEn: string;
+  executiveSummaryHi: string;
+  rootCauseAnalysisEn: string;
+  rootCauseAnalysisHi: string;
+  estimatedTimingEn: string;
+  estimatedTimingHi: string;
   houseOccupants: {
     id: NineGrahaId;
     nameHi: string;
@@ -629,16 +647,17 @@ export interface DualChartDiagnosisResult {
   }[];
   houseAspects: GrahaAspect[];
   ashtakavargaBindus: number;
+  shadbalaRupas: number;
+  shadbalaRatio: number;
+  shadbalaRank: number;
   beejaKshetraInfo?: BeejaKshetraAudit;
-  primaryAfflictedGraha: {
+  primaryFocusGraha: {
     id: NineGrahaId;
     nameHi: string;
     reasonEn: string;
     reasonHi: string;
   };
   diagnosticAuditTrail: string[];
-
-  // Remedial Prescriptions
   remedies: {
     mantraEn: string;
     mantraHi: string;
@@ -653,25 +672,10 @@ export interface DualChartDiagnosisResult {
     observanceEn: string;
     observanceHi: string;
   };
-
-  // Prashna Horary Factors
-  prashnaReport: {
-    lagnaSign: string;
-    lagnesha: string;
-    karyesha: string;
-    karyeshaHouse: number;
-    primaryYoga: TajikaYogaResult;
-    chandraShuddhiEn: string;
-    chandraShuddhiHi: string;
-    prashnaVerdictEn: string;
-    prashnaVerdictHi: string;
-    prashnaScore: number;
-  };
-
-  // Natal Foundations
+  natalSynthesis: NatalSynthesisBreakdown;
   natalReport: {
-    promissoryPotential: 'High (Strong Promise)' | 'Moderate (Supported with Remediation)' | 'Challenging (Severe Affliction)';
-    promissoryPotentialHi: string;
+    promissoryLabelEn: string;
+    promissoryLabelHi: string;
     primaryBhavaLord: string;
     primaryLordHouse: number;
     primaryLordSign: string;
@@ -681,22 +685,31 @@ export interface DualChartDiagnosisResult {
     specialPointNoteEn?: string;
     specialPointNoteHi?: string;
   };
-
-  // Dasha & Gochara
   timingReport: {
     activeMahadasha: string;
     activeAntardasha: string;
-    dashaSupportLevel: 'Strong Support' | 'Moderate / Neutral' | 'Obstacle Period';
+    activePratyantardasha: string;
+    mdSpanDmy: string;
+    adSpanDmy: string;
+    pdSpanDmy: string;
+    mutualAxisLabelEn: string;
+    mutualAxisLabelHi: string;
+    dashaSupportLevel: 'Supportive Alignment' | 'Mixed / Transitional' | 'Testing Period';
     dashaSupportHi: string;
     jupiterTransitNoteEn: string;
     jupiterTransitNoteHi: string;
     saturnTransitNoteEn: string;
     saturnTransitNoteHi: string;
+    doubleTransitNoteEn: string;
+    doubleTransitNoteHi: string;
   };
 }
 
+// Compatibility type alias for worksheet imports
+export type DualChartDiagnosisResult = NatalIntegratedDiagnosisResult;
+
 /**
- * Computes all Graha Drishti (aspects) cast upon a target house.
+ * Computes all Parashara Graha Drishti aspects cast upon a target house.
  */
 export function getPlanetaryAspectsOnHouse(natalChart: ChartData, targetHouse: number): GrahaAspect[] {
   const aspects: GrahaAspect[] = [];
@@ -704,7 +717,7 @@ export function getPlanetaryAspectsOnHouse(natalChart: ChartData, targetHouse: n
 
   for (const p of natalChart.planets) {
     const fromH = p.houseNumber;
-    const dist = ((targetHouse - fromH + 12) % 12) + 1; // 1 to 12
+    const dist = ((targetHouse - fromH + 12) % 12) + 1;
     const nameHi = HINDI_PLANETS[p.id] || p.id;
 
     if (dist === 7) {
@@ -712,7 +725,8 @@ export function getPlanetaryAspectsOnHouse(natalChart: ChartData, targetHouse: n
         id: p.id as NineGrahaId,
         nameHi,
         fromHouse: fromH,
-        aspectType: '7th Full Aspect (सप्तम दृष्टि)',
+        aspectType: '7th Full Aspect',
+        aspectTypeHi: 'सप्तम पूर्ण दृष्टि',
         isMalefic: naturalMalefics.has(p.id as NineGrahaId),
       });
     } else if (p.id === 'Mars' && (dist === 4 || dist === 8)) {
@@ -720,7 +734,8 @@ export function getPlanetaryAspectsOnHouse(natalChart: ChartData, targetHouse: n
         id: 'Mars',
         nameHi: 'मंगल',
         fromHouse: fromH,
-        aspectType: dist === 4 ? '4th Special Chaturtha Drishti (चतुर्थ दृष्टि)' : '8th Special Ashta Drishti (अष्टम दृष्टि)',
+        aspectType: dist === 4 ? '4th Special Aspect' : '8th Special Aspect',
+        aspectTypeHi: dist === 4 ? 'चतुर्थ विशेष दृष्टि' : 'अष्टम विशेष दृष्टि',
         isMalefic: true,
       });
     } else if (p.id === 'Saturn' && (dist === 3 || dist === 10)) {
@@ -728,7 +743,8 @@ export function getPlanetaryAspectsOnHouse(natalChart: ChartData, targetHouse: n
         id: 'Saturn',
         nameHi: 'शनि',
         fromHouse: fromH,
-        aspectType: dist === 3 ? '3rd Special Tritiya Drishti (तृतीय दृष्टि)' : '10th Special Dashama Drishti (दशम दृष्टि)',
+        aspectType: dist === 3 ? '3rd Special Aspect' : '10th Special Aspect',
+        aspectTypeHi: dist === 3 ? 'तृतीय विशेष दृष्टि' : 'दशम विशेष दृष्टि',
         isMalefic: true,
       });
     } else if (p.id === 'Jupiter' && (dist === 5 || dist === 9)) {
@@ -736,7 +752,8 @@ export function getPlanetaryAspectsOnHouse(natalChart: ChartData, targetHouse: n
         id: 'Jupiter',
         nameHi: 'गुरु',
         fromHouse: fromH,
-        aspectType: dist === 5 ? '5th Auspicious Trikona Drishti (पंचम दृष्टि)' : '9th Auspicious Navama Drishti (नवम दृष्टि)',
+        aspectType: dist === 5 ? '5th Trikona Aspect' : '9th Trikona Aspect',
+        aspectTypeHi: dist === 5 ? 'पंचम शुभ त्रिकोण दृष्टि' : 'नवम शुभ त्रिकोण दृष्टि',
         isMalefic: false,
       });
     } else if ((p.id === 'Rahu' || p.id === 'Ketu') && (dist === 5 || dist === 9)) {
@@ -744,7 +761,8 @@ export function getPlanetaryAspectsOnHouse(natalChart: ChartData, targetHouse: n
         id: p.id as NineGrahaId,
         nameHi,
         fromHouse: fromH,
-        aspectType: `${dist === 5 ? '5th' : '9th'} Shadow Trikona Drishti (त्रिकोण छाया दृष्टि)`,
+        aspectType: dist === 5 ? '5th Nodal Trikona Aspect' : '9th Nodal Trikona Aspect',
+        aspectTypeHi: dist === 5 ? 'पंचम छाया दृष्टि' : 'नवम छाया दृष्टि',
         isMalefic: true,
       });
     }
@@ -753,7 +771,7 @@ export function getPlanetaryAspectsOnHouse(natalChart: ChartData, targetHouse: n
 }
 
 /**
- * Calculates Beeja Sphuta (for male) and Kshetra Sphuta (for female) strictly per Phaladeepika and Jataka Parijata.
+ * Computes Beeja Sphuta (male) and Kshetra Sphuta (female) per Phaladeepika / Jataka Parijata.
  */
 export function calculateBeejaKshetraSphuta(natalChart: ChartData): BeejaKshetraAudit {
   const isFemale = natalChart.input.gender === 'female';
@@ -767,7 +785,7 @@ export function calculateBeejaKshetraSphuta(natalChart: ChartData): BeejaKshetra
     const total = (moon + mars + jup) % 360;
     const signIdx = Math.floor(total / 30);
     const degInSign = total % 30;
-    const isEvenSign = signIdx % 2 === 1; // 1=Taurus, 3=Cancer, 5=Virgo...
+    const isEvenSign = signIdx % 2 === 1;
     return {
       gender: 'female',
       sphutaName: 'Kshetra Sphuta (क्षेत्र स्फुट)',
@@ -778,262 +796,312 @@ export function calculateBeejaKshetraSphuta(natalChart: ChartData): BeejaKshetra
       degreeInSign: degInSign,
       isFertile: isEvenSign,
       verdictEn: isEvenSign
-        ? `Kshetra Sphuta in even sign ${SIGNS[signIdx].name} (${degInSign.toFixed(1)}°) — Fertile and physiologically sound for conception`
-        : `Kshetra Sphuta in odd sign ${SIGNS[signIdx].name} (${degInSign.toFixed(1)}°) — Sensitivity indicated; spiritual & medical harmonization advised`,
+        ? `Kshetra Sphuta in even sign ${SIGNS[signIdx].name} (${degInSign.toFixed(1)}°) — supportive natal fertility indicator`
+        : `Kshetra Sphuta in odd sign ${SIGNS[signIdx].name} (${degInSign.toFixed(1)}°) — sensitivity indicated; supportive care advised`,
       verdictHi: isEvenSign
-        ? `क्षेत्र स्फुट सम राशि ${HINDI_SIGNS[signIdx]} (${degInSign.toFixed(1)}°) में है — गर्भधारण हेतु पूर्ण समर्थ व अनुकूल`
-        : `क्षेत्र स्फुट विषम राशि ${HINDI_SIGNS[signIdx]} (${degInSign.toFixed(1)}°) में है — हार्मोनल संवेदनशीलता; शास्त्रीय शांति विधान अपेक्षित`,
-    };
-  } else {
-    const total = (sun + venus + jup) % 360;
-    const signIdx = Math.floor(total / 30);
-    const degInSign = total % 30;
-    const isOddSign = signIdx % 2 === 0; // 0=Aries, 2=Gemini, 4=Leo...
-    return {
-      gender: 'male',
-      sphutaName: 'Beeja Sphuta (बीज स्फुट)',
-      longitude: total,
-      signIndex: signIdx,
-      signName: SIGNS[signIdx].name,
-      signHi: HINDI_SIGNS[signIdx],
-      degreeInSign: degInSign,
-      isFertile: isOddSign,
-      verdictEn: isOddSign
-        ? `Beeja Sphuta in masculine odd sign ${SIGNS[signIdx].name} (${degInSign.toFixed(1)}°) — Strong vitality and sperm potency`
-        : `Beeja Sphuta in even sign ${SIGNS[signIdx].name} (${degInSign.toFixed(1)}°) — Diminished reproductive vigor requiring Brihaspati propitiation`,
-      verdictHi: isOddSign
-        ? `बीज स्फुट पुरुष विषम राशि ${HINDI_SIGNS[signIdx]} (${degInSign.toFixed(1)}°) में है — उत्तम बीज शक्ति व संतति उत्पत्ति में समर्थ`
-        : `बीज स्फुट सम राशि ${HINDI_SIGNS[signIdx]} (${degInSign.toFixed(1)}°) में है — बीज बल में न्यूनता; गुरु उपासना व संतान गोपाल अनुष्ठान अपेक्षित`,
+        ? `क्षेत्र स्फुट सम राशि ${HINDI_SIGNS[signIdx]} (${degInSign.toFixed(1)}°) में है — संतान हेतु अनुकूल स्थिति`
+        : `क्षेत्र स्फुट विषम राशि ${HINDI_SIGNS[signIdx]} (${degInSign.toFixed(1)}°) में है — संवेदनशीलता; शांति उपाय उपयोगी`,
     };
   }
+
+  const total = (sun + venus + jup) % 360;
+  const signIdx = Math.floor(total / 30);
+  const degInSign = total % 30;
+  const isOddSign = signIdx % 2 === 0;
+  return {
+    gender: 'male',
+    sphutaName: 'Beeja Sphuta (बीज स्फुट)',
+    longitude: total,
+    signIndex: signIdx,
+    signName: SIGNS[signIdx].name,
+    signHi: HINDI_SIGNS[signIdx],
+    degreeInSign: degInSign,
+    isFertile: isOddSign,
+    verdictEn: isOddSign
+      ? `Beeja Sphuta in masculine odd sign ${SIGNS[signIdx].name} (${degInSign.toFixed(1)}°) — supportive natal vitality indicator`
+      : `Beeja Sphuta in even sign ${SIGNS[signIdx].name} (${degInSign.toFixed(1)}°) — diminished reproductive vigor; Brihaspati pacification helpful`,
+    verdictHi: isOddSign
+      ? `बीज स्फुट विषम राशि ${HINDI_SIGNS[signIdx]} (${degInSign.toFixed(1)}°) में है — उत्तम बीज बल का संकेत`
+      : `बीज स्फुट सम राशि ${HINDI_SIGNS[signIdx]} (${degInSign.toFixed(1)}°) में है — बीज बल में न्यूनता; गुरु उपासना उपयोगी`,
+  };
 }
 
-/**
- * Builds dynamically targeted authentic Vedic remedies based on the EXACT afflicted graha.
- */
-function buildDynamicVedicRemedies(afflictedGraha: NineGrahaId, domain: DomainMeta, isCombust = false) {
+function buildDynamicVedicRemedies(afflictedGraha: NineGrahaId, domain: DomainMeta) {
   switch (afflictedGraha) {
     case 'Saturn':
       return {
-        mantraEn: 'Shani Beeja Mantra: "Om Praam Preem Proum Sah Shanaishcharaya Namah" (108 times daily at dusk) + Dasharatha Shani Stotra',
-        mantraHi: 'शनि बीज मंत्र: "ॐ प्रां प्रीं प्रौं सः शनैश्चराय नमः" (प्रतिदिन 108 जप संध्या समय) एवं दशरथकृत शनि स्तोत्र',
-        gemstoneEn: 'Natural Amethyst (Jamuniya) 6.5 Ratti in silver on right middle finger on Saturday, or Iron Ring from Black Horseshoe',
-        gemstoneHi: 'जामुनिया (Amethyst) 6.5 रत्ती चांदी में अथवा काले घोड़े की नाल का छल्ला शनिवार संध्या मध्यमा उंगली में धारण करें',
-        rudrakshaEn: '7-Mukhi Rudraksha (Goddess Mahalaxmi & Saturn pacifier) worn on navy/black silk thread',
-        rudrakshaHi: '7 मुखी रुद्राक्ष (माँ महालक्ष्मी व शनि कृपा) काले या नीले धागे में धारण करें',
-        yantraEn: 'Shri Shani Yantra etched on copper or iron plate installed in Western direction',
-        yantraHi: 'श्री शनि यंत्र को पश्चिम दिशा में स्थापित कर सरसों के तेल का दीपक प्रज्वलित करें',
-        charityEn: 'Chhaya Patra Daana: Look face into mustard oil in iron bowl and donate it with black sesame and urad dal on Saturday',
-        charityHi: 'शनिवार को छाया पात्र दान (कांसे/लोहे की कटोरी में सरसों के तेल में मुख देखकर दान) करें एवं काली उड़द व काले तिल का दान करें',
-        observanceEn: 'Observe Saturday fast; light mustard oil diya under Peepal tree and recite Hanuman Chalisa 3 times',
-        observanceHi: 'शनिवार का व्रत रखें; सायं पीपल के वृक्ष के नीचे सरसों के तेल का दीपक जलाएं तथा 3 बार हनुमान चालीसा का पाठ करें',
+        mantraEn: 'Shani Beeja Mantra: "Om Praam Preem Proum Sah Shanaishcharaya Namah" (108 times at dusk) + Dasharatha Shani Stotra',
+        mantraHi: 'शनि बीज मंत्र: "ॐ प्रां प्रीं प्रौं सः शनैश्चराय नमः" (संध्या समय 108 जप) एवं दशरथकृत शनि स्तोत्र',
+        gemstoneEn: 'Consult a qualified Vedic astrologer before wearing Blue Sapphire or Amethyst; only indicated when Saturn is a functional benefic',
+        gemstoneHi: 'योग्य ज्योतिषी की सलाह से ही नीलम या जामुनिया धारण करें (केवल शुभ शनि की स्थिति में)',
+        rudrakshaEn: '7-Mukhi Rudraksha worn respectfully after morning prayers',
+        rudrakshaHi: 'प्रातः पूजन उपरांत 7 मुखी रुद्राक्ष धारण करें',
+        yantraEn: 'Shri Shani Yantra placed respectfully in the West direction of worship space',
+        yantraHi: 'पूजा स्थल की पश्चिम दिशा में श्री शनि यंत्र स्थापित करें',
+        charityEn: 'Donate black sesame, urad dal, warm blankets, or serve elderly/workers on Saturdays',
+        charityHi: 'शनिवार को काले तिल, उड़द दाल, कंबल का दान करें तथा बुजुर्गों व श्रमिकों की सहायता करें',
+        observanceEn: 'Observe Saturday discipline; light sesame oil diya under Peepal tree and recite Hanuman Chalisa',
+        observanceHi: 'शनिवार को पीपल के नीचे तेल का दीपक जलाएं और श्री हनुमान चालीसा का पाठ करें',
       };
 
     case 'Rahu':
       return {
         mantraEn: domain.id === 'evil_eye' || domain.id === 'fear_anxiety'
-          ? 'Sri Batuk Bhairava & Rahu Shanti Mantra: "Om Hreem Batukaya Apad-uddharanaya Kuru Kuru Batukaya Hreem Om Namah Shivaya" (108 times after sunset) to annihilate evil eye & psychic attacks'
-          : 'Rahu Beeja Mantra: "Om Bhraam Bhreem Bhroum Sah Rahave Namah" (108 times after sunset) + Sarpa Suktam',
+          ? 'Sri Batuk Bhairava & Rahu Shanti Mantra: "Om Hreem Batukaya Apad-uddharanaya Kuru Kuru Batukaya Hreem Om Namah Shivaya" (108 times after sunset)'
+          : 'Rahu Beeja Mantra: "Om Bhraam Bhreem Bhroum Sah Rahave Namah" (108 times after sunset)',
         mantraHi: domain.id === 'evil_eye' || domain.id === 'fear_anxiety'
-          ? 'श्री बटुक भैरव एवं राहु शांति मंत्र: "ॐ ह्रीं बटुकाय आपदुद्धारणाय कुरु कुरु बटुकाय ह्रीं ॐ नमः शिवाय" (सूर्यास्त उपरांत 108 जप, नजर दोष व अनिष्ट ऊर्जा निवारणार्थ)'
-          : 'राहु बीज मंत्र: "ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः" (नित्य 108 जप सूर्यास्त उपरांत) एवं सर्प सूक्तम्',
-        gemstoneEn: 'Hessonite Garnet (Gomedh) 6.25 Ratti in silver or panchadhatu on middle finger on Saturday night',
-        gemstoneHi: 'गोमेद (Hessonite) 6.25 रत्ती चांदी या पंचधातु में शनिवार रात्रि मध्यमा उंगली में धारण करें',
-        rudrakshaEn: '8-Mukhi Rudraksha (Lord Ganesha / Asthamukhi) to dissolve karmic serpent obstacles',
-        rudrakshaHi: '8 मुखी रुद्राक्ष (भगवान गणेश व भैरव कृपा) धारण करने से राहु जनित बाधाएं व सर्प दोष शांत होते हैं',
-        yantraEn: 'Sri Rahu Yantra consecrated and kept in South-West corner of the premise',
-        yantraHi: 'श्री राहु यंत्र को नैऋत्य कोण (दक्षिण-पश्चिम) में स्थापित करें',
-        charityEn: 'Donate whole coconut, raw coal, black blankets, or mustard seeds to sanitation workers on Saturday',
-        charityHi: 'शनिवार को सूखा नारियल, कच्चा कोयला, काले तिल व सफाईकर्मियों को भोजन व दक्षिणा दें',
-        observanceEn: 'Offer raw milk with Durva grass and water to Shiva Lingam (Rudrabhisheka) on Mondays and Saturdays',
-        observanceHi: 'शिवलिंग पर कच्चा दूध, दूर्वा व जल अर्पित कर महामृत्युंजय जप करें तथा भैरव मंदिर में तेल का दीपक जलाएं',
+          ? 'श्री बटुक भैरव एवं राहु शांति मंत्र: "ॐ ह्रीं बटुकाय आपदुद्धारणाय कुरु कुरु बटुकाय ह्रीं ॐ नमः शिवाय" (सूर्यास्त उपरांत 108 जप)'
+          : 'राहु बीज मंत्र: "ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः" (सूर्यास्त उपरांत 108 जप)',
+        gemstoneEn: 'Consult carefully before wearing Hessonite (Gomedh); mantra & charity are safer universal remedies',
+        gemstoneHi: 'गोमेद रत्न विशेषज्ञ परामर्श के बिना धारण न करें; मंत्र व दान सर्वोत्तम सुरक्षित उपाय हैं',
+        rudrakshaEn: '8-Mukhi Rudraksha (Lord Ganesha) for clarity and steadiness',
+        rudrakshaHi: 'स्पष्टता व स्थिरता हेतु 8 मुखी रुद्राक्ष धारण करें',
+        yantraEn: 'Keep worship space clean; light ghee lamp facing North-East',
+        yantraHi: 'पूजा स्थल स्वच्छ रखें व ईशान कोण में दीपक प्रज्वलित करें',
+        charityEn: 'Donate whole coconut, blankets, or serve food to needy on Saturday evening',
+        charityHi: 'शनिवार संध्या को नारियल, कंबल अथवा जरूरतमंदों को सात्विक भोजन दान करें',
+        observanceEn: 'Offer water with Durva grass to Shiva Lingam on Mondays and Saturdays',
+        observanceHi: 'सोमवार व शनिवार को शिवलिंग पर जल व दूर्वा अर्पित करें',
       };
 
     case 'Ketu':
       return {
-        mantraEn: domain.id === 'spirituality'
-          ? 'Moksha Karaka Ketu & Ganesha Mantra: "Om Gam Ganapataye Namah" + "Om Kem Ketave Namah" (108 times) for detachment, intuition & spiritual breakthrough'
-          : 'Ketu Beeja Mantra: "Om Sraam Sreem Sroum Sah Ketave Namah" (108 times daily in morning)',
-        mantraHi: domain.id === 'spirituality'
-          ? 'मोक्षकारक केतु व श्री गणेश महामंत्र: "ॐ गं गणपतये नमः" एवं "ॐ कें केतवे नमः" (108 जप साधना सिद्धि व मोक्ष मार्ग हेतु)'
-          : 'केतु बीज मंत्र: "ॐ स्रां स्रीं स्रौं सः केतवे नमः" (नित्य 108 जप प्रातः काल)',
-        gemstoneEn: 'Cat’s Eye (Lehsuniya) 5.25 Ratti in silver on right middle/ring finger on Thursday/Tuesday night',
-        gemstoneHi: 'लहसुनिया (Cat’s Eye) 5.25 रत्ती चांदी में मंगलवार/गुरुवार रात्रि धारण करें',
-        rudrakshaEn: '9-Mukhi Rudraksha (Goddess Durga) for psychic clarity and dissolution of past life knots',
-        rudrakshaHi: '9 मुखी रुद्राक्ष (माँ भगवती दुर्गा) धारण करें',
-        yantraEn: 'Sri Ketu Yantra or Ganesha Yantra installed on altar',
-        yantraHi: 'श्री केतु यंत्र अथवा सिद्ध गणेश यंत्र की स्थापना करें',
-        charityEn: 'Feed two-colored stray dogs with bread/sweet milk; donate warm multi-color blankets to ascetics',
-        charityHi: 'दो-रंगे श्वान (कुत्तों) को मीठी रोटी खिलाएं तथा चितकबरे कंबल का दान करें',
-        observanceEn: 'Recite Ganesha Atharvashirsha daily and fast on Sankashti Chaturthi',
-        observanceHi: 'प्रतिदिन श्री गणपति अथर्वशीर्ष का पाठ करें तथा संकष्टी चतुर्थी का व्रत रखें',
+        mantraEn: 'Ganesha & Ketu Mantra: "Om Gam Ganapataye Namah" + "Om Kem Ketave Namah" (108 times)',
+        mantraHi: 'गणेश व केतु मंत्र: "ॐ गं गणपतये नमः" एवं "ॐ कें केतवे नमः" (108 जप)',
+        gemstoneEn: 'Avoid Cat’s Eye unless explicitly suitable; prioritize Ganesha Atharvashirsha',
+        gemstoneHi: 'लहसुनिया बिना परीक्षण के न पहनें; श्री गणपति अथर्वशीर्ष का पाठ करें',
+        rudrakshaEn: '9-Mukhi Rudraksha (Maa Durga)',
+        rudrakshaHi: '9 मुखी रुद्राक्ष (माँ दुर्गा कृपा)',
+        yantraEn: 'Sri Ganesha Yantra installed cleanly at altar',
+        yantraHi: 'पूजा स्थल में श्री गणेश यंत्र की स्थापना करें',
+        charityEn: 'Feed stray dogs kindly; donate multi-color blankets to elders or ascetics',
+        charityHi: 'श्वान को भोजन दें तथा बुजुर्गों/साधुओं को कंबल दान करें',
+        observanceEn: 'Recite Sri Ganesha Atharvashirsha on Tuesdays and Sankashti Chaturthi',
+        observanceHi: 'मंगलवार एवं संकष्टी चतुर्थी को श्री गणपति अथर्वशीर्ष का पाठ करें',
       };
 
     case 'Mars':
       return {
-        mantraEn: domain.id === 'evil_eye'
-          ? 'Sri Sudarshana Mahamantra & Hanuman Kavach: "Om Namo Bhagawate Maha Sudarshanaya Deeptre Jwalapari-vritaya Sarvadik-kshobhana-karaya Hum Phat Swaha" (108 times)'
-          : 'Mangal Beeja Mantra: "Om Kraam Kreem Kroum Sah Bhaumaya Namah" (108 times daily on red sandalwood mala) + Rinamochaka Mangala Stotra',
-        mantraHi: domain.id === 'evil_eye'
-          ? 'सुदर्शन महामंत्र एवं श्री हनुमान कवच: "ॐ नमो भगवते महासुदर्शनाय दीप्त्रे ज्वालापरीवृताय सर्वदिक्-क्षोभणकराय हुं फट् स्वाहा" (108 जप नजर दोष व नकारात्मक ऊर्जा नाश हेतु)'
-          : 'मंगल बीज मंत्र: "ॐ क्रां क्रीं क्रौं सः भौमाय नमः" (नित्य 108 जप लाल चंदन माला पर) व ऋणमोचक मंगल स्तोत्र',
-        gemstoneEn: 'Italian Red Coral (Moonga) 7.25 Ratti in copper or gold on ring finger on Tuesday morning',
-        gemstoneHi: 'त्रिकोणीय लाल मूंगा (Red Coral) 7.25 रत्ती तांबे या सोने में मंगलवार प्रातः अनामिका उंगली में धारण करें',
-        rudrakshaEn: '3-Mukhi Rudraksha (Lord Agni) to incinerate past karmic impediments and bestow vitality',
-        rudrakshaHi: '3 मुखी रुद्राक्ष (अग्नि देव) धारण करने से मंगल दोष, रक्त विकार व विवादों का शमन होता है',
-        yantraEn: 'Mangal Yantra and Hanuman Yantra consecrated facing South',
-        yantraHi: 'मंगल यंत्र अथवा श्री हनुमान यंत्र की स्थापना दक्षिण दिशा की ओर करें',
-        charityEn: 'Donate red lentils (masoor dal), jaggery, copper vessels, and sweet rotis on Tuesday',
-        charityHi: 'मंगलवार को लाल मसूर की दाल, गुड़, तांबे के पात्र एवं बंदरों/सुरक्षाकर्मियों को मीठा भोजन दें',
-        observanceEn: 'Observe Tuesday fast; recite Bajrang Baan and Sundarkand at dusk',
-        observanceHi: 'मंगलवार का व्रत रखें तथा सायं काल बजरंग बाण व सुंदरकांड का श्रद्धापूर्वक पाठ करें',
+        mantraEn: 'Mangal Beeja Mantra: "Om Kraam Kreem Kroum Sah Bhaumaya Namah" (108 times) + Hanuman Chalisa',
+        mantraHi: 'मंगल बीज मंत्र: "ॐ क्रां क्रीं क्रौं सः भौमाय नमः" (108 जप) एवं श्री हनुमान चालीसा',
+        gemstoneEn: 'Red Coral (Moonga) only if Mars is a functional benefic; otherwise observe Tuesday charity',
+        gemstoneHi: 'मंगल योगकारक होने पर ही मूंगा विचारणीय है; अन्यथा मंगलवार दान व हनुमान उपासना करें',
+        rudrakshaEn: '3-Mukhi Rudraksha (Agni)',
+        rudrakshaHi: '3 मुखी रुद्राक्ष धारण करें',
+        yantraEn: 'Mangal / Hanuman Yantra facing South',
+        yantraHi: 'श्री हनुमान यंत्र पूजा स्थान में रखें',
+        charityEn: 'Donate red lentils (masoor dal), jaggery, or clean food on Tuesdays',
+        charityHi: 'मंगलवार को लाल मसूर, गुड़ व सात्विक भोजन का दान करें',
+        observanceEn: 'Recite Sundarkand or Bajrang Baan on Tuesday evening and practice patience',
+        observanceHi: 'मंगलवार संध्या को सुंदरकांड का पाठ करें व क्रोध पर संयम रखें',
       };
 
     case 'Sun':
       return {
-        mantraEn: 'Surya Beeja Mantra: "Om Hraam Hreem Hroum Sah Suryaya Namah" (108 times at sunrise) + Aditya Hridaya Stotra',
-        mantraHi: 'सूर्य बीज मंत्र: "ॐ ह्रां ह्रीं ह्रौं सः सूर्याय नमः" (प्रातः 108 जप) एवं आदित्य हृदय स्तोत्र का पाठ',
-        gemstoneEn: 'Natural Ruby (Manikya) 4.5 Ratti in copper or 18k gold on ring finger on Sunday morning',
-        gemstoneHi: 'माणिक्य (Ruby) 4.5 रत्ती तांबे या सोने में रविवार प्रातः अनामिका उंगली में धारण करें',
-        rudrakshaEn: '1-Mukhi or 12-Mukhi Rudraksha (12 Adityas) for radiant soul force, status, and health',
-        rudrakshaHi: '12 मुखी (द्वादश आदित्य) अथवा 1 मुखी रुद्राक्ष धारण करने से आत्मबल व प्रतिष्ठा में वृद्धि होती है',
-        yantraEn: 'Surya Yantra placed on altar facing East',
-        yantraHi: 'तांबे के पत्र पर उत्कीर्ण सूर्य यंत्र को पूर्व दिशा में स्थापित करें',
-        charityEn: 'Donate wheat grain, jaggery, red sandalwood, and saffron sweets to elders on Sunday',
-        charityHi: 'रविवार को गेहूं, गुड़, तांबे के बर्तन व लाल चंदन का दान करें',
-        observanceEn: 'Offer daily water (Arghya) with red vermillion and flowers in a copper lota to rising Sun without salt on Sundays',
-        observanceHi: 'तांबे के लोटे में रोली, अक्षत व लाल पुष्प डालकर उगते सूर्य को अर्घ्य दें तथा रविवार को नमक-मुक्त व्रत रखें',
+        mantraEn: 'Surya Mantra & Aditya Hridaya Stotram: "Om Hraam Hreem Hroum Sah Suryaya Namah" (108 times at sunrise)',
+        mantraHi: 'सूर्य मंत्र व आदित्य हृदय स्तोत्र: "ॐ ह्रां ह्रीं ह्रौं सः सूर्याय नमः" (सूर्योदय काल 108 जप)',
+        gemstoneEn: 'Ruby only when Sun is benign and weak; morning Surya Arghya works universally',
+        gemstoneHi: 'सूर्य को प्रातः जल अर्घ्य देना सभी लग्नों के लिए निरापद व अत्यंत श्रेष्ठ है',
+        rudrakshaEn: '12-Mukhi Rudraksha for vitality and clarity',
+        rudrakshaHi: 'तेज व आत्मबल हेतु 12 मुखी रुद्राक्ष धारण करें',
+        yantraEn: 'Copper Surya symbol facing East',
+        yantraHi: 'ताम्र पात्र में पूर्व मुख कर सूर्य अर्घ्य दें',
+        charityEn: 'Donate wheat grain, jaggery, and copper items on Sundays',
+        charityHi: 'रविवार को गेहूं, गुड़ व ताम्र वस्तुओं का दान करें',
+        observanceEn: 'Offer daily morning water (Arghya) to rising Sun and honor elders',
+        observanceHi: 'प्रातः उगते सूर्य को अर्घ्य दें एवं माता-पिता का सम्मान करें',
       };
 
     case 'Venus':
       return {
-        mantraEn: domain.id === 'childbirth'
-          ? 'Santana Gopala + Shukra Mantra: "Om Shum Shukraya Namah" (108 times daily)'
-          : 'Katyayani Mahamantra: "Om Katyayani Mahamaye Mahayoginyadheeshwari, Nandagopasutam Devi Patim Me Kuru Te Namah" (108 times)',
-        mantraHi: domain.id === 'childbirth'
-          ? 'शुक्र बीज मंत्र: "ॐ द्रां द्रीं द्रौं सः शुक्राय नमः" एवं संतान गोपाल स्तोत्र'
-          : 'कात्यायनी महामंत्र: "ॐ कात्यायनि महामाये महायोगिन्यधीश्वरि। नन्दगोपसुतं देवि पतिं मे कुरु ते नमः॥" (नित्य 108 जप)',
-        gemstoneEn: 'Australian White Opal 6.5 Ratti or Natural Diamond in silver on right middle/ring finger on Friday morning',
-        gemstoneHi: 'ओपल (White Opal) 6.5 रत्ती अथवा सफेद जरकन चांदी में शुक्रवार प्रातः अनामिका या मध्यमा उंगली में धारण करें',
-        rudrakshaEn: '6-Mukhi Rudraksha (Lord Kartikeya) or Gauri-Shankar Rudraksha worn near the heart',
-        rudrakshaHi: '6 मुखी रुद्राक्ष (कार्तिकेय) अथवा गौरी-शंकर रुद्राक्ष हृदय के समीप धारण करें',
-        yantraEn: 'Sri Shukra Yantra or Sri Yantra consecrated on silver plate',
-        yantraHi: 'चांदी के पत्र पर उत्कीर्ण श्री शुक्र यंत्र अथवा महालक्ष्मी श्री यंत्र की स्थापना करें',
-        charityEn: 'Donate white basmati rice, crystal sugar, pure desi ghee, milk sweets, and perfume on Friday',
-        charityHi: 'शुक्रवार को सफेद चावल, मिश्री, देसी घी, दूध, सफेद वस्त्र व इत्र का दान सुहागिन महिलाओं को करें',
-        observanceEn: 'Observe Friday fast dedicated to Goddess Mahalakshmi; recite Sri Suktam with ghee lamp',
-        observanceHi: 'शुक्रवार का व्रत रखें और माँ महालक्ष्मी के समक्ष गाय के घी का दीपक जलाकर श्री सूक्तम् का पाठ करें',
+        mantraEn: 'Shukra Beeja Mantra: "Om Draam Dreem Droum Sah Shukraya Namah" (108 times) + Sri Suktam',
+        mantraHi: 'शुक्र बीज मंत्र: "ॐ द्रां द्रीं द्रौं सः शुक्राय नमः" (108 जप) एवं श्री सूक्तम् पाठ',
+        gemstoneEn: 'Diamond / White Opal only after verifying functional benefic status of Venus',
+        gemstoneHi: 'हीरा या ओपल केवल शुक्र के योगकारक/शुभ होने पर ही परामर्श उपरांत धारण करें',
+        rudrakshaEn: '6-Mukhi or Gauri-Shankar Rudraksha',
+        rudrakshaHi: '6 मुखी या गौरी-शंकर रुद्राक्ष धारण करें',
+        yantraEn: 'Sri Yantra maintained cleanly in prayer area',
+        yantraHi: 'पूजा घर में श्री यंत्र का नियमित पूजन करें',
+        charityEn: 'Donate white rice, milk sweets, or clean white clothing to needy on Fridays',
+        charityHi: 'शुक्रवार को सफेद चावल, दूध, मिश्री अथवा वस्त्र का दान करें',
+        observanceEn: 'Light ghee lamp before Goddess Lakshmi on Fridays and cultivate harmony',
+        observanceHi: 'शुक्रवार को माँ लक्ष्मी के समक्ष घी का दीपक जलाएं एवं सौहार्द रखें',
       };
 
     case 'Mercury':
       return {
-        mantraEn: 'Budha Beeja Mantra: "Om Braam Breem Broum Sah Budhaya Namah" (108 times daily in morning)',
-        mantraHi: 'बुध बीज मंत्र: "ॐ ब्रां ब्रीं ब्रौं सः बुधाय नमः" (नित्य 108 जप प्रातः काल) एवं विष्णु सहस्रनाम',
-        gemstoneEn: 'Zambian Emerald (Panna) 5.25 Ratti in gold/bronze on little finger on Wednesday morning',
-        gemstoneHi: 'पन्ना (Emerald) 5.25 रत्ती सोने या कांस्य में बुधवार प्रातः कनिष्ठिका (छोटी) उंगली में धारण करें',
-        rudrakshaEn: '4-Mukhi or 10-Mukhi Rudraksha (Lord Brahma / Vishnu) for analytical intellect and speech',
-        rudrakshaHi: '4 मुखी अथवा 10 मुखी रुद्राक्ष धारण करने से बुद्धि, वाणी व व्यापारिक निर्णय शक्ति में वृद्धि होती है',
-        yantraEn: 'Budha Yantra placed on study / working desk',
-        yantraHi: 'बुध यंत्र को अध्ययन अथवा कार्यस्थल पर स्थापित करें',
-        charityEn: 'Feed green grass, spinach, and soaked moong dal to cows on Wednesday morning',
-        charityHi: 'बुधवार को गौमाता को हरी घास, पालक अथवा भीगी हुई मूंग की दाल खिलाएं',
-        observanceEn: 'Observe Wednesday fast and recite Sri Vishnu Sahasranama Stotram',
-        observanceHi: 'बुधवार का व्रत रखें और श्री विष्णु सहस्रनाम स्तोत्र का पाठ करें',
+        mantraEn: 'Budha Beeja Mantra: "Om Braam Breem Broum Sah Budhaya Namah" (108 times) + Vishnu Sahasranama',
+        mantraHi: 'बुध बीज मंत्र: "ॐ ब्रां ब्रीं ब्रौं सः बुधाय नमः" (108 जप) एवं श्री विष्णु सहस्रनाम',
+        gemstoneEn: 'Emerald (Panna) only when Mercury rules non-dusthana houses cleanly',
+        gemstoneHi: 'पन्ना केवल शुभ भावेश बुध की दशा में परामर्श उपरांत धारण करें',
+        rudrakshaEn: '4-Mukhi Rudraksha for analytical clarity and speech',
+        rudrakshaHi: 'बुद्धि व वाणी शुद्धता हेतु 4 मुखी रुद्राक्ष धारण करें',
+        yantraEn: 'Budha Yantra on study/work desk',
+        yantraHi: 'अध्ययन कक्ष में बुध यंत्र की स्थापना करें',
+        charityEn: 'Feed green fodder to cows and donate soaked moong dal on Wednesdays',
+        charityHi: 'बुधवार को गौमाता को हरा चारा तथा हरी मूंग का दान करें',
+        observanceEn: 'Recite Vishnu Sahasranama on Wednesdays and keep speech measured',
+        observanceHi: 'बुधवार को श्री विष्णु सहस्रनाम का पाठ करें व सत्य-मधुर वाणी रखें',
       };
 
     case 'Moon':
       return {
-        mantraEn: domain.id === 'fear_anxiety'
-          ? 'Maha Mrityunjaya + Chandra Mantra: "Om Tryambakam Yajamahe Sugandhim Pushtivardhanam, Urvarukamiva Bandhanan Mrityor Mukshiya Maamritat" (108 times on Sphatik mala) for mental calm & nervous vitality'
-          : 'Chandra Beeja Mantra: "Om Shraam Shreem Shroum Sah Chandraya Namah" (108 times on pearl/sphatik mala at night) + Shiva Panchakshara Stotra',
-        mantraHi: domain.id === 'fear_anxiety'
-          ? 'महामृत्युंजय मंत्र: "ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्। उर्वारुकमिव बन्धनान् मृत्योर्मुक्षीय मामृतात्॥" (स्फटिक माला पर नित्य 108 जप मानसिक शांति व भय निवारण हेतु)'
-          : 'चंद्र बीज मंत्र: "ॐ श्रां श्रीं श्रौं सः चंद्राय नमः" (नित्य 108 जप स्फटिक माला पर रात्रि में) व शिव पंचाक्षर मंत्र',
-        gemstoneEn: 'Natural South Sea Pearl (Moti) 6.5 Ratti in silver on right little finger on Monday evening',
-        gemstoneHi: 'सच्चा मोती (Pearl) 6.5 रत्ती शुद्ध चांदी में सोमवार संध्या कनिष्ठिका उंगली में धारण करें',
-        rudrakshaEn: '2-Mukhi Rudraksha (Ardhanarishwara) for emotional stability, intuition, and mental peace',
-        rudrakshaHi: '2 मुखी रुद्राक्ष (अर्धनारीश्वर स्वरूप) धारण करने से मन की शांति व हार्मोनल संतुलन बना रहता है',
-        yantraEn: 'Chandra Yantra consecrated in North-West corner',
-        yantraHi: 'चंद्र यंत्र को वायव्य कोण (उत्तर-पश्चिम) में स्थापित करें',
-        charityEn: 'Donate white milk, rice, silver coins, or water pots to needy on Monday evening',
-        charityHi: 'सोमवार को दूध, दही, सफेद चावल व जल का दान करें अथवा प्याऊ में जल सेवा करें',
-        observanceEn: 'Observe Monday fast with evening milk-based prasad; offer raw milk Jalabhisheka to Lord Shiva',
-        observanceHi: 'सोमवार का व्रत रखें तथा सायंकाल शिवलिंग पर कच्चा दूध व जल अर्पित करें',
+        mantraEn: 'Chandra Mantra & Shiva Panchakshara: "Om Shraam Shreem Shroum Sah Chandraya Namah" + "Om Namah Shivaya"',
+        mantraHi: 'चंद्र बीज मंत्र व शिव पंचाक्षर: "ॐ श्रां श्रीं श्रौं सः चंद्राय नमः" एवं "ॐ नमः शिवाय"',
+        gemstoneEn: 'Pearl (Moti) is safest when Moon needs gentle strengthening without intensifying dusthana ownership',
+        gemstoneHi: 'मोती रत्न परामर्श उपरांत धारण करें; शिव अभिषेक व ध्यान सदैव अनुकूल हैं',
+        rudrakshaEn: '2-Mukhi Rudraksha for emotional equanimity',
+        rudrakshaHi: 'मानसिक संतुलन हेतु 2 मुखी रुद्राक्ष धारण करें',
+        yantraEn: 'Chandra Yantra in North-West prayer area',
+        yantraHi: 'वायव्य कोण में चंद्र शांति पूजा करें',
+        charityEn: 'Donate clean drinking water, milk, or white rice on Mondays',
+        charityHi: 'सोमवार को जल सेवा, दूध अथवा सफेद चावल का दान करें',
+        observanceEn: 'Offer Jalabhisheka to Lord Shiva on Mondays and maintain regular sleep routine',
+        observanceHi: 'सोमवार को भगवान शिव का जलाभिषेक करें और नियमित निद्रा व ध्यान का पालन करें',
       };
 
     case 'Jupiter':
     default:
       return {
         mantraEn: domain.id === 'childbirth'
-          ? 'Santana Gopala Mahamantra: "Om Devaki Suta Govinda Vasudeva Jagatpate, Dehi Me Tanayam Krishna Tvamaham Sharanam Gatah" (108 times daily at sunrise)'
-          : domain.id === 'spirituality'
-            ? 'Guru Paduka & Gayatri Mantra: "Om Gurave Namah" + Sri Guru Gita recitation (108 times on yellow sandalwood mala) for spiritual initiation and divine wisdom'
-            : 'Brihaspati Beeja Mantra: "Om Graam Greem Groum Sah Gurave Namah" (108 times on yellow sandalwood mala)',
+          ? 'Santana Gopala Mantra & Brihaspati Beeja: "Om Graam Greem Groum Sah Gurave Namah" (108 times)'
+          : 'Brihaspati Beeja Mantra: "Om Graam Greem Groum Sah Gurave Namah" (108 times daily)',
         mantraHi: domain.id === 'childbirth'
-          ? 'संतान गोपाल महामंत्र: "देवकीसुत गोविंद वासुदेव जगत्पते। देहि मे तनयं कृष्ण त्वामहं शरणं गतः॥" (नित्य 108 जप प्रातः काल)'
-          : domain.id === 'spirituality'
-            ? 'गुरु पादुका मंत्र: "ॐ गुरुवे नमः" एवं श्री गुरु गीता पाठ (नित्य 108 जप हल्दी/पीले चंदन की माला पर आध्यात्मिक सिद्धि व ज्ञान हेतु)'
-            : 'गुरु बीज मंत्र: "ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः" (नित्य 108 जप हल्दी/पीले चंदन की माला पर)',
-        gemstoneEn: 'Ceylon Yellow Sapphire (Pukhraj) 5.25 Ratti in gold/brass on right index finger on Thursday morning',
-        gemstoneHi: 'पुखराज (Yellow Sapphire) 5.25 रत्ती सोने या अष्टधातु में गुरुवार प्रातः तर्जनी उंगली में धारण करें',
-        rudrakshaEn: '5-Mukhi and 11-Mukhi Rudraksha tied in yellow silk thread around the neck',
-        rudrakshaHi: '5 मुखी व 11 मुखी (रुद्र एकादश) रुद्राक्ष पीले रेशमी धागे में गले में धारण करें',
-        yantraEn: 'Santana Gopala Yantra or Sri Brihaspati Yantra consecrated in North-East corner',
-        yantraHi: 'संतान गोपाल यंत्र अथवा श्री गुरु यंत्र को ईशान कोण (उत्तर-पूर्व) में स्थापित कर नित्य पूजन करें',
-        charityEn: 'Donate yellow chana dal, turmeric roots, yellow bananas, saffron sweets, and religious books on Thursday',
-        charityHi: 'गुरुवार को चने की दाल, हल्दी की गांठ, पीले फल, बेसन के लड्डू व धार्मिक ग्रंथों का दान ब्राह्मण/मंदिर में करें',
-        observanceEn: 'Observe Thursday fast (Guruwar Vrata); apply yellow sandalwood tilak on forehead and recite Harivansha Purana chapters on Santana Gopala',
-        observanceHi: 'गुरुवार का व्रत रखें, मस्तक पर केसर-चंदन का तिलक लगाएं तथा हरिवंश पुराण के संतान गोपाल अध्याय का पाठ करें',
+          ? 'संतान गोपाल स्तोत्र व गुरु मंत्र: "ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः" (नित्य 108 जप)'
+          : 'बृहस्पति बीज मंत्र: "ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः" (प्रातः 108 जप)',
+        gemstoneEn: 'Yellow Sapphire (Pukhraj) only when Jupiter rules benefic houses without severe affliction',
+        gemstoneHi: 'पुखराज केवल शुभ भावेश गुरु की स्थिति में परामर्श से धारण करें',
+        rudrakshaEn: '5-Mukhi Rudraksha worn in yellow thread',
+        rudrakshaHi: '5 मुखी रुद्राक्ष पीले धागे में धारण करें',
+        yantraEn: 'Sri Brihaspati Yantra in North-East',
+        yantraHi: 'ईशान कोण में श्री गुरु यंत्र स्थापित करें',
+        charityEn: 'Donate yellow chana dal, turmeric, bananas, or study books to students/temples on Thursdays',
+        charityHi: 'गुरुवार को चने की दाल, हल्दी, पीले फल व विद्यार्थियों को पुस्तक दान करें',
+        observanceEn: 'Observe Thursday gratitude, respect mentors/teachers, and recite Vishnu Stotra',
+        observanceHi: 'गुरुवार को गुरुजनों का सम्मान करें व श्री विष्णु सहस्रनाम का पाठ करें',
       };
   }
 }
 
+function buildTransitChartForDate(natalChart: ChartData, targetDateIso: string): ChartData {
+  try {
+    return calculateChart(
+      {
+        ...natalChart.input,
+        id: 'natal-oracle-transit-ref',
+        name: 'Transit Reference',
+        date: targetDateIso,
+        time: '12:00:00',
+      },
+      natalChart.settings
+    );
+  } catch {
+    return natalChart;
+  }
+}
+
+function resolveDispositorChain(natalChart: ChartData, startPlanetId: NineGrahaId): {
+  chainEn: string;
+  chainHi: string;
+  rootPlanet: SevenPlanetId;
+} {
+  const visited: string[] = [];
+  let currentId: NineGrahaId = startPlanetId;
+  let root: SevenPlanetId = SEVEN_FALLBACK(startPlanetId);
+
+  for (let step = 0; step < 5; step++) {
+    const body = natalChart.planets.find((p) => p.id === currentId);
+    if (!body) break;
+    const lord = SIGNS[body.signIndex].lord;
+    root = lord;
+    visited.push(`${currentId} (${body.signName} -> ${lord})`);
+    if (lord === currentId) {
+      break;
+    }
+    if (visited.some((v) => v.startsWith(`${lord} (`))) {
+      break;
+    }
+    currentId = lord;
+  }
+
+  const visitedHi: string[] = [];
+  currentId = startPlanetId;
+  for (let step = 0; step < 5; step++) {
+    const body = natalChart.planets.find((p) => p.id === currentId);
+    if (!body) break;
+    const lord = SIGNS[body.signIndex].lord;
+    visitedHi.push(`${HINDI_PLANETS[currentId] || currentId} (${HINDI_SIGNS[body.signIndex]} -> ${HINDI_PLANETS[lord] || lord})`);
+    if (lord === currentId || visitedHi.some((v) => v.startsWith(`${HINDI_PLANETS[lord] || lord} (`))) {
+      break;
+    }
+    currentId = lord;
+  }
+
+  return {
+    chainEn: visited.join(' ⇒ ') || startPlanetId,
+    chainHi: visitedHi.join(' ⇒ ') || (HINDI_PLANETS[startPlanetId] || startPlanetId),
+    rootPlanet: root,
+  };
+}
+
+function SEVEN_FALLBACK(id: NineGrahaId): SevenPlanetId {
+  if (id === 'Rahu') return 'Saturn';
+  if (id === 'Ketu') return 'Mars';
+  return id as SevenPlanetId;
+}
+
+function resolveDashaTriple(natalChart: ChartData, targetMs: number): {
+  md?: DashaPeriod;
+  ad?: DashaPeriod;
+  pd?: DashaPeriod;
+} {
+  const path = findActiveDashaPath(natalChart.vimshottari, targetMs);
+  if (path.length > 0) {
+    return { md: path[0], ad: path[1], pd: path[2] };
+  }
+  const md = natalChart.vimshottari[0];
+  const ad = md?.children?.[0];
+  const pd = ad?.children?.[0];
+  return { md, ad, pd };
+}
+
 /**
- * Core Synthesis Engine: Evaluates Natal Chart + Prashna Chart for a given domain and question.
- * Dynamic, mathematical, and completely tailored to the specific native.
+ * Pure Natal Chart Integrated Oracle:
+ * Computes multi-layered synthesis solely from natalChart + targetDateIso Gochar.
  */
-export function evaluatePrashnaNatalSynthesis(
+export function evaluateNatalIntegratedOracle(
   natalChart: ChartData,
-  prashnaChart: ChartData,
   domainId: DiagnosticDomainId,
-  userQuestion: string
-): DualChartDiagnosisResult {
+  userQuestion: string,
+  targetDateIso?: string,
+  explicitTransitChart?: ChartData
+): NatalIntegratedDiagnosisResult {
   const domain = DIAGNOSTIC_DOMAINS.find((d) => d.id === domainId) || DIAGNOSTIC_DOMAINS[0];
+  const resolvedDateIso =
+    targetDateIso && /^\d{4}-\d{2}-\d{2}$/.test(targetDateIso)
+      ? targetDateIso
+      : getLocalTodayIso(natalChart.input.timezone);
+  const targetDateDmy = formatDateDmy(resolvedDateIso);
   const auditLogs: string[] = [];
 
-  // =========================================================================
-  // 1. Evaluate Prashna Horary via Tajika & Kerala Prashna Marga
-  // =========================================================================
-  const prashnaTajika = computeTajikaAndKeralaPrashna(prashnaChart, domain.prashnaTheme, userQuestion);
-  const prashnaMoon = prashnaChart.planets.find((p) => p.id === 'Moon');
-  const prashnaMoonSign = prashnaMoon ? SIGNS[prashnaMoon.signIndex].name : 'Unknown';
-  const prashnaMoonHouse = prashnaMoon ? prashnaMoon.houseNumber : 1;
-  const isChandraShuddhi = prashnaMoonHouse !== 6 && prashnaMoonHouse !== 8 && prashnaMoonHouse !== 12;
+  // Target UTC epoch at noon in native's timezone offset for transit + Dasha lookup
+  const [yy, mm, dd] = resolvedDateIso.split('-').map(Number);
+  const offsetMin = natalChart.offsetMinutesUsed ?? 330;
+  const targetUtcMs = Date.UTC(yy, mm - 1, dd, 12, 0, 0) - offsetMin * 60_000;
 
-  const prashnaLagneshaPlanet = prashnaChart.planets.find((p) => p.id === prashnaTajika.lagnesha);
-  const prashnaKaryeshaPlanet = prashnaChart.planets.find((p) => p.id === prashnaTajika.karyesha);
-  const prashnaLagneshaDeg = prashnaLagneshaPlanet ? prashnaLagneshaPlanet.degreeInSign : 0;
-  const prashnaKaryeshaDeg = prashnaKaryeshaPlanet ? prashnaKaryeshaPlanet.degreeInSign : 0;
-  const tajikaOrbSeparation = Math.abs(prashnaLagneshaDeg - prashnaKaryeshaDeg).toFixed(2);
+  const transitChart = explicitTransitChart ?? buildTransitChartForDate(natalChart, resolvedDateIso);
 
-  auditLogs.push(
-    `[Horary Telemetry]: Query Lagna: ${prashnaTajika.lagnaSign} (${prashnaChart.ascendant.dms}), Lagnesha: ${prashnaTajika.lagnesha} at ${prashnaLagneshaDeg.toFixed(2)}°, Karyesha: ${prashnaTajika.karyesha} (H${prashnaTajika.karyeshaHouse}) at ${prashnaKaryeshaDeg.toFixed(2)}°. Tajika Separation: ${tajikaOrbSeparation}°. Chandra Shuddhi: ${isChandraShuddhi ? 'Pure' : 'Dusthana Afflicted'}.`
-  );
-
-  // =========================================================================
-  // 2. Evaluate Natal Foundations for Domain
-  // =========================================================================
+  // 1. D1 Primary House & Bhavesha
   const natalAsc = natalChart.ascendant;
   const targetSignIdx = (natalAsc.signIndex + domain.primaryHouse - 1) % 12;
   const primaryLordId = SIGNS[targetSignIdx].lord;
   const primaryLordPlanet = natalChart.planets.find((p) => p.id === primaryLordId);
   const primaryLordHouse = primaryLordPlanet ? primaryLordPlanet.houseNumber : domain.primaryHouse;
-  const primaryLordSignName = primaryLordPlanet ? SIGNS[primaryLordPlanet.signIndex].name : 'Unknown';
-  const primaryLordSignHi = primaryLordPlanet ? HINDI_SIGNS[primaryLordPlanet.signIndex] : 'अज्ञात';
+  const primaryLordSignName = primaryLordPlanet ? SIGNS[primaryLordPlanet.signIndex].name : SIGNS[targetSignIdx].name;
+  const primaryLordSignHi = primaryLordPlanet ? HINDI_SIGNS[primaryLordPlanet.signIndex] : HINDI_SIGNS[targetSignIdx];
   const primaryLordDignity = primaryLordPlanet?.dignity || 'Neutral';
   const primaryLordDeg = primaryLordPlanet ? primaryLordPlanet.degreeInSign.toFixed(1) : '0.0';
 
-  // Physical Occupants in Primary House
   const rawOccupants = natalChart.planets.filter((p) => p.houseNumber === domain.primaryHouse);
   const houseOccupants = rawOccupants.map((p) => ({
     id: p.id as NineGrahaId,
@@ -1044,397 +1112,441 @@ export function evaluatePrashnaNatalSynthesis(
     isRetrograde: p.isRetrograde,
   }));
 
-  // Graha Drishti (Aspects) on Primary House
-  const houseAspects = getPlanetaryAspectsOnHouse(natalChart, domain.primaryHouse);
+  // 2. Divisional Charts (D9 + Domain Varga)
+  const d9Chart = natalChart.divisionalCharts.D9;
+  const d9LordPlacement = d9Chart.placements.find((p) => p.id === primaryLordId);
+  const mainKarakaId = domain.primaryKarakas[0];
+  const mainKarakaPlanet = natalChart.planets.find((p) => p.id === mainKarakaId);
+  const domainVarga = natalChart.divisionalCharts[domain.vargaId] ?? d9Chart;
+  const domainVargaLord = domainVarga.placements.find((p) => p.id === primaryLordId);
+  const domainVargaKaraka = domainVarga.placements.find((p) => p.id === mainKarakaId);
 
-  // Ashtakavarga SAV Bindus for target sign
+  // 3. Planetary Strength (Shadbala + SAV + Vimshopaka)
+  const shadbalaSorted = [...natalChart.shadbala].sort((a, b) => b.totalVirupas - a.totalVirupas);
+  const shadbalaRankIdx = shadbalaSorted.findIndex((s) => s.planet === primaryLordId);
+  const shadbalaRow = natalChart.shadbala.find((s) => s.planet === primaryLordId);
+  const shadbalaRupas = shadbalaRow ? Number(shadbalaRow.totalRupas.toFixed(2)) : 5.0;
+  const shadbalaRatio = shadbalaRow ? Number(shadbalaRow.ratio.toFixed(2)) : 1.0;
+  const shadbalaRank = shadbalaRankIdx >= 0 ? shadbalaRankIdx + 1 : 4;
   const savBindus = natalChart.ashtakavarga?.sarva?.[targetSignIdx] ?? 28;
+  const vimshopakaScore = natalChart.vimshopakaShodash?.[primaryLordId] ?? 10;
 
-  // Beeja / Kshetra Sphuta (for Childbirth)
+  // 4. Functional Benefic/Malefic & Badhaka Nature
+  const funcLord = getFunctionalLordship(primaryLordId as SevenPlanetId, natalAsc.signIndex);
+  const badhakaInfo = computeBadhakaAndFunctionalDoshas(natalChart, primaryLordId);
+  const isLordBadhaka = badhakaInfo.badhaka.badhakaLord === primaryLordId;
+
+  // 5 & 6. Aspects (Drishti) & Conjunctions (Yuti)
+  const houseAspects = getPlanetaryAspectsOnHouse(natalChart, domain.primaryHouse);
+  const yutiPartners = primaryLordPlanet
+    ? natalChart.planets.filter((p) => p.id !== primaryLordId && p.signIndex === primaryLordPlanet.signIndex)
+    : [];
+
+  // 7. Nakshatra & Dispositor Analysis
+  const dispositorInfo = resolveDispositorChain(natalChart, primaryLordId);
+  const lagnaNakshatra = natalAsc.nakshatraName;
+  const lordNakshatra = primaryLordPlanet?.nakshatraName ?? '-';
+  const lordNakLord = primaryLordPlanet?.nakshatraLord ?? '-';
+
+  // 8. Yogas, Doshas & Beeja/Kshetra Sphuta
+  const relevantYogas = natalChart.yogas.filter(
+    (y) => y.planets.includes(primaryLordId) || domain.primaryKarakas.some((k) => y.planets.includes(k))
+  );
   let beejaKshetraInfo: BeejaKshetraAudit | undefined;
   if (domain.id === 'childbirth') {
     beejaKshetraInfo = calculateBeejaKshetraSphuta(natalChart);
-    auditLogs.push(
-      `[Sphuta Mathematics]: ${beejaKshetraInfo.sphutaName} computed at ${beejaKshetraInfo.longitude.toFixed(2)}° in ${beejaKshetraInfo.signName} (${beejaKshetraInfo.signHi}) ${beejaKshetraInfo.degreeInSign.toFixed(1)}°. Result: ${beejaKshetraInfo.isFertile ? 'Potent/Fertile' : 'Afflicted/Sterile'}.`
-    );
-  } else if (domain.id === 'theft') {
-    const prashna7thLord = prashnaTajika.karyesha;
-    const lagnaMovable = [0, 3, 6, 9].includes(prashnaChart.ascendant.signIndex);
-    const lagnaFixed = [1, 4, 7, 10].includes(prashnaChart.ascendant.signIndex);
-    auditLogs.push(
-      `[Prashna Marga Nashta Chinta]: Lagna Sign is ${lagnaMovable ? 'Chara (Movable - Article has moved or taken far)' : lagnaFixed ? 'Sthira (Fixed - Article is intact near place of theft)' : 'Dwisvabhava (Dual - Article is in transit or hidden)'}. Querent Lagnesha: ${prashnaTajika.lagnesha}, Thief Indicator (7th Lord): ${prashna7thLord}.`
-    );
-  } else if (domain.id === 'missing_person') {
-    const moonModality = prashnaMoon ? ([0, 3, 6, 9].includes(prashnaMoon.signIndex) ? 'Chara (Actively moving)' : [1, 4, 7, 10].includes(prashnaMoon.signIndex) ? 'Sthira (Stationary / sheltered)' : 'Dwisvabhava (Starting return journey)') : 'Undetermined';
-    auditLogs.push(
-      `[Kerala Pravasinah Agamanam]: Prashna Moon Modality: ${moonModality}. Traveler safe return indicator: ${prashnaTajika.primaryYoga.isFormed ? 'Positive Arrival (Ithasala Yoga active)' : 'Delayed Return'}.`
-    );
-  } else if (domain.id === 'fear_anxiety') {
-    const natalMoon = natalChart.planets.find((p) => p.id === 'Moon');
-    const moonAfflicted = natalMoon && (natalMoon.houseNumber === 6 || natalMoon.houseNumber === 8 || natalMoon.houseNumber === 12);
-    auditLogs.push(
-      `[Manas & Buddhi Diagnosis]: Natal Moon in H${natalMoon?.houseNumber || 1} (${natalMoon?.dignity || 'Neutral'}). Lunar Dusthana: ${moonAfflicted ? 'Afflicted (Anxiety/Insomnia trigger)' : 'Calm / Balanced'}.`
-    );
-  } else if (domain.id === 'evil_eye') {
-    const natalRahu = natalChart.planets.find((p) => p.id === 'Rahu');
-    auditLogs.push(
-      `[Abhichara & Protection Audit]: 8th House / Randhra Bhava evaluated. Rahu in H${natalRahu?.houseNumber || 1}. Sudarshana Kavach and Bhairava protection recommended.`
-    );
-  } else if (domain.id === 'spirituality') {
-    auditLogs.push(
-      `[D20 Vimshamsha & Moksha Trikona]: 9th Dharma Bhava & 12th Moksha Bhava evaluated for Deeksha, Ishta Devata siddhi, and Kundalini awakening.`
-    );
   }
 
-  // Karaka Strength
-  const mainKarakaId = domain.primaryKarakas[0];
-  const mainKarakaPlanet = natalChart.planets.find((p) => p.id === mainKarakaId);
+  // 9–12. Vimshottari Mahadasha / Antardasha / Pratyantardasha on Target Date
+  const { md, ad, pd } = resolveDashaTriple(natalChart, targetUtcMs);
+  const mdLord = (md?.lord || 'Jupiter') as NineGrahaId;
+  const adLord = (ad?.lord || mdLord) as NineGrahaId;
+  const pdLord = (pd?.lord || adLord) as NineGrahaId;
+  const mdBody = natalChart.planets.find((p) => p.id === mdLord);
+  const adBody = natalChart.planets.find((p) => p.id === adLord);
+  const pdBody = natalChart.planets.find((p) => p.id === pdLord);
 
-  auditLogs.push(
-    `[Natal Bhava Audit]: H${domain.primaryHouse} (${SIGNS[targetSignIdx].name} / ${HINDI_SIGNS[targetSignIdx]}) Dispositor: ${primaryLordId} placed in H${primaryLordHouse} (${primaryLordSignName}, ${primaryLordDignity}, ${primaryLordDeg}°). SAV Bindus: ${savBindus} (Benchmark: 28). Occupants: [${houseOccupants.map((o) => o.nameHi).join(', ') || 'None'}]. Aspects: [${houseAspects.map((a) => a.nameHi).join(', ') || 'None'}].`
-  );
+  const mdSpanDmy = md
+    ? `${formatDateDmy(formatEpochMsToLocalIso(md.startMs, offsetMin))} – ${formatDateDmy(formatEpochMsToLocalIso(md.endMs, offsetMin))}`
+    : targetDateDmy;
+  const adSpanDmy = ad
+    ? `${formatDateDmy(formatEpochMsToLocalIso(ad.startMs, offsetMin))} – ${formatDateDmy(formatEpochMsToLocalIso(ad.endMs, offsetMin))}`
+    : targetDateDmy;
+  const pdSpanDmy = pd
+    ? `${formatDateDmy(formatEpochMsToLocalIso(pd.startMs, offsetMin))} – ${formatDateDmy(formatEpochMsToLocalIso(pd.endMs, offsetMin))}`
+    : targetDateDmy;
 
-  // =========================================================================
-  // 3. Evaluate Active Dasha Path and Timeline Windows
-  // =========================================================================
-  const now = Date.now();
-  const dashaPath = findActiveDashaPath(natalChart.vimshottari, now);
-  const activeMDObj = dashaPath[0];
-  const activeADObj = dashaPath[1];
-  const md = activeMDObj?.lord || 'Jupiter';
-  const ad = activeADObj?.lord || md;
-  const activeADEnd = activeADObj?.endMs
-    ? formatEpochMsToLocalIso(activeADObj.endMs, natalChart.offsetMinutesUsed)
-    : formatEpochMsToLocalIso(now + 180 * 86400000, natalChart.offsetMinutesUsed);
+  const mutualAxis =
+    mdBody && adBody
+      ? computeDashaBhuktiMutualAxis(mdBody.houseNumber, adBody.houseNumber, mdLord, adLord)
+      : computeDashaBhuktiMutualAxis(1, 1, mdLord, adLord);
 
-  const domainHouses = new Set([domain.primaryHouse, ...domain.secondaryHouses, 1, 9, 11]);
-  const mdPlanet = natalChart.planets.find((p) => p.id === md);
-  const adPlanet = natalChart.planets.find((p) => p.id === ad);
-  const mdSupports = mdPlanet && domainHouses.has(mdPlanet.houseNumber);
-  const adSupports = adPlanet && domainHouses.has(adPlanet.houseNumber);
-  const dashaSupportLevel =
-    mdSupports && adSupports ? 'Strong Support' : mdSupports || adSupports ? 'Moderate / Neutral' : 'Obstacle Period';
+  const domainHouseSet = new Set([domain.primaryHouse, ...domain.secondaryHouses, 1, 9, 11]);
+  const mdConnected = Boolean(mdBody && (domainHouseSet.has(mdBody.houseNumber) || mdLord === primaryLordId || domain.primaryKarakas.includes(mdLord)));
+  const adConnected = Boolean(adBody && (domainHouseSet.has(adBody.houseNumber) || adLord === primaryLordId || domain.primaryKarakas.includes(adLord)));
 
-  // Gochar (Transit) Evaluation
-  const transitJupiter = prashnaChart.planets.find((p) => p.id === 'Jupiter');
-  const transitSaturn = prashnaChart.planets.find((p) => p.id === 'Saturn');
+  const dashaSupportLevel: NatalIntegratedDiagnosisResult['timingReport']['dashaSupportLevel'] =
+    (mdConnected && adConnected) || (mutualAxis.isAuspicious && (mdConnected || adConnected))
+      ? 'Supportive Alignment'
+      : mdConnected || adConnected || mutualAxis.isAuspicious
+        ? 'Mixed / Transitional'
+        : 'Testing Period';
 
-  const natalDomainSignIdx = targetSignIdx;
-  const jupiterAspectsDomain =
+  // 13. Gochara (Real Transits on Target Date)
+  const transitJupiter = transitChart.planets.find((p) => p.id === 'Jupiter');
+  const transitSaturn = transitChart.planets.find((p) => p.id === 'Saturn');
+  const natalMoon = natalChart.planets.find((p) => p.id === 'Moon');
+  const moonSignIdx = natalMoon?.signIndex ?? natalAsc.signIndex;
+
+  const jupHouseFromMoon = transitJupiter ? ((transitJupiter.signIndex - moonSignIdx + 12) % 12) + 1 : 1;
+  const satHouseFromMoon = transitSaturn ? ((transitSaturn.signIndex - moonSignIdx + 12) % 12) + 1 : 1;
+
+  const jupiterAspectsDomain = Boolean(
     transitJupiter &&
-    (transitJupiter.signIndex === natalDomainSignIdx ||
-      (transitJupiter.signIndex + 4) % 12 === natalDomainSignIdx ||
-      (transitJupiter.signIndex + 6) % 12 === natalDomainSignIdx ||
-      (transitJupiter.signIndex + 8) % 12 === natalDomainSignIdx);
+      (transitJupiter.signIndex === targetSignIdx ||
+        (transitJupiter.signIndex + 4) % 12 === targetSignIdx ||
+        (transitJupiter.signIndex + 6) % 12 === targetSignIdx ||
+        (transitJupiter.signIndex + 8) % 12 === targetSignIdx)
+  );
+  const saturnAspectsDomain = Boolean(
+    transitSaturn &&
+      (transitSaturn.signIndex === targetSignIdx ||
+        (transitSaturn.signIndex + 2) % 12 === targetSignIdx ||
+        (transitSaturn.signIndex + 6) % 12 === targetSignIdx ||
+        (transitSaturn.signIndex + 9) % 12 === targetSignIdx)
+  );
+  const doubleTransitActive = jupiterAspectsDomain && saturnAspectsDomain;
 
+  // 14. Birth-Time Accuracy Sensitivity Assessment
+  const ascDegInSign = natalAsc.degreeInSign;
+  const nearCuspBoundary = ascDegInSign < 1.5 || ascDegInSign > 28.5;
+  const sensitiveVarga = ['D4', 'D6', 'D7', 'D10', 'D12', 'D20', 'D24', 'D60'].includes(domain.vargaId);
+  const birthTimeSensitivity: NatalSynthesisBreakdown['birthTimeSensitivity'] = nearCuspBoundary
+    ? {
+        level: 'high',
+        noticeEn: `Ascendant is near a sign cusp (${ascDegInSign.toFixed(2)}° in ${natalAsc.signName}). Verify birth time accuracy before relying heavily on ${domain.vargaId} or Lagna-dependent houses.`,
+        noticeHi: `लग्न राशि संधि के अत्यंत निकट (${natalAsc.signName} ${ascDegInSign.toFixed(2)}°) है। ${domain.vargaId} व भाव विश्लेषण से पूर्व जन्म-समय की शुद्धता अवश्य जांचें।`,
+      }
+    : sensitiveVarga
+      ? {
+          level: 'moderate',
+          noticeEn: `Divisional chart ${domain.vargaId} changes quickly with small birth-time shifts (±2–5 minutes). Read ${domain.vargaId} alongside stable D1, Moon chart, and Dasha indicators.`,
+          noticeHi: `${domain.vargaId} वर्ग कुंडली कुछ ही मिनटों के जन्म-समय अंतर से बदल सकती है; इसे सदैव मुख्य D1 कुंडली व दशा के साथ मिलाकर पढ़ें।`,
+        }
+      : {
+          level: 'low',
+          noticeEn: `Ascendant (${natalAsc.signName} ${ascDegInSign.toFixed(2)}°) is safely inside its sign boundaries for D1 and Chandra reference.`,
+          noticeHi: `लग्न (${HINDI_SIGNS[natalAsc.signIndex]} ${ascDegInSign.toFixed(2)}°) राशि के मध्य भाग में स्थिर है।`,
+        };
+
+  // Audit Log Entries (Pure Natal + Target Date Transits)
   auditLogs.push(
-    `[Timeline Correlation]: Active Mahadasha: ${md}, Active Antardasha: ${ad} (concludes: ${activeADEnd}). Transit Jupiter at ${transitJupiter ? SIGNS[transitJupiter.signIndex].name : 'N/A'}. Aspect on Domain: ${jupiterAspectsDomain ? 'Yes (Auspicious Trigger)' : 'Pending Transit'}.`
+    `[D1 Foundation]: ${domain.labelEn} (H${domain.primaryHouse} · ${SIGNS[targetSignIdx].name}). Lord: ${primaryLordId} in H${primaryLordHouse} (${primaryLordSignName}, ${primaryLordDignity}, ${primaryLordDeg}°).`
+  );
+  auditLogs.push(
+    `[Divisional Support]: D9 Navamsha: ${primaryLordId} in ${d9LordPlacement?.signName || '-'} (${d9LordPlacement?.dignity || '-'}); ${domain.vargaId}: ${primaryLordId} in ${domainVargaLord?.signName || '-'} (${domainVargaLord?.dignity || '-'}).`
+  );
+  auditLogs.push(
+    `[Strength & Functional Nature]: Shadbala ${shadbalaRupas} Rupas (Ratio ${shadbalaRatio}x, Rank #${shadbalaRank}/7). SAV Bindus on H${domain.primaryHouse}: ${savBindus}/28. Functional roles: ${funcLord.rolesEn.join('; ') || 'General'}.`
+  );
+  auditLogs.push(
+    `[Dispositor & Nakshatra]: ${dispositorInfo.chainEn}. Lord Nakshatra: ${lordNakshatra} (ruled by ${lordNakLord}).`
+  );
+  auditLogs.push(
+    `[Vimshottari @ ${targetDateDmy}]: ${mdLord} MD (${mdSpanDmy}) -> ${adLord} AD (${adSpanDmy}) -> ${pdLord} PD (${pdSpanDmy}). MD-AD Axis: ${mutualAxis.axisType}.`
+  );
+  auditLogs.push(
+    `[Gochara @ ${targetDateDmy}]: Jupiter in ${transitJupiter?.signName || '-'} (H${jupHouseFromMoon} from Moon, Aspect H${domain.primaryHouse}: ${jupiterAspectsDomain ? 'Yes' : 'No'}); Saturn in ${transitSaturn?.signName || '-'} (H${satHouseFromMoon} from Moon, Double Transit: ${doubleTransitActive ? 'Yes' : 'No'}).`
   );
 
-  // =========================================================================
-  // 4. Calculate Combined Confidence Score (0-100)
-  // =========================================================================
-  let score = Math.round(prashnaTajika.probabilityScore * 0.4); // 40% Prashna
-
-  // 35% Natal Foundations
-  let natalPoints = 18;
-  if (primaryLordDignity === 'Exalted' || primaryLordDignity === 'Own Sign' || primaryLordDignity === 'Moolatrikona') {
-    natalPoints += 14;
-  } else if (primaryLordDignity === 'Debilitated' || primaryLordPlanet?.isCombust) {
-    natalPoints -= 10;
-  }
-  if (primaryLordHouse !== 6 && primaryLordHouse !== 8 && primaryLordHouse !== 12) {
-    natalPoints += 8;
-  } else {
-    natalPoints -= 8;
-  }
-  if (savBindus >= 30) natalPoints += 6;
-  else if (savBindus < 25) natalPoints -= 6;
-
-  // Occupants penalty if malefic
-  const hasMaleficOccupant = houseOccupants.some((o) => ['Saturn', 'Rahu', 'Ketu', 'Mars'].includes(o.id));
-  if (hasMaleficOccupant) natalPoints -= 6;
-
-  // Beeja/Kshetra Sphuta factor
-  if (beejaKshetraInfo && !beejaKshetraInfo.isFertile) natalPoints -= 8;
-
-  score += Math.max(4, Math.min(35, natalPoints));
-
-  // 25% Dasha & Gochara
-  if (dashaSupportLevel === 'Strong Support') score += 14;
-  else if (dashaSupportLevel === 'Moderate / Neutral') score += 8;
-  if (jupiterAspectsDomain) score += 9;
-
-  score = Math.max(12, Math.min(96, score));
-
-  // Determine Overall Verdict
-  let outcome: DualChartDiagnosisResult['verdictOutcome'];
-  let outcomeHi: string;
-  if (score >= 74) {
-    outcome = 'Direct Success';
-    outcomeHi = 'कार्य सिद्धि — अति शुभ';
-  } else if (score >= 58) {
-    outcome = 'Favorable with Effort';
-    outcomeHi = 'परिश्रम उपरांत सफलता';
-  } else if (score >= 42) {
-    outcome = 'Delayed Fruition';
-    outcomeHi = 'विलम्ब उपरांत सफलता';
-  } else {
-    outcome = 'Challenging / Obstacles';
-    outcomeHi = 'बाधायुक्त — विशेष अनुष्ठान अपेक्षित';
-  }
-
-  // =========================================================================
-  // 5. Identify the Most Afflicted Graha (Dynamic Deductive Diagnosis)
-  // =========================================================================
-  let afflictedGraha: NineGrahaId = 'Saturn';
-  let afflictedReasonEn = '';
-  let afflictedReasonHi = '';
-
-  // Priority 1: Check malefic occupants in primary house
-  const maleficOccupant = houseOccupants.find((o) => ['Rahu', 'Ketu', 'Saturn', 'Mars'].includes(o.id));
-  if (maleficOccupant) {
-    afflictedGraha = maleficOccupant.id;
-    afflictedReasonEn = `${maleficOccupant.id} is situated directly in House ${domain.primaryHouse} (${maleficOccupant.degree.toFixed(1)}°), generating concentrated afflictive pressure.`;
-    afflictedReasonHi = `${maleficOccupant.nameHi} भाव ${domain.primaryHouse} में ${maleficOccupant.degree.toFixed(1)}° पर स्थित होकर सीधा प्रतिकूल प्रभाव डाल रहे हैं।`;
-  }
-  // Priority 2: Primary house lord affliction (combustion, debility, dusthana)
-  else if (primaryLordPlanet?.isCombust) {
-    afflictedGraha = 'Sun';
-    afflictedReasonEn = `Primary lord ${primaryLordId} is combust within close degrees of Sun, causing loss of directional authority and vitality.`;
-    afflictedReasonHi = `मुख्य भावेश ${HINDI_PLANETS[primaryLordId] || primaryLordId} सूर्य देव के अत्यंत निकट आकर अस्त (Combust) हो गए हैं, जिससे ऊर्जा क्षीण हो गई है।`;
-  } else if (primaryLordPlanet?.dignity === 'Debilitated' || (primaryLordPlanet && (primaryLordPlanet.houseNumber === 6 || primaryLordPlanet.houseNumber === 8 || primaryLordPlanet.houseNumber === 12))) {
-    afflictedGraha = primaryLordId as NineGrahaId;
-    afflictedReasonEn = `Primary lord ${primaryLordId} is debilitated or posited in dusthana House ${primaryLordHouse}, requiring targeted strengthening.`;
-    afflictedReasonHi = `मुख्य भावेश ${HINDI_PLANETS[primaryLordId] || primaryLordId} नीच राशि अथवा दुःस्थान भाव ${primaryLordHouse} में स्थित हैं, जिससे स्वाभाविक गति रुकी हुई है।`;
-  }
-  // Priority 3: Severe malefic aspect on primary house
-  else {
-    const maleficAspect = houseAspects.find((a) => a.isMalefic);
-    if (maleficAspect) {
-      afflictedGraha = maleficAspect.id;
-      afflictedReasonEn = `${maleficAspect.id} casts an obstructive ${maleficAspect.aspectType} from House ${maleficAspect.fromHouse} onto House ${domain.primaryHouse}.`;
-      afflictedReasonHi = `${maleficAspect.nameHi} भाव ${maleficAspect.fromHouse} से भाव ${domain.primaryHouse} पर ${maleficAspect.aspectType} डाल रहे हैं।`;
-    } else if (mainKarakaPlanet && (mainKarakaPlanet.dignity === 'Debilitated' || mainKarakaPlanet.houseNumber === 6 || mainKarakaPlanet.houseNumber === 8)) {
-      afflictedGraha = mainKarakaId;
-      afflictedReasonEn = `Natural significator (Karaka) ${mainKarakaId} is weakened in House ${mainKarakaPlanet.houseNumber}.`;
-      afflictedReasonHi = `प्राकृतिक कारक ग्रह ${HINDI_PLANETS[mainKarakaId] || mainKarakaId} भाव ${mainKarakaPlanet.houseNumber} में कमजोर स्थिति में हैं।`;
-    } else {
-      afflictedGraha = domain.primaryKarakas[0];
-      afflictedReasonEn = `Karmic delay influenced by general planetary transit and natural karaka ${domain.primaryKarakas[0]} pacification.`;
-      afflictedReasonHi = `समय चक्र एवं प्राकृतिक कारक ${HINDI_PLANETS[domain.primaryKarakas[0]] || domain.primaryKarakas[0]} की शांति से कार्य सिद्धि संभव होगी।`;
-    }
-  }
-
-  // =========================================================================
-  // 6. Construct Dynamically Deductive Obstruction Factors & Root Causes
-  // =========================================================================
+  // Supporting vs Obstructing Factors + Primary Focus Graha
+  const supportingEn: string[] = [];
+  const supportingHi: string[] = [];
   const obstEn: string[] = [];
   const obstHi: string[] = [];
 
-  if (houseOccupants.length > 0) {
-    const occDesc = houseOccupants.map((o) => `${o.id} (${o.degree.toFixed(1)}°, ${o.dignity})`).join(', ');
-    const occDescHi = houseOccupants.map((o) => `${o.nameHi} (${o.degree.toFixed(1)}°, ${o.dignity})`).join(', ');
-    obstEn.push(`House ${domain.primaryHouse} is occupied by: ${occDesc}`);
-    obstHi.push(`भाव ${domain.primaryHouse} में ग्रह स्थिति: ${occDescHi}`);
+  if (['Exalted', 'Own Sign', 'Moolatrikona', 'Great Friend', 'Friend'].includes(primaryLordDignity)) {
+    supportingEn.push(`Primary house lord ${primaryLordId} has supportive dignity (${primaryLordDignity}) in H${primaryLordHouse}.`);
+    supportingHi.push(`मुख्य भावेश ${HINDI_PLANETS[primaryLordId]} भाव ${primaryLordHouse} में ${primaryLordDignity} अवस्था में सबल हैं।`);
   }
-
-  if (primaryLordPlanet) {
-    if (primaryLordPlanet.isCombust) {
-      obstEn.push(`Primary lord ${primaryLordId} is combust by Sun (lacks directional luster)`);
-      obstHi.push(`मुख्य भावेश ${HINDI_PLANETS[primaryLordId] || primaryLordId} सूर्य से अस्त हैं`);
-    }
-    if (primaryLordPlanet.isRetrograde) {
-      obstEn.push(`Primary lord ${primaryLordId} is retrograde (indicates recurring delays & second-attempt fruitions)`);
-      obstHi.push(`मुख्य भावेश ${HINDI_PLANETS[primaryLordId] || primaryLordId} वक्री हैं (पुनर्प्रयास व विलंब का सूचक)`);
-    }
-    if (primaryLordPlanet.houseNumber === 6 || primaryLordPlanet.houseNumber === 8 || primaryLordPlanet.houseNumber === 12) {
-      obstEn.push(`Primary lord ${primaryLordId} occupies dusthana house H${primaryLordPlanet.houseNumber} (${primaryLordSignName})`);
-      obstHi.push(`मुख्य भावेश ${HINDI_PLANETS[primaryLordId] || primaryLordId} दुःस्थान भाव ${primaryLordPlanet.houseNumber} (${primaryLordSignHi}) में स्थित हैं`);
-    }
+  if (![6, 8, 12].includes(primaryLordHouse)) {
+    supportingEn.push(`Bhava lord ${primaryLordId} avoids Dusthana (placed in H${primaryLordHouse}).`);
+    supportingHi.push(`भावेश ${HINDI_PLANETS[primaryLordId]} दुःस्थान (6/8/12) से मुक्त होकर भाव ${primaryLordHouse} में स्थित हैं।`);
+  }
+  if (shadbalaRatio >= 1.0) {
+    supportingEn.push(`Shadbala strength meets required benchmark (${shadbalaRupas} Rupas · ${shadbalaRatio}x ratio).`);
+    supportingHi.push(`षड्बल शक्ति पूर्ण मानक पर है (${shadbalaRupas} रूप · ${shadbalaRatio}x अनुपात)।`);
+  } else {
+    obstEn.push(`Shadbala ratio for ${primaryLordId} is below benchmark (${shadbalaRupas} Rupas · ${shadbalaRatio}x).`);
+    obstHi.push(`भावेश ${HINDI_PLANETS[primaryLordId]} का षड्बल औसत से कम (${shadbalaRupas} रूप) है।`);
+  }
+  if (savBindus >= 28) {
+    supportingEn.push(`Ashtakavarga SAV score in H${domain.primaryHouse} (${SIGNS[targetSignIdx].name}) is strong (${savBindus} bindus).`);
+    supportingHi.push(`भाव ${domain.primaryHouse} की राशि में सर्वाष्टकवर्ग बल प्रबल है (${savBindus} बिंदु)।`);
+  } else {
+    obstEn.push(`Ashtakavarga SAV for H${domain.primaryHouse} has ${savBindus} bindus (below 28 average).`);
+    obstHi.push(`भाव ${domain.primaryHouse} को सर्वाष्टकवर्ग में ${savBindus} बिंदु मिले हैं (२८ से कम)।`);
   }
 
   for (const asp of houseAspects) {
     if (asp.isMalefic) {
-      obstEn.push(`Obstructive aspect from ${asp.id} in H${asp.fromHouse} (${asp.aspectType})`);
-      obstHi.push(`भाव ${asp.fromHouse} से ${asp.nameHi} की बाधक दृष्टि (${asp.aspectType})`);
+      obstEn.push(`Separative/cautionary aspect from ${asp.id} (H${asp.fromHouse} · ${asp.aspectType}) onto H${domain.primaryHouse}.`);
+      obstHi.push(`भाव ${asp.fromHouse} से ${asp.nameHi} की संवेदनशील दृष्टि (${asp.aspectTypeHi}) भाव ${domain.primaryHouse} पर पड़ रही है।`);
+    } else {
+      supportingEn.push(`Benefic aspect from ${asp.id} (H${asp.fromHouse} · ${asp.aspectType}) strengthens H${domain.primaryHouse}.`);
+      supportingHi.push(`भाव ${asp.fromHouse} से ${asp.nameHi} की शुभ दृष्टि (${asp.aspectTypeHi}) भाव ${domain.primaryHouse} को बल देती है।`);
     }
   }
 
-  if (savBindus < 28) {
-    obstEn.push(`Ashtakavarga SAV for House ${domain.primaryHouse} sign has only ${savBindus} bindus (deficient against 28 benchmark)`);
-    obstHi.push(`सर्वाष्टकवर्ग (SAV) में भाव ${domain.primaryHouse} की राशि को केवल ${savBindus} बिंदु प्राप्त हैं (औसत 28 से कम)`);
+  for (const occ of houseOccupants) {
+    if (['Saturn', 'Rahu', 'Ketu', 'Mars'].includes(occ.id)) {
+      obstEn.push(`Natural malefic ${occ.id} occupies H${domain.primaryHouse} at ${occ.degree.toFixed(1)}° (${occ.dignity}), requiring disciplined handling.`);
+      obstHi.push(`भाव ${domain.primaryHouse} में ${occ.nameHi} (${occ.degree.toFixed(1)}°) की उपस्थिति संयम व उपाय की मांग करती है।`);
+    } else {
+      supportingEn.push(`Benefic ${occ.id} occupies H${domain.primaryHouse} (${occ.degree.toFixed(1)}°, ${occ.dignity}).`);
+      supportingHi.push(`भाव ${domain.primaryHouse} में शुभ ग्रह ${occ.nameHi} (${occ.degree.toFixed(1)}°) विराजमान हैं।`);
+    }
   }
 
-  if (beejaKshetraInfo && !beejaKshetraInfo.isFertile) {
-    obstEn.push(`${beejaKshetraInfo.sphutaName} falls in an unfavorable sign (${beejaKshetraInfo.signName} ${beejaKshetraInfo.degreeInSign.toFixed(1)}°)`);
-    obstHi.push(`${beejaKshetraInfo.sphutaName} सम राशि ${beejaKshetraInfo.signHi} में पड़ने से गर्भधारण बल न्यून है`);
+  if (primaryLordPlanet?.isCombust) {
+    obstEn.push(`Primary lord ${primaryLordId} is combust near Sun — results surface after patience.`);
+    obstHi.push(`मुख्य भावेश ${HINDI_PLANETS[primaryLordId]} सूर्य से अस्त हैं।`);
+  }
+  if (primaryLordPlanet?.isRetrograde) {
+    obstEn.push(`Primary lord ${primaryLordId} is retrograde — progress often arrives after review or second attempt.`);
+    obstHi.push(`मुख्य भावेश ${HINDI_PLANETS[primaryLordId]} वक्री हैं — पुनर्प्रयास के बाद फल मिलता है।`);
+  }
+  if (primaryLordHouse === 6 || primaryLordHouse === 8 || primaryLordHouse === 12) {
+    obstEn.push(`Primary lord ${primaryLordId} occupies Dusthana H${primaryLordHouse} (${primaryLordSignName}).`);
+    obstHi.push(`मुख्य भावेश ${HINDI_PLANETS[primaryLordId]} दुःस्थान भाव ${primaryLordHouse} (${primaryLordSignHi}) में स्थित हैं।`);
+  }
+  if (isLordBadhaka) {
+    obstEn.push(`${primaryLordId} is also the Badhaka lord for ${natalAsc.signName} Lagna (H${badhakaInfo.badhaka.badhakaHouseNumber}).`);
+    obstHi.push(`${HINDI_PLANETS[primaryLordId]} इस लग्न के बाधक भाव (${badhakaInfo.badhaka.badhakaHouseNumber}) के स्वामी भी हैं।`);
+  }
+  if (beejaKshetraInfo) {
+    if (beejaKshetraInfo.isFertile) {
+      supportingEn.push(beejaKshetraInfo.verdictEn);
+      supportingHi.push(beejaKshetraInfo.verdictHi);
+    } else {
+      obstEn.push(beejaKshetraInfo.verdictEn);
+      obstHi.push(beejaKshetraInfo.verdictHi);
+    }
+  }
+  if (relevantYogas.length > 0) {
+    supportingEn.push(`Active natal yoga(s) linking key planets: ${relevantYogas.slice(0, 3).map((y) => y.name).join(', ')}.`);
+    supportingHi.push(`कुंडली में सहायक शास्त्रीय योग सक्रिय: ${relevantYogas.slice(0, 3).map((y) => y.name).join(', ')}।`);
+  }
+  if (jupiterAspectsDomain) {
+    supportingEn.push(`Target-date transit Jupiter (${transitJupiter?.signName}) aspects natal H${domain.primaryHouse}.`);
+    supportingHi.push(`चयनित तिथि पर गोचर गुरु (${HINDI_SIGNS[transitJupiter?.signIndex ?? 0]}) की शुभ दृष्टि भाव ${domain.primaryHouse} पर है।`);
+  }
+  if (doubleTransitActive) {
+    supportingEn.push(`Jupiter & Saturn Double Transit highlights H${domain.primaryHouse} (${SIGNS[targetSignIdx].name}).`);
+    supportingHi.push(`गुरु व शनि का द्वि-गोचर भाव ${domain.primaryHouse} को सक्रिय कर रहा है।`);
+  }
+  if (dashaSupportLevel === 'Supportive Alignment') {
+    supportingEn.push(`Active Vimshottari ${mdLord}/${adLord} connects with ${domain.labelEn} houses under favorable ${mutualAxis.axisType} axis.`);
+    supportingHi.push(`सक्रिय विंशोत्तरी दशा ${HINDI_PLANETS[mdLord]}/${HINDI_PLANETS[adLord]} (${mutualAxis.axisType}) इस विषय का समर्थन कर रही है।`);
+  } else if (!mutualAxis.isAuspicious) {
+    obstEn.push(`Current MD-AD geometry (${mutualAxis.axisType}) calls for steady pacing through ${adSpanDmy}.`);
+    obstHi.push(`वर्तमान महादशा-अंतर्दशा (${mutualAxis.axisType}) में ${adSpanDmy} तक संयम आवश्यक है।`);
   }
 
-  if (!isChandraShuddhi) {
-    obstEn.push(`Prashna Moon occupies dusthana house H${prashnaMoonHouse} (querent mental stress & initial friction)`);
-    obstHi.push(`प्रश्न कुंडली में चंद्र दुःस्थान भाव ${prashnaMoonHouse} में है (मानसिक व्याकुलता व प्रारंभिक विलंब)`);
-  }
+  // Primary Focus Graha for Remedies
+  let focusGraha: NineGrahaId = mainKarakaId;
+  let focusReasonEn = `Natural significator ${mainKarakaId} anchors ${domain.labelEn}.`;
+  let focusReasonHi = `प्राकृतिक कारक ${HINDI_PLANETS[mainKarakaId]} इस क्षेत्र के मुख्य आधार हैं।`;
 
-  if (obstEn.length === 0) {
-    obstEn.push('No severe structural malefic affliction detected; delay is solely governed by dasha-transit maturation.');
-    obstHi.push('कुंडली में कोई गंभीर अनिष्ट दोष नहीं है; विलंब केवल दशा चक्र व गोचरीय समय के पकने के कारण है।');
-  }
-
-  // Compose Detailed Root Cause Paragraphs
-  const rootCauseAnalysisEn = `Analytical Vedic Diagnostic for ${domain.labelEn}: Primary House ${domain.primaryHouse} (${SIGNS[targetSignIdx].name}) is ruled by ${primaryLordId}, posited in H${primaryLordHouse} (${primaryLordDignity}, ${primaryLordDeg}°). ${houseOccupants.length > 0 ? `House occupants include ${houseOccupants.map((o) => o.id).join(', ')}. ` : 'No planets directly occupy the house. '}${houseAspects.length > 0 ? `Aspects cast upon this house: ${houseAspects.map((a) => `${a.id} from H${a.fromHouse}`).join(', ')}. ` : ''}Ashtakavarga strength is ${savBindus} SAV bindus. The primary obstruction centers upon ${afflictedReasonEn}`;
-
-  const rootCauseAnalysisHi = `${domain.labelHi} का ज्योतिषीय कारण विश्लेषण: मुख्य भाव ${domain.primaryHouse} (${HINDI_SIGNS[targetSignIdx]}) के स्वामी ${HINDI_PLANETS[primaryLordId] || primaryLordId} हैं, जो भाव ${primaryLordHouse} में ${primaryLordDignity} अवस्था (${primaryLordDeg}°) में स्थित हैं। ${houseOccupants.length > 0 ? `इस भाव में ${houseOccupants.map((o) => `${o.nameHi} (${o.degree.toFixed(1)}°)`).join(', ')} विराजमान हैं। ` : 'भाव में कोई प्रत्यक्ष ग्रह नहीं बैठा है। '}${houseAspects.length > 0 ? `भाव पर पड़ने वाली दृष्टियां: ${houseAspects.map((a) => `${a.nameHi} (भाव ${a.fromHouse})`).join(', ')}। ` : ''}सर्वाष्टकवर्ग में इस भाव को ${savBindus} शुभ बिंदु मिले हैं। समस्या का मूल कारण: ${afflictedReasonHi}`;
-
-  // =========================================================================
-  // 7. Calculate Precise Realistic Timing Projection from Dasha + Gochara
-  // =========================================================================
-  const nextTargetAD = activeADObj?.children?.[0]?.lord || (ad === primaryLordId ? 'Jupiter' : (primaryLordId as NineGrahaId));
-  const timingYear = new Date().getFullYear();
-
-  let estTimingEn: string;
-  let estTimingHi: string;
-
-  if (score >= 74) {
-    estTimingEn = `High probability of fruition within next 2 to 5 months during current ${ad} Antardasha before ${activeADEnd}.`;
-    estTimingHi = `आगामी 2 से 5 माह के भीतर वर्तमान ${HINDI_PLANETS[ad as NineGrahaId] || ad} अंतर्दशा में (${activeADEnd} से पूर्व) पूर्ण सफलता का प्रबल योग।`;
-  } else if (score >= 58) {
-    estTimingEn = `Fulfillment projected within 6 to 11 months (between ${activeADEnd} and mid-${timingYear + 1}) upon pacification of ${afflictedGraha} and transit Jupiter trinal entry.`;
-    estTimingHi = `6 से 11 माह के अंतराल में (${activeADEnd} के पश्चात व मध्य ${timingYear + 1} तक) जब ${HINDI_PLANETS[afflictedGraha] || afflictedGraha} के उपाय पूर्ण होंगे तथा गोचर गुरु का शुभ त्रिकोण भ्रमण होगा।`;
-  } else if (score >= 42) {
-    estTimingEn = `Fruition delayed by 12 to 20 months (around late ${timingYear + 1}–${timingYear + 2}), requiring resolution of ${afflictedGraha} dosha before supportive sub-period arrives.`;
-    estTimingHi = `12 से 20 माह का विलंब (लगभग ${timingYear + 1} के अंत अथवा ${timingYear + 2} में); ${HINDI_PLANETS[afflictedGraha] || afflictedGraha} के दोष निवारण के उपरांत ही अनुकूल अंतर्दशा में मार्ग प्रशस्त होगा।`;
+  const maleficOcc = houseOccupants.find((o) => ['Rahu', 'Ketu', 'Saturn', 'Mars'].includes(o.id));
+  if (maleficOcc) {
+    focusGraha = maleficOcc.id;
+    focusReasonEn = `${maleficOcc.id} sits directly in H${domain.primaryHouse} (${maleficOcc.degree.toFixed(1)}°, ${maleficOcc.dignity}), demanding calm pacification.`;
+    focusReasonHi = `${maleficOcc.nameHi} भाव ${domain.primaryHouse} में ${maleficOcc.degree.toFixed(1)}° पर स्थित हैं, जिनका संतुलन प्रमुख प्राथमिकता है।`;
+  } else if (primaryLordPlanet?.isCombust) {
+    focusGraha = 'Sun';
+    focusReasonEn = `Primary lord ${primaryLordId} is combust by Sun, reducing clarity of expression.`;
+    focusReasonHi = `मुख्य भावेश ${HINDI_PLANETS[primaryLordId]} सूर्य से अस्त हैं।`;
+  } else if (primaryLordPlanet?.dignity === 'Debilitated' || [6, 8, 12].includes(primaryLordHouse)) {
+    focusGraha = primaryLordId as NineGrahaId;
+    focusReasonEn = `Primary lord ${primaryLordId} sits in H${primaryLordHouse} (${primaryLordDignity}), needing constructive strengthening.`;
+    focusReasonHi = `मुख्य भावेश ${HINDI_PLANETS[primaryLordId]} भाव ${primaryLordHouse} (${primaryLordDignity}) में होने से अतिरिक्त बल की आवश्यकता है।`;
   } else {
-    estTimingEn = `Prolonged delay of 2+ years until the conclusion of current ${md} Mahadasha cycle; specialized Vedic अनुष्ठान mandatory.`;
-    estTimingHi = `2 वर्ष या अधिक का विलंब; वर्तमान ${HINDI_PLANETS[md as NineGrahaId] || md} महादशा के अनुकूल चरण में प्रवेश एवं विशेष शांति अनुष्ठान के बाद ही परिणाम संभव।`;
+    const malAsp = houseAspects.find((a) => a.isMalefic);
+    if (malAsp) {
+      focusGraha = malAsp.id;
+      focusReasonEn = `${malAsp.id} casts ${malAsp.aspectType} from H${malAsp.fromHouse} onto H${domain.primaryHouse}.`;
+      focusReasonHi = `${malAsp.nameHi} की ${malAsp.aspectTypeHi} भाव ${malAsp.fromHouse} से भाव ${domain.primaryHouse} पर पड़ रही है।`;
+    } else if (mainKarakaPlanet && (mainKarakaPlanet.dignity === 'Debilitated' || [6, 8, 12].includes(mainKarakaPlanet.houseNumber))) {
+      focusGraha = mainKarakaId;
+      focusReasonEn = `Natural Karaka ${mainKarakaId} is in H${mainKarakaPlanet.houseNumber} (${mainKarakaPlanet.dignity}).`;
+      focusReasonHi = `प्राकृतिक कारक ${HINDI_PLANETS[mainKarakaId]} भाव ${mainKarakaPlanet.houseNumber} में संवेदनशील हैं।`;
+    }
   }
 
-  // =========================================================================
-  // 8. Build Dynamically Tailored Vedic Remedies
-  // =========================================================================
-  const remedies = buildDynamicVedicRemedies(afflictedGraha, domain, primaryLordPlanet?.isCombust ?? false);
+  // Qualitative Conflict Resolution & Alignment Tier (No arbitrary percentage promises!)
+  const positiveSignalCount = supportingEn.length;
+  const challengeSignalCount = obstEn.length;
+  let alignment: NatalAlignmentTier;
+  if (positiveSignalCount >= challengeSignalCount + 2 && dashaSupportLevel !== 'Testing Period') {
+    alignment = {
+      band: 'Strong Alignment',
+      bandEn: 'Strong Natal Foundation & Active Timing Support',
+      bandHi: 'सुदृढ़ जन्म कुंडली योग व अनुकूल दशा-गोचर',
+    };
+  } else if (positiveSignalCount >= challengeSignalCount) {
+    alignment = {
+      band: 'Favorable Potential',
+      bandEn: 'Favorable Natal Promise with Phased Timing',
+      bandHi: 'अनुकूल कुंडली संकेत (परिश्रम व समय से सिद्धि)',
+    };
+  } else if (challengeSignalCount <= positiveSignalCount + 2) {
+    alignment = {
+      band: 'Mixed / Conditional',
+      bandEn: 'Mixed Signals — Patience & Targeted Balance Needed',
+      bandHi: 'मिश्रित योग — धैर्य एवं संतुलित प्रयास आवश्यक',
+    };
+  } else {
+    alignment = {
+      band: 'Challenging / Patience Needed',
+      bandEn: 'Challenging Natal / Transit Friction — Remedies Recommended',
+      bandHi: 'कठिन ग्रह स्थिति — संयम व नियमित उपाय अपेक्षित',
+    };
+  }
 
-  const primaryAfflictedGraha = {
-    id: afflictedGraha,
-    nameHi: HINDI_PLANETS[afflictedGraha] || afflictedGraha,
-    reasonEn: afflictedReasonEn,
-    reasonHi: afflictedReasonHi,
-  };
+  const conflictResolutionEn =
+    supportingEn.length > 0 && obstEn.length > 0
+      ? `Natal Synthesis balances ${supportingEn.length} supportive factors against ${obstEn.length} caution signals: long-term promise rests on ${primaryLordId} (Shadbala ${shadbalaRupas} Rupas, D9 ${d9LordPlacement?.dignity || 'Neutral'}), while current realization paces through ${mdLord}/${adLord} Dasha (${adSpanDmy}) and ${domain.vargaId} confirmation.`
+      : supportingEn.length >= obstEn.length
+        ? `Chart foundations and timing pillars align cleanly with ${supportingEn.length} confirming factors across D1, ${domain.vargaId}, and Vimshottari.`
+        : `Multiple resistance factors (${obstEn.length}) currently outweigh direct confirmations; gradual improvement relies on planetary transition beyond ${adSpanDmy}.`;
+
+  const conflictResolutionHi =
+    supportingHi.length > 0 && obstHi.length > 0
+      ? `समन्वित निर्णय में ${supportingHi.length} सहायक योग और ${obstHi.length} सावधानी बिंदु मिले हैं: दीर्घकालिक आधार ${HINDI_PLANETS[primaryLordId]} (षड्बल ${shadbalaRupas} रूप, D9 ${d9LordPlacement?.dignity || '-'}) पर टिका है, जबकि तात्कालिक प्रगति ${HINDI_PLANETS[mdLord]}/${HINDI_PLANETS[adLord]} दशा (${adSpanDmy}) व ${domain.vargaId} से नियंत्रित है।`
+      : supportingHi.length >= obstHi.length
+        ? `जन्म कुंडली व दशा के ${supportingHi.length} प्रमुख स्तंभ इस विषय के अनुकूल संकेत दे रहे हैं।`
+        : `वर्तमान में ${obstHi.length} बाधक कारक प्रबल हैं; ${adSpanDmy} के बाद अनुकूल अंतर्दशा/गोचर परिवर्तन की प्रतीक्षा व नियमित शांति उपाय श्रेष्ठ रहेंगे।`;
+
+  const estimatedTimingEn = `Active Window on ${targetDateDmy}: ${mdLord} MD / ${adLord} AD (${adSpanDmy}) / ${pdLord} PD (${pdSpanDmy}). ${
+    doubleTransitActive
+      ? `Double transit (Jupiter + Saturn) directly highlights H${domain.primaryHouse}.`
+      : jupiterAspectsDomain
+        ? `Transit Jupiter casts supportive aspect on H${domain.primaryHouse} (${SIGNS[targetSignIdx].name}).`
+        : `Fruition aligns as Antardasha or Jupiter transit connects to H${domain.primaryHouse} (${SIGNS[targetSignIdx].name}) or its lord ${primaryLordId}.`
+  }`;
+
+  const estimatedTimingHi = `${targetDateDmy} को सक्रिय दशा: ${HINDI_PLANETS[mdLord]} महादशा / ${HINDI_PLANETS[adLord]} अंतर्दशा (${adSpanDmy}) / ${HINDI_PLANETS[pdLord]} प्रत्यंतर (${pdSpanDmy})। ${
+    doubleTransitActive
+      ? `गुरु व शनि का द्वि-गोचर सीधे भाव ${domain.primaryHouse} को सक्रिय कर रहा है।`
+      : jupiterAspectsDomain
+        ? `गोचर गुरु भाव ${domain.primaryHouse} (${HINDI_SIGNS[targetSignIdx]}) पर शुभ दृष्टि डाल रहे हैं।`
+        : `भाव ${domain.primaryHouse} या भावेश ${HINDI_PLANETS[primaryLordId]} से जुड़ने वाली आगामी दशा व गुरु गोचर में परिणाम स्पष्ट होंगे।`
+  }`;
+
+  const executiveSummaryEn = `Natal Integrated Oracle (${domain.labelEn}): D1 H${domain.primaryHouse} (${SIGNS[targetSignIdx].name}) lord ${primaryLordId} sits in H${primaryLordHouse} (${primaryLordDignity}, Shadbala ${shadbalaRupas} Rupas, SAV ${savBindus}), echoed in ${domain.vargaId} (${domainVargaLord?.signName || '-'}) and D9 (${d9LordPlacement?.signName || '-'}). Running ${mdLord}/${adLord}/${pdLord} period is evaluated with transits for ${targetDateDmy}. Focus graha: ${focusGraha}.`;
+
+  const executiveSummaryHi = `जन्म कुंडली समेकित विश्लेषण (${domain.labelHi}): लग्न से भाव ${domain.primaryHouse} (${HINDI_SIGNS[targetSignIdx]}) के स्वामी ${HINDI_PLANETS[primaryLordId]} भाव ${primaryLordHouse} में ${primaryLordDignity} (षड्बल ${shadbalaRupas} रूप, SAV ${savBindus}) हैं, तथा ${domain.vargaId} (${domainVargaLord ? HINDI_SIGNS[domainVargaLord.signIndex] : '-'}) व D9 नवांश (${d9LordPlacement ? HINDI_SIGNS[d9LordPlacement.signIndex] : '-'}) में परीक्षित हैं। ${targetDateDmy} को ${HINDI_PLANETS[mdLord]}/${HINDI_PLANETS[adLord]}/${HINDI_PLANETS[pdLord]} दशा व गोचर सक्रिय हैं।`;
+
+  const rootCauseAnalysisEn = `H${domain.primaryHouse} (${SIGNS[targetSignIdx].name}) dispositor ${primaryLordId} in H${primaryLordHouse} (${primaryLordDignity}, ${primaryLordDeg}° in ${lordNakshatra}). Supporting signals: ${supportingEn.length}; Caution signals: ${obstEn.length}. Primary focal area: ${focusReasonEn}`;
+  const rootCauseAnalysisHi = `भाव ${domain.primaryHouse} (${HINDI_SIGNS[targetSignIdx]}) के स्वामी ${HINDI_PLANETS[primaryLordId]} भाव ${primaryLordHouse} में ${primaryLordDignity} (${primaryLordDeg}°, ${lordNakshatra} नक्षत्र) स्थित हैं। सहायक संकेत: ${supportingHi.length}; सावधानी संकेत: ${obstHi.length}। मुख्य विचारणीय बिंदु: ${focusReasonHi}`;
+
+  const remedies = buildDynamicVedicRemedies(focusGraha, domain);
 
   return {
     domain,
     question: userQuestion || domain.sampleQuestions[0].en,
-    verdictOutcome: outcome,
-    verdictOutcomeHi: outcomeHi,
-    confidenceScore: score,
-    estimatedTiming: estTimingEn,
-    estimatedTimingHi: estTimingHi,
-    executiveSummaryEn: `Dual-Chart Synthesis for ${domain.labelEn}: Horary Prashna indicates ${prashnaTajika.primaryYoga.yogaName} (separation: ${tajikaOrbSeparation}°), while Natal H${domain.primaryHouse} lord ${primaryLordId} is posited in H${primaryLordHouse} (${primaryLordDignity}). Most critical factor: ${afflictedReasonEn} Prognosis: ${outcome} (${score}% harmonic potential).`,
-    executiveSummaryHi: `${domain.labelHi} का समन्वित फलित: प्रश्न कुंडली में ${prashnaTajika.primaryYoga.yogaNameHi || prashnaTajika.primaryYoga.yogaName} (दीप्तांश अंतर: ${tajikaOrbSeparation}°) बना है, जबकि जन्म कुंडली में भाव ${domain.primaryHouse} के स्वामी ${HINDI_PLANETS[primaryLordId] || primaryLordId} भाव ${primaryLordHouse} में ${primaryLordDignity} हैं। मुख्य बाधक कारक: ${afflictedReasonHi} समग्र निष्कर्ष: ${outcomeHi} (${score}% अनुकूलता)।`,
+    targetDateIso: resolvedDateIso,
+    targetDateDmy,
+    alignment,
+    supportingFactorsEn: supportingEn.length ? supportingEn : ['Natal foundation relies primarily on upcoming Dasha maturation.'],
+    supportingFactorsHi: supportingHi.length ? supportingHi : ['मुख्य फल आगामी अनुकूल दशा के परिपक्व होने पर निर्भर करता है।'],
+    obstructionFactorsEn: obstEn.length ? obstEn : ['No acute structural affliction found in the primary house; steady Dasha alignment suffices.'],
+    obstructionFactorsHi: obstHi.length ? obstHi : ['मुख्य भाव में कोई गंभीर अनिष्ट दोष नहीं है; दशा क्रम के अनुसार प्रगति होगी।'],
+    executiveSummaryEn,
+    executiveSummaryHi,
     rootCauseAnalysisEn,
     rootCauseAnalysisHi,
-    obstructionFactorsEn: obstEn,
-    obstructionFactorsHi: obstHi,
+    estimatedTimingEn,
+    estimatedTimingHi,
     houseOccupants,
     houseAspects,
     ashtakavargaBindus: savBindus,
+    shadbalaRupas,
+    shadbalaRatio,
+    shadbalaRank,
     beejaKshetraInfo,
-    primaryAfflictedGraha,
+    primaryFocusGraha: {
+      id: focusGraha,
+      nameHi: HINDI_PLANETS[focusGraha] || focusGraha,
+      reasonEn: focusReasonEn,
+      reasonHi: focusReasonHi,
+    },
     diagnosticAuditTrail: auditLogs,
     remedies,
-    prashnaReport: {
-      lagnaSign: prashnaTajika.lagnaSign,
-      lagnesha: prashnaTajika.lagnesha,
-      karyesha: prashnaTajika.karyesha,
-      karyeshaHouse: prashnaTajika.karyeshaHouse,
-      primaryYoga: prashnaTajika.primaryYoga,
-      chandraShuddhiEn: isChandraShuddhi
-        ? `Chandra Shuddhi intact (Moon in H${prashnaMoonHouse} ${prashnaMoonSign})`
-        : `Chandra Shuddhi compromised (Moon in dusthana H${prashnaMoonHouse})`,
-      chandraShuddhiHi: isChandraShuddhi
-        ? `चंद्र शुद्धि अनुकूल (चंद्र भाव ${prashnaMoonHouse} ${prashnaMoonSign} में)`
-        : `चंद्र शुद्धि बाधित (चंद्र दुःस्थान भाव ${prashnaMoonHouse} में)`,
-      prashnaVerdictEn: prashnaTajika.verdictEn,
-      prashnaVerdictHi: prashnaTajika.verdictHi,
-      prashnaScore: prashnaTajika.probabilityScore,
+    natalSynthesis: {
+      d1FoundationEn: `Ascendant ${natalAsc.signName} (${natalAsc.dms}). Primary H${domain.primaryHouse} in ${SIGNS[targetSignIdx].name}; Secondary houses (${domain.secondaryHouses.map((h) => `H${h}`).join(', ')}) form supporting network.`,
+      d1FoundationHi: `लग्न ${HINDI_SIGNS[natalAsc.signIndex]} (${natalAsc.dms})। मुख्य भाव ${domain.primaryHouse} (${HINDI_SIGNS[targetSignIdx]}) तथा सहायक भाव (${domain.secondaryHouses.map((h) => `भाव ${h}`).join(', ')}) का विश्लेषण।`,
+      vargaD9En: `D9 Navamsha places ${primaryLordId} in ${d9LordPlacement?.signName || '-'} (H${d9LordPlacement?.houseFromVargaLagna || '-'}, ${d9LordPlacement?.dignity || '-'}).`,
+      vargaD9Hi: `D9 नवांश में ${HINDI_PLANETS[primaryLordId]} राशि ${d9LordPlacement ? HINDI_SIGNS[d9LordPlacement.signIndex] : '-'} (भाव ${d9LordPlacement?.houseFromVargaLagna || '-'}, ${d9LordPlacement?.dignity || '-'}) में स्थित हैं।`,
+      domainVargaEn: `${domain.vargaId}: ${primaryLordId} in ${domainVargaLord?.signName || '-'} (H${domainVargaLord?.houseFromVargaLagna || '-'}); Karaka ${mainKarakaId} in ${domainVargaKaraka?.signName || '-'} (H${domainVargaKaraka?.houseFromVargaLagna || '-'}).`,
+      domainVargaHi: `${domain.vargaId}: भावेश ${HINDI_PLANETS[primaryLordId]} राशि ${domainVargaLord ? HINDI_SIGNS[domainVargaLord.signIndex] : '-'} (भाव ${domainVargaLord?.houseFromVargaLagna || '-'}) में तथा कारक ${HINDI_PLANETS[mainKarakaId]} राशि ${domainVargaKaraka ? HINDI_SIGNS[domainVargaKaraka.signIndex] : '-'} में हैं।`,
+      strengthSummaryEn: `${primaryLordId} Shadbala: ${shadbalaRupas} Rupas (${shadbalaRatio}x req, Rank #${shadbalaRank}/7) · Vimshopaka: ${vimshopakaScore.toFixed(1)}/20 · SAV H${domain.primaryHouse}: ${savBindus} bindus.`,
+      strengthSummaryHi: `${HINDI_PLANETS[primaryLordId]} षड्बल: ${shadbalaRupas} रूप (${shadbalaRatio}x, क्रमांक #${shadbalaRank}/7) · विंशोपक: ${vimshopakaScore.toFixed(1)}/20 · SAV बिंदु: ${savBindus}।`,
+      functionalRoleEn: `${primaryLordId} for ${natalAsc.signName} Lagna: ${funcLord.rolesEn.join(', ') || 'Neutral role'}${isLordBadhaka ? ' · Badhaka Caution' : ''}.`,
+      functionalRoleHi: `${HINDI_SIGNS[natalAsc.signIndex]} लग्न में ${HINDI_PLANETS[primaryLordId]} की भूमिका: ${funcLord.rolesHi.join(', ') || 'सामान्य'}${isLordBadhaka ? ' · बाधक विचार' : ''}।`,
+      houseLordAnalysisEn: `${primaryLordId} placed in H${primaryLordHouse} (${primaryLordSignName}, ${primaryLordDeg}° · ${primaryLordDignity}).`,
+      houseLordAnalysisHi: `${HINDI_PLANETS[primaryLordId]} भाव ${primaryLordHouse} (${primaryLordSignHi}, ${primaryLordDeg}° · ${primaryLordDignity}) में स्थित हैं।`,
+      drishtiSummaryEn: houseAspects.length ? houseAspects.map((a) => `${a.id} (${a.aspectType} from H${a.fromHouse})`).join(', ') : 'No direct classical Graha Drishti on primary house.',
+      drishtiSummaryHi: houseAspects.length ? houseAspects.map((a) => `${a.nameHi} (${a.aspectTypeHi}, भाव ${a.fromHouse})`).join(', ') : 'मुख्य भाव पर कोई प्रत्यक्ष ग्रह दृष्टि नहीं है।',
+      yutiSummaryEn: yutiPartners.length ? `${primaryLordId} conjoins ${yutiPartners.map((p) => `${p.id} (${p.degreeInSign.toFixed(1)}°)`).join(', ')} in ${primaryLordSignName}.` : `${primaryLordId} is unaffiliated by sign conjunction in ${primaryLordSignName}.`,
+      yutiSummaryHi: yutiPartners.length ? `${HINDI_PLANETS[primaryLordId]} के साथ ${primaryLordSignHi} में ${yutiPartners.map((p) => `${HINDI_PLANETS[p.id] || p.id} (${p.degreeInSign.toFixed(1)}°)`).join(', ')} की युति है।` : `${primaryLordSignHi} में ${HINDI_PLANETS[primaryLordId]} अकेले (बिना युति) स्थित हैं।`,
+      nakshatraDispositorEn: `Lagna Nakshatra: ${lagnaNakshatra} · H${domain.primaryHouse} Lord Nakshatra: ${lordNakshatra} (${lordNakLord}) · Dispositor Chain: ${dispositorInfo.chainEn}.`,
+      nakshatraDispositorHi: `लग्न नक्षत्र: ${lagnaNakshatra} · भावेश नक्षत्र: ${lordNakshatra} · डिस्पॉजिटर शृंखला: ${dispositorInfo.chainHi}।`,
+      yogasDoshasEn: relevantYogas.length ? relevantYogas.slice(0, 4).map((y) => y.name).join(' · ') : 'Evaluated primarily by house lordship, Drishti, and Ashtakavarga balance.',
+      yogasDoshasHi: relevantYogas.length ? relevantYogas.slice(0, 4).map((y) => y.name).join(' · ') : 'भावेश स्थिति, दृष्टि एवं अष्टकवर्ग संतुलन पर आधारित विश्लेषण।',
+      conflictResolutionEn,
+      conflictResolutionHi,
+      birthTimeSensitivity,
     },
     natalReport: {
-      promissoryPotential:
-        score >= 65 ? 'High (Strong Promise)' : score >= 45 ? 'Moderate (Supported with Remediation)' : 'Challenging (Severe Affliction)',
-      promissoryPotentialHi: score >= 65 ? 'उच्च (कुंडली में प्रबल योग)' : score >= 45 ? 'मध्यम (उपायों से साध्य)' : 'कठिन (गंभीर बाधक योग)',
+      promissoryLabelEn: alignment.bandEn,
+      promissoryLabelHi: alignment.bandHi,
       primaryBhavaLord: primaryLordId,
       primaryLordHouse,
       primaryLordSign: primaryLordSignName,
       primaryLordDignity,
-      vargaSignificanceEn: `Analyzed through ${domain.vargaNameEn}: Evaluates harmonic strength of ${domain.primaryKarakas.join(', ')} and H${domain.primaryHouse} dispositor.`,
-      vargaSignificanceHi: `${domain.vargaNameHi} द्वारा परीक्षित: ${domain.primaryKarakas.map((k) => HINDI_PLANETS[k] || k).join(', ')} एवं मुख्य भावेश के सूक्ष्म फल का समन्वय।`,
-      specialPointNoteEn:
-        domain.id === 'childbirth' && beejaKshetraInfo
-          ? beejaKshetraInfo.verdictEn
-          : domain.id === 'marriage'
-            ? 'Upapada Lagna (UL) and Darakaraka alignment confirms marriage timing window'
-            : domain.id === 'marital_life'
-              ? '8th Mangalya Bhava & 2nd Kutumba Bhava protection evaluation'
-              : domain.id === 'parents'
-                ? 'D12 Dwadashamsha & 9th Pitru / 4th Matru Bhava lineage strength verified'
-                : domain.id === 'siblings'
-                  ? 'D3 Drekkana & 3rd Bhratri / 11th Jyeshtha Bhratri balance verified'
-                  : domain.id === 'partnership'
-                    ? '7th Saptama Bhava & Tajika Ithasala between Lagnesha & Karesha evaluated'
-                    : domain.id === 'pets'
-                      ? '6th Pashu Bhava & 4th Gau-Dhana quadrupeds protection evaluated'
-                      : domain.id === 'theft'
-                        ? 'Prashna Marga Nashta Chinta: 7th (Thief) & 2nd/4th (Recovery of Stolen Goods)'
-                        : domain.id === 'missing_person'
-                          ? 'Kerala Horary Pravasinah Agamanam: 12th (Absence) vs 4th/1st (Return Home)'
-                          : domain.id === 'fear_anxiety'
-                            ? '5th Buddhi & 1st Manas / Moon affliction diagnosis'
-                            : domain.id === 'evil_eye'
-                              ? '8th Randhra & 6th Shatru/Abhichara negative vibration clearing'
-                              : domain.id === 'spirituality'
-                                ? 'D20 Vimshamsha & 9th Dharma / 12th Moksha Upasana guidance'
-                                : undefined,
-      specialPointNoteHi:
-        domain.id === 'childbirth' && beejaKshetraInfo
-          ? beejaKshetraInfo.verdictHi
-          : domain.id === 'marriage'
-            ? 'उपपद लग्न (UL) एवं दारककारक का समन्वय विवाह काल की पुष्टि करता है'
-            : domain.id === 'marital_life'
-              ? 'अष्टम मांगल्य भाव एवं द्वितीय कुटुंब भाव की सुरक्षा का परीक्षण'
-              : domain.id === 'parents'
-                ? 'D12 द्वादशांश एवं नवम पितृ/चतुर्थ मातृ भाव से पैतृक कुल बल का परीक्षण'
-                : domain.id === 'siblings'
-                  ? 'D3 द्रेष्काण एवं तृतीय अनुज/एकादश अग्रज भाव से सहोदर सुख का परीक्षण'
-                  : domain.id === 'partnership'
-                    ? 'सप्तम भाव एवं लग्नेश-कार्येश के मध्य ताजिक इत्थशाल योग का विश्लेषण'
-                    : domain.id === 'pets'
-                      ? 'षष्ठम पशु भाव एवं चतुर्थ भाव से मूक जीवों की सुरक्षा व आरोग्य की पुष्टि'
-                      : domain.id === 'theft'
-                        ? 'प्रश्न मार्ग नष्ट चिंता: सप्तम (चोर) एवं द्वितीय/चतुर्थ (खोए धन की वापसी)'
-                        : domain.id === 'missing_person'
-                          ? 'केरल प्रश्न मार्ग प्रवासी आगमन: द्वादश (प्रवास) बनाम चतुर्थ/लग्न (गृह वापसी)'
-                          : domain.id === 'fear_anxiety'
-                            ? 'पंचम बुद्धि व लग्न/चंद्र मानस की स्थिति से भय व भ्रम का निदान'
-                            : domain.id === 'evil_eye'
-                              ? 'अष्टम रंध्र व षष्ठम शत्रु/अभिचार से नकारात्मक ऊर्जा का शमन'
-                              : domain.id === 'spirituality'
-                                ? 'D20 विंशांश एवं नवम धर्म/द्वादश मोक्ष से गुरु दीक्षा व उपासना दर्शन'
-                                : undefined,
+      vargaSignificanceEn: `Evaluated in ${domain.vargaNameEn} & D9 Navamsha for ${domain.primaryKarakas.join(', ')}.`,
+      vargaSignificanceHi: `${domain.vargaNameHi} व D9 नवांश में ${domain.primaryKarakas.map((k) => HINDI_PLANETS[k] || k).join(', ')} का समन्वित परीक्षण।`,
+      specialPointNoteEn: beejaKshetraInfo?.verdictEn ?? birthTimeSensitivity.noticeEn,
+      specialPointNoteHi: beejaKshetraInfo?.verdictHi ?? birthTimeSensitivity.noticeHi,
     },
     timingReport: {
-      activeMahadasha: md,
-      activeAntardasha: ad,
+      activeMahadasha: mdLord,
+      activeAntardasha: adLord,
+      activePratyantardasha: pdLord,
+      mdSpanDmy,
+      adSpanDmy,
+      pdSpanDmy,
+      mutualAxisLabelEn: mutualAxis.axisLabelEn,
+      mutualAxisLabelHi: mutualAxis.axisLabelHi,
       dashaSupportLevel,
       dashaSupportHi:
-        dashaSupportLevel === 'Strong Support' ? 'प्रबल अनुकूल' : dashaSupportLevel === 'Moderate / Neutral' ? 'मध्यम / सामान्य' : 'प्रतिकूल / बाधक',
-      jupiterTransitNoteEn: jupiterAspectsDomain
-        ? `Transit Jupiter actively aspects natal H${domain.primaryHouse} sign (${SIGNS[targetSignIdx].name}), providing immediate divine grace`
-        : `Transit Jupiter occupies sign ${transitJupiter ? SIGNS[transitJupiter.signIndex].name : 'N/A'}; next trinal aspect will trigger fruition`,
-      jupiterTransitNoteHi: jupiterAspectsDomain
-        ? `गोचर गुरु भाव ${domain.primaryHouse} की राशि (${HINDI_SIGNS[targetSignIdx]}) पर पूर्ण शुभ दृष्टि डाल रहे हैं, जो तत्काल सफलता कारक है`
-        : `गोचर गुरु अभी ${transitJupiter ? HINDI_SIGNS[transitJupiter.signIndex] : 'अन्य'} राशि में हैं; आगामी त्रिकोण भ्रमण पर कार्य सिद्धि होगी`,
-      saturnTransitNoteEn: `Transit Saturn in ${transitSaturn ? SIGNS[transitSaturn.signIndex].name : 'N/A'} requires disciplined perseverance`,
-      saturnTransitNoteHi: `गोचर शनि ${transitSaturn ? HINDI_SIGNS[transitSaturn.signIndex] : ''} राशि में रहकर धैर्य व सतत प्रयास की मांग करते हैं`,
+        dashaSupportLevel === 'Supportive Alignment'
+          ? 'सहायक दशा समन्वय'
+          : dashaSupportLevel === 'Mixed / Transitional'
+            ? 'मध्यम / संक्रांतिकालीन'
+            : 'परिश्रम व धैर्य अपेक्षित',
+      jupiterTransitNoteEn: `Transit Jupiter in ${transitJupiter?.signName || '-'} (H${jupHouseFromMoon} from Natal Moon)${jupiterAspectsDomain ? ` · Aspects natal H${domain.primaryHouse}` : ''}.`,
+      jupiterTransitNoteHi: `गोचर गुरु ${transitJupiter ? HINDI_SIGNS[transitJupiter.signIndex] : '-'} में (जन्म चंद्र से भाव ${jupHouseFromMoon})${jupiterAspectsDomain ? ` · भाव ${domain.primaryHouse} पर शुभ दृष्टि` : ''}।`,
+      saturnTransitNoteEn: `Transit Saturn in ${transitSaturn?.signName || '-'} (H${satHouseFromMoon} from Natal Moon)${saturnAspectsDomain ? ` · Influences natal H${domain.primaryHouse}` : ''}.`,
+      saturnTransitNoteHi: `गोचर शनि ${transitSaturn ? HINDI_SIGNS[transitSaturn.signIndex] : '-'} में (जन्म चंद्र से भाव ${satHouseFromMoon})${saturnAspectsDomain ? ` · भाव ${domain.primaryHouse} को सक्रिय करते हैं` : ''}।`,
+      doubleTransitNoteEn: doubleTransitActive
+        ? `Jupiter + Saturn Double Transit actively converges on H${domain.primaryHouse} (${SIGNS[targetSignIdx].name}).`
+        : `Single/partial transit activation on ${targetDateDmy}.`,
+      doubleTransitNoteHi: doubleTransitActive
+        ? `गुरु व शनि का द्वि-गोचर सीधे भाव ${domain.primaryHouse} (${HINDI_SIGNS[targetSignIdx]}) पर सक्रिय है।`
+        : `${targetDateDmy} को सामान्य गोचर परिस्थिति सक्रिय है।`,
     },
   };
 }

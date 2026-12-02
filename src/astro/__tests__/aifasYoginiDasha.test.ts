@@ -7,7 +7,7 @@ import {
   getAifasYoginiMaha,
   getAifasYoginiSub,
 } from '../predictions/aifasYoginiDashaKb';
-import { predictDashaDetail } from '../predictions/dashaPrashna';
+import { predictDashaDetail } from '../predictions/dashaAnalysis';
 import { localizeDashaDetailHi } from '../../i18n/hindiPredictions';
 import { calculateChart } from '../calculator';
 import { DEFAULT_USER_PROFILE } from '../../App';

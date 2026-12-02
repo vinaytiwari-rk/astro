@@ -132,8 +132,8 @@ export const LifeEventsResearchLabView: React.FC<
       <div className="oj-page-header-card">
         <div className="oj-header-badge">
           {isHi
-            ? 'फेज़ 1 · जीवन घटना एवं काल-निर्णय शोध प्रयोगशाला (Module 3)'
-            : 'Phase 1 · Life Events & Timing Research Lab (Module 3)'}
+            ? 'जीवन घटना एवं काल-निर्णय तुलना'
+            : 'Life Events & Historical Timing Review'}
         </div>
         <h1 className="oj-page-title">
           {isHi

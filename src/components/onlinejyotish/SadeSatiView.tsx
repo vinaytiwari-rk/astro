@@ -599,7 +599,7 @@ const SadeSatiView: React.FC<SadeSatiViewProps> = ({ chart }) => {
   const report: SadeSatiReport = useMemo(() => computeSadeSatiPhases(chart), [chart]);
 
   return (
-    <div className="sw-chassis sss-root" style={{ padding: '0', maxWidth: '1240px', margin: '0 auto 24px auto' }}>
+    <div className="sw-chassis sss-root" style={{ padding: '0', width: '100%', maxWidth: '100%', margin: '0 0 24px 0', boxSizing: 'border-box' }}>
       {/* ── Desktop Software Titlebar ── */}
       <div className="sw-titlebar">
         <div className="sw-title-left">

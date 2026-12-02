@@ -415,7 +415,6 @@ export interface UiTextBundle {
   appSub: string;
   tabs: Record<string, string>;
   editNew: string;
-  nowPrashna: string;
   bookletBtn: string;
   chartStyles: Record<'north' | 'south' | 'east', string>;
   ayanamsaLabels: Record<string, string>;
@@ -536,7 +535,7 @@ export interface UiTextBundle {
     openKundli: string;
     newKundli: string;
     savedProfiles: string;
-    prashnaNatalBadge: string;
+    natalOracleBadge: string;
     askOracleTitle: string;
     askOracleSub: string;
     activeDasha: string;
@@ -660,7 +659,6 @@ export const UI_TEXT_EN: UiTextBundle = {
       basics: 'Basics & Charts',
       predictions: 'Predictions & Life Reading',
       branches: 'Astrology Branches',
-      prashna: 'Prashna Kundali',
       vargas: 'Divisional (D1–D60)',
       dasha: 'Dashas',
       ashtakavarga: 'Ashtakavarga',
@@ -671,7 +669,6 @@ export const UI_TEXT_EN: UiTextBundle = {
       match: 'Match Making',
     },
     editNew: 'Edit / New',
-    nowPrashna: 'Now Prashna',
     bookletBtn: 'Brihat Kundli PDF',
     chartStyles: { north: 'North Indian', south: 'South Indian', east: 'East Indian' },
     ayanamsaLabels: {
@@ -852,9 +849,9 @@ export const UI_TEXT_EN: UiTextBundle = {
       openKundli: 'Open Kundli',
       newKundli: 'New Kundli',
       savedProfiles: 'Saved Profiles',
-      prashnaNatalBadge: 'PRASHNA + NATAL HYBRID',
-      askOracleTitle: 'Ask Diagnostic Oracle & Get Remedies',
-      askOracleSub: '23 life domains · Live divisional & transit engine',
+      natalOracleBadge: 'NATAL CHART INTEGRATED ORACLE',
+      askOracleTitle: 'Natal Chart Integrated Life Analysis',
+      askOracleSub: '23 life domains · D1, Vargas, Shadbala, Dasha & Gochar',
       activeDasha: 'Active Vimshottari Dasha',
       allDashas: 'All Dashas',
       todayPanchang: "Today's Panchang",
@@ -976,7 +973,6 @@ export const UI_TEXT_HI: UiTextBundle = {
       basics: 'कुंडली एवं ग्रह',
       predictions: 'फलादेश एवं जीवन विश्लेषण',
       branches: 'ज्योतिष शाखाएँ',
-      prashna: 'प्रश्न कुंडली',
       vargas: 'षोडशवर्ग (D1–D60)',
       dasha: 'दशा फल',
       ashtakavarga: 'अष्टकवर्ग',
@@ -987,7 +983,6 @@ export const UI_TEXT_HI: UiTextBundle = {
       match: 'कुंडली मिलान',
     },
     editNew: 'नया / संपादन',
-    nowPrashna: 'तत्काल प्रश्न',
     bookletBtn: 'बृहत् कुंडली PDF',
     chartStyles: { north: 'उत्तर भारतीय', south: 'दक्षिण भारतीय', east: 'पूर्व भारतीय' },
     ayanamsaLabels: {
@@ -1168,9 +1163,9 @@ export const UI_TEXT_HI: UiTextBundle = {
       openKundli: 'कुंडली खोलें',
       newKundli: 'नई कुंडली',
       savedProfiles: 'सहेजे गए जातक',
-      prashnaNatalBadge: 'प्रश्न + जन्म कुंडली हाइब्रिड',
-      askOracleTitle: 'अपना प्रश्न पूछें और तुरंत समाधान पाएं',
-      askOracleSub: '२३ जीवन क्षेत्र · वर्ग, दशा व गोचर विश्लेषण',
+      natalOracleBadge: 'समेकित जन्म कुंडली ओरेकल',
+      askOracleTitle: 'जन्म कुंडली आधारित सम्पूर्ण जीवन निदान',
+      askOracleSub: '२३ जीवन क्षेत्र · वर्ग, षड्बल, दशा व गोचर समन्वय',
       activeDasha: 'वर्तमान विंशोत्तरी दशा',
       allDashas: 'विस्तार',
       todayPanchang: 'आज का पंचांग',
@@ -1297,7 +1292,6 @@ export const UI_TEXT: Record<SupportedLanguage, UiTextBundle> = {
       basics: 'ஜாதகம் & கிரகங்கள்',
       predictions: 'பலன்கள் (Predictions)',
       branches: 'ஜோதிட பிரிவுகள்',
-      prashna: 'பிரசன்ன ஜாதகம்',
       match: 'திருமண பொருத்தம்',
     },
     chartStyles: { north: 'வட இந்திய முறை', south: 'தென் இந்திய முறை', east: 'கிழக்கு இந்திய முறை' },
@@ -1321,7 +1315,6 @@ export const UI_TEXT: Record<SupportedLanguage, UiTextBundle> = {
       basics: 'జాతకం & గ్రహాలు',
       predictions: 'ఫలితాలు (Predictions)',
       branches: 'జ్యోతిష విభాగాలు',
-      prashna: 'ప్రశ్న జాతకం',
       match: 'జాతక పొంతన',
     },
     chartStyles: { north: 'ఉత్తర భారత పద్ధతి', south: 'దక్షిణ భారత పద్ధతి', east: 'తూర్పు భారత పద్ధతి' },
@@ -1345,7 +1338,6 @@ export const UI_TEXT: Record<SupportedLanguage, UiTextBundle> = {
       basics: 'ಜಾತಕ ಮತ್ತು ಗ್ರಹಗಳು',
       predictions: 'ಫಲಿತಾಂಶಗಳು (Predictions)',
       branches: 'ಜ್ಯೋತಿಷ್ಯ ಶಾಖೆಗಳು',
-      prashna: 'ಪ್ರಶ್ನ ಜಾತಕ',
       match: 'ಕುಂಡಲಿ ಮಿಲನ',
     },
     chartStyles: { north: 'ಉತ್ತರ ಭಾರತೀಯ ಶೈಲಿ', south: 'ದಕ್ಷಿಣ ಭಾರತೀಯ ಶೈಲಿ', east: 'ಪೂರ್ವ ಭಾರತೀಯ ಶೈಲಿ' },
@@ -1369,7 +1361,6 @@ export const UI_TEXT: Record<SupportedLanguage, UiTextBundle> = {
       basics: 'કુંડળી અને ગ્રહો',
       predictions: 'ફળાદેશ (Predictions)',
       branches: 'જ્યોતિષ શાખાઓ',
-      prashna: 'પ્રશ્ન કુંડળી',
       match: 'કુંડળી મેળવણી',
     },
     chartStyles: { north: 'ઉત્તર ભારતીય', south: 'દક્ષિણ ભારતીય', east: 'પૂર્વ ભારતીય' },
@@ -1393,7 +1384,6 @@ export const UI_TEXT: Record<SupportedLanguage, UiTextBundle> = {
       basics: 'জন্মছক ও গ্রহ',
       predictions: 'ফলাদেশ (Predictions)',
       branches: 'জ্যোতিষ শাখা',
-      prashna: 'প্রশ্ন কুণ্ডলী',
       match: 'যোটক বিচার',
     },
     chartStyles: { north: 'উত্তর ভারতীয়', south: 'দক্ষিণ ভারতীয়', east: 'পূর্ব ভারতীয়' },

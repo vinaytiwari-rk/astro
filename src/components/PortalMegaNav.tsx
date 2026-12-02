@@ -196,7 +196,6 @@ export const PortalMegaNav: React.FC<PortalMegaNavProps> = ({
       items: [
         { labelEn: 'Make KP Chart & Cusps', labelHi: 'KP भाव व उप-स्वामी', action: () => onNavigate('predictions', 'branchesNumerology', 'kp') },
         { labelEn: 'Ruling Planets Now', labelHi: 'तात्कालिक KP रूलिंग ग्रह', action: () => onNavigate('predictions', 'branchesNumerology', 'kp') },
-        { labelEn: 'KP Horary Chart (1–249)', labelHi: 'KP प्रश्न कुंडली (1–249)', action: () => onNavigate('prashna') },
         { labelEn: 'KP Significators', labelHi: 'KP भाव कारक तालिका', action: () => onNavigate('predictions', 'branchesNumerology', 'kp') },
       ],
     },

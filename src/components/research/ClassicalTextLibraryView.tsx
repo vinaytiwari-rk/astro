@@ -61,8 +61,8 @@ export const ClassicalTextLibraryView: React.FC<ClassicalTextLibraryViewProps> =
       <div className="oj-page-header-card">
         <div className="oj-header-badge">
           {isHi
-            ? 'फेज़ 2 · शास्त्रीय ग्रंथ एवं नियम अनुसंधान पुस्तकालय (Module 4)'
-            : 'Phase 2 · Astro Research & Classical Text Library (Module 4)'}
+            ? 'शास्त्रीय ग्रंथ एवं प्रमाणिक नियम पुस्तकालय'
+            : 'Classical Scriptures & Rule Library'}
         </div>
         <h1 className="oj-page-title">
           {isHi
@@ -257,7 +257,7 @@ export const ClassicalTextLibraryView: React.FC<ClassicalTextLibraryViewProps> =
                   {isHi ? rule.evaluation.statusReasonHi : rule.evaluation.statusReasonEn}
                 </div>
                 <span className="mono" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                  Engine: {rule.engineModuleRef}
+                  {rule.treatise}
                 </span>
               </div>
             </article>

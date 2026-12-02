@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calculateChart } from '../calculator';
 import { DEFAULT_SETTINGS, SAMPLE_CHARTS } from '../../data/cities';
 import { computeDeepLifePredictions, computePurusharthaBalance } from '../predictions/deepLifePredictions';
-import { computeDashaBhuktiMutualAxis } from '../predictions/dashaPrashna';
+import { computeDashaBhuktiMutualAxis } from '../predictions/dashaAnalysis';
 import { computeDinaMrityuAndRoga } from '../predictions/dinaMrityuRoga';
 import { computeTwelveBhavaAndParivartanaYogas } from '../predictions/twelveBhavaYogas';
 import { computeBadhakaAndFunctionalDoshas } from '../predictions/badhakaAndKendradhipatya';

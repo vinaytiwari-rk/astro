@@ -187,7 +187,7 @@ export const OnlineJyotishKpView: React.FC<OnlineJyotishKpViewProps> = ({
           <p className="oj-section-note">
             {isHi
               ? 'प्रश्नावस्था एवं निर्णय काल में फलकथन के लिए सर्वाधिक महत्वपूर्ण सत्तारूढ़ ग्रह (Ruling Planets)।'
-              : 'Fundamental guiding planets for KP judgment, horary prashna, and event timing.'}
+              : 'Fundamental guiding planets for KP natal chart judgment, house significators, and event timing.'}
           </p>
           <table className="oj-table">
             <tbody>

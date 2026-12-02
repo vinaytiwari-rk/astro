@@ -147,13 +147,13 @@ export const BirthEditorModal: React.FC<BirthEditorModalProps> = ({
 
           <div className="form-grid">
             <label className="field span-2">
-              <span>{lang === 'hi' ? 'जातक / प्रश्न का नाम' : 'Native / Event Name'}</span>
+              <span>{lang === 'hi' ? 'जातक का नाम' : 'Native Name'}</span>
               <input
                 type="text"
                 className="text-input"
                 value={form.name}
                 onChange={(e) => updateForm({ ...form, name: e.target.value })}
-                placeholder={lang === 'hi' ? 'जैसे: जातक का नाम या प्रश्न' : 'e.g. Native Name or Prashna Query'}
+                placeholder={lang === 'hi' ? 'जैसे: जातक का नाम' : 'e.g. Native Full Name'}
               />
             </label>
 

@@ -65,21 +65,21 @@ export const PrasnaMargaWorkstationPanel: React.FC<PrasnaMargaWorkstationPanelPr
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
               <span className="badge" style={{ background: 'rgba(180, 83, 9, 0.15)', color: '#b45309', fontWeight: 700, fontSize: '11px' }}>
-                {isHi ? 'प्रश्न मार्ग एवं वेदास्ट्रो शास्त्रीय अनुसंधान' : 'Prasna Marga & VedAstro Classical Suite'}
+                {isHi ? 'जन्म कुंडली विशिष्ट विश्लेषण व चक्र' : 'Natal Chart Classical Analysis Suite'}
               </span>
             </div>
             <h2 style={{ margin: 0, fontSize: '19px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Sparkles size={20} style={{ color: '#b45309' }} />
               <span>
                 {isHi
-                  ? 'प्रश्न मार्ग, चिकित्सा ज्योतिष, बीज-क्षेत्र स्फुट व विशेष चक्र'
-                  : 'Prasna Marga, Medical Astrology, Beeja-Kshetra & Special Chakras'}
+                  ? 'चिकित्सा ज्योतिष, बीज-क्षेत्र स्फुट व विशेष चक्र'
+                  : 'Medical Astrology, Beeja-Kshetra & Special Chakras'}
               </span>
             </h2>
             <p className="muted" style={{ margin: '4px 0 0', fontSize: '13px' }}>
               {isHi
-                ? 'रोग परीक्षा (त्रिदोष व ७ धातु), बीज/क्षेत्र स्फुट, बाधक स्थान व रुष्ट देवता, विवाह प्रश्न, शोध्या पिण्ड आयुर्दाय व त्रिपताकी चक्र।'
-                : 'Roga Prasna (Tridosha & 7 Dhatus), Beeja/Kshetra Sphutas, Badhakasthana & Deities, Vivaha Prasna, Sodya Pinda Longevity & Tripataki Chakra.'}
+                ? 'रोग परीक्षा (त्रिदोष व ७ धातु), बीज/क्षेत्र स्फुट, बाधक स्थान व देवता, दांपत्य विश्लेषण, शोध्या पिण्ड आयुर्दाय व त्रिपताकी चक्र।'
+                : 'Natal Constitution (Tridosha & 7 Dhatus), Beeja/Kshetra Sphutas, Badhakasthana & Deities, Spouse Analysis, Sodya Pinda Longevity & Tripataki Chakra.'}
             </p>
           </div>
 
@@ -209,7 +209,7 @@ export const PrasnaMargaWorkstationPanel: React.FC<PrasnaMargaWorkstationPanelPr
           style={{ fontWeight: activeTab === 'spouse' ? 700 : 500, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}
         >
           <Sun size={14} />
-          {isHi ? 'विवाह प्रश्न व जीवनसाथी' : 'Spouse & Vivaha'}
+          {isHi ? 'विवाह व जीवनसाथी विश्लेषण' : 'Spouse & Marriage Analysis'}
         </button>
 
         <button
@@ -251,7 +251,7 @@ export const PrasnaMargaWorkstationPanel: React.FC<PrasnaMargaWorkstationPanelPr
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
               <div>
                 <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', fontWeight: 700, fontSize: '11px' }}>
-                  {isHi ? 'प्रश्न मार्ग अध्याय १२: रोग परीक्षा' : 'Prasna Marga Ch. 12: Roga Prasna'}
+                  {isHi ? 'आयुर्वेद एवं चिकित्सा ज्योतिष विश्लेषण' : 'Medical Constitution & Roga Analysis'}
                 </span>
                 <h3 style={{ margin: '4px 0 0', fontSize: '17px', fontWeight: 700 }}>
                   {isHi ? report.medical.etiologyTitleHi : report.medical.etiologyTitleEn}
@@ -513,7 +513,7 @@ export const PrasnaMargaWorkstationPanel: React.FC<PrasnaMargaWorkstationPanelPr
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
               <div>
                 <span className="badge" style={{ background: 'rgba(180, 83, 9, 0.15)', color: '#b45309', fontWeight: 700, fontSize: '11px' }}>
-                  {isHi ? 'प्रश्न मार्ग अध्याय १५: बाधक स्थान व रुष्ट देवता' : 'Prasna Marga Ch. 15: Causes of Misery'}
+                  {isHi ? 'बाधक स्थान व देवता विचार' : 'Badhakasthana & Remedial Insight'}
                 </span>
                 <h3 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 700 }}>
                   {isHi ? `बाधक भाव: ${report.badhaka.badhakaHouseNumber}वां भाव (${report.badhaka.badhakaSignHi})` : `Badhaka House: House ${report.badhaka.badhakaHouseNumber} (${report.badhaka.badhakaSignEn})`}

@@ -543,7 +543,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
                 style={{ fontWeight: portalRashifalSource === 'engine' ? 700 : 500, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
               >
                 <Sparkles size={14} />
-                <span>{isHi ? 'AV Astro Vibe वैदिक गोचर इंजन (100% सटीक)' : 'AV Astro Vibe Vedic Gochar Engine'}</span>
+                <span>{isHi ? 'AV Astro Vibe वैदिक गोचर फलित' : 'AV Astro Vibe Vedic Gochar'}</span>
               </button>
               <button
                 type="button"

@@ -456,9 +456,9 @@ function getChartEventSignals(chart: ChartData, classicalYogas: DetectedClassica
   const malSet = new Set(['Saturn', 'Mars', 'Rahu', 'Ketu', 'Sun']);
   const countMal = (h: number) => chart.planets.filter((p) => p.rasiHouseNumber === h && malSet.has(p.id)).length;
   const h12Cluster = [mars, sat, rahu].filter((p) => p && p.rasiHouseNumber === 12).length >= 2;
-  const prashnaBandhana = Boolean(sat && [4, 5, 7, 8, 9].includes(sat.rasiHouseNumber) && [0, 4, 7, 9, 10].includes(sat.signIndex) &&
+  const natalBandhana = Boolean(sat && [4, 5, 7, 8, 9].includes(sat.rasiHouseNumber) && [0, 4, 7, 9, 10].includes(sat.signIndex) &&
     chart.planets.some((p) => p.id !== 'Saturn' && p.rasiHouseNumber === sat.rasiHouseNumber && malSet.has(p.id)));
-  const hasBandhana = (countMal(2) > 0 && countMal(2) === countMal(12)) || (countMal(5) > 0 && countMal(5) === countMal(9)) || h12Cluster || prashnaBandhana;
+  const hasBandhana = (countMal(2) > 0 && countMal(2) === countMal(12)) || (countMal(5) > 0 && countMal(5) === countMal(9)) || h12Cluster || natalBandhana;
 
   const l1Bad = [6, 8, 12].includes(l1?.rasiHouseNumber ?? 0) || l1?.dignity === 'Debilitated';
   const l8Bad = [6, 12].includes(l8?.rasiHouseNumber ?? 0) || l8?.dignity === 'Debilitated';

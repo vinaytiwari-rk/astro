@@ -21,7 +21,6 @@ import { BugReportModal } from './components/common/BugReportModal';
 import { AppUpdateModal } from './components/common/AppUpdateModal';
 import { checkForAppUpdate, type UpdateCheckResult } from './utils/appUpdater';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
-import { KpHoraryModal } from './components/workstation/KpHoraryModal';
 import { ParasharaClassicalTextsModal } from './components/workstation/ParasharaClassicalTextsModal';
 
 // Modals lazy-loaded on demand
@@ -88,7 +87,7 @@ import { DropdownNavHeader } from './components/layout/DropdownNavHeader';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { MobileNavDrawer } from './components/layout/MobileNavDrawer';
 import {
-  createNowPrashnaInput,
+  createNewNativeDraft,
   DEFAULT_SETTINGS,
 } from './data/cities';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
@@ -284,14 +283,13 @@ export function App() {
     open: false,
     tab: 'graha',
   });
-  const [kpHoraryOpen, setKpHoraryOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem(STORAGE_THEME_KEY, theme);
   }, [theme]);
 
-  // Global Ctrl + K and F1..F9 Worksheet Shortcuts
+  // Global Ctrl + K and F1..F7, F9 Worksheet Shortcuts
   useEffect(() => {
     const fKeyMap: Record<string, WorksheetId> = {
       F1: 'main',
@@ -301,7 +299,6 @@ export function App() {
       F5: 'transits',
       F6: 'yogas_research',
       F7: 'matchmaking',
-      F8: 'ephemeris_panchang',
       F9: 'oracle',
     };
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -386,7 +383,7 @@ export function App() {
       if (sub) {
         const wsIds: WorksheetId[] = [
           'main', 'vargas', 'strengths', 'dashas', 'transits',
-          'yogas_research', 'matchmaking', 'ephemeris_panchang', 'oracle',
+          'yogas_research', 'matchmaking', 'oracle',
         ];
         if (wsIds.includes(sub as WorksheetId)) {
           setActiveWorksheet(sub as WorksheetId);
@@ -470,8 +467,6 @@ export function App() {
       target = 'vedic-horoscope';
     } else if (view === 'calculations' || view === 'astrological-calculations') {
       target = 'calculations';
-    } else if (view === 'prasna-marga') {
-      target = 'prasna-marga';
     } else if (view === 'beeja-kshetra') {
       target = 'beeja-kshetra';
     } else if (view === 'festivals' || view === 'festival-calendar') {
@@ -503,7 +498,7 @@ export function App() {
       'daily-panchanga', 'predictions', 'dossier', 'life-dossier', 'festivals',
       'ashtakavarga', 'shadbala', 'transit-today', 'baby-names', 'gemstones', 'choghadiya',
       'sade-sati', 'jaimini', 'varshaphala', 'kp-enterprise', 'medical-astrology',
-      'prasna-marga', 'beeja-kshetra', 'synastry', 'btr', 'muhurta', 'prashna', 'nadi',
+      'beeja-kshetra', 'synastry', 'btr', 'muhurta', 'nadi',
       'holistic-remedies', 'remedies', 'dual-transit', 'transit-wheel', 'sarvatobhadra',
       'lal-kitab', 'split-studio', 'multi-chart', 'multi-dasha', 'dasha', 'dashas',
       'sudarshana', 'client-diary', 'actual-life-diary', 'transit-calendar', 'financial-astrology',
@@ -580,7 +575,7 @@ export function App() {
             onSelectProfile={(id) => setActiveId(id)}
             onOpenEditor={() => setEditorOpen(true)}
             onNewKundli={() => {
-              const newChart = createNowPrashnaInput();
+              const newChart = createNewNativeDraft();
               newChart.id = `kundli-${Date.now()}`;
               newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
               setProfiles((prev) => [newChart, ...prev]);
@@ -594,7 +589,6 @@ export function App() {
             }}
             onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
             onOpenExplorer={(tab) => setExplorerModal({ open: true, tab })}
-            onOpenKpQuickBox={() => setKpHoraryOpen(true)}
             settings={settings}
             onUpdateSettings={(next) => setSettings(next)}
             onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
@@ -630,7 +624,7 @@ export function App() {
             onSelectProfile={(id) => setActiveId(id)}
             onOpenEditor={() => setEditorOpen(true)}
             onNewKundli={() => {
-              const newChart = createNowPrashnaInput();
+              const newChart = createNewNativeDraft();
               newChart.id = `kundli-${Date.now()}`;
               newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
               setProfiles((prev) => [newChart, ...prev]);
@@ -644,7 +638,6 @@ export function App() {
             }}
             onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
             onOpenExplorer={(tab) => setExplorerModal({ open: true, tab })}
-            onOpenKpQuickBox={() => setKpHoraryOpen(true)}
             onOpenDrawer={() => setDrawerOpen(true)}
             rectifySeconds={rectifySeconds}
             onStepBirthSeconds={(sec) => setRectifySeconds((prev) => prev + sec)}
@@ -666,7 +659,7 @@ export function App() {
           onSelectProfile={(id) => setActiveId(id)}
           onOpenEditor={() => setEditorOpen(true)}
           onNewKundli={() => {
-            const newChart = createNowPrashnaInput();
+            const newChart = createNewNativeDraft();
             newChart.id = `kundli-${Date.now()}`;
             newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
             setProfiles((prev) => [newChart, ...prev]);
@@ -676,6 +669,11 @@ export function App() {
           onOpenSettings={() => setSettingsOpen(true)}
           onCheckUpdates={() => {
             void runUpdateCheck(true);
+          }}
+          onOpenBackupRestore={() => setBackupRestoreOpen(true)}
+          onOpenBugReport={() => {
+            setBugDiagnostics(null);
+            setBugReportOpen(true);
           }}
           onOpenBooklet={() => setBookletOpen(true)}
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
@@ -867,13 +865,6 @@ export function App() {
               />
             )}
 
-            {currentView === 'prasna-marga' && (
-              <PrasnaMargaWorkstationPanel
-                chart={chart}
-                initialSubTab="badhaka"
-              />
-            )}
-
             {currentView === 'beeja-kshetra' && (
               <PrasnaMargaWorkstationPanel
                 chart={chart}
@@ -889,7 +880,7 @@ export function App() {
                 initialTab={currentView === 'btr' ? 'btr' : 'synastry'}
                 onOpenEditor={() => setEditorOpen(true)}
                 onNewKundli={() => {
-                  const newChart = createNowPrashnaInput();
+                  const newChart = createNewNativeDraft();
                   newChart.id = `kundli-${Date.now()}`;
                   newChart.name = language !== 'en' ? 'नवीन जातक' : 'New Native';
                   setProfiles((prev) => [newChart, ...prev]);
@@ -900,10 +891,10 @@ export function App() {
               />
             )}
 
-            {(currentView === 'muhurta' || currentView === 'prashna' || currentView === 'nadi') && (
+            {(currentView === 'muhurta' || currentView === 'nadi') && (
               <MuhurtaPrashnaView
                 chart={chart}
-                initialTab={currentView as 'muhurta' | 'prashna' | 'nadi'}
+                initialTab={currentView as 'muhurta' | 'nadi'}
               />
             )}
 
@@ -1290,13 +1281,6 @@ export function App() {
           chart={chart}
           lang={language}
           initialTab={explorerModal.tab}
-        />
-
-        {/* KP 1-249 Horary Quick Box Modal */}
-        <KpHoraryModal
-          open={kpHoraryOpen}
-          onClose={() => setKpHoraryOpen(false)}
-          lang={language}
         />
 
         {/* Classical Shastras & 1,001 Yogas Modal (accessible from Mobile Drawer & Commands) */}

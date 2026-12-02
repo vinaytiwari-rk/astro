@@ -42,8 +42,8 @@ export const PlanetaryRelationshipExplorerView: React.FC<
       <div className="oj-page-header-card">
         <div className="oj-header-badge">
           {isHi
-            ? 'फेज़ 1 · कोर ज्योतिष अनुसंधान केंद्र (Module 1)'
-            : 'Phase 1 · Core Kundali Research Centre (Module 1)'}
+            ? 'ग्रह संबंध एवं वर्ग तुलना विश्लेषण'
+            : 'Core Kundali Research & Dispositor Analysis'}
         </div>
         <h1 className="oj-page-title">
           {isHi

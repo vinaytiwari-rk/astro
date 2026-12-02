@@ -352,7 +352,7 @@ export const DualTransitWheelView: React.FC<DualTransitWheelViewProps> = ({
   };
 
   return (
-    <div className="oj-page-container" style={{ maxWidth: '1100px', margin: '0 auto', padding: '16px' }}>
+    <div className="oj-page-container" style={{ width: '100%', maxWidth: '100%', padding: '16px', boxSizing: 'border-box' }}>
       {/* Header */}
       <div
         style={{

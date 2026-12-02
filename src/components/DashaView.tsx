@@ -5,7 +5,7 @@ import {
   computeSudarshanaChakra,
 } from '../astro/advancedDashas';
 import { expandSookshmaDasha, findActiveDashaPath } from '../astro/dasha';
-import { predictDashaDetail } from '../astro/predictions/dashaPrashna';
+import { predictDashaDetail } from '../astro/predictions/dashaAnalysis';
 import { evaluateParamayusStatus } from '../astro/predictions/paramayus';
 import { formatDateDmy, formatLocalDateTimeFromUtc, getLocalTodayIso } from '../astro/time';
 import type { ChartData, DashaPeriod } from '../astro/types';
