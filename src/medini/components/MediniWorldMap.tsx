@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Focus, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
+import { Crosshair, Focus, Maximize2, Search, X, ZoomIn, ZoomOut } from 'lucide-react';
 import {
   MEDINI_CONTINENTS,
   MEDINI_COUNTRIES,
   projectLonLatToSvg,
+  searchCountriesStatesAndCities,
+  type MediniGeoSearchHit,
 } from '../geography/globalGeographyCatalog';
 import {
   CONTINENT_VIEWBOXES,
@@ -21,8 +23,8 @@ interface MediniWorldMapProps {
 }
 
 /**
- * Interactive Natural Earth 110m SVG Vector World Atlas grounded strictly in equirectangular
- * coordinates (lon -180..+180 -> x 0..1000, lat +90..-90 -> y 0..500).
+ * Interactive Natural Earth 110m Vector World Atlas with complete India northern crown
+ * (Jammu & Kashmir and Ladakh), integrated Country / State / City search, zoom, and pinning.
  */
 export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
   selectedContinent,
@@ -35,8 +37,15 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
   const [zoomScale, setZoomScale] = useState<number>(1);
   const [focusCountryMode, setFocusCountryMode] = useState<boolean>(false);
   const [hoveredCountryLabel, setHoveredCountryLabel] = useState<string | null>(null);
+  const [geoSearchQuery, setGeoSearchQuery] = useState<string>('');
+  const [searchPin, setSearchPin] = useState<MediniGeoSearchHit | null>(null);
 
   const countryShapes = useMemo(() => getWorldAtlasCountryShapes(), []);
+
+  const searchHits = useMemo(
+    () => (geoSearchQuery.trim().length >= 2 ? searchCountriesStatesAndCities(geoSearchQuery, 12) : []),
+    [geoSearchQuery],
+  );
 
   const selectedCountryMeta = useMemo(
     () => MEDINI_COUNTRIES.find((c) => c.countryId === selectedCountryId) ?? MEDINI_COUNTRIES[0],
@@ -51,9 +60,22 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
     [selectedContinent],
   );
 
+  const searchPinSvg = useMemo(
+    () => (searchPin ? projectLonLatToSvg(searchPin.latitude, searchPin.longitude) : null),
+    [searchPin],
+  );
+
   const activeViewBox = useMemo(() => {
+    if (searchPinSvg) {
+      const boxW = Math.max(110, 260 / zoomScale);
+      const boxH = boxW * 0.44;
+      const cx = Math.min(Math.max(searchPinSvg.x, boxW / 2), 1000 - boxW / 2);
+      const cy = Math.min(Math.max(searchPinSvg.y, 14 + boxH / 2), 420 - boxH / 2);
+      return { x: cx - boxW / 2, y: cy - boxH / 2, w: boxW, h: boxH };
+    }
+
     if (focusCountryMode && selectedCountryMeta) {
-      const boxW = Math.max(150, 340 / zoomScale);
+      const boxW = Math.max(130, 310 / zoomScale);
       const boxH = boxW * 0.44;
       const cx = Math.min(Math.max(selectedCountryMeta.svgX, boxW / 2), 1000 - boxW / 2);
       const cy = Math.min(Math.max(selectedCountryMeta.svgY, 14 + boxH / 2), 420 - boxH / 2);
@@ -71,9 +93,25 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
     const cx = Math.min(Math.max(targetX, w / 2), 1000 - w / 2);
     const cy = Math.min(Math.max(targetY, 14 + h / 2), 420 - h / 2);
     return { x: cx - w / 2, y: cy - h / 2, w, h };
-  }, [focusCountryMode, selectedCountryMeta, selectedContinent, zoomScale]);
+  }, [searchPinSvg, focusCountryMode, selectedCountryMeta, selectedContinent, zoomScale]);
 
   const pinScale = activeViewBox.w / 1000;
+
+  function handleSelectSearchHit(hit: MediniGeoSearchHit) {
+    if (hit.countryId) {
+      onSelectCountry(hit.countryId);
+    }
+    if (hit.kind === 'country') {
+      setSearchPin(null);
+      setFocusCountryMode(true);
+      setZoomScale(1.4);
+    } else {
+      setFocusCountryMode(false);
+      setSearchPin(hit);
+      setZoomScale(1.8);
+    }
+    setGeoSearchQuery('');
+  }
 
   return (
     <div className="av-medini-map-card">
@@ -86,8 +124,9 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
           <div className="av-medini-continent-pills">
             <button
               type="button"
-              className={`av-medini-pill ${selectedContinent === 'all' && !focusCountryMode ? 'is-active' : ''}`}
+              className={`av-medini-pill ${selectedContinent === 'all' && !focusCountryMode && !searchPin ? 'is-active' : ''}`}
               onClick={() => {
+                setSearchPin(null);
                 setFocusCountryMode(false);
                 setZoomScale(1);
                 onSelectContinent('all');
@@ -99,8 +138,9 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
               <button
                 key={c.id}
                 type="button"
-                className={`av-medini-pill ${selectedContinent === c.id ? 'is-active' : ''}`}
+                className={`av-medini-pill ${selectedContinent === c.id && !searchPin ? 'is-active' : ''}`}
                 onClick={() => {
+                  setSearchPin(null);
                   setFocusCountryMode(false);
                   setZoomScale(1);
                   onSelectContinent(c.id);
@@ -117,6 +157,7 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
             type="button"
             className={`av-medini-pill ${focusCountryMode ? 'is-active' : ''}`}
             onClick={() => {
+              setSearchPin(null);
               setFocusCountryMode((f) => !f);
               setZoomScale(1.4);
             }}
@@ -127,7 +168,7 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
           <button
             type="button"
             className="av-medini-pill"
-            onClick={() => setZoomScale((z) => Math.min(4, Number((z + 0.6).toFixed(1))))}
+            onClick={() => setZoomScale((z) => Math.min(5, Number((z + 0.6).toFixed(1))))}
             title="Zoom In"
             aria-label="Zoom In Map"
           >
@@ -146,6 +187,7 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
             type="button"
             className="av-medini-pill"
             onClick={() => {
+              setSearchPin(null);
               setFocusCountryMode(false);
               setZoomScale(1);
             }}
@@ -157,11 +199,130 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
         </div>
       </div>
 
+      {/* Universal Search: Country, State/Province, or City */}
+      <div style={{ position: 'relative', marginBottom: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ position: 'relative', flex: 1 }}>
+            <Search
+              size={14}
+              style={{
+                position: 'absolute',
+                left: '10px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                opacity: 0.65,
+                pointerEvents: 'none',
+              }}
+            />
+            <input
+              type="text"
+              aria-label={isHi ? 'देश, राज्य या शहर खोजें' : 'Search Country, State or City'}
+              className="av-medini-input"
+              style={{ width: '100%', paddingLeft: '32px', paddingRight: '30px' }}
+              placeholder={
+                isHi
+                  ? 'देश, राज्य या शहर खोजें (उदा. India, Kashmir, Ladakh, Delhi, Tokyo, London)...'
+                  : 'Search Country, State, or City (e.g. India, Kashmir, Ladakh, Maharashtra, Tokyo, New York)...'
+              }
+              value={geoSearchQuery}
+              onChange={(e) => setGeoSearchQuery(e.target.value)}
+            />
+            {geoSearchQuery && (
+              <button
+                type="button"
+                aria-label="Clear geography search"
+                onClick={() => setGeoSearchQuery('')}
+                style={{
+                  position: 'absolute',
+                  right: '8px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'transparent',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'inherit',
+                }}
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+
+          {searchPin && (
+            <button
+              type="button"
+              className="av-medini-pill is-active"
+              onClick={() => {
+                setSearchPin(null);
+                setZoomScale(1);
+              }}
+            >
+              <Crosshair size={12} /> {isHi ? searchPin.labelHi : searchPin.labelEn} ×
+            </button>
+          )}
+        </div>
+
+        {searchHits.length > 0 && (
+          <div
+            role="listbox"
+            aria-label="Country, State and City Search Results"
+            style={{
+              position: 'absolute',
+              zIndex: 25,
+              top: '100%',
+              left: 0,
+              right: 0,
+              marginTop: '4px',
+              background: 'var(--bg-card, #ffffff)',
+              color: 'var(--text, #1e293b)',
+              border: '1px solid var(--border, #cbd5e1)',
+              borderRadius: '10px',
+              boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+              maxHeight: '260px',
+              overflowY: 'auto',
+            }}
+          >
+            {searchHits.map((hit) => (
+              <button
+                key={hit.id}
+                type="button"
+                role="option"
+                onClick={() => handleSelectSearchHit(hit)}
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '8px 12px',
+                  background: 'transparent',
+                  border: 'none',
+                  borderBottom: '1px solid rgba(148,163,184,0.16)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '10px',
+                  color: 'inherit',
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '12.5px' }}>
+                    {isHi ? hit.labelHi : hit.labelEn}
+                  </div>
+                  <div style={{ fontSize: '11px', opacity: 0.72 }}>{hit.subtitle}</div>
+                </div>
+                <span className="av-medini-pill" style={{ fontSize: '10px', textTransform: 'uppercase' }}>
+                  {hit.kind}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       <svg
         viewBox={`${activeViewBox.x.toFixed(1)} ${activeViewBox.y.toFixed(1)} ${activeViewBox.w.toFixed(1)} ${activeViewBox.h.toFixed(1)}`}
         className="av-medini-world-svg"
         role="img"
-        aria-label="Interactive Natural Earth Global Country Selector Map"
+        aria-label="Interactive Global Country, State and City Selector Map"
       >
         <defs>
           <radialGradient id="mediniOceanGrad" cx="50%" cy="45%" r="75%">
@@ -223,20 +384,20 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
           );
         })}
 
-        {/* Natural Earth 177 Country Borders */}
+        {/* Natural Earth Borders + Opaque Survey-of-India Kashmir/Ladakh Overlay */}
         <g clipPath="url(#mediniGlobeClip)">
           {countryShapes.map((shape) => {
             const isSelected = shape.countryId === selectedCountryId;
             const isCatalogCountry = shape.countryId !== null;
             const fill = isSelected
-              ? 'rgba(20, 184, 166, 0.62)'
+              ? '#0f766e'
               : isCatalogCountry
-                ? 'rgba(15, 118, 110, 0.42)'
-                : 'rgba(30, 58, 68, 0.68)';
+                ? '#114e4a'
+                : '#1c333d';
             const stroke = isSelected
               ? '#5eead4'
               : isCatalogCountry
-                ? 'rgba(94, 234, 212, 0.5)'
+                ? 'rgba(94, 234, 212, 0.55)'
                 : 'rgba(148, 163, 184, 0.28)';
 
             return (
@@ -251,6 +412,7 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
                 onMouseLeave={() => setHoveredCountryLabel(null)}
                 onClick={() => {
                   if (shape.countryId) {
+                    setSearchPin(null);
                     onSelectCountry(shape.countryId);
                   }
                 }}
@@ -297,7 +459,10 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
                 setHoveredCountryLabel(`${isHi ? c.nameHi : c.nameEn} — ${c.capitalCity} (${c.primaryTimezone})`)
               }
               onMouseLeave={() => setHoveredCountryLabel(null)}
-              onClick={() => onSelectCountry(c.countryId)}
+              onClick={() => {
+                setSearchPin(null);
+                onSelectCountry(c.countryId);
+              }}
             >
               {isSelected && (
                 <circle
@@ -334,6 +499,39 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
             </g>
           );
         })}
+
+        {/* Searched State / City Highlight Pin */}
+        {searchPin && searchPinSvg && (
+          <g>
+            <circle
+              cx={searchPinSvg.x}
+              cy={searchPinSvg.y}
+              r={14 * pinScale}
+              fill="rgba(251, 191, 36, 0.25)"
+              stroke="#fbbf24"
+              strokeWidth={1.5 * pinScale}
+            />
+            <circle
+              cx={searchPinSvg.x}
+              cy={searchPinSvg.y}
+              r={5 * pinScale}
+              fill="#fbbf24"
+              stroke="#451a03"
+              strokeWidth={1.2 * pinScale}
+            />
+            <text
+              x={searchPinSvg.x}
+              y={searchPinSvg.y - 10 * pinScale}
+              textAnchor="middle"
+              fontSize={10 * pinScale}
+              fontWeight="800"
+              fill="#fef3c7"
+              style={{ paintOrder: 'stroke', stroke: '#451a03', strokeWidth: `${2.5 * pinScale}px` }}
+            >
+              {isHi ? searchPin.labelHi : searchPin.labelEn}
+            </text>
+          </g>
+        )}
       </svg>
 
       {/* Bottom Cartographic Readout Strip */}
@@ -349,17 +547,17 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
         }}
       >
         <span>
-          <strong>{isHi ? 'सक्रिय देश:' : 'Active Selection:'}</strong>{' '}
-          {isHi ? selectedCountryMeta.nameHi : selectedCountryMeta.nameEn} ({selectedCountryMeta.capitalCity},{' '}
-          {selectedCountryMeta.latitude.toFixed(2)}°, {selectedCountryMeta.longitude.toFixed(2)}° ·{' '}
-          {selectedCountryMeta.primaryTimezone})
+          <strong>{isHi ? 'सक्रिय स्थान:' : 'Active Selection:'}</strong>{' '}
+          {searchPin
+            ? `${isHi ? searchPin.labelHi : searchPin.labelEn} (${searchPin.latitude.toFixed(2)}°, ${searchPin.longitude.toFixed(2)}° · ${searchPin.timezone})`
+            : `${isHi ? selectedCountryMeta.nameHi : selectedCountryMeta.nameEn} (${selectedCountryMeta.capitalCity}, ${selectedCountryMeta.latitude.toFixed(2)}°, ${selectedCountryMeta.longitude.toFixed(2)}° · ${selectedCountryMeta.primaryTimezone})`}
         </span>
         <span>
           {hoveredCountryLabel
             ? hoveredCountryLabel
             : isHi
-              ? 'Natural Earth 110m सदिश मानचित्र · किसी भी हाइलाइट किए गए देश पर क्लिक करें'
-              : 'Natural Earth 110m Vector Atlas · Click any highlighted nation polygon or beacon'}
+              ? 'Survey of India पूर्ण मानचित्र (कश्मीर व लद्दाख सहित) · Natural Earth 110m सदिश एटलस'
+              : 'Natural Earth 110m Vector Atlas (with complete India J&K & Ladakh boundary)'}
         </span>
       </div>
     </div>

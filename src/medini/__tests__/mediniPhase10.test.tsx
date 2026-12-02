@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LanguageProvider } from '../../i18n/LanguageContext';
 import { MEDINI_MENUS, MediniApp, type MediniMenuId } from '../MediniApp';
-import { getWorldAtlasCountryShapes } from '../geography/worldAtlasGeometry';
+import {
+  applyIndiaCompleteNorthernBoundary,
+  getWorldAtlasCountryShapes,
+} from '../geography/worldAtlasGeometry';
+import { searchCountriesStatesAndCities } from '../geography/globalGeographyCatalog';
 import { AstrologyModeSelector } from '../../modes/AstrologyModeSelector';
 import {
   DUAL_MODE_STORAGE_KEYS,
@@ -146,10 +150,31 @@ describe('AV Medini Phase 10 — End-to-End Platform & Dual-Mode Integration Sig
     expect(shellHtml).toContain('SWITCH TO PERSONAL ASTROLOGY');
     expect(shellHtml).toContain('Print / PDF');
     expect(shellHtml).toContain('Natural Earth 110m Vector Atlas');
+    expect(shellHtml).toContain('Search Country, State or City');
+
     const shapes = getWorldAtlasCountryShapes();
     expect(shapes.length).toBeGreaterThanOrEqual(170);
-    expect(shapes.some((s) => s.countryId === 'IN')).toBe(true);
+    // India (356) renders last on top of neighbors with complete Jammu & Kashmir + Ladakh boundary (37.08°N crown)
+    expect(shapes[shapes.length - 1].countryId).toBe('IN');
+    expect(shapes[shapes.length - 1].pathData).toContain('M');
     expect(shapes.some((s) => s.countryId === 'US')).toBe(true);
+
+    const patchedInd = applyIndiaCompleteNorthernBoundary([
+      [74.41, 31.69],
+      [74.45, 32.77],
+      [75.76, 34.51],
+      [79.21, 32.99],
+      [79.18, 32.48],
+    ]);
+    expect(patchedInd.some(([, lat]) => lat >= 37.0)).toBe(true);
+    expect(patchedInd.some(([lon, lat]) => lon >= 79.8 && lat >= 35.0)).toBe(true);
+
+    const kashmirHits = searchCountriesStatesAndCities('Kashmir', 10);
+    expect(kashmirHits.some((h) => h.kind === 'state' && h.countryId === 'IN')).toBe(true);
+    const srinagarHits = searchCountriesStatesAndCities('Srinagar', 10);
+    expect(srinagarHits.some((h) => h.kind === 'city' && h.countryId === 'IN')).toBe(true);
+    const japanHits = searchCountriesStatesAndCities('Tokyo', 10);
+    expect(japanHits.some((h) => h.kind === 'city' && h.countryId === 'JP')).toBe(true);
     for (const item of MEDINI_MENUS) {
       expect(shellHtml).toContain(item.labelEn.replace(/&/g, '&amp;'));
     }

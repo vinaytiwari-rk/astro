@@ -100,6 +100,9 @@ export const MEDINI_REGIONS: MediniRegionNode[] = [
   { regionId: 'in_wb', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'West Bengal', nameHi: 'पश्चिम बंगाल', latitude: 22.5726, longitude: 88.3639, timezone: 'Asia/Kolkata', sourceName: 'Census of India' },
   { regionId: 'in_ka', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Karnataka', nameHi: 'कर्नाटक', latitude: 12.9716, longitude: 77.5946, timezone: 'Asia/Kolkata', sourceName: 'Census of India' },
   { regionId: 'in_rj', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Rajasthan', nameHi: 'राजस्थान', latitude: 26.9124, longitude: 75.7873, timezone: 'Asia/Kolkata', sourceName: 'Census of India' },
+  { regionId: 'in_jk', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Jammu & Kashmir', nameHi: 'जम्मू और कश्मीर', latitude: 34.0837, longitude: 74.7973, timezone: 'Asia/Kolkata', sourceName: 'Survey of India / Census' },
+  { regionId: 'in_la', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Ladakh', nameHi: 'लद्दाख', latitude: 34.1526, longitude: 77.5771, timezone: 'Asia/Kolkata', sourceName: 'Survey of India / Census' },
+  { regionId: 'in_ka', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Karnataka', nameHi: 'कर्नाटक', latitude: 12.9716, longitude: 77.5946, timezone: 'Asia/Kolkata', sourceName: 'Census of India' },
   { regionId: 'in_dist_varanasi', countryId: 'IN', parentRegionId: 'in_up', regionType: 'district', nameEn: 'Varanasi District', nameHi: 'वाराणसी जिला', latitude: 25.3176, longitude: 82.9739, timezone: 'Asia/Kolkata', sourceName: 'Indian Districts Atlas' },
   { regionId: 'in_dist_ujjain', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'district', nameEn: 'Ujjain (Avanti Prime Meridian Ref)', nameHi: 'उज्जैन (अवंतिका मध्याह्न संदर्भ)', latitude: 23.1765, longitude: 75.7885, timezone: 'Asia/Kolkata', sourceName: 'Indian Districts Atlas' },
   { regionId: 'in_agri_gangetic', countryId: 'IN', parentRegionId: 'in_up', regionType: 'agricultural_region', nameEn: 'Indo-Gangetic Grain Belt', nameHi: 'गंगा-सिंधु कृषि क्षेत्र', latitude: 27.1767, longitude: 78.0081, timezone: 'Asia/Kolkata', sourceName: 'IMD / ICAR Agro-Climatic Zones' },
@@ -136,6 +139,81 @@ export function getRegionsForCountry(countryId: string | null): MediniRegionNode
 
 export function getRegionsByType(regionType: MediniRegionType): MediniRegionNode[] {
   return MEDINI_REGIONS.filter((r) => r.regionType === regionType);
+}
+
+export interface MediniGeoSearchHit {
+  id: string;
+  kind: 'country' | 'state' | 'city';
+  labelEn: string;
+  labelHi: string;
+  subtitle: string;
+  countryId: string | null;
+  latitude: number;
+  longitude: number;
+  timezone: string;
+}
+
+/**
+ * Unified global geography search across Countries (English/Hindi/ISO), States/Regions,
+ * and 140,000+ Cities & Indian Districts from offline city atlas.
+ */
+export function searchCountriesStatesAndCities(query: string, limit = 14): MediniGeoSearchHit[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+
+  const hits: MediniGeoSearchHit[] = [];
+
+  for (const c of MEDINI_COUNTRIES) {
+    const hay = `${c.nameEn} ${c.nameHi} ${c.countryId} ${c.isoAlpha3} ${c.capitalCity}`.toLowerCase();
+    if (hay.includes(q)) {
+      hits.push({
+        id: `country-${c.countryId}`,
+        kind: 'country',
+        labelEn: `${c.nameEn} (${c.countryId})`,
+        labelHi: `${c.nameHi} (${c.countryId})`,
+        subtitle: `Capital: ${c.capitalCity} · ${c.primaryTimezone}`,
+        countryId: c.countryId,
+        latitude: c.latitude,
+        longitude: c.longitude,
+        timezone: c.primaryTimezone,
+      });
+    }
+  }
+
+  for (const r of MEDINI_REGIONS) {
+    if (r.regionType === 'world' || r.regionType === 'continent') continue;
+    const hay = `${r.nameEn} ${r.nameHi} ${r.regionType}`.toLowerCase();
+    if (hay.includes(q)) {
+      hits.push({
+        id: `region-${r.regionId}`,
+        kind: 'state',
+        labelEn: r.nameEn,
+        labelHi: r.nameHi,
+        subtitle: `${r.regionType.replace(/_/g, ' ')}${r.countryId ? ` · ${r.countryId}` : ''} · ${r.timezone}`,
+        countryId: r.countryId,
+        latitude: r.latitude,
+        longitude: r.longitude,
+        timezone: r.timezone,
+      });
+    }
+  }
+
+  const cityNodes = searchGlobalCitiesForMedini(query, undefined, Math.max(8, limit));
+  for (const cn of cityNodes) {
+    hits.push({
+      id: cn.regionId,
+      kind: 'city',
+      labelEn: cn.nameEn,
+      labelHi: cn.nameHi,
+      subtitle: `${cn.latitude.toFixed(2)}°, ${cn.longitude.toFixed(2)}° · ${cn.timezone}`,
+      countryId: cn.countryId,
+      latitude: cn.latitude,
+      longitude: cn.longitude,
+      timezone: cn.timezone,
+    });
+  }
+
+  return hits.slice(0, limit);
 }
 
 /**

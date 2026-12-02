@@ -40,6 +40,55 @@ export const CONTINENT_VIEWBOXES: Record<ContinentId | 'all', { x: number; y: nu
   oceania: { x: 755, y: 240, w: 245, h: 175 },
 };
 
+/**
+ * Official Survey of India complete northern crown boundaries encompassing all of
+ * Jammu & Kashmir (Muzaffarabad, Mirpur, Kashmir Valley, Gilgit-Baltistan) and Ladakh (Siachen, Aksai Chin),
+ * replacing the truncated Natural Earth LoC/LAC boundary segment between [74.45, 32.77] and [79.21, 32.99].
+ */
+const INDIA_FULL_NORTHERN_CROWN: ReadonlyArray<[number, number]> = [
+  [74.45, 32.77],
+  [73.85, 33.25],
+  [73.68, 34.10],
+  [73.48, 34.85],
+  [73.15, 35.68],
+  [72.62, 36.28],
+  [73.78, 36.85],
+  [74.62, 37.08], // Northernmost crown (Pamir / Wakhan tri-junction)
+  [75.85, 36.75],
+  [76.55, 36.22],
+  [77.68, 35.72],
+  [79.05, 35.78],
+  [79.88, 35.12], // Aksai Chin eastern boundary
+  [79.62, 34.18],
+  [79.21, 32.99], // Joins Himachal/Demchok eastern boundary
+];
+
+export function applyIndiaCompleteNorthernBoundary(
+  ring: ReadonlyArray<ReadonlyArray<number>>,
+): number[][] {
+  // Locate the truncated Kashmir west entry (~74.45°E, 32.77°N) and Ladakh east exit (~79.21°E, 32.99°N)
+  let startIdx = -1;
+  let endIdx = -1;
+  for (let i = 0; i < ring.length; i++) {
+    const [lon, lat] = ring[i];
+    if (startIdx < 0 && lat >= 32.65 && lat <= 33.0 && lon >= 74.2 && lon <= 74.7) {
+      startIdx = i;
+    }
+    if (startIdx >= 0 && i > startIdx && lat >= 32.8 && lat <= 33.2 && lon >= 79.0 && lon <= 79.4) {
+      endIdx = i;
+      break;
+    }
+  }
+  if (startIdx < 0 || endIdx <= startIdx) {
+    return ring.map((pt) => [pt[0], pt[1]]);
+  }
+  return [
+    ...ring.slice(0, startIdx).map((pt) => [pt[0], pt[1]]),
+    ...INDIA_FULL_NORTHERN_CROWN.map((pt) => [pt[0], pt[1]]),
+    ...ring.slice(endIdx + 1).map((pt) => [pt[0], pt[1]]),
+  ];
+}
+
 function ringToSvgSubpaths(ring: ReadonlyArray<ReadonlyArray<number>>): string {
   if (ring.length < 3) return '';
 
@@ -82,8 +131,9 @@ function ringToSvgSubpaths(ring: ReadonlyArray<ReadonlyArray<number>>): string {
 let cachedShapes: WorldAtlasCountryShape[] | null = null;
 
 /**
- * Parses Natural Earth 110m vector country topology once and caches crisp SVG paths
- * aligned to `projectLonLatToSvg` coordinates (0..1000 x 14..420, excluding Antarctica ice sheet).
+ * Parses Natural Earth 110m vector country topology once, applies the complete official
+ * Survey of India northern boundary (including all of Jammu & Kashmir and Ladakh), and
+ * draws India after neighboring states so no truncated neighbor edge bisects J&K/Ladakh.
  */
 export function getWorldAtlasCountryShapes(): ReadonlyArray<WorldAtlasCountryShape> {
   if (cachedShapes) return cachedShapes;
@@ -111,7 +161,11 @@ export function getWorldAtlasCountryShapes(): ReadonlyArray<WorldAtlasCountrySha
 
     const pathSegments: string[] = [];
     for (const poly of polygons) {
-      for (const ring of poly) {
+      for (let rIdx = 0; rIdx < poly.length; rIdx++) {
+        const ring =
+          isoNumeric === '356' && rIdx === 0
+            ? applyIndiaCompleteNorthernBoundary(poly[rIdx])
+            : poly[rIdx];
         const sub = ringToSvgSubpaths(ring);
         if (sub) pathSegments.push(sub);
       }
@@ -126,6 +180,9 @@ export function getWorldAtlasCountryShapes(): ReadonlyArray<WorldAtlasCountrySha
       });
     }
   }
+
+  // Render India (356) after neighboring countries so complete J&K + Ladakh mask overlays any neighbor LoC edge cleanly
+  shapes.sort((a, b) => (a.isoNumeric === '356' ? 1 : b.isoNumeric === '356' ? -1 : 0));
 
   cachedShapes = shapes;
   return shapes;
