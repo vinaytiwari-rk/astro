@@ -7,7 +7,8 @@ import {
   ROHINI_AVARODHAKA_DAYS,
 } from '../classical/mediniMeteorologyEngine';
 import {
-  parseImdRainfallCsv,
+  parseImdInputAuto,
+  SAMPLE_IMD_CYCLONE_JSON,
   SAMPLE_IMD_RAINFALL_CSV,
 } from '../intelligence/indiaOfficialConnectors';
 import {
@@ -66,7 +67,7 @@ export const MediniWeatherAgriComparisonView: React.FC<MediniWeatherAgriComparis
   );
 
   function handleImportImdCsv() {
-    const parsed = parseImdRainfallCsv(imdCsvInput);
+    const parsed = parseImdInputAuto(imdCsvInput);
     if (parsed.indicators.length > 0) {
       const mergedInd = mergeAndPersistIndicators(parsed.indicators);
       setIndicators(mergedInd.indicators);
@@ -288,9 +289,16 @@ export const MediniWeatherAgriComparisonView: React.FC<MediniWeatherAgriComparis
                 onChange={(e) => setImdCsvInput(e.target.value)}
                 style={{ width: '100%', marginTop: 6, fontSize: 11.5, fontFamily: 'monospace', padding: 6, borderRadius: 6, border: '1px solid var(--border, #cbd5e1)' }}
               />
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
                 <button type="button" className="av-medini-btn-primary" onClick={handleImportImdCsv}>
-                  {isHi ? 'IMD CSV आयात करें' : 'Import Official IMD CSV'}
+                  {isHi ? 'IMD CSV / JSON आयात करें' : 'Import Official IMD CSV / JSON'}
+                </button>
+                <button
+                  type="button"
+                  className="av-medini-pill"
+                  onClick={() => setImdCsvInput(SAMPLE_IMD_CYCLONE_JSON)}
+                >
+                  {isHi ? 'चक्रवात JSON टेम्पलेट लोड करें' : 'Load Cyclone JSON Sample'}
                 </button>
                 {imdImportMsg && <span style={{ fontSize: 11.5, color: '#0f766e', fontWeight: 600 }}>{imdImportMsg}</span>}
               </div>

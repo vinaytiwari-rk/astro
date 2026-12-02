@@ -14,12 +14,16 @@ import {
 import type { MediniSettings } from '../types';
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
 import { convertGlobalEventToHistoricalInput, getDomainDefinition, GLOBAL_EVENT_DOMAINS, type GlobalEventDomainId, type GlobalIntelligenceEventRecord, type VerificationTier } from '../intelligence/eventTaxonomy';
-import { ingestAndPersistHistoricalEvents } from '../events/historicalEventStore';
+import { ingestAndPersistHistoricalEvents, loadScientificIndicators, mergeAndPersistIndicators } from '../events/historicalEventStore';
 import {
-  parseIcaoAviationCsv,
-  parseImdRainfallCsv,
+  buildComparativeResearchSummary,
+  parseIcaoAviationInputAuto,
+  parseImdInputAuto,
+  parseRbiMospiInputAuto,
   SAMPLE_ICAO_AVIATION_CSV,
+  SAMPLE_IMD_CYCLONE_JSON,
   SAMPLE_IMD_RAINFALL_CSV,
+  SAMPLE_RBI_MOSPI_CSV,
 } from '../intelligence/indiaOfficialConnectors';
 import {
   analyzeVerifiedEventAstrology,
@@ -97,14 +101,26 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
   const [syncMessage, setSyncMessage] = useState<string>('');
   const [newRuleName, setNewRuleName] = useState('');
   const [newRuleDomain, setNewRuleDomain] = useState<GlobalEventDomainId | ''>('air_accidents');
-  const [officialFeedType, setOfficialFeedType] = useState<'icao_adrep' | 'imd_india'>('icao_adrep');
+  const [officialFeedType, setOfficialFeedType] = useState<'icao_adrep' | 'imd_india' | 'imd_cyclone_json' | 'rbi_mospi_india'>('icao_adrep');
   const [officialCsvText, setOfficialCsvText] = useState<string>(SAMPLE_ICAO_AVIATION_CSV);
   const [officialImportStatus, setOfficialImportStatus] = useState<string>('');
+  const [storedIndicatorsCount, setStoredIndicatorsCount] = useState<number>(() => loadScientificIndicators().length);
+
+  const researchSummary = useMemo(
+    () => buildComparativeResearchSummary(events, loadScientificIndicators()),
+    [events, storedIndicatorsCount],
+  );
 
   const handleImportOfficialPortalCsv = () => {
     const parsed = officialFeedType === 'icao_adrep'
-      ? parseIcaoAviationCsv(officialCsvText)
-      : parseImdRainfallCsv(officialCsvText);
+      ? parseIcaoAviationInputAuto(officialCsvText)
+      : officialFeedType === 'rbi_mospi_india'
+        ? parseRbiMospiInputAuto(officialCsvText)
+        : parseImdInputAuto(officialCsvText);
+    if (parsed.indicators.length > 0) {
+      const mergedInd = mergeAndPersistIndicators(parsed.indicators);
+      setStoredIndicatorsCount(mergedInd.indicators.length);
+    }
     if (parsed.events.length > 0) {
       const analyzed = parsed.events.map((ev) =>
         analyzeVerifiedEventAstrology(ev, { ayanamsha: settings.ayanamsa, nodeMode: settings.nodeMode }),
@@ -565,31 +581,60 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
         </div>
       </section>
 
-      {/* Official Manual CSV Importer (IMD / ICAO-DGCA Aviation Bulletins) */}
+      {/* Live/Offline Comparative Research & Official Bulletin Importer (IMD / RBI-MOSPI / ICAO-DGCA CSV+JSON) */}
       <section className="av-medini-card">
         <h3>
           <Upload size={15} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-          {isHi ? 'आधिकारिक डेटा आयात (IMD वर्षा / ICAO-DGCA विमानन सुरक्षा)' : 'Official Bulletin CSV Importer (IMD Rainfall & ICAO/DGCA Aviation)'}
+          {isHi
+            ? 'लाइव / ऑफ़लाइन तुलनात्मक शोध डैशबोर्ड व आधिकारिक CSV/JSON आयात (IMD / RBI / ICAO)'
+            : 'Live / Offline Comparative Research Summary & Official CSV/JSON Importer (IMD / RBI / ICAO)'}
         </h3>
+        <div className="av-medini-kpi-grid" style={{ marginBottom: 12 }}>
+          <div className="av-medini-kpi">
+            <span>{isHi ? 'संग्रहीत घटनाएँ' : 'Tracked Canonical Events'}</span>
+            <strong>{researchSummary.totalStoredEvents}</strong>
+            <small>{researchSummary.officialLevel3Events} Level 3 · {researchSummary.corroboratedLevel2Events} Level 2</small>
+          </div>
+          <div className="av-medini-kpi">
+            <span>{isHi ? 'भारत केंद्रित रिकॉर्ड्स' : 'India Intelligence Records'}</span>
+            <strong>{researchSummary.indiaEventsCount} Events</strong>
+            <small>{researchSummary.indiaOfficialIndicatorsCount} India Indicators</small>
+          </div>
+          <div className="av-medini-kpi">
+            <span>{isHi ? 'पृथक कुंडली विश्लेषण' : 'Decoupled Event Charts'}</span>
+            <strong>{researchSummary.computedChartsCount}</strong>
+            <small>{researchSummary.storedIndicatorsCount} Macro/Rain Series</small>
+          </div>
+        </div>
         <div className="av-medini-filter-row" style={{ marginBottom: 8 }}>
           <select
             value={officialFeedType}
             onChange={(e) => {
-              const mode = e.target.value as 'icao_adrep' | 'imd_india';
+              const mode = e.target.value as 'icao_adrep' | 'imd_india' | 'imd_cyclone_json' | 'rbi_mospi_india';
               setOfficialFeedType(mode);
-              setOfficialCsvText(mode === 'icao_adrep' ? SAMPLE_ICAO_AVIATION_CSV : SAMPLE_IMD_RAINFALL_CSV);
+              setOfficialCsvText(
+                mode === 'icao_adrep'
+                  ? SAMPLE_ICAO_AVIATION_CSV
+                  : mode === 'rbi_mospi_india'
+                    ? SAMPLE_RBI_MOSPI_CSV
+                    : mode === 'imd_cyclone_json'
+                      ? SAMPLE_IMD_CYCLONE_JSON
+                      : SAMPLE_IMD_RAINFALL_CSV
+              );
             }}
           >
-            <option value="icao_adrep">{isHi ? 'ICAO / DGCA विमानन सुरक्षा बुलेटिन' : 'ICAO ADREP / DGCA Aviation Safety CSV'}</option>
-            <option value="imd_india">{isHi ? 'IMD भारतीय मौसम वर्षा विसंगतियाँ' : 'IMD Subdivision Rainfall Anomalies CSV'}</option>
+            <option value="icao_adrep">{isHi ? 'ICAO / DGCA विमानन सुरक्षा CSV/JSON' : 'ICAO ADREP / DGCA Aviation Safety (CSV/JSON)'}</option>
+            <option value="imd_india">{isHi ? 'IMD भारतीय मानसून उप-मंडल CSV/JSON' : 'IMD Monsoon Subdivision Rainfall (CSV/JSON)'}</option>
+            <option value="imd_cyclone_json">{isHi ? 'IMD चक्रवात ट्रैक JSON' : 'IMD Tropical Cyclone Track (JSON)'}</option>
+            <option value="rbi_mospi_india">{isHi ? 'RBI DBIE / MOSPI मुद्रास्फीति व कृषि CSV/JSON' : 'RBI DBIE / MOSPI CPI & Agri Yield (CSV/JSON)'}</option>
           </select>
           <button type="button" className="av-medini-btn-primary" onClick={handleImportOfficialPortalCsv}>
-            {isHi ? 'सत्यापित घटनाएँ आयात करें' : 'Import Level 3 Official CSV'}
+            {isHi ? 'सत्यापित डेटा आयात करें' : 'Import Official CSV / JSON'}
           </button>
           {officialImportStatus && <span style={{ fontSize: 12, color: '#0f766e', fontWeight: 600 }}>{officialImportStatus}</span>}
         </div>
         <textarea
-          rows={3}
+          rows={4}
           value={officialCsvText}
           onChange={(e) => setOfficialCsvText(e.target.value)}
           style={{ width: '100%', fontSize: 11.5, fontFamily: 'monospace', padding: 6, borderRadius: 8, border: '1px solid var(--border, #cbd5e1)' }}

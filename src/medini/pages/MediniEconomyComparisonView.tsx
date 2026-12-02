@@ -3,7 +3,7 @@ import { RefreshCw, Scale, TrendingUp, Upload } from 'lucide-react';
 import { evaluateEconomyAndArghaComparison } from '../comparison/mediniComparisonEngine';
 import { evaluateArghaAndTejiMandi } from '../classical/mediniArghaTejiMandiEngine';
 import {
-  parseRbiMospiCsv,
+  parseRbiMospiInputAuto,
   SAMPLE_RBI_MOSPI_CSV,
 } from '../intelligence/indiaOfficialConnectors';
 import { computeGuruShaniSynodicStatus } from '../classical/liveTopicalMundaneEngine';
@@ -53,7 +53,7 @@ export const MediniEconomyComparisonView: React.FC<MediniEconomyComparisonViewPr
   );
 
   function handleImportRbiCsv() {
-    const parsed = parseRbiMospiCsv(rbiCsvInput);
+    const parsed = parseRbiMospiInputAuto(rbiCsvInput);
     if (parsed.indicators.length > 0) {
       const merged = mergeAndPersistIndicators(parsed.indicators);
       setIndicators(merged.indicators);
