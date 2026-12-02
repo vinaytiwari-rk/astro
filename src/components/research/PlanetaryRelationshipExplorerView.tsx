@@ -13,7 +13,7 @@ import { analyzeAllGrahaRelationships } from '../../astro/research/planetaryRela
 import type { ChartData, NineGrahaId } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign } from '../../i18n/translations';
-import { triggerAppPrint } from '../../utils/printHelper';
+import { ResearchNavTabs } from './ResearchNavTabs';
 
 interface PlanetaryRelationshipExplorerViewProps {
   chart: ChartData;
@@ -56,49 +56,11 @@ export const PlanetaryRelationshipExplorerView: React.FC<
             : 'Click any Graha to trace its Dispositor Chain, incoming aspects & conjunctions, outgoing house reach, conditional result modifiers, and cross-Varga dignity across D1, D9, D10, D7, D12, and D60.'}
         </p>
 
-        <div className="oj-page-actions-bar">
-          <div className="oj-btn-group">
-            <button type="button" className="oj-varga-btn is-active">
-              {isHi ? '1. ग्रह संबंध अन्वेषक' : '1. Relationship Explorer'}
-            </button>
-            <button
-              type="button"
-              className="oj-varga-btn"
-              onClick={() => onNavigate('event-intelligence')}
-            >
-              {isHi ? '2. संयुक्त घटना फलादेश' : '2. Combined Event Engine'}
-            </button>
-            <button
-              type="button"
-              className="oj-varga-btn"
-              onClick={() => onNavigate('timing-research-lab')}
-            >
-              {isHi ? '3. जीवन घटना शोध प्रयोगशाला' : '3. Life Events Lab'}
-            </button>
-            <button
-              type="button"
-              className="oj-varga-btn"
-              onClick={() => onNavigate('classical-library')}
-            >
-              {isHi ? '4. शास्त्रीय पुस्तकालय' : '4. Classical Library'}
-            </button>
-            <button
-              type="button"
-              className="oj-varga-btn"
-              onClick={() => onNavigate('rule-testing-centre')}
-            >
-              {isHi ? '5. नियम परीक्षण केंद्र' : '5. Rule Testing'}
-            </button>
-          </div>
-          <button
-            type="button"
-            className="oj-action-btn secondary"
-            onClick={() => triggerAppPrint('AV Astro Vibe - Planetary Relationship Explorer')}
-          >
-            <Printer size={14} />
-            <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
-          </button>
-        </div>
+        <ResearchNavTabs
+          activeView="relationship-explorer"
+          onNavigate={onNavigate}
+          printTitle="AV Astro Vibe - Planetary Relationship Explorer"
+        />
       </div>
 
       {/* Interactive 9-Graha Selector */}

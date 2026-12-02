@@ -77,6 +77,9 @@ import { CombinedEventPredictionView } from '../research/CombinedEventPrediction
 import { LifeEventsResearchLabView } from '../research/LifeEventsResearchLabView';
 import { ClassicalTextLibraryView } from '../research/ClassicalTextLibraryView';
 import { RuleTestingCentreView } from '../research/RuleTestingCentreView';
+import { DashaTransitLabView } from '../research/DashaTransitLabView';
+import { MuhurtaResearchCentreView } from '../research/MuhurtaResearchCentreView';
+import { MatchingResearchLabView } from '../research/MatchingResearchLabView';
 
 const noop = () => {};
 const activeInput = SAMPLE_CHARTS[0];
@@ -149,6 +152,9 @@ describe('All App View Components Smoke Render', () => {
     ['LifeEventsResearchLabView', () => <LifeEventsResearchLabView chart={chart} activeInput={activeInput} onNavigate={noop} />],
     ['ClassicalTextLibraryView', () => <ClassicalTextLibraryView chart={chart} onNavigate={noop} />],
     ['RuleTestingCentreView', () => <RuleTestingCentreView chart={chart} onNavigate={noop} />],
+    ['DashaTransitLabView', () => <DashaTransitLabView chart={chart} onNavigate={noop} />],
+    ['MuhurtaResearchCentreView', () => <MuhurtaResearchCentreView chart={chart} onNavigate={noop} />],
+    ['MatchingResearchLabView', () => <MatchingResearchLabView chart={chart} activeInput={activeInput} profiles={SAMPLE_CHARTS} settings={DEFAULT_SETTINGS} onNavigate={noop} />],
     ['KundaliBookletModal', () => <KundaliBookletModal open={true} onClose={noop} chart={chart} chartStyle="north" language="en" />],
   ];
 

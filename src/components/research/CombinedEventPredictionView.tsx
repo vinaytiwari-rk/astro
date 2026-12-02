@@ -13,7 +13,7 @@ import { computeCombinedEventPredictions } from '../../astro/research/combinedEv
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet } from '../../i18n/translations';
-import { triggerAppPrint } from '../../utils/printHelper';
+import { ResearchNavTabs } from './ResearchNavTabs';
 import { DateDmyInput } from '../DateDmyInput';
 
 interface CombinedEventPredictionViewProps {
@@ -60,49 +60,11 @@ export const CombinedEventPredictionView: React.FC<
             : 'Synthesizes Natal Promise, Vimshottari Dasha, Jupiter/Saturn/Rahu Transits, and Divisional Confirmation together for major life events — with a full inspectable explanation of why and any opposing signals.'}
         </p>
 
-        <div className="oj-page-actions-bar">
-          <div className="oj-btn-group">
-            <button
-              type="button"
-              className="oj-varga-btn"
-              onClick={() => onNavigate('relationship-explorer')}
-            >
-              {isHi ? '1. ग्रह संबंध अन्वेषक' : '1. Relationship Explorer'}
-            </button>
-            <button type="button" className="oj-varga-btn is-active">
-              {isHi ? '2. संयुक्त घटना फलादेश' : '2. Combined Event Engine'}
-            </button>
-            <button
-              type="button"
-              className="oj-varga-btn"
-              onClick={() => onNavigate('timing-research-lab')}
-            >
-              {isHi ? '3. जीवन घटना शोध प्रयोगशाला' : '3. Life Events Lab'}
-            </button>
-            <button
-              type="button"
-              className="oj-varga-btn"
-              onClick={() => onNavigate('classical-library')}
-            >
-              {isHi ? '4. शास्त्रीय पुस्तकालय' : '4. Classical Library'}
-            </button>
-            <button
-              type="button"
-              className="oj-varga-btn"
-              onClick={() => onNavigate('rule-testing-centre')}
-            >
-              {isHi ? '5. नियम परीक्षण केंद्र' : '5. Rule Testing'}
-            </button>
-          </div>
-          <button
-            type="button"
-            className="oj-action-btn secondary"
-            onClick={() => triggerAppPrint('AV Astro Vibe - Combined Event Intelligence')}
-          >
-            <Printer size={14} />
-            <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
-          </button>
-        </div>
+        <ResearchNavTabs
+          activeView="event-intelligence"
+          onNavigate={onNavigate}
+          printTitle="AV Astro Vibe - Combined Event Intelligence"
+        />
       </div>
 
       {/* Target Date & Active 4-Tier Dasha Strip */}

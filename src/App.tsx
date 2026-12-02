@@ -77,6 +77,9 @@ const CombinedEventPredictionView = React.lazy(() => import('./components/resear
 const LifeEventsResearchLabView = React.lazy(() => import('./components/research/LifeEventsResearchLabView').then(m => ({ default: m.LifeEventsResearchLabView })));
 const ClassicalTextLibraryView = React.lazy(() => import('./components/research/ClassicalTextLibraryView').then(m => ({ default: m.ClassicalTextLibraryView })));
 const RuleTestingCentreView = React.lazy(() => import('./components/research/RuleTestingCentreView').then(m => ({ default: m.RuleTestingCentreView })));
+const DashaTransitLabView = React.lazy(() => import('./components/research/DashaTransitLabView').then(m => ({ default: m.DashaTransitLabView })));
+const MuhurtaResearchCentreView = React.lazy(() => import('./components/research/MuhurtaResearchCentreView').then(m => ({ default: m.MuhurtaResearchCentreView })));
+const MatchingResearchLabView = React.lazy(() => import('./components/research/MatchingResearchLabView').then(m => ({ default: m.MatchingResearchLabView })));
 import { DropdownNavHeader } from './components/layout/DropdownNavHeader';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { MobileNavDrawer } from './components/layout/MobileNavDrawer';
@@ -499,6 +502,7 @@ export function App() {
       'kota-ayurdaya', 'fortune-calculators', 'interactive-palmistry', 'numerology',
       'rashifal', 'astro_tools', 'parashara-workstation', 'software-suite', 'workstation',
       'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
+      'dasha-transit-lab', 'muhurta-research-centre', 'matching-research-lab',
     ]);
     if (!validRenderedViews.has(target)) {
       target = 'home';
@@ -1096,6 +1100,30 @@ export function App() {
             {currentView === 'rule-testing-centre' && (
               <RuleTestingCentreView
                 chart={chart}
+                onNavigate={navigateTo}
+              />
+            )}
+
+            {currentView === 'dasha-transit-lab' && (
+              <DashaTransitLabView
+                chart={chart}
+                onNavigate={navigateTo}
+              />
+            )}
+
+            {currentView === 'muhurta-research-centre' && (
+              <MuhurtaResearchCentreView
+                chart={chart}
+                onNavigate={navigateTo}
+              />
+            )}
+
+            {currentView === 'matching-research-lab' && (
+              <MatchingResearchLabView
+                chart={chart}
+                activeInput={activeInput}
+                profiles={profiles}
+                settings={settings}
                 onNavigate={navigateTo}
               />
             )}

@@ -149,6 +149,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       titleHi: '३. दशाएं व गोचर',
       icon: <Clock size={16} />,
       items: [
+        { view: 'dasha-transit-lab', labelEn: 'Advanced Dasha & Transit Lab', labelHi: 'उन्नत दशा एवं गोचर शोध लैब', icon: <Clock size={15} />, badge: 'Lab' },
         { view: 'multi-dasha', labelEn: 'Multi-Dasha Matrix (Vimshottari, Yogini, Chara)', labelHi: 'विंशोत्तरी, योगिनी व चर दशा', icon: <Clock size={15} />, badge: '5 Levels' },
         { view: 'dasha-matrix-81', labelEn: '81 Dasha Combinations Matrix', labelHi: '८१ महादशा-अंतर्दशा फलकथन', icon: <Sparkles size={15} /> },
         { view: 'dual-transit', labelEn: 'Dual Transit Wheel & Time Machine', labelHi: 'द्वि-चक्र गोचर व टाइम मशीन', icon: <Clock size={15} /> },
@@ -181,6 +182,8 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       titleHi: '५. मिलान व मुहूर्त',
       icon: <Heart size={16} />,
       items: [
+        { view: 'matching-research-lab', labelEn: 'Kundali Matching & Dasha Sync Research', labelHi: 'कुंडली तुलना व दशा-सिंक शोध', icon: <Heart size={15} />, badge: 'Lab' },
+        { view: 'muhurta-research-centre', labelEn: 'Advanced Panchang & Muhurta Centre', labelHi: 'उन्नत पंचांग व मुहूर्त केंद्र', icon: <Calendar size={15} />, badge: 'Lab' },
         { view: 'marriage-matching', sub: 'ashtakoota', labelEn: 'Kundali Milan & Vivaha Muhurta', labelHi: 'कुण्डली मिलान व विवाह मुहूर्त (३६ गुण)', icon: <Heart size={15} /> },
         { view: 'daily-panchanga', labelEn: 'Daily Panchang & Hora Table', labelHi: 'दैनिक पंचांग व चौघड़िया', icon: <Calendar size={15} /> },
         { view: 'choghadiya', labelEn: 'Choghadiya & Shubh Muhurta', labelHi: 'चौघड़िया मुहूर्त', icon: <Clock size={15} /> },

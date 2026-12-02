@@ -393,7 +393,8 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: isHi ? '81 महादशा-अंतर्दशा संयोजन' : '81 Condensed Dasha Matrix', onClick: () => onNavigate('dasha-matrix-81') },
                 ])}
 
-                {renderAccordionSection('dashas_rashi', isHi ? 'काल-निर्णय व गोचर प्रभाव' : 'Timing & Transit Cycles', [
+                {renderAccordionSection('dashas_rashi', isHi ? 'काल-निर्णय, दशा-गोचर लैब व गोचर' : 'Timing, Dasha Lab & Transit Cycles', [
+                  { label: isHi ? 'उन्नत दशा एवं गोचर शोध लैब' : 'Advanced Dasha & Transit Laboratory', badge: 'Phase 3', badgeColor: '#0ea5e9', highlight: true, onClick: () => onNavigate('dasha-transit-lab') },
                   { label: isHi ? 'सटीक घटना-काल ("कब क्या होगा?")' : 'Life Event Timing ("When will it happen?")', onClick: () => onNavigate('life-event-timing') },
                   { label: isHi ? 'साढ़े साती व ढैय्या गहन विश्लेषण' : 'Sade Sati & Dhaiya Deep Analysis', onClick: () => onNavigate('sade-sati') },
                   { label: isHi ? 'मुद्दा दशा (वार्षिक वर्षफल)' : 'Mudda Dasha (Annual Varshaphala)', onClick: () => onNavigate('varshaphala') },
@@ -456,14 +457,16 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             </button>
             {openMenu === 'muhurta' && (
               <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
-                {renderAccordionSection('tool_panchang', isHi ? 'पंचांग व शुभ समय' : 'Panchang & Auspicious Times', [
+                {renderAccordionSection('tool_panchang', isHi ? 'पंचांग व शुभ मुहूर्त' : 'Panchang & Muhurta', [
+                  { label: isHi ? 'उन्नत पंचांग व मुहूर्त शोध केंद्र' : 'Advanced Panchang & Muhurta Centre', badge: 'Phase 3', badgeColor: '#0ea5e9', highlight: true, onClick: () => onNavigate('muhurta-research-centre') },
                   { label: isHi ? 'द्रिक पंचांग कैलेंडर' : 'Drik Panchang Calendar', shortcut: 'F8', onClick: () => { onNavigate('workstation'); onSelectWorksheet('ephemeris_panchang'); } },
                   { label: isHi ? 'चौघड़िया मुहूर्त (दिन व रात)' : 'Choghadiya Timings (Day & Night)', onClick: () => onNavigate('choghadiya') },
                   { label: isHi ? 'होरा समय (24 ग्रह होरा चक्र)' : 'Hora Timings (24 Planetary Hours)', onClick: () => onNavigate('daily-panchanga') },
                   { label: isHi ? 'शुभ मुहूर्त व तिथि चयन' : 'Shubh Muhurta & Tithi Finder', onClick: () => onNavigate('muhurta') },
                 ])}
 
-                {renderAccordionSection('tool_compat', isHi ? 'कुंडली मिलान व संबंध' : 'Compatibility & Relationship', [
+                {renderAccordionSection('tool_compat', isHi ? 'कुंडली मिलान व संबंध शोध' : 'Compatibility & Matching Research', [
+                  { label: isHi ? 'गहन कुंडली तुलना व दशा-सिंक लैब' : 'Deep Kundali Comparison & Dasha Sync Lab', badge: 'Phase 3', badgeColor: '#0ea5e9', highlight: true, onClick: () => onNavigate('matching-research-lab') },
                   { label: isHi ? 'अष्टकूट गुण मिलान (36 गुण)' : '36-Guna Milan (Ashtakoota Matching)', onClick: () => onNavigate('marriage-matching', 'ashtakoota') },
                   { label: isHi ? 'दश कूट मिलान (10 Poruthams)' : '10-Porutham South Indian Matching', onClick: () => onNavigate('marriage-matching', 'dashakoota') },
                   { label: isHi ? 'युगल गोचर व संयुक्त कुंडली' : 'Partner Transits & Composite Chart', onClick: () => onNavigate('synastry') },

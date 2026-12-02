@@ -16,7 +16,7 @@ import {
 } from '../../astro/research/ruleTestingCentreEngine';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { triggerAppPrint } from '../../utils/printHelper';
+import { ResearchNavTabs } from './ResearchNavTabs';
 
 interface RuleTestingCentreViewProps {
   chart: ChartData;
@@ -75,49 +75,11 @@ export const RuleTestingCentreView: React.FC<RuleTestingCentreViewProps> = ({
             : 'Audits every prediction rule ID, required conditions, Bhanga exceptions, contradictory active yogas, and benchmark chart assertions across the 1,001 Classical Parashara Yoga database.'}
         </p>
 
-        <div className="oj-page-actions-bar">
-          <div className="oj-btn-group">
-            <button
-              type="button"
-              className="oj-varga-btn"
-              onClick={() => onNavigate('relationship-explorer')}
-            >
-              {isHi ? '1. ग्रह संबंध' : '1. Relationship'}
-            </button>
-            <button
-              type="button"
-              className="oj-varga-btn"
-              onClick={() => onNavigate('event-intelligence')}
-            >
-              {isHi ? '2. संयुक्त घटना' : '2. Event Engine'}
-            </button>
-            <button
-              type="button"
-              className="oj-varga-btn"
-              onClick={() => onNavigate('timing-research-lab')}
-            >
-              {isHi ? '3. घटना शोध' : '3. Timing Lab'}
-            </button>
-            <button
-              type="button"
-              className="oj-varga-btn"
-              onClick={() => onNavigate('classical-library')}
-            >
-              {isHi ? '4. शास्त्रीय पुस्तकालय' : '4. Classical Library'}
-            </button>
-            <button type="button" className="oj-varga-btn is-active">
-              {isHi ? '5. नियम परीक्षण केंद्र' : '5. Rule Testing'}
-            </button>
-          </div>
-          <button
-            type="button"
-            className="oj-action-btn secondary"
-            onClick={() => triggerAppPrint('AV Astro Vibe - Rule Testing Centre')}
-          >
-            <Printer size={14} />
-            <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
-          </button>
-        </div>
+        <ResearchNavTabs
+          activeView="rule-testing-centre"
+          onNavigate={onNavigate}
+          printTitle="AV Astro Vibe - Rule Testing Centre"
+        />
       </div>
 
       {/* Testing KPI Strip */}
