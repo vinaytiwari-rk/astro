@@ -6,6 +6,7 @@ import {
   Calendar,
   Compass,
   Database,
+  Download,
   Globe,
   History,
   Landmark,
@@ -19,6 +20,8 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LANGUAGE_LABELS, type AppLanguage } from '../i18n/translations';
+import { AppUpdateModal } from '../components/common/AppUpdateModal';
+import { checkForAppUpdate, type UpdateCheckResult } from '../utils/appUpdater';
 import { MediniChartConsole } from './components/MediniChartConsole';
 import { MediniClassicalLibraryView } from './pages/MediniClassicalLibraryView';
 import { MediniCountryChartsView } from './pages/MediniCountryChartsView';
@@ -138,9 +141,29 @@ export const MediniApp: React.FC<MediniAppProps> = ({
     checkedAtIso: new Date().toISOString(),
     note: 'IndexedDB + localStorage offline store active.',
   });
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateState, setUpdateState] = useState<UpdateCheckResult | null>(null);
+
+  const runUpdateCheck = (openModal = false) => {
+    if (openModal) setUpdateModalOpen(true);
+    setCheckingUpdate(true);
+    void checkForAppUpdate().then((res) => {
+      setUpdateState(res);
+      setCheckingUpdate(false);
+      if (res.hasUpdate) {
+        setUpdateModalOpen(true);
+      }
+    });
+  };
 
   useEffect(() => {
     void probeMediniBackendHealth().then(setBackendHealth);
+    if (typeof window === 'undefined') return;
+    const timer = window.setTimeout(() => {
+      runUpdateCheck(false);
+    }, 1200);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -213,6 +236,16 @@ export const MediniApp: React.FC<MediniAppProps> = ({
             <span>{isHi ? 'प्रिंट / PDF' : 'Print / PDF'}</span>
           </button>
 
+          <button
+            type="button"
+            className="av-medini-btn-secondary"
+            onClick={() => runUpdateCheck(true)}
+            title={isHi ? 'ऐप अपडेट जांचें' : 'Check for App Updates'}
+          >
+            <Download size={14} />
+            <span>{isHi ? 'अपडेट' : 'Update'}</span>
+          </button>
+
           <select
             aria-label="Medini Language"
             className="av-medini-select"
@@ -262,6 +295,36 @@ export const MediniApp: React.FC<MediniAppProps> = ({
         </nav>
 
         <main className="av-medini-main" role="main">
+          {updateState?.hasUpdate && !updateModalOpen && (
+            <div
+              role="status"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                padding: '10px 14px',
+                marginBottom: '12px',
+                borderRadius: '10px',
+                background: 'rgba(251, 191, 36, 0.16)',
+                border: '1px solid rgba(251, 191, 36, 0.45)',
+              }}
+            >
+              <span style={{ fontSize: '12.5px', fontWeight: 600 }}>
+                {isHi
+                  ? `नया ऐप अपडेट उपलब्ध: v${updateState.remote?.version} (Build ${updateState.remote?.buildCode})`
+                  : `New app update available: v${updateState.remote?.version} (Build ${updateState.remote?.buildCode})`}
+              </span>
+              <button
+                type="button"
+                className="av-medini-pill is-active"
+                onClick={() => setUpdateModalOpen(true)}
+              >
+                {isHi ? 'अभी अपडेट करें' : 'Update Now'}
+              </button>
+            </div>
+          )}
+
           {activeMenu === 'world-dashboard' && (
             <div className="av-medini-stack">
               <MediniWorldDashboard
@@ -398,6 +461,14 @@ export const MediniApp: React.FC<MediniAppProps> = ({
           )}
         </main>
       </div>
+
+      <AppUpdateModal
+        open={updateModalOpen}
+        onClose={() => setUpdateModalOpen(false)}
+        updateState={updateState}
+        checking={checkingUpdate}
+        onRecheck={() => runUpdateCheck(true)}
+      />
     </div>
   );
 };

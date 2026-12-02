@@ -8,6 +8,14 @@ import {
   getWorldAtlasCountryShapes,
 } from '../geography/worldAtlasGeometry';
 import { searchCountriesStatesAndCities } from '../geography/globalGeographyCatalog';
+import {
+  COUNTRY_CLASSICAL_RULING_SIGNS,
+  MUNDANE_PLANET_SIGNIFICATIONS,
+  MUNDANE_TWELVE_HOUSES,
+  computeLunationMultiCountryImpact,
+  computeMundaneCabinetAndHouseBrief,
+} from '../classical/mundaneSignificationsCatalog';
+import { MediniMundaneSynthesisPanel } from '../components/MediniMundaneSynthesisPanel';
 import { AstrologyModeSelector } from '../../modes/AstrologyModeSelector';
 import {
   DUAL_MODE_STORAGE_KEYS,
@@ -175,6 +183,22 @@ describe('AV Medini Phase 10 — End-to-End Platform & Dual-Mode Integration Sig
     expect(srinagarHits.some((h) => h.kind === 'city' && h.countryId === 'IN')).toBe(true);
     const japanHits = searchCountriesStatesAndCities('Tokyo', 10);
     expect(japanHits.some((h) => h.kind === 'city' && h.countryId === 'JP')).toBe(true);
+
+    expect(MUNDANE_TWELVE_HOUSES).toHaveLength(12);
+    expect(MUNDANE_PLANET_SIGNIFICATIONS).toHaveLength(12);
+    expect(COUNTRY_CLASSICAL_RULING_SIGNS.some((c) => c.countryId === 'IN' && c.rulingSignName.includes('Virgo'))).toBe(true);
+
+    const lunation = computeLunationMultiCountryImpact({ year: 2026, month: 6, settings: DEFAULT_IN_SETTINGS });
+    expect(lunation.countryImpacts).toHaveLength(18);
+    expect(lunation.countryImpacts.every((row) => row.houseAffected >= 1 && row.houseAffected <= 12)).toBe(true);
+
+    const cabinet = computeMundaneCabinetAndHouseBrief({ year: 2026, countryId: 'IN', settings: DEFAULT_IN_SETTINGS });
+    expect(cabinet.tenthLordEval.tenthLordHousePlaced).toBeGreaterThanOrEqual(1);
+    expect(cabinet.tenthLordEval.tenthLordHousePlaced).toBeLessThanOrEqual(12);
+
+    const synthHtml = renderToStaticMarkup(<MediniMundaneSynthesisPanel year={2026} settings={DEFAULT_IN_SETTINGS} isHi={false} />);
+    expect(synthHtml).toContain('MUNDANE 12 HOUSES, PLANETARY CABINET, LUNATION MATRIX &amp; RULER COMPARISON');
+    expect(synthHtml).toContain('1st House — Nation Body, Cabinet &amp; Public Health');
     for (const item of MEDINI_MENUS) {
       expect(shellHtml).toContain(item.labelEn.replace(/&/g, '&amp;'));
     }
