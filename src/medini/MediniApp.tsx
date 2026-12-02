@@ -35,6 +35,9 @@ import { MediniForecastsView } from './pages/MediniForecastsView';
 import { MediniGeographyExplorer } from './pages/MediniGeographyExplorer';
 import { MediniGlobalMonitorView } from './pages/MediniGlobalMonitorView';
 import { MediniHistoricalEventsView } from './pages/MediniHistoricalEventsView';
+import { MediniKoormaSudarshanaView } from './pages/MediniKoormaSudarshanaView';
+import { MediniNavVarshView } from './pages/MediniNavVarshView';
+import { MediniOathInaugurationView } from './pages/MediniOathInaugurationView';
 import { MediniPlanetaryCyclesView } from './pages/MediniPlanetaryCyclesView';
 import { MediniRuleAnalysisView } from './pages/MediniRuleAnalysisView';
 import { MediniSettingsPanel } from './pages/MediniSettingsPanel';
@@ -67,6 +70,7 @@ export type MediniMenuId =
   | 'eclipse-planetary-events'
   | 'planetary-cycles'
   | 'nav-varsh-cabinet'
+  | 'koorma-sudarshana'
   | 'india-analysis'
   | 'country-analysis'
   | 'geopolitical'
@@ -121,12 +125,13 @@ export const MEDINI_MENUS: MediniNavItem[] = [
   { id: 'annual-monthly-forecast', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Annual & Monthly Forecast', labelHi: 'वार्षिक व मासिक पूर्वानुमान', scopeSummary: 'Structured immutable forecast snapshots & versioned revisions', phaseTarget: 'Active', icon: <Calendar size={15} /> },
   { id: 'eclipse-planetary-events', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Eclipse & Planetary Events', labelHi: 'ग्रहण व खगोलीय घटनाएँ', scopeSummary: 'Solar/Lunar eclipses, Graha Yuddha, planetary rise/set & comets', phaseTarget: 'Active', icon: <Sun size={15} /> },
   { id: 'planetary-cycles', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Planetary Cycles & Sankranti', labelHi: 'ग्रह चक्र व संक्रांति', scopeSummary: 'Jupiter/Saturn cycles, Mesha & Monthly Sankranti, Samvatsara cycles', phaseTarget: 'Active', icon: <Compass size={15} /> },
-  { id: 'nav-varsh-cabinet', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Hindu Nav Varsh (11 Adhikari)', labelHi: 'हिन्दू नववर्ष (11 अधिकारी)', scopeSummary: 'Full Chaitra Shukla Pratipada cabinet: Raja, Mantri, Senadhipati, Sasyesh, Meghesh, Dhanyesh, Rasadhipati', phaseTarget: 'Active (Milestone 2 Preview)', icon: <Crown size={15} /> },
+  { id: 'nav-varsh-cabinet', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Hindu Nav Varsh (11 Adhikari)', labelHi: 'हिन्दू नववर्ष (11 अधिकारी)', scopeSummary: 'Full Chaitra Shukla Pratipada cabinet: Raja, Mantri, Senadhipati, Sasyesh, Meghesh, Dhanyesh, Rasadhipati', phaseTarget: 'Active (M2)', icon: <Crown size={15} /> },
+  { id: 'koorma-sudarshana', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Koorma Chakra & SC Dasha', labelHi: 'कूर्म चक्र व सुदर्शन दशा', scopeSummary: 'Brihat Samhita & PVNR Dynamic Koorma Chakra, Sarvatobhadra Vedha, D30/D40/D60 & Parashara Sudarshana Dasha', phaseTarget: 'Active (M2)', icon: <Compass size={15} /> },
 
   { id: 'india-analysis', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'India Analysis (1947/1950)', labelHi: 'भारत विश्लेषण', scopeSummary: 'India Independence (1947) & Republic (1950) candidate chart registry', phaseTarget: 'Active', icon: <Landmark size={15} /> },
   { id: 'country-analysis', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'Country-wise Analysis', labelHi: 'देश-वार विश्लेषण', scopeSummary: '30 nations & multi-candidate foundation/constitution charts', phaseTarget: 'Active', icon: <MapPin size={15} /> },
   { id: 'geopolitical', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'Geopolitical & Conflict Audit', labelHi: 'भू-राजनीतिक विश्लेषण', scopeSummary: 'Classical Samhita indications audit alongside transparent contradictions', phaseTarget: 'Active', icon: <Compass size={15} /> },
-  { id: 'oath-inaugurations', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'Oath & Inauguration Charts', labelHi: 'शपथ ग्रहण व नेतृत्व विश्लेषण', scopeSummary: 'PM/President oath timing, cabinet strength & natal-vs-oath cross-compatibility', phaseTarget: 'Active (Milestone 2 Preview)', icon: <Award size={15} /> },
+  { id: 'oath-inaugurations', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'Oath & Inauguration Charts', labelHi: 'शपथ ग्रहण व नेतृत्व विश्लेषण', scopeSummary: 'PM/President oath timing, cabinet strength, national overlay & Vimshottari Dasha', phaseTarget: 'Active (M2)', icon: <Award size={15} /> },
 
   { id: 'global-events', group: 'D_NATURAL_EVENTS', labelEn: 'Natural Disasters & Samhita Rules', labelHi: 'प्राकृतिक आपदा व संहिता नियम', scopeSummary: 'Quake, flood, tsunami & Pancha-Tatva classical rule audit', phaseTarget: 'Active', icon: <Layers size={15} /> },
   { id: 'weather-agriculture', group: 'D_NATURAL_EVENTS', labelEn: 'Weather, Monsoon & Agriculture', labelHi: 'मौसम व कृषि', scopeSummary: 'Samhita rainfall/crop rules compared vs IMD/NOAA datasets', phaseTarget: 'Active', icon: <Sprout size={15} /> },
@@ -386,41 +391,16 @@ export const MediniApp: React.FC<MediniAppProps> = ({
             />
           )}
 
-          {(activeMenu === 'nav-varsh-cabinet' || activeMenu === 'oath-inaugurations') && (
-            <section className="av-medini-card">
-              <h2>
-                {activeMenu === 'nav-varsh-cabinet'
-                  ? (isHi ? 'हिन्दू नववर्ष (11 अधिकारी मंत्रिमंडल) — माइलस्टोन 2' : 'Hindu Nav Varsh (11-Adhikari Nava Nayaka Mandal) — Milestone 2')
-                  : (isHi ? 'शपथ ग्रहण एवं नेतृत्व विश्लेषण — माइलस्टोन 2' : 'Oath Ceremonies & Institutional Inauguration Engine — Milestone 2')}
-              </h2>
-              <p className="av-medini-muted">
-                {activeMenu === 'nav-varsh-cabinet'
-                  ? (isHi
-                      ? 'पंचांग परंपराओं (द्रिक / सूर्य सिद्धांत / वाराणसी / क्षेत्रीय) के अनुसार राजा, मंत्री, सेनाधिपति, सस्येश, धान्येश, मेघेश, रसेश, नीरसेश, फलेश व धनेश की पूर्ण गणना अगले माइलस्टोन 2 में जुड़ रही है।'
-                      : 'Full Chaitra Shukla Pratipada 11-Adhikari calculation across Drik, Surya Siddhanta & Varanasi traditions arrives next in Milestone 2. Meanwhile, inspect Samvatsara & Varshesh below:')
-                  : (isHi
-                      ? 'प्रधानमंत्री, राष्ट्रपति व राज्यपाल शपथ ग्रहण मुहूर्त तथा शासक-देश तुलनात्मक विश्लेषण अगले माइलस्टोन 2 में सक्रिय होगा। तब तक देश-वार नेता तुलना पैनल का उपयोग करें।'
-                      : 'Dedicated PM/President/Chief Justice Oath Ceremony chart and institutional inauguration comparative engine ships next in Milestone 2. Meanwhile, use the Leader Natal Comparator inside Country Analysis.')}
-              </p>
-              <div className="av-medini-actions-row" style={{ marginTop: 12 }}>
-                <button
-                  type="button"
-                  className="av-medini-btn-primary"
-                  onClick={() => setActiveMenu(activeMenu === 'nav-varsh-cabinet' ? 'annual-monthly-forecast' : 'country-analysis')}
-                >
-                  {activeMenu === 'nav-varsh-cabinet'
-                    ? (isHi ? 'वार्षिक पूर्वानुमान खोलें' : 'Open Annual Forecast')
-                    : (isHi ? 'देश-वार नेता तुलना खोलें' : 'Open Country & Leader Analysis')}
-                </button>
-                <button
-                  type="button"
-                  className="av-medini-pill"
-                  onClick={() => setActiveMenu('event-monitor')}
-                >
-                  {isHi ? 'लाइव घटना निगरानी पर जाएँ' : 'Go to Global Event Monitor'}
-                </button>
-              </div>
-            </section>
+          {activeMenu === 'nav-varsh-cabinet' && (
+            <MediniNavVarshView settings={mediniSettings} isHi={isHi} />
+          )}
+
+          {activeMenu === 'koorma-sudarshana' && (
+            <MediniKoormaSudarshanaView settings={mediniSettings} isHi={isHi} />
+          )}
+
+          {activeMenu === 'oath-inaugurations' && (
+            <MediniOathInaugurationView settings={mediniSettings} isHi={isHi} />
           )}
 
           {activeMenu === 'world-dashboard' && (

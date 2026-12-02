@@ -215,6 +215,31 @@ export function analyzeVerifiedEventAstrology(
   const dominantTatva = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Mixed Tatva';
   const def = getDomainDefinition(event.domain);
 
+  // Check Classical Panchanga & Transit Affliction Yogas (Roga / Visha / Yamaghanta + Koorma direction)
+  const saturn = snap.planets.find((p) => p.id === 'Saturn');
+  const mars = snap.planets.find((p) => p.id === 'Mars');
+  const rahu = snap.planets.find((p) => p.id === 'Rahu');
+  const weekdayUtc = new Date(ms).getUTCDay();
+  const nakAlerts: string[] = [];
+  if (weekdayUtc === 5 && moon?.nakshatraName === 'Krittika') {
+    nakAlerts.push('Friday–Krittika Roga Yoga alert active');
+  }
+  if (saturn?.nakshatraName === 'Hasta') {
+    nakAlerts.push('Saturn transiting Hasta (classical Mrityu/Yamaghanta stress factor)');
+  }
+  if (mars?.nakshatraName === 'Shatabhisha') {
+    nakAlerts.push('Mars transiting Shatabhisha (aggravated volatility indicator)');
+  }
+  if (event.domain === 'air_accidents' || event.domain === 'land_accidents' || event.domain === 'water_accidents') {
+    const tatvaHint =
+      event.domain === 'air_accidents'
+        ? 'Aviation telemetry paired with Vayu-Tatva & Saturn/Rahu transit inspection'
+        : event.domain === 'land_accidents'
+          ? 'Surface transport telemetry paired with 3rd/4th house & Mars–Saturn transit inspection'
+          : 'Maritime telemetry paired with Jala-Tatva & Moon–Rahu/Saturn inspection';
+    nakAlerts.push(tatvaHint);
+  }
+
   return {
     ...event,
     astrologyAnalysisStatus: 'computed',
@@ -225,8 +250,9 @@ export function analyzeVerifiedEventAstrology(
       moonNakshatra: moon?.nakshatraName || 'Unknown',
       dominantTatva,
       ruleNotes: [
-        `Local Event Lagna: ${snap.ascendantSignName} (${snap.ascendantDms}) | Moon in ${moon?.nakshatraName || '—'}`,
+        `Local Event Lagna: ${snap.ascendantSignName} (${snap.ascendantDms}) | Moon in ${moon?.nakshatraName || '—'} | Rahu in ${rahu?.nakshatraName || '—'}`,
         `Samhita Domain Focus: ${def.classicalSamhitaFocusEn}`,
+        ...(nakAlerts.length > 0 ? [`Panchanga / Sector Audit: ${nakAlerts.join('; ')}`] : []),
         'Strict separation notice: Astrological observations are research annotations only, not physical verification.',
       ],
     },
