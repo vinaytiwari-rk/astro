@@ -13,6 +13,7 @@ import {
   Download,
   Globe,
   History,
+  Home,
   Landmark,
   Layers,
   MapPin,
@@ -267,9 +268,19 @@ export const MediniApp: React.FC<MediniAppProps> = ({
             {mobileNavOpen ? <X size={16} /> : <Menu size={16} />}
             <span>{isHi ? 'मेनू' : 'Menu'}</span>
           </button>
-          <div className="av-medini-logo">
+          <button
+            type="button"
+            className="av-medini-logo"
+            onClick={() => {
+              setActiveMenu('world-dashboard');
+              setMobileNavOpen(false);
+            }}
+            title={isHi ? 'मेदिनी होम (वर्ल्ड डैशबोर्ड)' : 'Medini Home (World Dashboard)'}
+            aria-label={isHi ? 'मेदिनी होम' : 'Medini Home'}
+            style={{ border: 'none', color: 'inherit', cursor: 'pointer' }}
+          >
             <Globe size={20} />
-          </div>
+          </button>
           <div>
             <div className="av-medini-title">AV MEDINI – WORLD ASTROLOGY</div>
             <div className="av-medini-subtitle">
@@ -281,6 +292,19 @@ export const MediniApp: React.FC<MediniAppProps> = ({
         </div>
 
         <div className="av-medini-header-actions">
+          <button
+            type="button"
+            className={`av-medini-btn-secondary av-medini-home-btn ${activeMenu === 'world-dashboard' ? 'is-active' : ''}`}
+            onClick={() => {
+              setActiveMenu('world-dashboard');
+              setMobileNavOpen(false);
+            }}
+            title={isHi ? 'मेदिनी होम स्क्रीन (वर्ल्ड डैशबोर्ड)' : 'Medini Home Screen (World Dashboard)'}
+          >
+            <Home size={15} />
+            <span>{isHi ? 'होम' : 'Home'}</span>
+          </button>
+
           <button
             type="button"
             className="av-mode-switch-btn is-to-personal"

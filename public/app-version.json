@@ -1,15 +1,15 @@
 {
-  "version": "2.4.0",
-  "buildCode": 12,
+  "version": "2.4.1",
+  "buildCode": 13,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-02",
-  "title": "AV Astro Vibe v2.4.0",
+  "title": "AV Astro Vibe v2.4.1",
   "notes": [
+    "Fix AV Medini Home icon, mobile Menu drawer visibility, and duplicate Karnataka key",
     "AV Medini v2.4.0: Reliable Tag-Pinned APK Auto-Updater, Mobile-First Slide Drawer & Responsive Grid CSS, Plain-Language Live Predictions Dashboard & Real-Time RSS/Atom Feeds (PIB India, GDACS, USGS, BBC, ReliefWeb)",
     "AV Medini v2.3.1: IMD Cyclone Track JSON, RBI/MOSPI/ICAO Auto CSV+JSON Importers & Live/Offline Comparative Research Summary",
-    "AV Medini v2.3.0: Mediniya Jyotish Meteorology (9 Megha, 12 Naga, 4 Samvat Stambha, Rohini Vasa, Sapta Nadi, 6M Mirror), Sasya Jataka, Velocity-Aware 28-Star Sarvatobhadra Teji-Mandi & Official IMD/RBI/ICAO CSV Importers",
-    "AV Medini v2.2.0: Global Event Intelligence (GDELT/GDACS/USGS/NWS), 11-Adhikari Nav Varsh, Static & Dynamic Koorma Chakra + D60, Parashara Sudarshana Chakra Dasha, Oath Ceremonies & Accidents Audit"
+    "AV Medini v2.3.0: Mediniya Jyotish Meteorology (9 Megha, 12 Naga, 4 Samvat Stambha, Rohini Vasa, Sapta Nadi, 6M Mirror), Sasya Jataka, Velocity-Aware 28-Star Sarvatobhadra Teji-Mandi & Official IMD/RBI/ICAO CSV Importers"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.4.0/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.4.0"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.4.1/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.4.1"
 }
