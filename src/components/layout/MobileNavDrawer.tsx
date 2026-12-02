@@ -195,7 +195,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       titleHi: '६. शास्त्रीय ग्रंथ व उपचार',
       icon: <BookOpen size={16} />,
       items: [
-        { view: 'workstation', sub: 'classical_texts', labelEn: 'Classical Shastras (BPHS, Saravali, Garga)', labelHi: 'शास्त्रीय ग्रंथ (बृहतपाराशर, सारावली)', icon: <BookOpen size={15} /> },
+        { view: 'classical-library', labelEn: '7-Treatise Classical Rule Library', labelHi: '७-शास्त्रीय ग्रंथ व नियम पुस्तकालय', icon: <BookOpen size={15} />, badge: 'Research' },
+        { view: 'rule-testing-centre', labelEn: 'Rule Testing & 1001 Yoga Audit', labelHi: 'नियम परीक्षण व विरोधाभास केंद्र', icon: <Sparkles size={15} />, badge: 'Audit' },
+        { view: 'workstation', sub: 'classical_texts', labelEn: 'Original Scriptures Reader (BPHS, Saravali)', labelHi: 'मूल शास्त्रीय ग्रंथ वाचक (बृहतपाराशर)', icon: <BookOpen size={15} /> },
         { view: 'holistic-remedies', labelEn: 'Holistic Remedies & Vedic Mantras', labelHi: 'वैदिक समग्र उपचार व स्तोत्र', icon: <Heart size={15} /> },
         { view: 'gemstones', labelEn: 'Gemstones & Rudraksha Guidance', labelHi: 'वैदिक रत्न व रुद्राक्ष परामर्श', icon: <Sparkles size={15} /> },
         { view: 'classical-doshas', labelEn: '18 Classical Doshas & Remedial Age', labelHi: '१८ शास्त्रीय दोष व सक्रियता आयु', icon: <ShieldAlert size={15} /> },

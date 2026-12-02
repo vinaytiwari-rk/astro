@@ -499,8 +499,10 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: 'Garga Hora by Sage Gargacharya', badge: '6 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('gargahora') },
                 ])}
 
-                {renderAccordionSection('class_yogas', isHi ? 'योग कोश व कारकत्व' : 'Yogas & Karakatvas', [
-                  { label: '1,001 Classical Parashara Yogas', badge: '1001 Yogas', badgeColor: '#10b981', highlight: true, onClick: () => openClassicalReader('yogas') },
+                {renderAccordionSection('class_yogas', isHi ? 'योग कोश, शोध पुस्तकालय व परीक्षण' : 'Yogas, Classical Rules & Testing', [
+                  { label: isHi ? '7-ग्रंथ शास्त्रीय नियम पुस्तकालय (लाइव)' : '7-Treatise Classical Rule Library', badge: 'Phase 2', badgeColor: '#0ea5e9', highlight: true, onClick: () => onNavigate('classical-library') },
+                  { label: isHi ? 'नियम परीक्षण व विरोधाभास जांच केंद्र' : 'Rule Testing & Conflict Audit Centre', badge: 'Test Lab', badgeColor: '#10b981', onClick: () => onNavigate('rule-testing-centre') },
+                  { label: '1,001 Classical Parashara Yogas', badge: '1001 Yogas', badgeColor: '#10b981', onClick: () => openClassicalReader('yogas') },
                   { label: isHi ? 'ग्रह कारकत्व व नैसर्गिक गुण' : 'Planetary Significations (Graha Karakas)', onClick: () => openClassicalReader('significations', 'Graha') },
                   { label: isHi ? 'द्वादश भाव कारकत्व' : 'House Significations (Bhava Karakas)', onClick: () => openClassicalReader('significations', 'Bhava') },
                   { label: isHi ? 'लग्न फल व स्वरूप' : 'Ascendant Effects (Lagna Karakatva)', onClick: () => openClassicalReader('significations', 'Lagna') },

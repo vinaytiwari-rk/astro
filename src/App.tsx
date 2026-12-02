@@ -75,6 +75,8 @@ const AvAstroVibeWorkstation = React.lazy(() => import('./components/workstation
 const PlanetaryRelationshipExplorerView = React.lazy(() => import('./components/research/PlanetaryRelationshipExplorerView').then(m => ({ default: m.PlanetaryRelationshipExplorerView })));
 const CombinedEventPredictionView = React.lazy(() => import('./components/research/CombinedEventPredictionView').then(m => ({ default: m.CombinedEventPredictionView })));
 const LifeEventsResearchLabView = React.lazy(() => import('./components/research/LifeEventsResearchLabView').then(m => ({ default: m.LifeEventsResearchLabView })));
+const ClassicalTextLibraryView = React.lazy(() => import('./components/research/ClassicalTextLibraryView').then(m => ({ default: m.ClassicalTextLibraryView })));
+const RuleTestingCentreView = React.lazy(() => import('./components/research/RuleTestingCentreView').then(m => ({ default: m.RuleTestingCentreView })));
 import { DropdownNavHeader } from './components/layout/DropdownNavHeader';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { MobileNavDrawer } from './components/layout/MobileNavDrawer';
@@ -496,7 +498,7 @@ export function App() {
       'western-astrology', 'life-event-timing', 'classical-doshas', 'dasha-matrix-81',
       'kota-ayurdaya', 'fortune-calculators', 'interactive-palmistry', 'numerology',
       'rashifal', 'astro_tools', 'parashara-workstation', 'software-suite', 'workstation',
-      'relationship-explorer', 'event-intelligence', 'timing-research-lab',
+      'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
     ]);
     if (!validRenderedViews.has(target)) {
       target = 'home';
@@ -1080,6 +1082,20 @@ export function App() {
               <LifeEventsResearchLabView
                 chart={chart}
                 activeInput={activeInput}
+                onNavigate={navigateTo}
+              />
+            )}
+
+            {currentView === 'classical-library' && (
+              <ClassicalTextLibraryView
+                chart={chart}
+                onNavigate={navigateTo}
+              />
+            )}
+
+            {currentView === 'rule-testing-centre' && (
+              <RuleTestingCentreView
+                chart={chart}
                 onNavigate={navigateTo}
               />
             )}

@@ -73,7 +73,21 @@ export const PlanetaryRelationshipExplorerView: React.FC<
               className="oj-varga-btn"
               onClick={() => onNavigate('timing-research-lab')}
             >
-              {isHi ? '3. जीवन घटना शोध प्रयोगशाला' : '3. Life Events Research Lab'}
+              {isHi ? '3. जीवन घटना शोध प्रयोगशाला' : '3. Life Events Lab'}
+            </button>
+            <button
+              type="button"
+              className="oj-varga-btn"
+              onClick={() => onNavigate('classical-library')}
+            >
+              {isHi ? '4. शास्त्रीय पुस्तकालय' : '4. Classical Library'}
+            </button>
+            <button
+              type="button"
+              className="oj-varga-btn"
+              onClick={() => onNavigate('rule-testing-centre')}
+            >
+              {isHi ? '5. नियम परीक्षण केंद्र' : '5. Rule Testing'}
             </button>
           </div>
           <button

@@ -142,6 +142,10 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
         return isHi ? 'संयुक्त फलादेश' : 'Event Intelligence';
       case 'timing-research-lab':
         return isHi ? 'घटना शोध प्रयोगशाला' : 'Events Research Lab';
+      case 'classical-library':
+        return isHi ? 'शास्त्रीय नियम पुस्तकालय' : 'Classical Library';
+      case 'rule-testing-centre':
+        return isHi ? 'नियम परीक्षण केंद्र' : 'Rule Testing Lab';
       default:
         return 'AV Astro Vibe';
     }

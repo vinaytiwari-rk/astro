@@ -75,6 +75,8 @@ import { KundaliBookletModal } from '../KundaliBookletModal';
 import { PlanetaryRelationshipExplorerView } from '../research/PlanetaryRelationshipExplorerView';
 import { CombinedEventPredictionView } from '../research/CombinedEventPredictionView';
 import { LifeEventsResearchLabView } from '../research/LifeEventsResearchLabView';
+import { ClassicalTextLibraryView } from '../research/ClassicalTextLibraryView';
+import { RuleTestingCentreView } from '../research/RuleTestingCentreView';
 
 const noop = () => {};
 const activeInput = SAMPLE_CHARTS[0];
@@ -145,6 +147,8 @@ describe('All App View Components Smoke Render', () => {
     ['PlanetaryRelationshipExplorerView', () => <PlanetaryRelationshipExplorerView chart={chart} onNavigate={noop} />],
     ['CombinedEventPredictionView', () => <CombinedEventPredictionView chart={chart} onNavigate={noop} />],
     ['LifeEventsResearchLabView', () => <LifeEventsResearchLabView chart={chart} activeInput={activeInput} onNavigate={noop} />],
+    ['ClassicalTextLibraryView', () => <ClassicalTextLibraryView chart={chart} onNavigate={noop} />],
+    ['RuleTestingCentreView', () => <RuleTestingCentreView chart={chart} onNavigate={noop} />],
     ['KundaliBookletModal', () => <KundaliBookletModal open={true} onClose={noop} chart={chart} chartStyle="north" language="en" />],
   ];
 
