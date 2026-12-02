@@ -226,7 +226,26 @@ public class MainActivity extends BridgeActivity {
                         output.flush();
                     }
 
-                    dispatchProgressEvent("installing", 100, "Launching package updater...");
+                    dispatchProgressEvent("installing", 100, "Verifying package & launching updater...");
+                    PackageManager pm = getPackageManager();
+                    PackageInfo archiveInfo = pm.getPackageArchiveInfo(outApk.getAbsolutePath(), 0);
+                    if (archiveInfo == null || !getPackageName().equals(archiveInfo.packageName)) {
+                        dispatchProgressEvent("error", 0, "Downloaded APK is incomplete or package mismatch. Please retry.");
+                        return;
+                    }
+                    long downloadedCode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                        ? archiveInfo.getLongVersionCode()
+                        : archiveInfo.versionCode;
+                    long installedCode = getInstalledVersionCode();
+                    if (downloadedCode <= installedCode) {
+                        dispatchProgressEvent(
+                            "error",
+                            0,
+                            "New APK build (" + downloadedCode + " > " + installedCode + ") is still publishing. Please retry in 2–3 minutes."
+                        );
+                        return;
+                    }
+
                     new Handler(Looper.getMainLooper()).post(() -> {
                         try {
                             Uri apkUri = FileProvider.getUriForFile(

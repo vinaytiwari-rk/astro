@@ -64,6 +64,19 @@ export const MEDINI_INTELLIGENCE_SOURCES: ReadonlyArray<IntelligenceSourceConfig
     enabledByDefault: true,
   },
   {
+    id: 'rss_realtime_feeds',
+    name: 'Real-Time RSS / Atom Feeds (PIB India, GDACS, USGS, BBC, ReliefWeb)',
+    nameHi: 'रियल-टाइम RSS / Atom फ़ीड (PIB भारत, GDACS, USGS, BBC)',
+    trustTier: 'official_agency',
+    accessMode: 'active_public_api',
+    minPollIntervalSeconds: 120,
+    defaultVerificationTier: 'level_2_corroborated',
+    regionsCovered: 'India Official (PIB) + Global Real-Time Disasters & Breaking News',
+    termsNote: 'CORS-safe server proxy RSS/Atom parser with 2-minute real-time cadence.',
+    endpointUrl: '/api/medini/providers?provider=rss',
+    enabledByDefault: true,
+  },
+  {
     id: 'nws_noaa_alerts',
     name: 'NOAA / NWS Active Weather Alerts',
     nameHi: 'NOAA/NWS मौसम अलर्ट',
@@ -819,6 +832,10 @@ export async function fetchLiveConnectorFeed(
     };
   }
 
+  if (sourceId === 'rss_realtime_feeds') {
+    return fetchRealtimeRssFeeds();
+  }
+
   return {
     sourceId,
     status: 'offline',
@@ -826,5 +843,132 @@ export async function fetchLiveConnectorFeed(
     latencyMs: 0,
     events: [],
     errorMessage: 'Manual or key-gated connector; no live polling executed.',
+  };
+}
+
+export interface RawRssParsedItem {
+  feedId?: string;
+  title: string;
+  link?: string;
+  publishedUtc: string;
+  summary?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+}
+
+export const RSS_FEED_CATALOG: ReadonlyArray<{ id: string; labelEn: string; labelHi: string; defaultTier: VerificationTier; trustTier: SourceTrustTier }> = [
+  { id: 'gdacs_rss', labelEn: 'GDACS Global Disasters RSS', labelHi: 'GDACS वैश्विक आपदा RSS', defaultTier: 'level_2_corroborated', trustTier: 'official_agency' },
+  { id: 'usgs_atom', labelEn: 'USGS M4.5+ Real-Time Quakes Atom', labelHi: 'USGS भूकंप रियल-टाइम Atom', defaultTier: 'level_3_officially_confirmed', trustTier: 'scientific_telemetry' },
+  { id: 'pib_india', labelEn: 'PIB India Official Press Releases RSS', labelHi: 'PIB भारत सरकार आधिकारिक RSS', defaultTier: 'level_3_officially_confirmed', trustTier: 'official_agency' },
+  { id: 'bbc_world', labelEn: 'BBC World Breaking News RSS', labelHi: 'BBC विश्व समाचार RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'reliefweb_rss', labelEn: 'UN ReliefWeb Humanitarian RSS', labelHi: 'UN ReliefWeb आपदा RSS', defaultTier: 'level_2_corroborated', trustTier: 'official_agency' },
+];
+
+export function normalizeRssFeedItemsToGlobalEvents(
+  feedId: string,
+  items: ReadonlyArray<RawRssParsedItem>,
+  detectedAtUtc: string
+): GlobalIntelligenceEventRecord[] {
+  const feedMeta = RSS_FEED_CATALOG.find((f) => f.id === feedId) || RSS_FEED_CATALOG[0];
+
+  return items.slice(0, 20).map((item, idx): GlobalIntelligenceEventRecord => {
+    const classified = classifyGdeltArticleDomain(`${item.title} ${item.summary || ''}`);
+    const isIndiaFeed = feedId === 'pib_india';
+    const lat = typeof item.latitude === 'number' && Number.isFinite(item.latitude) ? item.latitude : (isIndiaFeed ? 28.6139 : 20);
+    const lon = typeof item.longitude === 'number' && Number.isFinite(item.longitude) ? item.longitude : (isIndiaFeed ? 77.209 : 0);
+    const geo = isIndiaFeed
+      ? { countryId: 'IN', countryName: 'India', timezone: 'Asia/Kolkata' }
+      : guessCountryFromTextOrCoords(`${item.title} ${item.summary || ''}`, lat, lon);
+
+    const pubUtc = Number.isFinite(Date.parse(item.publishedUtc)) ? new Date(Date.parse(item.publishedUtc)).toISOString() : detectedAtUtc;
+    const slug = item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 26);
+    const id = `rss-${feedId}-${idx}-${slug}`;
+
+    return {
+      id,
+      canonicalGroupId: buildCanonicalGeoTimeGroupId(classified.domain, lat, lon, pubUtc, slug),
+      domain: classified.domain,
+      subcategory: classified.subcategory,
+      title: item.title,
+      summary: item.summary || `Real-time RSS update from ${feedMeta.labelEn}.`,
+      countryId: geo.countryId,
+      countryName: geo.countryName,
+      latitude: lat,
+      longitude: lon,
+      timezone: geo.timezone,
+      eventStartUtc: pubUtc,
+      sourcePublishedAtUtc: pubUtc,
+      detectedAtUtc,
+      detectionLagSeconds: computeDetectionLagSeconds(pubUtc, detectedAtUtc),
+      severityScore: classified.severityScore,
+      verificationLevel: feedMeta.defaultTier,
+      lifecycleStatus: 'developing',
+      confidenceBasis: `Real-time RSS/Atom stream (${feedMeta.labelEn}).`,
+      mentions: [
+        {
+          mentionId: `m-${id}`,
+          sourceId: 'rss_realtime_feeds',
+          sourceName: feedMeta.labelEn,
+          sourceTrustTier: feedMeta.trustTier,
+          externalUrl: item.link,
+          headline: item.title,
+          sourcePublishedAtUtc: pubUtc,
+          detectedAtUtc,
+          rawCategoryHint: feedId,
+        },
+      ],
+      updateLogs: [],
+      astrologyAnalysisStatus: feedMeta.defaultTier === 'level_1_detected' ? 'skipped_unconfirmed' : 'pending',
+    };
+  });
+}
+
+export async function fetchRealtimeRssFeeds(
+  feedIds: string[] = ['gdacs_rss', 'usgs_atom', 'pib_india', 'bbc_world']
+): Promise<LiveConnectorFetchResult> {
+  const startedMs = Date.now();
+  const detectedAtUtc = new Date().toISOString();
+  const collected: GlobalIntelligenceEventRecord[] = [];
+  let okFeeds = 0;
+
+  for (const feedId of feedIds) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      const res = await fetch(`/api/medini/providers?provider=rss&feed=${encodeURIComponent(feedId)}`, {
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const json = (await res.json()) as { payload?: { items?: RawRssParsedItem[] } };
+      const items = json?.payload?.items;
+      if (Array.isArray(items) && items.length > 0) {
+        okFeeds += 1;
+        collected.push(...normalizeRssFeedItemsToGlobalEvents(feedId, items, detectedAtUtc));
+      }
+    } catch {
+      // Skip unreachable feed gracefully
+    }
+  }
+
+  if (okFeeds === 0) {
+    return {
+      sourceId: 'rss_realtime_feeds',
+      status: 'offline',
+      fetchedAtUtc: detectedAtUtc,
+      latencyMs: Date.now() - startedMs,
+      events: [],
+      errorMessage: 'RSS proxy unreachable (works on deployed Vercel / API host; use offline CSV/JSON import locally).',
+    };
+  }
+
+  return {
+    sourceId: 'rss_realtime_feeds',
+    status: 'healthy',
+    httpStatus: 200,
+    fetchedAtUtc: detectedAtUtc,
+    latencyMs: Date.now() - startedMs,
+    events: collected,
   };
 }

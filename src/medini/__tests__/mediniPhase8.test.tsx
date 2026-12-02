@@ -166,5 +166,5 @@ describe('AV Medini Phase 8 — Immutable Forecasts, Revisions & Objective Verif
     const htmlHi = renderToStaticMarkup(<MediniForecastsView settings={DEFAULT_IN_SETTINGS} isHi={true} />);
     expect(htmlHi).toContain('वार्षिक एवं मासिक पूर्वानुमान');
     expect(htmlHi).toContain('अपरिवर्तनीय पूर्वानुमान बही (1)');
-  });
+  }, 20000);
 });

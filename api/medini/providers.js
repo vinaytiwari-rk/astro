@@ -1,5 +1,99 @@
 import { setMediniCorsHeaders } from './_db.js';
 
+const ALLOWLISTED_RSS_FEEDS = {
+  gdacs_rss: {
+    label: 'GDACS Global Disasters RSS',
+    url: 'https://www.gdacs.org/xml/rss.xml',
+  },
+  usgs_atom: {
+    label: 'USGS M4.5+ Real-Time Earthquakes Atom',
+    url: 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.atom',
+  },
+  pib_india: {
+    label: 'Press Information Bureau (PIB India) RSS',
+    url: 'https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3',
+  },
+  bbc_world: {
+    label: 'BBC World News RSS',
+    url: 'https://feeds.bbci.co.uk/news/world/rss.xml',
+  },
+  reliefweb_rss: {
+    label: 'UN ReliefWeb Disasters & Updates RSS',
+    url: 'https://reliefweb.int/updates/rss.xml',
+  },
+};
+
+function stripXmlCdataAndTags(raw) {
+  return String(raw || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractXmlTag(block, tagName) {
+  const re = new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)<\\/${tagName}>`, 'i');
+  const m = re.exec(block);
+  return m ? stripXmlCdataAndTags(m[1]) : '';
+}
+
+function parseRssOrAtomXml(xmlText, feedId) {
+  const items = [];
+  const itemMatches = xmlText.match(/<(item|entry)\b[\s\S]*?<\/\1>/gi) || [];
+  for (const block of itemMatches.slice(0, 25)) {
+    const title = extractXmlTag(block, 'title');
+    if (!title) continue;
+    let link = extractXmlTag(block, 'link');
+    if (!link) {
+      const linkAttr = /<link[^>]+href=["']([^"']+)["']/i.exec(block);
+      if (linkAttr) link = linkAttr[1];
+    }
+    const rawDate =
+      extractXmlTag(block, 'pubDate') ||
+      extractXmlTag(block, 'updated') ||
+      extractXmlTag(block, 'published') ||
+      extractXmlTag(block, 'dc:date');
+    const parsedMs = rawDate ? Date.parse(rawDate) : NaN;
+    const publishedUtc = Number.isFinite(parsedMs) ? new Date(parsedMs).toISOString() : new Date().toISOString();
+    const summary =
+      extractXmlTag(block, 'description') ||
+      extractXmlTag(block, 'summary') ||
+      extractXmlTag(block, 'content');
+    const geoPoint = /<georss:point[^>]*>([^<]+)<\/georss:point>/i.exec(block);
+    let lat = null;
+    let lon = null;
+    if (geoPoint) {
+      const parts = geoPoint[1].trim().split(/\s+/);
+      if (parts.length >= 2) {
+        lat = Number(parts[0]);
+        lon = Number(parts[1]);
+      }
+    } else {
+      const latTag = Number(extractXmlTag(block, 'geo:lat'));
+      const lonTag = Number(extractXmlTag(block, 'geo:long'));
+      if (Number.isFinite(latTag) && Number.isFinite(lonTag) && (latTag !== 0 || lonTag !== 0)) {
+        lat = latTag;
+        lon = lonTag;
+      }
+    }
+    items.push({
+      feedId,
+      title,
+      link,
+      publishedUtc,
+      summary: summary.slice(0, 260),
+      latitude: Number.isFinite(lat) ? lat : null,
+      longitude: Number.isFinite(lon) ? lon : null,
+    });
+  }
+  return items;
+}
+
 export default async function handler(req, res) {
   setMediniCorsHeaders(res);
   if (req.method === 'OPTIONS') {
@@ -88,6 +182,14 @@ export default async function handler(req, res) {
     const country = String(req.query?.country || 'IN').replace(/[^a-zA-Z0-9;]/g, '').toUpperCase();
     const indicator = String(req.query?.indicator || 'FP.CPI.TOTL.ZG').replace(/[^a-zA-Z0-9._]/g, '');
     targetUrl = `https://api.worldbank.org/v2/country/${country}/indicator/${indicator}?format=json&per_page=15`;
+  } else if (provider === 'rss') {
+    const feedId = String(req.query?.feed || 'gdacs_rss').toLowerCase();
+    const cfg = ALLOWLISTED_RSS_FEEDS[feedId];
+    if (!cfg) {
+      res.status(400).json({ error: `Unsupported RSS feed: ${feedId}` });
+      return;
+    }
+    targetUrl = cfg.url;
   } else {
     res.status(400).json({ error: `Unsupported or non-REST provider: ${provider}` });
     return;
@@ -98,7 +200,10 @@ export default async function handler(req, res) {
     const timer = setTimeout(() => controller.abort(), 9000);
     const upstream = await fetch(targetUrl, {
       method: 'GET',
-      headers: { Accept: 'application/json', 'User-Agent': 'AV-Astro-Vibe-Medini/1.0' },
+      headers: {
+        Accept: provider === 'rss' ? 'application/rss+xml, application/atom+xml, application/xml, text/xml' : 'application/json',
+        'User-Agent': 'AV-Astro-Vibe-Medini/1.0',
+      },
       signal: controller.signal,
     });
     clearTimeout(timer);
@@ -111,7 +216,10 @@ export default async function handler(req, res) {
       });
       return;
     }
-    const payload = await upstream.json();
+    const payload =
+      provider === 'rss'
+        ? { feedId: String(req.query?.feed || 'gdacs_rss').toLowerCase(), items: parseRssOrAtomXml(await upstream.text(), String(req.query?.feed || 'gdacs_rss').toLowerCase()) }
+        : await upstream.json();
     res.status(200).json({
       availability: 'active_public_api',
       provider,

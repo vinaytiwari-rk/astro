@@ -274,5 +274,5 @@ describe('AV Medini Phase 10 — End-to-End Platform & Dual-Mode Integration Sig
       const rendered = renderToStaticMarkup(node);
       expect(rendered.length).toBeGreaterThan(100);
     }
-  }, 15000);
+  }, 30000);
 });

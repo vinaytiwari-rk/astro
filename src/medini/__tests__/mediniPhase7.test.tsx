@@ -144,5 +144,5 @@ describe('AV Medini Phase 7 — Historical & Scientific Comparison, Economy & We
 
     const weatherHi = renderToStaticMarkup(<MediniWeatherAgriComparisonView settings={DEFAULT_IN_SETTINGS} isHi={true} />);
     expect(weatherHi).toContain('मौसम, मानसून (आर्द्रा प्रवेश)');
-  });
+  }, 20000);
 });

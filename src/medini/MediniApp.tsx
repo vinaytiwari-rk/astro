@@ -16,11 +16,13 @@ import {
   Landmark,
   Layers,
   MapPin,
+  Menu,
   Moon,
   Printer,
   Sprout,
   Sun,
   TrendingUp,
+  X,
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LANGUAGE_LABELS, type AppLanguage } from '../i18n/translations';
@@ -192,6 +194,7 @@ export const MediniApp: React.FC<MediniAppProps> = ({
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateState, setUpdateState] = useState<UpdateCheckResult | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const runUpdateCheck = (openModal = false) => {
     if (openModal) setUpdateModalOpen(true);
@@ -211,7 +214,20 @@ export const MediniApp: React.FC<MediniAppProps> = ({
     const timer = window.setTimeout(() => {
       runUpdateCheck(false);
     }, 1200);
-    return () => window.clearTimeout(timer);
+    const onVisibility = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        runUpdateCheck(false);
+      }
+    };
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', onVisibility);
+    }
+    return () => {
+      window.clearTimeout(timer);
+      if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('visibilitychange', onVisibility);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -241,6 +257,16 @@ export const MediniApp: React.FC<MediniAppProps> = ({
       {/* Independent AV Medini Header */}
       <header className="av-medini-header">
         <div className="av-medini-brand-block">
+          <button
+            type="button"
+            className="av-medini-mobile-menu-btn"
+            onClick={() => setMobileNavOpen((prev) => !prev)}
+            aria-label={isHi ? 'मेदिनी मेनू खोलें' : 'Toggle Medini Menu'}
+            aria-expanded={mobileNavOpen}
+          >
+            {mobileNavOpen ? <X size={16} /> : <Menu size={16} />}
+            <span>{isHi ? 'मेनू' : 'Menu'}</span>
+          </button>
           <div className="av-medini-logo">
             <Globe size={20} />
           </div>
@@ -320,9 +346,26 @@ export const MediniApp: React.FC<MediniAppProps> = ({
 
       {/* Body Layout: 7-Department Intelligence & Astrology Navigation + Active Canvas */}
       <div className="av-medini-body">
-        <nav className="av-medini-sidebar" aria-label="AV Medini Navigation">
-          <div className="av-medini-sidebar-label">
-            {isHi ? 'मेदिनी इंटेलिजेंस (7 विभाग)' : 'AV MEDINI PLATFORM (7 DEPTS)'}
+        {mobileNavOpen && (
+          <div
+            className="av-medini-drawer-backdrop"
+            onClick={() => setMobileNavOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+        <nav className={`av-medini-sidebar ${mobileNavOpen ? 'is-open' : ''}`} aria-label="AV Medini Navigation">
+          <div className="av-medini-sidebar-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span>{isHi ? 'मेदिनी इंटेलिजेंस (7 विभाग)' : 'AV MEDINI PLATFORM (7 DEPTS)'}</span>
+            {mobileNavOpen && (
+              <button
+                type="button"
+                className="av-medini-pill"
+                onClick={() => setMobileNavOpen(false)}
+                aria-label="Close Menu"
+              >
+                <X size={12} />
+              </button>
+            )}
           </div>
           <div className="av-medini-nav-list">
             {MEDINI_DEPARTMENT_GROUPS.map((grp) => {
@@ -339,7 +382,10 @@ export const MediniApp: React.FC<MediniAppProps> = ({
                         key={item.id}
                         type="button"
                         className={`av-medini-nav-item ${isActive ? 'is-active' : ''}`}
-                        onClick={() => setActiveMenu(item.id)}
+                        onClick={() => {
+                          setActiveMenu(item.id);
+                          setMobileNavOpen(false);
+                        }}
                       >
                         {item.icon}
                         <span>{isHi ? item.labelHi : item.labelEn}</span>

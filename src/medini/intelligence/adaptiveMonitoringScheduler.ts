@@ -514,7 +514,7 @@ export async function runAdaptivePollingCycle(options: {
   let health = loadDefaultSourceHealth();
   const rules = loadAlertRules();
   let alerts = loadTriggeredAlerts();
-  const targetIds = options.sourceIds || ['usgs_earthquake', 'gdacs_disasters', 'gdelt_doc_v2', 'nasa_eonet'];
+  const targetIds = options.sourceIds || ['rss_realtime_feeds', 'usgs_earthquake', 'gdacs_disasters', 'gdelt_doc_v2', 'nasa_eonet'];
   const nowMs = Date.now();
   const results: LiveConnectorFetchResult[] = [];
   const skippedSources: Array<{ sourceId: string; reason: string }> = [];

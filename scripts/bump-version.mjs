@@ -36,6 +36,8 @@ const pad = (n) => String(n).padStart(2, '0');
 existingManifest.releasedAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 existingManifest.title = `AV Astro Vibe v${nextVersion}`;
 existingManifest.notes = [releaseNote, ...(existingManifest.notes || []).slice(0, 3)];
+existingManifest.apkUrl = `https://github.com/vinaytiwari-rk/astro/releases/download/v${nextVersion}/av-astro-vibe.apk`;
+existingManifest.releasePageUrl = `https://github.com/vinaytiwari-rk/astro/releases/tag/v${nextVersion}`;
 fs.writeFileSync(manifestPath, JSON.stringify(existingManifest, null, 2) + '\n', 'utf8');
 
 // 4. Update android/gradle.properties version properties

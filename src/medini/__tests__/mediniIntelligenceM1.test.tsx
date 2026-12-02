@@ -17,7 +17,9 @@ import {
   normalizeGdacsPayloadToGlobalEvents,
   normalizeGdeltPayloadToGlobalEvents,
   normalizeNwsAlertsPayloadToGlobalEvents,
+  normalizeRssFeedItemsToGlobalEvents,
   normalizeUsgsPayloadToGlobalEvents,
+  RSS_FEED_CATALOG,
 } from '../intelligence/globalEventConnectors';
 import {
   analyzeVerifiedEventAstrology,
@@ -370,5 +372,27 @@ describe('AV Medini Intelligence Milestone 1 — Global Event Intelligence Found
     expect(appHtml).toContain('A. WORLD INTELLIGENCE');
     expect(appHtml).toContain('E. ACCIDENTS &amp; HUMAN EVENTS');
     expect(appHtml).toContain('Global Event Monitor');
+    expect(appHtml).toContain('Toggle Medini Menu');
+    expect(appHtml).toContain('LIVE MUNDANE PREDICTIONS');
+  });
+
+  it('normalizes real-time RSS/Atom feeds (PIB India, USGS Atom, GDACS, BBC) cleanly', () => {
+    expect(RSS_FEED_CATALOG.length).toBeGreaterThanOrEqual(5);
+    const pibEvents = normalizeRssFeedItemsToGlobalEvents(
+      'pib_india',
+      [
+        {
+          feedId: 'pib_india',
+          title: 'Union Cabinet approves infrastructure rail corridor upgrade',
+          publishedUtc: '2026-12-02T12:00:00Z',
+          summary: 'Official PIB India press release.',
+        },
+      ],
+      '2026-12-02T12:02:00Z'
+    );
+    expect(pibEvents).toHaveLength(1);
+    expect(pibEvents[0].countryId).toBe('IN');
+    expect(pibEvents[0].verificationLevel).toBe('level_3_officially_confirmed');
+    expect(pibEvents[0].detectionLagSeconds).toBe(120);
   });
 });

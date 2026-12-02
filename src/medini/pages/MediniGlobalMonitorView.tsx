@@ -525,7 +525,7 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
             value={newRuleName}
             onChange={(e) => setNewRuleName(e.target.value)}
             placeholder={isHi ? 'नया अलर्ट नियम नाम (उदा. भारत विमानन अलर्ट)' : 'New rule name (e.g. Global Aviation Level 2+)'}
-            style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--border, #cbd5e1)', minWidth: 230 }}
+            style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--border, #cbd5e1)', flex: '1 1 200px', maxWidth: '100%' }}
           />
           <select
             value={newRuleDomain}
