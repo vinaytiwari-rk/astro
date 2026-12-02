@@ -1,0 +1,191 @@
+import React from 'react';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { LanguageProvider } from '../../i18n/LanguageContext';
+import { MEDINI_MENUS, MediniApp, type MediniMenuId } from '../MediniApp';
+import { AstrologyModeSelector } from '../../modes/AstrologyModeSelector';
+import {
+  DUAL_MODE_STORAGE_KEYS,
+  clearPreferredMode,
+  loadPreferredMode,
+  resolveInitialScreenState,
+  savePreferredMode,
+} from '../../modes/ModePreferenceService';
+import { MediniWorldDashboard } from '../pages/MediniWorldDashboard';
+import { MediniCountryChartsView } from '../pages/MediniCountryChartsView';
+import { MediniRuleAnalysisView } from '../pages/MediniRuleAnalysisView';
+import { MediniEconomyComparisonView } from '../pages/MediniEconomyComparisonView';
+import { MediniWeatherAgriComparisonView } from '../pages/MediniWeatherAgriComparisonView';
+import { MediniEclipsesEventsView } from '../pages/MediniEclipsesEventsView';
+import { MediniPlanetaryCyclesView } from '../pages/MediniPlanetaryCyclesView';
+import { MediniGeographyExplorer } from '../pages/MediniGeographyExplorer';
+import { MediniForecastsView } from '../pages/MediniForecastsView';
+import { MediniClassicalLibraryView } from '../pages/MediniClassicalLibraryView';
+import { MediniHistoricalEventsView } from '../pages/MediniHistoricalEventsView';
+import { MediniVerificationCenterView } from '../pages/MediniVerificationCenterView';
+import { MediniSettingsPanel } from '../pages/MediniSettingsPanel';
+import type { MediniBackendHealth, MediniSettings } from '../types';
+
+function installInMemoryWindowAndStorage() {
+  const store = new Map<string, string>();
+  const mockStorage: Storage = {
+    get length() {
+      return store.size;
+    },
+    clear: () => store.clear(),
+    getItem: (key: string) => store.get(key) ?? null,
+    key: (index: number) => Array.from(store.keys())[index] ?? null,
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    setItem: (key: string, val: string) => {
+      store.set(key, String(val));
+    },
+  };
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: mockStorage,
+    configurable: true,
+    writable: true,
+  });
+  Object.defineProperty(globalThis, 'window', {
+    value: { localStorage: mockStorage, location: { hash: '' } },
+    configurable: true,
+    writable: true,
+  });
+}
+
+const DEFAULT_IN_SETTINGS: MediniSettings = {
+  ayanamsa: 'lahiri',
+  nodeMode: 'mean',
+  selectedCountryId: 'IN',
+  selectedRegionId: null,
+  referenceEpochYear: 2026,
+};
+
+const OFFLINE_HEALTH: MediniBackendHealth = {
+  storageMode: 'fallback_offline',
+  postgresConfigured: false,
+  mediniSchemaReady: false,
+  adminWritesEnabled: false,
+  checkedAtIso: '2026-01-01T00:00:00Z',
+  note: 'Offline store verified.',
+};
+
+describe('AV Medini Phase 10 — End-to-End Platform & Dual-Mode Integration Sign-Off', () => {
+  beforeEach(() => {
+    installInMemoryWindowAndStorage();
+  });
+
+  it('registers all 15 live AV Medini modules with zero leftover Phase placeholders', () => {
+    expect(MEDINI_MENUS).toHaveLength(15);
+    for (const item of MEDINI_MENUS) {
+      expect(item.phaseTarget).toContain('Active');
+    }
+
+    const expectedIds: MediniMenuId[] = [
+      'world-dashboard',
+      'global-events',
+      'india-analysis',
+      'country-analysis',
+      'geopolitical',
+      'economy-financial',
+      'weather-agriculture',
+      'eclipse-planetary-events',
+      'planetary-cycles',
+      'regional-analysis',
+      'annual-monthly-forecast',
+      'classical-library',
+      'historical-events',
+      'prediction-verification',
+      'data-sources-settings',
+    ];
+    expect(MEDINI_MENUS.map((m) => m.id)).toEqual(expectedIds);
+  });
+
+  it('preserves strict Dual-Mode storage isolation without altering Personal Astrology preferences', () => {
+    // Seed personal preference key first
+    localStorage.setItem(DUAL_MODE_STORAGE_KEYS.settings, JSON.stringify({ language: 'en', ayanamsa: 'lahiri' }));
+
+    expect(resolveInitialScreenState()).toBe('selector');
+    savePreferredMode('world');
+    expect(loadPreferredMode()).toBe('world');
+    expect(resolveInitialScreenState()).toBe('world');
+
+    savePreferredMode('personal');
+    expect(resolveInitialScreenState()).toBe('personal');
+
+    clearPreferredMode();
+    expect(resolveInitialScreenState()).toBe('selector');
+
+    // Personal settings remain intact across all mode operations
+    expect(JSON.parse(localStorage.getItem(DUAL_MODE_STORAGE_KEYS.settings) || '{}').ayanamsa).toBe('lahiri');
+  });
+
+  it('renders Mode Selector, full MediniApp shell, and every interactive view across all 15 sections without throwing', () => {
+    const selectorHtml = renderToStaticMarkup(
+      <LanguageProvider>
+        <AstrologyModeSelector
+          currentSavedMode={null}
+          theme="dark"
+          onToggleTheme={() => undefined}
+          onSelectMode={() => undefined}
+        />
+      </LanguageProvider>,
+    );
+    expect(selectorHtml).toContain('AV ASTRO VIBE');
+    expect(selectorHtml).toContain('PERSONAL ASTROLOGY');
+    expect(selectorHtml).toContain('WORLD ASTROLOGY');
+
+    const shellHtml = renderToStaticMarkup(
+      <LanguageProvider>
+        <MediniApp theme="light" onToggleTheme={() => undefined} onSwitchMode={() => undefined} />
+      </LanguageProvider>,
+    );
+    expect(shellHtml).toContain('AV MEDINI');
+    expect(shellHtml).toContain('SWITCH TO PERSONAL ASTROLOGY');
+    expect(shellHtml).toContain('Print / PDF');
+    for (const item of MEDINI_MENUS) {
+      expect(shellHtml).toContain(item.labelEn.replace(/&/g, '&amp;'));
+    }
+
+    const pages = [
+      <MediniWorldDashboard
+        key="wd"
+        settings={DEFAULT_IN_SETTINGS}
+        backendHealth={OFFLINE_HEALTH}
+        customCharts={[]}
+        experimentalRules={[]}
+        selectedContinent="all"
+        onSelectContinent={() => undefined}
+        onSelectCountry={() => undefined}
+        onNavigateMenu={() => undefined}
+        isHi={false}
+      />,
+      <MediniRuleAnalysisView key="ge" mode="global-events" settings={DEFAULT_IN_SETTINGS} experimentalRules={[]} onSelectCountry={() => undefined} isHi={false} />,
+      <MediniCountryChartsView
+        key="cc"
+        selectedCountryId="IN"
+        customCharts={[]}
+        onSelectCountry={() => undefined}
+        onAddCustomChart={() => undefined}
+        forceIndiaHeader={false}
+        isHi={false}
+      />,
+      <MediniEconomyComparisonView key="ec" settings={DEFAULT_IN_SETTINGS} isHi={false} />,
+      <MediniWeatherAgriComparisonView key="wa" settings={DEFAULT_IN_SETTINGS} isHi={false} />,
+      <MediniEclipsesEventsView key="ep" settings={DEFAULT_IN_SETTINGS} customCharts={[]} isHi={false} />,
+      <MediniPlanetaryCyclesView key="pc" settings={DEFAULT_IN_SETTINGS} customCharts={[]} isHi={false} />,
+      <MediniGeographyExplorer key="rg" selectedCountryId="IN" onSelectCountry={() => undefined} isHi={false} />,
+      <MediniForecastsView key="fc" settings={DEFAULT_IN_SETTINGS} experimentalRules={[]} isHi={false} />,
+      <MediniClassicalLibraryView key="cl" experimentalRules={[]} onAddExperimentalRule={() => undefined} isHi={false} />,
+      <MediniHistoricalEventsView key="he" selectedCountryId="IN" isHi={false} />,
+      <MediniVerificationCenterView key="vc" settings={DEFAULT_IN_SETTINGS} experimentalRules={[]} isHi={false} />,
+      <MediniSettingsPanel key="st" settings={DEFAULT_IN_SETTINGS} backendHealth={OFFLINE_HEALTH} onUpdateSettings={() => undefined} onReprobeBackend={() => undefined} isHi={false} />,
+    ];
+
+    for (const node of pages) {
+      const rendered = renderToStaticMarkup(node);
+      expect(rendered.length).toBeGreaterThan(100);
+    }
+  }, 15000);
+});

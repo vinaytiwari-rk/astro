@@ -15403,3 +15403,70 @@ h1, h2, h3, h4, .serif-heading {
   background: rgba(100, 116, 139, 0.18);
   color: #475569;
 }
+
+.av-medini-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--bg-card, #ffffff);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.av-medini-nav-btn:hover {
+  background: rgba(15, 118, 110, 0.08);
+  border-color: rgba(15, 118, 110, 0.35);
+}
+
+.av-medini-nav-btn.active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .av-medini-header {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .av-medini-main {
+    padding: 12px;
+  }
+
+  .av-medini-workspace-card {
+    padding: 14px;
+  }
+
+  .av-medini-workspace-title {
+    font-size: 18px;
+  }
+}
+
+@media print {
+  .av-medini-sidebar,
+  .av-medini-header-actions {
+    display: none !important;
+  }
+
+  .av-medini-shell {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .av-medini-main {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .av-medini-workspace-card,
+  .av-medini-info-box {
+    break-inside: avoid;
+    border-color: #cbd5e1 !important;
+  }
+}
