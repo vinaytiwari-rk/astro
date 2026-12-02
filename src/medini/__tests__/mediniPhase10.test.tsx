@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LanguageProvider } from '../../i18n/LanguageContext';
 import { MEDINI_MENUS, MediniApp, type MediniMenuId } from '../MediniApp';
+import { getWorldAtlasCountryShapes } from '../geography/worldAtlasGeometry';
 import { AstrologyModeSelector } from '../../modes/AstrologyModeSelector';
 import {
   DUAL_MODE_STORAGE_KEYS,
@@ -144,6 +145,11 @@ describe('AV Medini Phase 10 — End-to-End Platform & Dual-Mode Integration Sig
     expect(shellHtml).toContain('AV MEDINI');
     expect(shellHtml).toContain('SWITCH TO PERSONAL ASTROLOGY');
     expect(shellHtml).toContain('Print / PDF');
+    expect(shellHtml).toContain('Natural Earth 110m Vector Atlas');
+    const shapes = getWorldAtlasCountryShapes();
+    expect(shapes.length).toBeGreaterThanOrEqual(170);
+    expect(shapes.some((s) => s.countryId === 'IN')).toBe(true);
+    expect(shapes.some((s) => s.countryId === 'US')).toBe(true);
     for (const item of MEDINI_MENUS) {
       expect(shellHtml).toContain(item.labelEn.replace(/&/g, '&amp;'));
     }
