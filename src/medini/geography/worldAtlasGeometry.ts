@@ -28,6 +28,18 @@ const ISO_NUMERIC_TO_MEDINI_ID: Record<string, string> = {
   '710': 'ZA',
   '818': 'EG',
   '792': 'TR',
+  '376': 'IL',
+  '364': 'IR',
+  '586': 'PK',
+  '524': 'NP',
+  '050': 'BD',
+  '144': 'LK',
+  '064': 'BT',
+  '764': 'TH',
+  '804': 'UA',
+  '380': 'IT',
+  '724': 'ES',
+  '554': 'NZ',
 };
 
 export const CONTINENT_VIEWBOXES: Record<ContinentId | 'all', { x: number; y: number; w: number; h: number }> = {

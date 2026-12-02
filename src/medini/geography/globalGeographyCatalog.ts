@@ -73,6 +73,18 @@ export const MEDINI_COUNTRIES: MediniCountry[] = [
   makeCountry('ZA', 'ZA', 'ZAF', 'South Africa', 'दक्षिण अफ्रीका', 'africa', 'Pretoria', -25.7479, 28.2293, 'Africa/Johannesburg'),
   makeCountry('EG', 'EG', 'EGY', 'Egypt', 'मिस्र', 'africa', 'Cairo', 30.0444, 31.2357, 'Africa/Cairo'),
   makeCountry('TR', 'TR', 'TUR', 'Turkey', 'तुर्किये', 'asia', 'Ankara', 39.9334, 32.8597, 'Europe/Istanbul'),
+  makeCountry('IL', 'IL', 'ISR', 'Israel', 'इज़राइल', 'asia', 'Tel Aviv / Jerusalem', 32.0853, 34.7818, 'Asia/Jerusalem'),
+  makeCountry('IR', 'IR', 'IRN', 'Iran', 'ईरान', 'asia', 'Tehran', 35.6892, 51.389, 'Asia/Tehran'),
+  makeCountry('PK', 'PK', 'PAK', 'Pakistan', 'पाकिस्तान', 'asia', 'Islamabad / Karachi', 24.8607, 67.0011, 'Asia/Karachi'),
+  makeCountry('NP', 'NP', 'NPL', 'Nepal', 'नेपाल', 'asia', 'Kathmandu', 27.7172, 85.324, 'Asia/Kathmandu'),
+  makeCountry('BD', 'BD', 'BGD', 'Bangladesh', 'बांग्लादेश', 'asia', 'Dhaka', 23.8103, 90.4125, 'Asia/Dhaka'),
+  makeCountry('LK', 'LK', 'LKA', 'Sri Lanka', 'श्रीलंका', 'asia', 'Colombo', 6.9271, 79.8612, 'Asia/Colombo'),
+  makeCountry('BT', 'BT', 'BTN', 'Bhutan', 'भूटान', 'asia', 'Thimphu / Punakha', 27.4728, 89.639, 'Asia/Thimphu'),
+  makeCountry('TH', 'TH', 'THA', 'Thailand', 'थाईलैंड', 'asia', 'Bangkok', 13.7563, 100.5018, 'Asia/Bangkok'),
+  makeCountry('UA', 'UA', 'UKR', 'Ukraine', 'यूक्रेन', 'europe', 'Kyiv', 50.4501, 30.5234, 'Europe/Kyiv'),
+  makeCountry('IT', 'IT', 'ITA', 'Italy', 'इटली', 'europe', 'Rome', 41.9028, 12.4964, 'Europe/Rome'),
+  makeCountry('ES', 'ES', 'ESP', 'Spain', 'स्पेन', 'europe', 'Madrid', 40.4168, -3.7038, 'Europe/Madrid'),
+  makeCountry('NZ', 'NZ', 'NZL', 'New Zealand', 'न्यूज़ीलैंड', 'oceania', 'Wellington', -41.2865, 174.7762, 'Pacific/Auckland'),
 ];
 
 export const MEDINI_REGIONS: MediniRegionNode[] = [

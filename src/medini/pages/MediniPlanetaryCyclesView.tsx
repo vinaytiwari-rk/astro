@@ -79,18 +79,29 @@ export const MediniPlanetaryCyclesView: React.FC<MediniPlanetaryCyclesViewProps>
             </p>
           </div>
 
-          <label style={{ fontSize: '12px', fontWeight: 700 }}>
-            {isHi ? 'वर्ष:' : 'Year:'}{' '}
-            <input
-              type="number"
-              min={1900}
-              max={2100}
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value) || 2026)}
-              className="av-medini-input"
-              style={{ width: '90px' }}
-            />
-          </label>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <button type="button" className="av-medini-pill" onClick={() => setYear((y) => Math.max(1900, y - 1))}>
+              ← {year - 1}
+            </button>
+            <label style={{ fontSize: '12px', fontWeight: 700 }}>
+              {isHi ? 'वर्ष:' : 'Year:'}{' '}
+              <input
+                type="number"
+                min={1900}
+                max={2100}
+                value={year}
+                onChange={(e) => setYear(Number(e.target.value) || 2026)}
+                className="av-medini-input"
+                style={{ width: '90px' }}
+              />
+            </label>
+            <button type="button" className="av-medini-pill" onClick={() => setYear((y) => Math.min(2100, y + 1))}>
+              {year + 1} →
+            </button>
+            <span className="av-medini-pill is-active" style={{ fontSize: '11px' }}>
+              Cycle #{samvatsara.samvatsaraIndex + 1} / 60
+            </span>
+          </div>
         </div>
 
         {/* Jupiter / Saturn Cycles */}

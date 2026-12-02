@@ -15,6 +15,11 @@ import {
   computeLunationMultiCountryImpact,
   computeMundaneCabinetAndHouseBrief,
 } from '../classical/mundaneSignificationsCatalog';
+import {
+  evaluateLiveSkyTopicalDomains,
+  evaluateNationalVarshaAndMuntha,
+} from '../classical/liveTopicalMundaneEngine';
+import { MediniLiveSkyTopicalPanel } from '../components/MediniLiveSkyTopicalPanel';
 import { MediniMundaneSynthesisPanel } from '../components/MediniMundaneSynthesisPanel';
 import { AstrologyModeSelector } from '../../modes/AstrologyModeSelector';
 import {
@@ -199,6 +204,30 @@ describe('AV Medini Phase 10 — End-to-End Platform & Dual-Mode Integration Sig
     const synthHtml = renderToStaticMarkup(<MediniMundaneSynthesisPanel year={2026} settings={DEFAULT_IN_SETTINGS} isHi={false} />);
     expect(synthHtml).toContain('MUNDANE 12 HOUSES, PLANETARY CABINET, LUNATION MATRIX &amp; RULER COMPARISON');
     expect(synthHtml).toContain('1st House — Nation Body, Cabinet &amp; Public Health');
+
+    // Verify 30-nation border click mapping & live sky evaluation on 2011-03-11 Sendai Japan earthquake
+    expect(shapes.some((s) => s.countryId === 'IL')).toBe(true);
+    expect(shapes.some((s) => s.countryId === 'UA')).toBe(true);
+    expect(shapes.some((s) => s.countryId === 'NP')).toBe(true);
+
+    const japan2011Report = evaluateLiveSkyTopicalDomains({
+      utcMs: Date.parse('2011-03-11T05:46:24Z'),
+      countryId: 'JP',
+      settings: { ...DEFAULT_IN_SETTINGS, selectedCountryId: 'JP' },
+    });
+    expect(japan2011Report.weekdayName).toBe('Friday');
+    expect(japan2011Report.d9Placements.find((p) => p.bodyId === 'Saturn')?.nakshatraName).toBe('Hasta');
+    expect(japan2011Report.d9Placements.find((p) => p.bodyId === 'Mars')?.nakshatraName).toBe('Shatabhisha');
+    expect(japan2011Report.panchangAlerts.length).toBeGreaterThanOrEqual(2);
+    expect(japan2011Report.topicalDomains).toHaveLength(5);
+
+    const inVarsha = evaluateNationalVarshaAndMuntha({ countryId: 'IN', targetYear: 2026, settings: DEFAULT_IN_SETTINGS });
+    expect(inVarsha?.munthaHouseInMesha).toBeGreaterThanOrEqual(1);
+    expect(inVarsha?.munthaHouseInMesha).toBeLessThanOrEqual(12);
+
+    const liveSkyHtml = renderToStaticMarkup(<MediniLiveSkyTopicalPanel settings={DEFAULT_IN_SETTINGS} isHi={false} />);
+    expect(liveSkyHtml).toContain('LIVE SKY GRAHAS, D9 PANCHA-TATVA');
+    expect(liveSkyHtml).toContain('Jupiter–Saturn Synodic Cycle Meter');
     for (const item of MEDINI_MENUS) {
       expect(shellHtml).toContain(item.labelEn.replace(/&/g, '&amp;'));
     }

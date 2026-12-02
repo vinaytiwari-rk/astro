@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { RefreshCw, TrendingUp } from 'lucide-react';
 import { evaluateEconomyAndArghaComparison } from '../comparison/mediniComparisonEngine';
+import { computeGuruShaniSynodicStatus } from '../classical/liveTopicalMundaneEngine';
+import { computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
 import { MediniComparisonWorkbench } from '../components/MediniComparisonWorkbench';
 import {
   WORLD_BANK_MEDINI_INDICATORS,
@@ -39,6 +41,19 @@ export const MediniEconomyComparisonView: React.FC<MediniEconomyComparisonViewPr
       }),
     [year, settings, events, indicators],
   );
+
+  const guruShani = useMemo(() => {
+    const snap = computeMediniSnapshot({
+      utcMs: Date.UTC(year, 3, 14, 12, 0, 0),
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'UTC',
+      utcOffsetMinutes: 0,
+      ayanamsha: settings.ayanamsa,
+      nodeMode: settings.nodeMode,
+    });
+    return computeGuruShaniSynodicStatus(snap);
+  }, [year, settings]);
 
   async function handleRefreshMacro() {
     setIsSyncing(true);
@@ -107,6 +122,8 @@ export const MediniEconomyComparisonView: React.FC<MediniEconomyComparisonViewPr
               <div><strong>Mesha Sankranti Lagna:</strong> {brief.meshaLagnaSign}</div>
               <div><strong>2nd House (Treasury / Trade):</strong> {brief.treasurySecondHouseSign} (Lord: {brief.treasurySecondLord})</div>
               <div><strong>11th House (Gains / Supply):</strong> {brief.gainsEleventhHouseSign} (Lord: {brief.gainsEleventhLord})</div>
+              <div><strong>Guru–Shani Cycle:</strong> {guruShani.angularSeparationDeg}° ({guruShani.cycleProgressPct}% · {isHi ? guruShani.phaseLabelHi : guruShani.phaseLabelEn})</div>
+              <div><strong>Classical Sectors:</strong> Gold (Sun/Jup) · Grains (Jupiter in {guruShani.jupiterSign}) · Crude/Metals (Saturn in {guruShani.saturnSign}{guruShani.saturnRetrograde ? ' R' : ''}) · Silver (Moon/Venus)</div>
               <div><strong>BS-ARGHA-01 Audit:</strong> {brief.arghaRuleEvalSummary}</div>
             </div>
           </div>

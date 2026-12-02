@@ -1,14 +1,14 @@
 {
-  "version": "2.0.0",
-  "buildCode": 7,
+  "version": "2.1.0",
+  "buildCode": 8,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-02",
-  "title": "AV Astro Vibe v2.0.0",
+  "title": "AV Astro Vibe v2.1.0",
   "notes": [
+    "AV Medini v2.1.0: 30+ Nation Charts, Live Sky D1/D9 Pancha-Tatva Matrix, Panchang Yogas, Varsha/Muntha, Guru-Shani Cycle & 2011 Earthquake Case Study",
     "Dual Astrology Platform (Personal Astrology + AV Medini World Astrology), Complete Natural Earth Atlas with India J&K/Ladakh & Country/State/City Search, 12 Mundane Houses, Planetary Cabinet & Mobile OTA Updates",
     "Natal Chart Integrated Oracle with Question Execution & Micro-Analysis, Reliable In-App Updater, DD-MM-YYYY Dates & Mobile Parity",
-    "Actual Life Events Diary for Android, with profile-specific local records, search, filtering, edit and delete.",
-    "Planetary Relationship Explorer: conjunctions, aspects, dispositor chain, divisional comparison and natural friendship"
+    "Actual Life Events Diary for Android, with profile-specific local records, search, filtering, edit and delete."
   ],
   "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/latest/download/av-astro-vibe.apk",
   "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/latest"

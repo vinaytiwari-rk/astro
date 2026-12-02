@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Compass, Layers, ShieldAlert } from 'lucide-react';
 import { evaluateMediniClassicalRules } from '../classical/mediniRuleEngine';
+import { MediniLiveSkyTopicalPanel } from '../components/MediniLiveSkyTopicalPanel';
 import { MediniMundaneSynthesisPanel } from '../components/MediniMundaneSynthesisPanel';
 import { MediniRuleAuditPanel } from '../components/MediniRuleAuditPanel';
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
@@ -134,6 +135,8 @@ export const MediniRuleAnalysisView: React.FC<MediniRuleAnalysisViewProps> = ({
 
         <MediniRuleAuditPanel report={auditReport} isHi={isHi} />
       </div>
+
+      <MediniLiveSkyTopicalPanel settings={settings} isHi={isHi} />
 
       <MediniMundaneSynthesisPanel year={year} settings={settings} isHi={isHi} />
     </div>
