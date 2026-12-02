@@ -19,9 +19,12 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LANGUAGE_LABELS, type AppLanguage } from '../i18n/translations';
+import { MediniChartConsole } from './components/MediniChartConsole';
 import { MediniClassicalLibraryView } from './pages/MediniClassicalLibraryView';
 import { MediniCountryChartsView } from './pages/MediniCountryChartsView';
+import { MediniEclipsesEventsView } from './pages/MediniEclipsesEventsView';
 import { MediniGeographyExplorer } from './pages/MediniGeographyExplorer';
+import { MediniPlanetaryCyclesView } from './pages/MediniPlanetaryCyclesView';
 import { MediniSettingsPanel } from './pages/MediniSettingsPanel';
 import { MediniWorldDashboard } from './pages/MediniWorldDashboard';
 import {
@@ -75,8 +78,8 @@ export const MEDINI_MENUS: MediniNavItem[] = [
   { id: 'geopolitical', labelEn: 'Geopolitical Analysis', labelHi: 'भू-राजनीतिक विश्लेषण', scopeSummary: 'Classical indications alongside historical diplomatic & election records', phaseTarget: 'Phase 5–7', icon: <Compass size={15} /> },
   { id: 'economy-financial', labelEn: 'Economy & Financial Analysis', labelHi: 'अर्थव्यवस्था व वित्तीय विश्लेषण', scopeSummary: 'Commodities (Argha-Kanda) & official macroeconomic comparison', phaseTarget: 'Phase 6–7', icon: <TrendingUp size={15} /> },
   { id: 'weather-agriculture', labelEn: 'Weather & Agriculture', labelHi: 'मौसम व कृषि', scopeSummary: 'Samhita rainfall/crop rules compared vs IMD/NOAA datasets', phaseTarget: 'Phase 6–7', icon: <Sprout size={15} /> },
-  { id: 'eclipse-planetary-events', labelEn: 'Eclipse & Planetary Events', labelHi: 'ग्रहण व खगोलीय घटनाएँ', scopeSummary: 'Solar/Lunar eclipses, Graha Yuddha, planetary rise/set & comets', phaseTarget: 'Phase 4', icon: <Sun size={15} /> },
-  { id: 'planetary-cycles', labelEn: 'Planetary Cycles', labelHi: 'ग्रह चक्र', scopeSummary: 'Jupiter/Saturn cycles, Mesha & Monthly Sankranti, Samvatsara cycles', phaseTarget: 'Phase 4', icon: <Calendar size={15} /> },
+  { id: 'eclipse-planetary-events', labelEn: 'Eclipse & Planetary Events', labelHi: 'ग्रहण व खगोलीय घटनाएँ', scopeSummary: 'Solar/Lunar eclipses, Graha Yuddha, planetary rise/set & comets', phaseTarget: 'Active (Phase 4)', icon: <Sun size={15} /> },
+  { id: 'planetary-cycles', labelEn: 'Planetary Cycles', labelHi: 'ग्रह चक्र', scopeSummary: 'Jupiter/Saturn cycles, Mesha & Monthly Sankranti, Samvatsara cycles', phaseTarget: 'Active (Phase 4)', icon: <Calendar size={15} /> },
   { id: 'regional-analysis', labelEn: 'Regional Analysis', labelHi: 'क्षेत्रीय विश्लेषण', scopeSummary: 'Continent, State/Province, District/County & Coastal/Border zones', phaseTarget: 'Active (Phase 3)', icon: <MapPin size={15} /> },
   { id: 'annual-monthly-forecast', labelEn: 'Annual & Monthly Forecast', labelHi: 'वार्षिक व मासिक पूर्वानुमान', scopeSummary: 'Structured immutable forecast snapshots & exportable reports', phaseTarget: 'Phase 8', icon: <Calendar size={15} /> },
   { id: 'classical-library', labelEn: 'Classical Research Library', labelHi: 'शास्त्रीय ग्रंथ पुस्तकालय', scopeSummary: 'Verified Brihat Samhita & classical Samhita rule registry', phaseTarget: 'Active (Phase 3)', icon: <BookOpen size={15} /> },
@@ -243,36 +246,80 @@ export const MediniApp: React.FC<MediniAppProps> = ({
 
         <main className="av-medini-main" role="main">
           {activeMenu === 'world-dashboard' && (
-            <MediniWorldDashboard
+            <div className="av-medini-stack">
+              <MediniWorldDashboard
+                settings={mediniSettings}
+                backendHealth={backendHealth}
+                customCharts={customCharts}
+                experimentalRules={experimentalRules}
+                selectedContinent={selectedContinent}
+                onSelectContinent={setSelectedContinent}
+                onSelectCountry={handleSelectCountry}
+                onNavigateMenu={(menuId) => setActiveMenu(menuId as MediniMenuId)}
+                isHi={isHi}
+              />
+              <MediniChartConsole
+                settings={mediniSettings}
+                customCharts={customCharts}
+                initialKind="mesha_sankranti"
+                isHi={isHi}
+              />
+            </div>
+          )}
+
+          {(activeMenu === 'india-analysis' || activeMenu === 'country-analysis') && (
+            <div className="av-medini-stack">
+              <MediniCountryChartsView
+                selectedCountryId={mediniSettings.selectedCountryId}
+                customCharts={customCharts}
+                onSelectCountry={handleSelectCountry}
+                onAddCustomChart={(cand) => setCustomCharts(addCustomCountryChart(cand))}
+                forceIndiaHeader={activeMenu === 'india-analysis'}
+                isHi={isHi}
+              />
+              <MediniChartConsole
+                settings={
+                  activeMenu === 'india-analysis'
+                    ? { ...mediniSettings, selectedCountryId: 'IN' }
+                    : mediniSettings
+                }
+                customCharts={customCharts}
+                initialKind="country_chart"
+                isHi={isHi}
+              />
+            </div>
+          )}
+
+          {activeMenu === 'eclipse-planetary-events' && (
+            <MediniEclipsesEventsView
               settings={mediniSettings}
-              backendHealth={backendHealth}
               customCharts={customCharts}
-              experimentalRules={experimentalRules}
-              selectedContinent={selectedContinent}
-              onSelectContinent={setSelectedContinent}
-              onSelectCountry={handleSelectCountry}
-              onNavigateMenu={(menuId) => setActiveMenu(menuId as MediniMenuId)}
               isHi={isHi}
             />
           )}
 
-          {(activeMenu === 'india-analysis' || activeMenu === 'country-analysis') && (
-            <MediniCountryChartsView
-              selectedCountryId={mediniSettings.selectedCountryId}
+          {activeMenu === 'planetary-cycles' && (
+            <MediniPlanetaryCyclesView
+              settings={mediniSettings}
               customCharts={customCharts}
-              onSelectCountry={handleSelectCountry}
-              onAddCustomChart={(cand) => setCustomCharts(addCustomCountryChart(cand))}
-              forceIndiaHeader={activeMenu === 'india-analysis'}
               isHi={isHi}
             />
           )}
 
           {activeMenu === 'regional-analysis' && (
-            <MediniGeographyExplorer
-              selectedCountryId={mediniSettings.selectedCountryId}
-              onSelectCountry={handleSelectCountry}
-              isHi={isHi}
-            />
+            <div className="av-medini-stack">
+              <MediniGeographyExplorer
+                selectedCountryId={mediniSettings.selectedCountryId}
+                onSelectCountry={handleSelectCountry}
+                isHi={isHi}
+              />
+              <MediniChartConsole
+                settings={mediniSettings}
+                customCharts={customCharts}
+                initialKind="regional_chart"
+                isHi={isHi}
+              />
+            </div>
           )}
 
           {activeMenu === 'classical-library' && (
@@ -298,6 +345,8 @@ export const MediniApp: React.FC<MediniAppProps> = ({
           {activeMenu !== 'world-dashboard' &&
             activeMenu !== 'india-analysis' &&
             activeMenu !== 'country-analysis' &&
+            activeMenu !== 'eclipse-planetary-events' &&
+            activeMenu !== 'planetary-cycles' &&
             activeMenu !== 'regional-analysis' &&
             activeMenu !== 'classical-library' &&
             activeMenu !== 'data-sources-settings' && (
