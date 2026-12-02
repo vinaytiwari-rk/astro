@@ -12,7 +12,9 @@ interface ResearchNavTabsProps {
     | 'rule-testing-centre'
     | 'dasha-transit-lab'
     | 'muhurta-research-centre'
-    | 'matching-research-lab';
+    | 'matching-research-lab'
+    | 'kundli-comparison'
+    | 'calculation-audit';
   onNavigate: (view: string, sub?: string) => void;
   printTitle: string;
 }
@@ -30,6 +32,8 @@ const RESEARCH_TABS: Array<{
   { view: 'dasha-transit-lab', labelEn: '6. Dasha & Transit Lab', labelHi: '6. दशा-गोचर लैब' },
   { view: 'muhurta-research-centre', labelEn: '7. Muhurta Centre', labelHi: '7. पंचांग-मुहूर्त' },
   { view: 'matching-research-lab', labelEn: '8. Matching Lab', labelHi: '8. मिलान शोध' },
+  { view: 'kundli-comparison', labelEn: '9. Chart Compare', labelHi: '9. कुंडली तुलना' },
+  { view: 'calculation-audit', labelEn: '10. Calc Audit', labelHi: '10. गणना ऑडिट' },
 ];
 
 export const ResearchNavTabs: React.FC<ResearchNavTabsProps> = ({

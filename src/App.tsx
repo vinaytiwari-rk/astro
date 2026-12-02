@@ -16,7 +16,8 @@ import { MobileAppHome } from './components/mobile/MobileAppHome';
 import { MobileKundliScreen } from './components/mobile/MobileKundliScreen';
 import { MobileSplashOverlay } from './components/mobile/MobileSplashOverlay';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
-import { ViewErrorBoundary } from './components/common/ViewErrorBoundary';
+import { ViewErrorBoundary, type ErrorBoundaryDiagnostics } from './components/common/ViewErrorBoundary';
+import { BugReportModal } from './components/common/BugReportModal';
 import { AppUpdateModal } from './components/common/AppUpdateModal';
 import { checkForAppUpdate, type UpdateCheckResult } from './utils/appUpdater';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
@@ -80,6 +81,9 @@ const RuleTestingCentreView = React.lazy(() => import('./components/research/Rul
 const DashaTransitLabView = React.lazy(() => import('./components/research/DashaTransitLabView').then(m => ({ default: m.DashaTransitLabView })));
 const MuhurtaResearchCentreView = React.lazy(() => import('./components/research/MuhurtaResearchCentreView').then(m => ({ default: m.MuhurtaResearchCentreView })));
 const MatchingResearchLabView = React.lazy(() => import('./components/research/MatchingResearchLabView').then(m => ({ default: m.MatchingResearchLabView })));
+const KundliComparisonView = React.lazy(() => import('./components/research/KundliComparisonView').then(m => ({ default: m.KundliComparisonView })));
+const CalculationAuditView = React.lazy(() => import('./components/research/CalculationAuditView').then(m => ({ default: m.CalculationAuditView })));
+const BackupRestoreModal = React.lazy(() => import('./components/BackupRestoreModal').then(m => ({ default: m.BackupRestoreModal })));
 import { DropdownNavHeader } from './components/layout/DropdownNavHeader';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { MobileNavDrawer } from './components/layout/MobileNavDrawer';
@@ -87,7 +91,7 @@ import {
   createNowPrashnaInput,
   DEFAULT_SETTINGS,
 } from './data/cities';
-import { LanguageProvider } from './i18n/LanguageContext';
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { type AppLanguage, LANGUAGE_LABELS } from './i18n/translations';
 
 const STORAGE_PROFILES_KEY = 'jyotish_hora_profiles_v1';
@@ -173,33 +177,36 @@ function loadStoredSettings(): CalcSettings {
   return DEFAULT_SETTINGS;
 }
 
-const ViewLoadingFallback: React.FC = () => (
-  <div
-    style={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: '60vh',
-      gap: '16px',
-      color: '#64748b',
-    }}
-  >
+const ViewLoadingFallback: React.FC = () => {
+  const { t } = useLanguage();
+  return (
     <div
       style={{
-        width: '40px',
-        height: '40px',
-        border: '3px solid #e2e8f0',
-        borderTopColor: '#2563eb',
-        borderRadius: '50%',
-        animation: 'spin 0.8s linear infinite',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '60vh',
+        gap: '16px',
+        color: '#64748b',
       }}
-    />
-    <div style={{ fontSize: '13px', fontWeight: 600 }}>
-      गणना मॉड्यूल लोड हो रहा है... (Loading Module...)
+    >
+      <div
+        style={{
+          width: '40px',
+          height: '40px',
+          border: '3px solid #e2e8f0',
+          borderTopColor: '#2563eb',
+          borderRadius: '50%',
+          animation: 'spin 0.8s linear infinite',
+        }}
+      />
+      <div style={{ fontSize: '13px', fontWeight: 600 }}>
+        {t.loadingModule}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export function App() {
   const [profiles, setProfiles] = useState<BirthInput[]>(loadStoredProfiles);
@@ -234,6 +241,9 @@ export function App() {
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateState, setUpdateState] = useState<UpdateCheckResult | null>(null);
+  const [bugReportOpen, setBugReportOpen] = useState(false);
+  const [bugDiagnostics, setBugDiagnostics] = useState<ErrorBoundaryDiagnostics | null>(null);
+  const [backupRestoreOpen, setBackupRestoreOpen] = useState(false);
 
   const runUpdateCheck = async (openModal = false) => {
     if (openModal) setUpdateModalOpen(true);
@@ -503,6 +513,7 @@ export function App() {
       'rashifal', 'astro_tools', 'parashara-workstation', 'software-suite', 'workstation',
       'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
       'dasha-transit-lab', 'muhurta-research-centre', 'matching-research-lab',
+      'kundli-comparison', 'calculation-audit',
     ]);
     if (!validRenderedViews.has(target)) {
       target = 'home';
@@ -525,7 +536,7 @@ export function App() {
     const applyHash = () => {
       const raw = window.location.hash.replace(/^#\/?/, '').trim();
       if (raw) {
-        const [viewPart, subPart] = raw.split(/[?\/]/);
+        const [viewPart, subPart] = raw.split(/[?/]/);
         const subParam = subPart ? subPart.replace(/^sub=/, '') : undefined;
         navigateTo(viewPart, subParam);
       }
@@ -677,7 +688,14 @@ export function App() {
         {/* View Router Shell */}
         <div className="workspace-shell">
           <main className={currentView === 'workstation' ? 'main-content is-av-desktop' : 'main-content'}>
-            <ViewErrorBoundary viewKey={currentView} onResetHome={() => navigateTo('home')}>
+            <ViewErrorBoundary
+              viewKey={currentView}
+              onResetHome={() => navigateTo('home')}
+              onReportBug={(diag) => {
+                setBugDiagnostics(diag);
+                setBugReportOpen(true);
+              }}
+            >
             <React.Suspense fallback={<ViewLoadingFallback />}>
             {currentView === 'home' && (
               isMobile ? (
@@ -1128,6 +1146,23 @@ export function App() {
               />
             )}
 
+            {currentView === 'kundli-comparison' && (
+              <KundliComparisonView
+                chart={chart}
+                activeInput={activeInput}
+                profiles={profiles}
+                settings={settings}
+                onNavigate={navigateTo}
+              />
+            )}
+
+            {currentView === 'calculation-audit' && (
+              <CalculationAuditView
+                chart={chart}
+                onNavigate={navigateTo}
+              />
+            )}
+
             {(currentView === 'parashara-workstation' || currentView === 'software-suite') && (
               <ParasharaKalaWorkstationPanel
                 natalChart={chart}
@@ -1186,8 +1221,46 @@ export function App() {
                 setSettingsOpen(false);
                 void runUpdateCheck(true);
               }}
+              onReportBug={() => {
+                setSettingsOpen(false);
+                setBugDiagnostics(null);
+                setBugReportOpen(true);
+              }}
+              onOpenBackupRestore={() => {
+                setSettingsOpen(false);
+                setBackupRestoreOpen(true);
+              }}
             />
           )}
+
+          {backupRestoreOpen && (
+            <BackupRestoreModal
+              open={backupRestoreOpen}
+              onClose={() => setBackupRestoreOpen(false)}
+              profiles={profiles}
+              activeProfileId={activeId}
+              settings={settings}
+              theme={theme}
+              onRestoreComplete={(restored) => {
+                setProfiles(restored.profiles);
+                setActiveId(restored.activeId);
+                setSettings(restored.settings);
+                setTheme(restored.theme);
+                setLanguage(restored.language);
+              }}
+            />
+          )}
+
+          <BugReportModal
+            open={bugReportOpen}
+            onClose={() => {
+              setBugReportOpen(false);
+              setBugDiagnostics(null);
+            }}
+            currentView={currentView}
+            settings={settings}
+            initialDiagnostics={bugDiagnostics}
+          />
 
           <AppUpdateModal
             open={updateModalOpen}

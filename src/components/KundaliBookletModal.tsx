@@ -204,8 +204,93 @@ export const KundaliBookletModal: React.FC<KundaliBookletModalProps> = ({
           </div>
         </div>
 
-        {/* Unified Print Sheet Designer */}
+        {/* Unified Print Sheet Designer + Modular Report Builder Presets */}
         <div className="no-print av-print-picker">
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', width: '100%', marginBottom: '6px' }}>
+            <strong className="av-print-picker-lbl">
+              {isHi ? 'रिपोर्ट बिल्डर प्रीसेट:' : 'Report Presets:'}
+            </strong>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() =>
+                setPrintSections({
+                  coverBasics: true,
+                  coreCharts: true,
+                  strengthsDasha: true,
+                  shadPhala: true,
+                  monthlyVarsha: true,
+                  yogasDoshas: true,
+                  lifeBranches: true,
+                  remediesVarsha: true,
+                  patrikaEdition: true,
+                  vargaFolios: true,
+                })
+              }
+            >
+              {isHi ? 'संपूर्ण पत्रिका (All)' : 'Full Brihat Patrika'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() =>
+                setPrintSections({
+                  coverBasics: true,
+                  coreCharts: true,
+                  strengthsDasha: true,
+                  shadPhala: false,
+                  monthlyVarsha: false,
+                  yogasDoshas: false,
+                  lifeBranches: false,
+                  remediesVarsha: false,
+                  patrikaEdition: false,
+                  vargaFolios: false,
+                })
+              }
+            >
+              {isHi ? 'कुंडली व दशा सार' : 'Charts & Dasha Focus'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() =>
+                setPrintSections({
+                  coverBasics: true,
+                  coreCharts: true,
+                  strengthsDasha: false,
+                  shadPhala: false,
+                  monthlyVarsha: false,
+                  yogasDoshas: true,
+                  lifeBranches: true,
+                  remediesVarsha: true,
+                  patrikaEdition: true,
+                  vargaFolios: false,
+                })
+              }
+            >
+              {isHi ? 'फलादेश व उपाय विशेष' : 'Predictions & Remedies'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() =>
+                setPrintSections({
+                  coverBasics: true,
+                  coreCharts: false,
+                  strengthsDasha: false,
+                  shadPhala: false,
+                  monthlyVarsha: false,
+                  yogasDoshas: false,
+                  lifeBranches: false,
+                  remediesVarsha: false,
+                  patrikaEdition: false,
+                  vargaFolios: false,
+                })
+              }
+            >
+              {isHi ? 'न्यूनतम कवर शीट' : 'Cover Only'}
+            </button>
+          </div>
           <strong className="av-print-picker-lbl">
             {isHi ? 'प्रिंट पृष्ठ चुनें:' : 'Print Sections:'}
           </strong>

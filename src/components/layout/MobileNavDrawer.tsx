@@ -183,6 +183,8 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       icon: <Heart size={16} />,
       items: [
         { view: 'matching-research-lab', labelEn: 'Kundali Matching & Dasha Sync Research', labelHi: 'कुंडली तुलना व दशा-सिंक शोध', icon: <Heart size={15} />, badge: 'Lab' },
+        { view: 'kundli-comparison', labelEn: 'Kundli Comparison Studio (2 Charts)', labelHi: 'द्वि-कुंडली तुलना स्टूडियो', icon: <Compass size={15} />, badge: 'Studio' },
+        { view: 'calculation-audit', labelEn: 'Astro Calculation Audit Center', labelHi: 'ज्योतिषीय गणना ऑडिट केंद्र', icon: <Compass size={15} />, badge: 'Audit' },
         { view: 'muhurta-research-centre', labelEn: 'Advanced Panchang & Muhurta Centre', labelHi: 'उन्नत पंचांग व मुहूर्त केंद्र', icon: <Calendar size={15} />, badge: 'Lab' },
         { view: 'marriage-matching', sub: 'ashtakoota', labelEn: 'Kundali Milan & Vivaha Muhurta', labelHi: 'कुण्डली मिलान व विवाह मुहूर्त (३६ गुण)', icon: <Heart size={15} /> },
         { view: 'daily-panchanga', labelEn: 'Daily Panchang & Hora Table', labelHi: 'दैनिक पंचांग व चौघड़िया', icon: <Calendar size={15} /> },

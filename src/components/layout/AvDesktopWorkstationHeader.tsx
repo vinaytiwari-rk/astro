@@ -467,13 +467,15 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
 
                 {renderAccordionSection('tool_compat', isHi ? 'कुंडली मिलान व संबंध शोध' : 'Compatibility & Matching Research', [
                   { label: isHi ? 'गहन कुंडली तुलना व दशा-सिंक लैब' : 'Deep Kundali Comparison & Dasha Sync Lab', badge: 'Phase 3', badgeColor: '#0ea5e9', highlight: true, onClick: () => onNavigate('matching-research-lab') },
+                  { label: isHi ? 'सामान्य द्वि-कुंडली तुलना स्टूडियो' : 'Kundli Comparison Studio (Any 2 Charts)', badge: 'Compare', badgeColor: '#6366f1', onClick: () => onNavigate('kundli-comparison') },
                   { label: isHi ? 'अष्टकूट गुण मिलान (36 गुण)' : '36-Guna Milan (Ashtakoota Matching)', onClick: () => onNavigate('marriage-matching', 'ashtakoota') },
                   { label: isHi ? 'दश कूट मिलान (10 Poruthams)' : '10-Porutham South Indian Matching', onClick: () => onNavigate('marriage-matching', 'dashakoota') },
                   { label: isHi ? 'युगल गोचर व संयुक्त कुंडली' : 'Partner Transits & Composite Chart', onClick: () => onNavigate('synastry') },
                 ])}
 
-                {renderAccordionSection('tool_verify', isHi ? 'अन्य ज्योतिष उपकरण व फ़ीड' : 'Tools, Feed & Client Records', [
-                  { label: isHi ? 'दैनिक व साप्ताहिक लाइव राशिफल फ़ीड' : 'Live Daily & Weekly Horoscope Feed', highlight: true, onClick: () => onNavigate('rashifal') },
+                {renderAccordionSection('tool_verify', isHi ? 'गणना ऑडिट, बैकअप व उपकरण' : 'Calculation Audit & Client Tools', [
+                  { label: isHi ? 'खगोलीय व गणितीय गणना ऑडिट केंद्र' : 'Astro Calculation Audit Center (Invariants)', badge: 'Audit', badgeColor: '#059669', highlight: true, onClick: () => onNavigate('calculation-audit') },
+                  { label: isHi ? 'दैनिक व साप्ताहिक लाइव राशिफल फ़ीड' : 'Live Daily & Weekly Horoscope Feed', onClick: () => onNavigate('rashifal') },
                   { label: isHi ? 'शिशु नामकरण व नामाक्षर' : 'Newborn Baby Names & Nakshatra', onClick: () => onNavigate('baby-names') },
                   { label: isHi ? 'जन्म समय संशोधन (BTR Engine)' : 'Birth Time Rectification (BTR Engine)', onClick: () => onNavigate('btr') },
                   { label: isHi ? 'परामर्श डायरी व क्लाइंट नोट्स' : 'Client Consultation Diary', onClick: () => onNavigate('client-diary') },
