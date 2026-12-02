@@ -15250,3 +15250,156 @@ h1, h2, h3, h4, .serif-heading {
     max-height: 220px;
   }
 }
+
+.av-medini-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.av-medini-dashboard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.av-medini-quick-country-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.av-medini-map-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle, #f8fafc);
+  border: 1px solid var(--border, #e2e8f0);
+}
+
+.av-medini-map-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.av-medini-map-title {
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.av-medini-continent-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.av-medini-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--bg-card, #ffffff);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.av-medini-pill.is-active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+.av-medini-pill.is-static {
+  cursor: default;
+  font-size: 10.5px;
+}
+
+.av-medini-world-svg {
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  display: block;
+  border-radius: 10px;
+}
+
+.av-medini-stat-num {
+  font-size: 26px;
+  font-weight: 900;
+  color: #0f766e;
+  margin: 4px 0;
+}
+
+.av-medini-action-link {
+  width: fit-content;
+  margin-top: 4px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  background: rgba(15, 118, 110, 0.08);
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.av-medini-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.av-medini-input,
+.av-medini-input-select {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--bg-card, #ffffff);
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+.av-medini-rule-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.av-medini-rule-badge.is-verified {
+  background: rgba(5, 150, 105, 0.14);
+  color: #059669;
+}
+
+.av-medini-rule-badge.is-interp {
+  background: rgba(2, 132, 199, 0.14);
+  color: #0284c7;
+}
+
+.av-medini-rule-badge.is-experimental {
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+}
+
+.av-medini-rule-badge.is-retired {
+  background: rgba(100, 116, 139, 0.18);
+  color: #475569;
+}

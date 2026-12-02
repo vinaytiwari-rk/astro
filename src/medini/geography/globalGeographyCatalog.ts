@@ -1,0 +1,168 @@
+import { searchCities, type CityEntry } from '../../data/cities';
+import type { ContinentId, MediniCountry, MediniRegionNode, MediniRegionType } from '../types';
+
+export const MEDINI_CONTINENTS: Array<{
+  id: ContinentId;
+  nameEn: string;
+  nameHi: string;
+  latitude: number;
+  longitude: number;
+}> = [
+  { id: 'asia', nameEn: 'Asia', nameHi: 'एशिया', latitude: 34.0479, longitude: 100.6197 },
+  { id: 'europe', nameEn: 'Europe', nameHi: 'यूरोप', latitude: 54.526, longitude: 15.2551 },
+  { id: 'north_america', nameEn: 'North America', nameHi: 'उत्तरी अमेरिका', latitude: 54.526, longitude: -105.2551 },
+  { id: 'south_america', nameEn: 'South America', nameHi: 'दक्षिणी अमेरिका', latitude: -8.7832, longitude: -55.4915 },
+  { id: 'africa', nameEn: 'Africa', nameHi: 'अफ्रीका', latitude: -8.7832, longitude: 34.5085 },
+  { id: 'oceania', nameEn: 'Oceania', nameHi: 'ओशिनिया', latitude: -25.2744, longitude: 133.7751 },
+];
+
+export function projectLonLatToSvg(lat: number, lon: number): { x: number; y: number } {
+  const clampedLon = Math.max(-180, Math.min(180, lon));
+  const clampedLat = Math.max(-85, Math.min(85, lat));
+  const x = ((clampedLon + 180) / 360) * 1000;
+  const y = ((90 - clampedLat) / 180) * 500;
+  return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
+}
+
+function makeCountry(
+  countryId: string,
+  isoAlpha2: string,
+  isoAlpha3: string,
+  nameEn: string,
+  nameHi: string,
+  continent: ContinentId,
+  capitalCity: string,
+  latitude: number,
+  longitude: number,
+  primaryTimezone: string
+): MediniCountry {
+  const { x, y } = projectLonLatToSvg(latitude, longitude);
+  return {
+    countryId,
+    isoAlpha2,
+    isoAlpha3,
+    nameEn,
+    nameHi,
+    continent,
+    capitalCity,
+    latitude,
+    longitude,
+    primaryTimezone,
+    sourceName: 'UN M49 / IANA Timezone Database',
+    svgX: x,
+    svgY: y,
+  };
+}
+
+export const MEDINI_COUNTRIES: MediniCountry[] = [
+  makeCountry('IN', 'IN', 'IND', 'India', 'भारत', 'asia', 'New Delhi', 28.6139, 77.209, 'Asia/Kolkata'),
+  makeCountry('US', 'US', 'USA', 'United States', 'संयुक्त राज्य अमेरिका', 'north_america', 'Washington, D.C.', 38.9072, -77.0369, 'America/New_York'),
+  makeCountry('GB', 'GB', 'GBR', 'United Kingdom', 'यूनाइटेड किंगडम', 'europe', 'London', 51.5074, -0.1278, 'Europe/London'),
+  makeCountry('CN', 'CN', 'CHN', 'China', 'चीन', 'asia', 'Beijing', 39.9042, 116.4074, 'Asia/Shanghai'),
+  makeCountry('JP', 'JP', 'JPN', 'Japan', 'जापान', 'asia', 'Tokyo', 35.6762, 139.6503, 'Asia/Tokyo'),
+  makeCountry('RU', 'RU', 'RUS', 'Russia', 'रूस', 'europe', 'Moscow', 55.7558, 37.6173, 'Europe/Moscow'),
+  makeCountry('DE', 'DE', 'DEU', 'Germany', 'जर्मनी', 'europe', 'Berlin', 52.52, 13.405, 'Europe/Berlin'),
+  makeCountry('FR', 'FR', 'FRA', 'France', 'फ़्रांस', 'europe', 'Paris', 48.8566, 2.3522, 'Europe/Paris'),
+  makeCountry('BR', 'BR', 'BRA', 'Brazil', 'ब्राज़ील', 'south_america', 'Brasília', -15.7975, -47.8919, 'America/Sao_Paulo'),
+  makeCountry('AU', 'AU', 'AUS', 'Australia', 'ऑस्ट्रेलिया', 'oceania', 'Canberra', -35.2809, 149.13, 'Australia/Sydney'),
+  makeCountry('CA', 'CA', 'CAN', 'Canada', 'कनाडा', 'north_america', 'Ottawa', 45.4215, -75.6972, 'America/Toronto'),
+  makeCountry('SA', 'SA', 'SAU', 'Saudi Arabia', 'सऊदी अरब', 'asia', 'Riyadh', 24.7136, 46.6753, 'Asia/Riyadh'),
+  makeCountry('AE', 'AE', 'ARE', 'United Arab Emirates', 'संयुक्त अरब अमीरात', 'asia', 'Abu Dhabi', 24.4539, 54.3773, 'Asia/Dubai'),
+  makeCountry('SG', 'SG', 'SGP', 'Singapore', 'सिंगापुर', 'asia', 'Singapore', 1.3521, 103.8198, 'Asia/Singapore'),
+  makeCountry('ID', 'ID', 'IDN', 'Indonesia', 'इंडोनेशिया', 'asia', 'Jakarta', -6.2088, 106.8456, 'Asia/Jakarta'),
+  makeCountry('ZA', 'ZA', 'ZAF', 'South Africa', 'दक्षिण अफ्रीका', 'africa', 'Pretoria', -25.7479, 28.2293, 'Africa/Johannesburg'),
+  makeCountry('EG', 'EG', 'EGY', 'Egypt', 'मिस्र', 'africa', 'Cairo', 30.0444, 31.2357, 'Africa/Cairo'),
+  makeCountry('TR', 'TR', 'TUR', 'Turkey', 'तुर्किये', 'asia', 'Ankara', 39.9334, 32.8597, 'Europe/Istanbul'),
+];
+
+export const MEDINI_REGIONS: MediniRegionNode[] = [
+  // Global Root & Continents
+  { regionId: 'world', countryId: null, parentRegionId: null, regionType: 'world', nameEn: 'World (Global Reference)', nameHi: 'विश्व (वैश्विक संदर्भ)', latitude: 0, longitude: 0, timezone: 'UTC', sourceName: 'Reference Datum' },
+  ...MEDINI_CONTINENTS.map((c) => ({
+    regionId: `cont_${c.id}`,
+    countryId: null,
+    parentRegionId: 'world',
+    regionType: 'continent' as const,
+    nameEn: c.nameEn,
+    nameHi: c.nameHi,
+    latitude: c.latitude,
+    longitude: c.longitude,
+    timezone: 'UTC',
+    sourceName: 'UN M49 Regions',
+  })),
+
+  // India States, Districts, Cities, Agricultural, Coastal, Border Regions
+  { regionId: 'in_dl', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Delhi NCT', nameHi: 'दिल्ली एनसीटी', latitude: 28.6139, longitude: 77.209, timezone: 'Asia/Kolkata', validFrom: '1956-11-01', sourceName: 'Census of India' },
+  { regionId: 'in_mh', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Maharashtra', nameHi: 'महाराष्ट्र', latitude: 19.076, longitude: 72.8777, timezone: 'Asia/Kolkata', validFrom: '1960-05-01', sourceName: 'States Reorganisation' },
+  { regionId: 'in_up', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Uttar Pradesh', nameHi: 'उत्तर प्रदेश', latitude: 26.8467, longitude: 80.9462, timezone: 'Asia/Kolkata', validFrom: '2000-11-09', sourceName: 'States Reorganisation' },
+  { regionId: 'in_gj', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Gujarat', nameHi: 'गुजरात', latitude: 23.0225, longitude: 72.5714, timezone: 'Asia/Kolkata', validFrom: '1960-05-01', sourceName: 'States Reorganisation' },
+  { regionId: 'in_tn', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Tamil Nadu', nameHi: 'तमिलनाडु', latitude: 13.0827, longitude: 80.2707, timezone: 'Asia/Kolkata', sourceName: 'Census of India' },
+  { regionId: 'in_wb', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'West Bengal', nameHi: 'पश्चिम बंगाल', latitude: 22.5726, longitude: 88.3639, timezone: 'Asia/Kolkata', sourceName: 'Census of India' },
+  { regionId: 'in_ka', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Karnataka', nameHi: 'कर्नाटक', latitude: 12.9716, longitude: 77.5946, timezone: 'Asia/Kolkata', sourceName: 'Census of India' },
+  { regionId: 'in_rj', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Rajasthan', nameHi: 'राजस्थान', latitude: 26.9124, longitude: 75.7873, timezone: 'Asia/Kolkata', sourceName: 'Census of India' },
+  { regionId: 'in_dist_varanasi', countryId: 'IN', parentRegionId: 'in_up', regionType: 'district', nameEn: 'Varanasi District', nameHi: 'वाराणसी जिला', latitude: 25.3176, longitude: 82.9739, timezone: 'Asia/Kolkata', sourceName: 'Indian Districts Atlas' },
+  { regionId: 'in_dist_ujjain', countryId: 'IN', parentRegionId: 'cont_asia', regionType: 'district', nameEn: 'Ujjain (Avanti Prime Meridian Ref)', nameHi: 'उज्जैन (अवंतिका मध्याह्न संदर्भ)', latitude: 23.1765, longitude: 75.7885, timezone: 'Asia/Kolkata', sourceName: 'Indian Districts Atlas' },
+  { regionId: 'in_agri_gangetic', countryId: 'IN', parentRegionId: 'in_up', regionType: 'agricultural_region', nameEn: 'Indo-Gangetic Grain Belt', nameHi: 'गंगा-सिंधु कृषि क्षेत्र', latitude: 27.1767, longitude: 78.0081, timezone: 'Asia/Kolkata', sourceName: 'IMD / ICAR Agro-Climatic Zones' },
+  { regionId: 'in_agri_deccan', countryId: 'IN', parentRegionId: 'in_mh', regionType: 'agricultural_region', nameEn: 'Deccan Plateau Cotton & Pulse Zone', nameHi: 'दक्कन पठार कृषि क्षेत्र', latitude: 18.5204, longitude: 73.8567, timezone: 'Asia/Kolkata', sourceName: 'IMD / ICAR Agro-Climatic Zones' },
+  { regionId: 'in_coast_konkan', countryId: 'IN', parentRegionId: 'in_mh', regionType: 'coastal_region', nameEn: 'Konkan & Gujarat West Coast', nameHi: 'कोंकण व गुजरात पश्चिमी तट', latitude: 19.076, longitude: 72.8777, timezone: 'Asia/Kolkata', sourceName: 'IMD Marine Weather Zones' },
+  { regionId: 'in_coast_coromandel', countryId: 'IN', parentRegionId: 'in_tn', regionType: 'coastal_region', nameEn: 'Coromandel & Bay of Bengal Coast', nameHi: 'कोरोमंडल व बंगाल की खाड़ी तट', latitude: 13.0827, longitude: 80.2707, timezone: 'Asia/Kolkata', sourceName: 'IMD Cyclone Basins' },
+  { regionId: 'in_border_himalaya', countryId: 'IN', parentRegionId: 'in_dl', regionType: 'border_region', nameEn: 'Himalayan Northern Corridor (Ladakh–Uttarakhand)', nameHi: 'हिमालयी उत्तरी सीमा क्षेत्र', latitude: 34.1526, longitude: 77.5771, timezone: 'Asia/Kolkata', sourceName: 'Survey Reference' },
+
+  // Global Countries: States / Provinces / Agricultural / Coastal / Border Regions
+  { regionId: 'us_ca', countryId: 'US', parentRegionId: 'cont_north_america', regionType: 'state', nameEn: 'California', nameHi: 'कैलिफ़ोर्निया', latitude: 34.0522, longitude: -118.2437, timezone: 'America/Los_Angeles', sourceName: 'US Census / IANA' },
+  { regionId: 'us_ny', countryId: 'US', parentRegionId: 'cont_north_america', regionType: 'state', nameEn: 'New York', nameHi: 'न्यूयॉर्क', latitude: 40.7128, longitude: -74.006, timezone: 'America/New_York', sourceName: 'US Census / IANA' },
+  { regionId: 'us_tx', countryId: 'US', parentRegionId: 'cont_north_america', regionType: 'state', nameEn: 'Texas', nameHi: 'टेक्सास', latitude: 30.2672, longitude: -97.7431, timezone: 'America/Chicago', sourceName: 'US Census / IANA' },
+  { regionId: 'us_agri_midwest', countryId: 'US', parentRegionId: 'cont_north_america', regionType: 'agricultural_region', nameEn: 'US Midwest Corn & Grain Belt', nameHi: 'अमेरिकी मध्य-पश्चिम अनाज क्षेत्र', latitude: 41.5868, longitude: -93.625, timezone: 'America/Chicago', sourceName: 'USDA / NOAA Climate Regions' },
+  { regionId: 'us_coast_gulf', countryId: 'US', parentRegionId: 'us_tx', regionType: 'coastal_region', nameEn: 'US Gulf Coast Basin', nameHi: 'मेक्सिको खाड़ी अमेरिकी तट', latitude: 29.7604, longitude: -95.3698, timezone: 'America/Chicago', sourceName: 'NOAA Hurricane Center' },
+  { regionId: 'gb_ldn', countryId: 'GB', parentRegionId: 'cont_europe', regionType: 'state', nameEn: 'Greater London & South East England', nameHi: 'ग्रेटर लंदन व दक्षिण-पूर्व इंग्लैंड', latitude: 51.5074, longitude: -0.1278, timezone: 'Europe/London', sourceName: 'UK ONS Geographies' },
+  { regionId: 'cn_bjs', countryId: 'CN', parentRegionId: 'cont_asia', regionType: 'state', nameEn: 'Beijing & North China Plain', nameHi: 'बीजिंग व उत्तर चीन मैदान', latitude: 39.9042, longitude: 116.4074, timezone: 'Asia/Shanghai', sourceName: 'Administrative Atlas' },
+  { regionId: 'cn_sh', countryId: 'CN', parentRegionId: 'cont_asia', regionType: 'coastal_region', nameEn: 'Yangtze Delta & East China Coast', nameHi: 'यांग्त्ज़ी डेल्टा व पूर्वी चीन तट', latitude: 31.2304, longitude: 121.4737, timezone: 'Asia/Shanghai', sourceName: 'Administrative Atlas' },
+  { regionId: 'jp_tyo', countryId: 'JP', parentRegionId: 'cont_asia', regionType: 'coastal_region', nameEn: 'Kanto & Japanese Pacific Ring', nameHi: 'टोक्यो-कांटो प्रशांत तटीय क्षेत्र', latitude: 35.6762, longitude: 139.6503, timezone: 'Asia/Tokyo', sourceName: 'JMA Reference Zones' },
+  { regionId: 'de_by', countryId: 'DE', parentRegionId: 'cont_europe', regionType: 'state', nameEn: 'Bavaria & Upper Danube', nameHi: 'बवेरिया व ऊपरी डेन्यूब', latitude: 48.1351, longitude: 11.582, timezone: 'Europe/Berlin', sourceName: 'Eurostat NUTS' },
+  { regionId: 'fr_idf', countryId: 'FR', parentRegionId: 'cont_europe', regionType: 'state', nameEn: 'Île-de-France', nameHi: 'इले-दे-फ़्रांस', latitude: 48.8566, longitude: 2.3522, timezone: 'Europe/Paris', sourceName: 'Eurostat NUTS' },
+  { regionId: 'ru_mow', countryId: 'RU', parentRegionId: 'cont_europe', regionType: 'state', nameEn: 'Central Federal District (Moscow)', nameHi: 'मास्को केंद्रीय क्षेत्र', latitude: 55.7558, longitude: 37.6173, timezone: 'Europe/Moscow', sourceName: 'Administrative Atlas' },
+  { regionId: 'br_sp', countryId: 'BR', parentRegionId: 'cont_south_america', regionType: 'agricultural_region', nameEn: 'São Paulo & Paraná Coffee/Soy Belt', nameHi: 'साओ पाउलो व पराना कृषि क्षेत्र', latitude: -23.5505, longitude: -46.6333, timezone: 'America/Sao_Paulo', sourceName: 'IBGE Brazil' },
+  { regionId: 'au_nsw', countryId: 'AU', parentRegionId: 'cont_oceania', regionType: 'state', nameEn: 'New South Wales & Murray-Darling Basin', nameHi: 'न्यू साउथ वेल्स व मरे-डार्लिंग बेसिन', latitude: -33.8688, longitude: 151.2093, timezone: 'Australia/Sydney', sourceName: 'ABS Australia' },
+  { regionId: 'eg_nile', countryId: 'EG', parentRegionId: 'cont_africa', regionType: 'agricultural_region', nameEn: 'Nile Delta & Lower Egypt', nameHi: 'नील डेल्टा कृषि क्षेत्र', latitude: 30.8025, longitude: 30.995, timezone: 'Africa/Cairo', sourceName: 'FAO / UN Regions' },
+  { regionId: 'eu_border_rhine', countryId: 'DE', parentRegionId: 'cont_europe', regionType: 'border_region', nameEn: 'Rhine-Danube European Transit Corridor', nameHi: 'राइन-डेन्यूब यूरोपीय सीमा गलियारा', latitude: 48.5734, longitude: 7.7521, timezone: 'Europe/Berlin', sourceName: 'EU Corridor Registry' },
+];
+
+export function getRegionsForCountry(countryId: string | null): MediniRegionNode[] {
+  if (!countryId) {
+    return MEDINI_REGIONS.filter((r) => r.regionType === 'world' || r.regionType === 'continent');
+  }
+  return MEDINI_REGIONS.filter((r) => r.countryId === countryId);
+}
+
+export function getRegionsByType(regionType: MediniRegionType): MediniRegionNode[] {
+  return MEDINI_REGIONS.filter((r) => r.regionType === regionType);
+}
+
+/**
+ * Reuses the global atlas (city-timezones + indianDistricts + tz-lookup) cleanly
+ * to resolve arbitrary city/district nodes into MediniRegionNode entries.
+ */
+export function searchGlobalCitiesForMedini(query: string, countryFilterName?: string, limit = 15): MediniRegionNode[] {
+  const rawMatches: CityEntry[] = searchCities(query, limit * 2);
+  const filtered = countryFilterName
+    ? rawMatches.filter((c) => c.country.toLowerCase() === countryFilterName.toLowerCase())
+    : rawMatches;
+
+  return filtered.slice(0, limit).map((c) => {
+    const matchedCountry = MEDINI_COUNTRIES.find(
+      (mc) => mc.nameEn.toLowerCase() === c.country.toLowerCase()
+    );
+    return {
+      regionId: `city_${c.cityAscii.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${Math.round(c.lat * 10)}_${Math.round(c.lng * 10)}`,
+      countryId: matchedCountry?.countryId ?? null,
+      parentRegionId: matchedCountry ? `cont_${matchedCountry.continent}` : 'world',
+      regionType: 'city',
+      nameEn: `${c.city}${c.province ? `, ${c.province}` : ''} (${c.country})`,
+      nameHi: `${c.city}${c.province ? `, ${c.province}` : ''} (${c.country})`,
+      latitude: c.lat,
+      longitude: c.lng,
+      timezone: c.timezone || 'UTC',
+      sourceName: c.source === 'atlas' ? 'Global City Atlas / Indian Districts' : 'Core City Registry',
+    };
+  });
+}
