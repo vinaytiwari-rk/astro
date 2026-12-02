@@ -17,15 +17,19 @@ export default async function handler(req, res) {
     res.status(200).json({
       checkedAtUtc: new Date().toISOString(),
       providers: {
-        usgs_earthquake: { availability: 'active_public_api', auth: 'none' },
-        nasa_eonet: { availability: 'active_public_api', auth: 'none' },
-        world_bank_open_data: { availability: 'active_public_api', auth: 'none' },
-        nasa_jpl_horizons: { availability: 'active_public_api', auth: 'none' },
+        usgs_earthquake: { availability: 'active_public_api', auth: 'none', minIntervalSec: 180 },
+        gdacs_disasters: { availability: 'active_public_api', auth: 'none', minIntervalSec: 300 },
+        gdelt_doc_v2: { availability: 'active_public_api', auth: 'none', minIntervalSec: 900 },
+        nws_noaa_alerts: { availability: 'active_public_api', auth: 'none', minIntervalSec: 30 },
+        nasa_eonet: { availability: 'active_public_api', auth: 'none', minIntervalSec: 300 },
+        world_bank_open_data: { availability: 'active_public_api', auth: 'none', minIntervalSec: 3600 },
+        nasa_jpl_horizons: { availability: 'active_public_api', auth: 'none', minIntervalSec: 3600 },
         noaa_climate: {
           availability: process.env.NOAA_CDO_TOKEN ? 'active_public_api' : 'key_required',
           auth: 'token',
         },
         imd_manual_archive: { availability: 'manual_import_only', auth: 'official_portal_download' },
+        icao_adrep: { availability: 'manual_import_only', auth: 'official_portal_download' },
         rbi_official_archive: { availability: 'manual_import_only', auth: 'official_portal_download' },
         mospi_india: { availability: 'manual_import_only', auth: 'official_portal_download' },
         who_official_record: { availability: 'manual_import_only', auth: 'official_portal_download' },
@@ -50,6 +54,33 @@ export default async function handler(req, res) {
       orderby: 'time',
     });
     targetUrl = `https://earthquake.usgs.gov/fdsnws/event/1/query?${qs.toString()}`;
+  } else if (provider === 'gdacs') {
+    const eventlist = String(req.query?.eventlist || 'EQ;FL;TC;VO;WF;TS').replace(/[^A-Z;]/gi, '');
+    const alertlevel = String(req.query?.alertlevel || 'Orange;Red;Green').replace(/[^a-zA-Z;]/g, '');
+    const qs = new URLSearchParams({
+      eventlist: eventlist || 'EQ;FL;TC;VO',
+      alertlevel: alertlevel || 'Orange;Red',
+    });
+    targetUrl = `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?${qs.toString()}`;
+  } else if (provider === 'gdelt') {
+    const rawQuery = String(req.query?.query || '(earthquake OR flood OR cyclone OR conflict OR summit OR crash) sourcelang:eng')
+      .replace(/[^a-zA-Z0-9\s():"_.-]/g, ' ')
+      .trim()
+      .slice(0, 200);
+    const maxrecords = Math.min(Math.max(Number(req.query?.maxrecords || 25), 5), 50);
+    const timespan = String(req.query?.timespan || '24h').replace(/[^0-9a-z]/gi, '');
+    const qs = new URLSearchParams({
+      query: rawQuery || 'earthquake OR flood',
+      mode: 'ArtList',
+      format: 'json',
+      maxrecords: String(maxrecords),
+      timespan: timespan || '24h',
+      sort: 'DateDesc',
+    });
+    targetUrl = `https://api.gdeltproject.org/api/v2/doc/doc?${qs.toString()}`;
+  } else if (provider === 'nws') {
+    const limit = Math.min(Math.max(Number(req.query?.limit || 25), 1), 50);
+    targetUrl = `https://api.weather.gov/alerts/active?status=actual&message_type=alert&limit=${limit}`;
   } else if (provider === 'eonet') {
     const limit = Math.min(Math.max(Number(req.query?.limit || 25), 1), 80);
     targetUrl = `https://eonet.gsfc.nasa.gov/api/v3/events?status=all&limit=${limit}`;

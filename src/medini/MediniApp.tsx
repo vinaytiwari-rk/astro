@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Activity,
+  AlertOctagon,
   ArrowLeftRight,
+  Award,
   BarChart3,
   BookOpen,
   Calendar,
   Compass,
+  Crown,
   Database,
   Download,
   Globe,
@@ -29,6 +33,7 @@ import { MediniEclipsesEventsView } from './pages/MediniEclipsesEventsView';
 import { MediniEconomyComparisonView } from './pages/MediniEconomyComparisonView';
 import { MediniForecastsView } from './pages/MediniForecastsView';
 import { MediniGeographyExplorer } from './pages/MediniGeographyExplorer';
+import { MediniGlobalMonitorView } from './pages/MediniGlobalMonitorView';
 import { MediniHistoricalEventsView } from './pages/MediniHistoricalEventsView';
 import { MediniPlanetaryCyclesView } from './pages/MediniPlanetaryCyclesView';
 import { MediniRuleAnalysisView } from './pages/MediniRuleAnalysisView';
@@ -56,23 +61,51 @@ import type {
 
 export type MediniMenuId =
   | 'world-dashboard'
-  | 'global-events'
+  | 'event-monitor'
+  | 'regional-analysis'
+  | 'annual-monthly-forecast'
+  | 'eclipse-planetary-events'
+  | 'planetary-cycles'
+  | 'nav-varsh-cabinet'
   | 'india-analysis'
   | 'country-analysis'
   | 'geopolitical'
-  | 'economy-financial'
+  | 'oath-inaugurations'
+  | 'global-events'
   | 'weather-agriculture'
-  | 'eclipse-planetary-events'
-  | 'planetary-cycles'
-  | 'regional-analysis'
-  | 'annual-monthly-forecast'
-  | 'classical-library'
+  | 'accidents-intelligence'
+  | 'economy-financial'
   | 'historical-events'
   | 'prediction-verification'
+  | 'classical-library'
   | 'data-sources-settings';
+
+export type MediniDepartmentGroup =
+  | 'A_WORLD_INTELLIGENCE'
+  | 'B_MEDINI_PREDICTIONS'
+  | 'C_GOVERNMENT_GEOPOLITICS'
+  | 'D_NATURAL_EVENTS'
+  | 'E_ACCIDENTS_HUMAN'
+  | 'F_ECONOMY_RESOURCES'
+  | 'G_RESEARCH_VERIFICATION';
+
+export const MEDINI_DEPARTMENT_GROUPS: ReadonlyArray<{
+  id: MediniDepartmentGroup;
+  labelEn: string;
+  labelHi: string;
+}> = [
+  { id: 'A_WORLD_INTELLIGENCE', labelEn: 'A. WORLD INTELLIGENCE', labelHi: 'A. विश्व घटना इंटेलिजेंस' },
+  { id: 'B_MEDINI_PREDICTIONS', labelEn: 'B. MEDINI PREDICTIONS', labelHi: 'B. मेदिनी भविष्यफल व नववर्ष' },
+  { id: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'C. GOVERNMENT & GEOPOLITICS', labelHi: 'C. शासन व भू-राजनीति' },
+  { id: 'D_NATURAL_EVENTS', labelEn: 'D. NATURAL EVENTS', labelHi: 'D. प्राकृतिक आपदा व मौसम' },
+  { id: 'E_ACCIDENTS_HUMAN', labelEn: 'E. ACCIDENTS & HUMAN EVENTS', labelHi: 'E. दुर्घटनाएँ व मानवीय घटनाएँ' },
+  { id: 'F_ECONOMY_RESOURCES', labelEn: 'F. ECONOMY & RESOURCES', labelHi: 'F. अर्थव्यवस्था व संसाधन' },
+  { id: 'G_RESEARCH_VERIFICATION', labelEn: 'G. RESEARCH & VERIFICATION', labelHi: 'G. शोध व सत्यापन केंद्र' },
+];
 
 interface MediniNavItem {
   id: MediniMenuId;
+  group: MediniDepartmentGroup;
   labelEn: string;
   labelHi: string;
   scopeSummary: string;
@@ -81,21 +114,31 @@ interface MediniNavItem {
 }
 
 export const MEDINI_MENUS: MediniNavItem[] = [
-  { id: 'world-dashboard', labelEn: 'World Dashboard', labelHi: 'विश्व डैशबोर्ड', scopeSummary: 'Global & India overview, interactive map hierarchy, candidate charts & Samhita stats', phaseTarget: 'Active (Phase 3–5)', icon: <Globe size={15} /> },
-  { id: 'global-events', labelEn: 'Global Events Analysis', labelHi: 'वैश्विक घटना विश्लेषण', scopeSummary: 'Classical rule audit over planetary cycles, eclipses & global regions', phaseTarget: 'Active (Phase 5 Rule Audit)', icon: <Layers size={15} /> },
-  { id: 'india-analysis', labelEn: 'India Analysis', labelHi: 'भारत विश्लेषण', scopeSummary: 'India Independence (1947) & Republic (1950) candidate chart registry', phaseTarget: 'Active (Phase 3–4)', icon: <Landmark size={15} /> },
-  { id: 'country-analysis', labelEn: 'Country-wise Analysis', labelHi: 'देश-वार विश्लेषण', scopeSummary: 'Global countries & multi-candidate foundation/constitution charts', phaseTarget: 'Active (Phase 3–4)', icon: <MapPin size={15} /> },
-  { id: 'geopolitical', labelEn: 'Geopolitical Analysis', labelHi: 'भू-राजनीतिक विश्लेषण', scopeSummary: 'Classical Samhita indications audit alongside transparent contradictions', phaseTarget: 'Active (Phase 5 Rule Audit)', icon: <Compass size={15} /> },
-  { id: 'economy-financial', labelEn: 'Economy & Financial Analysis', labelHi: 'अर्थव्यवस्था व वित्तीय विश्लेषण', scopeSummary: 'Commodities (Argha-Kanda) & official macroeconomic comparison', phaseTarget: 'Active (Phase 7)', icon: <TrendingUp size={15} /> },
-  { id: 'weather-agriculture', labelEn: 'Weather & Agriculture', labelHi: 'मौसम व कृषि', scopeSummary: 'Samhita rainfall/crop rules compared vs IMD/NOAA datasets', phaseTarget: 'Active (Phase 7)', icon: <Sprout size={15} /> },
-  { id: 'eclipse-planetary-events', labelEn: 'Eclipse & Planetary Events', labelHi: 'ग्रहण व खगोलीय घटनाएँ', scopeSummary: 'Solar/Lunar eclipses, Graha Yuddha, planetary rise/set & comets', phaseTarget: 'Active (Phase 4)', icon: <Sun size={15} /> },
-  { id: 'planetary-cycles', labelEn: 'Planetary Cycles', labelHi: 'ग्रह चक्र', scopeSummary: 'Jupiter/Saturn cycles, Mesha & Monthly Sankranti, Samvatsara cycles', phaseTarget: 'Active (Phase 4)', icon: <Calendar size={15} /> },
-  { id: 'regional-analysis', labelEn: 'Regional Analysis', labelHi: 'क्षेत्रीय विश्लेषण', scopeSummary: 'Continent, State/Province, District/County & Coastal/Border zones', phaseTarget: 'Active (Phase 3)', icon: <MapPin size={15} /> },
-  { id: 'annual-monthly-forecast', labelEn: 'Annual & Monthly Forecast', labelHi: 'वार्षिक व मासिक पूर्वानुमान', scopeSummary: 'Structured immutable forecast snapshots & versioned revisions', phaseTarget: 'Active (Phase 8)', icon: <Calendar size={15} /> },
-  { id: 'classical-library', labelEn: 'Classical Research Library', labelHi: 'शास्त्रीय ग्रंथ पुस्तकालय', scopeSummary: 'Verified Brihat Samhita & classical Samhita rule registry', phaseTarget: 'Active (Phase 3)', icon: <BookOpen size={15} /> },
-  { id: 'historical-events', labelEn: 'Historical Event Research', labelHi: 'ऐतिहासिक घटना शोध', scopeSummary: 'Deduplicated historical event records & official scientific data feeds', phaseTarget: 'Active (Phase 6)', icon: <History size={15} /> },
-  { id: 'prediction-verification', labelEn: 'Prediction Verification', labelHi: 'भविष्यवाणी सत्यापन केंद्र', scopeSummary: 'Immutable snapshots, outcomes (Match/Partial/Miss/False Positive) & backtests', phaseTarget: 'Active (Phase 9)', icon: <BarChart3 size={15} /> },
-  { id: 'data-sources-settings', labelEn: 'Data Sources & Settings', labelHi: 'डेटा स्रोत व सेटिंग्स', scopeSummary: 'Medini ayanamsa/ephemeris config, official providers & schema status', phaseTarget: 'Active (Phase 3)', icon: <Database size={15} /> },
+  { id: 'world-dashboard', group: 'A_WORLD_INTELLIGENCE', labelEn: 'World Dashboard', labelHi: 'विश्व डैशबोर्ड', scopeSummary: 'Global & India overview, interactive map hierarchy, candidate charts & Samhita stats', phaseTarget: 'Active', icon: <Globe size={15} /> },
+  { id: 'event-monitor', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Global Event Monitor', labelHi: 'वैश्विक घटना निगरानी केंद्र', scopeSummary: 'Live GDELT, GDACS, USGS & EONET feeds with 3-tier verification & decoupled charts', phaseTarget: 'Active (M1)', icon: <Activity size={15} /> },
+  { id: 'regional-analysis', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Regional & India Zones', labelHi: 'क्षेत्रीय व भारतीय ज़ोन', scopeSummary: 'Continent, State/Province, District/County & Coastal/Border zones', phaseTarget: 'Active', icon: <MapPin size={15} /> },
+
+  { id: 'annual-monthly-forecast', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Annual & Monthly Forecast', labelHi: 'वार्षिक व मासिक पूर्वानुमान', scopeSummary: 'Structured immutable forecast snapshots & versioned revisions', phaseTarget: 'Active', icon: <Calendar size={15} /> },
+  { id: 'eclipse-planetary-events', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Eclipse & Planetary Events', labelHi: 'ग्रहण व खगोलीय घटनाएँ', scopeSummary: 'Solar/Lunar eclipses, Graha Yuddha, planetary rise/set & comets', phaseTarget: 'Active', icon: <Sun size={15} /> },
+  { id: 'planetary-cycles', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Planetary Cycles & Sankranti', labelHi: 'ग्रह चक्र व संक्रांति', scopeSummary: 'Jupiter/Saturn cycles, Mesha & Monthly Sankranti, Samvatsara cycles', phaseTarget: 'Active', icon: <Compass size={15} /> },
+  { id: 'nav-varsh-cabinet', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Hindu Nav Varsh (11 Adhikari)', labelHi: 'हिन्दू नववर्ष (11 अधिकारी)', scopeSummary: 'Full Chaitra Shukla Pratipada cabinet: Raja, Mantri, Senadhipati, Sasyesh, Meghesh, Dhanyesh, Rasadhipati', phaseTarget: 'Active (Milestone 2 Preview)', icon: <Crown size={15} /> },
+
+  { id: 'india-analysis', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'India Analysis (1947/1950)', labelHi: 'भारत विश्लेषण', scopeSummary: 'India Independence (1947) & Republic (1950) candidate chart registry', phaseTarget: 'Active', icon: <Landmark size={15} /> },
+  { id: 'country-analysis', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'Country-wise Analysis', labelHi: 'देश-वार विश्लेषण', scopeSummary: '30 nations & multi-candidate foundation/constitution charts', phaseTarget: 'Active', icon: <MapPin size={15} /> },
+  { id: 'geopolitical', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'Geopolitical & Conflict Audit', labelHi: 'भू-राजनीतिक विश्लेषण', scopeSummary: 'Classical Samhita indications audit alongside transparent contradictions', phaseTarget: 'Active', icon: <Compass size={15} /> },
+  { id: 'oath-inaugurations', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'Oath & Inauguration Charts', labelHi: 'शपथ ग्रहण व नेतृत्व विश्लेषण', scopeSummary: 'PM/President oath timing, cabinet strength & natal-vs-oath cross-compatibility', phaseTarget: 'Active (Milestone 2 Preview)', icon: <Award size={15} /> },
+
+  { id: 'global-events', group: 'D_NATURAL_EVENTS', labelEn: 'Natural Disasters & Samhita Rules', labelHi: 'प्राकृतिक आपदा व संहिता नियम', scopeSummary: 'Quake, flood, tsunami & Pancha-Tatva classical rule audit', phaseTarget: 'Active', icon: <Layers size={15} /> },
+  { id: 'weather-agriculture', group: 'D_NATURAL_EVENTS', labelEn: 'Weather, Monsoon & Agriculture', labelHi: 'मौसम व कृषि', scopeSummary: 'Samhita rainfall/crop rules compared vs IMD/NOAA datasets', phaseTarget: 'Active', icon: <Sprout size={15} /> },
+
+  { id: 'accidents-intelligence', group: 'E_ACCIDENTS_HUMAN', labelEn: 'Air / Land / Water Accidents', labelHi: 'वायु / भूमि / जल दुर्घटनाएँ', scopeSummary: 'Aviation, Rail, Maritime, Industrial & Public Health event feed with sidereal chart audit', phaseTarget: 'Active (M1)', icon: <AlertOctagon size={15} /> },
+
+  { id: 'economy-financial', group: 'F_ECONOMY_RESOURCES', labelEn: 'Economy & Financial Analysis', labelHi: 'अर्थव्यवस्था व वित्तीय विश्लेषण', scopeSummary: 'Commodities (Argha-Kanda) & official macroeconomic comparison', phaseTarget: 'Active', icon: <TrendingUp size={15} /> },
+
+  { id: 'historical-events', group: 'G_RESEARCH_VERIFICATION', labelEn: 'Historical Event Research', labelHi: 'ऐतिहासिक घटना शोध', scopeSummary: 'Deduplicated historical event records & official scientific data feeds', phaseTarget: 'Active', icon: <History size={15} /> },
+  { id: 'prediction-verification', group: 'G_RESEARCH_VERIFICATION', labelEn: 'Prediction Verification', labelHi: 'भविष्यवाणी सत्यापन केंद्र', scopeSummary: 'Immutable snapshots, outcomes (Match/Partial/Miss/False Positive) & backtests', phaseTarget: 'Active', icon: <BarChart3 size={15} /> },
+  { id: 'classical-library', group: 'G_RESEARCH_VERIFICATION', labelEn: 'Classical Research Library', labelHi: 'शास्त्रीय ग्रंथ पुस्तकालय', scopeSummary: 'Verified Brihat Samhita & classical Samhita rule registry', phaseTarget: 'Active', icon: <BookOpen size={15} /> },
+  { id: 'data-sources-settings', group: 'G_RESEARCH_VERIFICATION', labelEn: 'Data Sources & Settings', labelHi: 'डेटा स्रोत व सेटिंग्स', scopeSummary: 'Medini ayanamsa/ephemeris config, official providers & schema status', phaseTarget: 'Active', icon: <Database size={15} /> },
 ];
 
 export interface MediniAppProps {
@@ -270,25 +313,35 @@ export const MediniApp: React.FC<MediniAppProps> = ({
         </div>
       </header>
 
-      {/* Body Layout: 15-Menu Sidebar + Active Module Canvas */}
+      {/* Body Layout: 7-Department Intelligence & Astrology Navigation + Active Canvas */}
       <div className="av-medini-body">
         <nav className="av-medini-sidebar" aria-label="AV Medini Navigation">
           <div className="av-medini-sidebar-label">
-            {isHi ? 'मेदिनी नेविगेशन (15 अनुभाग)' : 'MEDINI MODULES (15)'}
+            {isHi ? 'मेदिनी इंटेलिजेंस (7 विभाग)' : 'AV MEDINI PLATFORM (7 DEPTS)'}
           </div>
           <div className="av-medini-nav-list">
-            {MEDINI_MENUS.map((item) => {
-              const isActive = item.id === activeMenu;
+            {MEDINI_DEPARTMENT_GROUPS.map((grp) => {
+              const items = MEDINI_MENUS.filter((m) => m.group === grp.id);
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`av-medini-nav-item ${isActive ? 'is-active' : ''}`}
-                  onClick={() => setActiveMenu(item.id)}
-                >
-                  {item.icon}
-                  <span>{isHi ? item.labelHi : item.labelEn}</span>
-                </button>
+                <div key={grp.id} className="av-medini-nav-group">
+                  <div className="av-medini-nav-group-label">
+                    {isHi ? grp.labelHi : grp.labelEn}
+                  </div>
+                  {items.map((item) => {
+                    const isActive = item.id === activeMenu;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`av-medini-nav-item ${isActive ? 'is-active' : ''}`}
+                        onClick={() => setActiveMenu(item.id)}
+                      >
+                        {item.icon}
+                        <span>{isHi ? item.labelHi : item.labelEn}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               );
             })}
           </div>
@@ -323,6 +376,51 @@ export const MediniApp: React.FC<MediniAppProps> = ({
                 {isHi ? 'अभी अपडेट करें' : 'Update Now'}
               </button>
             </div>
+          )}
+
+          {(activeMenu === 'event-monitor' || activeMenu === 'accidents-intelligence') && (
+            <MediniGlobalMonitorView
+              settings={mediniSettings}
+              isHi={isHi}
+              initialFocusMode={activeMenu === 'accidents-intelligence' ? 'accidents_human' : 'all'}
+            />
+          )}
+
+          {(activeMenu === 'nav-varsh-cabinet' || activeMenu === 'oath-inaugurations') && (
+            <section className="av-medini-card">
+              <h2>
+                {activeMenu === 'nav-varsh-cabinet'
+                  ? (isHi ? 'हिन्दू नववर्ष (11 अधिकारी मंत्रिमंडल) — माइलस्टोन 2' : 'Hindu Nav Varsh (11-Adhikari Nava Nayaka Mandal) — Milestone 2')
+                  : (isHi ? 'शपथ ग्रहण एवं नेतृत्व विश्लेषण — माइलस्टोन 2' : 'Oath Ceremonies & Institutional Inauguration Engine — Milestone 2')}
+              </h2>
+              <p className="av-medini-muted">
+                {activeMenu === 'nav-varsh-cabinet'
+                  ? (isHi
+                      ? 'पंचांग परंपराओं (द्रिक / सूर्य सिद्धांत / वाराणसी / क्षेत्रीय) के अनुसार राजा, मंत्री, सेनाधिपति, सस्येश, धान्येश, मेघेश, रसेश, नीरसेश, फलेश व धनेश की पूर्ण गणना अगले माइलस्टोन 2 में जुड़ रही है।'
+                      : 'Full Chaitra Shukla Pratipada 11-Adhikari calculation across Drik, Surya Siddhanta & Varanasi traditions arrives next in Milestone 2. Meanwhile, inspect Samvatsara & Varshesh below:')
+                  : (isHi
+                      ? 'प्रधानमंत्री, राष्ट्रपति व राज्यपाल शपथ ग्रहण मुहूर्त तथा शासक-देश तुलनात्मक विश्लेषण अगले माइलस्टोन 2 में सक्रिय होगा। तब तक देश-वार नेता तुलना पैनल का उपयोग करें।'
+                      : 'Dedicated PM/President/Chief Justice Oath Ceremony chart and institutional inauguration comparative engine ships next in Milestone 2. Meanwhile, use the Leader Natal Comparator inside Country Analysis.')}
+              </p>
+              <div className="av-medini-actions-row" style={{ marginTop: 12 }}>
+                <button
+                  type="button"
+                  className="av-medini-btn-primary"
+                  onClick={() => setActiveMenu(activeMenu === 'nav-varsh-cabinet' ? 'annual-monthly-forecast' : 'country-analysis')}
+                >
+                  {activeMenu === 'nav-varsh-cabinet'
+                    ? (isHi ? 'वार्षिक पूर्वानुमान खोलें' : 'Open Annual Forecast')
+                    : (isHi ? 'देश-वार नेता तुलना खोलें' : 'Open Country & Leader Analysis')}
+                </button>
+                <button
+                  type="button"
+                  className="av-medini-pill"
+                  onClick={() => setActiveMenu('event-monitor')}
+                >
+                  {isHi ? 'लाइव घटना निगरानी पर जाएँ' : 'Go to Global Event Monitor'}
+                </button>
+              </div>
+            </section>
           )}
 
           {activeMenu === 'world-dashboard' && (

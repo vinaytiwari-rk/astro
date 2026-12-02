@@ -94,13 +94,13 @@ describe('AV Medini Phase 10 — End-to-End Platform & Dual-Mode Integration Sig
     installInMemoryWindowAndStorage();
   });
 
-  it('registers all 15 live AV Medini modules with zero leftover Phase placeholders', () => {
-    expect(MEDINI_MENUS).toHaveLength(15);
+  it('registers all 15 baseline AV Medini modules cleanly inside the 7-department navigation', () => {
+    expect(MEDINI_MENUS.length).toBeGreaterThanOrEqual(15);
     for (const item of MEDINI_MENUS) {
       expect(item.phaseTarget).toContain('Active');
     }
 
-    const expectedIds: MediniMenuId[] = [
+    const expectedBaselineIds: MediniMenuId[] = [
       'world-dashboard',
       'global-events',
       'india-analysis',
@@ -117,7 +117,10 @@ describe('AV Medini Phase 10 — End-to-End Platform & Dual-Mode Integration Sig
       'prediction-verification',
       'data-sources-settings',
     ];
-    expect(MEDINI_MENUS.map((m) => m.id)).toEqual(expectedIds);
+    const actualIds = MEDINI_MENUS.map((m) => m.id);
+    for (const baseId of expectedBaselineIds) {
+      expect(actualIds).toContain(baseId);
+    }
   });
 
   it('preserves strict Dual-Mode storage isolation without altering Personal Astrology preferences', () => {

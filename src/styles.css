@@ -15150,7 +15150,22 @@ h1, h2, h3, h4, .serif-heading {
 .av-medini-nav-list {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 8px;
+}
+
+.av-medini-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.av-medini-nav-group-label {
+  padding: 4px 10px 2px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted, #64748b);
 }
 
 .av-medini-nav-item {
