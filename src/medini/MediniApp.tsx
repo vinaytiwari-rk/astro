@@ -24,6 +24,7 @@ import { MediniClassicalLibraryView } from './pages/MediniClassicalLibraryView';
 import { MediniCountryChartsView } from './pages/MediniCountryChartsView';
 import { MediniEclipsesEventsView } from './pages/MediniEclipsesEventsView';
 import { MediniGeographyExplorer } from './pages/MediniGeographyExplorer';
+import { MediniHistoricalEventsView } from './pages/MediniHistoricalEventsView';
 import { MediniPlanetaryCyclesView } from './pages/MediniPlanetaryCyclesView';
 import { MediniRuleAnalysisView } from './pages/MediniRuleAnalysisView';
 import { MediniSettingsPanel } from './pages/MediniSettingsPanel';
@@ -84,7 +85,7 @@ export const MEDINI_MENUS: MediniNavItem[] = [
   { id: 'regional-analysis', labelEn: 'Regional Analysis', labelHi: 'क्षेत्रीय विश्लेषण', scopeSummary: 'Continent, State/Province, District/County & Coastal/Border zones', phaseTarget: 'Active (Phase 3)', icon: <MapPin size={15} /> },
   { id: 'annual-monthly-forecast', labelEn: 'Annual & Monthly Forecast', labelHi: 'वार्षिक व मासिक पूर्वानुमान', scopeSummary: 'Structured immutable forecast snapshots & exportable reports', phaseTarget: 'Phase 8', icon: <Calendar size={15} /> },
   { id: 'classical-library', labelEn: 'Classical Research Library', labelHi: 'शास्त्रीय ग्रंथ पुस्तकालय', scopeSummary: 'Verified Brihat Samhita & classical Samhita rule registry', phaseTarget: 'Active (Phase 3)', icon: <BookOpen size={15} /> },
-  { id: 'historical-events', labelEn: 'Historical Event Research', labelHi: 'ऐतिहासिक घटना शोध', scopeSummary: 'Deduplicated historical event records & baseline comparison', phaseTarget: 'Phase 6–7', icon: <History size={15} /> },
+  { id: 'historical-events', labelEn: 'Historical Event Research', labelHi: 'ऐतिहासिक घटना शोध', scopeSummary: 'Deduplicated historical event records & official scientific data feeds', phaseTarget: 'Active (Phase 6)', icon: <History size={15} /> },
   { id: 'prediction-verification', labelEn: 'Prediction Verification', labelHi: 'भविष्यवाणी सत्यापन केंद्र', scopeSummary: 'Immutable snapshots, outcomes (Match/Partial/Miss/False Positive) & backtests', phaseTarget: 'Phase 9', icon: <BarChart3 size={15} /> },
   { id: 'data-sources-settings', labelEn: 'Data Sources & Settings', labelHi: 'डेटा स्रोत व सेटिंग्स', scopeSummary: 'Medini ayanamsa/ephemeris config, official providers & schema status', phaseTarget: 'Active (Phase 3)', icon: <Database size={15} /> },
 ];
@@ -341,6 +342,10 @@ export const MediniApp: React.FC<MediniAppProps> = ({
             />
           )}
 
+          {activeMenu === 'historical-events' && (
+            <MediniHistoricalEventsView selectedCountryId={mediniSettings.selectedCountryId} isHi={isHi} />
+          )}
+
           {activeMenu === 'data-sources-settings' && (
             <MediniSettingsPanel
               settings={mediniSettings}
@@ -362,6 +367,7 @@ export const MediniApp: React.FC<MediniAppProps> = ({
             activeMenu !== 'planetary-cycles' &&
             activeMenu !== 'regional-analysis' &&
             activeMenu !== 'classical-library' &&
+            activeMenu !== 'historical-events' &&
             activeMenu !== 'data-sources-settings' && (
               <div className="av-medini-workspace-card">
                 <div className="av-medini-workspace-badge">

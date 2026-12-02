@@ -2,6 +2,7 @@ import React from 'react';
 import { Database, RefreshCw, Settings } from 'lucide-react';
 import type { AyanamsaId, NodeMode } from '../../astro/types';
 import type { MediniBackendHealth, MediniSettings } from '../types';
+import { MEDINI_EXTERNAL_PROVIDERS } from '../data-sources/scientificDataProviders';
 
 interface MediniSettingsPanelProps {
   settings: MediniSettings;
@@ -88,19 +89,18 @@ export const MediniSettingsPanel: React.FC<MediniSettingsPanelProps> = ({
         {/* External Provider Honesty Table */}
         <div>
           <strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px' }}>
-            {isHi ? 'प्रस्तावित वैज्ञानिक व ऐतिहासिक डेटा प्रदाता (Phase 6 एकीकरण नीति)' : 'Scientific & Official Data Provider Policy (Phase 6 Pipeline)'}
+            {isHi
+              ? 'शर्त-सम्मानजनक वैज्ञानिक व ऐतिहासिक डेटा प्रदाता रजिस्ट्री (Phase 6 सक्रिय)'
+              : 'Terms-Respecting Scientific & Official Data Provider Registry (Phase 6 Active)'}
           </strong>
           <div className="av-medini-status-grid">
-            {[
-              { name: 'NASA / JPL Horizons', status: 'Pending Phase 6 Verification', scope: 'Astronomical cross-check (ephemeris ephemerides / eclipses)' },
-              { name: 'USGS Earthquake API', status: 'Public REST API Available', scope: 'Historical seismic catalog with magnitude, UTC & coordinates' },
-              { name: 'World Bank Open Data', status: 'Public REST API Available', scope: 'GDP, CPI inflation & commodity indicators by ISO country' },
-              { name: 'NOAA / IMD Weather & Monsoon', status: 'NOAA API / Manual Import for Restricted Feeds', scope: 'Precipitation & climate baseline comparison (terms-respecting)' },
-            ].map((prov) => (
-              <div key={prov.name} className="av-medini-info-box">
+            {MEDINI_EXTERNAL_PROVIDERS.map((prov) => (
+              <div key={prov.id} className="av-medini-info-box">
                 <strong>{prov.name}</strong>
-                <p style={{ fontWeight: 700, color: '#0f766e' }}>{prov.status}</p>
-                <p>{prov.scope}</p>
+                <p style={{ fontWeight: 700, color: prov.availability === 'active_public_api' ? '#0f766e' : '#b45309' }}>
+                  {prov.availability} ({prov.authRequirement})
+                </p>
+                <p>{prov.rateLimitNote}</p>
               </div>
             ))}
           </div>
