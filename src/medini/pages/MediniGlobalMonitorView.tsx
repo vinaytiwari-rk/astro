@@ -9,11 +9,18 @@ import {
   RefreshCw,
   ShieldAlert,
   Sparkles,
+  Upload,
 } from 'lucide-react';
 import type { MediniSettings } from '../types';
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
 import { convertGlobalEventToHistoricalInput, getDomainDefinition, GLOBAL_EVENT_DOMAINS, type GlobalEventDomainId, type GlobalIntelligenceEventRecord, type VerificationTier } from '../intelligence/eventTaxonomy';
 import { ingestAndPersistHistoricalEvents } from '../events/historicalEventStore';
+import {
+  parseIcaoAviationCsv,
+  parseImdRainfallCsv,
+  SAMPLE_ICAO_AVIATION_CSV,
+  SAMPLE_IMD_RAINFALL_CSV,
+} from '../intelligence/indiaOfficialConnectors';
 import {
   analyzeVerifiedEventAstrology,
   DEFAULT_ALERT_RULES,
@@ -22,6 +29,7 @@ import {
   loadDefaultSourceHealth,
   loadIntelligenceEvents,
   loadTriggeredAlerts,
+  mergeIntelligenceEvents,
   runAdaptivePollingCycle,
   saveAlertRules,
   saveIntelligenceEvents,
@@ -89,6 +97,27 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
   const [syncMessage, setSyncMessage] = useState<string>('');
   const [newRuleName, setNewRuleName] = useState('');
   const [newRuleDomain, setNewRuleDomain] = useState<GlobalEventDomainId | ''>('air_accidents');
+  const [officialFeedType, setOfficialFeedType] = useState<'icao_adrep' | 'imd_india'>('icao_adrep');
+  const [officialCsvText, setOfficialCsvText] = useState<string>(SAMPLE_ICAO_AVIATION_CSV);
+  const [officialImportStatus, setOfficialImportStatus] = useState<string>('');
+
+  const handleImportOfficialPortalCsv = () => {
+    const parsed = officialFeedType === 'icao_adrep'
+      ? parseIcaoAviationCsv(officialCsvText)
+      : parseImdRainfallCsv(officialCsvText);
+    if (parsed.events.length > 0) {
+      const analyzed = parsed.events.map((ev) =>
+        analyzeVerifiedEventAstrology(ev, { ayanamsha: settings.ayanamsa, nodeMode: settings.nodeMode }),
+      );
+      const merged = mergeIntelligenceEvents(events, analyzed);
+      const persisted = saveIntelligenceEvents(merged.events);
+      setEvents(persisted);
+      const nextAlerts = evaluateCustomAlertsForEvents(persisted, alertRules, alerts);
+      setAlerts(nextAlerts);
+      ingestAndPersistHistoricalEvents(analyzed.map(convertGlobalEventToHistoricalInput));
+    }
+    setOfficialImportStatus(parsed.notes.join(' '));
+  };
 
   const filteredEvents = useMemo(() => {
     return events.filter((ev) => {
@@ -534,6 +563,37 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
             )}
           </div>
         </div>
+      </section>
+
+      {/* Official Manual CSV Importer (IMD / ICAO-DGCA Aviation Bulletins) */}
+      <section className="av-medini-card">
+        <h3>
+          <Upload size={15} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
+          {isHi ? 'आधिकारिक डेटा आयात (IMD वर्षा / ICAO-DGCA विमानन सुरक्षा)' : 'Official Bulletin CSV Importer (IMD Rainfall & ICAO/DGCA Aviation)'}
+        </h3>
+        <div className="av-medini-filter-row" style={{ marginBottom: 8 }}>
+          <select
+            value={officialFeedType}
+            onChange={(e) => {
+              const mode = e.target.value as 'icao_adrep' | 'imd_india';
+              setOfficialFeedType(mode);
+              setOfficialCsvText(mode === 'icao_adrep' ? SAMPLE_ICAO_AVIATION_CSV : SAMPLE_IMD_RAINFALL_CSV);
+            }}
+          >
+            <option value="icao_adrep">{isHi ? 'ICAO / DGCA विमानन सुरक्षा बुलेटिन' : 'ICAO ADREP / DGCA Aviation Safety CSV'}</option>
+            <option value="imd_india">{isHi ? 'IMD भारतीय मौसम वर्षा विसंगतियाँ' : 'IMD Subdivision Rainfall Anomalies CSV'}</option>
+          </select>
+          <button type="button" className="av-medini-btn-primary" onClick={handleImportOfficialPortalCsv}>
+            {isHi ? 'सत्यापित घटनाएँ आयात करें' : 'Import Level 3 Official CSV'}
+          </button>
+          {officialImportStatus && <span style={{ fontSize: 12, color: '#0f766e', fontWeight: 600 }}>{officialImportStatus}</span>}
+        </div>
+        <textarea
+          rows={3}
+          value={officialCsvText}
+          onChange={(e) => setOfficialCsvText(e.target.value)}
+          style={{ width: '100%', fontSize: 11.5, fontFamily: 'monospace', padding: 6, borderRadius: 8, border: '1px solid var(--border, #cbd5e1)' }}
+        />
       </section>
     </div>
   );

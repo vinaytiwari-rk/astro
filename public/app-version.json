@@ -1,14 +1,14 @@
 {
-  "version": "2.2.0",
-  "buildCode": 9,
+  "version": "2.3.0",
+  "buildCode": 10,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-02",
-  "title": "AV Astro Vibe v2.2.0",
+  "title": "AV Astro Vibe v2.3.0",
   "notes": [
+    "AV Medini v2.3.0: Mediniya Jyotish Meteorology (9 Megha, 12 Naga, 4 Samvat Stambha, Rohini Vasa, Sapta Nadi, 6M Mirror), Sasya Jataka, Velocity-Aware 28-Star Sarvatobhadra Teji-Mandi & Official IMD/RBI/ICAO CSV Importers",
     "AV Medini v2.2.0: Global Event Intelligence (GDELT/GDACS/USGS/NWS), 11-Adhikari Nav Varsh, Static & Dynamic Koorma Chakra + D60, Parashara Sudarshana Chakra Dasha, Oath Ceremonies & Accidents Audit",
     "AV Medini v2.1.0: 30+ Nation Charts, Live Sky D1/D9 Pancha-Tatva Matrix, Panchang Yogas, Varsha/Muntha, Guru-Shani Cycle & 2011 Earthquake Case Study",
-    "Dual Astrology Platform (Personal Astrology + AV Medini World Astrology), Complete Natural Earth Atlas with India J&K/Ladakh & Country/State/City Search, 12 Mundane Houses, Planetary Cabinet & Mobile OTA Updates",
-    "Natal Chart Integrated Oracle with Question Execution & Micro-Analysis, Reliable In-App Updater, DD-MM-YYYY Dates & Mobile Parity"
+    "Dual Astrology Platform (Personal Astrology + AV Medini World Astrology), Complete Natural Earth Atlas with India J&K/Ladakh & Country/State/City Search, 12 Mundane Houses, Planetary Cabinet & Mobile OTA Updates"
   ],
   "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/latest/download/av-astro-vibe.apk",
   "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/latest"

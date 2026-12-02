@@ -69,7 +69,7 @@ describe('AV Medini Milestone 2 — Hindu Nav Varsh 11-Adhikari, Koorma Chakra, 
   });
 
   it('computes all 11 Hindu Nav Varsh Adhikaris and exact Ardra Pravesha across Panchanga traditions', () => {
-    expect(PANCHANGA_TRADITIONS).toHaveLength(4);
+    expect(PANCHANGA_TRADITIONS).toHaveLength(5);
     const ardraMs = findSunSiderealDegreeUtcMs(2026, 66 + 40 / 60, 'lahiri');
     const ardraDate = new Date(ardraMs).toISOString();
     expect(ardraDate.startsWith('2026-06-2')).toBe(true); // Sun reaches Ardra (~66.67° Lahiri) around June 21–22

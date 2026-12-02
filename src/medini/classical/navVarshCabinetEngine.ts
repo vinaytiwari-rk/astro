@@ -15,6 +15,7 @@ import {
 export type PanchangaTraditionId =
   | 'drik_siddhanta'
   | 'surya_siddhanta'
+  | 'future_point_akashiya'
   | 'varanasi_kashi'
   | 'regional_south_amanta';
 
@@ -40,6 +41,13 @@ export const PANCHANGA_TRADITIONS: ReadonlyArray<PanchangaTraditionMeta> = [
     labelHi: 'सूर्य सिद्धांत परंपरा',
     descriptionEn: 'Computes cabinet portfolios with Mesha Sankranti weekday adjustment & classical Surya-Siddhanta seasonal shift notes.',
     descriptionHi: 'मेष संक्रांति तथा सूर्य-सिद्धांत परंपरा के अनुसार नवनायक मंडल गणना।',
+  },
+  {
+    id: 'future_point_akashiya',
+    labelEn: 'Future Point Mediniya (Akashiya Council)',
+    labelHi: 'मेदिनीय ज्योतिष (आकाशीय कौंसल Ch. 2)',
+    descriptionEn: 'Maps Nirasesh to Makara, Dhanesh to Kanya, Durgesh/Senadhipati to Simha & Phalesh to Meena Sankranti per Akashiya Council Ch. 2.',
+    descriptionHi: 'आकाशीय कौंसल (अध्याय 2): नीरसेश=मकर, धनेश=कन्या, दुर्गेश/सेनाधिपति=सिंह, फलेश=मीन संक्रांति परंपरा।',
   },
   {
     id: 'varanasi_kashi',
@@ -273,26 +281,34 @@ export function computeNavVarshCabinet(params: {
   const mesha = getSankranti(0); // Aries -> Mantri
   const vrishabha = getSankranti(1); // Taurus
   const karkata = getSankranti(3); // Cancer -> Sasyesh (Kharif)
-  const simha = getSankranti(4); // Leo -> Nirashesh
+  const simha = getSankranti(4); // Leo -> Durgesh / Defense (Future Point Ch. 2)
+  const kanya = getSankranti(5); // Virgo -> Dhanesh (Future Point Ch. 2)
   const tula = getSankranti(6); // Libra -> Rasesh
-  const vrischika = getSankranti(7); // Scorpio -> Phalesh
-  const dhanu = getSankranti(8); // Sagittarius -> Senadhipati classical variant
-  const makara = getSankranti(9); // Capricorn -> Dhanyesh (Rabi)
+  const vrischika = getSankranti(7); // Scorpio -> Phalesh (Varahamihira / Vishvavasu variant)
+  const dhanu = getSankranti(8); // Sagittarius -> Dhanyesh (Future Point Ch. 2) / Senadhipati
+  const makara = getSankranti(9); // Capricorn -> Nirasesh (Ch. 2) / Dhanyesh
   const kumbha = getSankranti(10); // Aquarius -> Dhanesh
+  const meena = getSankranti(11); // Pisces -> Phalesh (Future Point Ch. 2)
 
   const rajaLord = params.tradition === 'varanasi_kashi'
     ? samvatsara.rajaLord
     : offsetWeekdayLord(samvatsara.rajaLord, shift);
   const mantriLord = mesha?.weekdayLord || samvatsara.mantriLord;
-  // Classical Panchanga convention: Senadhipati from Dhanu / Ardra-Vara alignment (Varanasi uses Ardra weekday; Drik uses Dhanu/Ardra synthesis)
-  const senadhipatiAnchor = params.tradition === 'varanasi_kashi' ? ardraWeekdayLord : (dhanu?.weekdayLord || ardraWeekdayLord);
+  const isAkashiya = params.tradition === 'future_point_akashiya';
+  const senadhipatiAnchor = isAkashiya
+    ? (simha?.weekdayLord || ardraWeekdayLord)
+    : params.tradition === 'varanasi_kashi'
+      ? ardraWeekdayLord
+      : (dhanu?.weekdayLord || ardraWeekdayLord);
   const sasyeshLord = karkata?.weekdayLord || rajaLord;
-  const dhanyeshLord = makara?.weekdayLord || mantriLord;
+  const dhanyeshLord = isAkashiya ? (dhanu?.weekdayLord || makara?.weekdayLord || mantriLord) : (makara?.weekdayLord || mantriLord);
   const megheshLord = ardraWeekdayLord;
   const raseshLord = tula?.weekdayLord || 'Venus';
-  const niraseshLord = (params.tradition === 'regional_south_amanta' ? vrishabha?.weekdayLord : simha?.weekdayLord) || 'Saturn';
-  const phaleshLord = vrischika?.weekdayLord || 'Mercury';
-  const dhaneshLord = kumbha?.weekdayLord || 'Jupiter';
+  const niraseshLord = isAkashiya
+    ? (makara?.weekdayLord || 'Saturn')
+    : (params.tradition === 'regional_south_amanta' ? vrishabha?.weekdayLord : simha?.weekdayLord) || 'Saturn';
+  const phaleshLord = isAkashiya ? (meena?.weekdayLord || 'Jupiter') : (vrischika?.weekdayLord || 'Mercury');
+  const dhaneshLord = isAkashiya ? (kanya?.weekdayLord || 'Mercury') : (kumbha?.weekdayLord || 'Jupiter');
 
   const samvatsaraCycleThird =
     samvatsara.samvatsaraIndex < 20 ? 'Brahma' : samvatsara.samvatsaraIndex < 40 ? 'Vishnu' : 'Maheshwara';
@@ -324,17 +340,25 @@ export function computeNavVarshCabinet(params: {
     },
     {
       roleId: 'senadhipati',
-      titleEn: 'Senadhipati (Defense, Security & Law)',
-      titleHi: 'सेनाधिपति (रक्षा व सुरक्षा)',
+      titleEn: isAkashiya ? 'Durgesh / Senadhipati (Defense & Security)' : 'Senadhipati (Defense, Security & Law)',
+      titleHi: isAkashiya ? 'दुर्गेश / सेनाधिपति (सुरक्षा व प्रतिरक्षा)' : 'सेनाधिपति (रक्षा व सुरक्षा)',
       planet: senadhipatiAnchor,
       nature: isNaturalBenefic(senadhipatiAnchor),
-      determiningAnchorEn: params.tradition === 'varanasi_kashi'
-        ? `Ardra Pravesha Weekday (${ardraLocal.localDateDmy})`
-        : `Dhanu Sankranti (${dhanu?.localDateDmy ?? '—'})`,
-      determiningAnchorHi: params.tradition === 'varanasi_kashi'
-        ? `आर्द्रा प्रवेश वार (${ardraLocal.localDateDmy})`
-        : `धनु संक्रांति (${dhanu?.localDateDmy ?? '—'})`,
-      anchorUtcIso: params.tradition === 'varanasi_kashi' ? new Date(ardraMs).toISOString() : (dhanu?.ingressUtcIso ?? new Date(ardraMs).toISOString()),
+      determiningAnchorEn: isAkashiya
+        ? `Simha Sankranti (${simha?.localDateDmy ?? '—'})`
+        : params.tradition === 'varanasi_kashi'
+          ? `Ardra Pravesha Weekday (${ardraLocal.localDateDmy})`
+          : `Dhanu Sankranti (${dhanu?.localDateDmy ?? '—'})`,
+      determiningAnchorHi: isAkashiya
+        ? `सिंह संक्रांति (${simha?.localDateDmy ?? '—'})`
+        : params.tradition === 'varanasi_kashi'
+          ? `आर्द्रा प्रवेश वार (${ardraLocal.localDateDmy})`
+          : `धनु संक्रांति (${dhanu?.localDateDmy ?? '—'})`,
+      anchorUtcIso: isAkashiya
+        ? (simha?.ingressUtcIso ?? new Date(ardraMs).toISOString())
+        : params.tradition === 'varanasi_kashi'
+          ? new Date(ardraMs).toISOString()
+          : (dhanu?.ingressUtcIso ?? new Date(ardraMs).toISOString()),
       domainImpactEn: PLANET_DOMAIN_EFFECTS[senadhipatiAnchor].govEn,
       domainImpactHi: PLANET_DOMAIN_EFFECTS[senadhipatiAnchor].govHi,
     },
@@ -356,9 +380,9 @@ export function computeNavVarshCabinet(params: {
       titleHi: 'धान्येश (रबी अनाज व भंडारण)',
       planet: dhanyeshLord,
       nature: isNaturalBenefic(dhanyeshLord),
-      determiningAnchorEn: `Makara Sankranti (${makara?.localDateDmy ?? '—'})`,
-      determiningAnchorHi: `मकर संक्रांति (${makara?.localDateDmy ?? '—'})`,
-      anchorUtcIso: makara?.ingressUtcIso ?? samvatsara.meshaSankrantiUtcIso,
+      determiningAnchorEn: isAkashiya ? `Dhanu Sankranti (${dhanu?.localDateDmy ?? '—'})` : `Makara Sankranti (${makara?.localDateDmy ?? '—'})`,
+      determiningAnchorHi: isAkashiya ? `धनु संक्रांति (${dhanu?.localDateDmy ?? '—'})` : `मकर संक्रांति (${makara?.localDateDmy ?? '—'})`,
+      anchorUtcIso: (isAkashiya ? dhanu?.ingressUtcIso : makara?.ingressUtcIso) ?? samvatsara.meshaSankrantiUtcIso,
       domainImpactEn: PLANET_DOMAIN_EFFECTS[dhanyeshLord].econEn,
       domainImpactHi: PLANET_DOMAIN_EFFECTS[dhanyeshLord].econHi,
     },
@@ -392,9 +416,15 @@ export function computeNavVarshCabinet(params: {
       titleHi: 'नीरसेश (कपास, धातु, खनिज व वस्त्र)',
       planet: niraseshLord,
       nature: isNaturalBenefic(niraseshLord),
-      determiningAnchorEn: `${params.tradition === 'regional_south_amanta' ? 'Vrishabha' : 'Simha'} Sankranti (${(params.tradition === 'regional_south_amanta' ? vrishabha : simha)?.localDateDmy ?? '—'})`,
-      determiningAnchorHi: `${params.tradition === 'regional_south_amanta' ? 'वृषभ' : 'सिंह'} संक्रांति (${(params.tradition === 'regional_south_amanta' ? vrishabha : simha)?.localDateDmy ?? '—'})`,
-      anchorUtcIso: (params.tradition === 'regional_south_amanta' ? vrishabha : simha)?.ingressUtcIso ?? samvatsara.meshaSankrantiUtcIso,
+      determiningAnchorEn: isAkashiya
+        ? `Makara Sankranti (${makara?.localDateDmy ?? '—'})`
+        : `${params.tradition === 'regional_south_amanta' ? 'Vrishabha' : 'Simha'} Sankranti (${(params.tradition === 'regional_south_amanta' ? vrishabha : simha)?.localDateDmy ?? '—'})`,
+      determiningAnchorHi: isAkashiya
+        ? `मकर संक्रांति (${makara?.localDateDmy ?? '—'})`
+        : `${params.tradition === 'regional_south_amanta' ? 'वृषभ' : 'सिंह'} संक्रांति (${(params.tradition === 'regional_south_amanta' ? vrishabha : simha)?.localDateDmy ?? '—'})`,
+      anchorUtcIso: isAkashiya
+        ? (makara?.ingressUtcIso ?? samvatsara.meshaSankrantiUtcIso)
+        : ((params.tradition === 'regional_south_amanta' ? vrishabha : simha)?.ingressUtcIso ?? samvatsara.meshaSankrantiUtcIso),
       domainImpactEn: PLANET_DOMAIN_EFFECTS[niraseshLord].econEn,
       domainImpactHi: PLANET_DOMAIN_EFFECTS[niraseshLord].econHi,
     },
@@ -404,9 +434,9 @@ export function computeNavVarshCabinet(params: {
       titleHi: 'फलेश (फल, बागवानी व वनस्पति)',
       planet: phaleshLord,
       nature: isNaturalBenefic(phaleshLord),
-      determiningAnchorEn: `Vrischika Sankranti (${vrischika?.localDateDmy ?? '—'})`,
-      determiningAnchorHi: `वृश्चिक संक्रांति (${vrischika?.localDateDmy ?? '—'})`,
-      anchorUtcIso: vrischika?.ingressUtcIso ?? samvatsara.meshaSankrantiUtcIso,
+      determiningAnchorEn: isAkashiya ? `Meena Sankranti (${meena?.localDateDmy ?? '—'})` : `Vrischika Sankranti (${vrischika?.localDateDmy ?? '—'})`,
+      determiningAnchorHi: isAkashiya ? `मीन संक्रांति (${meena?.localDateDmy ?? '—'})` : `वृश्चिक संक्रांति (${vrischika?.localDateDmy ?? '—'})`,
+      anchorUtcIso: (isAkashiya ? meena?.ingressUtcIso : vrischika?.ingressUtcIso) ?? samvatsara.meshaSankrantiUtcIso,
       domainImpactEn: PLANET_DOMAIN_EFFECTS[phaleshLord].weatherEn,
       domainImpactHi: PLANET_DOMAIN_EFFECTS[phaleshLord].weatherHi,
     },
@@ -416,9 +446,9 @@ export function computeNavVarshCabinet(params: {
       titleHi: 'धनेश (राजकोष, स्वर्ण व बैंकिंग)',
       planet: dhaneshLord,
       nature: isNaturalBenefic(dhaneshLord),
-      determiningAnchorEn: `Kumbha Sankranti (${kumbha?.localDateDmy ?? '—'})`,
-      determiningAnchorHi: `कुंभ संक्रांति (${kumbha?.localDateDmy ?? '—'})`,
-      anchorUtcIso: kumbha?.ingressUtcIso ?? samvatsara.meshaSankrantiUtcIso,
+      determiningAnchorEn: isAkashiya ? `Kanya Sankranti (${kanya?.localDateDmy ?? '—'})` : `Kumbha Sankranti (${kumbha?.localDateDmy ?? '—'})`,
+      determiningAnchorHi: isAkashiya ? `कन्या संक्रांति (${kanya?.localDateDmy ?? '—'})` : `कुंभ संक्रांति (${kumbha?.localDateDmy ?? '—'})`,
+      anchorUtcIso: (isAkashiya ? kanya?.ingressUtcIso : kumbha?.ingressUtcIso) ?? samvatsara.meshaSankrantiUtcIso,
       domainImpactEn: PLANET_DOMAIN_EFFECTS[dhaneshLord].econEn,
       domainImpactHi: PLANET_DOMAIN_EFFECTS[dhaneshLord].econHi,
     },

@@ -1,6 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { RefreshCw, TrendingUp } from 'lucide-react';
+import { RefreshCw, Scale, TrendingUp, Upload } from 'lucide-react';
 import { evaluateEconomyAndArghaComparison } from '../comparison/mediniComparisonEngine';
+import { evaluateArghaAndTejiMandi } from '../classical/mediniArghaTejiMandiEngine';
+import {
+  parseRbiMospiCsv,
+  SAMPLE_RBI_MOSPI_CSV,
+} from '../intelligence/indiaOfficialConnectors';
 import { computeGuruShaniSynodicStatus } from '../classical/liveTopicalMundaneEngine';
 import { computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
 import { MediniComparisonWorkbench } from '../components/MediniComparisonWorkbench';
@@ -29,6 +34,32 @@ export const MediniEconomyComparisonView: React.FC<MediniEconomyComparisonViewPr
   const [indicators, setIndicators] = useState(() => loadScientificIndicators());
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [rbiCsvInput, setRbiCsvInput] = useState<string>(SAMPLE_RBI_MOSPI_CSV);
+  const [rbiImportMsg, setRbiImportMsg] = useState<string>('');
+
+  const arghaTejiMandi = useMemo(
+    () =>
+      evaluateArghaAndTejiMandi({
+        year,
+        targetUtcMs: Date.UTC(year, 3, 14, 12, 0, 0),
+        ayanamsha: settings.ayanamsa,
+        nodeMode: settings.nodeMode,
+        latitude: 28.6139,
+        longitude: 77.209,
+        timezone: 'Asia/Kolkata',
+        offsetMinutes: 330,
+      }),
+    [year, settings.ayanamsa, settings.nodeMode],
+  );
+
+  function handleImportRbiCsv() {
+    const parsed = parseRbiMospiCsv(rbiCsvInput);
+    if (parsed.indicators.length > 0) {
+      const merged = mergeAndPersistIndicators(parsed.indicators);
+      setIndicators(merged.indicators);
+    }
+    setRbiImportMsg(parsed.notes.join(' ') + (parsed.rejectedLines > 0 ? ` (${parsed.rejectedLines} skipped)` : ''));
+  }
 
   const brief = useMemo(
     () =>
@@ -150,6 +181,106 @@ export const MediniEconomyComparisonView: React.FC<MediniEconomyComparisonViewPr
           </div>
         </div>
       </div>
+
+      {/* Classical Future Point Mediniya Jyotish Argha: Sasya Jataka + Velocity-Aware SBC Teji-Mandi & RBI Importer */}
+      <section className="av-medini-card">
+        <h3>
+          <Scale size={15} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
+          {isHi
+            ? 'अर्घ-कांड: शरद्/ग्रीष्म सस्य जातक, 15/30/45 मुहूर्ती संक्रांति व सर्वतोभद्र तेजी-मंदी (28 नक्षत्र)'
+            : 'Argha-Kanda: Sharad & Grishma Sasya Jataka, Muhurti Sankranti & Sarvatobhadra Teji-Mandi'}
+        </h3>
+
+        <div className="av-medini-kpi-grid" style={{ marginTop: 10 }}>
+          <div className="av-medini-kpi">
+            <span>{isHi ? arghaTejiMandi.sharadSasya.titleHi : arghaTejiMandi.sharadSasya.titleEn}</span>
+            <strong>{arghaTejiMandi.sharadSasya.priceBiasEn}</strong>
+            <small>{arghaTejiMandi.sharadSasya.localDateDmy} · {arghaTejiMandi.sharadSasya.lagnaSignName} Lagna</small>
+          </div>
+          <div className="av-medini-kpi">
+            <span>{isHi ? arghaTejiMandi.grishmaSasya.titleHi : arghaTejiMandi.grishmaSasya.titleEn}</span>
+            <strong>{arghaTejiMandi.grishmaSasya.priceBiasEn}</strong>
+            <small>{arghaTejiMandi.grishmaSasya.localDateDmy} · {arghaTejiMandi.grishmaSasya.lagnaSignName} Lagna</small>
+          </div>
+          <div className="av-medini-kpi">
+            <span>{isHi ? 'मेष संक्रांति मुहूर्ती वर्गीकरण' : 'Mesha Sankranti Muhurti'}</span>
+            <strong>{arghaTejiMandi.meshaMuhurti.muhurtiClass.replace(/_/g, ' ').toUpperCase()}</strong>
+            <small>{arghaTejiMandi.meshaMuhurti.moonNakshatra} · {isHi ? arghaTejiMandi.meshaMuhurti.effectHi : arghaTejiMandi.meshaMuhurti.effectEn}</small>
+          </div>
+        </div>
+
+        <div className="av-medini-two-col" style={{ marginTop: 12 }}>
+          <div className="av-medini-table-wrap">
+            <strong style={{ fontSize: 12.5 }}>{isHi ? 'सर्वतोभद्र गति-वेध वस्तु संकेत (तेजी vs मंदी)' : 'Velocity-Aware Sarvatobhadra Commodity Vedha (28 Stars)'}</strong>
+            <table className="av-medini-table" style={{ marginTop: 6 }}>
+              <thead>
+                <tr>
+                  <th>{isHi ? 'नक्षत्र (वस्तु वर्ग)' : 'Nakshatra (Commodities)'}</th>
+                  <th>{isHi ? 'वेध ग्रह (गति)' : 'Vedha Planets & Motion'}</th>
+                  <th>{isHi ? 'संकेत' : 'Bias'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {arghaTejiMandi.sbcCommoditySignals.slice(0, 8).map((sig) => (
+                  <tr key={sig.targetNak28}>
+                    <td>
+                      <strong>{sig.targetNak28}</strong>
+                      <div className="av-medini-muted" style={{ fontSize: 11 }}>{isHi ? sig.commoditySectorHi : sig.commoditySectorEn}</div>
+                    </td>
+                    <td style={{ fontSize: 11 }}>
+                      {sig.vedhaSources.map((v) => `${v.planet} (${v.vedhaType.split('_')[0]})`).join(', ')}
+                    </td>
+                    <td>
+                      <span
+                        className="av-medini-pill"
+                        style={{
+                          fontSize: 10.5,
+                          background:
+                            sig.netBias === 'teji_bullish_up'
+                              ? 'rgba(220,38,38,0.12)'
+                              : sig.netBias === 'mandi_bearish_down'
+                                ? 'rgba(22,163,74,0.14)'
+                                : 'rgba(100,116,139,0.12)',
+                          color:
+                            sig.netBias === 'teji_bullish_up'
+                              ? '#b91c1c'
+                              : sig.netBias === 'mandi_bearish_down'
+                                ? '#15803d'
+                                : '#475569',
+                        }}
+                      >
+                        {sig.netBias === 'teji_bullish_up' ? 'TEJI (Up)' : sig.netBias === 'mandi_bearish_down' ? 'MANDI (Soft)' : 'MIXED'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div style={{ padding: 10, borderRadius: 10, border: '1px solid var(--border, #e2e8f0)' }}>
+            <strong style={{ fontSize: 12.5 }}>
+              <Upload size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+              {isHi ? 'आधिकारिक RBI DBIE / MOSPI आर्थिक CSV आयात' : 'Official RBI DBIE & MOSPI Macro CSV Importer'}
+            </strong>
+            <p className="av-medini-muted" style={{ fontSize: 11.5, marginTop: 4 }}>
+              {arghaTejiMandi.disclaimerEn}
+            </p>
+            <textarea
+              rows={4}
+              value={rbiCsvInput}
+              onChange={(e) => setRbiCsvInput(e.target.value)}
+              style={{ width: '100%', marginTop: 6, fontSize: 11.5, fontFamily: 'monospace', padding: 6, borderRadius: 6, border: '1px solid var(--border, #cbd5e1)' }}
+            />
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 }}>
+              <button type="button" className="av-medini-btn-primary" onClick={handleImportRbiCsv}>
+                {isHi ? 'RBI / MOSPI CSV आयात करें' : 'Import Official RBI/MOSPI CSV'}
+              </button>
+              {rbiImportMsg && <span style={{ fontSize: 11.5, color: '#0f766e', fontWeight: 600 }}>{rbiImportMsg}</span>}
+            </div>
+          </div>
+        </div>
+      </section>
 
       <MediniComparisonWorkbench
         metrics={brief.comparisonMetrics}
