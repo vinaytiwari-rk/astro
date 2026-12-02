@@ -207,7 +207,21 @@ const ViewLoadingFallback: React.FC = () => {
   );
 };
 
-export function App() {
+export interface AppProps {
+  onSwitchMode?: (target: 'world' | 'selector') => void;
+  externalTheme?: 'light' | 'dark';
+  onExternalThemeChange?: (next: 'light' | 'dark') => void;
+  externalLanguage?: AppLanguage;
+  onExternalLanguageChange?: (next: AppLanguage) => void;
+}
+
+export function App({
+  onSwitchMode,
+  externalTheme,
+  onExternalThemeChange,
+  externalLanguage,
+  onExternalLanguageChange,
+}: AppProps = {}) {
   const [profiles, setProfiles] = useState<BirthInput[]>(loadStoredProfiles);
   const [activeId, setActiveId] = useState<string>(() => {
     const stored = localStorage.getItem(STORAGE_ACTIVE_KEY);
@@ -304,9 +318,22 @@ export function App() {
   });
 
   useEffect(() => {
+    if (externalTheme && externalTheme !== theme) {
+      setTheme(externalTheme);
+    }
+  }, [externalTheme, theme]);
+
+  useEffect(() => {
+    if (externalLanguage && externalLanguage !== language) {
+      setLanguage(externalLanguage);
+    }
+  }, [externalLanguage, language]);
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem(STORAGE_THEME_KEY, theme);
-  }, [theme]);
+    onExternalThemeChange?.(theme);
+  }, [theme, onExternalThemeChange]);
 
   // Global Ctrl + K and F1..F7, F9 Worksheet Shortcuts
   useEffect(() => {
@@ -342,7 +369,8 @@ export function App() {
     } catch {
       // ignore
     }
-  }, [language]);
+    onExternalLanguageChange?.(language);
+  }, [language, onExternalLanguageChange]);
 
   useEffect(() => {
     try {
@@ -355,7 +383,9 @@ export function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+      const existingRaw = localStorage.getItem(STORAGE_SETTINGS_KEY);
+      const existing = existingRaw ? (JSON.parse(existingRaw) as Record<string, unknown>) : {};
+      localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify({ ...existing, ...settings }));
     } catch {
       // ignore
     }
@@ -549,11 +579,13 @@ export function App() {
   useEffect(() => {
     const applyHash = () => {
       const raw = window.location.hash.replace(/^#\/?/, '').trim();
-      if (raw) {
-        const [viewPart, subPart] = raw.split(/[?/]/);
-        const subParam = subPart ? subPart.replace(/^sub=/, '') : undefined;
-        navigateTo(viewPart, subParam);
+      const low = raw.toLowerCase();
+      if (!raw || low === 'mode-selector' || low === 'select-mode' || low === 'medini' || low.startsWith('medini/')) {
+        return;
       }
+      const [viewPart, subPart] = raw.split(/[?/]/);
+      const subParam = subPart ? subPart.replace(/^sub=/, '') : undefined;
+      navigateTo(viewPart, subParam);
     };
     applyHash();
     window.addEventListener('hashchange', applyHash);
@@ -631,6 +663,7 @@ export function App() {
               setCurrentView('workstation');
               setActiveWorksheet('main');
             }}
+            onSwitchMode={onSwitchMode}
           />
 
           {/* Dedicated Android / Mobile App Shell (Visible on Mobile < 1024px) */}
@@ -658,6 +691,7 @@ export function App() {
             onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
             onOpenExplorer={(tab) => setExplorerModal({ open: true, tab })}
             onOpenDrawer={() => setDrawerOpen(true)}
+            onSwitchMode={onSwitchMode}
             rectifySeconds={rectifySeconds}
             onStepBirthSeconds={(sec) => setRectifySeconds((prev) => prev + sec)}
             onResetRectify={() => setRectifySeconds(0)}
@@ -696,6 +730,7 @@ export function App() {
           }}
           onOpenBooklet={() => setBookletOpen(true)}
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          onSwitchMode={onSwitchMode}
           settings={settings}
           onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
           theme={theme}

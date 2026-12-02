@@ -82,6 +82,7 @@ export interface AvDesktopWorkstationHeaderProps {
   onResetRectify: () => void;
   onCommitRectify: () => void;
   onImportXmlChart: (imported: BirthInput) => void;
+  onSwitchMode?: (target: 'world' | 'selector') => void;
 }
 
 export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProps> = ({
@@ -111,6 +112,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
   onResetRectify,
   onCommitRectify,
   onImportXmlChart,
+  onSwitchMode,
 }) => {
   const { lang, setLang } = useLanguage();
   const isHi = lang === 'hi';
@@ -547,6 +549,12 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   ...(onCheckUpdates
                     ? [{ label: isHi ? 'ऐप अपडेट जांचें (Check Update)' : 'Check for App Updates', highlight: true, onClick: onCheckUpdates }]
                     : []),
+                  ...(onSwitchMode
+                    ? [
+                        { label: isHi ? 'विश्व ज्योतिष (AV Medini) पर जाएं' : 'SWITCH TO WORLD ASTROLOGY (AV Medini)', highlight: true, onClick: () => onSwitchMode('world') },
+                        { label: isHi ? 'मोड चयन स्क्रीन खोलें' : 'Open Astrology Selection Screen', onClick: () => onSwitchMode('selector') },
+                      ]
+                    : []),
                   { label: isHi ? 'समय सुधार रीसेट करें' : 'Reset Rectification Offset', onClick: onResetRectify },
                 ])}
               </div>
@@ -556,6 +564,19 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
 
         {/* Global Toolbar & Utility Icons */}
         <div className="av-toolbar-quick" style={{ flexShrink: 0 }}>
+          {/* Permanent Mode Switch to World Astrology */}
+          {onSwitchMode && (
+            <button
+              type="button"
+              className="av-mode-switch-btn is-to-world"
+              onClick={() => onSwitchMode('world')}
+              title={isHi ? 'विश्व ज्योतिष (AV Medini) में स्विच करें' : 'Switch to World Astrology – AV Medini'}
+            >
+              <Globe size={12} />
+              <span>SWITCH TO WORLD ASTROLOGY</span>
+            </button>
+          )}
+
           {/* Quick Search */}
           {onOpenCommandPalette && (
             <button

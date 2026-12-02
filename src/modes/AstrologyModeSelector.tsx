@@ -1,0 +1,183 @@
+import React from 'react';
+import {
+  ArrowRight,
+  Compass,
+  Globe,
+  Moon,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  User,
+} from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
+import { LANGUAGE_LABELS, type AppLanguage } from '../i18n/translations';
+import type { AstrologyMode } from './ModePreferenceService';
+
+interface AstrologyModeSelectorProps {
+  currentSavedMode: AstrologyMode | null;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
+  onSelectMode: (mode: AstrologyMode) => void;
+}
+
+export const AstrologyModeSelector: React.FC<AstrologyModeSelectorProps> = ({
+  currentSavedMode,
+  theme,
+  onToggleTheme,
+  onSelectMode,
+}) => {
+  const { lang, setLang } = useLanguage();
+  const isHi = lang === 'hi';
+
+  return (
+    <div className="av-mode-selector-shell" role="main" aria-label="AV Astro Vibe Astrology Mode Selection">
+      {/* Top Bar: Language & Theme Controls */}
+      <header className="av-mode-selector-topbar">
+        <div className="av-mode-selector-brand-mini">
+          <Sparkles size={16} />
+          <span>AV ASTRO VIBE</span>
+        </div>
+
+        <div className="av-mode-selector-controls">
+          <select
+            aria-label="Language"
+            className="av-mode-selector-select"
+            value={lang}
+            onChange={(e) => setLang(e.target.value as AppLanguage)}
+          >
+            {Object.entries(LANGUAGE_LABELS).map(([code, label]) => (
+              <option key={code} value={code}>
+                {label}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            className="av-mode-selector-iconbtn"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+        </div>
+      </header>
+
+      {/* Main Hero & Dual Option Grid */}
+      <div className="av-mode-selector-content">
+        <div className="av-mode-hero">
+          <div className="av-mode-hero-badge">
+            <Compass size={14} />
+            <span>{isHi ? 'एकीकृत ज्योतिष मंच' : 'UNIFIED VEDIC ASTROLOGY PLATFORM'}</span>
+          </div>
+          <h1 className="av-mode-hero-title">AV ASTRO VIBE</h1>
+          <p className="av-mode-hero-tagline">TWO WORLDS OF ASTROLOGY</p>
+          <p className="av-mode-hero-sub">
+            {isHi
+              ? 'अपना कार्यक्षेत्र चुनें — दोनों प्रणालियाँ एक ही ऐप व डोमेन पर स्वतंत्र रूप से कार्य करती हैं और डेटा सुरक्षित रहता है।'
+              : 'Choose your workspace — switch permanently anytime between individual birth-chart predictions and AV Medini global analysis without losing saved data.'}
+          </p>
+        </div>
+
+        <div className="av-mode-cards-grid">
+          {/* OPTION 1: PERSONAL ASTROLOGY */}
+          <section className="av-mode-card av-mode-card-personal" aria-labelledby="mode-personal-heading">
+            <div className="av-mode-card-top">
+              <div className="av-mode-card-icon is-personal">
+                <User size={24} />
+              </div>
+              <div className="av-mode-card-meta">
+                <span className="av-mode-card-pill">OPTION 1</span>
+                {currentSavedMode === 'personal' && (
+                  <span className="av-mode-saved-pill">{isHi ? 'अंतिम चयनित' : 'Last Active'}</span>
+                )}
+              </div>
+            </div>
+
+            <h2 id="mode-personal-heading" className="av-mode-card-title">
+              PERSONAL ASTROLOGY
+            </h2>
+            <div className="av-mode-card-subtitle">
+              {isHi
+                ? 'व्यक्तिगत जन्म कुंडली व जीवन विश्लेषण — Understanding Individual Life'
+                : 'Personal Astrology — Understanding Individual Life'}
+            </div>
+
+            <p className="av-mode-card-desc">
+              Explore your personal birth chart, planetary positions, Dashas, transits, life predictions,
+              career, marriage, wealth, health, and spiritual development.
+            </p>
+            {isHi && (
+              <p className="av-mode-card-desc-hi">
+                अपनी जन्म कुंडली, ग्रह स्थिति, वर्ग चक्र, दशा, गोचर, करियर, विवाह, धन, स्वास्थ्य एवं आध्यात्मिक उन्नति का संपूर्ण व्यक्तिगत विश्लेषण देखें।
+              </p>
+            )}
+
+            <button
+              type="button"
+              className="av-mode-enter-btn is-personal"
+              onClick={() => onSelectMode('personal')}
+            >
+              <span>ENTER PERSONAL ASTROLOGY</span>
+              <ArrowRight size={17} />
+            </button>
+          </section>
+
+          {/* OPTION 2: WORLD ASTROLOGY — AV MEDINI */}
+          <section className="av-mode-card av-mode-card-world" aria-labelledby="mode-world-heading">
+            <div className="av-mode-card-top">
+              <div className="av-mode-card-icon is-world">
+                <Globe size={24} />
+              </div>
+              <div className="av-mode-card-meta">
+                <span className="av-mode-card-pill is-world">OPTION 2</span>
+                {currentSavedMode === 'world' && (
+                  <span className="av-mode-saved-pill">{isHi ? 'अंतिम चयनित' : 'Last Active'}</span>
+                )}
+              </div>
+            </div>
+
+            <h2 id="mode-world-heading" className="av-mode-card-title">
+              AV MEDINI
+            </h2>
+            <div className="av-mode-card-subtitle">
+              {isHi
+                ? 'विश्व व मेदिनी ज्योतिष — World Astrology · Understanding the World'
+                : 'World Astrology — Understanding the World'}
+            </div>
+
+            <p className="av-mode-card-desc">
+              Explore India and the world through Mundane Astrology, planetary cycles, geopolitical
+              developments, economic trends, agriculture, weather-related classical indications,
+              historical events, and scientific comparisons.
+            </p>
+            {isHi && (
+              <p className="av-mode-card-desc-hi">
+                भारत व विश्व के मेदिनी ज्योतिष, ग्रह चक्र, भू-राजनीतिक घटनाक्रम, आर्थिक प्रवृत्तियाँ, कृषि-मानसून संकेत, ऐतिहासिक घटनाएँ व वैज्ञानिक तुलना का स्वतंत्र अध्ययन।
+              </p>
+            )}
+
+            <button
+              type="button"
+              className="av-mode-enter-btn is-world"
+              onClick={() => onSelectMode('world')}
+            >
+              <span>ENTER WORLD ASTROLOGY</span>
+              <ArrowRight size={17} />
+            </button>
+          </section>
+        </div>
+
+        <footer className="av-mode-selector-footer">
+          <ShieldCheck size={15} />
+          <span>
+            {isHi
+              ? 'आपका चयन सहेजा जाएगा। आप किसी भी समय बिना लॉग-इन या डेटा खोए दोनों प्रणालियों के बीच स्विच कर सकते हैं।'
+              : 'Your selected workspace persists across refreshes and restarts. Switching modes preserves active context and stored data.'}
+          </span>
+        </footer>
+      </div>
+    </div>
+  );
+};

@@ -49,6 +49,7 @@ interface MobileNavDrawerProps {
   onOpenBugReport?: () => void;
   onOpenBooklet: () => void;
   onOpenCommandPalette?: () => void;
+  onSwitchMode?: (target: 'world' | 'selector') => void;
   settings: CalcSettings;
   onChangeChartStyle: (style: ChartStyle) => void;
   theme: 'light' | 'dark';
@@ -88,6 +89,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   onOpenBugReport,
   onOpenBooklet,
   onOpenCommandPalette,
+  onSwitchMode,
   settings,
   onChangeChartStyle,
   theme,
@@ -513,8 +515,36 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             })}
           </div>
 
-          {/* Quick PDF Report, Backup/Restore, Bug Report & Update CTAs */}
+          {/* Quick PDF Report, Mode Switch, Backup/Restore, Bug Report & Update CTAs */}
           <div style={{ marginTop: '16px', marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {onSwitchMode && (
+              <>
+                <button
+                  type="button"
+                  className="av-mode-switch-btn is-to-world"
+                  style={{ width: '100%', justifyContent: 'center', padding: '10px 14px', fontSize: '12.5px' }}
+                  onClick={() => {
+                    onClose();
+                    onSwitchMode('world');
+                  }}
+                >
+                  <Globe size={15} />
+                  <span>SWITCH TO WORLD ASTROLOGY</span>
+                </button>
+                <button
+                  type="button"
+                  className="oj-action-btn secondary"
+                  style={{ width: '100%', justifyContent: 'center', padding: '8px 14px', fontSize: '12px', fontWeight: 600 }}
+                  onClick={() => {
+                    onClose();
+                    onSwitchMode('selector');
+                  }}
+                >
+                  <Compass size={14} />
+                  <span>{isHi ? 'ज्योतिष मोड चयन स्क्रीन' : 'Astrology Mode Selector'}</span>
+                </button>
+              </>
+            )}
             <button
               type="button"
               className="oj-action-btn primary"

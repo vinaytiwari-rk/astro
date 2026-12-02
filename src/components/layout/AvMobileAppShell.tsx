@@ -5,6 +5,7 @@ import {
   Clock,
   Compass,
   Edit3,
+  Globe,
   Home,
   Menu,
   Plus,
@@ -35,6 +36,7 @@ export interface AvMobileAppShellProps {
   onOpenExplorer?: (tab: 'graha' | 'bhava') => void;
   onOpenKpQuickBox?: () => void;
   onOpenDrawer?: () => void;
+  onSwitchMode?: (target: 'world' | 'selector') => void;
   rectifySeconds: number;
   onStepBirthSeconds: (sec: number) => void;
   onResetRectify: () => void;
@@ -56,6 +58,7 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
   onOpenExplorer,
   onOpenKpQuickBox,
   onOpenDrawer,
+  onSwitchMode,
   rectifySeconds,
   onStepBirthSeconds,
   onResetRectify,
@@ -234,6 +237,19 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           >
             <Search size={16} />
           </button>
+
+          {/* Switch to AV Medini (World Astrology) */}
+          {onSwitchMode && (
+            <button
+              type="button"
+              className="av-mobile-icon-btn"
+              onClick={() => onSwitchMode('world')}
+              title={isHi ? 'विश्व ज्योतिष (AV Medini)' : 'SWITCH TO WORLD ASTROLOGY'}
+              aria-label="Switch to World Astrology"
+            >
+              <Globe size={16} />
+            </button>
+          )}
         </div>
       </header>
 
