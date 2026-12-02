@@ -139,7 +139,7 @@ function getSourceBookTitle(sourceId: string): string {
   );
 }
 
-function findArdraIngressSnapshot(params: {
+export function findArdraIngressSnapshot(params: {
   year: number;
   latitude: number;
   longitude: number;
