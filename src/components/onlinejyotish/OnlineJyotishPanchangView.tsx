@@ -29,6 +29,7 @@ import type { BirthInput, CalcSettings } from '../../astro/types';
 import type { CityEntry } from '../../data/cities';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign } from '../../i18n/translations';
+import { triggerAppPrint } from '../../utils/printHelper';
 import { InlineCityAutocomplete } from '../InlineCityAutocomplete';
 import { DateDmyInput } from '../DateDmyInput';
 
@@ -332,7 +333,7 @@ export const OnlineJyotishPanchangView: React.FC<OnlineJyotishPanchangViewProps>
           <button
             type="button"
             className="oj-action-btn secondary"
-            onClick={() => window.print()}
+            onClick={() => triggerAppPrint('AV Astro Vibe - Daily Panchang')}
           >
             <Printer size={14} />
             <span>{isHi ? 'प्रिंट पंचांग' : 'Print'}</span>

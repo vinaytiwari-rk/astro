@@ -6,6 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "lint": "oxlint --quiet src",
     "test": "vitest run",
     "cap:sync": "npm run build && npx cap sync android",
     "version:bump": "node scripts/bump-version.mjs"
@@ -35,6 +36,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "oxlint": "^1.96.0",
     "typescript": "^7.0.2",
     "vite": "^6.4.6",
     "vitest": "^5.1.1"

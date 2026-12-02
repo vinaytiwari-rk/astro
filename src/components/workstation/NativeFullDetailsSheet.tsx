@@ -23,6 +23,7 @@ import { NAKSHATRAS, SIGNS } from '../../astro/constants';
 import type { BirthInput, ChartData, BodyPosition } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign } from '../../i18n/translations';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface NativeFullDetailsSheetProps {
   chart: ChartData;
@@ -200,7 +201,7 @@ export const NativeFullDetailsSheet: React.FC<NativeFullDetailsSheetProps> = ({
           <button
             type="button"
             className="btn btn-sm btn-primary"
-            onClick={() => window.print()}
+            onClick={() => triggerAppPrint(`AV Astro Vibe - Full Details Sheet (${chart.input.name})`)}
             title={isHi ? 'प्रिंट / PDF सेव करें' : 'Print / Save PDF'}
           >
             <Printer size={14} />

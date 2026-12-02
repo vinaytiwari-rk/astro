@@ -25,6 +25,7 @@ import {
 } from '../../astro/palmistryEngine';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface InteractivePalmistryViewProps {
   chart: ChartData;
@@ -408,7 +409,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   };
 
   const handlePrint = () => {
-    window.print();
+    void triggerAppPrint(`AV Astro Vibe - Palmistry (${chart.input.name})`);
   };
 
   const handleReset = () => {

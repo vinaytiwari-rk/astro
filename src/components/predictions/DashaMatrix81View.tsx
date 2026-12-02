@@ -25,6 +25,7 @@ import {
 import { computeVimshottariDasha, findActiveDashaPath } from '../../astro/dasha';
 import type { ChartData, NineGrahaId } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface DashaMatrix81ViewProps {
   chart: ChartData;
@@ -142,7 +143,8 @@ export const DashaMatrix81View: React.FC<DashaMatrix81ViewProps> = ({ chart, onN
           </button>
 
           <button
-            onClick={() => window.print()}
+            type="button"
+            onClick={() => triggerAppPrint(`AV Astro Vibe - Dasha Analysis (${chart.input.name})`)}
             className="oj-action-btn no-print"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >

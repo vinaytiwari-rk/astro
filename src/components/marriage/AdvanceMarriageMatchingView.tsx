@@ -34,6 +34,7 @@ import {
 } from '../../astro/marriageMuhurtaEngine';
 import { computeComprehensiveMarriageReport } from '../../astro/predictions/marriageAstrologyEngine';
 import { formatDateDmy } from '../../astro/time';
+import { triggerAppPrint } from '../../utils/printHelper';
 import type { BirthInput, CalcSettings, ChartStyle } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanetShort, trSign } from '../../i18n/translations';
@@ -282,7 +283,7 @@ export const AdvanceMarriageMatchingView: React.FC<AdvanceMarriageMatchingViewPr
           <button
             type="button"
             className="oj-action-btn secondary"
-            onClick={() => window.print()}
+            onClick={() => triggerAppPrint('AV Astro Vibe - Marriage Matching Report')}
             title={isHi ? 'विवाह मिलान रिपोर्ट प्रिंट / PDF' : 'Print / Export PDF'}
           >
             <Printer size={15} />

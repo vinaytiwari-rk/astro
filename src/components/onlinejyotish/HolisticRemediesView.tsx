@@ -5,6 +5,7 @@ import {
   type ProblemFocusArea,
   type LifestyleMode,
 } from '../../astro/holisticRemedies';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface HolisticRemediesViewProps {
   chart: ChartData;
@@ -70,7 +71,7 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({
   }, [report.classicalStotras, problemFilter]);
 
   const handlePrintSlip = () => {
-    window.print();
+    void triggerAppPrint(`AV Astro Vibe - Holistic Remedies (${chart.input.name})`);
   };
 
   return (

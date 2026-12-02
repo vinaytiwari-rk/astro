@@ -19,10 +19,11 @@ import { NINE_GRAHAS, SEVEN_PLANETS, SIGNS } from '../../astro/constants';
 import { computeGocharaKakshas } from '../../astro/panchaPakshiAndKaksha';
 import { computeDeepGochar } from '../../astro/predictions/gocharDeep';
 import { computeGemstoneAndRudraksha } from '../../astro/rashifalBabyRudraksha';
-import { formatDateDmy } from '../../astro/time';
+import { formatDateDmy, getLocalTodayIso } from '../../astro/time';
 import type { BirthInput, CalcSettings, ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign } from '../../i18n/translations';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 export type AstroToolCategory =
   | 'ashtakavarga'
@@ -52,7 +53,7 @@ export const OnlineJyotishToolsView: React.FC<OnlineJyotishToolsViewProps> = ({
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
-  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayIso = useMemo(() => getLocalTodayIso(activeInput.timezone), [activeInput.timezone]);
   const gemstones = useMemo(() => computeGemstoneAndRudraksha(chart), [chart]);
   const gochar = useMemo(() => computeDeepGochar(chart, todayIso), [chart, todayIso]);
   const avakahada = useMemo(() => computeAvakahadaChakra(chart), [chart]);
@@ -180,7 +181,7 @@ export const OnlineJyotishToolsView: React.FC<OnlineJyotishToolsViewProps> = ({
               {isHi ? 'शिशु नामकरण' : 'Baby Names'}
             </button>
           </div>
-          <button type="button" className="oj-action-btn secondary" onClick={() => window.print()}>
+          <button type="button" className="oj-action-btn secondary" onClick={() => triggerAppPrint(`AV Astro Vibe - Vedic Tools (${activeInput.name})`)}>
             <Printer size={14} />
             <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
           </button>

@@ -11,6 +11,7 @@ import {
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet } from '../../i18n/translations';
 import { Shield, Compass, Grid, AlertTriangle, CheckCircle, RefreshCw, Printer } from 'lucide-react';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface SarvatobhadraChakraViewProps {
   chart: ChartData;
@@ -212,7 +213,7 @@ export const SarvatobhadraChakraView: React.FC<SarvatobhadraChakraViewProps> = (
             </button>
           </div>
 
-          <button type="button" className="oj-action-btn secondary" onClick={() => window.print()}>
+          <button type="button" className="oj-action-btn secondary" onClick={() => triggerAppPrint(`AV Astro Vibe - Sarvatobhadra Chakra (${chart.input.name})`)}>
             <Printer size={13} />
             <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
           </button>

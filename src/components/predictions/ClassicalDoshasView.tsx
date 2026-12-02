@@ -21,6 +21,7 @@ import {
 } from '../../astro/predictions/classicalDoshasEngine';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface ClassicalDoshasViewProps {
   chart: ChartData;
@@ -86,7 +87,8 @@ export const ClassicalDoshasView: React.FC<ClassicalDoshasViewProps> = ({ chart,
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginTop: '14px' }}>
           <button
-            onClick={() => window.print()}
+            type="button"
+            onClick={() => triggerAppPrint(`AV Astro Vibe - Classical Doshas (${chart.input.name})`)}
             className="oj-action-btn no-print"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >

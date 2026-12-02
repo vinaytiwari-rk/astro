@@ -7,6 +7,7 @@ import { VedicChartSvg, type ChartBadgeItem } from '../VedicChartSvg';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trPlanetShort, trSign } from '../../i18n/translations';
 import { LayoutGrid, Printer, Clock, Compass, Eye, Play, Pause, RotateCcw } from 'lucide-react';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface SplitStudioWorkstationViewProps {
   chart: ChartData;
@@ -141,7 +142,7 @@ export const SplitStudioWorkstationView: React.FC<SplitStudioWorkstationViewProp
             </select>
           </div>
 
-          <button type="button" className="oj-action-btn secondary" onClick={() => window.print()}>
+          <button type="button" className="oj-action-btn secondary" onClick={() => triggerAppPrint(`AV Astro Vibe - Workstation (${chart.input.name})`)}>
             <Printer size={13} />
             <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
           </button>

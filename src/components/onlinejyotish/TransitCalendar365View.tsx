@@ -24,6 +24,7 @@ import {
 import type { ChartData } from '../../astro/types';
 import { formatDateDmy } from '../../astro/time';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface TransitCalendar365ViewProps {
   chart: ChartData;
@@ -113,7 +114,7 @@ export const TransitCalendar365View: React.FC<TransitCalendar365ViewProps> = ({ 
             </button>
           </div>
 
-          <button type="button" className="oj-action-btn secondary" onClick={() => window.print()}>
+          <button type="button" className="oj-action-btn secondary" onClick={() => triggerAppPrint(`AV Astro Vibe - 365-Day Transit Calendar (${chart.input.name})`)}>
             <Printer size={14} />
             <span>{isHi ? 'कैलेंडर प्रिंट करें' : 'Print Calendar'}</span>
           </button>

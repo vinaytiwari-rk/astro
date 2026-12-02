@@ -13,6 +13,7 @@ import type { BirthInput, CalcSettings, ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign } from '../../i18n/translations';
 import { VedicChartSvg } from '../VedicChartSvg';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface OnlineJyotishKpViewProps {
   chart: ChartData;
@@ -66,7 +67,7 @@ export const OnlineJyotishKpView: React.FC<OnlineJyotishKpViewProps> = ({
             <Download size={14} />
             <span>{isHi ? 'जन्म पत्रिका डाउनलोड' : 'Birth Report (जन्म पत्रिका)'}</span>
           </button>
-          <button type="button" className="oj-action-btn secondary" onClick={() => window.print()}>
+          <button type="button" className="oj-action-btn secondary" onClick={() => triggerAppPrint(`AV Astro Vibe - KP System (${activeInput.name})`)}>
             <Printer size={14} />
             <span>{isHi ? 'प्रिंट करें' : 'Print KP Chart'}</span>
           </button>

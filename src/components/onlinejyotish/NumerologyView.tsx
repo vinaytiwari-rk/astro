@@ -31,6 +31,7 @@ import { formatDateDmy, formatDateTimeDmyAmPm } from '../../astro/time';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { DateDmyInput } from '../DateDmyInput';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface NumerologyViewProps {
   chart: ChartData;
@@ -68,7 +69,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
   );
 
   const handlePrint = () => {
-    window.print();
+    void triggerAppPrint(`AV Astro Vibe - Numerology (${activeName})`);
   };
 
   return (

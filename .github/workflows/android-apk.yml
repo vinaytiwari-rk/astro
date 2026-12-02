@@ -66,11 +66,12 @@ jobs:
             exit 1
           fi
           cp "$APK_SOURCE" av-astro-vibe.apk
+          echo "APP_VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
 
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AV-Astro-Vibe-v1.2.2-build5
+          name: AV-Astro-Vibe-v${{ env.APP_VERSION }}-build${{ github.run_number }}
           path: av-astro-vibe.apk
           if-no-files-found: error
           retention-days: 90

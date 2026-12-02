@@ -2900,7 +2900,10 @@ h1, h2, h3, h4, .serif-heading {
   .side-rail,
   .native-strip-bar,
   .drawer-backdrop,
-  .mobile-bottom-nav {
+  .mobile-bottom-nav,
+  .mob-bottom-tabbar,
+  .mob-top-header,
+  .research-nav-tabs {
     display: none !important;
   }
   .workspace-shell {
@@ -2912,10 +2915,26 @@ h1, h2, h3, h4, .serif-heading {
     max-width: none;
     background: #ffffff;
     color: #000000;
+    font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', system-ui, -apple-system, sans-serif;
   }
   .print-page-break {
+    height: 0;
+    margin: 0;
+    border: 0;
     page-break-before: always;
     break-before: page;
+  }
+  table thead {
+    display: table-header-group;
+  }
+  table tfoot {
+    display: table-footer-group;
+  }
+  img,
+  svg {
+    max-width: 100%;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .print-booklet-backdrop {
     position: static;
@@ -10311,11 +10330,14 @@ h1, h2, h3, h4, .serif-heading {
     line-height: 1.42 !important;
   }
 
-  /* Keep Page 1 -> Page 2 Charts break; suppress cascading half-empty intermediate page breaks */
-  .booklet-body .print-page-break:not(.is-primary-break) {
-    display: none !important;
-    break-before: auto !important;
-    page-break-before: auto !important;
+  /* Preserve explicit section & chapter page breaks cleanly across booklets */
+  .booklet-body .print-page-break {
+    display: block !important;
+    height: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    break-before: page !important;
+    page-break-before: always !important;
   }
 
   .booklet-cover {

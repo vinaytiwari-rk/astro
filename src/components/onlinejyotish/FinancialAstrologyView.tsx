@@ -18,6 +18,7 @@ import {
 } from '../../astro/financialAstrology';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface FinancialAstrologyViewProps {
   chart: ChartData;
@@ -70,7 +71,7 @@ export const FinancialAstrologyView: React.FC<FinancialAstrologyViewProps> = ({ 
         </p>
 
         <div className="oj-page-actions-bar no-print">
-          <button type="button" className="oj-action-btn secondary" onClick={() => window.print()}>
+          <button type="button" className="oj-action-btn secondary" onClick={() => triggerAppPrint(`AV Astro Vibe - Financial Astrology (${chart.input.name})`)}>
             <Printer size={14} />
             <span>{isHi ? 'रिपोर्ट प्रिंट करें' : 'Print Financial Dossier'}</span>
           </button>

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { BookOpen, Calendar, Edit3, Plus, Printer, Trash2, CheckCircle2, User, Sparkles } from 'lucide-react';
 import type { ChartData, BirthInput } from '../../astro/types';
-import { formatDateDmy } from '../../astro/time';
+import { formatDateDmy, getLocalTodayIso } from '../../astro/time';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { DateDmyInput } from '../DateDmyInput';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 export interface ConsultationNoteItem {
   id: string;
@@ -45,7 +46,7 @@ export const ClientConsultationDiaryView: React.FC<ClientConsultationDiaryViewPr
     return [
       {
         id: 'initial-sample',
-        date: new Date().toISOString().slice(0, 10),
+        date: getLocalTodayIso(activeInput.timezone),
         focusArea: 'करियर एवं व्यापार विस्तार (Career & Growth)',
         clientQuestions: 'नई कंपनी में स्विच करने का सही समय कब है? पदोन्नति के योग?',
         astrologicalFindings: 'दशमेश गुरु का अनुकूल गोचर, विंशोत्तरी में गुरु की अंतर्दशा चल रही है। 10वें भाव पर अमृत दृष्टि।',
@@ -61,7 +62,7 @@ export const ClientConsultationDiaryView: React.FC<ClientConsultationDiaryViewPr
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [formData, setFormData] = useState<Omit<ConsultationNoteItem, 'id'>>({
-    date: new Date().toISOString().slice(0, 10),
+    date: getLocalTodayIso(activeInput.timezone),
     focusArea: 'करियर एवं आजीविका (Career)',
     clientQuestions: '',
     astrologicalFindings: '',
@@ -90,7 +91,7 @@ export const ClientConsultationDiaryView: React.FC<ClientConsultationDiaryViewPr
     setNotes([newNote, ...notes]);
     setShowAddForm(false);
     setFormData({
-      date: new Date().toISOString().slice(0, 10),
+      date: getLocalTodayIso(activeInput.timezone),
       focusArea: 'सामान्य फलादेश (General Reading)',
       clientQuestions: '',
       astrologicalFindings: '',
@@ -156,7 +157,7 @@ export const ClientConsultationDiaryView: React.FC<ClientConsultationDiaryViewPr
           <button
             type="button"
             className="oj-action-btn secondary"
-            onClick={() => window.print()}
+            onClick={() => triggerAppPrint(`AV Astro Vibe - Consultation Notes (${activeInput.name})`)}
           >
             <Printer size={14} />
             <span>{isHi ? 'परामर्श डायरी प्रिंट करें' : 'Print Notes'}</span>

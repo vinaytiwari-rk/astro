@@ -50,6 +50,7 @@ import {
 import type { BirthInput, ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trCalc, trTerm } from '../../i18n/translations';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 export type MainCalculatorCategory =
   | 'overview'
@@ -237,7 +238,8 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
           <button
-            onClick={() => window.print()}
+            type="button"
+            onClick={() => triggerAppPrint(`AV Astro Vibe - Fortune Calculators (${chart.input.name})`)}
             className="oj-action-btn no-print"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >

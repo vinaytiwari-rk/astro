@@ -31,6 +31,7 @@ import { computeLifeDossierReport, type LifeDossierReport } from '../astro/predi
 import { computeBhavaChalitPlacements } from '../astro/avakahadaChalit';
 import { VedicChartSvg, type ChartBadgeItem } from './VedicChartSvg';
 import { SIGNS } from '../astro/constants';
+import { triggerAppPrint } from '../utils/printHelper';
 
 interface LifeDossierViewProps {
   chart: ChartData;
@@ -199,7 +200,7 @@ export const LifeDossierView: React.FC<LifeDossierViewProps> = ({
   };
 
   const handlePrint = () => {
-    window.print();
+    void triggerAppPrint(`AV Astro Vibe - 360 Life Dossier (${chart.input.name})`);
   };
 
   const topIdentity = dossier.topIdentity;

@@ -16,6 +16,7 @@ import {
 } from '../../astro/samudrikaShastra';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface SamudrikaShastraViewProps {
   chart: ChartData;
@@ -68,7 +69,7 @@ export const SamudrikaShastraView: React.FC<SamudrikaShastraViewProps> = ({ char
         </p>
 
         <div className="oj-page-actions-bar no-print">
-          <button type="button" className="oj-action-btn secondary" onClick={() => window.print()}>
+          <button type="button" className="oj-action-btn secondary" onClick={() => triggerAppPrint(`AV Astro Vibe - Samudrika Shastra (${chart.input.name})`)}>
             <Printer size={14} />
             <span>{isHi ? 'हस्तरेखा विवरण प्रिंट करें' : 'Print Palmistry Dossier'}</span>
           </button>

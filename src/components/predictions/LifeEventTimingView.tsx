@@ -28,6 +28,7 @@ import {
 } from '../../astro/predictions/lifeEventTimingEngine';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface LifeEventTimingViewProps {
   chart: ChartData;
@@ -104,7 +105,8 @@ export const LifeEventTimingView: React.FC<LifeEventTimingViewProps> = ({ chart,
           </div>
 
           <button
-            onClick={() => window.print()}
+            type="button"
+            onClick={() => triggerAppPrint(`AV Astro Vibe - Event Timing (${chart.input.name})`)}
             className="oj-action-btn no-print"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >

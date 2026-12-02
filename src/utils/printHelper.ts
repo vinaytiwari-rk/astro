@@ -2,29 +2,130 @@
  * Cross-platform print trigger supporting Web browsers (deferred so dropdowns close)
  * and Capacitor Android WebView (via AndroidPrintBridge -> PrintManager).
  */
-export function triggerAppPrint(documentTitle = 'AV Astro Vibe - Vedic Report'): void {
-  if (typeof window === 'undefined') return;
+export interface AppPrintOptions {
+  title?: string;
+  orientation?: 'portrait' | 'landscape';
+  delayMs?: number;
+  onError?: (reason: string) => void;
+}
+
+export interface PrintTriggerResult {
+  ok: boolean;
+  method: 'android' | 'browser' | 'unsupported';
+  error?: string;
+}
+
+function emitPrintStatus(detail: PrintTriggerResult & { title: string }): void {
+  if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
+  try {
+    window.dispatchEvent(new CustomEvent('av-print-status', { detail }));
+  } catch {
+    // Ignore in environments without CustomEvent support
+  }
+}
+
+export function triggerAppPrint(
+  titleOrOptions: string | AppPrintOptions = 'AV Astro Vibe - Vedic Report'
+): Promise<PrintTriggerResult> {
+  const opts: AppPrintOptions =
+    typeof titleOrOptions === 'string' ? { title: titleOrOptions } : titleOrOptions || {};
+  const documentTitle = (opts.title || 'AV Astro Vibe - Vedic Report').trim();
+  const orientation = opts.orientation === 'landscape' ? 'landscape' : 'portrait';
+  const delayMs = typeof opts.delayMs === 'number' && opts.delayMs >= 0 ? opts.delayMs : 90;
+
+  if (typeof window === 'undefined') {
+    const res: PrintTriggerResult = { ok: false, method: 'unsupported', error: 'Print window is unavailable' };
+    opts.onError?.(res.error!);
+    return Promise.resolve(res);
+  }
 
   const w = window as unknown as {
     AndroidPrintBridge?: { printPage?: (title: string) => void };
   };
 
-  window.setTimeout(() => {
-    try {
-      if (w.AndroidPrintBridge && typeof w.AndroidPrintBridge.printPage === 'function') {
-        w.AndroidPrintBridge.printPage(documentTitle);
+  return new Promise<PrintTriggerResult>((resolve) => {
+    window.setTimeout(() => {
+      const rootEl = typeof document !== 'undefined' ? document.documentElement : null;
+      const prevTitle = typeof document !== 'undefined' ? document.title : '';
+
+      const applyPrintContext = () => {
+        if (typeof document !== 'undefined' && documentTitle) {
+          document.title = documentTitle;
+        }
+        if (rootEl) {
+          rootEl.classList.add('av-printing');
+          if (orientation === 'landscape') {
+            rootEl.classList.add('av-print-landscape');
+          }
+        }
+      };
+
+      const cleanupPrintContext = () => {
+        if (typeof document !== 'undefined' && prevTitle) {
+          document.title = prevTitle;
+        }
+        if (rootEl) {
+          rootEl.classList.remove('av-printing', 'av-print-landscape');
+        }
+      };
+
+      try {
+        if (w.AndroidPrintBridge && typeof w.AndroidPrintBridge.printPage === 'function') {
+          applyPrintContext();
+          w.AndroidPrintBridge.printPage(documentTitle);
+          window.setTimeout(cleanupPrintContext, 1200);
+          const okRes: PrintTriggerResult = { ok: true, method: 'android' };
+          emitPrintStatus({ ...okRes, title: documentTitle });
+          resolve(okRes);
+          return;
+        }
+      } catch (err) {
+        cleanupPrintContext();
+        const androidMsg = err instanceof Error ? err.message : 'Android PrintManager failed';
+        // Attempt browser print fallback before reporting failure
+        if (typeof window.print !== 'function') {
+          const failRes: PrintTriggerResult = { ok: false, method: 'unsupported', error: androidMsg };
+          opts.onError?.(androidMsg);
+          emitPrintStatus({ ...failRes, title: documentTitle });
+          resolve(failRes);
+          return;
+        }
+      }
+
+      try {
+        if (typeof window.print === 'function') {
+          applyPrintContext();
+          const onAfterPrint = () => {
+            cleanupPrintContext();
+            window.removeEventListener?.('afterprint', onAfterPrint);
+          };
+          window.addEventListener?.('afterprint', onAfterPrint);
+          window.print();
+          window.setTimeout(onAfterPrint, 2000);
+          const okRes: PrintTriggerResult = { ok: true, method: 'browser' };
+          emitPrintStatus({ ...okRes, title: documentTitle });
+          resolve(okRes);
+          return;
+        }
+      } catch (err) {
+        cleanupPrintContext();
+        const msg = err instanceof Error ? err.message : 'Browser print dialog failed';
+        const failRes: PrintTriggerResult = { ok: false, method: 'unsupported', error: msg };
+        opts.onError?.(msg);
+        emitPrintStatus({ ...failRes, title: documentTitle });
+        resolve(failRes);
         return;
       }
-    } catch {
-      // Fallback to browser window.print()
-    }
 
-    try {
-      if (typeof window.print === 'function') {
-        window.print();
-      }
-    } catch {
-      // Ignore unsupported print dialog errors in headless environments
-    }
-  }, 90);
+      cleanupPrintContext();
+      const unsupported: PrintTriggerResult = {
+        ok: false,
+        method: 'unsupported',
+        error: 'Printing is not supported in this runtime environment.',
+      };
+      opts.onError?.(unsupported.error!);
+      emitPrintStatus({ ...unsupported, title: documentTitle });
+      resolve(unsupported);
+    }, delayMs);
+  });
 }

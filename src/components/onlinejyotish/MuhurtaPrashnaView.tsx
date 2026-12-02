@@ -4,7 +4,7 @@ import { computePrashnaKP, type PrashnaCategory } from '../../astro/prashnaKP';
 import { computeComprehensiveNadiReport } from '../../astro/nadiAstrology';
 import { computeBhriguChakraAndNadiAmsas } from '../../astro/predictions/bhriguChakraPaddhati';
 import { computeTajikaAndKeralaPrashna, type PrashnaTheme } from '../../astro/prashnaTajika';
-import { formatDateDmy } from '../../astro/time';
+import { formatDateDmy, getLocalTodayIso } from '../../astro/time';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { DateDmyInput } from '../DateDmyInput';
@@ -37,7 +37,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
 
   // Muhurta State
   const [purpose, setPurpose] = useState<MuhurtaPurpose>('marriage');
-  const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
+  const [startDate, setStartDate] = useState(() => getLocalTodayIso(chart.input.timezone));
   const [daysCount, setDaysCount] = useState(30);
 
   const natalMoon = useMemo(() => chart.planets.find((p) => p.id === 'Moon'), [chart]);
@@ -66,7 +66,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
       horaryNumber: horaryNum,
       question: questionText,
       category: prashnaCat,
-      questionDate: new Date().toISOString().slice(0, 10),
+      questionDate: getLocalTodayIso(chart.input.timezone),
       questionTime: new Date().toTimeString().slice(0, 8),
       latitude: chart.input.latitude,
       longitude: chart.input.longitude,

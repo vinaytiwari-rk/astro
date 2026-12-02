@@ -23,6 +23,7 @@ import { computeUpagrahas, type UpagrahaReport } from '../../astro/predictions/u
 import { computeAshtakavargaKakshya, type AshtakavargaKakshyaReport } from '../../astro/predictions/ashtakavargaKakshya';
 import { computeNadiYogasAndKarma, type NadiKarmaReport } from '../../astro/predictions/nadiYogasAndKarma';
 import type { ChartData } from '../../astro/types';
+import { triggerAppPrint } from '../../utils/printHelper';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 interface KotaAndAyurdayaViewProps {
@@ -81,7 +82,8 @@ export const KotaAndAyurdayaView: React.FC<KotaAndAyurdayaViewProps> = ({ chart,
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
           <button
-            onClick={() => window.print()}
+            type="button"
+            onClick={() => triggerAppPrint(`AV Astro Vibe - Kota & Ayurdaya (${chart.input.name})`)}
             className="oj-action-btn no-print"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >

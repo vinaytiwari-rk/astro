@@ -13,6 +13,7 @@ import type { ChartData, BirthInput, CalcSettings } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign, type AppLanguage } from '../../i18n/translations';
 import { formatDateDmy } from '../../astro/time';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -430,7 +431,7 @@ export const JaiminiView: React.FC<JaiminiViewProps> = ({
               <span>{isHi ? 'पत्रिका डाउनलोड' : 'Download Patrika'}</span>
             </button>
           )}
-          <button type="button" className="oj-action-btn secondary" onClick={() => window.print()}>
+          <button type="button" className="oj-action-btn secondary" onClick={() => triggerAppPrint(`AV Astro Vibe - Jaimini Sutras (${activeInput.name})`)}>
             <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
           </button>
         </div>

@@ -26,6 +26,7 @@ import { trPlanet, trPlanetShort, trSign } from '../../i18n/translations';
 import { DateDmyInput } from '../DateDmyInput';
 import { InlineCityAutocomplete } from '../InlineCityAutocomplete';
 import { VedicChartSvg, type ChartBadgeItem } from '../VedicChartSvg';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface OnlineJyotishMatchingViewProps {
   settings: CalcSettings;
@@ -171,7 +172,7 @@ export const OnlineJyotishMatchingView: React.FC<OnlineJyotishMatchingViewProps>
               <option value="dashakoota">{isHi ? 'दश कूट मिलान (10 South Indian Poruthams)' : 'Dasha Koota (10 Poruthams)'}</option>
             </select>
           </div>
-          <button type="button" className="oj-action-btn secondary" onClick={() => window.print()}>
+          <button type="button" className="oj-action-btn secondary" onClick={() => triggerAppPrint('AV Astro Vibe - Marriage Match Report')}>
             <Printer size={14} />
             <span>{isHi ? 'रिपोर्ट प्रिंट करें' : 'Print Report'}</span>
           </button>

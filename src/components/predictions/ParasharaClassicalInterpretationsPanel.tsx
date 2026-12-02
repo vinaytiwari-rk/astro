@@ -26,6 +26,7 @@ import { evaluate1001ParasharaYogas, getAll1001ParasharaYogas, search1001Parasha
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign } from '../../i18n/translations';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface ParasharaClassicalInterpretationsPanelProps {
   chart: ChartData;
@@ -66,7 +67,7 @@ export const ParasharaClassicalInterpretationsPanel: React.FC<ParasharaClassical
   ];
 
   const handlePrintSection = () => {
-    window.print();
+    void triggerAppPrint(`AV Astro Vibe - Parashara Readings (${chart.input.name})`);
   };
 
   return (

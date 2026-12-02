@@ -17,7 +17,7 @@ import {
 } from '../../astro/predictions/specializedVedicEngines';
 import { computeDeepGochar } from '../../astro/predictions/gocharDeep';
 import { computeGemstoneAndRudraksha } from '../../astro/rashifalBabyRudraksha';
-import { formatDateDmy, formatDateTimeDmyAmPm, formatDms } from '../../astro/time';
+import { formatDateDmy, formatDateTimeDmyAmPm, formatDms, getLocalTodayIso } from '../../astro/time';
 import type { BirthInput, CalcSettings, ChartData, ChartStyle, DivisionalChartId, NineGrahaId } from '../../astro/types';
 import type { CityEntry } from '../../data/cities';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -25,6 +25,7 @@ import { trPlanet, trPlanetShort, trSign } from '../../i18n/translations';
 import { DateDmyInput } from '../DateDmyInput';
 import { InlineCityAutocomplete } from '../InlineCityAutocomplete';
 import { VedicChartSvg, type ChartBadgeItem } from '../VedicChartSvg';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface OnlineJyotishVedicHoroscopeViewProps {
   chart: ChartData;
@@ -63,7 +64,7 @@ export const OnlineJyotishVedicHoroscopeView: React.FC<OnlineJyotishVedicHorosco
   const ishtaReport = useMemo(() => computeIshtaDevata(chart), [chart]);
   const panchaPakshiReport = useMemo(() => computePanchaPakshi(chart), [chart]);
   const vakriReport = useMemo(() => computeVakriPlanetsAnalysis(chart), [chart]);
-  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayIso = useMemo(() => getLocalTodayIso(activeInput.timezone), [activeInput.timezone]);
   const gochar = useMemo(() => computeDeepGochar(chart, todayIso), [chart, todayIso]);
   const gemstones = useMemo(() => computeGemstoneAndRudraksha(chart), [chart]);
 
@@ -202,7 +203,7 @@ export const OnlineJyotishVedicHoroscopeView: React.FC<OnlineJyotishVedicHorosco
           <button
             type="button"
             className="oj-action-btn secondary"
-            onClick={() => window.print()}
+            onClick={() => triggerAppPrint(`AV Astro Vibe - Vedic Horoscope (${activeInput.name})`)}
           >
             <Printer size={14} />
             <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>

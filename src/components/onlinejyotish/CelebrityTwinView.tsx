@@ -35,6 +35,7 @@ import {
 import { SIGNS } from '../../astro/constants';
 import type { ChartData, NineGrahaId } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface CelebrityTwinViewProps {
   chart: ChartData;
@@ -220,7 +221,8 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
           </div>
           <div style={{ marginLeft: 'auto' }}>
             <button
-              onClick={() => window.print()}
+              type="button"
+              onClick={() => triggerAppPrint(`AV Astro Vibe - Celebrity Twin (${chart.input.name})`)}
               className="oj-action-btn no-print"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 10px', fontSize: '11px' }}
             >

@@ -24,6 +24,7 @@ import {
 } from '../../astro/astrocartography';
 import type { ChartData, NineGrahaId } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface AstrocartographyViewProps {
   chart: ChartData;
@@ -110,7 +111,8 @@ export const AstrocartographyView: React.FC<AstrocartographyViewProps> = ({ char
         </p>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
           <button
-            onClick={() => window.print()}
+            type="button"
+            onClick={() => triggerAppPrint(`AV Astro Vibe - Astrocartography (${chart.input.name})`)}
             className="oj-action-btn no-print"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >

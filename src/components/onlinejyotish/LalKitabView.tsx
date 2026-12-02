@@ -4,6 +4,7 @@ import { computeFullLalKitabReport, type FullLalKitabReport } from '../../astro/
 import { formatDateDmy } from '../../astro/time';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { BookOpen, AlertCircle, Compass, ShieldAlert, Sparkles, Sliders, Printer } from 'lucide-react';
+import { triggerAppPrint } from '../../utils/printHelper';
 
 interface LalKitabViewProps {
   chart: ChartData;
@@ -110,7 +111,7 @@ export const LalKitabView: React.FC<LalKitabViewProps> = ({ chart, onNavigate })
             </button>
           </div>
 
-          <button type="button" className="oj-action-btn secondary" onClick={() => window.print()}>
+          <button type="button" className="oj-action-btn secondary" onClick={() => triggerAppPrint(`AV Astro Vibe - Lal Kitab (${chart.input.name})`)}>
             <Printer size={13} />
             <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
           </button>
