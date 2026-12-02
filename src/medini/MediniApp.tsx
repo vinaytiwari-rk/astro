@@ -12,7 +12,7 @@ import {
   Layers,
   MapPin,
   Moon,
-  ShieldCheck,
+  Printer,
   Sprout,
   Sun,
   TrendingUp,
@@ -30,7 +30,9 @@ import { MediniHistoricalEventsView } from './pages/MediniHistoricalEventsView';
 import { MediniPlanetaryCyclesView } from './pages/MediniPlanetaryCyclesView';
 import { MediniRuleAnalysisView } from './pages/MediniRuleAnalysisView';
 import { MediniSettingsPanel } from './pages/MediniSettingsPanel';
+import { MediniVerificationCenterView } from './pages/MediniVerificationCenterView';
 import { MediniWeatherAgriComparisonView } from './pages/MediniWeatherAgriComparisonView';
+import { printMediniPublicationReport } from './reports/mediniReportExporter';
 import { MediniWorldDashboard } from './pages/MediniWorldDashboard';
 import {
   addCustomCountryChart,
@@ -89,7 +91,7 @@ export const MEDINI_MENUS: MediniNavItem[] = [
   { id: 'annual-monthly-forecast', labelEn: 'Annual & Monthly Forecast', labelHi: 'वार्षिक व मासिक पूर्वानुमान', scopeSummary: 'Structured immutable forecast snapshots & versioned revisions', phaseTarget: 'Active (Phase 8)', icon: <Calendar size={15} /> },
   { id: 'classical-library', labelEn: 'Classical Research Library', labelHi: 'शास्त्रीय ग्रंथ पुस्तकालय', scopeSummary: 'Verified Brihat Samhita & classical Samhita rule registry', phaseTarget: 'Active (Phase 3)', icon: <BookOpen size={15} /> },
   { id: 'historical-events', labelEn: 'Historical Event Research', labelHi: 'ऐतिहासिक घटना शोध', scopeSummary: 'Deduplicated historical event records & official scientific data feeds', phaseTarget: 'Active (Phase 6)', icon: <History size={15} /> },
-  { id: 'prediction-verification', labelEn: 'Prediction Verification', labelHi: 'भविष्यवाणी सत्यापन केंद्र', scopeSummary: 'Immutable snapshots, outcomes (Match/Partial/Miss/False Positive) & backtests', phaseTarget: 'Phase 9', icon: <BarChart3 size={15} /> },
+  { id: 'prediction-verification', labelEn: 'Prediction Verification', labelHi: 'भविष्यवाणी सत्यापन केंद्र', scopeSummary: 'Immutable snapshots, outcomes (Match/Partial/Miss/False Positive) & backtests', phaseTarget: 'Active (Phase 9)', icon: <BarChart3 size={15} /> },
   { id: 'data-sources-settings', labelEn: 'Data Sources & Settings', labelHi: 'डेटा स्रोत व सेटिंग्स', scopeSummary: 'Medini ayanamsa/ephemeris config, official providers & schema status', phaseTarget: 'Active (Phase 3)', icon: <Database size={15} /> },
 ];
 
@@ -199,6 +201,16 @@ export const MediniApp: React.FC<MediniAppProps> = ({
           >
             <Compass size={14} />
             <span>{isHi ? 'मोड चयन' : 'Mode Screen'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="av-medini-btn-secondary"
+            onClick={() => void printMediniPublicationReport(`AV Medini — ${currentItem.labelEn}`)}
+            title={isHi ? 'वर्तमान अनुभाग प्रिंट / PDF सहेजें' : 'Print / Save PDF of Active View'}
+          >
+            <Printer size={14} />
+            <span>{isHi ? 'प्रिंट / PDF' : 'Print / PDF'}</span>
           </button>
 
           <select
@@ -365,6 +377,14 @@ export const MediniApp: React.FC<MediniAppProps> = ({
             <MediniHistoricalEventsView selectedCountryId={mediniSettings.selectedCountryId} isHi={isHi} />
           )}
 
+          {activeMenu === 'prediction-verification' && (
+            <MediniVerificationCenterView
+              settings={mediniSettings}
+              experimentalRules={experimentalRules}
+              isHi={isHi}
+            />
+          )}
+
           {activeMenu === 'data-sources-settings' && (
             <MediniSettingsPanel
               settings={mediniSettings}
@@ -376,68 +396,6 @@ export const MediniApp: React.FC<MediniAppProps> = ({
               isHi={isHi}
             />
           )}
-
-          {activeMenu !== 'world-dashboard' &&
-            activeMenu !== 'global-events' &&
-            activeMenu !== 'geopolitical' &&
-            activeMenu !== 'economy-financial' &&
-            activeMenu !== 'weather-agriculture' &&
-            activeMenu !== 'india-analysis' &&
-            activeMenu !== 'country-analysis' &&
-            activeMenu !== 'eclipse-planetary-events' &&
-            activeMenu !== 'planetary-cycles' &&
-            activeMenu !== 'regional-analysis' &&
-            activeMenu !== 'annual-monthly-forecast' &&
-            activeMenu !== 'classical-library' &&
-            activeMenu !== 'historical-events' &&
-            activeMenu !== 'data-sources-settings' && (
-              <div className="av-medini-workspace-card">
-                <div className="av-medini-workspace-badge">
-                  <ShieldCheck size={14} />
-                  <span>{currentItem.phaseTarget.toUpperCase()}</span>
-                </div>
-                <h1 className="av-medini-workspace-title">
-                  {isHi ? currentItem.labelHi : currentItem.labelEn}
-                </h1>
-                <p className="av-medini-workspace-desc">{currentItem.scopeSummary}</p>
-
-                <div className="av-medini-info-box">
-                  <strong>
-                    {isHi
-                      ? `यह मॉड्यूल ${currentItem.phaseTarget} में सक्रिय होगा`
-                      : `Module Pipeline Status: Scheduled in ${currentItem.phaseTarget}`}
-                  </strong>
-                  <p>
-                    {isHi
-                      ? 'Phase 3 में इसके लिए आवश्यक भूगोल, बहु-देशीय कुंडली, शास्त्रीय नियम पंजीकरण एवं PostgreSQL/ऑफलाइन स्कीमा तैयार कर दिए गए हैं। कोई कृत्रिम संख्या या अमान्य परिणाम नहीं दिखाया जा रहा है।'
-                      : 'Underlying geography, multi-candidate country charts, Samhita rule registry, and PostgreSQL/offline storage are live in Phase 3. Calculation workflows and verified event feeds attach in upcoming phases without placeholder data.'}
-                  </p>
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' }}>
-                    <button
-                      type="button"
-                      className="av-medini-action-link"
-                      onClick={() => setActiveMenu('classical-library')}
-                    >
-                      {isHi ? 'शास्त्रीय नियम देखें →' : 'Inspect Classical Rules →'}
-                    </button>
-                    <button
-                      type="button"
-                      className="av-medini-action-link"
-                      onClick={() => setActiveMenu('country-analysis')}
-                    >
-                      {isHi ? 'देश चार्ट देखें →' : 'Inspect Country Charts →'}
-                    </button>
-                    <button
-                      type="button"
-                      className="av-medini-action-link"
-                      onClick={() => setActiveMenu('world-dashboard')}
-                    >
-                      {isHi ? 'डैशबोर्ड पर लौटें →' : 'Back to Dashboard →'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
         </main>
       </div>
     </div>
