@@ -163,6 +163,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       titleHi: '४. फलादेश व प्रश्न ओरेकल',
       icon: <Sparkles size={16} />,
       items: [
+        { view: 'relationship-explorer', labelEn: 'Planetary Relationship Explorer (D1–D60)', labelHi: 'ग्रह संबंध व क्रॉस-वर्ग अन्वेषक', icon: <Compass size={15} />, badge: 'Research' },
+        { view: 'event-intelligence', labelEn: 'Combined Event Prediction (+ Why)', labelHi: 'संयुक्त घटना फलादेश (कारण सहित)', icon: <Sparkles size={15} />, badge: 'Research' },
+        { view: 'timing-research-lab', labelEn: 'Life Events & Timing Research Lab', labelHi: 'जीवन घटना शोध प्रयोगशाला', icon: <Clock size={15} />, badge: 'Lab' },
         { view: 'predictions', sub: 'parashara_interpretations', labelEn: 'Classical & Yogas Predictions (BPHS)', labelHi: 'शास्त्रीय व १००१ योग फलादेश', icon: <Sparkles size={15} /> },
         { view: 'predictions', sub: 'deep_life', labelEn: '360° Life Matrix Snapshot Dossier', labelHi: '३६०° जीवन मैट्रिक्स डॉसियर', icon: <Award size={15} /> },
         { view: 'workstation', sub: 'oracle', labelEn: 'Prashna + Natal Dynamic Oracle', labelHi: 'प्रश्न व जन्म कुंडली हाइब्रिड ओरेकल', icon: <Sparkles size={15} />, badge: 'F9 / New' },

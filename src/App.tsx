@@ -72,6 +72,9 @@ const CalculationsDossierView = React.lazy(() => import('./components/Calculatio
 const PrasnaMargaWorkstationPanel = React.lazy(() => import('./components/predictions/PrasnaMargaWorkstationPanel').then(m => ({ default: m.PrasnaMargaWorkstationPanel })));
 const ParasharaKalaWorkstationPanel = React.lazy(() => import('./components/predictions/ParasharaKalaWorkstationPanel').then(m => ({ default: m.ParasharaKalaWorkstationPanel })));
 const AvAstroVibeWorkstation = React.lazy(() => import('./components/workstation/AvAstroVibeWorkstation').then(m => ({ default: m.AvAstroVibeWorkstation })));
+const PlanetaryRelationshipExplorerView = React.lazy(() => import('./components/research/PlanetaryRelationshipExplorerView').then(m => ({ default: m.PlanetaryRelationshipExplorerView })));
+const CombinedEventPredictionView = React.lazy(() => import('./components/research/CombinedEventPredictionView').then(m => ({ default: m.CombinedEventPredictionView })));
+const LifeEventsResearchLabView = React.lazy(() => import('./components/research/LifeEventsResearchLabView').then(m => ({ default: m.LifeEventsResearchLabView })));
 import { DropdownNavHeader } from './components/layout/DropdownNavHeader';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { MobileNavDrawer } from './components/layout/MobileNavDrawer';
@@ -493,6 +496,7 @@ export function App() {
       'western-astrology', 'life-event-timing', 'classical-doshas', 'dasha-matrix-81',
       'kota-ayurdaya', 'fortune-calculators', 'interactive-palmistry', 'numerology',
       'rashifal', 'astro_tools', 'parashara-workstation', 'software-suite', 'workstation',
+      'relationship-explorer', 'event-intelligence', 'timing-research-lab',
     ]);
     if (!validRenderedViews.has(target)) {
       target = 'home';
@@ -1055,6 +1059,28 @@ export function App() {
               <AstroSageToolsView
                 chart={chart}
                 requestedMode={{ id: 'rashifal', nonce: Date.now() }}
+              />
+            )}
+
+            {currentView === 'relationship-explorer' && (
+              <PlanetaryRelationshipExplorerView
+                chart={chart}
+                onNavigate={navigateTo}
+              />
+            )}
+
+            {currentView === 'event-intelligence' && (
+              <CombinedEventPredictionView
+                chart={chart}
+                onNavigate={navigateTo}
+              />
+            )}
+
+            {currentView === 'timing-research-lab' && (
+              <LifeEventsResearchLabView
+                chart={chart}
+                activeInput={activeInput}
+                onNavigate={navigateTo}
               />
             )}
 

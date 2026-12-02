@@ -72,6 +72,9 @@ import { AvAstroVibeWorkstation } from '../workstation/AvAstroVibeWorkstation';
 import { MobileAppHome } from '../mobile/MobileAppHome';
 import { MobileKundliScreen } from '../mobile/MobileKundliScreen';
 import { KundaliBookletModal } from '../KundaliBookletModal';
+import { PlanetaryRelationshipExplorerView } from '../research/PlanetaryRelationshipExplorerView';
+import { CombinedEventPredictionView } from '../research/CombinedEventPredictionView';
+import { LifeEventsResearchLabView } from '../research/LifeEventsResearchLabView';
 
 const noop = () => {};
 const activeInput = SAMPLE_CHARTS[0];
@@ -139,6 +142,9 @@ describe('All App View Components Smoke Render', () => {
     ['AvAstroVibeWorkstation(main)', () => <AvAstroVibeWorkstation chart={chart} profiles={SAMPLE_CHARTS} settings={DEFAULT_SETTINGS} lang="en" activeWorksheet="main" onSelectWorksheet={noop} onAddAndLoadProfile={noop} />],
     ['AvAstroVibeWorkstation(dashas)', () => <AvAstroVibeWorkstation chart={chart} profiles={SAMPLE_CHARTS} settings={DEFAULT_SETTINGS} lang="en" activeWorksheet="dashas" onSelectWorksheet={noop} onAddAndLoadProfile={noop} />],
     ['AvAstroVibeWorkstation(oracle)', () => <AvAstroVibeWorkstation chart={chart} profiles={SAMPLE_CHARTS} settings={DEFAULT_SETTINGS} lang="en" activeWorksheet="oracle" onSelectWorksheet={noop} onAddAndLoadProfile={noop} />],
+    ['PlanetaryRelationshipExplorerView', () => <PlanetaryRelationshipExplorerView chart={chart} onNavigate={noop} />],
+    ['CombinedEventPredictionView', () => <CombinedEventPredictionView chart={chart} onNavigate={noop} />],
+    ['LifeEventsResearchLabView', () => <LifeEventsResearchLabView chart={chart} activeInput={activeInput} onNavigate={noop} />],
     ['KundaliBookletModal', () => <KundaliBookletModal open={true} onClose={noop} chart={chart} chartStyle="north" language="en" />],
   ];
 

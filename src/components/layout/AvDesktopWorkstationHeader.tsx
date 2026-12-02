@@ -415,8 +415,11 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             </button>
             {openMenu === 'predictions' && (
               <div className="av-menu-dropdown has-scroll" style={{ width: '320px' }}>
-                {renderAccordionSection('pred_oracle', isHi ? 'नैदानिक ओरेकल व मुख्य फलादेश' : 'Oracle & Core Predictions', [
+                {renderAccordionSection('pred_oracle', isHi ? 'कोर शोध व संयुक्त फलादेश (Research Lab)' : 'Core Research & Combined Prediction', [
                   { label: isHi ? 'प्रश्न व जन्म हाइब्रिड ओरेकल (23 डोमेन)' : 'Prashna & Natal Hybrid Oracle (23 Domains)', shortcut: 'F9', highlight: true, onClick: () => { onNavigate('workstation'); onSelectWorksheet('oracle'); } },
+                  { label: isHi ? 'ग्रह संबंध व क्रॉस-वर्ग अन्वेषक' : 'Planetary Relationship & Cross-Varga Explorer', badge: 'Research', badgeColor: '#0ea5e9', onClick: () => onNavigate('relationship-explorer') },
+                  { label: isHi ? 'संयुक्त जीवन घटना फलादेश (कारण सहित)' : 'Combined Event Engine (+ Why Explanation)', badge: 'Research', badgeColor: '#0ea5e9', onClick: () => onNavigate('event-intelligence') },
+                  { label: isHi ? 'जीवन घटना बनाम दशा-गोचर शोध प्रयोगशाला' : 'Life Events & Timing Research Lab', badge: 'Lab', badgeColor: '#10b981', onClick: () => onNavigate('timing-research-lab') },
                   { label: isHi ? 'शास्त्रीय व 1001 योग फलादेश' : 'Classical Yogas & Interpretations', onClick: () => onNavigate('predictions', 'parashara_interpretations') },
                   { label: isHi ? '360° जीवन मैट्रिक्स डॉसियर (16 आयाम)' : '360° Life Matrix Snapshot Dossier (16 Pillars)', onClick: () => onNavigate('predictions', 'deep_life') },
                 ])}

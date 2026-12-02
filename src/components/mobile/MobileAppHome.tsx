@@ -267,6 +267,14 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       glow: 'rgba(234, 88, 12, 0.26)',
     },
     {
+      id: 'research-lab',
+      view: 'relationship-explorer',
+      label: isHi ? 'शोध केंद्र' : 'Research Lab',
+      icon: <Compass size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)',
+      glow: 'rgba(14, 165, 233, 0.28)',
+    },
+    {
       id: 'booklet',
       view: 'booklet',
       label: isHi ? 'PDF पत्रिका' : 'PDF Report',

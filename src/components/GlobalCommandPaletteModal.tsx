@@ -30,6 +30,43 @@ export interface CommandPaletteItem {
 }
 
 export const COMMAND_REGISTRY: CommandPaletteItem[] = [
+  // 0. Phase 1 Core Research Labs
+  {
+    id: 'relationship-explorer',
+    titleHi: 'ग्रह संबंध एवं वर्ग तुलना अन्वेषक',
+    titleEn: 'Planetary Relationship & Cross-Varga Explorer',
+    descriptionHi: 'किसी भी ग्रह का डिस्पॉजिटर चेन, दृष्टि-युति प्रभाव, फल परिवर्तन व D1–D60 तुलनात्मक बल',
+    descriptionEn: 'Trace Dispositor Chain, aspects, conditional result modifiers & cross-Varga strength (D1–D60)',
+    categoryHi: 'कोर शोध प्रयोगशाला',
+    categoryEn: 'Core Research Lab',
+    keywords: ['relationship', 'dispositor', 'varga', 'd10', 'd9', 'research', 'planet', 'ग्रह संबंध', 'डिस्पॉजिटर'],
+    targetView: 'relationship-explorer',
+    iconType: 'compass',
+  },
+  {
+    id: 'event-intelligence',
+    titleHi: 'संयुक्त जीवन घटना फलादेश (+ कारण व्याख्या)',
+    titleEn: 'Combined Event Prediction Engine (+ Why Explanation)',
+    descriptionHi: 'जन्म कुंडली + दशा + गोचर + वर्ग पुष्टि द्वारा घटना संभावना व विरोधी संकेतों का कारण',
+    descriptionEn: 'Synthesizes Natal, Dasha, Gochar & Varga scores with inspectable reasons & counter-signals',
+    categoryHi: 'कोर शोध प्रयोगशाला',
+    categoryEn: 'Core Research Lab',
+    keywords: ['combined event', 'why', 'explanation', 'career', 'job', 'prediction', 'कारण', 'संयुक्त फलादेश'],
+    targetView: 'event-intelligence',
+    iconType: 'zap',
+  },
+  {
+    id: 'timing-research-lab',
+    titleHi: 'जीवन घटना एवं काल-निर्णय शोध प्रयोगशाला',
+    titleEn: 'Life Events & Historical Timing Research Lab',
+    descriptionHi: 'विवाह, नौकरी, पदोन्नति व अन्य वास्तविक तारीखों पर सक्रिय दशा-गोचर का तुलनात्मक शोध',
+    descriptionEn: 'Log dated life milestones and verify exact active MD/AD/PD and Double Transit Gochar patterns',
+    categoryHi: 'कोर शोध प्रयोगशाला',
+    categoryEn: 'Core Research Lab',
+    keywords: ['life events', 'timing lab', 'research lab', 'backtest', 'history', 'शोध प्रयोगशाला', 'घटना'],
+    targetView: 'timing-research-lab',
+    iconType: 'calendar',
+  },
   // 1. Core Calculators
   {
     id: 'love-calculator',
