@@ -25,6 +25,7 @@ import { MediniCountryChartsView } from './pages/MediniCountryChartsView';
 import { MediniEclipsesEventsView } from './pages/MediniEclipsesEventsView';
 import { MediniGeographyExplorer } from './pages/MediniGeographyExplorer';
 import { MediniPlanetaryCyclesView } from './pages/MediniPlanetaryCyclesView';
+import { MediniRuleAnalysisView } from './pages/MediniRuleAnalysisView';
 import { MediniSettingsPanel } from './pages/MediniSettingsPanel';
 import { MediniWorldDashboard } from './pages/MediniWorldDashboard';
 import {
@@ -71,11 +72,11 @@ interface MediniNavItem {
 }
 
 export const MEDINI_MENUS: MediniNavItem[] = [
-  { id: 'world-dashboard', labelEn: 'World Dashboard', labelHi: 'विश्व डैशबोर्ड', scopeSummary: 'Global & India overview, interactive map hierarchy, candidate charts & Samhita stats', phaseTarget: 'Active (Phase 3)', icon: <Globe size={15} /> },
-  { id: 'global-events', labelEn: 'Global Events Analysis', labelHi: 'वैश्विक घटना विश्लेषण', scopeSummary: 'Cross-border planetary alignments & global event tracking', phaseTarget: 'Phase 5–7', icon: <Layers size={15} /> },
-  { id: 'india-analysis', labelEn: 'India Analysis', labelHi: 'भारत विश्लेषण', scopeSummary: 'India Independence (1947) & Republic (1950) candidate chart registry', phaseTarget: 'Active (Phase 3)', icon: <Landmark size={15} /> },
-  { id: 'country-analysis', labelEn: 'Country-wise Analysis', labelHi: 'देश-वार विश्लेषण', scopeSummary: 'Global countries & multi-candidate foundation/constitution charts', phaseTarget: 'Active (Phase 3)', icon: <MapPin size={15} /> },
-  { id: 'geopolitical', labelEn: 'Geopolitical Analysis', labelHi: 'भू-राजनीतिक विश्लेषण', scopeSummary: 'Classical indications alongside historical diplomatic & election records', phaseTarget: 'Phase 5–7', icon: <Compass size={15} /> },
+  { id: 'world-dashboard', labelEn: 'World Dashboard', labelHi: 'विश्व डैशबोर्ड', scopeSummary: 'Global & India overview, interactive map hierarchy, candidate charts & Samhita stats', phaseTarget: 'Active (Phase 3–5)', icon: <Globe size={15} /> },
+  { id: 'global-events', labelEn: 'Global Events Analysis', labelHi: 'वैश्विक घटना विश्लेषण', scopeSummary: 'Classical rule audit over planetary cycles, eclipses & global regions', phaseTarget: 'Active (Phase 5 Rule Audit)', icon: <Layers size={15} /> },
+  { id: 'india-analysis', labelEn: 'India Analysis', labelHi: 'भारत विश्लेषण', scopeSummary: 'India Independence (1947) & Republic (1950) candidate chart registry', phaseTarget: 'Active (Phase 3–4)', icon: <Landmark size={15} /> },
+  { id: 'country-analysis', labelEn: 'Country-wise Analysis', labelHi: 'देश-वार विश्लेषण', scopeSummary: 'Global countries & multi-candidate foundation/constitution charts', phaseTarget: 'Active (Phase 3–4)', icon: <MapPin size={15} /> },
+  { id: 'geopolitical', labelEn: 'Geopolitical Analysis', labelHi: 'भू-राजनीतिक विश्लेषण', scopeSummary: 'Classical Samhita indications audit alongside transparent contradictions', phaseTarget: 'Active (Phase 5 Rule Audit)', icon: <Compass size={15} /> },
   { id: 'economy-financial', labelEn: 'Economy & Financial Analysis', labelHi: 'अर्थव्यवस्था व वित्तीय विश्लेषण', scopeSummary: 'Commodities (Argha-Kanda) & official macroeconomic comparison', phaseTarget: 'Phase 6–7', icon: <TrendingUp size={15} /> },
   { id: 'weather-agriculture', labelEn: 'Weather & Agriculture', labelHi: 'मौसम व कृषि', scopeSummary: 'Samhita rainfall/crop rules compared vs IMD/NOAA datasets', phaseTarget: 'Phase 6–7', icon: <Sprout size={15} /> },
   { id: 'eclipse-planetary-events', labelEn: 'Eclipse & Planetary Events', labelHi: 'ग्रहण व खगोलीय घटनाएँ', scopeSummary: 'Solar/Lunar eclipses, Graha Yuddha, planetary rise/set & comets', phaseTarget: 'Active (Phase 4)', icon: <Sun size={15} /> },
@@ -322,6 +323,16 @@ export const MediniApp: React.FC<MediniAppProps> = ({
             </div>
           )}
 
+          {(activeMenu === 'global-events' || activeMenu === 'geopolitical') && (
+            <MediniRuleAnalysisView
+              mode={activeMenu}
+              settings={mediniSettings}
+              experimentalRules={experimentalRules}
+              onSelectCountry={handleSelectCountry}
+              isHi={isHi}
+            />
+          )}
+
           {activeMenu === 'classical-library' && (
             <MediniClassicalLibraryView
               experimentalRules={experimentalRules}
@@ -343,6 +354,8 @@ export const MediniApp: React.FC<MediniAppProps> = ({
           )}
 
           {activeMenu !== 'world-dashboard' &&
+            activeMenu !== 'global-events' &&
+            activeMenu !== 'geopolitical' &&
             activeMenu !== 'india-analysis' &&
             activeMenu !== 'country-analysis' &&
             activeMenu !== 'eclipse-planetary-events' &&
