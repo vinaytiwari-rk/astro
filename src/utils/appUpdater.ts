@@ -73,6 +73,9 @@ export function getInstalledAppInfo(): InstalledAppInfo {
   };
 }
 
+const GITHUB_RAW_MANIFEST_URL =
+  'https://raw.githubusercontent.com/vinaytiwari-rk/astro/main/public/app-version.json';
+
 export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
   const installed = getInstalledAppInfo();
   const checkedAt = Date.now();
@@ -86,11 +89,12 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
     candidates.push(`/app-version.json?t=${checkedAt}`);
   }
   candidates.push(`${APP_MANIFEST_URL}?t=${checkedAt}`);
+  candidates.push(`${GITHUB_RAW_MANIFEST_URL}?t=${checkedAt}`);
 
   for (const url of candidates) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 6500);
+      const timer = setTimeout(() => controller.abort(), 10000);
       const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
       clearTimeout(timer);
       if (!res.ok) continue;

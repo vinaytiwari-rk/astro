@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { calculateChart } from './astro/calculator';
 import type { BirthInput, CalcSettings, ChartStyle } from './astro/types';
 import { shiftBirthInputTime } from './astro/workstationUtils';
@@ -244,9 +244,12 @@ export function App() {
   const [bugDiagnostics, setBugDiagnostics] = useState<ErrorBoundaryDiagnostics | null>(null);
   const [backupRestoreOpen, setBackupRestoreOpen] = useState(false);
 
+  const lastUpdateCheckRef = useRef<number>(0);
+
   const runUpdateCheck = async (openModal = false) => {
     if (openModal) setUpdateModalOpen(true);
     setCheckingUpdate(true);
+    lastUpdateCheckRef.current = Date.now();
     const res = await checkForAppUpdate();
     setUpdateState(res);
     setCheckingUpdate(false);
@@ -258,8 +261,24 @@ export function App() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void runUpdateCheck(false);
-    }, 2200);
-    return () => window.clearTimeout(timer);
+    }, 1500);
+
+    const checkOnResume = () => {
+      if (document.visibilityState === 'visible') {
+        const elapsed = Date.now() - lastUpdateCheckRef.current;
+        if (elapsed >= 10 * 60 * 1000) {
+          void runUpdateCheck(false);
+        }
+      }
+    };
+
+    document.addEventListener('visibilitychange', checkOnResume);
+    window.addEventListener('focus', checkOnResume);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', checkOnResume);
+      window.removeEventListener('focus', checkOnResume);
+    };
   }, []);
 
   const [language, setLanguage] = useState<AppLanguage>(() => {
@@ -685,6 +704,46 @@ export function App() {
 
         {/* View Router Shell */}
         <div className="workspace-shell">
+          {updateState?.hasUpdate && !updateModalOpen && (
+            <div
+              role="status"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                padding: '8px 14px',
+                background: 'linear-gradient(90deg, #451a03 0%, #92400e 100%)',
+                color: '#fffbeb',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                borderBottom: '1px solid rgba(251, 191, 36, 0.35)',
+              }}
+            >
+              <span>
+                {language !== 'en'
+                  ? `नया ऐप अपडेट उपलब्ध: v${updateState.remote?.version || ''} — बिना अनइंस्टॉल किए अपडेट करें`
+                  : `New App Update Available: v${updateState.remote?.version || ''} — Tap to install in place`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setUpdateModalOpen(true)}
+                style={{
+                  background: '#fbbf24',
+                  color: '#451a03',
+                  border: 'none',
+                  borderRadius: '999px',
+                  padding: '4px 12px',
+                  fontSize: '11.5px',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                {language !== 'en' ? 'अपडेट करें' : 'Update Now'}
+              </button>
+            </div>
+          )}
           <main className={currentView === 'workstation' ? 'main-content is-av-desktop' : 'main-content'}>
             <ViewErrorBoundary
               viewKey={currentView}

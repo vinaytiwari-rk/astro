@@ -159,15 +159,40 @@ public class MainActivity extends BridgeActivity {
                 HttpURLConnection conn = null;
                 try {
                     dispatchProgressEvent("downloading", 5, "Connecting...");
-                    URL url = new URL(apkUrl.trim());
-                    conn = (HttpURLConnection) url.openConnection();
-                    conn.setInstanceFollowRedirects(true);
-                    conn.setConnectTimeout(15000);
-                    conn.setReadTimeout(30000);
-                    conn.connect();
+                    String currentUrl = apkUrl.trim();
+                    int hops = 0;
+                    while (hops < 6) {
+                        URL url = new URL(currentUrl);
+                        conn = (HttpURLConnection) url.openConnection();
+                        conn.setInstanceFollowRedirects(false);
+                        conn.setConnectTimeout(15000);
+                        conn.setReadTimeout(30000);
+                        conn.setRequestProperty("User-Agent", "AV-Astro-Vibe-Android");
+                        conn.connect();
 
-                    if (conn.getResponseCode() < 200 || conn.getResponseCode() >= 300) {
-                        dispatchProgressEvent("error", 0, "Update file unavailable (HTTP " + conn.getResponseCode() + ")");
+                        int code = conn.getResponseCode();
+                        if (code == HttpURLConnection.HTTP_MOVED_PERM
+                            || code == HttpURLConnection.HTTP_MOVED_TEMP
+                            || code == HttpURLConnection.HTTP_SEE_OTHER
+                            || code == 307
+                            || code == 308) {
+                            String location = conn.getHeaderField("Location");
+                            conn.disconnect();
+                            conn = null;
+                            if (location == null || location.trim().isEmpty()) {
+                                dispatchProgressEvent("error", 0, "Invalid update redirect");
+                                return;
+                            }
+                            currentUrl = new URL(url, location).toString();
+                            hops++;
+                            continue;
+                        }
+                        break;
+                    }
+
+                    if (conn == null || conn.getResponseCode() < 200 || conn.getResponseCode() >= 300) {
+                        int errCode = conn != null ? conn.getResponseCode() : 0;
+                        dispatchProgressEvent("error", 0, "Update file unavailable (HTTP " + errCode + ")");
                         return;
                     }
 

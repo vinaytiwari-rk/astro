@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calculateChart, DEFAULT_CALC_SETTINGS } from '../calculator';
 import {
   DIAGNOSTIC_DOMAINS,
+  analyzeQuestionIntent,
   evaluateNatalIntegratedOracle,
   calculateBeejaKshetraSphuta,
   getPlanetaryAspectsOnHouse,
@@ -122,5 +123,57 @@ describe('Natal Chart Integrated Oracle Engine', () => {
 
     const rJob = evaluateNatalIntegratedOracle(natalChart1, 'job', 'D10 career check', '2026-12-02');
     expect(['moderate', 'high']).toContain(rJob.natalSynthesis.birthTimeSensitivity.level);
+  });
+
+  it('auto-identifies question domain, intent polarity, and micro-topics across English, Hindi, and Hinglish', () => {
+    const intentGovtTiming = analyzeQuestionIntent(
+      'When will I get a government job abroad in 2027?',
+      'childbirth',
+      true
+    );
+    expect(intentGovtTiming.detectedDomainId).toBe('job');
+    expect(intentGovtTiming.wasDomainAutoSwitched).toBe(true);
+    expect(intentGovtTiming.questionType).toBe('timing');
+    expect(intentGovtTiming.mentionedYear).toBe(2027);
+    expect(intentGovtTiming.detectedTopics.some((t) => t.id === 'government_service')).toBe(true);
+    expect(intentGovtTiming.detectedTopics.some((t) => t.id === 'abroad_settlement')).toBe(true);
+
+    const intentHindiMarriage = analyzeQuestionIntent('मेरा विवाह कब होगा?', 'job', true);
+    expect(intentHindiMarriage.detectedDomainId).toBe('marriage');
+    expect(intentHindiMarriage.questionType).toBe('timing');
+
+    const intentCompare = analyzeQuestionIntent('Should I do job or business?', 'childbirth', true);
+    expect(intentCompare.questionType).toBe('choice_comparison');
+    expect(intentCompare.comparisonMode).toBe('job_vs_business');
+  });
+
+  it('builds dynamic question-specific micro-analysis reports (house audits, graha audits, Dasha timeline & comparison)', () => {
+    const qDelay = evaluateNatalIntegratedOracle(
+      natalChart1,
+      'marriage',
+      'Why is marriage getting delayed?',
+      '2026-12-02'
+    );
+    const qTiming = evaluateNatalIntegratedOracle(
+      natalChart1,
+      'marriage',
+      'When will marriage happen?',
+      '2026-12-02'
+    );
+    const qCompare = evaluateNatalIntegratedOracle(
+      natalChart1,
+      'job',
+      'Which is better for me: job or business?',
+      '2026-12-02'
+    );
+
+    expect(qDelay.directAnswerEn).not.toBe(qTiming.directAnswerEn);
+    expect(qDelay.directAnswerEn).toContain('Root-Cause Diagnosis');
+    expect(qTiming.directAnswerEn).toContain('Strongest mapped activation window');
+    expect(qCompare.microReport.comparison).toBeDefined();
+    expect(qCompare.microReport.houseAudits.length).toBeGreaterThanOrEqual(2);
+    expect(qCompare.microReport.grahaAudits.length).toBeGreaterThanOrEqual(3);
+    expect(qCompare.microReport.upcomingDashaWindows.length).toBeGreaterThanOrEqual(1);
+    expect(qCompare.microReport.upcomingDashaWindows[0].spanDmy).toMatch(/\d{2}-\d{2}-\d{4}/);
   });
 });

@@ -621,11 +621,141 @@ export interface NatalSynthesisBreakdown {
   };
 }
 
+export type QuestionPolarity =
+  | 'timing'
+  | 'obstacle_cause'
+  | 'choice_comparison'
+  | 'remedy_action'
+  | 'promise_possibility'
+  | 'general_audit';
+
+export interface MicroTopicMatch {
+  id: string;
+  labelEn: string;
+  labelHi: string;
+  focusHouses: number[];
+  focusPlanets: NineGrahaId[];
+  matchedKeywords: string[];
+}
+
+export interface QuestionIntentAnalysis {
+  rawQuestion: string;
+  detectedDomainId: DiagnosticDomainId;
+  wasDomainAutoSwitched: boolean;
+  confidence: 'high' | 'medium' | 'manual';
+  matchedKeywords: string[];
+  questionType: QuestionPolarity;
+  questionTypeLabelEn: string;
+  questionTypeLabelHi: string;
+  detectedTopics: MicroTopicMatch[];
+  mentionedYear?: number;
+  effectiveHouses: number[];
+  effectiveKarakas: NineGrahaId[];
+  comparisonMode?: 'job_vs_business' | 'love_vs_arranged' | 'foreign_vs_homeland';
+  understandingSummaryEn: string;
+  understandingSummaryHi: string;
+}
+
+export interface MicroHouseAuditItem {
+  houseNumber: number;
+  signIndex: number;
+  signName: string;
+  signHi: string;
+  lordId: SevenPlanetId;
+  lordNameHi: string;
+  lordHouse: number;
+  lordSignName: string;
+  lordDignity: string;
+  savBindus: number;
+  kartariEn: string;
+  kartariHi: string;
+  occupants: {
+    id: NineGrahaId;
+    nameHi: string;
+    deg: number;
+    nakshatra: string;
+    pada: number;
+    dignity: string;
+    flags: string[];
+  }[];
+  aspectsOnHouse: {
+    id: NineGrahaId;
+    nameHi: string;
+    fromHouse: number;
+    aspectType: string;
+    isMalefic: boolean;
+  }[];
+  houseVerdictEn: string;
+  houseVerdictHi: string;
+}
+
+export interface MicroGrahaAuditItem {
+  id: NineGrahaId;
+  nameHi: string;
+  roleTagEn: string;
+  roleTagHi: string;
+  d1House: number;
+  d1SignName: string;
+  d1SignHi: string;
+  degree: number;
+  nakshatra: string;
+  pada: number;
+  dignity: string;
+  avasthaEn: string;
+  avasthaHi: string;
+  functionalRoleEn: string;
+  functionalRoleHi: string;
+  shadbalaRupas: number | null;
+  shadbalaRatio: number | null;
+  vimshopaka: number | null;
+  d9SignName: string;
+  d9Dignity: string;
+  domainVargaSignName: string;
+  rootDispositor: SevenPlanetId;
+  tightYutiNotesEn: string[];
+  tightYutiNotesHi: string[];
+  flags: string[];
+}
+
+export interface UpcomingDashaWindow {
+  mdLord: NineGrahaId;
+  adLord: NineGrahaId;
+  spanDmy: string;
+  isActive: boolean;
+  alignmentScore: number;
+  reasonEn: string;
+  reasonHi: string;
+}
+
+export interface ComparativeBranchAnalysis {
+  titleEn: string;
+  titleHi: string;
+  optionA: {
+    labelEn: string;
+    labelHi: string;
+    strengthSignals: number;
+    evidenceEn: string[];
+    evidenceHi: string[];
+  };
+  optionB: {
+    labelEn: string;
+    labelHi: string;
+    strengthSignals: number;
+    evidenceEn: string[];
+    evidenceHi: string[];
+  };
+  verdictEn: string;
+  verdictHi: string;
+}
+
 export interface NatalIntegratedDiagnosisResult {
   domain: DomainMeta;
   question: string;
   targetDateIso: string;
   targetDateDmy: string;
+  questionIntent: QuestionIntentAnalysis;
+  directAnswerEn: string;
+  directAnswerHi: string;
   alignment: NatalAlignmentTier;
   supportingFactorsEn: string[];
   supportingFactorsHi: string[];
@@ -702,6 +832,14 @@ export interface NatalIntegratedDiagnosisResult {
     saturnTransitNoteHi: string;
     doubleTransitNoteEn: string;
     doubleTransitNoteHi: string;
+  };
+  microReport: {
+    houseAudits: MicroHouseAuditItem[];
+    grahaAudits: MicroGrahaAuditItem[];
+    upcomingDashaWindows: UpcomingDashaWindow[];
+    comparison?: ComparativeBranchAnalysis;
+    questionSpecificFindingsEn: string[];
+    questionSpecificFindingsHi: string[];
   };
 }
 
@@ -1065,18 +1203,986 @@ function resolveDashaTriple(natalChart: ChartData, targetMs: number): {
   return { md, ad, pd };
 }
 
+const DOMAIN_KEYWORD_RULES: {
+  id: DiagnosticDomainId;
+  keywords: { term: string; weight: number }[];
+}[] = [
+  {
+    id: 'childbirth',
+    keywords: [
+      { term: 'child', weight: 4 }, { term: 'children', weight: 4 }, { term: 'progeny', weight: 5 },
+      { term: 'baby', weight: 4 }, { term: 'son', weight: 3 }, { term: 'daughter', weight: 3 },
+      { term: 'pregnancy', weight: 5 }, { term: 'conceive', weight: 5 }, { term: 'ivf', weight: 5 },
+      { term: 'fertility', weight: 4 }, { term: 'santan', weight: 5 }, { term: 'santaan', weight: 5 },
+      { term: 'पुत्र', weight: 4 }, { term: 'संतान', weight: 5 }, { term: 'गर्भ', weight: 5 },
+      { term: 'संतति', weight: 5 }, { term: 'बच्चा', weight: 4 }, { term: 'beeja', weight: 4 },
+    ],
+  },
+  {
+    id: 'marital_life',
+    keywords: [
+      { term: 'marital harmony', weight: 6 }, { term: 'married life', weight: 5 }, { term: 'spouse fight', weight: 5 },
+      { term: 'divorce', weight: 6 }, { term: 'separation', weight: 5 }, { term: 'talaq', weight: 6 },
+      { term: 'domestic peace', weight: 4 }, { term: 'husband', weight: 3 }, { term: 'wife', weight: 3 },
+      { term: 'दांपत्य', weight: 6 }, { term: 'वैवाहिक', weight: 4 }, { term: 'तलाक', weight: 6 },
+      { term: 'अलगाव', weight: 5 }, { term: 'पति', weight: 3 }, { term: 'पत्नी', weight: 3 },
+    ],
+  },
+  {
+    id: 'marriage',
+    keywords: [
+      { term: 'marriage', weight: 5 }, { term: 'marry', weight: 5 }, { term: 'wedding', weight: 5 },
+      { term: 'spouse', weight: 4 }, { term: 'life partner', weight: 5 }, { term: 'shadi', weight: 5 },
+      { term: 'shaadi', weight: 5 }, { term: 'love marriage', weight: 7 }, { term: 'arranged marriage', weight: 7 },
+      { term: 'second marriage', weight: 7 }, { term: 'matchmaking', weight: 4 },
+      { term: 'विवाह', weight: 5 }, { term: 'शादी', weight: 5 }, { term: 'जीवनसाथी', weight: 5 },
+    ],
+  },
+  {
+    id: 'parents',
+    keywords: [
+      { term: 'father', weight: 5 }, { term: 'mother', weight: 5 }, { term: 'parents', weight: 6 },
+      { term: 'paternal', weight: 4 }, { term: 'maternal', weight: 4 }, { term: 'ancestral', weight: 4 },
+      { term: 'माता', weight: 5 }, { term: 'पिता', weight: 5 }, { term: 'पैतृक', weight: 5 },
+    ],
+  },
+  {
+    id: 'siblings',
+    keywords: [
+      { term: 'sibling', weight: 6 }, { term: 'brother', weight: 5 }, { term: 'sister', weight: 5 },
+      { term: 'co-born', weight: 5 }, { term: 'bhai', weight: 4 }, { term: 'behen', weight: 4 },
+      { term: 'भाई', weight: 5 }, { term: 'बहन', weight: 5 }, { term: 'सहोदर', weight: 6 },
+    ],
+  },
+  {
+    id: 'promotion',
+    keywords: [
+      { term: 'promotion', weight: 6 }, { term: 'increment', weight: 5 }, { term: 'hike', weight: 4 },
+      { term: 'designation', weight: 5 }, { term: 'authority', weight: 4 }, { term: 'elevation', weight: 5 },
+      { term: 'पदोन्नति', weight: 6 }, { term: 'तरक्की', weight: 5 }, { term: 'प्रमोशन', weight: 6 },
+    ],
+  },
+  {
+    id: 'partnership',
+    keywords: [
+      { term: 'partnership', weight: 6 }, { term: 'co-founder', weight: 6 }, { term: 'joint venture', weight: 6 },
+      { term: 'contract', weight: 4 }, { term: 'agreement', weight: 4 },
+      { term: 'साझेदारी', weight: 6 }, { term: 'अनुबंध', weight: 5 },
+    ],
+  },
+  {
+    id: 'profession',
+    keywords: [
+      { term: 'business', weight: 5 }, { term: 'startup', weight: 6 }, { term: 'enterprise', weight: 5 },
+      { term: 'trade', weight: 4 }, { term: 'commerce', weight: 5 }, { term: 'shop', weight: 4 },
+      { term: 'self-employed', weight: 6 }, { term: 'vyapar', weight: 5 },
+      { term: 'व्यवसाय', weight: 6 }, { term: 'व्यापार', weight: 6 }, { term: 'उद्यम', weight: 5 },
+    ],
+  },
+  {
+    id: 'job',
+    keywords: [
+      { term: 'job', weight: 5 }, { term: 'employment', weight: 5 }, { term: 'career', weight: 4 },
+      { term: 'government job', weight: 7 }, { term: 'sarkari', weight: 6 }, { term: 'naukri', weight: 6 },
+      { term: 'service', weight: 3 }, { term: 'resign', weight: 4 }, { term: 'layoff', weight: 5 },
+      { term: 'interview', weight: 5 }, { term: 'transfer', weight: 4 }, { term: 'upsc', weight: 5 },
+      { term: 'नौकरी', weight: 6 }, { term: 'रोजगार', weight: 6 }, { term: 'सरकारी', weight: 5 }, { term: 'करियर', weight: 4 },
+    ],
+  },
+  {
+    id: 'debt',
+    keywords: [
+      { term: 'debt', weight: 6 }, { term: 'loan', weight: 6 }, { term: 'repay', weight: 5 },
+      { term: 'emi', weight: 5 }, { term: 'liability', weight: 5 }, { term: 'liabilities', weight: 5 }, { term: 'karz', weight: 6 },
+      { term: 'bankrupt', weight: 6 }, { term: 'ऋण', weight: 6 }, { term: 'कर्ज', weight: 6 },
+    ],
+  },
+  {
+    id: 'income',
+    keywords: [
+      { term: 'income', weight: 5 }, { term: 'wealth', weight: 5 }, { term: 'money', weight: 5 },
+      { term: 'rich', weight: 4 }, { term: 'dhana', weight: 5 }, { term: 'salary', weight: 4 },
+      { term: 'financial', weight: 4 }, { term: 'stock', weight: 5 }, { term: 'trading', weight: 5 },
+      { term: 'profit', weight: 4 }, { term: 'paisa', weight: 5 }, { term: 'investment', weight: 4 },
+      { term: 'धन', weight: 5 }, { term: 'आय', weight: 5 }, { term: 'कमाई', weight: 5 }, { term: 'पैसा', weight: 5 },
+    ],
+  },
+  {
+    id: 'property',
+    keywords: [
+      { term: 'property', weight: 6 }, { term: 'house', weight: 4 }, { term: 'home', weight: 4 },
+      { term: 'real estate', weight: 6 }, { term: 'flat', weight: 6 }, { term: 'apartment', weight: 6 },
+      { term: 'land', weight: 5 }, { term: 'plot', weight: 5 }, { term: 'vehicle', weight: 6 },
+      { term: 'car', weight: 5 }, { term: 'makan', weight: 6 }, { term: 'ghar', weight: 4 },
+      { term: 'भूमि', weight: 6 }, { term: 'भवन', weight: 6 }, { term: 'मकान', weight: 6 }, { term: 'वाहन', weight: 6 },
+    ],
+  },
+  {
+    id: 'litigation',
+    keywords: [
+      { term: 'litigation', weight: 6 }, { term: 'court', weight: 6 }, { term: 'case', weight: 4 },
+      { term: 'lawsuit', weight: 6 }, { term: 'legal', weight: 5 }, { term: 'dispute', weight: 5 },
+      { term: 'enemy', weight: 4 }, { term: 'mukadma', weight: 6 },
+      { term: 'न्यायालय', weight: 6 }, { term: 'कोर्ट', weight: 6 }, { term: 'विवाद', weight: 5 }, { term: 'मुकदमा', weight: 6 },
+    ],
+  },
+  {
+    id: 'disease',
+    keywords: [
+      { term: 'disease', weight: 6 }, { term: 'illness', weight: 6 }, { term: 'chronic', weight: 5 },
+      { term: 'surgery', weight: 6 }, { term: 'hospital', weight: 5 }, { term: 'diagnosis', weight: 4 },
+      { term: 'cure', weight: 4 }, { term: 'bimari', weight: 6 }, { term: 'diabetes', weight: 5 },
+      { term: 'रोग', weight: 6 }, { term: 'बीमारी', weight: 6 }, { term: 'सर्जरी', weight: 6 }, { term: 'इलाज', weight: 5 },
+    ],
+  },
+  {
+    id: 'health',
+    keywords: [
+      { term: 'health', weight: 5 }, { term: 'vitality', weight: 5 }, { term: 'stamina', weight: 5 },
+      { term: 'immunity', weight: 5 }, { term: 'fitness', weight: 5 }, { term: 'longevity', weight: 5 },
+      { term: 'स्वास्थ्य', weight: 5 }, { term: 'आरोग्य', weight: 6 }, { term: 'सेहत', weight: 5 },
+    ],
+  },
+  {
+    id: 'fear_anxiety',
+    keywords: [
+      { term: 'anxiety', weight: 6 }, { term: 'stress', weight: 5 }, { term: 'depression', weight: 6 },
+      { term: 'fear', weight: 5 }, { term: 'sleep', weight: 4 }, { term: 'insomnia', weight: 6 },
+      { term: 'mental', weight: 5 }, { term: 'tension', weight: 5 }, { term: 'emotional', weight: 4 },
+      { term: 'मन', weight: 4 }, { term: 'तनाव', weight: 6 }, { term: 'चिंता', weight: 6 }, { term: 'मानसिक', weight: 6 },
+    ],
+  },
+  {
+    id: 'pets',
+    keywords: [
+      { term: 'pet', weight: 6 }, { term: 'dog', weight: 5 }, { term: 'cat', weight: 4 },
+      { term: 'animal', weight: 5 }, { term: 'पशु', weight: 6 }, { term: 'पालतू', weight: 6 },
+    ],
+  },
+  {
+    id: 'theft',
+    keywords: [
+      { term: 'theft', weight: 6 }, { term: 'stolen', weight: 6 }, { term: 'robbery', weight: 6 },
+      { term: 'fraud', weight: 5 }, { term: 'scam', weight: 5 }, { term: 'asset security', weight: 6 },
+      { term: 'चोरी', weight: 6 }, { term: 'धोखा', weight: 5 }, { term: 'संपत्ति सुरक्षा', weight: 6 },
+    ],
+  },
+  {
+    id: 'missing_person',
+    keywords: [
+      { term: 'missing', weight: 6 }, { term: 'reunion', weight: 5 }, { term: 'homecoming', weight: 6 },
+      { term: 'estranged', weight: 5 }, { term: 'separated', weight: 4 },
+      { term: 'लापता', weight: 6 }, { term: 'प्रत्यागमन', weight: 6 }, { term: 'गृह वापसी', weight: 6 },
+    ],
+  },
+  {
+    id: 'evil_eye',
+    keywords: [
+      { term: 'evil eye', weight: 6 }, { term: 'negative energy', weight: 6 }, { term: 'nazar', weight: 6 },
+      { term: 'kavach', weight: 5 }, { term: 'aura protection', weight: 6 },
+      { term: 'नजर', weight: 5 }, { term: 'नकारात्मक', weight: 5 }, { term: 'कवच', weight: 6 },
+    ],
+  },
+  {
+    id: 'education',
+    keywords: [
+      { term: 'education', weight: 6 }, { term: 'study', weight: 5 }, { term: 'exam', weight: 6 },
+      { term: 'degree', weight: 5 }, { term: 'college', weight: 5 }, { term: 'university', weight: 5 },
+      { term: 'scholarship', weight: 6 }, { term: 'competitive', weight: 5 }, { term: 'padhai', weight: 6 },
+      { term: 'शिक्षा', weight: 6 }, { term: 'विद्या', weight: 5 }, { term: 'परीक्षा', weight: 6 }, { term: 'पढ़ाई', weight: 6 },
+    ],
+  },
+  {
+    id: 'travel',
+    keywords: [
+      { term: 'abroad', weight: 5 }, { term: 'foreign', weight: 5 }, { term: 'visa', weight: 6 },
+      { term: 'overseas', weight: 6 }, { term: 'relocate', weight: 5 }, { term: 'relocation', weight: 5 }, { term: 'migration', weight: 6 },
+      { term: 'pr', weight: 4 }, { term: 'travel', weight: 5 }, { term: 'videsh', weight: 6 },
+      { term: 'विदेश', weight: 6 }, { term: 'यात्रा', weight: 5 }, { term: 'स्थानांतरण', weight: 6 },
+    ],
+  },
+  {
+    id: 'spirituality',
+    keywords: [
+      { term: 'spiritual', weight: 6 }, { term: 'meditation', weight: 5 }, { term: 'sadhana', weight: 6 },
+      { term: 'deeksha', weight: 6 }, { term: 'moksha', weight: 6 }, { term: 'devotion', weight: 5 },
+      { term: 'अध्यात्म', weight: 6 }, { term: 'साधना', weight: 6 }, { term: 'दीक्षा', weight: 6 }, { term: 'उपासना', weight: 5 },
+    ],
+  },
+];
+
+const MICRO_TOPIC_RULES: {
+  id: string;
+  labelEn: string;
+  labelHi: string;
+  patterns: string[];
+  focusHouses: number[];
+  focusPlanets: NineGrahaId[];
+}[] = [
+  {
+    id: 'government_service',
+    labelEn: 'Government / Administrative Service',
+    labelHi: 'सरकारी / प्रशासनिक सेवा',
+    patterns: ['government', 'govt', 'sarkari', 'ias', 'ips', 'upsc', 'ssc', 'psc', 'civil service', 'सरकारी', 'प्रशासनिक'],
+    focusHouses: [10, 9, 6, 11],
+    focusPlanets: ['Sun', 'Mars', 'Jupiter', 'Saturn'],
+  },
+  {
+    id: 'abroad_settlement',
+    labelEn: 'Foreign Residence / Overseas Connection',
+    labelHi: 'विदेश यात्रा / प्रवास संबंध',
+    patterns: ['abroad', 'foreign', 'visa', 'overseas', 'videsh', 'immigrate', 'immigration', 'relocate', 'relocation', 'विदेश', 'प्रवास'],
+    focusHouses: [12, 9, 3],
+    focusPlanets: ['Rahu', 'Moon', 'Jupiter'],
+  },
+  {
+    id: 'love_relationship',
+    labelEn: 'Romantic / Love Marriage Link',
+    labelHi: 'प्रेम / प्रणय विवाह योग',
+    patterns: ['love', 'romance', 'girlfriend', 'boyfriend', 'partner', 'affair', 'prem', 'प्रेम', 'प्यार'],
+    focusHouses: [5, 7, 11],
+    focusPlanets: ['Venus', 'Mars', 'Moon', 'Rahu'],
+  },
+  {
+    id: 'separation_divorce',
+    labelEn: 'Separation / Second Marriage Scrutiny',
+    labelHi: 'अलगाव / पुनर्विवाह परीक्षण',
+    patterns: ['divorce', 'separation', 'talaq', 'second marriage', 'split', 'breakup', 'तलाक', 'दूसरा विवाह', 'अलगाव'],
+    focusHouses: [7, 6, 8, 12],
+    focusPlanets: ['Saturn', 'Rahu', 'Mars', 'Venus'],
+  },
+  {
+    id: 'career_change_transfer',
+    labelEn: 'Job Change / Switch / Transfer',
+    labelHi: 'नौकरी परिवर्तन / स्थानांतरण',
+    patterns: ['change job', 'switch', 'resign', 'transfer', 'layoff', 'new job', 'बदलाव', 'तबादला'],
+    focusHouses: [10, 3, 8, 12],
+    focusPlanets: ['Saturn', 'Rahu', 'Mercury'],
+  },
+  {
+    id: 'speculation_wealth',
+    labelEn: 'Trading / Investment / Sudden Gains',
+    labelHi: 'निवेश / शेयर / आकस्मिक धन',
+    patterns: ['stock', 'share', 'trading', 'crypto', 'lottery', 'invest', 'investment', 'speculate', 'speculation', 'शेयर', 'निवेश'],
+    focusHouses: [5, 8, 11, 2],
+    focusPlanets: ['Rahu', 'Mercury', 'Jupiter'],
+  },
+  {
+    id: 'real_estate_vehicle',
+    labelEn: 'Home / Land / Vehicle Acquisition',
+    labelHi: 'भवन / भूमि / वाहन प्राप्ति',
+    patterns: ['flat', 'house', 'home', 'land', 'plot', 'car', 'vehicle', 'property', 'makan', 'मकान', 'भूमि', 'वाहन'],
+    focusHouses: [4, 11, 2],
+    focusPlanets: ['Mars', 'Venus', 'Saturn'],
+  },
+  {
+    id: 'exam_scholarship',
+    labelEn: 'Competitive Exam / Academic Merit',
+    labelHi: 'प्रतियोगी परीक्षा / उच्च अध्ययन',
+    patterns: ['exam', 'test', 'neet', 'jee', 'phd', 'admission', 'scholarship', 'interview', 'परीक्षा', 'साक्षात्कार'],
+    focusHouses: [5, 6, 9, 4],
+    focusPlanets: ['Mercury', 'Jupiter', 'Sun'],
+  },
+  {
+    id: 'surgery_recovery',
+    labelEn: 'Medical Intervention / Chronic Recovery',
+    labelHi: 'चिकित्सा / शल्य-चिकित्सा व स्वास्थ्य सुधार',
+    patterns: ['surgery', 'operation', 'hospital', 'chronic', 'recover', 'treatment', 'सर्जरी', 'ऑपरेशन', 'इलाज'],
+    focusHouses: [6, 8, 12, 1],
+    focusPlanets: ['Mars', 'Saturn', 'Sun', 'Jupiter'],
+  },
+];
+
+function uniqueNumbers(nums: number[]): number[] {
+  const seen = new Set<number>();
+  const out: number[] = [];
+  for (const n of nums) {
+    if (n >= 1 && n <= 12 && !seen.has(n)) {
+      seen.add(n);
+      out.push(n);
+    }
+  }
+  return out;
+}
+
+function uniquePlanets(list: NineGrahaId[]): NineGrahaId[] {
+  const seen = new Set<NineGrahaId>();
+  const out: NineGrahaId[] = [];
+  for (const p of list) {
+    if (!seen.has(p)) {
+      seen.add(p);
+      out.push(p);
+    }
+  }
+  return out;
+}
+
+function matchesKeywordTerm(normalizedText: string, term: string): boolean {
+  const clean = term.trim().toLowerCase();
+  if (!clean) return false;
+  if (/^[a-z0-9\s-]+$/.test(clean)) {
+    const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`\\b${escaped}\\b`, 'i').test(normalizedText);
+  }
+  return normalizedText.includes(clean);
+}
+
+/**
+ * Classifies a natural-language question (English, Hindi Devanagari, or Hinglish)
+ * into a primary natal domain, question intent polarity, micro-subtopics,
+ * comparison mode, and explicit target year if mentioned.
+ */
+export function analyzeQuestionIntent(
+  question: string,
+  fallbackDomainId: DiagnosticDomainId,
+  autoDetectDomain = true
+): QuestionIntentAnalysis {
+  const trimmed = (question || '').trim();
+  const normalized = trimmed.toLowerCase();
+
+  // 1. Score all 23 domains against question text
+  let bestDomainId: DiagnosticDomainId = fallbackDomainId;
+  let bestScore = 0;
+  let bestMatched: string[] = [];
+
+  for (const rule of DOMAIN_KEYWORD_RULES) {
+    let score = 0;
+    const hits: string[] = [];
+    for (const kw of rule.keywords) {
+      if (matchesKeywordTerm(normalized, kw.term)) {
+        score += kw.weight;
+        hits.push(kw.term);
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestDomainId = rule.id;
+      bestMatched = hits;
+    }
+  }
+
+  const effectiveDomainId: DiagnosticDomainId =
+    autoDetectDomain && bestScore >= 4 ? bestDomainId : fallbackDomainId;
+  const effectiveDomain = DIAGNOSTIC_DOMAINS.find((d) => d.id === effectiveDomainId) || DIAGNOSTIC_DOMAINS[0];
+  const wasDomainAutoSwitched = effectiveDomainId !== fallbackDomainId && bestScore >= 4;
+
+  // 2. Detect Micro-Topics
+  const detectedTopics: MicroTopicMatch[] = [];
+  for (const topic of MICRO_TOPIC_RULES) {
+    const matched = topic.patterns.filter((p) => matchesKeywordTerm(normalized, p));
+    if (matched.length > 0) {
+      detectedTopics.push({
+        id: topic.id,
+        labelEn: topic.labelEn,
+        labelHi: topic.labelHi,
+        focusHouses: topic.focusHouses,
+        focusPlanets: topic.focusPlanets,
+        matchedKeywords: matched,
+      });
+    }
+  }
+
+  // 3. Detect Comparison Mode & Question Polarity
+  let comparisonMode: QuestionIntentAnalysis['comparisonMode'];
+  if (
+    /(job|service|नौकरी).*(vs|or|better|या).*(business|trade|profession|व्यापार|व्यवसाय)|(business|व्यापार).*(vs|or|better|या).*(job|service|नौकरी)/i.test(
+      normalized
+    )
+  ) {
+    comparisonMode = 'job_vs_business';
+  } else if (
+    /(love|प्रेम).*(vs|or|better|या).*(arrang|पारंपरिक)|(arrang|पारंपरिक).*(vs|or|better|या).*(love|प्रेम)/i.test(
+      normalized
+    )
+  ) {
+    comparisonMode = 'love_vs_arranged';
+  } else if (
+    /(abroad|foreign|विदेश).*(vs|or|better|या).*(home|india|homeland|देश|घर)|(home|देश).*(vs|or|better|या).*(abroad|foreign|विदेश)/i.test(
+      normalized
+    )
+  ) {
+    comparisonMode = 'foreign_vs_homeland';
+  }
+
+  let questionType: QuestionPolarity = 'general_audit';
+  if (
+    comparisonMode ||
+    /\b(vs|versus|better|choose|prefer)\b|करूँ या|बेहतर|अथवा/i.test(normalized)
+  ) {
+    questionType = 'choice_comparison';
+  } else if (
+    /\b(when|kab|which year|which month|which dasha|how soon|timeline|date)\b|कब|किस वर्ष|किस साल|किस दशा|समय/i.test(
+      normalized
+    )
+  ) {
+    questionType = 'timing';
+  } else if (
+    /\b(why|delay|late|problem|issue|obstacle|fail|struggle|block|kyon|kyu|ruka|badha|dikkat)\b|क्यों|विलंब|रुकावट|बाधा|समस्या|दिक्कत|परेशानी/i.test(
+      normalized
+    )
+  ) {
+    questionType = 'obstacle_cause';
+  } else if (
+    /\b(remedy|remedies|upay|upaay|mantra|gemstone|ratna|puja|should i wear)\b|उपाय|रत्न|मंत्र|शांति|क्या करूं/i.test(
+      normalized
+    )
+  ) {
+    questionType = 'remedy_action';
+  } else if (
+    /\b(will i|will my|is there|chance|chances|possible|yoga|can i|milega|hoga|banega)\b|क्या|योग है|मिलेगा|होगा|संभावना/i.test(
+      normalized
+    )
+  ) {
+    questionType = 'promise_possibility';
+  }
+
+  const yearMatch = normalized.match(/\b(20[2-4][0-9])\b/);
+  const mentionedYear = yearMatch ? Number(yearMatch[1]) : undefined;
+
+  const polarityLabels: Record<QuestionPolarity, { en: string; hi: string }> = {
+    timing: { en: 'Timing & Dasha Activation Inquiry', hi: 'समय निर्धारण एवं दशा-गोचर जिज्ञासा' },
+    obstacle_cause: { en: 'Obstacle, Delay & Root-Cause Audit', hi: 'बाधा, विलंब व मूल कारण विश्लेषण' },
+    choice_comparison: { en: 'Comparative Decision Analysis', hi: 'तुलनात्मक निर्णय विश्लेषण' },
+    remedy_action: { en: 'Remedial & Planetary Balance Inquiry', hi: 'वैदिक उपाय एवं ग्रह शांति जिज्ञासा' },
+    promise_possibility: { en: 'Natal Promise & Fruition Check', hi: 'कुंडली योग व फल-सिद्धि परीक्षण' },
+    general_audit: { en: 'Comprehensive Natal Domain Synthesis', hi: 'समेकित जन्म कुंडली फलित विश्लेषण' },
+  };
+
+  const extraHouses = detectedTopics.flatMap((t) => t.focusHouses);
+  const effectiveHouses = uniqueNumbers([
+    effectiveDomain.primaryHouse,
+    ...extraHouses,
+    ...effectiveDomain.secondaryHouses,
+  ]).slice(0, 4);
+
+  const extraKarakas = detectedTopics.flatMap((t) => t.focusPlanets);
+  const effectiveKarakas = uniquePlanets([
+    ...effectiveDomain.primaryKarakas,
+    ...extraKarakas,
+  ]).slice(0, 5);
+
+  const topicLabelsEn = detectedTopics.map((t) => t.labelEn).join(', ');
+  const topicLabelsHi = detectedTopics.map((t) => t.labelHi).join(', ');
+
+  const understandingSummaryEn = `Identified "${effectiveDomain.labelEn}" as a ${polarityLabels[questionType].en}${
+    detectedTopics.length ? ` with micro-focus on ${topicLabelsEn}` : ''
+  }${mentionedYear ? ` (checking ${mentionedYear})` : ''}. Examining H${effectiveHouses.join(', H')} & ${effectiveKarakas.join(', ')}.`;
+
+  const understandingSummaryHi = `प्रश्न की प्रकृति "${polarityLabels[questionType].hi}" और मुख्य क्षेत्र "${effectiveDomain.labelHi}" के रूप में पहचानी गई${
+    detectedTopics.length ? ` (सूक्ष्म विषय: ${topicLabelsHi})` : ''
+  }${mentionedYear ? ` (वर्ष ${mentionedYear} का विशेष परीक्षण)` : ''}। भाव ${effectiveHouses.join(', ')} व कारक ${effectiveKarakas
+    .map((k) => HINDI_PLANETS[k] || k)
+    .join(', ')} का सूक्ष्म विश्लेषण किया गया।`;
+
+  return {
+    rawQuestion: trimmed,
+    detectedDomainId: effectiveDomainId,
+    wasDomainAutoSwitched,
+    confidence: bestScore >= 6 ? 'high' : bestScore >= 4 ? 'medium' : 'manual',
+    matchedKeywords: uniqueStrings(bestMatched),
+    questionType,
+    questionTypeLabelEn: polarityLabels[questionType].en,
+    questionTypeLabelHi: polarityLabels[questionType].hi,
+    detectedTopics,
+    mentionedYear,
+    effectiveHouses,
+    effectiveKarakas,
+    comparisonMode,
+    understandingSummaryEn,
+    understandingSummaryHi,
+  };
+}
+
+function uniqueStrings(arr: string[]): string[] {
+  return Array.from(new Set(arr));
+}
+
+function computeBaladiAvastha(signIndex: number, degreeInSign: number): { en: string; hi: string } {
+  const isOdd = signIndex % 2 === 0;
+  const band = Math.min(4, Math.max(0, Math.floor(degreeInSign / 6)));
+  const idx = isOdd ? band : 4 - band;
+  const labels = [
+    { en: 'Bala (Infant · 25%)', hi: 'बालावस्था (25%)' },
+    { en: 'Kumara (Adolescent · 50%)', hi: 'कुमारावस्था (50%)' },
+    { en: 'Yuva (Youth/Prime · 100%)', hi: 'युवावस्था (100% पूर्ण बल)' },
+    { en: 'Vriddha (Aged · Low)', hi: 'वृद्धावस्था (न्यून)' },
+    { en: 'Mrita (Dormant · Minimal)', hi: 'मृतावस्था (सुप्त)' },
+  ];
+  return labels[idx];
+}
+
+function buildMicroHouseAudits(natalChart: ChartData, houses: number[]): MicroHouseAuditItem[] {
+  const ascIdx = natalChart.ascendant.signIndex;
+  const benefics = new Set<NineGrahaId>(['Jupiter', 'Venus', 'Mercury', 'Moon']);
+  const malefics = new Set<NineGrahaId>(['Saturn', 'Mars', 'Rahu', 'Ketu', 'Sun']);
+
+  return houses.map((h) => {
+    const signIdx = (ascIdx + h - 1) % 12;
+    const lordId = SIGNS[signIdx].lord;
+    const lordBody = natalChart.planets.find((p) => p.id === lordId);
+    const sav = natalChart.ashtakavarga?.sarva?.[signIdx] ?? 28;
+    const occupantsRaw = natalChart.planets.filter((p) => p.houseNumber === h);
+    const aspects = getPlanetaryAspectsOnHouse(natalChart, h);
+
+    const prevHouse = ((h - 2 + 12) % 12) + 1;
+    const nextHouse = (h % 12) + 1;
+    const flankingBodies = natalChart.planets.filter(
+      (p) => p.houseNumber === prevHouse || p.houseNumber === nextHouse
+    );
+    const hasFlankMalefic =
+      natalChart.planets.some((p) => p.houseNumber === prevHouse && malefics.has(p.id as NineGrahaId)) &&
+      natalChart.planets.some((p) => p.houseNumber === nextHouse && malefics.has(p.id as NineGrahaId));
+    const hasFlankBenefic =
+      natalChart.planets.some((p) => p.houseNumber === prevHouse && benefics.has(p.id as NineGrahaId)) &&
+      natalChart.planets.some((p) => p.houseNumber === nextHouse && benefics.has(p.id as NineGrahaId));
+
+    const kartariEn = hasFlankMalefic
+      ? 'Papakartari (Hemmed by Malefics)'
+      : hasFlankBenefic
+        ? 'Shubhakartari (Hemmed by Benefics)'
+        : flankingBodies.length > 0
+          ? 'Mixed Adjacent Framing'
+          : 'Open Flanking Houses';
+    const kartariHi = hasFlankMalefic
+      ? 'पापकर्तरी (दोनों ओर क्रूर ग्रह)'
+      : hasFlankBenefic
+        ? 'शुभकर्तरी (दोनों ओर शुभ ग्रह)'
+        : flankingBodies.length > 0
+          ? 'मिश्रित पार्श्व स्थिति'
+          : 'मुक्त पार्श्व भाव';
+
+    const occupants = occupantsRaw.map((p) => {
+      const flags: string[] = [];
+      if (p.isCombust) flags.push('Combust');
+      if (p.isRetrograde) flags.push('Retrograde');
+      if (p.isVargottama) flags.push('Vargottama');
+      return {
+        id: p.id as NineGrahaId,
+        nameHi: HINDI_PLANETS[p.id] || p.id,
+        deg: Number(p.degreeInSign.toFixed(2)),
+        nakshatra: p.nakshatraName,
+        pada: p.pada,
+        dignity: p.dignity,
+        flags,
+      };
+    });
+
+    const lordHouse = lordBody?.houseNumber ?? h;
+    const lordDignity = lordBody?.dignity ?? 'Neutral';
+    const lordSignName = lordBody?.signName ?? SIGNS[signIdx].name;
+    const beneficAspCount = aspects.filter((a) => !a.isMalefic).length;
+    const maleficAspCount = aspects.filter((a) => a.isMalefic).length;
+
+    const houseVerdictEn = `SAV ${sav} bindus · Lord ${lordId} in H${lordHouse} (${lordDignity}) · ${occupants.length} occupant(s) · ${beneficAspCount} benefic / ${maleficAspCount} malefic Drishti.`;
+    const houseVerdictHi = `SAV ${sav} बिंदु · भावेश ${HINDI_PLANETS[lordId]} भाव ${lordHouse} (${lordDignity}) में · ${occupants.length} स्थित ग्रह · ${beneficAspCount} शुभ / ${maleficAspCount} क्रूर दृष्टियां।`;
+
+    return {
+      houseNumber: h,
+      signIndex: signIdx,
+      signName: SIGNS[signIdx].name,
+      signHi: HINDI_SIGNS[signIdx],
+      lordId,
+      lordNameHi: HINDI_PLANETS[lordId] || lordId,
+      lordHouse,
+      lordSignName,
+      lordDignity,
+      savBindus: sav,
+      kartariEn,
+      kartariHi,
+      occupants,
+      aspectsOnHouse: aspects.map((a) => ({
+        id: a.id,
+        nameHi: a.nameHi,
+        fromHouse: a.fromHouse,
+        aspectType: a.aspectType,
+        isMalefic: a.isMalefic,
+      })),
+      houseVerdictEn,
+      houseVerdictHi,
+    };
+  });
+}
+
+function buildMicroGrahaAudits(
+  natalChart: ChartData,
+  grahaIds: NineGrahaId[],
+  domain: DomainMeta,
+  primaryLordId: SevenPlanetId,
+  mdLord: NineGrahaId,
+  adLord: NineGrahaId
+): MicroGrahaAuditItem[] {
+  const ascIdx = natalChart.ascendant.signIndex;
+  const d9 = natalChart.divisionalCharts.D9;
+  const domVarga = natalChart.divisionalCharts[domain.vargaId] ?? d9;
+  const badhakaId = computeBadhakaAndFunctionalDoshas(natalChart, primaryLordId).badhaka.badhakaLord;
+
+  return grahaIds
+    .map((id): MicroGrahaAuditItem | null => {
+      const p = natalChart.planets.find((pl) => pl.id === id);
+      if (!p) return null;
+
+      const tagsEn: string[] = [];
+      const tagsHi: string[] = [];
+      if (id === primaryLordId) {
+        tagsEn.push(`H${domain.primaryHouse} Lord`);
+        tagsHi.push(`भाव ${domain.primaryHouse} स्वामी`);
+      }
+      if (domain.primaryKarakas.includes(id)) {
+        tagsEn.push('Domain Karaka');
+        tagsHi.push('मुख्य कारक');
+      }
+      if (id === mdLord) {
+        tagsEn.push('Active MD');
+        tagsHi.push('महादशा स्वामी');
+      }
+      if (id === adLord) {
+        tagsEn.push('Active AD');
+        tagsHi.push('अंतर्दशा स्वामी');
+      }
+      if (tagsEn.length === 0) {
+        tagsEn.push('Question Significator');
+        tagsHi.push('प्रश्न-विशिष्ट ग्रह');
+      }
+
+      const avastha = computeBaladiAvastha(p.signIndex, p.degreeInSign);
+      const isSeven = !['Rahu', 'Ketu'].includes(id);
+      const funcRole = isSeven ? getFunctionalLordship(id as SevenPlanetId, ascIdx) : null;
+      const shadRow = isSeven ? natalChart.shadbala.find((s) => s.planet === id) : undefined;
+      const vimsh = natalChart.vimshopakaShodash?.[id] ?? null;
+      const d9P = d9.placements.find((pl) => pl.id === id);
+      const vargaP = domVarga.placements.find((pl) => pl.id === id);
+      const disp = resolveDispositorChain(natalChart, id);
+
+      const yutiPartners = natalChart.planets.filter((other) => other.id !== id && other.signIndex === p.signIndex);
+      const tightYutiNotesEn: string[] = [];
+      const tightYutiNotesHi: string[] = [];
+      for (const y of yutiPartners) {
+        const orb = Math.abs(y.degreeInSign - p.degreeInSign);
+        const tightness = orb <= 3 ? 'Tight Conjunction' : orb <= 8 ? 'Moderate Yuti' : 'Sign Co-tenancy';
+        const tightnessHi = orb <= 3 ? 'घनिष्ठ युति' : orb <= 8 ? 'मध्यम युति' : 'राशि सह-स्थिति';
+        tightYutiNotesEn.push(`${tightness} with ${y.id} (${orb.toFixed(2)}° orb)`);
+        tightYutiNotesHi.push(`${HINDI_PLANETS[y.id] || y.id} से ${tightnessHi} (${orb.toFixed(2)}° अंतर)`);
+      }
+
+      const flags: string[] = [];
+      if (p.isCombust) flags.push('Combust');
+      if (p.isRetrograde) flags.push('Retrograde');
+      if (p.isVargottama) flags.push('Vargottama');
+      if (id === badhakaId) flags.push('Badhaka');
+      if (p.charaKaraka) flags.push(p.charaKaraka);
+
+      return {
+        id,
+        nameHi: HINDI_PLANETS[id] || id,
+        roleTagEn: tagsEn.join(' · '),
+        roleTagHi: tagsHi.join(' · '),
+        d1House: p.houseNumber,
+        d1SignName: p.signName,
+        d1SignHi: HINDI_SIGNS[p.signIndex],
+        degree: Number(p.degreeInSign.toFixed(2)),
+        nakshatra: p.nakshatraName,
+        pada: p.pada,
+        dignity: p.dignity,
+        avasthaEn: avastha.en,
+        avasthaHi: avastha.hi,
+        functionalRoleEn: funcRole?.rolesEn.join(', ') || (id === 'Rahu' || id === 'Ketu' ? 'Nodal Karmic Amplifier' : 'General'),
+        functionalRoleHi: funcRole?.rolesHi.join(', ') || (id === 'Rahu' || id === 'Ketu' ? 'छाया ग्रह प्रभाव' : 'सामान्य'),
+        shadbalaRupas: shadRow ? Number(shadRow.totalRupas.toFixed(2)) : null,
+        shadbalaRatio: shadRow ? Number(shadRow.ratio.toFixed(2)) : null,
+        vimshopaka: vimsh !== null ? Number(vimsh.toFixed(1)) : null,
+        d9SignName: d9P?.signName || '-',
+        d9Dignity: d9P?.dignity || '-',
+        domainVargaSignName: vargaP?.signName || '-',
+        rootDispositor: disp.rootPlanet,
+        tightYutiNotesEn,
+        tightYutiNotesHi,
+        flags,
+      };
+    })
+    .filter((x): x is MicroGrahaAuditItem => x !== null);
+}
+
+function scanUpcomingDashaWindows(
+  natalChart: ChartData,
+  targetUtcMs: number,
+  offsetMin: number,
+  effectiveHouses: number[],
+  effectiveKarakas: NineGrahaId[],
+  primaryLordId: SevenPlanetId,
+  mentionedYear?: number
+): UpcomingDashaWindow[] {
+  const houseSet = new Set(effectiveHouses);
+  const yearStartMs = mentionedYear ? Date.UTC(mentionedYear, 0, 1) : targetUtcMs - 86_400_000;
+  const windowEndMs = mentionedYear
+    ? Date.UTC(mentionedYear + 2, 11, 31)
+    : targetUtcMs + 8 * 365.25 * 86_400_000;
+
+  const candidates: UpcomingDashaWindow[] = [];
+
+  for (const md of natalChart.vimshottari) {
+    if (md.endMs < yearStartMs || md.startMs > windowEndMs) continue;
+    const mdLord = md.lord as NineGrahaId;
+    const mdBody = natalChart.planets.find((p) => p.id === mdLord);
+
+    for (const ad of md.children || []) {
+      if (ad.endMs < yearStartMs || ad.startMs > windowEndMs) continue;
+      const adLord = ad.lord as NineGrahaId;
+      const adBody = natalChart.planets.find((p) => p.id === adLord);
+      const isActive = targetUtcMs >= ad.startMs && targetUtcMs < ad.endMs;
+
+      let score = 0;
+      const reasonsEn: string[] = [];
+      const reasonsHi: string[] = [];
+
+      if (adLord === primaryLordId || mdLord === primaryLordId) {
+        score += 3;
+        reasonsEn.push(`Involves primary lord ${primaryLordId}`);
+        reasonsHi.push(`मुख्य भावेश ${HINDI_PLANETS[primaryLordId]} की प्रत्यक्ष भागीदारी`);
+      }
+      if (adBody && houseSet.has(adBody.houseNumber)) {
+        score += 3;
+        reasonsEn.push(`${adLord} occupies H${adBody.houseNumber}`);
+        reasonsHi.push(`${HINDI_PLANETS[adLord]} भाव ${adBody.houseNumber} में स्थित`);
+      }
+      if (mdBody && houseSet.has(mdBody.houseNumber)) {
+        score += 2;
+        reasonsEn.push(`MD ${mdLord} anchors H${mdBody.houseNumber}`);
+        reasonsHi.push(`महादशा स्वामी ${HINDI_PLANETS[mdLord]} भाव ${mdBody.houseNumber} में`);
+      }
+      if (effectiveKarakas.includes(adLord) || effectiveKarakas.includes(mdLord)) {
+        score += 2;
+        reasonsEn.push('Activates key domain Karaka');
+        reasonsHi.push('मुख्य कारक ग्रह सक्रिय');
+      }
+
+      const axis =
+        mdBody && adBody
+          ? computeDashaBhuktiMutualAxis(mdBody.houseNumber, adBody.houseNumber, mdLord, adLord)
+          : null;
+      if (axis?.isAuspicious) {
+        score += 1;
+        reasonsEn.push(`${axis.axisType} mutual axis`);
+        reasonsHi.push(`${axis.axisType} शुभ दशा संबंध`);
+      } else if (axis) {
+        score -= 1;
+      }
+
+      const spanDmy = `${formatDateDmy(formatEpochMsToLocalIso(ad.startMs, offsetMin))} – ${formatDateDmy(formatEpochMsToLocalIso(ad.endMs, offsetMin))}`;
+      candidates.push({
+        mdLord,
+        adLord,
+        spanDmy,
+        isActive,
+        alignmentScore: score,
+        reasonEn: reasonsEn.join(' · ') || `Transitional ${mdLord}/${adLord} period`,
+        reasonHi: reasonsHi.join(' · ') || `${HINDI_PLANETS[mdLord]}/${HINDI_PLANETS[adLord]} सामान्य संक्रांतिकालीन अवधि`,
+      });
+    }
+  }
+
+  const activeItem = candidates.find((c) => c.isActive);
+  const topFuture = candidates
+    .filter((c) => !c.isActive)
+    .sort((a, b) => b.alignmentScore - a.alignmentScore)
+    .slice(0, 4);
+
+  return activeItem ? [activeItem, ...topFuture] : topFuture.slice(0, 4);
+}
+
+function buildComparativeAnalysis(
+  natalChart: ChartData,
+  mode: NonNullable<QuestionIntentAnalysis['comparisonMode']>
+): ComparativeBranchAnalysis {
+  const ascIdx = natalChart.ascendant.signIndex;
+  const lordOf = (h: number) => SIGNS[(ascIdx + h - 1) % 12].lord;
+  const planet = (id: NineGrahaId) => natalChart.planets.find((p) => p.id === id);
+  const shadbalaOf = (id: SevenPlanetId) => natalChart.shadbala.find((s) => s.planet === id)?.ratio ?? 1;
+
+  if (mode === 'job_vs_business') {
+    const l6 = lordOf(6);
+    const l7 = lordOf(7);
+    const l10 = lordOf(10);
+    const sat = planet('Saturn');
+    const mer = planet('Mercury');
+    const h6Occ = natalChart.planets.filter((p) => p.houseNumber === 6).length;
+    const h7Occ = natalChart.planets.filter((p) => p.houseNumber === 7).length;
+    const jobScore =
+      (shadbalaOf(l6) >= 1 ? 1 : 0) +
+      (shadbalaOf('Saturn') >= 1 ? 1 : 0) +
+      (shadbalaOf(l10) >= 1 ? 1 : 0) +
+      (sat && [6, 10, 11].includes(sat.houseNumber) ? 1 : 0) +
+      (h6Occ > 0 ? 1 : 0);
+    const bizScore =
+      (shadbalaOf(l7) >= 1 ? 1 : 0) +
+      (shadbalaOf('Mercury') >= 1 ? 1 : 0) +
+      (mer && [1, 7, 10, 11].includes(mer.houseNumber) ? 1 : 0) +
+      (h7Occ > 0 ? 1 : 0) +
+      (shadbalaOf(lordOf(11)) >= 1 ? 1 : 0);
+
+    const jobBetter = jobScore >= bizScore;
+    return {
+      titleEn: 'Comparative Path Analysis: Service / Job vs Independent Business',
+      titleHi: 'तुलनात्मक निर्णय: नौकरी (सेवा) बनाम स्वतंत्र व्यवसाय',
+      optionA: {
+        labelEn: 'Job / Structured Employment (H6, H10, Saturn, Sun)',
+        labelHi: 'नौकरी व सेवा कार्य (षष्ठ-दशम भाव, शनि व सूर्य)',
+        strengthSignals: jobScore,
+        evidenceEn: [
+          `6th Lord ${l6} (Shadbala ${shadbalaOf(l6).toFixed(2)}x); Saturn in H${sat?.houseNumber ?? '-'} (${sat?.dignity ?? '-'})`,
+          `10th Lord ${l10} (${shadbalaOf(l10).toFixed(2)}x) anchors institutional service continuity.`,
+        ],
+        evidenceHi: [
+          `षष्ठेश ${HINDI_PLANETS[l6]} (षड्बल अनुपात ${shadbalaOf(l6).toFixed(2)}x); शनि भाव ${sat?.houseNumber ?? '-'} में (${sat?.dignity ?? '-'})।`,
+          `दशमेश ${HINDI_PLANETS[l10]} सेवा व पद स्थायित्व का मूल्यांकन करते हैं।`,
+        ],
+      },
+      optionB: {
+        labelEn: 'Independent Business / Trade (H7, H10, H11, Mercury)',
+        labelHi: 'स्वतंत्र व्यापार / उद्यम (सप्तम-दशम-एकादश, बुध)',
+        strengthSignals: bizScore,
+        evidenceEn: [
+          `7th Lord ${l7} (Shadbala ${shadbalaOf(l7).toFixed(2)}x); Mercury in H${mer?.houseNumber ?? '-'} (${mer?.dignity ?? '-'})`,
+          `11th Lord ${lordOf(11)} (${shadbalaOf(lordOf(11)).toFixed(2)}x) measures commercial gains.`,
+        ],
+        evidenceHi: [
+          `सप्तमेश ${HINDI_PLANETS[l7]} (षड्बल ${shadbalaOf(l7).toFixed(2)}x); बुध भाव ${mer?.houseNumber ?? '-'} में (${mer?.dignity ?? '-'})।`,
+          `एकादशेश ${HINDI_PLANETS[lordOf(11)]} व्यापारिक लाभ क्षमता को दर्शाते हैं।`,
+        ],
+      },
+      verdictEn: jobBetter
+        ? `Natal weighting favors Structured Service / Employment (${jobScore} vs ${bizScore} signals) due to stronger H6/Saturn/H10 institutional grounding.`
+        : `Natal weighting favors Independent Business / Enterprise (${bizScore} vs ${jobScore} signals) backed by stronger H7/Mercury/H11 commercial links.`,
+      verdictHi: jobBetter
+        ? `कुंडली तुलना में नौकरी / संगठित सेवा (${jobScore} बनाम ${bizScore} संकेत) अधिक सशक्त दिखती है।`
+        : `कुंडली तुलना में स्वतंत्र व्यवसाय / व्यापार (${bizScore} बनाम ${jobScore} संकेत) अधिक अनुकूल दिखता है।`,
+    };
+  }
+
+  if (mode === 'love_vs_arranged') {
+    const l5 = lordOf(5);
+    const l7 = lordOf(7);
+    const l9 = lordOf(9);
+    const p5 = planet(l5);
+    const p7 = planet(l7);
+    const ven = planet('Venus');
+    const rahu = planet('Rahu');
+    const loveLink =
+      p5?.houseNumber === 7 ||
+      p7?.houseNumber === 5 ||
+      p5?.signIndex === p7?.signIndex ||
+      (ven && [5, 7, 11].includes(ven.houseNumber)) ||
+      (rahu && [5, 7].includes(rahu.houseNumber));
+
+    const loveScore =
+      (p5?.houseNumber === 7 || p7?.houseNumber === 5 ? 2 : 0) +
+      (p5?.signIndex === p7?.signIndex ? 2 : 0) +
+      (ven && [5, 7, 11].includes(ven.houseNumber) ? 1 : 0) +
+      (rahu && [5, 7].includes(rahu.houseNumber) ? 1 : 0);
+    const arrScore =
+      (shadbalaOf(l9) >= 1 ? 1 : 0) +
+      (shadbalaOf('Jupiter') >= 1 ? 1 : 0) +
+      (shadbalaOf(l7) >= 1 ? 1 : 0) +
+      (!loveLink ? 2 : 1);
+
+    return {
+      titleEn: 'Comparative Path Analysis: Love / Self-Chosen vs Arranged Alliance',
+      titleHi: 'तुलनात्मक निर्णय: प्रेम विवाह बनाम पारिवारिक (Arranged) विवाह',
+      optionA: {
+        labelEn: 'Love / Self-Chosen Alliance (H5-H7 Link, Venus, Rahu)',
+        labelHi: 'प्रेम / स्व-चयित विवाह (पंचम-सप्तम संबंध, शुक्र व राहु)',
+        strengthSignals: loveScore,
+        evidenceEn: [
+          `5th Lord ${l5} in H${p5?.houseNumber ?? '-'}; 7th Lord ${l7} in H${p7?.houseNumber ?? '-'}. Venus in H${ven?.houseNumber ?? '-'}.`,
+        ],
+        evidenceHi: [
+          `पंचमेश ${HINDI_PLANETS[l5]} भाव ${p5?.houseNumber ?? '-'} में; सप्तमेश ${HINDI_PLANETS[l7]} भाव ${p7?.houseNumber ?? '-'} में व शुक्र भाव ${ven?.houseNumber ?? '-'} में।`,
+        ],
+      },
+      optionB: {
+        labelEn: 'Traditional / Family-Guided Marriage (H7, H9, H2, Jupiter)',
+        labelHi: 'पारिवारिक सहमति / परंपरागत विवाह (नवम-द्वितीय-सप्तम, गुरु)',
+        strengthSignals: arrScore,
+        evidenceEn: [
+          `9th Lord ${l9} (${shadbalaOf(l9).toFixed(2)}x) & Jupiter (${shadbalaOf('Jupiter').toFixed(2)}x) anchor traditional family sanction.`,
+        ],
+        evidenceHi: [
+          `नवमेश ${HINDI_PLANETS[l9]} एवं गुरु (षड्बल ${shadbalaOf('Jupiter').toFixed(2)}x) पारिवारिक सहमति व परंपरागत संयोग दर्शाते हैं।`,
+        ],
+      },
+      verdictEn:
+        loveScore >= arrScore
+          ? `Noticeable H5–H7 / Venus-Rahu romantic bond (${loveScore} vs ${arrScore} signals) points toward self-chosen or love-cum-arranged marriage.`
+          : `Stronger Dharma/Family indicators (${arrScore} vs ${loveScore} signals) suggest family-guided or mutually approved alliance fits smoothly.`,
+      verdictHi:
+        loveScore >= arrScore
+          ? `पंचम-सप्तम व शुक्र-राहु संबंध (${loveScore} बनाम ${arrScore} संकेत) प्रेम या स्व-चयित विवाह के प्रबल योग दिखाते हैं।`
+          : `नवम-गुरु पारिवारिक संकेत (${arrScore} बनाम ${loveScore} संकेत) पारिवारिक सहमति से विवाह को अधिक सहज बताते हैं।`,
+    };
+  }
+
+  // foreign_vs_homeland
+  const l4 = lordOf(4);
+  const l9 = lordOf(9);
+  const l12 = lordOf(12);
+  const rahu = planet('Rahu');
+  const h12Occ = natalChart.planets.filter((p) => p.houseNumber === 12).length;
+  const h4Occ = natalChart.planets.filter((p) => p.houseNumber === 4).length;
+  const foreignScore =
+    (h12Occ > 0 ? 2 : 0) +
+    (rahu && [4, 9, 12].includes(rahu.houseNumber) ? 2 : 0) +
+    (shadbalaOf(l12) >= 1 ? 1 : 0) +
+    (shadbalaOf(l9) >= 1 ? 1 : 0);
+  const homeScore =
+    (h4Occ > 0 ? 1 : 0) +
+    (shadbalaOf(l4) >= 1 ? 2 : 0) +
+    (natalChart.planets.find((p) => p.id === l4)?.houseNumber === 4 ? 2 : 0);
+
+  return {
+    titleEn: 'Comparative Path Analysis: Foreign Relocation vs Homeland Stability',
+    titleHi: 'तुलनात्मक निर्णय: विदेश प्रवास बनाम स्वदेश स्थिरता',
+    optionA: {
+      labelEn: 'Foreign Relocation / Overseas (H9, H12, Rahu)',
+      labelHi: 'विदेश गमन / प्रवास (नवम-द्वादश भाव व राहु)',
+      strengthSignals: foreignScore,
+      evidenceEn: [`H12 occupants: ${h12Occ}; 12th Lord ${l12} (${shadbalaOf(l12).toFixed(2)}x); Rahu in H${rahu?.houseNumber ?? '-'}.`],
+      evidenceHi: [`द्वादश भाव में ${h12Occ} ग्रह; द्वादशेश ${HINDI_PLANETS[l12]} व राहु भाव ${rahu?.houseNumber ?? '-'} में।`],
+    },
+    optionB: {
+      labelEn: 'Homeland & Roots Stability (H4, H4 Lord, Domestic Comfort)',
+      labelHi: 'स्वदेश व गृह-भूमि स्थिरता (चतुर्थ भाव व चतुर्थेश)',
+      strengthSignals: homeScore,
+      evidenceEn: [`4th Lord ${l4} in H${planet(l4)?.houseNumber ?? '-'} (${shadbalaOf(l4).toFixed(2)}x); H4 occupants: ${h4Occ}.`],
+      evidenceHi: [`चतुर्थेश ${HINDI_PLANETS[l4]} भाव ${planet(l4)?.houseNumber ?? '-'} में; चतुर्थ भाव में ${h4Occ} ग्रह।`],
+    },
+    verdictEn:
+      foreignScore > homeScore
+        ? `Foreign settlement indicators outweigh static H4 roots (${foreignScore} vs ${homeScore}).`
+        : `Homeland H4 stability anchors well (${homeScore} vs ${foreignScore}); overseas visits remain cyclical unless active H12/Rahu Dasha triggers.`,
+    verdictHi:
+      foreignScore > homeScore
+        ? `विदेश/प्रवास योग स्वदेश स्थिरता से अधिक प्रबल हैं (${foreignScore} बनाम ${homeScore})।`
+        : `स्वदेश व चतुर्थ भाव की स्थिरता अधिक सशक्त है (${homeScore} बनाम ${foreignScore})।`,
+  };
+}
+
 /**
  * Pure Natal Chart Integrated Oracle:
- * Computes multi-layered synthesis solely from natalChart + targetDateIso Gochar.
+ * Computes question-intent classification + micro-level 14-pillar birth-chart synthesis
+ * solely from natalChart + targetDateIso Gochar.
  */
 export function evaluateNatalIntegratedOracle(
   natalChart: ChartData,
   domainId: DiagnosticDomainId,
   userQuestion: string,
   targetDateIso?: string,
-  explicitTransitChart?: ChartData
+  explicitTransitChart?: ChartData,
+  options?: { autoDetectDomain?: boolean }
 ): NatalIntegratedDiagnosisResult {
-  const domain = DIAGNOSTIC_DOMAINS.find((d) => d.id === domainId) || DIAGNOSTIC_DOMAINS[0];
+  const autoDetect = options?.autoDetectDomain ?? true;
+  const questionIntent = analyzeQuestionIntent(userQuestion, domainId, autoDetect);
+  const domain =
+    DIAGNOSTIC_DOMAINS.find((d) => d.id === questionIntent.detectedDomainId) || DIAGNOSTIC_DOMAINS[0];
+
   const resolvedDateIso =
     targetDateIso && /^\d{4}-\d{2}-\d{2}$/.test(targetDateIso)
       ? targetDateIso
@@ -1090,6 +2196,12 @@ export function evaluateNatalIntegratedOracle(
   const targetUtcMs = Date.UTC(yy, mm - 1, dd, 12, 0, 0) - offsetMin * 60_000;
 
   const transitChart = explicitTransitChart ?? buildTransitChartForDate(natalChart, resolvedDateIso);
+
+  auditLogs.push(
+    `[Question Intent]: Type=${questionIntent.questionTypeLabelEn}; Effective Domain=${domain.labelEn}${
+      questionIntent.wasDomainAutoSwitched ? ' (Auto-Identified from Question)' : ''
+    }; Topics=${questionIntent.detectedTopics.map((t) => t.id).join(', ') || 'Domain Core'}`
+  );
 
   // 1. D1 Primary House & Bhavesha
   const natalAsc = natalChart.ascendant;
@@ -1164,7 +2276,6 @@ export function evaluateNatalIntegratedOracle(
   const pdLord = (pd?.lord || adLord) as NineGrahaId;
   const mdBody = natalChart.planets.find((p) => p.id === mdLord);
   const adBody = natalChart.planets.find((p) => p.id === adLord);
-  const pdBody = natalChart.planets.find((p) => p.id === pdLord);
 
   const mdSpanDmy = md
     ? `${formatDateDmy(formatEpochMsToLocalIso(md.startMs, offsetMin))} – ${formatDateDmy(formatEpochMsToLocalIso(md.endMs, offsetMin))}`
@@ -1181,9 +2292,13 @@ export function evaluateNatalIntegratedOracle(
       ? computeDashaBhuktiMutualAxis(mdBody.houseNumber, adBody.houseNumber, mdLord, adLord)
       : computeDashaBhuktiMutualAxis(1, 1, mdLord, adLord);
 
-  const domainHouseSet = new Set([domain.primaryHouse, ...domain.secondaryHouses, 1, 9, 11]);
-  const mdConnected = Boolean(mdBody && (domainHouseSet.has(mdBody.houseNumber) || mdLord === primaryLordId || domain.primaryKarakas.includes(mdLord)));
-  const adConnected = Boolean(adBody && (domainHouseSet.has(adBody.houseNumber) || adLord === primaryLordId || domain.primaryKarakas.includes(adLord)));
+  const domainHouseSet = new Set([...questionIntent.effectiveHouses, 1, 9, 11]);
+  const mdConnected = Boolean(
+    mdBody && (domainHouseSet.has(mdBody.houseNumber) || mdLord === primaryLordId || questionIntent.effectiveKarakas.includes(mdLord))
+  );
+  const adConnected = Boolean(
+    adBody && (domainHouseSet.has(adBody.houseNumber) || adLord === primaryLordId || questionIntent.effectiveKarakas.includes(adLord))
+  );
 
   const dashaSupportLevel: NatalIntegratedDiagnosisResult['timingReport']['dashaSupportLevel'] =
     (mdConnected && adConnected) || (mutualAxis.isAuspicious && (mdConnected || adConnected))
@@ -1191,6 +2306,96 @@ export function evaluateNatalIntegratedOracle(
       : mdConnected || adConnected || mutualAxis.isAuspicious
         ? 'Mixed / Transitional'
         : 'Testing Period';
+
+  // Micro-Audits (House-by-House, Graha-by-Graha, Upcoming Dasha Timeline, Comparative Matrix)
+  const houseAudits = buildMicroHouseAudits(natalChart, questionIntent.effectiveHouses);
+  const auditGrahas = uniquePlanets([
+    primaryLordId,
+    ...questionIntent.effectiveKarakas,
+    mdLord,
+    adLord,
+    pdLord,
+  ]).slice(0, 7);
+  const grahaAudits = buildMicroGrahaAudits(natalChart, auditGrahas, domain, primaryLordId, mdLord, adLord);
+  const upcomingDashaWindows = scanUpcomingDashaWindows(
+    natalChart,
+    targetUtcMs,
+    offsetMin,
+    questionIntent.effectiveHouses,
+    questionIntent.effectiveKarakas,
+    primaryLordId,
+    questionIntent.mentionedYear
+  );
+  const comparison = questionIntent.comparisonMode
+    ? buildComparativeAnalysis(natalChart, questionIntent.comparisonMode)
+    : undefined;
+
+  // Question-Specific Topic Micro Findings
+  const questionSpecificFindingsEn: string[] = [];
+  const questionSpecificFindingsHi: string[] = [];
+
+  for (const topic of questionIntent.detectedTopics) {
+    if (topic.id === 'government_service') {
+      const sun = natalChart.planets.find((p) => p.id === 'Sun');
+      const l10 = SIGNS[(natalAsc.signIndex + 9) % 12].lord;
+      const sunStrong = sun && (['Exalted', 'Own Sign', 'Moolatrikona', 'Great Friend', 'Friend'].includes(sun.dignity) || [1, 9, 10, 11].includes(sun.houseNumber));
+      questionSpecificFindingsEn.push(
+        `Government Service Micro-Check: Sun sits in H${sun?.houseNumber ?? '-'} (${sun?.signName ?? '-'}, ${sun?.dignity ?? '-'}) and 10th lord ${l10} anchors status — ${sunStrong ? 'strong administrative/authority signature present.' : 'sustained exam preparation and Sun strengthening aid institutional success.'}`
+      );
+      questionSpecificFindingsHi.push(
+        `सरकारी सेवा सूक्ष्म परीक्षण: सूर्य भाव ${sun?.houseNumber ?? '-'} (${sun ? HINDI_SIGNS[sun.signIndex] : '-'}, ${sun?.dignity ?? '-'}) में तथा दशमेश ${HINDI_PLANETS[l10]} स्थित हैं — ${sunStrong ? 'प्रशासनिक/सरकारी पद के सुस्पष्ट संकेत विद्यमान हैं।' : 'निरंतर परिश्रम व सूर्य बल वृद्धि से सफलता प्रबल होगी।'}`
+      );
+    } else if (topic.id === 'abroad_settlement') {
+      const h12Occ = natalChart.planets.filter((p) => p.houseNumber === 12);
+      const rahu = natalChart.planets.find((p) => p.id === 'Rahu');
+      const h9L = SIGNS[(natalAsc.signIndex + 8) % 12].lord;
+      const h9P = natalChart.planets.find((p) => p.id === h9L);
+      questionSpecificFindingsEn.push(
+        `Overseas Micro-Check: H12 has ${h12Occ.length ? h12Occ.map((x) => x.id).join(', ') : 'no occupants'}; 9th lord ${h9L} is in H${h9P?.houseNumber ?? '-'}; Rahu in H${rahu?.houseNumber ?? '-'}.`
+      );
+      questionSpecificFindingsHi.push(
+        `विदेश योग सूक्ष्म परीक्षण: द्वादश भाव में ${h12Occ.length ? h12Occ.map((x) => HINDI_PLANETS[x.id]).join(', ') : 'कोई ग्रह नहीं'}; नवमेश ${HINDI_PLANETS[h9L]} भाव ${h9P?.houseNumber ?? '-'} व राहु भाव ${rahu?.houseNumber ?? '-'} में हैं।`
+      );
+    } else if (topic.id === 'love_relationship') {
+      const l5 = SIGNS[(natalAsc.signIndex + 4) % 12].lord;
+      const l7 = SIGNS[(natalAsc.signIndex + 6) % 12].lord;
+      const p5 = natalChart.planets.find((p) => p.id === l5);
+      const p7 = natalChart.planets.find((p) => p.id === l7);
+      const ven = natalChart.planets.find((p) => p.id === 'Venus');
+      const linked = p5?.houseNumber === 7 || p7?.houseNumber === 5 || p5?.signIndex === p7?.signIndex;
+      questionSpecificFindingsEn.push(
+        `Love / Romance Micro-Check: 5th lord ${l5} (H${p5?.houseNumber ?? '-'}) & 7th lord ${l7} (H${p7?.houseNumber ?? '-'}) ${linked ? 'form a direct H5–H7 bond favoring love choice' : 'operate distinctly'}; Venus sits in H${ven?.houseNumber ?? '-'} (${ven?.dignity ?? '-'}).`
+      );
+      questionSpecificFindingsHi.push(
+        `प्रेम विवाह सूक्ष्म परीक्षण: पंचमेश ${HINDI_PLANETS[l5]} (भाव ${p5?.houseNumber ?? '-'}) व सप्तमेश ${HINDI_PLANETS[l7]} (भाव ${p7?.houseNumber ?? '-'}) ${linked ? 'प्रत्यक्ष प्रेम-विवाह संबंध बनाते हैं' : 'स्वतंत्र स्थिति में हैं'}; शुक्र भाव ${ven?.houseNumber ?? '-'} (${ven?.dignity ?? '-'}) में हैं।`
+      );
+    } else if (topic.id === 'separation_divorce') {
+      const h6812Links = rawOccupants.filter((p) => ['Saturn', 'Rahu', 'Ketu', 'Mars'].includes(p.id)).length;
+      questionSpecificFindingsEn.push(
+        `Marital Strain Micro-Check: H7 holds ${h6812Links} separative factor(s); D9 lord ${primaryLordId} is ${d9LordPlacement?.dignity || '-'} in ${d9LordPlacement?.signName || '-'}.`
+      );
+      questionSpecificFindingsHi.push(
+        `वैवाहिक तनाव परीक्षण: सप्तम भाव में ${h6812Links} पृथकतावादी प्रभाव; D9 नवांश में ${HINDI_PLANETS[primaryLordId]} की स्थिति ${d9LordPlacement?.dignity || '-'} है।`
+      );
+    } else if (topic.id === 'speculation_wealth') {
+      const l5 = SIGNS[(natalAsc.signIndex + 4) % 12].lord;
+      const l11 = SIGNS[(natalAsc.signIndex + 10) % 12].lord;
+      const rahu = natalChart.planets.find((p) => p.id === 'Rahu');
+      questionSpecificFindingsEn.push(
+        `Investment / Trading Micro-Check: Speculative H5 lord ${l5} & Labha lord ${l11} balance against Rahu in H${rahu?.houseNumber ?? '-'} — avoid leveraged bets during non-supportive Dashas.`
+      );
+      questionSpecificFindingsHi.push(
+        `निवेश व शेयर परीक्षण: पंचमेश ${HINDI_PLANETS[l5]} व लाभेश ${HINDI_PLANETS[l11]} तथा भाव ${rahu?.houseNumber ?? '-'} के राहु के अनुसार विपरीत दशा में अधिक जोखिम से बचें।`
+      );
+    } else {
+      questionSpecificFindingsEn.push(
+        `${topic.labelEn} Micro-Check: Houses H${topic.focusHouses.join(', H')} & Karakas ${topic.focusPlanets.join(', ')} audited in detail below.`
+      );
+      questionSpecificFindingsHi.push(
+        `${topic.labelHi} परीक्षण: भाव ${topic.focusHouses.join(', ')} व कारक ${topic.focusPlanets.map((k) => HINDI_PLANETS[k] || k).join(', ')} का सूक्ष्म विवरण नीचे संलग्न है।`
+      );
+    }
+  }
 
   // 13. Gochara (Real Transits on Target Date)
   const transitJupiter = transitChart.planets.find((p) => p.id === 'Jupiter');
@@ -1239,7 +2444,6 @@ export function evaluateNatalIntegratedOracle(
           noticeHi: `लग्न (${HINDI_SIGNS[natalAsc.signIndex]} ${ascDegInSign.toFixed(2)}°) राशि के मध्य भाग में स्थिर है।`,
         };
 
-  // Audit Log Entries (Pure Natal + Target Date Transits)
   auditLogs.push(
     `[D1 Foundation]: ${domain.labelEn} (H${domain.primaryHouse} · ${SIGNS[targetSignIdx].name}). Lord: ${primaryLordId} in H${primaryLordHouse} (${primaryLordSignName}, ${primaryLordDignity}, ${primaryLordDeg}°).`
   );
@@ -1250,7 +2454,7 @@ export function evaluateNatalIntegratedOracle(
     `[Strength & Functional Nature]: Shadbala ${shadbalaRupas} Rupas (Ratio ${shadbalaRatio}x, Rank #${shadbalaRank}/7). SAV Bindus on H${domain.primaryHouse}: ${savBindus}/28. Functional roles: ${funcLord.rolesEn.join('; ') || 'General'}.`
   );
   auditLogs.push(
-    `[Dispositor & Nakshatra]: ${dispositorInfo.chainEn}. Lord Nakshatra: ${lordNakshatra} (ruled by ${lordNakLord}).`
+    `[Dispositor & Nakshatra]: ${dispositorInfo.chainEn}. Lord Nakshatra: ${lordNakshatra} (${lordNakLord}).`
   );
   auditLogs.push(
     `[Vimshottari @ ${targetDateDmy}]: ${mdLord} MD (${mdSpanDmy}) -> ${adLord} AD (${adSpanDmy}) -> ${pdLord} PD (${pdSpanDmy}). MD-AD Axis: ${mutualAxis.axisType}.`
@@ -1384,7 +2588,7 @@ export function evaluateNatalIntegratedOracle(
     }
   }
 
-  // Qualitative Conflict Resolution & Alignment Tier (No arbitrary percentage promises!)
+  // Qualitative Conflict Resolution & Alignment Tier
   const positiveSignalCount = supportingEn.length;
   const challengeSignalCount = obstEn.length;
   let alignment: NatalAlignmentTier;
@@ -1412,6 +2616,44 @@ export function evaluateNatalIntegratedOracle(
       bandEn: 'Challenging Natal / Transit Friction — Remedies Recommended',
       bandHi: 'कठिन ग्रह स्थिति — संयम व नियमित उपाय अपेक्षित',
     };
+  }
+
+  // Build Dynamic Question-Specific Direct Answer (varies by Question Polarity, Micro-Topics & Chart Data!)
+  const bestFutureWindow = upcomingDashaWindows.find((w) => !w.isActive && w.alignmentScore >= 2) ?? upcomingDashaWindows[0];
+  let directAnswerEn = '';
+  let directAnswerHi = '';
+
+  if (questionIntent.questionType === 'choice_comparison' && comparison) {
+    directAnswerEn = `${comparison.verdictEn} Active Dasha is ${mdLord}/${adLord} (${adSpanDmy}) in ${domain.labelEn}.`;
+    directAnswerHi = `${comparison.verdictHi} वर्तमान दशा ${HINDI_PLANETS[mdLord]}/${HINDI_PLANETS[adLord]} (${adSpanDmy}) सक्रिय है।`;
+  } else if (questionIntent.questionType === 'timing') {
+    directAnswerEn = `For "${userQuestion || domain.labelEn}", current ${mdLord}/${adLord} runs ${adSpanDmy} (${dashaSupportLevel}). ${
+      bestFutureWindow
+        ? `Strongest mapped activation window: ${bestFutureWindow.mdLord}/${bestFutureWindow.adLord} (${bestFutureWindow.spanDmy}) — ${bestFutureWindow.reasonEn}.`
+        : ''
+    } Transit Jupiter in ${transitJupiter?.signName || '-'} ${
+      jupiterAspectsDomain ? `directly supports H${domain.primaryHouse}.` : `moves from H${jupHouseFromMoon} of Moon.`
+    }`;
+    directAnswerHi = `आपकी समय-जिज्ञासा के लिए वर्तमान ${HINDI_PLANETS[mdLord]}/${HINDI_PLANETS[adLord]} दशा ${adSpanDmy} तक सक्रिय है। ${
+      bestFutureWindow
+        ? `सबसे प्रबल सक्रिय दशा अवधि: ${HINDI_PLANETS[bestFutureWindow.mdLord]}/${HINDI_PLANETS[bestFutureWindow.adLord]} (${bestFutureWindow.spanDmy}) — ${bestFutureWindow.reasonHi}।`
+        : ''
+    }`;
+  } else if (questionIntent.questionType === 'obstacle_cause') {
+    const primaryObstEn = obstEn[0] || `H${domain.primaryHouse} awaits stronger Dasha activation beyond ${adSpanDmy}.`;
+    const primaryObstHi = obstHi[0] || `भाव ${domain.primaryHouse} ${adSpanDmy} के बाद प्रबल दशा की प्रतीक्षा में है।`;
+    directAnswerEn = `Root-Cause Diagnosis: ${primaryObstEn} Meanwhile, H${domain.primaryHouse} holds SAV ${savBindus} and lord ${primaryLordId} sits at ${primaryLordDeg}° in ${lordNakshatra} (${primaryLordDignity}, D9 ${d9LordPlacement?.dignity || '-'}). Focus balancing graha: ${focusGraha}.`;
+    directAnswerHi = `बाधा व कारण विश्लेषण: ${primaryObstHi} भाव ${domain.primaryHouse} में SAV ${savBindus} बिंदु हैं व भावेश ${HINDI_PLANETS[primaryLordId]} ${lordNakshatra} नक्षत्र (${primaryLordDeg}°, ${primaryLordDignity}) में हैं। मुख्य संतुलन ग्रह: ${HINDI_PLANETS[focusGraha]}।`;
+  } else if (questionIntent.questionType === 'remedy_action') {
+    directAnswerEn = `Targeted Balancing Plan for "${domain.labelEn}": ${focusReasonEn} Prioritize pacifying/strengthening ${focusGraha} without wearing incompatible gemstones.`;
+    directAnswerHi = `"${domain.labelHi}" हेतु संतुलन निष्कर्ष: ${focusReasonHi} प्रमुख रूप से ${HINDI_PLANETS[focusGraha]} का वैदिक उपाय करें।`;
+  } else {
+    directAnswerEn = `Direct Chart Reading (${domain.labelEn}): With ${natalAsc.signName} Lagna, H${domain.primaryHouse} lord ${primaryLordId} occupies H${primaryLordHouse} (${primaryLordDignity}, Shadbala ${shadbalaRupas}R, SAV ${savBindus}) and repeats in ${domain.vargaId} ${domainVargaLord?.signName || '-'}. ${
+      questionSpecificFindingsEn[0] || `${positiveSignalCount} supportive vs ${challengeSignalCount} caution indicators yield: ${alignment.bandEn}.`
+    }`;
+    directAnswerHi = `प्रत्यक्ष कुंडली निष्कर्ष (${domain.labelHi}): ${HINDI_SIGNS[natalAsc.signIndex]} लग्न से भाव ${domain.primaryHouse} के स्वामी ${HINDI_PLANETS[primaryLordId]} भाव ${primaryLordHouse} में ${primaryLordDignity} (षड्बल ${shadbalaRupas}R, SAV ${savBindus}) हैं। ${
+      questionSpecificFindingsHi[0] || `${positiveSignalCount} सहायक बनाम ${challengeSignalCount} सावधानी संकेतों के साथ: ${alignment.bandHi}।`
+    }`;
   }
 
   const conflictResolutionEn =
@@ -1458,6 +2700,9 @@ export function evaluateNatalIntegratedOracle(
     question: userQuestion || domain.sampleQuestions[0].en,
     targetDateIso: resolvedDateIso,
     targetDateDmy,
+    questionIntent,
+    directAnswerEn,
+    directAnswerHi,
     alignment,
     supportingFactorsEn: supportingEn.length ? supportingEn : ['Natal foundation relies primarily on upcoming Dasha maturation.'],
     supportingFactorsHi: supportingHi.length ? supportingHi : ['मुख्य फल आगामी अनुकूल दशा के परिपक्व होने पर निर्भर करता है।'],
@@ -1485,8 +2730,8 @@ export function evaluateNatalIntegratedOracle(
     diagnosticAuditTrail: auditLogs,
     remedies,
     natalSynthesis: {
-      d1FoundationEn: `Ascendant ${natalAsc.signName} (${natalAsc.dms}). Primary H${domain.primaryHouse} in ${SIGNS[targetSignIdx].name}; Secondary houses (${domain.secondaryHouses.map((h) => `H${h}`).join(', ')}) form supporting network.`,
-      d1FoundationHi: `लग्न ${HINDI_SIGNS[natalAsc.signIndex]} (${natalAsc.dms})। मुख्य भाव ${domain.primaryHouse} (${HINDI_SIGNS[targetSignIdx]}) तथा सहायक भाव (${domain.secondaryHouses.map((h) => `भाव ${h}`).join(', ')}) का विश्लेषण।`,
+      d1FoundationEn: `Ascendant ${natalAsc.signName} (${natalAsc.dms}). Primary H${domain.primaryHouse} in ${SIGNS[targetSignIdx].name}; Audited H${questionIntent.effectiveHouses.join(', H')}.`,
+      d1FoundationHi: `लग्न ${HINDI_SIGNS[natalAsc.signIndex]} (${natalAsc.dms})। मुख्य भाव ${domain.primaryHouse} (${HINDI_SIGNS[targetSignIdx]}) एवं परीक्षित भाव (${questionIntent.effectiveHouses.map((h) => `भाव ${h}`).join(', ')})।`,
       vargaD9En: `D9 Navamsha places ${primaryLordId} in ${d9LordPlacement?.signName || '-'} (H${d9LordPlacement?.houseFromVargaLagna || '-'}, ${d9LordPlacement?.dignity || '-'}).`,
       vargaD9Hi: `D9 नवांश में ${HINDI_PLANETS[primaryLordId]} राशि ${d9LordPlacement ? HINDI_SIGNS[d9LordPlacement.signIndex] : '-'} (भाव ${d9LordPlacement?.houseFromVargaLagna || '-'}, ${d9LordPlacement?.dignity || '-'}) में स्थित हैं।`,
       domainVargaEn: `${domain.vargaId}: ${primaryLordId} in ${domainVargaLord?.signName || '-'} (H${domainVargaLord?.houseFromVargaLagna || '-'}); Karaka ${mainKarakaId} in ${domainVargaKaraka?.signName || '-'} (H${domainVargaKaraka?.houseFromVargaLagna || '-'}).`,
@@ -1547,6 +2792,14 @@ export function evaluateNatalIntegratedOracle(
       doubleTransitNoteHi: doubleTransitActive
         ? `गुरु व शनि का द्वि-गोचर सीधे भाव ${domain.primaryHouse} (${HINDI_SIGNS[targetSignIdx]}) पर सक्रिय है।`
         : `${targetDateDmy} को सामान्य गोचर परिस्थिति सक्रिय है।`,
+    },
+    microReport: {
+      houseAudits,
+      grahaAudits,
+      upcomingDashaWindows,
+      comparison,
+      questionSpecificFindingsEn,
+      questionSpecificFindingsHi,
     },
   };
 }

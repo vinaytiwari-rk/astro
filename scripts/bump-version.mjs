@@ -12,7 +12,13 @@ const buildCode = Number(nextBuildRaw);
 const releaseNote = noteParts.join(' ').trim() || `AV Astro Vibe v${nextVersion} improvements & fixes`;
 const root = process.cwd();
 
-// 1. Update src/version.ts
+// 1. Update package.json
+const pkgPath = path.join(root, 'package.json');
+const pkgJson = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+pkgJson.version = nextVersion;
+fs.writeFileSync(pkgPath, JSON.stringify(pkgJson, null, 2) + '\n', 'utf8');
+
+// 2. Update src/version.ts
 const versionTsPath = path.join(root, 'src', 'version.ts');
 fs.writeFileSync(
   versionTsPath,
@@ -20,17 +26,19 @@ fs.writeFileSync(
   'utf8'
 );
 
-// 2. Update public/app-version.json
+// 3. Update public/app-version.json
 const manifestPath = path.join(root, 'public', 'app-version.json');
 const existingManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 existingManifest.version = nextVersion;
 existingManifest.buildCode = buildCode;
-existingManifest.releasedAt = new Date().toISOString().slice(0, 10);
+const now = new Date();
+const pad = (n) => String(n).padStart(2, '0');
+existingManifest.releasedAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 existingManifest.title = `AV Astro Vibe v${nextVersion}`;
 existingManifest.notes = [releaseNote, ...(existingManifest.notes || []).slice(0, 3)];
 fs.writeFileSync(manifestPath, JSON.stringify(existingManifest, null, 2) + '\n', 'utf8');
 
-// 3. Update android/gradle.properties version properties
+// 4. Update android/gradle.properties version properties
 const gradlePropsPath = path.join(root, 'android', 'gradle.properties');
 let gradleProps = fs.readFileSync(gradlePropsPath, 'utf8');
 if (/^AV_VERSION_CODE=/m.test(gradleProps)) {
@@ -45,4 +53,4 @@ if (/^AV_VERSION_NAME=/m.test(gradleProps)) {
 }
 fs.writeFileSync(gradlePropsPath, gradleProps, 'utf8');
 
-console.log(`Bumped version to v${nextVersion} (buildCode=${buildCode}) across src/version.ts, public/app-version.json, and android/gradle.properties.`);
+console.log(`Bumped version to v${nextVersion} (buildCode=${buildCode}) across package.json, src/version.ts, public/app-version.json, and android/gradle.properties.`);

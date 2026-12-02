@@ -57,6 +57,13 @@ describe('Application Regression Guards (Part F)', () => {
       expect(content, `${modPath} must not import prashnaTajika`).not.toContain('prashnaTajika');
       expect(content, `${modPath} must not expose Phase badges`).not.toMatch(/badge:\s*'Phase\s+\d'/);
     }
+
+    const oracleSrc = rawModules['../../components/workstation/PrashnaNatalOracleWorksheet.tsx'];
+    expect(oracleSrc).toContain('Execute Analysis');
+    expect(oracleSrc).toContain('Result 1:');
+    expect(oracleSrc).toContain('Result 2:');
+    expect(oracleSrc).not.toContain('Step 3:');
+    expect(oracleSrc).not.toContain('Step 4:');
   });
 
   it('renders ViewErrorBoundary and AppUpdateModal cleanly in both Hindi and English', () => {
