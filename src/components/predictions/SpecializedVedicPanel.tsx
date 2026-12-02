@@ -30,7 +30,7 @@ import {
   type TarabalamReport,
   type VakriPlanetsReport,
 } from '../../astro/predictions/specializedVedicEngines';
-import { formatDateDmy } from '../../astro/time';
+import { formatDateDmy, getLocalTodayIso } from '../../astro/time';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { DateDmyInput } from '../DateDmyInput';
@@ -46,7 +46,7 @@ export const SpecializedVedicPanel: React.FC<SpecializedVedicPanelProps> = ({ ch
   const isHi = lang === 'hi';
 
   const [activeTab, setActiveTab] = useState<TabKey>('ishta');
-  const [targetDate, setTargetDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [targetDate, setTargetDate] = useState<string>(() => getLocalTodayIso(chart.input.timezone));
 
   // Compute reports from engines
   const ishtaReport: IshtaDevataReport = useMemo(() => computeIshtaDevata(chart), [chart]);

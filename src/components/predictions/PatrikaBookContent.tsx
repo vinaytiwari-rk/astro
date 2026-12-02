@@ -5,7 +5,7 @@ import { computePatrikaBookData, SHODASHA_VARGAS_LIST, type PatrikaBookData } fr
 import { computeReferencePdfPredictions, type ReferencePdfReport } from '../../astro/predictions/referencePdfPredictions';
 import { SIGN_HI, PLANET_HI } from '../../astro/predictions/dynamicDossierChapters';
 import type { PredictionReport } from '../../astro/predictions/types';
-import { formatDateDmy, formatLocalDateTimeFromUtc } from '../../astro/time';
+import { formatDateDmy, formatLocalDateTimeFromUtc, getLocalTodayIso } from '../../astro/time';
 import type { ChartData, ChartStyle } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trPlanetShort, trSign, type AppLanguage } from '../../i18n/translations';
@@ -815,7 +815,7 @@ export const PatrikaBookFullPrintEdition: React.FC<{
   const isHi = language !== 'en';
   const refPdf = useMemo(() => computeReferencePdfPredictions(chart), [chart]);
   const [edition, setEdition] = useState<'complete' | 'concise'>('complete');
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayStr = useMemo(() => getLocalTodayIso(chart.input.timezone), [chart.input.timezone]);
 
   const book: PatrikaBookData = useMemo(
     () => computePatrikaBookData(chart, todayStr, report),

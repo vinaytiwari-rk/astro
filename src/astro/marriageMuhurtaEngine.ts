@@ -25,7 +25,7 @@
 import * as Astronomy from 'astronomy-engine';
 import { NAKSHATRAS, SIGNS } from './constants';
 import { computeAyanamsaDeg } from './ephemeris';
-import { formatDateDmy, formatLocalDateTimeFromUtc, normalizeDeg } from './time';
+import { addDaysToIsoDate, formatDateDmy, getLocalTodayIso, normalizeDeg } from './time';
 import type { AyanamsaId, ChartData, DashaPeriod, SevenPlanetId } from './types';
 
 export type BalamStrength = 'Shubha' | 'Madhyama' | 'Ashubha';
@@ -388,7 +388,7 @@ export function computeMasterMarriageMuhurtaReport(
   brideChart: ChartData,
   fromDateStr?: string
 ): MasterMarriageMuhurtaReport {
-  const baseDateStr = fromDateStr || new Date().toISOString().slice(0, 10);
+  const baseDateStr = fromDateStr || getLocalTodayIso(groomChart.input.timezone);
   const [yr, mo, dy] = baseDateStr.split('-').map((n) => parseInt(n, 10));
   const startScanMs = Date.UTC(yr, mo - 1, dy, 6, 30, 0); // 12:00 PM IST
   const ayanamsa = groomChart.settings.ayanamsa;
@@ -618,9 +618,9 @@ export function computeMasterMarriageMuhurtaReport(
     'Transit Jupiter and Saturn create the classical Double Transit activation over the natal 7th house and Lagna axis.';
 
   return {
-    generatedDate: formatDateDmy(new Date().toISOString().slice(0, 10)),
+    generatedDate: formatDateDmy(getLocalTodayIso(groomChart.input.timezone)),
     scanWindowStart: formatDateDmy(baseDateStr),
-    scanWindowEnd: formatDateDmy(new Date(startScanMs + 540 * 86_400_000).toISOString().slice(0, 10)),
+    scanWindowEnd: formatDateDmy(addDaysToIsoDate(baseDateStr, 540)),
     currentTribala,
     activePujasNeeded,
     vivahaMuhurtas: vivahaList,

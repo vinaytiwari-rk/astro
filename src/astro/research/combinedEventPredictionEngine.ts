@@ -1,6 +1,7 @@
 import { SIGNS } from '../constants';
 import { expandSookshmaDasha, findActiveDashaPath } from '../dasha';
 import { computeDeepGochar, type DeepGocharReport } from '../predictions/gocharDeep';
+import { getLocalTodayIso } from '../time';
 import type { ChartData, DashaPeriod, DignityLevel, DivisionalChartId, NineGrahaId } from '../types';
 import { getHousesAspectedByPlanet, getHousesRuledByPlanet } from './planetaryRelationshipEngine';
 
@@ -185,7 +186,7 @@ export function computeCombinedEventPredictions(
   const iso =
     targetDateIso && /^\d{4}-\d{2}-\d{2}$/.test(targetDateIso)
       ? targetDateIso
-      : new Date().toISOString().slice(0, 10);
+      : getLocalTodayIso(chart.input.timezone);
 
   const targetMs = resolveIsoTargetMs(iso, chart.offsetMinutesUsed);
   const path = findActiveDashaPath(chart.vimshottari, targetMs);

@@ -24,6 +24,7 @@ import {
   type HouseToHouseMatchRow,
 } from './matchmakingDeep';
 import { computeSouthIndianPorutham, type PoruthamReport } from './porutham';
+import { formatEpochMsToLocalIso } from './time';
 import type { ChartData, MatchMakingResult, SevenPlanetId } from './types';
 
 // ============================================================================
@@ -642,8 +643,8 @@ export function evaluateDashaSandhi(
 
   return {
     hasDashaSandhi,
-    groomDashaTransition: gNextTransitionMs ? new Date(gNextTransitionMs).toISOString().slice(0, 10) : 'None in 3Y',
-    brideDashaTransition: bNextTransitionMs ? new Date(bNextTransitionMs).toISOString().slice(0, 10) : 'None in 3Y',
+    groomDashaTransition: gNextTransitionMs ? formatEpochMsToLocalIso(gNextTransitionMs, groomChart.offsetMinutesUsed) : 'None in 3Y',
+    brideDashaTransition: bNextTransitionMs ? formatEpochMsToLocalIso(bNextTransitionMs, brideChart.offsetMinutesUsed) : 'None in 3Y',
     monthsDifference: diffMonths === 999 ? 0 : diffMonths,
     status,
     verdictHi,

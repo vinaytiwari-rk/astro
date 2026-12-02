@@ -17,7 +17,7 @@ import {
 } from '../../astro/predictions/parashara1001YogasEngine';
 import { getSadeSatiCurrentStatus } from '../../astro/sadeSatiTransits';
 import { computeShadPhalaHouses } from '../../astro/shadPhalaEngine';
-import { formatDateDmy, formatLocalDateTimeFromUtc } from '../../astro/time';
+import { addDaysToIsoDate, formatDateDmy, formatLocalDateTimeFromUtc, getLocalTodayIso } from '../../astro/time';
 import type { ChartData, ChartStyle, DashaPeriod, DivisionalChartId, NineGrahaId, SevenPlanetId } from '../../astro/types';
 import { computeAllVimsopakaBalas } from '../../astro/vargas';
 import { computeVarshaphala } from '../../astro/varshaphala';
@@ -579,14 +579,12 @@ export const ShadPhalaWidget: React.FC<{ chart: ChartData; lang: AppLanguage }> 
  * 5. LIVE GOCHAR + TIME OF TRANSITS + VARSHAPHALA (12 MONTHS)
  * ============================================================ */
 export const GocharLiveWidget: React.FC<{ chart: ChartData; lang: AppLanguage }> = ({ chart, lang }) => {
-  const [targetDate, setTargetDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [targetDate, setTargetDate] = useState<string>(() => getLocalTodayIso(chart.input.timezone));
   const [tab, setTab] = useState<'live' | 'upcoming'>('live');
   const [transitFilterPlanet, setTransitFilterPlanet] = useState<NineGrahaId | 'ALL'>('ALL');
 
   const stepDays = (days: number) => {
-    const d = new Date(`${targetDate}T12:00:00Z`);
-    d.setUTCDate(d.getUTCDate() + days);
-    setTargetDate(d.toISOString().slice(0, 10));
+    setTargetDate((prev) => addDaysToIsoDate(prev, days));
   };
 
   const report = useMemo(() => computeDeepGochar(chart, targetDate), [chart, targetDate]);

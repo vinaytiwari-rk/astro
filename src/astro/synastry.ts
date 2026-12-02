@@ -191,7 +191,7 @@ function getOverlaySignificance(chart1Point: string, chart2House: number): strin
 
   const pointMap = map[chart1Point];
   if (pointMap && pointMap[chart2House]) return pointMap[chart2House];
-  return `Chart1 ${chart1Point} in Chart2\'s H${chart2House} — general influence and energy exchange.`;
+  return `Chart1 ${chart1Point} in Chart2's H${chart2House} — general influence and energy exchange.`;
 }
 
 // ─────────────────── Nadi Pairs ───────────────────

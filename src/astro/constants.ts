@@ -368,9 +368,9 @@ export const HINDI_PLANETS: Record<string, string> = {
   Rahu: 'राहु',
   Ketu: 'केतु',
   Asc: 'लग्न',
-  Uranus: 'यूरेनस',
-  Neptune: 'नेपच्यून',
-  Pluto: 'प्लूटो'
+  Uranus: 'अरुण',
+  Neptune: 'वरुण',
+  Pluto: 'यम'
 };
 
 export const HINDI_NAKSHATRAS = [

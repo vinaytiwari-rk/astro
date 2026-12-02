@@ -18,6 +18,7 @@ import { SIGNS, HINDI_SIGNS, NINE_GRAHAS, HINDI_PLANETS, VIMSHOTTARI_YEARS } fro
 import type { ChartData, NineGrahaId, PlanetId, DivisionalChartId, BodyPosition } from '../types';
 import { computeTajikaAndKeralaPrashna, type PrashnaTheme, type TajikaYogaResult } from '../prashnaTajika';
 import { findActiveDashaPath, expandSookshmaDasha } from '../dasha';
+import { formatEpochMsToLocalIso } from '../time';
 
 export type DiagnosticDomainCategory = 'family' | 'career_finance' | 'health_mind' | 'horary_mysteries';
 
@@ -1103,8 +1104,8 @@ export function evaluatePrashnaNatalSynthesis(
   const md = activeMDObj?.lord || 'Jupiter';
   const ad = activeADObj?.lord || md;
   const activeADEnd = activeADObj?.endMs
-    ? new Date(activeADObj.endMs).toISOString().slice(0, 10)
-    : new Date(now + 180 * 86400000).toISOString().slice(0, 10);
+    ? formatEpochMsToLocalIso(activeADObj.endMs, natalChart.offsetMinutesUsed)
+    : formatEpochMsToLocalIso(now + 180 * 86400000, natalChart.offsetMinutesUsed);
 
   const domainHouses = new Set([domain.primaryHouse, ...domain.secondaryHouses, 1, 9, 11]);
   const mdPlanet = natalChart.planets.find((p) => p.id === md);

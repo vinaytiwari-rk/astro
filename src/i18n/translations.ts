@@ -260,6 +260,86 @@ export const MISC_TERMS_HI: Record<string, string> = {
   'Obstructed (Vedha)': 'वेध युक्त (बाधित)',
   'Mixed / Kakshya Supported': 'मिश्रित / कक्ष्या समर्थित',
   Testing: 'परीक्षात्मक',
+  'Mild': 'सामान्य / अल्प',
+  'Moderate': 'मध्यम',
+  'High': 'प्रबल / उच्च',
+  'Low': 'न्यून',
+  'No Dosha': 'दोष मुक्त',
+  'Active': 'सक्रिय',
+  'Cancelled': 'भंग / निरस्त',
+  Kendra: 'केंद्र',
+  Trikona: 'त्रिकोण',
+  Dusthana: 'दुःस्थान',
+  Upachaya: 'उपचय',
+  Maraka: 'मारक',
+  Benefic: 'शुभ',
+  Malefic: 'पाप / क्रूर',
+  Vargottama: 'वर्गोत्तम',
+  Combust: 'अस्त',
+  Retrograde: 'वक्री',
+  Direct: 'मार्गी',
+  'Shukla Paksha': 'शुक्ल पक्ष',
+  'Krishna Paksha': 'कृष्ण पक्ष',
+  Pournami: 'पूर्णिमा',
+  Vishti: 'विष्टि (भद्रा)',
+  Pushkar: 'पुष्कर',
+  Janma: 'जन्म तारा',
+  Sampat: 'सम्पत् तारा',
+  Vipat: 'विपत् तारा',
+  Kshema: 'क्षेम तारा',
+  Pratyak: 'प्रत्यरि / प्रत्यक् तारा',
+  Sadhana: 'साधक / साधना तारा',
+  Naidhana: 'नैधन तारा',
+  Mitra: 'मित्र तारा',
+  'Parama Mitra': 'परम मित्र तारा',
+  'Janma (Neutral)': 'जन्म तारा (मध्यम)',
+  'Sampat (Wealth — Auspicious)': 'सम्पत् तारा (धन व शुभ)',
+  'Vipat (Obstacle — Caution)': 'विपत् तारा (अवरोध — सावधानी)',
+  'Kshema (Well-being — Auspicious)': 'क्षेम तारा (कल्याणकारी व शुभ)',
+  'Pratyak (Friction — Caution)': 'प्रत्यक् तारा (अड़चन — सावधानी)',
+  'Sadhana (Achievement — Auspicious)': 'साधना तारा (कार्यसिद्धि व शुभ)',
+  'Naidhana (Testing — Avoid)': 'नैधन तारा (कष्टकारी — वर्जित)',
+  'Mitra (Friendly — Auspicious)': 'मित्र तारा (सहयोगी व शुभ)',
+  'Parama Mitra (Very Auspicious)': 'परम मित्र तारा (अत्यंत शुभ)',
+  'Tiger (F)': 'व्याघ्र योनि (स्त्री)',
+  'Rat (M)': 'मूषक योनि (पुरुष)',
+};
+
+const missingTranslationSet = new Set<string>();
+
+export function reportMissingTranslation(namespace: string, key: string, lang: string): void {
+  if (!key || lang === 'en') return;
+  const sig = `${lang}:${namespace}:${key}`;
+  if (!missingTranslationSet.has(sig)) {
+    missingTranslationSet.add(sig);
+    const metaEnv = (import.meta as unknown as { env?: { DEV?: boolean } }).env;
+    if (typeof console !== 'undefined' && metaEnv?.DEV) {
+      console.warn(`[i18n] Missing translation for ${sig}`);
+    }
+  }
+}
+
+export function getMissingTranslations(): string[] {
+  return Array.from(missingTranslationSet).sort();
+}
+
+export function clearMissingTranslations(): void {
+  missingTranslationSet.clear();
+}
+
+const SIGN_NAME_TO_IDX: Record<string, number> = {
+  Aries: 0, Mesha: 0,
+  Taurus: 1, Vrishabha: 1,
+  Gemini: 2, Mithuna: 2,
+  Cancer: 3, Karka: 3,
+  Leo: 4, Simha: 4,
+  Virgo: 5, Kanya: 5,
+  Libra: 6, Tula: 6,
+  Scorpio: 7, Vrishchika: 7,
+  Sagittarius: 8, Dhanu: 8,
+  Capricorn: 9, Makara: 9,
+  Aquarius: 10, Kumbha: 10,
+  Pisces: 11, Meena: 11,
 };
 
 export function trSign(idx: number, lang: SupportedLanguage | string): string {
@@ -273,7 +353,10 @@ export function trSignShort(idx: number, lang: SupportedLanguage | string): stri
 }
 
 export function trPlanet(id: string, lang: SupportedLanguage | string): string {
-  return PLANET_NAMES_I18N[lang as SupportedLanguage]?.[id] ?? id;
+  const resolved = PLANET_NAMES_I18N[lang as SupportedLanguage]?.[id];
+  if (resolved) return resolved;
+  reportMissingTranslation('planet', id, lang);
+  return PLANET_NAMES_I18N.en[id] ?? id;
 }
 
 export function trPlanetShort(id: string, lang: SupportedLanguage | string): string {
@@ -282,32 +365,48 @@ export function trPlanetShort(id: string, lang: SupportedLanguage | string): str
 
 export function trTerm(val: string, lang: SupportedLanguage | string): string {
   if (!val || lang === 'en') return val;
-  // Check active language first
+  const trimmed = val.trim();
+  if (lang === 'hi' && /[\u0900-\u097F]/.test(trimmed)) {
+    return val;
+  }
+  // Check active language first across all shastric dictionaries
   const langMatch =
-    NAKSHATRA_I18N[lang as SupportedLanguage]?.[val] ??
-    TITHI_I18N[lang as SupportedLanguage]?.[val] ??
-    VARA_I18N[lang as SupportedLanguage]?.[val] ??
-    DIGNITY_I18N[lang as SupportedLanguage]?.[val] ??
-    MISC_TERMS_I18N[lang as SupportedLanguage]?.[val] ??
-    PLANET_NAMES_I18N[lang as SupportedLanguage]?.[val];
+    NAKSHATRA_I18N[lang as SupportedLanguage]?.[trimmed] ??
+    TITHI_I18N[lang as SupportedLanguage]?.[trimmed] ??
+    VARA_I18N[lang as SupportedLanguage]?.[trimmed] ??
+    DIGNITY_I18N[lang as SupportedLanguage]?.[trimmed] ??
+    MISC_TERMS_I18N[lang as SupportedLanguage]?.[trimmed] ??
+    PLANET_NAMES_I18N[lang as SupportedLanguage]?.[trimmed];
   if (langMatch) return langMatch;
 
-  // Fallback to Hindi if available before raw English
-  const hiMatch =
-    NAKSHATRA_HI[val] ??
-    TITHI_HI[val] ??
-    VARA_HI[val] ??
-    YOGA_HI[val] ??
-    KARANA_HI[val] ??
-    DIGNITY_HI[val] ??
-    PLANET_NAMES_I18N.hi[val] ??
-    MISC_TERMS_HI[val];
-  return hiMatch ?? val;
+  if (trimmed in SIGN_NAME_TO_IDX) {
+    return trSign(SIGN_NAME_TO_IDX[trimmed], lang);
+  }
+
+  // Hindi extended term tables apply strictly when active language is Hindi ('hi')
+  if (lang === 'hi') {
+    const hiMatch =
+      NAKSHATRA_HI[trimmed] ??
+      TITHI_HI[trimmed] ??
+      VARA_HI[trimmed] ??
+      YOGA_HI[trimmed] ??
+      KARANA_HI[trimmed] ??
+      DIGNITY_HI[trimmed] ??
+      PLANET_NAMES_I18N.hi[trimmed] ??
+      MISC_TERMS_HI[trimmed];
+    if (hiMatch) return hiMatch;
+  }
+
+  reportMissingTranslation('trTerm', trimmed, lang);
+  return val;
 }
 
-export function trVarga(id: string, fallbackName: string, fallbackSig: string, lang: AppLanguage) {
-  if (lang === 'hi' && VARGA_NAME_HI[id]) {
-    return VARGA_NAME_HI[id];
+export function trVarga(id: string, fallbackName: string, fallbackSig: string, lang: AppLanguage | SupportedLanguage) {
+  if (lang === 'hi') {
+    if (VARGA_NAME_HI[id]) {
+      return VARGA_NAME_HI[id];
+    }
+    reportMissingTranslation('trVarga', id, lang);
   }
   return { name: fallbackName, sig: fallbackSig };
 }
@@ -378,6 +477,181 @@ export interface UiTextBundle {
   branchesTabs: Record<string, string>;
   dashaTabs: Record<string, string>;
   toolsTabs: Record<string, string>;
+  loadingModule: string;
+  ayanamsaDescriptions: Record<string, string>;
+  settings: {
+    modalTitle: string;
+    ayanamsaLabel: string;
+    chartStyleLabel: string;
+    houseSystemLabel: string;
+    lunarNodesLabel: string;
+    meanNode: string;
+    trueNode: string;
+    dashaYearLabel: string;
+    solarYear: string;
+    siderealYear: string;
+    savanaYear: string;
+    charaKarakasLabel: string;
+    sevenKarakas: string;
+    eightKarakas: string;
+    horaMethodLabel: string;
+    classicalHora: string;
+    samasaptamaHora: string;
+    includeOuterPlanets: string;
+    topocentricTitle: string;
+    topocentricHint: string;
+    checkUpdates: string;
+    backupRestoreBtn: string;
+    reportBugBtn: string;
+  };
+  errorBoundary: {
+    title: string;
+    userSummary: string;
+    technicalDetails: string;
+    retryLimitReached: string;
+    retryView: string;
+    returnHome: string;
+    reportBug: string;
+  };
+  mobileHome: {
+    newNative: string;
+    astroServices: string;
+    quickAccess: string;
+    tools: {
+      kundli: string;
+      dasha: string;
+      predictions: string;
+      milan: string;
+      panchang: string;
+      varshaphal: string;
+      remedies: string;
+      researchLab: string;
+      booklet: string;
+    };
+    genderShort: { male: string; female: string; other: string };
+    editBirthAria: string;
+    lagna: string;
+    moonSign: string;
+    nakshatra: string;
+    openKundli: string;
+    newKundli: string;
+    savedProfiles: string;
+    prashnaNatalBadge: string;
+    askOracleTitle: string;
+    askOracleSub: string;
+    activeDasha: string;
+    allDashas: string;
+    todayPanchang: string;
+    tithi: string;
+    yoga: string;
+    sunriseSunset: string;
+    rahuKalam: string;
+    choghadiya: string;
+    dailyRashifal: string;
+    fullForecast: string;
+    createKundliTitle: string;
+    fullName: string;
+    enterName: string;
+    gender: string;
+    male: string;
+    female: string;
+    other: string;
+    birthTime: string;
+    birthDate: string;
+    birthPlace: string;
+    searchCity: string;
+    generateOpen: string;
+  };
+  mobileKundli: {
+    tabs: {
+      charts: string;
+      planets: string;
+      basics: string;
+      strengths: string;
+      doshas: string;
+    };
+    editAria: string;
+    pdfAria: string;
+    styleShort: { north: string; south: string; east: string };
+    ascShort: string;
+    lagnaKundliD1: string;
+    navamshaD9: string;
+    ascendantTitle: string;
+    degLabel: string;
+    starLabel: string;
+    nakshatraLabel: string;
+    dignityLabel: string;
+    chalitLabel: string;
+    relExplorerTitle: string;
+    relExplorerSub: string;
+    selectPlanet: string;
+    signLord: string;
+    nakshatraLord: string;
+    sameSignHouse: string;
+    sameSign: string;
+    sameHouse: string;
+    degSep: string;
+    aspectAnalysis: string;
+    castByPlanet: string;
+    receivedByPlanet: string;
+    noAspectData: string;
+    dispositorChain: string;
+    divComparison: string;
+    naturalFriendship: string;
+    relNote: string;
+    birthPanchang: string;
+    sunrise: string;
+    sunset: string;
+    avakahadaChakra: string;
+    varnaVashya: string;
+    ganaYoni: string;
+    nadiTatva: string;
+    nameSyllable: string;
+    dashaBalance: string;
+    ishtaTitle: string;
+    primaryIshta: string;
+    lifeGem: string;
+    rudraksha: string;
+    mukhiUnit: string;
+    sunSign: string;
+    ghataVarTithi: string;
+    shadbalaTitle: string;
+    strongLabel: string;
+    avgLabel: string;
+    savTitle: string;
+    doshaTitle: string;
+    mangalDosha: string;
+    kaalSarpDosha: string;
+    clearStatus: string;
+    majorTransits: string;
+    fullDashaBtn: string;
+    predictionsBtn: string;
+    openFullPdfBtn: string;
+  };
+  bugReport: {
+    modalTitle: string;
+    introNote: string;
+    categoryLabel: string;
+    categories: {
+      calculation: string;
+      ui: string;
+      translation: string;
+      print: string;
+      crash: string;
+      other: string;
+    };
+    titleLabel: string;
+    titlePlaceholder: string;
+    stepsLabel: string;
+    stepsPlaceholder: string;
+    consentLogs: string;
+    includeChartMeta: string;
+    privacyNote: string;
+    backendNotice: string;
+    downloadJson: string;
+    copySummary: string;
+    copied: string;
+  };
 }
 
 export const UI_TEXT_EN: UiTextBundle = {
@@ -511,13 +785,196 @@ export const UI_TEXT_EN: UiTextBundle = {
       muhurta: 'Muhurta Date Finder',
       calendar: '10-Year Transit & Eclipse Calendar',
     },
+    loadingModule: 'Loading module…',
+    ayanamsaDescriptions: {
+      lahiri: 'Official Indian Astronomical Ephemeris / Govt. of India standard',
+      true_chitra: 'Jagannatha Hora style placing Spica strictly at 0° Libra (180°)',
+      kp: 'KP New/Senthilathiban ayanamsa used in Krishnamurti Paddhati',
+      raman: "Prof. B.V. Raman ayanamsa (~1°24' less than Lahiri)",
+      fagan_bradley: "Western Sidereal standard (~53' greater than Lahiri)",
+      yukteswar: 'Swami Sri Yukteswar ayanamsa',
+      tropical: 'No ayanamsa offset (Vernal Equinox = 0° Aries)',
+    },
+    settings: {
+      modalTitle: 'Calculation & Display Preferences',
+      ayanamsaLabel: 'Ayanamsa System',
+      chartStyleLabel: 'Chart Style',
+      houseSystemLabel: 'House System (Bhava)',
+      lunarNodesLabel: 'Lunar Nodes (Rahu / Ketu)',
+      meanNode: 'Mean Node (Classical Default)',
+      trueNode: 'True Osculating Node',
+      dashaYearLabel: 'Dasha Year Length',
+      solarYear: '365.2425 days (Solar Year)',
+      siderealYear: '365.2564 days (Sidereal Year)',
+      savanaYear: '360.0000 days (Savana Year)',
+      charaKarakasLabel: 'Chara Karakas',
+      sevenKarakas: '7 Karakas (Sun–Saturn Standard)',
+      eightKarakas: '8 Karakas (incl. Rahu as PiK)',
+      horaMethodLabel: 'Hora (D2) Method',
+      classicalHora: 'Classical (Cancer / Leo)',
+      samasaptamaHora: 'Samasaptama (Even/Odd Signs)',
+      includeOuterPlanets: 'Include Outer Planets (Uranus, Neptune, Pluto)',
+      topocentricTitle: 'Topocentric Lunar Coordinates (Parallax Correction)',
+      topocentricHint: 'Earth-surface observer parallax correction for eclipse timing & KP sub-sub boundaries',
+      checkUpdates: 'Check for App Updates',
+      backupRestoreBtn: 'Backup & Restore Center',
+      reportBugBtn: 'Report a Bug / Export Diagnostics',
+    },
+    errorBoundary: {
+      title: 'This module encountered a display or calculation issue',
+      userSummary: 'Something interrupted this screen cleanly so your saved charts and settings remain safe. You can retry loading or return home.',
+      technicalDetails: 'Developer Diagnostics',
+      retryLimitReached: 'Repeated errors occurred in this view. Return Home or export diagnostics so it can be investigated.',
+      retryView: 'Retry View',
+      returnHome: 'Return Home',
+      reportBug: 'Report Bug',
+    },
+    mobileHome: {
+      newNative: 'New Native',
+      astroServices: 'Astrology Services',
+      quickAccess: 'Quick Access',
+      tools: {
+        kundli: 'Kundli',
+        dasha: 'Dashas',
+        predictions: 'Predict',
+        milan: 'Match',
+        panchang: 'Panchang',
+        varshaphal: 'Varshaphal',
+        remedies: 'Remedies',
+        researchLab: 'Research Lab',
+        booklet: 'PDF Report',
+      },
+      genderShort: { male: 'M', female: 'F', other: 'O' },
+      editBirthAria: 'Edit Birth Details',
+      lagna: 'Lagna',
+      moonSign: 'Moon',
+      nakshatra: 'Nakshatra',
+      openKundli: 'Open Kundli',
+      newKundli: 'New Kundli',
+      savedProfiles: 'Saved Profiles',
+      prashnaNatalBadge: 'PRASHNA + NATAL HYBRID',
+      askOracleTitle: 'Ask Diagnostic Oracle & Get Remedies',
+      askOracleSub: '23 life domains · Live divisional & transit engine',
+      activeDasha: 'Active Vimshottari Dasha',
+      allDashas: 'All Dashas',
+      todayPanchang: "Today's Panchang",
+      tithi: 'Tithi',
+      yoga: 'Yoga',
+      sunriseSunset: 'Sun Rise / Set',
+      rahuKalam: 'Rahu Kalam',
+      choghadiya: 'Choghadiya',
+      dailyRashifal: 'Daily Rashifal',
+      fullForecast: 'Full Forecast',
+      createKundliTitle: 'Create New Kundli',
+      fullName: 'Full Name',
+      enterName: 'Enter name',
+      gender: 'Gender',
+      male: 'Male',
+      female: 'Female',
+      other: 'Other',
+      birthTime: 'Birth Time',
+      birthDate: 'Date of Birth (DD-MM-YYYY)',
+      birthPlace: 'Birth Place (City)',
+      searchCity: 'Search city...',
+      generateOpen: 'Generate & Open Kundli',
+    },
+    mobileKundli: {
+      tabs: {
+        charts: 'Charts',
+        planets: 'Planets',
+        basics: 'Basics',
+        strengths: 'Strength',
+        doshas: 'Dosha & Gochar',
+      },
+      editAria: 'Edit',
+      pdfAria: 'PDF Report',
+      styleShort: { north: 'North', south: 'South', east: 'East' },
+      ascShort: 'Asc:',
+      lagnaKundliD1: 'Lagna Kundli (D-1)',
+      navamshaD9: 'Navamsha Chart (D-9)',
+      ascendantTitle: 'Ascendant (Lagna)',
+      degLabel: 'Deg:',
+      starLabel: 'Star:',
+      nakshatraLabel: 'Nakshatra:',
+      dignityLabel: 'Dignity:',
+      chalitLabel: 'Chalit:',
+      relExplorerTitle: 'Planetary Relationship Explorer',
+      relExplorerSub: 'Conjunctions, aspects, dispositors and divisional comparison',
+      selectPlanet: 'Select planet',
+      signLord: 'Sign lord:',
+      nakshatraLord: 'Nakshatra lord:',
+      sameSignHouse: 'Same Sign & House',
+      sameSign: 'Same sign',
+      sameHouse: 'Same house',
+      degSep: 'Degree separation',
+      aspectAnalysis: 'Aspect Analysis',
+      castByPlanet: 'Cast by this planet',
+      receivedByPlanet: 'Received by this planet',
+      noAspectData: 'No aspect data available.',
+      dispositorChain: 'Dispositor Chain',
+      divComparison: 'Divisional Chart Comparison',
+      naturalFriendship: 'Natural Planetary Friendship',
+      relNote: 'This explorer organizes values already present in the calculated chart. It does not alter astronomical calculations or prediction rules.',
+      birthPanchang: 'Birth Panchang',
+      sunrise: 'Sunrise',
+      sunset: 'Sunset',
+      avakahadaChakra: 'Avakahada Chakra',
+      varnaVashya: 'Varna / Vashya',
+      ganaYoni: 'Gana / Yoni',
+      nadiTatva: 'Nadi / Tatva',
+      nameSyllable: 'Name Syllable',
+      dashaBalance: 'Balance of Dasha at Birth',
+      ishtaTitle: 'Ishta Devata & Lucky Gem',
+      primaryIshta: 'Ishta Devata',
+      lifeGem: 'Life Gemstone',
+      rudraksha: 'Rudraksha',
+      mukhiUnit: 'Mukhi',
+      sunSign: 'Sun Sign',
+      ghataVarTithi: 'Ghata Day / Tithi',
+      shadbalaTitle: 'Shadbala Planet Strength',
+      strongLabel: 'Strong',
+      avgLabel: 'Avg',
+      savTitle: 'Sarvashtakavarga (SAV 337)',
+      doshaTitle: 'Key Dosha Analysis',
+      mangalDosha: 'Mangal Dosha',
+      kaalSarpDosha: 'Kaal Sarp Dosha',
+      clearStatus: 'Clear',
+      majorTransits: 'Major Transits from Moon',
+      fullDashaBtn: 'Full Dasha',
+      predictionsBtn: 'Predictions',
+      openFullPdfBtn: 'Open Complete Birth Report (PDF)',
+    },
+    bugReport: {
+      modalTitle: 'In-App Bug Reporter & Diagnostics',
+      introNote: 'Export a sanitized diagnostic bundle to attach when reporting an issue. Sensitive personal details are redacted by default.',
+      categoryLabel: 'Issue Category',
+      categories: {
+        calculation: 'Astrology Calculation',
+        ui: 'Screen / Layout / Navigation',
+        translation: 'Hindi / English Translation',
+        print: 'Print / PDF Export',
+        crash: 'Crash / Error Boundary',
+        other: 'Other',
+      },
+      titleLabel: 'Short Summary',
+      titlePlaceholder: 'e.g. Print button unresponsive in Dasha view on Android',
+      stepsLabel: 'Steps to Reproduce & Expected Behaviour',
+      stepsPlaceholder: 'Describe what you tapped and what happened instead...',
+      consentLogs: 'Include sanitized runtime/error metadata and app settings',
+      includeChartMeta: 'Include non-identifying astronomical settings (ayanamsa & house system only, never name/date/place)',
+      privacyNote: 'Names, exact birth dates, birth times, and cities are excluded from diagnostic exports.',
+      backendNotice: 'Offline / Local Export Mode: No remote bug-tracking server is configured, so this prepares a portable JSON report and clipboard summary you can share directly.',
+      downloadJson: 'Download Diagnostics (.json)',
+      copySummary: 'Copy Report Summary',
+      copied: 'Copied to clipboard',
+    },
   };
 
 export const UI_TEXT_HI: UiTextBundle = {
   appSub: 'वैदिक पंचांग एवं कुंडली ज्योतिष सॉफ्टवेयर',
     tabs: {
       basics: 'कुंडली एवं ग्रह',
-      predictions: 'फलादेश (Predictions)',
+      predictions: 'फलादेश एवं जीवन विश्लेषण',
       branches: 'ज्योतिष शाखाएँ',
       prashna: 'प्रश्न कुंडली',
       vargas: 'षोडशवर्ग (D1–D60)',
@@ -643,6 +1100,189 @@ export const UI_TEXT_HI: UiTextBundle = {
       avasthas: 'ग्रह अवस्था · ग्रह युद्ध · उपग्रह',
       muhurta: 'शुभ मुहूर्त खोजें',
       calendar: '10-वर्षीय गोचर व ग्रहण पंचांग',
+    },
+    loadingModule: 'गणना मॉड्यूल लोड हो रहा है…',
+    ayanamsaDescriptions: {
+      lahiri: 'भारत सरकार व भारतीय खगोलीय पंचांग का मानक चित्रपक्ष अयनांश',
+      true_chitra: 'जगन्नाथ होरा पद्धति — चित्रा तारा ठीक 180° (तुला 0°) पर स्थित',
+      kp: 'कृष्णमूर्ति पद्धति में प्रयुक्त KP न्यू / सेंतिलथिबन अयनांश',
+      raman: 'प्रो. बी.वी. रमन अयनांश (लाहिड़ी से लगभग 1°24′ कम)',
+      fagan_bradley: 'पाश्चात्य नाक्षत्र मानक (लाहिड़ी से लगभग 53′ अधिक)',
+      yukteswar: 'स्वामी श्री युक्तेश्वर द्वारा प्रतिपादित अयनांश',
+      tropical: 'शून्य अयनांश अंतर (सायन / वसंत विषुव = 0° मेष)',
+    },
+    settings: {
+      modalTitle: 'ज्योतिष गणना एवं प्रदर्शन प्राथमिकताएँ',
+      ayanamsaLabel: 'अयनांश प्रणाली',
+      chartStyleLabel: 'कुंडली शैली',
+      houseSystemLabel: 'भाव प्रणाली (भचक्र)',
+      lunarNodesLabel: 'छाया ग्रह (राहु / केतु)',
+      meanNode: 'मध्य राहु-केतु (पारंपरिक मानक)',
+      trueNode: 'स्पष्ट राहु-केतु (सत्य आस्कुलेटिंग)',
+      dashaYearLabel: 'दशा वर्ष मान',
+      solarYear: '365.2425 दिन (सौर वर्ष)',
+      siderealYear: '365.2564 दिन (नक्षत्र वर्ष)',
+      savanaYear: '360.0000 दिन (सावन वर्ष)',
+      charaKarakasLabel: 'चर कारक',
+      sevenKarakas: '7 कारक (सूर्य से शनि मानक)',
+      eightKarakas: '8 कारक (राहु सहित)',
+      horaMethodLabel: 'होरा (D2) गणना विधि',
+      classicalHora: 'शास्त्रीय (कर्क / सिंह)',
+      samasaptamaHora: 'समसप्तम (सम/विषम राशि विधि)',
+      includeOuterPlanets: 'बाहरी ग्रह शामिल करें (अरुण, वरुण, यम)',
+      topocentricTitle: 'टॉपोसेंट्रिक चंद्र स्थिति (लंबन परिशोधन)',
+      topocentricHint: 'ग्रहण काल एवं केपी उप-उप स्वामी सीमा संक्रमण में भू-सतह दर्शक आधारित शुद्धिकरण',
+      checkUpdates: 'ऐप अपडेट जांचें',
+      backupRestoreBtn: 'बैकअप व रिस्टोर केंद्र',
+      reportBugBtn: 'त्रुटि रिपोर्ट / डायग्नोस्टिक्स निर्यात करें',
+    },
+    errorBoundary: {
+      title: 'इस मॉड्यूल की गणना या प्रदर्शन में त्रुटि आई है',
+      userSummary: 'इस स्क्रीन पर अप्रत्याशित अवरोध आया है, परंतु आपकी सहेजी गई कुंडलियाँ और सेटिंग्स सुरक्षित हैं। आप पुनः प्रयास कर सकते हैं या होम पर लौट सकते हैं।',
+      technicalDetails: 'तकनीकी विवरण (डेवलपर हेतु)',
+      retryLimitReached: 'इस दृश्य में बार-बार त्रुटि आ रही है। कृपया होम पर जाएँ या डायग्नोस्टिक्स रिपोर्ट सहेजें।',
+      retryView: 'पुनः प्रयास करें',
+      returnHome: 'होम पर लौटें',
+      reportBug: 'त्रुटि रिपोर्ट करें',
+    },
+    mobileHome: {
+      newNative: 'नवीन जातक',
+      astroServices: 'ज्योतिष टूल्स',
+      quickAccess: 'त्वरित सेवाएं',
+      tools: {
+        kundli: 'कुंडली',
+        dasha: 'दशाएं',
+        predictions: 'फलादेश',
+        milan: 'मिलान',
+        panchang: 'पंचांग',
+        varshaphal: 'वर्षफल',
+        remedies: 'उपाय व रत्न',
+        researchLab: 'शोध केंद्र',
+        booklet: 'PDF पत्रिका',
+      },
+      genderShort: { male: 'पुरुष', female: 'स्त्री', other: 'अन्य' },
+      editBirthAria: 'जन्म विवरण संपादित करें',
+      lagna: 'लग्न',
+      moonSign: 'राशि',
+      nakshatra: 'नक्षत्र',
+      openKundli: 'कुंडली खोलें',
+      newKundli: 'नई कुंडली',
+      savedProfiles: 'सहेजे गए जातक',
+      prashnaNatalBadge: 'प्रश्न + जन्म कुंडली हाइब्रिड',
+      askOracleTitle: 'अपना प्रश्न पूछें और तुरंत समाधान पाएं',
+      askOracleSub: '२३ जीवन क्षेत्र · वर्ग, दशा व गोचर विश्लेषण',
+      activeDasha: 'वर्तमान विंशोत्तरी दशा',
+      allDashas: 'विस्तार',
+      todayPanchang: 'आज का पंचांग',
+      tithi: 'तिथि',
+      yoga: 'योग',
+      sunriseSunset: 'सूर्योदय / अस्त',
+      rahuKalam: 'राहु काल',
+      choghadiya: 'चौघड़िया',
+      dailyRashifal: 'आज का राशिफल',
+      fullForecast: 'वार्षिक व विस्तृत फल',
+      createKundliTitle: 'नई जन्म कुंडली बनाएं',
+      fullName: 'जातक का नाम',
+      enterName: 'नाम दर्ज करें',
+      gender: 'लिंग',
+      male: 'पुरुष',
+      female: 'स्त्री',
+      other: 'अन्य',
+      birthTime: 'जन्म समय',
+      birthDate: 'जन्म दिनांक (DD-MM-YYYY)',
+      birthPlace: 'जन्म स्थान (शहर)',
+      searchCity: 'शहर खोजें...',
+      generateOpen: 'कुंडली बनाएं व खोलें',
+    },
+    mobileKundli: {
+      tabs: {
+        charts: 'कुंडलियां',
+        planets: 'ग्रह स्थिति',
+        basics: 'पंचांग व अवकहड़ा',
+        strengths: 'षड्बल व SAV',
+        doshas: 'दोष व गोचर',
+      },
+      editAria: 'जन्म विवरण बदलें',
+      pdfAria: 'PDF पत्रिका',
+      styleShort: { north: 'उत्तर', south: 'दक्षिण', east: 'पूर्व' },
+      ascShort: 'लग्न:',
+      lagnaKundliD1: 'जन्म लग्न कुंडली (D-1)',
+      navamshaD9: 'नवमांश कुंडली (D-9)',
+      ascendantTitle: 'लग्न',
+      degLabel: 'अंश:',
+      starLabel: 'नक्षत्र:',
+      nakshatraLabel: 'नक्षत्र:',
+      dignityLabel: 'अवस्था:',
+      chalitLabel: 'चलित:',
+      relExplorerTitle: 'ग्रह संबंध विश्लेषण',
+      relExplorerSub: 'युति, दृष्टि, राशि स्वामी और वर्ग कुंडली तुलना',
+      selectPlanet: 'ग्रह चुनें',
+      signLord: 'राशि स्वामी:',
+      nakshatraLord: 'नक्षत्र स्वामी:',
+      sameSignHouse: 'समान राशि और भाव',
+      sameSign: 'एक ही राशि',
+      sameHouse: 'एक ही भाव',
+      degSep: 'अंशांतर',
+      aspectAnalysis: 'दृष्टि विश्लेषण',
+      castByPlanet: 'इस ग्रह से',
+      receivedByPlanet: 'इस ग्रह पर',
+      noAspectData: 'दृष्टि डेटा उपलब्ध नहीं है।',
+      dispositorChain: 'राशि स्वामी की श्रृंखला',
+      divComparison: 'वर्ग कुंडली तुलना',
+      naturalFriendship: 'नैसर्गिक ग्रह मैत्री',
+      relNote: 'यह सुविधा मौजूदा कुंडली गणना से प्राप्त डेटा को व्यवस्थित करती है। यह किसी ग्रह की नई गणना या फलादेश नियम लागू नहीं करती।',
+      birthPanchang: 'जन्मकालीन पंचांग',
+      sunrise: 'सूर्योदय',
+      sunset: 'सूर्यास्त',
+      avakahadaChakra: 'अवकहड़ा चक्र',
+      varnaVashya: 'वर्ण / वश्य',
+      ganaYoni: 'गण / योनि',
+      nadiTatva: 'नाड़ी / तत्व',
+      nameSyllable: 'नामाक्षर',
+      dashaBalance: 'दशा शेष',
+      ishtaTitle: 'इष्ट देव एवं भाग्य रत्न',
+      primaryIshta: 'मुख्य इष्ट देवता',
+      lifeGem: 'जीवन रत्न',
+      rudraksha: 'शुभ रुद्राक्ष',
+      mukhiUnit: 'मुखी',
+      sunSign: 'सूर्य राशि',
+      ghataVarTithi: 'घात वार / तिथि',
+      shadbalaTitle: 'षड्बल बल',
+      strongLabel: 'बलवान',
+      avgLabel: 'मध्यम',
+      savTitle: 'सर्वाष्टकवर्ग (SAV 337)',
+      doshaTitle: 'प्रमुख दोष विश्लेषण',
+      mangalDosha: 'मंगल दोष',
+      kaalSarpDosha: 'कालसर्प दोष',
+      clearStatus: 'मुक्त',
+      majorTransits: 'चंद्र से प्रमुख गोचर',
+      fullDashaBtn: 'दशा चक्र',
+      predictionsBtn: 'फलादेश पढ़ें',
+      openFullPdfBtn: 'संपूर्ण जन्म पत्रिका PDF डाउनलोड करें',
+    },
+    bugReport: {
+      modalTitle: 'त्रुटि रिपोर्ट एवं डायग्नोस्टिक्स',
+      introNote: 'समस्या की रिपोर्ट करने हेतु सुरक्षित डायग्नोस्टिक फ़ाइल डाउनलोड करें। व्यक्तिगत जानकारी स्वतः छिपाई जाती है।',
+      categoryLabel: 'समस्या की श्रेणी',
+      categories: {
+        calculation: 'ज्योतिषीय गणना',
+        ui: 'स्क्रीन / लेआउट / नेविगेशन',
+        translation: 'हिंदी / अंग्रेज़ी अनुवाद',
+        print: 'प्रिंट / PDF निर्यात',
+        crash: 'क्रैश / त्रुटि स्क्रीन',
+        other: 'अन्य',
+      },
+      titleLabel: 'संक्षिप्त शीर्षक',
+      titlePlaceholder: 'जैसे: Android में दशा स्क्रीन पर प्रिंट बटन कार्य नहीं कर रहा',
+      stepsLabel: 'समस्या दोहराने के चरण व अपेक्षित परिणाम',
+      stepsPlaceholder: 'बताएँ आपने किस विकल्प पर क्लिक किया और क्या त्रुटि दिखी...',
+      consentLogs: 'सैनिटाइज़्ड रनटाइम लॉग व ऐप सेटिंग्स शामिल करें',
+      includeChartMeta: 'केवल गणना पद्धति (अयनांश व भाव प्रणाली) शामिल करें — नाम/दिनांक/स्थान नहीं',
+      privacyNote: 'डायग्नोस्टिक निर्यात में जातक का नाम, जन्म तिथि, समय व शहर शामिल नहीं किए जाते।',
+      backendNotice: 'ऑफ़लाइन / स्थानीय निर्यात मोड: कोई बाहरी सर्वर संबद्ध नहीं है, अतः यह डाउनलोड करने योग्य JSON फ़ाइल व क्लिपबोर्ड सारांश तैयार करता है।',
+      downloadJson: 'डायग्नोस्टिक्स डाउनलोड करें (.json)',
+      copySummary: 'सारांश कॉपी करें',
+      copied: 'क्लिपबोर्ड पर कॉपी हो गया',
     },
 };
 
@@ -2187,13 +2827,22 @@ export const CALCULATORS_I18N: Record<SupportedLanguage, Record<string, string>>
 };
 
 export function trNav(key: string, lang: SupportedLanguage | string, fallback?: string): string {
-  return NAV_ITEMS_I18N[lang as SupportedLanguage]?.[key] ?? NAV_ITEMS_I18N.en?.[key] ?? fallback ?? key;
+  const resolved = NAV_ITEMS_I18N[lang as SupportedLanguage]?.[key];
+  if (resolved) return resolved;
+  reportMissingTranslation('nav', key, lang);
+  return NAV_ITEMS_I18N.en?.[key] ?? fallback ?? key;
 }
 
 export function trPortal(key: string, lang: SupportedLanguage | string, fallback?: string): string {
-  return PORTAL_I18N[lang as SupportedLanguage]?.[key] ?? PORTAL_I18N.en?.[key] ?? fallback ?? key;
+  const resolved = PORTAL_I18N[lang as SupportedLanguage]?.[key];
+  if (resolved) return resolved;
+  reportMissingTranslation('portal', key, lang);
+  return PORTAL_I18N.en?.[key] ?? fallback ?? key;
 }
 
 export function trCalc(key: string, lang: SupportedLanguage | string, fallback?: string): string {
-  return CALCULATORS_I18N[lang as SupportedLanguage]?.[key] ?? CALCULATORS_I18N.en?.[key] ?? fallback ?? key;
+  const resolved = CALCULATORS_I18N[lang as SupportedLanguage]?.[key];
+  if (resolved) return resolved;
+  reportMissingTranslation('calc', key, lang);
+  return CALCULATORS_I18N.en?.[key] ?? fallback ?? key;
 }

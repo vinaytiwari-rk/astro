@@ -14,7 +14,7 @@ import type { ChartData, CalcSettings, BirthInput, DashaPeriod } from '../../ast
 import { computeYoginiDasha } from '../../astro/dasha';
 import { computeCharaDasha } from '../../astro/jaimini';
 import { computeAdvancedDashas, computeKalachakraDasha, computeMandookDasha } from '../../astro/advancedDashas';
-import { formatDateDmy, resolveUtcFromBirth } from '../../astro/time';
+import { formatDateDmy, formatEpochMsToLocalIso, resolveUtcFromBirth } from '../../astro/time';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign } from '../../i18n/translations';
 import { SIGNS } from '../../astro/constants';
@@ -232,9 +232,9 @@ export const MultiDashaMatrixView: React.FC<MultiDashaMatrixViewProps> = ({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)' }}>
-            <span>{formatDateDmy(new Date(activeVim.maha?.startMs || birthMs).toISOString().slice(0, 10))}</span>
+            <span>{formatDateDmy(formatEpochMsToLocalIso(activeVim.maha?.startMs || birthMs, chart.offsetMinutesUsed))}</span>
             <span>{Math.round(activeVim.progress)}% पूर्ण</span>
-            <span>{formatDateDmy(new Date(activeVim.maha?.endMs || nowMs).toISOString().slice(0, 10))}</span>
+            <span>{formatDateDmy(formatEpochMsToLocalIso(activeVim.maha?.endMs || nowMs, chart.offsetMinutesUsed))}</span>
           </div>
         </div>
 
@@ -270,9 +270,9 @@ export const MultiDashaMatrixView: React.FC<MultiDashaMatrixViewProps> = ({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)' }}>
-            <span>{formatDateDmy(new Date(activeYogini.maha?.startMs || birthMs).toISOString().slice(0, 10))}</span>
+            <span>{formatDateDmy(formatEpochMsToLocalIso(activeYogini.maha?.startMs || birthMs, chart.offsetMinutesUsed))}</span>
             <span>{Math.round(activeYogini.progress)}% पूर्ण</span>
-            <span>{formatDateDmy(new Date(activeYogini.maha?.endMs || nowMs).toISOString().slice(0, 10))}</span>
+            <span>{formatDateDmy(formatEpochMsToLocalIso(activeYogini.maha?.endMs || nowMs, chart.offsetMinutesUsed))}</span>
           </div>
         </div>
 
@@ -515,9 +515,9 @@ export const MultiDashaMatrixView: React.FC<MultiDashaMatrixViewProps> = ({
                       <strong style={{ color: '#b45309' }}>{trPlanet(vm.lord, lang)}</strong>
                       {vm === activeVim.maha && <span style={{ marginLeft: '6px', fontSize: '10px', padding: '1px 6px', borderRadius: '9999px', background: '#b45309', color: '#fff' }}>वर्तमान</span>}
                     </td>
-                    <td>{formatDateDmy(new Date(vm.startMs).toISOString().slice(0, 10))} – {formatDateDmy(new Date(vm.endMs).toISOString().slice(0, 10))}</td>
+                    <td>{formatDateDmy(formatEpochMsToLocalIso(vm.startMs, chart.offsetMinutesUsed))} – {formatDateDmy(formatEpochMsToLocalIso(vm.endMs, chart.offsetMinutesUsed))}</td>
                     <td><strong>{ym?.lord}</strong></td>
-                    <td>{ym ? `${formatDateDmy(new Date(ym.startMs).toISOString().slice(0, 10))} – ${formatDateDmy(new Date(ym.endMs).toISOString().slice(0, 10))}` : '-'}</td>
+                    <td>{ym ? `${formatDateDmy(formatEpochMsToLocalIso(ym.startMs, chart.offsetMinutesUsed))} – ${formatDateDmy(formatEpochMsToLocalIso(ym.endMs, chart.offsetMinutesUsed))}` : '-'}</td>
                     <td>
                       <span className="badge-positive" style={{ fontSize: '11px' }}>
                         {['Sun', 'Mars', 'Jupiter'].includes(vm.lord) ? (isHi ? 'उन्नति व अधिकार' : 'Leadership & Gain') : ['Moon', 'Venus', 'Mercury'].includes(vm.lord) ? (isHi ? 'सुख, दांपत्य व धन' : 'Prosperity & Arts') : (isHi ? 'कर्म सिद्धि व तप' : 'Discipline & Transformation')}

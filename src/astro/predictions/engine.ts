@@ -10,6 +10,7 @@ import type {
   NineGrahaId,
   SevenPlanetId,
 } from '../types';
+import { getLocalTodayIso } from '../time';
 import { computeVarshaphala } from '../varshaphala';
 import {
   buildHouseLordReading,
@@ -1019,7 +1020,7 @@ function buildParamayusLockedReport(
 }
 
 export function generatePredictionReport(chart: ChartData, targetDate?: string): PredictionReport {
-  const dateStr = targetDate || new Date().toISOString().slice(0, 10);
+  const dateStr = targetDate || getLocalTodayIso(chart.input.timezone);
   // Interpret the selected calendar date at local noon in the chart's recorded
   // timezone, then convert it to UTC for dasha interval comparisons.
   const targetAtMs = Date.parse(`${dateStr}T12:00:00.000Z`) - chart.offsetMinutesUsed * 60_000;

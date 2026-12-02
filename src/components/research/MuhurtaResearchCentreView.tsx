@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Calendar, Clock, Moon, Sparkles, Sun } from 'lucide-react';
 import type { MuhurtaPurpose } from '../../astro/muhurtaCalendar';
 import { buildMuhurtaResearchReport } from '../../astro/research/muhurtaResearchEngine';
+import { getLocalTodayIso } from '../../astro/time';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { DateDmyInput } from '../DateDmyInput';
@@ -27,7 +28,7 @@ export const MuhurtaResearchCentreView: React.FC<MuhurtaResearchCentreViewProps>
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
-  const [targetDate, setTargetDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [targetDate, setTargetDate] = useState<string>(() => getLocalTodayIso(chart.input.timezone));
   const [purpose, setPurpose] = useState<MuhurtaPurpose>('marriage');
   const [activeTab, setActiveTab] = useState<'finder' | 'daily' | 'monthly' | 'annual'>('finder');
 

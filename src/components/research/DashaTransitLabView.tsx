@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Activity, Bell, Calendar, Clock, Compass, Sparkles } from 'lucide-react';
 import { buildDashaTransitLabReport } from '../../astro/research/dashaTransitLabEngine';
+import { getLocalTodayIso } from '../../astro/time';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign } from '../../i18n/translations';
@@ -19,7 +20,7 @@ export const DashaTransitLabView: React.FC<DashaTransitLabViewProps> = ({
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
-  const [targetDate, setTargetDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [targetDate, setTargetDate] = useState<string>(() => getLocalTodayIso(chart.input.timezone));
   const [targetTime, setTargetTime] = useState<string>('12:00:00');
   const [activeSubTab, setActiveSubTab] = useState<'systems' | 'transitions' | 'snapshot'>('systems');
 

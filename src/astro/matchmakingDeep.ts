@@ -2,7 +2,7 @@ import * as Astronomy from 'astronomy-engine';
 import { NAKSHATRAS, NATURAL_FRIENDSHIP, SIGNS } from './constants';
 import { computeAyanamsaDeg } from './ephemeris';
 import { evaluateParamayusStatus, type ParamayusStatus } from './predictions/paramayus';
-import { formatDateDmy, formatLocalDateTimeFromUtc, normalizeDeg } from './time';
+import { formatDateDmy, formatLocalDateTimeFromUtc, getLocalTodayIso, normalizeDeg } from './time';
 import type {
   AyanamsaId,
   ChartData,
@@ -517,7 +517,7 @@ export function computeVivahaTiming(
   partnerB: ChartData,
   fromDateStr?: string
 ): VivahaTimingReport {
-  const baseDateStr = fromDateStr || new Date().toISOString().slice(0, 10);
+  const baseDateStr = fromDateStr || getLocalTodayIso(partnerA.input.timezone);
   const [yr, mo, dy] = baseDateStr.split('-').map((n) => parseInt(n, 10));
   const startScanMs = Date.UTC(yr, mo - 1, dy, 6, 30, 0); // 12:00 PM IST approx
   const tenYrsEndMs = startScanMs + 8 * 365.2425 * 86_400_000;

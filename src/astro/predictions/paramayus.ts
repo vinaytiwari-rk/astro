@@ -1,4 +1,4 @@
-import { formatDateDmy } from '../time';
+import { formatDateDmy, getLocalTodayIso } from '../time';
 import type { ChartData } from '../types';
 
 export const PARAMAYUS_LIMIT_YEARS = 120;
@@ -67,7 +67,7 @@ export function evaluateParamayusStatus(
   if (exceeded) {
     const reason: ParamayusStatus['reason'] = birthExceeded ? 'BIRTH_OVER_120' : 'TARGET_OVER_120';
     const birthDmy = formatDateDmy(chart.input.date);
-    const nowDmy = formatDateDmy(nowDate.toISOString().slice(0, 10));
+    const nowDmy = formatDateDmy(getLocalTodayIso(chart.input.timezone, nowDate));
     const targetDmy = targetDate ? formatDateDmy(targetDate) : '';
     return {
       exceeded: true,

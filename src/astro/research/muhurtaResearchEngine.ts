@@ -1,4 +1,5 @@
 import { calculateChart } from '../calculator';
+import { getLocalTodayIso } from '../time';
 import { NAKSHATRAS, SIGNS } from '../constants';
 import { findAuspiciousMuhurtas, computeMultiYearCalendar, type EclipseAlert, type MuhurtaCandidate, type MuhurtaPurpose } from '../muhurtaCalendar';
 import { computeAnnualHinduCalendar, computeDailyChoghadiyaAndGowri, type ChoghadiyaSlot, type HinduCalendarEvent } from '../panchangExtra';
@@ -40,7 +41,7 @@ export function buildMuhurtaResearchReport(
   const iso =
     targetDateIso && /^\d{4}-\d{2}-\d{2}$/.test(targetDateIso)
       ? targetDateIso
-      : new Date().toISOString().slice(0, 10);
+      : getLocalTodayIso(natalChart.input.timezone);
 
   const [year, month] = iso.split('-').map(Number);
 

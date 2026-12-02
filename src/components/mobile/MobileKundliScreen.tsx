@@ -21,10 +21,10 @@ import { computeKundaliDoshas } from '../../astro/predictions/familyDoshas';
 import { computeDeepGochar } from '../../astro/predictions/gocharDeep';
 import { computeIshtaDevata } from '../../astro/predictions/specializedVedicEngines';
 import { computeGemstoneAndRudraksha } from '../../astro/rashifalBabyRudraksha';
-import { formatDateDmy, formatDateTimeDmyAmPm } from '../../astro/time';
+import { formatDateDmy, formatDateTimeDmyAmPm, getLocalTodayIso } from '../../astro/time';
 import type { BirthInput, CalcSettings, ChartData, ChartStyle, DivisionalChartId, PlanetId, SevenPlanetId } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { trPlanet, trPlanetShort, trSign } from '../../i18n/translations';
+import { trPlanet, trPlanetShort, trSign, trTerm, trVarga } from '../../i18n/translations';
 import { VedicChartSvg, type ChartBadgeItem } from '../VedicChartSvg';
 
 interface MobileKundliScreenProps {
@@ -53,8 +53,9 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
   onOpenBooklet,
   onNavigate,
 }) => {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const isHi = lang === 'hi';
+  const mk = t.mobileKundli;
 
   const [activeTab, setActiveTab] = useState<KundliTab>('charts');
   const [selectedVarga, setSelectedVarga] = useState<DivisionalChartId>('D1');
@@ -69,7 +70,7 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
   const chalit = useMemo(() => computeBhavaChalitPlacements(chart), [chart]);
   const doshas = useMemo(() => computeKundaliDoshas(chart), [chart]);
   const ishtaReport = useMemo(() => computeIshtaDevata(chart), [chart]);
-  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayIso = useMemo(() => getLocalTodayIso(activeInput.timezone), [activeInput.timezone]);
   const gochar = useMemo(() => computeDeepGochar(chart, todayIso), [chart, todayIso]);
   const gemstones = useMemo(() => computeGemstoneAndRudraksha(chart), [chart]);
 
@@ -153,13 +154,17 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
     [gochar]
   );
 
-  const tabs: Array<{ id: KundliTab; labelEn: string; labelHi: string; icon: React.ReactNode }> = [
-    { id: 'charts', labelEn: 'Charts', labelHi: 'कुंडलियां', icon: <Compass size={14} /> },
-    { id: 'planets', labelEn: 'Planets', labelHi: 'ग्रह स्थिति', icon: <Sparkles size={14} /> },
-    { id: 'basics', labelEn: 'Basics', labelHi: 'पंचांग व अवकहड़ा', icon: <Sun size={14} /> },
-    { id: 'strengths', labelEn: 'Strength', labelHi: 'षड्बल व SAV', icon: <Activity size={14} /> },
-    { id: 'doshas', labelEn: 'Dosha & Gochar', labelHi: 'दोष व गोचर', icon: <ShieldAlert size={14} /> },
+  const tabs: Array<{ id: KundliTab; label: string; icon: React.ReactNode }> = [
+    { id: 'charts', label: mk.tabs.charts, icon: <Compass size={14} /> },
+    { id: 'planets', label: mk.tabs.planets, icon: <Sparkles size={14} /> },
+    { id: 'basics', label: mk.tabs.basics, icon: <Sun size={14} /> },
+    { id: 'strengths', label: mk.tabs.strengths, icon: <Activity size={14} /> },
+    { id: 'doshas', label: mk.tabs.doshas, icon: <ShieldAlert size={14} /> },
   ];
+
+  const vargaInfo = selectedMeta
+    ? trVarga(selectedVarga, selectedMeta.name, selectedMeta.signification, lang)
+    : { name: selectedVarga, sig: '' };
 
   return (
     <div className="mob-kundli-root">
@@ -168,7 +173,7 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
         <div className="mob-kundli-top-meta">
           <div className="mob-kundli-title-row">
             <h2>{activeInput.name}</h2>
-            <span className="mob-ayanamsha-badge">{chart.settings.ayanamsa}</span>
+            <span className="mob-ayanamsha-badge">{t.ayanamsaLabels[chart.settings.ayanamsa] ?? chart.settings.ayanamsa}</span>
           </div>
           <div className="mob-kundli-sub">
             {formatDateTimeDmyAmPm(activeInput.date, activeInput.time)} · {activeInput.city}
@@ -179,7 +184,7 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
             type="button"
             className="mob-mini-action-btn"
             onClick={onOpenEditor}
-            aria-label={isHi ? 'जन्म विवरण बदलें' : 'Edit'}
+            aria-label={mk.editAria}
           >
             <Edit3 size={15} />
           </button>
@@ -187,7 +192,7 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
             type="button"
             className="mob-mini-action-btn is-gold"
             onClick={onOpenBooklet}
-            aria-label={isHi ? 'PDF पत्रिका' : 'PDF Report'}
+            aria-label={mk.pdfAria}
           >
             <Download size={15} />
           </button>
@@ -208,7 +213,7 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.icon}
-              <span>{isHi ? tab.labelHi : tab.labelEn}</span>
+              <span>{tab.label}</span>
             </button>
           );
         })}
@@ -227,12 +232,12 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
                   className={`mob-pill-sm ${settings.chartStyle === st ? 'is-active' : ''}`}
                   onClick={() => onChangeChartStyle(st)}
                 >
-                  {st === 'north' ? (isHi ? 'उत्तर' : 'North') : st === 'south' ? (isHi ? 'दक्षिण' : 'South') : (isHi ? 'पूर्व' : 'East')}
+                  {mk.styleShort[st]}
                 </button>
               ))}
             </div>
             <span className="mob-chart-lagna-tag">
-              {isHi ? 'लग्न:' : 'Asc:'} <strong>{trSign(chart.ascendant.signIndex, lang)}</strong> ({chart.ascendant.shortDms})
+              {mk.ascShort} <strong>{trSign(chart.ascendant.signIndex, lang)}</strong> ({chart.ascendant.shortDms})
             </span>
           </div>
 
@@ -255,22 +260,22 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
             <div className="mob-chart-card-head">
               <strong>
                 {selectedVarga === 'D1'
-                  ? (isHi ? 'जन्म लग्न कुंडली (D-1)' : 'Lagna Kundli (D-1)')
-                  : `${selectedVarga} — ${selectedMeta?.name ?? selectedVarga}`}
+                  ? mk.lagnaKundliD1
+                  : `${selectedVarga} — ${vargaInfo.name}`}
               </strong>
               <span className="mob-chart-desc-chip">{trSign(activeDivChart.lagnaSignIndex, lang)}</span>
             </div>
             <div className="mob-svg-box">
               <VedicChartSvg
-                title={`${selectedVarga} — ${selectedMeta?.name ?? selectedVarga}`}
+                title={`${selectedVarga} — ${vargaInfo.name}`}
                 style={settings.chartStyle}
                 lagnaSignIndex={selectedVarga === 'D1' ? chart.ascendant.signIndex : activeDivChart.lagnaSignIndex}
                 items={activeVargaBadges}
                 centerLabel={selectedVarga}
               />
             </div>
-            {selectedMeta?.signification && (
-              <p className="mob-chart-caption">{selectedMeta.signification}</p>
+            {vargaInfo.sig && (
+              <p className="mob-chart-caption">{vargaInfo.sig}</p>
             )}
           </div>
 
@@ -278,12 +283,12 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
           {selectedVarga === 'D1' && (
             <div className="mob-chart-card">
               <div className="mob-chart-card-head">
-                <strong>{isHi ? 'नवमांश कुंडली (D-9)' : 'Navamsha Chart (D-9)'}</strong>
+                <strong>{mk.navamshaD9}</strong>
                 <span className="mob-chart-desc-chip">{trSign(d9Chart.lagnaSignIndex, lang)}</span>
               </div>
               <div className="mob-svg-box">
                 <VedicChartSvg
-                  title="Navamsha (D-9)"
+                  title={mk.navamshaD9}
                   style={settings.chartStyle}
                   lagnaSignIndex={d9Chart.lagnaSignIndex}
                   items={d9Badges}
@@ -302,19 +307,19 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
           <div className="mob-planet-card is-lagna">
             <div className="mob-pcard-top">
               <div className="mob-pcard-name">
-                <strong>{isHi ? 'लग्न (Ascendant)' : 'Ascendant (Lagna)'}</strong>
+                <strong>{mk.ascendantTitle}</strong>
                 <span className="mob-pcard-house">H1</span>
               </div>
               <span className="mob-pcard-sign">{trSign(chart.ascendant.signIndex, lang)}</span>
             </div>
             <div className="mob-pcard-grid">
               <div>
-                <span>{isHi ? 'अंश:' : 'Deg:'}</span>{' '}
+                <span>{mk.degLabel}</span>{' '}
                 <strong>{chart.ascendant.dms}</strong>
               </div>
               <div>
-                <span>{isHi ? 'नक्षत्र:' : 'Star:'}</span>{' '}
-                <strong>{chart.ascendant.nakshatraName} (P{chart.ascendant.pada})</strong>
+                <span>{mk.starLabel}</span>{' '}
+                <strong>{trTerm(chart.ascendant.nakshatraName, lang)} (P{chart.ascendant.pada})</strong>
               </div>
             </div>
           </div>
@@ -339,21 +344,21 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
 
                 <div className="mob-pcard-grid">
                   <div>
-                    <span>{isHi ? 'अंश:' : 'Deg:'}</span>{' '}
+                    <span>{mk.degLabel}</span>{' '}
                     <strong className="mono">{p.dms}</strong>
                   </div>
                   <div>
-                    <span>{isHi ? 'नक्षत्र:' : 'Nakshatra:'}</span>{' '}
-                    <strong>{p.nakshatraName} P{p.pada}</strong>
+                    <span>{mk.nakshatraLabel}</span>{' '}
+                    <strong>{trTerm(p.nakshatraName, lang)} P{p.pada}</strong>
                   </div>
                   <div>
-                    <span>{isHi ? 'अवस्था:' : 'Dignity:'}</span>{' '}
+                    <span>{mk.dignityLabel}</span>{' '}
                     <strong style={{ color: isDigStrong ? '#059669' : isDigWeak ? '#dc2626' : undefined }}>
-                      {p.dignity}
+                      {trTerm(p.dignity, lang)}
                     </strong>
                   </div>
                   <div>
-                    <span>{isHi ? 'चलित:' : 'Chalit:'}</span>{' '}
+                    <span>{mk.chalitLabel}</span>{' '}
                     <strong>
                       {chalitItem && chalitItem.shifted
                         ? `H${chalitItem.rasiHouse} → H${chalitItem.chalitHouse}`
@@ -373,8 +378,8 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
               onClick={() => setRelationshipExplorerOpen((open) => !open)}
             >
               <span>
-                <strong>{isHi ? 'ग्रह संबंध विश्लेषण' : 'Planetary Relationship Explorer'}</strong>
-                <small>{isHi ? 'युति, दृष्टि, राशि स्वामी और वर्ग कुंडली तुलना' : 'Conjunctions, aspects, dispositors and divisional comparison'}</small>
+                <strong>{mk.relExplorerTitle}</strong>
+                <small>{mk.relExplorerSub}</small>
               </span>
               <span>{relationshipExplorerOpen ? '−' : '+'}</span>
             </button>
@@ -382,7 +387,7 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
             {relationshipExplorerOpen && (
               <div className="mob-relationship-explorer-body">
                 <label className="mob-relationship-select-label" htmlFor="mob-relationship-planet">
-                  {isHi ? 'ग्रह चुनें' : 'Select planet'}
+                  {mk.selectPlanet}
                 </label>
                 <select
                   id="mob-relationship-planet"
@@ -398,46 +403,46 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
                 <div className="mob-relationship-summary">
                   <strong>{trPlanet(relationshipPlanet.id, lang)}</strong>
                   <span>{trSign(relationshipPlanet.signIndex, lang)} · {relationshipPlanet.dms} · H{relationshipPlanet.houseNumber}</span>
-                  <small>{isHi ? 'राशि स्वामी:' : 'Sign lord:'} {trPlanet(relationshipPlanet.signLord, lang)} · {isHi ? 'नक्षत्र स्वामी:' : 'Nakshatra lord:'} {trPlanet(relationshipPlanet.nakshatraLord, lang)}</small>
+                  <small>{mk.signLord} {trPlanet(relationshipPlanet.signLord, lang)} · {mk.nakshatraLord} {trPlanet(relationshipPlanet.nakshatraLord, lang)}</small>
                 </div>
 
                 <div className="mob-relationship-section">
-                  <h4><Users size={14} /> {isHi ? 'समान राशि और भाव' : 'Same Sign & House'}</h4>
+                  <h4><Users size={14} /> {mk.sameSignHouse}</h4>
                   <div className="mob-relationship-pair">
-                    <span>{isHi ? 'एक ही राशि' : 'Same sign'}</span>
+                    <span>{mk.sameSign}</span>
                     <strong>{relationshipSameSign.length ? relationshipSameSign.map((planet) => trPlanet(planet.id, lang)).join(', ') : '—'}</strong>
                   </div>
                   <div className="mob-relationship-pair">
-                    <span>{isHi ? 'एक ही भाव' : 'Same house'}</span>
+                    <span>{mk.sameHouse}</span>
                     <strong>{relationshipSameHouse.length ? relationshipSameHouse.map((planet) => trPlanet(planet.id, lang)).join(', ') : '—'}</strong>
                   </div>
                   {relationshipSameSign.map((planet) => (
                     <div className="mob-relationship-pair" key={planet.id}>
-                      <span>{trPlanet(planet.id, lang)} · {isHi ? 'अंशांतर' : 'Degree separation'}</span>
+                      <span>{trPlanet(planet.id, lang)} · {mk.degSep}</span>
                       <strong>{Math.min(Math.abs(relationshipPlanet.longitude - planet.longitude) % 360, 360 - (Math.abs(relationshipPlanet.longitude - planet.longitude) % 360)).toFixed(2)}°</strong>
                     </div>
                   ))}
                 </div>
 
                 <div className="mob-relationship-section">
-                  <h4><Eye size={14} /> {isHi ? 'दृष्टि विश्लेषण' : 'Aspect Analysis'}</h4>
-                  <div className="mob-relationship-pair"><span>{isHi ? 'इस ग्रह से' : 'Cast by this planet'}</span><strong>{relationshipAspectsOut.length}</strong></div>
+                  <h4><Eye size={14} /> {mk.aspectAnalysis}</h4>
+                  <div className="mob-relationship-pair"><span>{mk.castByPlanet}</span><strong>{relationshipAspectsOut.length}</strong></div>
                   {relationshipAspectsOut.map((aspect, index) => (
                     <div className="mob-relationship-pair" key={`out-${aspect.to}-${index}`}>
                       <span>{trPlanet(aspect.to, lang)} · {aspect.type}</span><strong>{aspect.strengthPercent.toFixed(1)}% · {aspect.orbDeg.toFixed(2)}°</strong>
                     </div>
                   ))}
-                  <div className="mob-relationship-pair"><span>{isHi ? 'इस ग्रह पर' : 'Received by this planet'}</span><strong>{relationshipAspectsIn.length}</strong></div>
+                  <div className="mob-relationship-pair"><span>{mk.receivedByPlanet}</span><strong>{relationshipAspectsIn.length}</strong></div>
                   {relationshipAspectsIn.map((aspect, index) => (
                     <div className="mob-relationship-pair" key={`in-${aspect.from}-${index}`}>
                       <span>{trPlanet(aspect.from, lang)} · {aspect.type}</span><strong>{aspect.strengthPercent.toFixed(1)}% · {aspect.orbDeg.toFixed(2)}°</strong>
                     </div>
                   ))}
-                  {!relationshipAspectsOut.length && !relationshipAspectsIn.length && <small>{isHi ? 'दृष्टि डेटा उपलब्ध नहीं है।' : 'No aspect data available.'}</small>}
+                  {!relationshipAspectsOut.length && !relationshipAspectsIn.length && <small>{mk.noAspectData}</small>}
                 </div>
 
                 <div className="mob-relationship-section">
-                  <h4><GitBranch size={14} /> {isHi ? 'राशि स्वामी की श्रृंखला' : 'Dispositor Chain'}</h4>
+                  <h4><GitBranch size={14} /> {mk.dispositorChain}</h4>
                   <div className="mob-relationship-chain">
                     <strong>{trPlanet(relationshipPlanet.id, lang)}</strong>
                     {relationshipDispositorChain.map((planetId, index) => (
@@ -447,7 +452,7 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
                 </div>
 
                 <div className="mob-relationship-section">
-                  <h4><Layers size={14} /> {isHi ? 'वर्ग कुंडली तुलना' : 'Divisional Chart Comparison'}</h4>
+                  <h4><Layers size={14} /> {mk.divComparison}</h4>
                   <div className="mob-relationship-vargas">
                     {(['D1', 'D9', 'D10', 'D7', 'D12', 'D60'] as const).map((vargaId) => {
                       const placement = vargaId === 'D1'
@@ -466,21 +471,19 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
 
                 {(['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as SevenPlanetId[]).includes(relationshipPlanet.id as SevenPlanetId) && (
                   <div className="mob-relationship-section">
-                    <h4><Users size={14} /> {isHi ? 'नैसर्गिक ग्रह मैत्री' : 'Natural Planetary Friendship'}</h4>
+                    <h4><Users size={14} /> {mk.naturalFriendship}</h4>
                     {(['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as SevenPlanetId[])
                       .filter((planetId) => planetId !== relationshipPlanet.id)
                       .map((planetId) => (
                         <div className="mob-relationship-pair" key={planetId}>
                           <span>{trPlanet(planetId, lang)}</span>
-                          <strong>{chart.maitriMatrix[relationshipPlanet.id as SevenPlanetId]?.[planetId] ?? '—'}</strong>
+                          <strong>{trTerm(chart.maitriMatrix[relationshipPlanet.id as SevenPlanetId]?.[planetId] ?? '—', lang)}</strong>
                         </div>
                       ))}
                   </div>
                 )}
                 <p className="mob-relationship-note">
-                  {isHi
-                    ? 'यह सुविधा मौजूदा कुंडली गणना से प्राप्त डेटा को व्यवस्थित करती है। यह किसी ग्रह की नई गणना या फलादेश नियम लागू नहीं करती।'
-                    : 'This explorer organizes values already present in the calculated chart. It does not alter astronomical calculations or prediction rules.'}
+                  {mk.relNote}
                 </p>
               </div>
             )}
@@ -494,31 +497,31 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
           {/* Birth Panchang */}
           <div className="mob-section-card">
             <div className="mob-section-head">
-              <h3>{isHi ? 'जन्मकालीन पंचांग' : 'Birth Panchang'}</h3>
+              <h3>{mk.birthPanchang}</h3>
             </div>
             <div className="mob-kv-grid">
               <div className="mob-kv-item">
-                <span>{isHi ? 'तिथि' : 'Tithi'}</span>
-                <strong>{chart.panchang.tithi.name} ({chart.panchang.tithi.paksha})</strong>
+                <span>{t.basics.tithi}</span>
+                <strong>{trTerm(chart.panchang.tithi.name, lang)} ({trTerm(chart.panchang.tithi.paksha, lang)})</strong>
               </div>
               <div className="mob-kv-item">
-                <span>{isHi ? 'वार' : 'Day'}</span>
-                <strong>{chart.panchang.vara.name}</strong>
+                <span>{t.basics.vara}</span>
+                <strong>{trTerm(chart.panchang.vara.name, lang)}</strong>
               </div>
               <div className="mob-kv-item">
-                <span>{isHi ? 'नक्षत्र' : 'Nakshatra'}</span>
-                <strong>{moon.nakshatraName} (P{moon.pada})</strong>
+                <span>{t.common.nakshatra}</span>
+                <strong>{trTerm(moon.nakshatraName, lang)} (P{moon.pada})</strong>
               </div>
               <div className="mob-kv-item">
-                <span>{isHi ? 'योग / करण' : 'Yoga / Karana'}</span>
-                <strong>{chart.panchang.yoga.name} · {chart.panchang.karana.name}</strong>
+                <span>{t.basics.yoga} / {t.basics.karana}</span>
+                <strong>{trTerm(chart.panchang.yoga.name, lang)} · {trTerm(chart.panchang.karana.name, lang)}</strong>
               </div>
               <div className="mob-kv-item">
-                <span>{isHi ? 'सूर्योदय' : 'Sunrise'}</span>
+                <span>{mk.sunrise}</span>
                 <strong>{chart.panchang.sunriseLocal || '06:12:00'}</strong>
               </div>
               <div className="mob-kv-item">
-                <span>{isHi ? 'सूर्यास्त' : 'Sunset'}</span>
+                <span>{mk.sunset}</span>
                 <strong>{chart.panchang.sunsetLocal || '18:24:00'}</strong>
               </div>
             </div>
@@ -527,27 +530,27 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
           {/* Avakahada Chakra */}
           <div className="mob-section-card">
             <div className="mob-section-head">
-              <h3>{isHi ? 'अवकहड़ा चक्र' : 'Avakahada Chakra'}</h3>
+              <h3>{mk.avakahadaChakra}</h3>
             </div>
             <div className="mob-kv-grid">
               <div className="mob-kv-item">
-                <span>{isHi ? 'वर्ण / वश्य' : 'Varna / Vashya'}</span>
-                <strong>{avakahada.varna} · {avakahada.vashya}</strong>
+                <span>{mk.varnaVashya}</span>
+                <strong>{trTerm(avakahada.varna, lang)} · {trTerm(avakahada.vashya, lang)}</strong>
               </div>
               <div className="mob-kv-item">
-                <span>{isHi ? 'गण / योनि' : 'Gana / Yoni'}</span>
-                <strong>{avakahada.gana} · {avakahada.yoni}</strong>
+                <span>{mk.ganaYoni}</span>
+                <strong>{trTerm(avakahada.gana, lang)} · {trTerm(avakahada.yoni, lang)}</strong>
               </div>
               <div className="mob-kv-item">
-                <span>{isHi ? 'नाड़ी / तत्व' : 'Nadi / Tatva'}</span>
-                <strong>{avakahada.nadi} · {isHi ? avakahada.tatvaHi : avakahada.tatvaEn}</strong>
+                <span>{mk.nadiTatva}</span>
+                <strong>{trTerm(avakahada.nadi, lang)} · {isHi ? avakahada.tatvaHi : avakahada.tatvaEn}</strong>
               </div>
               <div className="mob-kv-item">
-                <span>{isHi ? 'नामाक्षर' : 'Name Syllable'}</span>
+                <span>{mk.nameSyllable}</span>
                 <strong>{isHi ? avakahada.nameSyllableHi : avakahada.nameSyllableEn}</strong>
               </div>
               <div className="mob-kv-item is-wide">
-                <span>{isHi ? 'दशा शेष' : 'Balance of Dasha at Birth'}</span>
+                <span>{mk.dashaBalance}</span>
                 <strong>{isHi ? avakahada.dashaBalanceHi : avakahada.dashaBalanceEn}</strong>
               </div>
             </div>
@@ -556,10 +559,10 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
           {/* Ishta Devata & Lucky Gem */}
           <div className="mob-section-card">
             <div className="mob-section-head">
-              <h3>{isHi ? 'इष्ट देव एवं भाग्य रत्न' : 'Ishta Devata & Lucky Gem'}</h3>
+              <h3>{mk.ishtaTitle}</h3>
             </div>
             <div className="mob-highlight-box">
-              <div className="mob-hl-label">{isHi ? 'मुख्य इष्ट देवता' : 'Ishta Devata'}</div>
+              <div className="mob-hl-label">{mk.primaryIshta}</div>
               <strong className="mob-hl-val">
                 {isHi ? ishtaReport.ishtaDevataNameHi : ishtaReport.ishtaDevataNameEn}
               </strong>
@@ -567,20 +570,20 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
             </div>
             <div className="mob-kv-grid" style={{ marginTop: '10px' }}>
               <div className="mob-kv-item">
-                <span>{isHi ? 'जीवन रत्न' : 'Life Gemstone'}</span>
+                <span>{mk.lifeGem}</span>
                 <strong>{isHi ? gemstones.lifeStone.stoneHi : gemstones.lifeStone.stoneEn}</strong>
               </div>
               <div className="mob-kv-item">
-                <span>{isHi ? 'शुभ रुद्राक्ष' : 'Rudraksha'}</span>
-                <strong>{gemstones.primaryRudraksha.mukhi} Mukhi</strong>
+                <span>{mk.rudraksha}</span>
+                <strong>{gemstones.primaryRudraksha.mukhi} {mk.mukhiUnit}</strong>
               </div>
               <div className="mob-kv-item">
-                <span>{isHi ? 'सूर्य राशि' : 'Sun Sign'}</span>
-                <strong>{sun.signName}</strong>
+                <span>{mk.sunSign}</span>
+                <strong>{trSign(sun.signIndex, lang)}</strong>
               </div>
               <div className="mob-kv-item">
-                <span>{isHi ? 'घात वार / तिथि' : 'Ghata Day / Tithi'}</span>
-                <strong>{ghatak.varaEn} / {ghatak.tithiEn}</strong>
+                <span>{mk.ghataVarTithi}</span>
+                <strong>{trTerm(ghatak.varaEn, lang)} / {trTerm(ghatak.tithiEn, lang)}</strong>
               </div>
             </div>
           </div>
@@ -593,7 +596,7 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
           {/* Shadbala Visual Bars */}
           <div className="mob-section-card">
             <div className="mob-section-head">
-              <h3>{isHi ? 'षड्बल (Shadbala Rupas)' : 'Shadbala Planet Strength'}</h3>
+              <h3>{mk.shadbalaTitle}</h3>
             </div>
             <div className="mob-shadbala-list">
               {chart.shadbala.map((sb) => {
@@ -604,7 +607,7 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
                     <div className="mob-sb-top">
                       <strong>{trPlanet(sb.planet, lang)}</strong>
                       <span className={`mob-sb-pill ${isStrong ? 'is-strong' : 'is-avg'}`}>
-                        {sb.totalRupas.toFixed(2)} / {sb.requiredRupas.toFixed(1)} · {isStrong ? (isHi ? 'बलवान' : 'Strong') : (isHi ? 'मध्यम' : 'Avg')}
+                        {sb.totalRupas.toFixed(2)} / {sb.requiredRupas.toFixed(1)} · {isStrong ? mk.strongLabel : mk.avgLabel}
                       </span>
                     </div>
                     <div className="mob-mini-track">
@@ -622,7 +625,7 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
           {/* SAV 337 Grid */}
           <div className="mob-section-card">
             <div className="mob-section-head">
-              <h3>{isHi ? 'सर्वाष्टकवर्ग (SAV 337)' : 'Sarvashtakavarga (SAV 337)'}</h3>
+              <h3>{mk.savTitle}</h3>
             </div>
             <div className="mob-sav-grid">
               {chart.ashtakavarga.sarva.map((pts, idx) => {
@@ -645,21 +648,21 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
           {/* Mangal & Kaal Sarp */}
           <div className="mob-section-card">
             <div className="mob-section-head">
-              <h3>{isHi ? 'प्रमुख दोष विश्लेषण' : 'Key Dosha Analysis'}</h3>
+              <h3>{mk.doshaTitle}</h3>
             </div>
 
             <div className={`mob-dosha-box ${mangal.status !== 'Clear' ? 'is-alert' : 'is-safe'}`}>
               <div className="mob-dosha-title">
-                <strong>{isHi ? 'मंगल दोष' : 'Mangal Dosha'}</strong>
-                <span>{mangal.status === 'Clear' ? (isHi ? 'मुक्त' : 'Clear') : mangal.status}</span>
+                <strong>{mk.mangalDosha}</strong>
+                <span>{mangal.status === 'Clear' ? mk.clearStatus : trTerm(mangal.status, lang)}</span>
               </div>
               <p>{mangal.trigger}</p>
             </div>
 
             <div className={`mob-dosha-box ${kaalSarp.status !== 'Clear' ? 'is-alert' : 'is-safe'}`} style={{ marginTop: '10px' }}>
               <div className="mob-dosha-title">
-                <strong>{isHi ? 'कालसर्प दोष' : 'Kaal Sarp Dosha'}</strong>
-                <span>{kaalSarp.status === 'Clear' ? (isHi ? 'मुक्त' : 'Clear') : kaalSarp.status}</span>
+                <strong>{mk.kaalSarpDosha}</strong>
+                <span>{kaalSarp.status === 'Clear' ? mk.clearStatus : trTerm(kaalSarp.status, lang)}</span>
               </div>
               <p>{kaalSarp.trigger}</p>
             </div>
@@ -668,14 +671,14 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
           {/* Major Transits */}
           <div className="mob-section-card">
             <div className="mob-section-head">
-              <h3>{isHi ? 'चंद्र से प्रमुख गोचर' : 'Major Transits from Moon'}</h3>
+              <h3>{mk.majorTransits}</h3>
             </div>
             <div className="mob-transit-stack">
               {majorTransits.map((tr) => (
                 <div key={tr.planet} className="mob-transit-item">
                   <div className="mob-transit-head">
                     <strong>{trPlanet(tr.planet as any, lang)}</strong>
-                    <span>H{tr.houseFromMoon} · {tr.transitSign}</span>
+                    <span>H{tr.houseFromMoon} · {trTerm(tr.transitSign, lang)}</span>
                   </div>
                   <p>{tr.reading}</p>
                 </div>
@@ -687,11 +690,11 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
           <div className="mob-two-btn-row">
             <button type="button" className="mob-cta-secondary" onClick={() => onNavigate('multi-dasha')}>
               <Clock size={15} />
-              <span>{isHi ? 'दशा चक्र' : 'Full Dasha'}</span>
+              <span>{mk.fullDashaBtn}</span>
             </button>
             <button type="button" className="mob-cta-primary" onClick={() => onNavigate('predictions', 'parashara_interpretations')}>
               <Award size={15} />
-              <span>{isHi ? 'फलादेश पढ़ें' : 'Predictions'}</span>
+              <span>{mk.predictionsBtn}</span>
             </button>
           </div>
         </div>
@@ -701,7 +704,7 @@ export const MobileKundliScreen: React.FC<MobileKundliScreenProps> = ({
       <div className="mob-bottom-cta-strip">
         <button type="button" className="mob-cta-primary" style={{ width: '100%' }} onClick={onOpenBooklet}>
           <Layers size={16} />
-          <span>{isHi ? 'संपूर्ण जन्म पत्रिका PDF डाउनलोड करें' : 'Open Complete Birth Report (PDF)'}</span>
+          <span>{mk.openFullPdfBtn}</span>
         </button>
       </div>
     </div>

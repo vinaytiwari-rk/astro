@@ -4,7 +4,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { generatePredictionReport } from '../astro/predictions/engine';
-import { formatDateDmy } from '../astro/time';
+import { formatDateDmy, getLocalTodayIso } from '../astro/time';
 import type { ChartData, ChartStyle } from '../astro/types';
 import { localizePredictionReportHi } from '../i18n/hindiPredictions';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -194,7 +194,7 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
 }) => {
   const { lang, t } = useLanguage();
   const isHi = lang === 'hi';
-  const [targetDate, setTargetDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [targetDate, setTargetDate] = useState(() => getLocalTodayIso(chart.input.timezone));
   const [gocharRef, setGocharRef] = useState<'moon' | 'lagna'>('moon');
 
   // Internal fallback state if onSelectSubTab not provided

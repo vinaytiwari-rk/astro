@@ -35,7 +35,7 @@ import {
   computeBasicDetailsSheet,
   type BasicDetailRow,
 } from '../astro/higherVargas';
-import { formatDateDmy, formatDateTimeDmyAmPm, formatDms, formatOffsetString } from '../astro/time';
+import { formatDateDmy, formatDateTimeDmyAmPm, formatDms, formatEpochMsToLocalIso, formatOffsetString } from '../astro/time';
 import type {
   BirthInput,
   CalcSettings,
@@ -395,7 +395,7 @@ export const BasicsView: React.FC<BasicsViewProps> = ({
             {activeDashaSummary.maha && (
               <span
                 className="dasha-badge-pill is-maha"
-                title={`End: ${formatDateDmy(new Date(activeDashaSummary.maha.endMs).toISOString().split('T')[0])}`}
+                title={`End: ${formatDateDmy(formatEpochMsToLocalIso(activeDashaSummary.maha.endMs, chart.offsetMinutesUsed))}`}
               >
                 <strong>MD:</strong> {trPlanet(activeDashaSummary.maha.lord as PlanetId, lang)}
               </span>
@@ -403,7 +403,7 @@ export const BasicsView: React.FC<BasicsViewProps> = ({
             {activeDashaSummary.antar && (
               <span
                 className="dasha-badge-pill is-antar"
-                title={`End: ${formatDateDmy(new Date(activeDashaSummary.antar.endMs).toISOString().split('T')[0])}`}
+                title={`End: ${formatDateDmy(formatEpochMsToLocalIso(activeDashaSummary.antar.endMs, chart.offsetMinutesUsed))}`}
               >
                 <strong>AD:</strong> {trPlanet(activeDashaSummary.antar.lord as PlanetId, lang)}
               </span>
@@ -411,7 +411,7 @@ export const BasicsView: React.FC<BasicsViewProps> = ({
             {activeDashaSummary.pratyantar && (
               <span
                 className="dasha-badge-pill is-prat"
-                title={`End: ${formatDateDmy(new Date(activeDashaSummary.pratyantar.endMs).toISOString().split('T')[0])}`}
+                title={`End: ${formatDateDmy(formatEpochMsToLocalIso(activeDashaSummary.pratyantar.endMs, chart.offsetMinutesUsed))}`}
               >
                 <strong>PD:</strong> {trPlanet(activeDashaSummary.pratyantar.lord as PlanetId, lang)}
               </span>
@@ -419,7 +419,7 @@ export const BasicsView: React.FC<BasicsViewProps> = ({
             {activeDashaSummary.sookshma && (
               <span
                 className="dasha-badge-pill is-sookshma"
-                title={`End: ${formatDateDmy(new Date(activeDashaSummary.sookshma.endMs).toISOString().split('T')[0])}`}
+                title={`End: ${formatDateDmy(formatEpochMsToLocalIso(activeDashaSummary.sookshma.endMs, chart.offsetMinutesUsed))}`}
               >
                 <strong>SD:</strong> {trPlanet(activeDashaSummary.sookshma.lord as PlanetId, lang)}
               </span>
@@ -641,7 +641,7 @@ export const BasicsView: React.FC<BasicsViewProps> = ({
               </optgroup>
 
               <optgroup label={isHi ? 'विस्तृत एवं अचूक फलादेश (Predictions)' : 'Comprehensive In-Depth Predictions & Phala'}>
-                <option value="twelve_planets">{isHi ? 'द्वादश ग्रह विस्तृत घटना फलादेश (9 वैदिक + 3 बाह्य ग्रह: हर्षल, नेपच्यून, प्लूटो)' : '12 Planets Detailed Event Predictions (Sun to Pluto)'}</option>
+                <option value="twelve_planets">{isHi ? 'द्वादश ग्रह विस्तृत घटना फलादेश (9 वैदिक + 3 बाह्य ग्रह: अरुण, वरुण, यम)' : '12 Planets Detailed Event Predictions (Sun to Pluto)'}</option>
                 <option value="yogas">{isHi ? 'सक्रिय शास्त्रीय योग व ग्रह युति (1,001 शास्त्रीय योग व युति फल)' : '1,001 Classical Yogas & Conjunctions (Full Corpus)'}</option>
                 <option value="deep_predictions">{isHi ? 'विस्तृत समग्र जीवन फलादेश (व्यक्तित्व, धन, करियर, विवाह)' : 'Comprehensive Detailed Life Predictions (All Spheres)'}</option>
                 <option value="timeline">{isHi ? '120-वर्षीय जीवन घटनाक्रम रेखा व आयु मील के पत्थर' : '120-Year Complete Life Events Timeline & Milestones'}</option>

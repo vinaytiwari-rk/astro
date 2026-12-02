@@ -7,7 +7,7 @@ import {
 import { expandSookshmaDasha, findActiveDashaPath } from '../astro/dasha';
 import { predictDashaDetail } from '../astro/predictions/dashaPrashna';
 import { evaluateParamayusStatus } from '../astro/predictions/paramayus';
-import { formatDateDmy, formatLocalDateTimeFromUtc } from '../astro/time';
+import { formatDateDmy, formatLocalDateTimeFromUtc, getLocalTodayIso } from '../astro/time';
 import type { ChartData, DashaPeriod } from '../astro/types';
 import {
   localizeAdvancedDashasHi,
@@ -67,7 +67,7 @@ export const DashaView: React.FC<DashaViewProps> = ({ chart, requestedSystem }) 
       setSystem(id);
     }
   }, [requestedSystem?.nonce, requestedSystem?.id]);
-  const [queryDate, setQueryDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [queryDate, setQueryDate] = useState(() => getLocalTodayIso(chart.input.timezone));
 
   const queryMs = useMemo(() => {
     const parsed = Date.parse(`${queryDate}T12:00:00Z`);

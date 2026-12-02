@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { computeCombinedEventPredictions } from '../../astro/research/combinedEventPredictionEngine';
+import { getLocalTodayIso } from '../../astro/time';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet } from '../../i18n/translations';
@@ -27,7 +28,7 @@ export const CombinedEventPredictionView: React.FC<
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
-  const [targetDate, setTargetDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [targetDate, setTargetDate] = useState<string>(() => getLocalTodayIso(chart.input.timezone));
   const [expandedExplanationId, setExpandedExplanationId] = useState<string>('career_change');
 
   const report = useMemo(

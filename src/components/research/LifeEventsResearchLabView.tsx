@@ -15,6 +15,7 @@ import {
   type LifeEventCategory,
   type LoggedLifeEvent,
 } from '../../astro/research/lifeEventsResearchLab';
+import { getLocalTodayIso } from '../../astro/time';
 import type { BirthInput, ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet } from '../../i18n/translations';
@@ -75,7 +76,7 @@ export const LifeEventsResearchLabView: React.FC<
 
   const [category, setCategory] = useState<LifeEventCategory>('job_switch');
   const [title, setTitle] = useState<string>('');
-  const [dateIso, setDateIso] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [dateIso, setDateIso] = useState<string>(() => getLocalTodayIso(activeInput.timezone));
   const [notes, setNotes] = useState<string>('');
 
   const summary = useMemo(

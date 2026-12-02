@@ -34,7 +34,7 @@ import {
   computeMonthlyPanchang,
 } from '../astro/vedicUtilities';
 import { evaluateParamayusStatus } from '../astro/predictions/paramayus';
-import { formatDateDmy } from '../astro/time';
+import { formatDateDmy, getLocalTodayIso } from '../astro/time';
 import type { BirthInput, CalcSettings, ChartData } from '../astro/types';
 import {
   localizeAvasthasHi,
@@ -101,7 +101,7 @@ export const ToolsSuiteView: React.FC<ToolsSuiteViewProps> = ({
   }, [requestedSubTab?.nonce, requestedSubTab?.id]);
 
   // Pancha Pakshi & Deep Panchang Date/Time/System controls
-  const [pakshiDate, setPakshiDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [pakshiDate, setPakshiDate] = useState(() => getLocalTodayIso(chart.input.timezone));
   const [pakshiTime, setPakshiTime] = useState(() => {
     const d = new Date();
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -176,7 +176,7 @@ export const ToolsSuiteView: React.FC<ToolsSuiteViewProps> = ({
 
   // Muhurta Finder state
   const [purpose, setPurpose] = useState<MuhurtaPurpose>('marriage');
-  const [muhurtaStart, setMuhurtaStart] = useState(() => new Date().toISOString().slice(0, 10));
+  const [muhurtaStart, setMuhurtaStart] = useState(() => getLocalTodayIso(chart.input.timezone));
   const [scanDays, setScanDays] = useState<number>(45);
   const rawMuhurtaResults = useMemo(
     () => (paramayus.exceeded ? [] : findAuspiciousMuhurtas(chart, purpose, muhurtaStart, scanDays)),
@@ -188,7 +188,7 @@ export const ToolsSuiteView: React.FC<ToolsSuiteViewProps> = ({
   );
 
   // 10-Year Transit & Eclipse Calendar
-  const [calStart] = useState(() => new Date().toISOString().slice(0, 10));
+  const [calStart] = useState(() => getLocalTodayIso(chart.input.timezone));
   const rawCalendarReport = useMemo(
     () =>
       paramayus.exceeded

@@ -32,7 +32,7 @@ import {
   type FeedSignHoroscope,
 } from '../astro/externalHoroscopeFeeds';
 import { evaluateParamayusStatus } from '../astro/predictions/paramayus';
-import { formatDateDmy } from '../astro/time';
+import { formatDateDmy, getLocalTodayIso } from '../astro/time';
 import type { ChartData } from '../astro/types';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trPlanet, trSign, trTerm } from '../i18n/translations';
@@ -77,7 +77,7 @@ export const AstroSageToolsView: React.FC<AstroSageToolsViewProps> = ({ chart, r
 
   // Rashifal state
   const natalMoonSign = chart.planets.find((p) => p.id === 'Moon')!.signIndex;
-  const [rashiDate, setRashiDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [rashiDate, setRashiDate] = useState(() => getLocalTodayIso(chart.input.timezone));
   const [rashiPeriod, setRashiPeriod] = useState<RashifalPeriod>('daily');
   const [selectedRashi, setSelectedRashi] = useState<number>(natalMoonSign);
   useEffect(() => {

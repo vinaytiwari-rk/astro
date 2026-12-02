@@ -3,7 +3,7 @@ import { calculateChart } from '../calculator';
 import { SEVEN_PLANETS, SIGNS } from '../constants';
 import { expandSookshmaDasha, findActiveDashaPath } from '../dasha';
 import { computeDeepGochar, type DeepGocharReport } from '../predictions/gocharDeep';
-import { formatDateDmy, resolveUtcFromBirth } from '../time';
+import { addDaysToIsoDate, formatDateDmy, formatEpochMsToLocalIso, getLocalTodayIso } from '../time';
 import type { ChartData, DashaPeriod, NineGrahaId, SevenPlanetId } from '../types';
 import { resolveIsoTargetMs } from './combinedEventPredictionEngine';
 
@@ -64,7 +64,7 @@ export function buildDashaTransitLabReport(
   const iso =
     targetDateIso && /^\d{4}-\d{2}-\d{2}$/.test(targetDateIso)
       ? targetDateIso
-      : new Date().toISOString().slice(0, 10);
+      : getLocalTodayIso(chart.input.timezone);
   const cleanTime = /^\d{2}:\d{2}:\d{2}$/.test(targetTimeStr) ? targetTimeStr : '12:00:00';
 
   const rawTargetMs = resolveIsoTargetMs(iso, chart.offsetMinutesUsed);
@@ -98,8 +98,8 @@ export function buildDashaTransitLabReport(
 
   const fmtSpan = (p?: { startMs: number; endMs: number } | null) => {
     if (!p) return '—';
-    const s = new Date(p.startMs + shiftFromDashaCycleMs).toISOString().slice(0, 10);
-    const e = new Date(p.endMs + shiftFromDashaCycleMs).toISOString().slice(0, 10);
+    const s = formatEpochMsToLocalIso(p.startMs + shiftFromDashaCycleMs, chart.offsetMinutesUsed);
+    const e = formatEpochMsToLocalIso(p.endMs + shiftFromDashaCycleMs, chart.offsetMinutesUsed);
     return `${formatDateDmy(s)} → ${formatDateDmy(e)}`;
   };
 
@@ -151,7 +151,7 @@ export function buildDashaTransitLabReport(
     if (md.endMs >= targetMs && md.endMs <= horizonEndMs && chart.vimshottari[i + 1]) {
       upcomingDashaTransitions.push({
         tier: 'Mahadasha',
-        transitionDate: formatDateDmy(new Date(md.endMs + shiftFromDashaCycleMs).toISOString().slice(0, 10)),
+        transitionDate: formatDateDmy(formatEpochMsToLocalIso(md.endMs + shiftFromDashaCycleMs, chart.offsetMinutesUsed)),
         daysFromTarget: Math.round((md.endMs - targetMs) / 86_400_000),
         fromLord: String(md.lord),
         toLord: String(chart.vimshottari[i + 1].lord),
@@ -165,7 +165,7 @@ export function buildDashaTransitLabReport(
         if (nextAd) {
           upcomingDashaTransitions.push({
             tier: 'Antardasha',
-            transitionDate: formatDateDmy(new Date(ad.endMs + shiftFromDashaCycleMs).toISOString().slice(0, 10)),
+            transitionDate: formatDateDmy(formatEpochMsToLocalIso(ad.endMs + shiftFromDashaCycleMs, chart.offsetMinutesUsed)),
             daysFromTarget: Math.round((ad.endMs - targetMs) / 86_400_000),
             fromLord: `${md.lord}-${ad.lord}`,
             toLord: `${ads[j + 1] ? md.lord : chart.vimshottari[i + 1]?.lord}-${nextAd.lord}`,
@@ -180,7 +180,7 @@ export function buildDashaTransitLabReport(
           if (nextPd) {
             upcomingDashaTransitions.push({
               tier: 'Pratyantardasha',
-              transitionDate: formatDateDmy(new Date(pd.endMs + shiftFromDashaCycleMs).toISOString().slice(0, 10)),
+              transitionDate: formatDateDmy(formatEpochMsToLocalIso(pd.endMs + shiftFromDashaCycleMs, chart.offsetMinutesUsed)),
               daysFromTarget: Math.round((pd.endMs - targetMs) / 86_400_000),
               fromLord: `${ad.lord}-${pd.lord}`,
               toLord: `${pds[k + 1] ? ad.lord : ads[j + 1]?.lord}-${nextPd.lord}`,
@@ -204,13 +204,10 @@ export function buildDashaTransitLabReport(
 
   // Scan 360 days from iso at 5-day resolution for Rashi Ingresses & Vakri/Margi flips
   const planetaryTransitions12M: PlanetaryMotionTransition[] = [];
-  const startUtc = resolveUtcFromBirth(iso, '12:00:00', chart.input.timezone, chart.input.utcOffsetMinutes).utcMs;
 
   let prevSnapshot = rebuiltSnapshotChart;
   for (let dayOffset = 5; dayOffset <= 365; dayOffset += 5) {
-    const stepDateIso = new Date(startUtc + dayOffset * 86_400_000 + chart.offsetMinutesUsed * 60_000)
-      .toISOString()
-      .slice(0, 10);
+    const stepDateIso = addDaysToIsoDate(iso, dayOffset);
     const currSnapshot = calculateChart(
       { ...chart.input, date: stepDateIso, time: '12:00:00' },
       chart.settings

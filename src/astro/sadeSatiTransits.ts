@@ -8,6 +8,7 @@
  */
 
 import { ChartData, NineGrahaId } from './types';
+import { formatEpochMsToLocalIso } from './time';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -187,7 +188,7 @@ function allSaturnEntries(
 }
 
 function msToIsoDate(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10);
+  return formatEpochMsToLocalIso(ms);
 }
 
 function clampMs(ms: number, min: number, max: number): number {

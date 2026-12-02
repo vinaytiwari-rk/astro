@@ -160,7 +160,80 @@ export function resolveUtcFromBirth(
   }
 
   const offsetMinutes = Math.round(((finalWall - guessUtcMs) / 60_000) * 100) / 100;
-  return { utcMs: guessUtcMs, offsetMinutes };
+  return {
+    utcMs: guessUtcMs,
+    offsetMinutes,
+  };
+}
+
+/**
+ * Formats a Date in the runtime's local calendar timezone as YYYY-MM-DD
+ * without shifting across midnight to UTC.
+ */
+export function formatLocalIsoDate(date: Date = new Date()): string {
+  if (Number.isNaN(date.getTime())) return '';
+  const yyyy = String(date.getFullYear()).padStart(4, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+/**
+ * Returns today's calendar date (YYYY-MM-DD) in the specified IANA timeZone
+ * (e.g. 'Asia/Kolkata'), or the runtime local calendar timezone when omitted
+ * or invalid.
+ */
+export function getLocalTodayIso(timeZone?: string, now: Date = new Date()): string {
+  if (timeZone && timeZone.trim()) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: timeZone.trim(),
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(now);
+      const map: Record<string, string> = {};
+      for (const p of parts) {
+        if (p.type !== 'literal') map[p.type] = p.value;
+      }
+      if (map.year && map.month && map.day) {
+        return `${map.year.padStart(4, '0')}-${map.month.padStart(2, '0')}-${map.day.padStart(2, '0')}`;
+      }
+    } catch {
+      // Fall back to runtime local date if IANA timeZone is unsupported
+    }
+  }
+  return formatLocalIsoDate(now);
+}
+
+/**
+ * Converts a UTC epoch timestamp (ms) into YYYY-MM-DD using an explicit
+ * timezone offset in minutes (e.g. +330 for IST) when available, or runtime local time.
+ */
+export function formatEpochMsToLocalIso(epochMs: number, offsetMinutes?: number): string {
+  if (!Number.isFinite(epochMs)) return '';
+  if (typeof offsetMinutes === 'number' && Number.isFinite(offsetMinutes)) {
+    const shifted = new Date(epochMs + offsetMinutes * 60_000);
+    const yyyy = String(shifted.getUTCFullYear()).padStart(4, '0');
+    const mm = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(shifted.getUTCDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  return formatLocalIsoDate(new Date(epochMs));
+}
+
+/**
+ * Adds whole calendar days to a civil YYYY-MM-DD date cleanly in UTC civil arithmetic
+ * (immune to local DST 23h/25h days).
+ */
+export function addDaysToIsoDate(isoDate: string, deltaDays: number): string {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(isoDate.trim());
+  if (!m) return isoDate;
+  const d = new Date(Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10) + deltaDays));
+  const yyyy = String(d.getUTCFullYear()).padStart(4, '0');
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
 }
 
 export function getIanaOffsetMinutes(dateStr: string, timeStr: string, timezone: string): number {

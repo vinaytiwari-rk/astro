@@ -119,7 +119,7 @@ export function getDashaCombinationInsight(
     healthHi = 'पित्त प्रकोप, उदर विकार, सिरदर्द एवं मानसिक व्यग्रता के कारण अनिद्रा की संभावना।';
     realityEn = 'Unvarnished Truth: Compromise and patience are your only shields; aggressive confrontation during this phase will only lead to legal or financial injury.';
     realityHi = 'कड़वी सच्चाई: इस अवधि में उग्र प्रतिक्रिया या अहंकार विनाशकारी सिद्ध होगा; मौन, कूटनीति और कानूनी सावधानी ही रक्षा करेगी।';
-    remedyEn = 'Recite Maha Mrityunjaya Mantra 108 times daily and donate black sesame or mustard oil on Saturdays.',
+    remedyEn = 'Recite Maha Mrityunjaya Mantra 108 times daily and donate black sesame or mustard oil on Saturdays.';
     remedyHi = 'प्रतिदिन 108 बार महामृत्युंजय मंत्र का जप करें तथा शनिवार को काले तिल व सरसों के तेल का दान करें।';
   } else if (axis === '2/12 (Dvi-Dwadasha)') {
     generalEn = `${mdLord} and ${adLord} stand in a 2/12 Dvi-Dwadasha relationship, driving substantial expenses, distant relocation, or severance of outdated commitments.`;
@@ -132,7 +132,7 @@ export function getDashaCombinationInsight(
     healthHi = 'नेत्र विकार, अनिद्रा, तथा पैरों व जोड़ों में थकान या दर्द का अनुभव।';
     realityEn = 'Unvarnished Truth: Do not lend money to relatives or acquaintances during this phase, as recovery is virtually impossible.';
     realityHi = 'कड़वी सच्चाई: इस अवधि में किसी भी निकट संबंधी या मित्र को कर्ज न दें, अन्यथा धन की वापसी असंभव हो जाएगी।';
-    remedyEn = 'Donate food grains to the underprivileged and chant Gayatri Mantra at dawn.',
+    remedyEn = 'Donate food grains to the underprivileged and chant Gayatri Mantra at dawn.';
     remedyHi = 'जरूरतमंदों को अन्न का दान करें तथा प्रातः काल गायत्री मंत्र का एक माला जप करें।';
   } else if (axis === '5/9 (Navapanchama)') {
     generalEn = `${mdLord} and ${adLord} form the supreme Navapanchama (5/9) fortune trine, unlocking divine protection, auspicious ceremonies, and creative breakthroughs.`;
@@ -145,7 +145,7 @@ export function getDashaCombinationInsight(
     healthHi = 'उत्कृष्ट शारीरिक ऊर्जा, मानसिक प्रसन्नता तथा पुराने रोगों से मुक्ति का शुभ काल।';
     realityEn = 'Unvarnished Truth: Complacency is the only danger; do not let good fortune make you arrogant or lazy.';
     realityHi = 'कड़वी सच्चाई: इस शुभ काल में आलस्य या अहंकार से बचें; भाग्य का लाभ उठाकर भविष्य की नींव मजबूत करें।';
-    remedyEn = 'Offer yellow flowers to Lord Vishnu or perform Rudrabhishek with sugarcane juice.',
+    remedyEn = 'Offer yellow flowers to Lord Vishnu or perform Rudrabhishek with sugarcane juice.';
     remedyHi = 'भगवान विष्णु को पीले पुष्प अर्पित करें अथवा गन्ने के रस से शिवलिंग का अभिषेक करें।';
   } else if (axis === '3/11 (Labha)') {
     generalEn = `${mdLord} and ${adLord} form the dynamic 3/11 Upachaya axis, where relentless personal courage directly translates into substantial material rewards.`;
@@ -158,7 +158,7 @@ export function getDashaCombinationInsight(
     healthHi = 'उच्च शारीरिक स्फूर्ति एवं पराक्रम; कंधे या कंठ में हल्की थकावट संभव।';
     realityEn = 'Unvarnished Truth: Nothing comes on a silver platter here; every rupee earned will demand sweat and strategic planning.';
     realityHi = 'कड़वी सच्चाई: यहां बिना कर्म के कुछ नहीं मिलेगा; हर सफलता आपके कठोर परिश्रम और रणनीति पर निर्भर करेगी।';
-    remedyEn = 'Recite Hanuman Chalisa or Aditya Hridaya Stotra to preserve unbroken stamina.',
+    remedyEn = 'Recite Hanuman Chalisa or Aditya Hridaya Stotra to preserve unbroken stamina.';
     remedyHi = 'नित्य हनुमान चालीसा अथवा आदित्य हृदय स्तोत्र का पाठ कर अपने पराक्रम को बनाए रखें।';
   } else if (axis === '4/10 (Kendra)') {
     generalEn = `${mdLord} and ${adLord} hold an authoritative 4/10 Kendra axis, balancing domestic duties with extensive professional status and public responsibility.`;
@@ -171,7 +171,7 @@ export function getDashaCombinationInsight(
     healthHi = 'कार्य के अत्यधिक दबाव के कारण रक्तचाप में उतार-चढ़ाव एवं मानसिक थकान से बचाव रखें।';
     realityEn = 'Unvarnished Truth: Work-life balance will severely tilt toward public obligations; home members may complain of emotional neglect.';
     realityHi = 'कड़वी सच्चाई: पारिवारिक जीवन की उपेक्षा हो सकती है; परिजनों की शिकायतों को धैर्य से सुलझाना होगा।';
-    remedyEn = 'Feed cows with green fodder on Wednesdays and respect maternal elders.',
+    remedyEn = 'Feed cows with green fodder on Wednesdays and respect maternal elders.';
     remedyHi = 'गौमाता को हरा चारा खिलाएं तथा माता व बुजुर्गों का नित्य चरण स्पर्श कर आशीर्वाद लें।';
   } else if (axis === '1/7 (Samasaptaka)') {
     generalEn = `${mdLord} and ${adLord} gaze at each other in a direct 1/7 Samasaptaka polarity, thrusting partnerships, marriage, and public visibility into sharp focus.`;
@@ -180,11 +180,11 @@ export function getDashaCombinationInsight(
     careerHi = 'साझेदारी में व्यापारिक विस्तार, ग्राहकों के साथ मजबूत संबंध, तथा जन-समूह के बीच प्रतिष्ठा।';
     wealthEn = 'Financial gains shared with spouse or business partner; legal agreements must be rigorously drafted.';
     wealthHi = 'साझेदारों या जीवनसाथी के सहयोग से धनोपार्जन; अनुबंधों में पारदर्शिता बनाए रखना अनिवार्य है।';
-    healthEn = 'Vulnerabilities in reproductive or urinary systems; drink ample pure water.',
+    healthEn = 'Vulnerabilities in reproductive or urinary systems; drink ample pure water.';
     healthHi = 'मूत्र या जननांग संबंधी संवेदनशीलता; जल का पर्याप्त सेवन करें और स्वच्छता का ध्यान रखें।';
-    realityEn = 'Unvarnished Truth: You cannot run this show solo; either learn to share the spotlight or prepare for bitter friction with partners.',
+    realityEn = 'Unvarnished Truth: You cannot run this show solo; either learn to share the spotlight or prepare for bitter friction with partners.';
     realityHi = 'कड़वी सच्चाई: आप अकेले सब कुछ नहीं चला सकते; सहयोगियों को सम्मान दें अन्यथा साझेदारी में दरार आ जाएगी।';
-    remedyEn = 'Light a pure ghee lamp before Goddess Lakshmi and chant Sri Suktam on Fridays.',
+    remedyEn = 'Light a pure ghee lamp before Goddess Lakshmi and chant Sri Suktam on Fridays.';
     remedyHi = 'शुक्रवार को संध्या काल में मां लक्ष्मी के समक्ष गाय के घी का दीपक प्रज्वलित कर श्रीसूक्त का पाठ करें।';
   } else {
     // 1/1 Yuti
@@ -196,9 +196,9 @@ export function getDashaCombinationInsight(
     wealthHi = 'व्यक्तिगत प्रतिभा और कौशल से सीधा धनोपार्जन; दूसरों पर निर्भरता समाप्त होगी।';
     healthEn = 'Headaches, high energy surges, and periodic physical burnout if rest is neglected.';
     healthHi = 'अत्यधिक मानसिक सक्रियता के कारण सिर में भारीपन; पर्याप्त विश्राम लेना अनिवार्य है।';
-    realityEn = 'Unvarnished Truth: Tunnel vision can blind you to peripheral opportunities; step back periodically to see the wider horizon.',
+    realityEn = 'Unvarnished Truth: Tunnel vision can blind you to peripheral opportunities; step back periodically to see the wider horizon.';
     realityHi = 'कड़वी सच्चाई: अत्यधिक एकाग्रता से अन्य महत्वपूर्ण अवसर छूट सकते हैं; समय-समय पर समग्र स्थिति का पुनरावलोकन करें।';
-    remedyEn = 'Meditate for 15 minutes at dawn and practice Pranayama to balance the vital currents.',
+    remedyEn = 'Meditate for 15 minutes at dawn and practice Pranayama to balance the vital currents.';
     remedyHi = 'नित्य प्रातःकाल 15 मिनट ध्यान और प्राणायाम करें जिससे ग्रहीय ऊर्जा संतुलित रहे।';
   }
 

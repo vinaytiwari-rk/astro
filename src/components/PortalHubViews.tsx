@@ -24,7 +24,7 @@ import {
 } from '../astro/mysticAndHealing';
 import { computeNameNumber, computeNumerologyReport } from '../astro/numerology';
 import { evaluateParamayusStatus } from '../astro/predictions/paramayus';
-import { formatDateDmy, formatDms } from '../astro/time';
+import { formatDateDmy, formatDms, getLocalTodayIso } from '../astro/time';
 import type { AyanamsaId, BirthInput, CalcSettings, ChartData, SevenPlanetId } from '../astro/types';
 import { computeChineseHoroscope, computeShivaSwarodaya } from '../astro/vedicUtilities';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -133,7 +133,7 @@ export const PortalHubViews: React.FC<PortalHubViewsProps> = ({
   }, [partnerNameA, partnerDateA, partnerNameB, partnerDateB]);
 
   // Swarodaya state
-  const [swaraDate, setSwaraDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [swaraDate, setSwaraDate] = useState(() => getLocalTodayIso(baseInput.timezone));
   const [swaraTime, setSwaraTime] = useState(() => {
     const d = new Date();
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:00`;
@@ -219,14 +219,14 @@ export const PortalHubViews: React.FC<PortalHubViewsProps> = ({
         <div className="subtab-bar">
           {(
             [
-              ['calculators', isHi ? 'कैलकुलेटर हब' : 'Calculators', <Calculator size={13} />],
-              ['healing', isHi ? 'आरोग्य व चिकित्सा (9)' : 'Healing & Wellness', <Heart size={13} />],
-              ['swarodaya', isHi ? 'शिव स्वरोदय' : 'Swarodaya', <Wind size={13} />],
-              ['chinese', isHi ? 'चाइनीज राशिफल' : 'Chinese Astrology', <Moon size={13} />],
-              ['palmistry', isHi ? 'हस्तरेखा (सामुद्रिक)' : 'Palmistry (Mounts)', <Hand size={13} />],
-              ['prayers', isHi ? 'मंत्र, चालीसा व आरती' : 'Mantra · Chalisa · Aarti', <Flame size={13} />],
-              ['prashnavali', isHi ? 'रामशलाका व प्रश्नावली' : 'Ramshalaka & Oracles', <Sparkles size={13} />],
-              ['reference', isHi ? 'ज्योतिष ज्ञान (ग्रह/राशि)' : 'Learn · Planets · Naks', <BookOpen size={13} />],
+              ['calculators', isHi ? 'कैलकुलेटर हब' : 'Calculators', <Calculator key="i-calc" size={13} />],
+              ['healing', isHi ? 'आरोग्य व चिकित्सा (9)' : 'Healing & Wellness', <Heart key="i-heal" size={13} />],
+              ['swarodaya', isHi ? 'शिव स्वरोदय' : 'Swarodaya', <Wind key="i-swara" size={13} />],
+              ['chinese', isHi ? 'चाइनीज राशिफल' : 'Chinese Astrology', <Moon key="i-chin" size={13} />],
+              ['palmistry', isHi ? 'हस्तरेखा (सामुद्रिक)' : 'Palmistry (Mounts)', <Hand key="i-palm" size={13} />],
+              ['prayers', isHi ? 'मंत्र, चालीसा व आरती' : 'Mantra · Chalisa · Aarti', <Flame key="i-pray" size={13} />],
+              ['prashnavali', isHi ? 'रामशलाका व प्रश्नावली' : 'Ramshalaka & Oracles', <Sparkles key="i-prash" size={13} />],
+              ['reference', isHi ? 'ज्योतिष ज्ञान (ग्रह/राशि)' : 'Learn · Planets · Naks', <BookOpen key="i-ref" size={13} />],
             ] as Array<[HubMode, string, React.ReactNode]>
           ).map(([id, lbl, icon]) => (
             <button

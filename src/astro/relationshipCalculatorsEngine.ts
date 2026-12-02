@@ -139,19 +139,22 @@ export function getNamaRashiFromName(name: string): NamaRashiProfile {
   const clean = name.trim();
   const lower = clean.toLowerCase();
 
-  // 1. Devanagari first letter matching
-  if (/^[अआचचुचेचोलालीलूलेलो]/.test(clean)) return makeRashiProfile(0, 'Ashwini', 'Mars', 'मंगल');
-  if (/^[इईउऊएऐओवावीवूवेवोब]/.test(clean)) return makeRashiProfile(1, 'Rohini', 'Venus', 'शुक्र');
-  if (/^[ककाकीकूघछकेकोहा]/.test(clean)) return makeRashiProfile(2, 'Ardra', 'Mercury', 'बुध');
-  if (/^[हीहूहेहोडडाडीडूडेडो]/.test(clean)) return makeRashiProfile(3, 'Pushya', 'Moon', 'चंद्र');
-  if (/^[ममामीमूमेमोटटाटीटूटे]/.test(clean)) return makeRashiProfile(4, 'Magha', 'Sun', 'सूर्य');
-  if (/^[टोपापीपूषणठपेपो]/.test(clean)) return makeRashiProfile(5, 'Hasta', 'Mercury', 'बुध');
-  if (/^[ररारीरूरेरोततातीतूते]/.test(clean)) return makeRashiProfile(6, 'Chitra', 'Venus', 'शुक्र');
-  if (/^[तोनानीनूनेनोययायीयू]/.test(clean)) return makeRashiProfile(7, 'Anuradha', 'Mars', 'मंगल');
-  if (/^[येयोभभाभीभूधधाफफाढाभे]/.test(clean)) return makeRashiProfile(8, 'Mula', 'Jupiter', 'बृहस्पति');
-  if (/^[भोजाजीखखीखूखेखोगगागी]/.test(clean)) return makeRashiProfile(9, 'Shravana', 'Saturn', 'शनि');
-  if (/^[गूगेगोससासीसूसोदा]/.test(clean)) return makeRashiProfile(10, 'Shatabhisha', 'Saturn', 'शनि');
-  if (/^[दीदूथझञदेदोचाची]/.test(clean)) return makeRashiProfile(11, 'Revati', 'Jupiter', 'बृहस्पति');
+  // 1. Devanagari first syllable matching (multi-codepoint syllables matched longest-first cleanly)
+  const devMatch = (prefixes: string[]) =>
+    prefixes.slice().sort((a, b) => b.length - a.length).some((p) => clean.startsWith(p));
+
+  if (devMatch(['चु', 'चे', 'चो', 'ला', 'ली', 'लू', 'ले', 'लो', 'अ', 'आ'])) return makeRashiProfile(0, 'Ashwini', 'Mars', 'मंगल');
+  if (devMatch(['वा', 'वी', 'वू', 'वे', 'वो', 'इ', 'ई', 'उ', 'ऊ', 'ए', 'ऐ', 'ओ', 'ब'])) return makeRashiProfile(1, 'Rohini', 'Venus', 'शुक्र');
+  if (devMatch(['का', 'की', 'कू', 'के', 'को', 'हा', 'क', 'घ', 'छ'])) return makeRashiProfile(2, 'Ardra', 'Mercury', 'बुध');
+  if (devMatch(['ही', 'हू', 'हे', 'हो', 'डा', 'डी', 'डू', 'डे', 'डो', 'ड'])) return makeRashiProfile(3, 'Pushya', 'Moon', 'चंद्र');
+  if (devMatch(['मा', 'मी', 'मू', 'मे', 'मो', 'टा', 'टी', 'टू', 'टे', 'म', 'ट'])) return makeRashiProfile(4, 'Magha', 'Sun', 'सूर्य');
+  if (devMatch(['टो', 'पा', 'पी', 'पू', 'पे', 'पो', 'ष', 'ण', 'ठ'])) return makeRashiProfile(5, 'Hasta', 'Mercury', 'बुध');
+  if (devMatch(['रा', 'री', 'रू', 'रे', 'रो', 'ता', 'ती', 'तू', 'ते', 'र', 'त'])) return makeRashiProfile(6, 'Chitra', 'Venus', 'शुक्र');
+  if (devMatch(['तो', 'ना', 'नी', 'नू', 'ने', 'नो', 'या', 'यी', 'यू', 'य'])) return makeRashiProfile(7, 'Anuradha', 'Mars', 'मंगल');
+  if (devMatch(['ये', 'यो', 'भा', 'भी', 'भू', 'धा', 'फा', 'भे', 'भ', 'ध', 'फ', 'ढ'])) return makeRashiProfile(8, 'Mula', 'Jupiter', 'बृहस्पति');
+  if (devMatch(['भो', 'जा', 'जी', 'खी', 'खू', 'खे', 'खो', 'गा', 'गी', 'ख'])) return makeRashiProfile(9, 'Shravana', 'Saturn', 'शनि');
+  if (devMatch(['गू', 'गे', 'गो', 'सा', 'सी', 'सू', 'सो', 'दा', 'स'])) return makeRashiProfile(10, 'Shatabhisha', 'Saturn', 'शनि');
+  if (devMatch(['दी', 'दू', 'दे', 'दो', 'चा', 'ची', 'थ', 'झ', 'ञ'])) return makeRashiProfile(11, 'Revati', 'Jupiter', 'बृहस्पति');
 
   // 2. Roman / Latin Alphabet Parsing
   if (lower.startsWith('ch') || lower.startsWith('l') || lower.startsWith('a')) return makeRashiProfile(0, 'Ashwini', 'Mars', 'मंगल');

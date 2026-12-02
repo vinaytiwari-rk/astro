@@ -24,7 +24,7 @@ import { calculateChart } from '../../astro/calculator';
 import { SIGNS } from '../../astro/constants';
 import { computeDailyChoghadiyaAndGowri } from '../../astro/panchangExtra';
 import { computeRashifalReport, type RashiForecastItem } from '../../astro/rashifalBabyRudraksha';
-import { formatDateDmy, formatDateTimeDmyAmPm } from '../../astro/time';
+import { formatDateDmy, formatDateTimeDmyAmPm, formatEpochMsToLocalIso } from '../../astro/time';
 import type { BirthInput, CalcSettings, ChartData } from '../../astro/types';
 import type { CityEntry } from '../../data/cities';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -73,8 +73,9 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
   onApplyBirthInput,
   onCreateNewProfile,
 }) => {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const isHi = lang === 'hi';
+  const mh = t.mobileHome;
 
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickForm, setQuickForm] = useState<BirthInput>(() => ({
@@ -107,7 +108,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
     e.preventDefault();
     const finalInput: BirthInput = {
       ...quickForm,
-      name: quickForm.name.trim() || (isHi ? 'नवीन जातक' : 'New Native'),
+      name: quickForm.name.trim() || mh.newNative,
     };
     if (onCreateNewProfile) {
       onCreateNewProfile(finalInput);
@@ -212,7 +213,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
     {
       id: 'kundli',
       view: 'vedic-horoscope',
-      label: isHi ? 'कुंडली' : 'Kundli',
+      label: mh.tools.kundli,
       icon: <Compass size={22} strokeWidth={1.9} />,
       gradient: 'linear-gradient(135deg, #d97706 0%, #92400e 100%)',
       glow: 'rgba(217, 119, 6, 0.28)',
@@ -220,7 +221,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
     {
       id: 'dasha',
       view: 'multi-dasha',
-      label: isHi ? 'दशाएं' : 'Dashas',
+      label: mh.tools.dasha,
       icon: <Clock size={22} strokeWidth={1.9} />,
       gradient: 'linear-gradient(135deg, #0284c7 0%, #1e40af 100%)',
       glow: 'rgba(2, 132, 199, 0.28)',
@@ -229,7 +230,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       id: 'predictions',
       view: 'predictions',
       sub: 'parashara_interpretations',
-      label: isHi ? 'फलादेश' : 'Predict',
+      label: mh.tools.predictions,
       icon: <Zap size={22} strokeWidth={1.9} />,
       gradient: 'linear-gradient(135deg, #f59e0b 0%, #b45309 100%)',
       glow: 'rgba(245, 158, 11, 0.28)',
@@ -237,7 +238,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
     {
       id: 'milan',
       view: 'marriage-matching',
-      label: isHi ? 'मिलान' : 'Match',
+      label: mh.tools.milan,
       icon: <Heart size={22} strokeWidth={1.9} />,
       gradient: 'linear-gradient(135deg, #e11d48 0%, #9f1239 100%)',
       glow: 'rgba(225, 29, 72, 0.26)',
@@ -245,7 +246,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
     {
       id: 'panchang',
       view: 'daily-panchanga',
-      label: isHi ? 'पंचांग' : 'Panchang',
+      label: mh.tools.panchang,
       icon: <Calendar size={22} strokeWidth={1.9} />,
       gradient: 'linear-gradient(135deg, #059669 0%, #065f46 100%)',
       glow: 'rgba(5, 150, 105, 0.26)',
@@ -253,7 +254,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
     {
       id: 'varshaphal',
       view: 'varshaphala',
-      label: isHi ? 'वर्षफल' : 'Varshaphal',
+      label: mh.tools.varshaphal,
       icon: <Sun size={22} strokeWidth={1.9} />,
       gradient: 'linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%)',
       glow: 'rgba(124, 58, 237, 0.26)',
@@ -261,7 +262,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
     {
       id: 'remedies',
       view: 'holistic-remedies',
-      label: isHi ? 'उपाय व रत्न' : 'Remedies',
+      label: mh.tools.remedies,
       icon: <Flame size={22} strokeWidth={1.9} />,
       gradient: 'linear-gradient(135deg, #ea580c 0%, #9a3412 100%)',
       glow: 'rgba(234, 88, 12, 0.26)',
@@ -269,7 +270,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
     {
       id: 'research-lab',
       view: 'relationship-explorer',
-      label: isHi ? 'शोध केंद्र' : 'Research Lab',
+      label: mh.tools.researchLab,
       icon: <Compass size={22} strokeWidth={1.9} />,
       gradient: 'linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)',
       glow: 'rgba(14, 165, 233, 0.28)',
@@ -277,7 +278,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
     {
       id: 'booklet',
       view: 'booklet',
-      label: isHi ? 'PDF पत्रिका' : 'PDF Report',
+      label: mh.tools.booklet,
       icon: <FileText size={22} strokeWidth={1.9} />,
       gradient: 'linear-gradient(135deg, #475569 0%, #1e293b 100%)',
       glow: 'rgba(71, 85, 105, 0.26)',
@@ -296,7 +297,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
             <div className="mob-native-name-row">
               <h2 className="mob-native-name">{activeInput.name}</h2>
               <span className="mob-native-gender-pill">
-                {activeInput.gender === 'female' ? (isHi ? 'स्त्री' : 'F') : activeInput.gender === 'male' ? (isHi ? 'पुरुष' : 'M') : 'O'}
+                {activeInput.gender === 'female' ? mh.genderShort.female : activeInput.gender === 'male' ? mh.genderShort.male : mh.genderShort.other}
               </span>
             </div>
             <div className="mob-native-birthline">
@@ -307,7 +308,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
             type="button"
             className="mob-hero-icon-pill"
             onClick={onOpenEditor}
-            aria-label={isHi ? 'जन्म विवरण संपादित करें' : 'Edit Birth Details'}
+            aria-label={mh.editBirthAria}
           >
             <Edit3 size={15} />
           </button>
@@ -316,16 +317,16 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
         {/* Instant Vedic Pills */}
         <div className="mob-native-specs-row">
           <div className="mob-spec-chip">
-            <span className="mob-spec-k">{isHi ? 'लग्न' : 'Lagna'}</span>
+            <span className="mob-spec-k">{mh.lagna}</span>
             <strong className="mob-spec-v">{trSign(chart.ascendant.signIndex, lang)}</strong>
           </div>
           <div className="mob-spec-chip">
-            <span className="mob-spec-k">{isHi ? 'राशि' : 'Moon'}</span>
+            <span className="mob-spec-k">{mh.moonSign}</span>
             <strong className="mob-spec-v">{trSign(moon.signIndex, lang)}</strong>
           </div>
           <div className="mob-spec-chip">
-            <span className="mob-spec-k">{isHi ? 'नक्षत्र' : 'Nakshatra'}</span>
-            <strong className="mob-spec-v">{moon.nakshatraName} · P{moon.pada}</strong>
+            <span className="mob-spec-k">{mh.nakshatra}</span>
+            <strong className="mob-spec-v">{trTerm(moon.nakshatraName, lang)} · P{moon.pada}</strong>
           </div>
         </div>
 
@@ -337,7 +338,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
             onClick={() => onNavigate('vedic-horoscope')}
           >
             <Compass size={16} />
-            <span>{isHi ? 'कुंडली खोलें' : 'Open Kundli'}</span>
+            <span>{mh.openKundli}</span>
           </button>
           <button
             type="button"
@@ -345,14 +346,14 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
             onClick={openQuickNewSheet}
           >
             <Plus size={16} />
-            <span>{isHi ? 'नई कुंडली' : 'New Kundli'}</span>
+            <span>{mh.newKundli}</span>
           </button>
         </div>
       </section>
 
       {/* 2. Quick Profile Switcher Chips (if multiple profiles saved) */}
       {profiles.length > 1 && (
-        <div className="mob-profile-rail" aria-label={isHi ? 'सहेजे गए जातक' : 'Saved Profiles'}>
+        <div className="mob-profile-rail" aria-label={mh.savedProfiles}>
           {profiles.map((p) => {
             const isSel = p.id === activeInput.id;
             return (
@@ -373,8 +374,8 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       {/* 3. Feature App Icon Launcher Grid (4x2) */}
       <section className="mob-section-card">
         <div className="mob-section-head">
-          <h3>{isHi ? 'ज्योतिष टूल्स' : 'Astrology Services'}</h3>
-          <span className="mob-section-hint">{isHi ? 'त्वरित सेवाएं' : 'Quick Access'}</span>
+          <h3>{mh.astroServices}</h3>
+          <span className="mob-section-hint">{mh.quickAccess}</span>
         </div>
         <div className="mob-app-grid">
           {appGridTools.map((tool) => (
@@ -417,13 +418,13 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
         </div>
         <div className="mob-oracle-banner-body">
           <div className="mob-oracle-banner-tag">
-            {isHi ? 'प्रश्न + जन्म कुंडली हाइब्रिड' : 'PRASHNA + NATAL HYBRID'}
+            {mh.prashnaNatalBadge}
           </div>
           <div className="mob-oracle-banner-title">
-            {isHi ? 'अपना प्रश्न पूछें और तुरंत समाधान पाएं' : 'Ask Diagnostic Oracle & Get Remedies'}
+            {mh.askOracleTitle}
           </div>
           <div className="mob-oracle-banner-sub">
-            {isHi ? '२३ जीवन क्षेत्र · वर्ग, दशा व गोचर विश्लेषण' : '23 life domains · Live divisional & transit engine'}
+            {mh.askOracleSub}
           </div>
         </div>
         <ChevronRight size={20} className="mob-oracle-arrow" />
@@ -441,10 +442,10 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
           <div className="mob-section-head">
             <h3 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Clock size={15} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
-              <span>{isHi ? 'वर्तमान विंशोत्तरी दशा' : 'Active Vimshottari Dasha'}</span>
+              <span>{mh.activeDasha}</span>
             </h3>
             <span className="mob-link-inline">
-              {isHi ? 'विस्तार' : 'All Dashas'} <ArrowRight size={13} />
+              {mh.allDashas} <ArrowRight size={13} />
             </span>
           </div>
 
@@ -461,9 +462,9 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
           </div>
 
           <div className="mob-dasha-dates-row">
-            <span>{formatDateDmy(new Date(activeDasha.maha.startMs).toISOString().slice(0, 10))}</span>
+            <span>{formatDateDmy(formatEpochMsToLocalIso(activeDasha.maha.startMs, chart.offsetMinutesUsed))}</span>
             <span>{Math.round(activeDasha.progress)}%</span>
-            <span>{formatDateDmy(new Date(activeDasha.maha.endMs).toISOString().slice(0, 10))}</span>
+            <span>{formatDateDmy(formatEpochMsToLocalIso(activeDasha.maha.endMs, chart.offsetMinutesUsed))}</span>
           </div>
         </section>
       )}
@@ -473,7 +474,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
         <div className="mob-section-head">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Sun size={15} style={{ color: '#d97706' }} />
-            <span>{isHi ? 'आज का पंचांग' : "Today's Panchang"}</span>
+            <span>{mh.todayPanchang}</span>
           </h3>
           <button
             type="button"
@@ -487,35 +488,35 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
 
         <div className="mob-panchang-grid">
           <div className="mob-panchang-tile">
-            <span className="mob-p-lbl">{isHi ? 'तिथि' : 'Tithi'}</span>
+            <span className="mob-p-lbl">{mh.tithi}</span>
             <strong className="mob-p-val">
               {trTerm(livePanchangChart.panchang.tithi.name, lang)}
             </strong>
           </div>
           <div className="mob-panchang-tile">
-            <span className="mob-p-lbl">{isHi ? 'नक्षत्र' : 'Nakshatra'}</span>
+            <span className="mob-p-lbl">{mh.nakshatra}</span>
             <strong className="mob-p-val">
               {trTerm(livePanchangChart.panchang.nakshatra.name, lang)} (P{livePanchangChart.panchang.nakshatra.pada})
             </strong>
           </div>
           <div className="mob-panchang-tile">
-            <span className="mob-p-lbl">{isHi ? 'योग' : 'Yoga'}</span>
+            <span className="mob-p-lbl">{mh.yoga}</span>
             <strong className="mob-p-val">
               {trTerm(livePanchangChart.panchang.yoga.name, lang)}
             </strong>
           </div>
           <div className="mob-panchang-tile">
-            <span className="mob-p-lbl">{isHi ? 'सूर्योदय / अस्त' : 'Sun Rise / Set'}</span>
+            <span className="mob-p-lbl">{mh.sunriseSunset}</span>
             <strong className="mob-p-val">{choghadiyaToday.sunrise} · {choghadiyaToday.sunset}</strong>
           </div>
           <div className="mob-panchang-tile is-warn">
-            <span className="mob-p-lbl">{isHi ? 'राहु काल' : 'Rahu Kalam'}</span>
+            <span className="mob-p-lbl">{mh.rahuKalam}</span>
             <strong className="mob-p-val" style={{ color: '#dc2626' }}>
               {livePanchangChart.panchang.rahuKalam || '--'}
             </strong>
           </div>
           <div className="mob-panchang-tile is-good">
-            <span className="mob-p-lbl">{isHi ? 'चौघड़िया' : 'Choghadiya'}</span>
+            <span className="mob-p-lbl">{mh.choghadiya}</span>
             <strong
               className="mob-p-val"
               style={{
@@ -531,13 +532,13 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       {/* 7. 12-Rashi Daily Rashifal Horizontal Carousel */}
       <section className="mob-section-card">
         <div className="mob-section-head">
-          <h3>{isHi ? 'आज का राशिफल' : 'Daily Rashifal'}</h3>
+          <h3>{mh.dailyRashifal}</h3>
           <button
             type="button"
             className="mob-link-inline-btn"
             onClick={() => onNavigate('rashifal')}
           >
-            <span>{isHi ? 'वार्षिक व विस्तृत फल' : 'Full Forecast'}</span>
+            <span>{mh.fullForecast}</span>
             <ArrowRight size={13} />
           </button>
         </div>
@@ -600,13 +601,13 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
             <div className="av-btr-header">
               <div className="av-btr-title">
                 <BookOpen size={18} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
-                <span>{isHi ? 'नई जन्म कुंडली बनाएं' : 'Create New Kundli'}</span>
+                <span>{mh.createKundliTitle}</span>
               </div>
               <button
                 type="button"
                 className="icon-tool-btn"
                 onClick={() => setQuickAddOpen(false)}
-                aria-label="Close"
+                aria-label={t.common.close}
               >
                 <X size={18} />
               </button>
@@ -614,11 +615,11 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
 
             <form onSubmit={handleQuickSubmit} className="mob-quick-form">
               <div className="mob-form-field">
-                <label>{isHi ? 'जातक का नाम' : 'Full Name'}</label>
+                <label>{mh.fullName}</label>
                 <input
                   type="text"
                   required
-                  placeholder={isHi ? 'नाम दर्ज करें' : 'Enter name'}
+                  placeholder={mh.enterName}
                   value={quickForm.name}
                   onChange={(e) => setQuickForm({ ...quickForm, name: e.target.value })}
                 />
@@ -626,19 +627,19 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
 
               <div className="mob-form-row-2">
                 <div className="mob-form-field">
-                  <label>{isHi ? 'लिंग' : 'Gender'}</label>
+                  <label>{mh.gender}</label>
                   <select
                     value={quickForm.gender}
                     onChange={(e) => setQuickForm({ ...quickForm, gender: e.target.value as BirthInput['gender'] })}
                   >
-                    <option value="male">{isHi ? 'पुरुष' : 'Male'}</option>
-                    <option value="female">{isHi ? 'स्त्री' : 'Female'}</option>
-                    <option value="other">{isHi ? 'अन्य' : 'Other'}</option>
+                    <option value="male">{mh.male}</option>
+                    <option value="female">{mh.female}</option>
+                    <option value="other">{mh.other}</option>
                   </select>
                 </div>
 
                 <div className="mob-form-field">
-                  <label>{isHi ? 'जन्म समय' : 'Birth Time'}</label>
+                  <label>{mh.birthTime}</label>
                   <input
                     type="time"
                     step="1"
@@ -650,7 +651,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
               </div>
 
               <div className="mob-form-field">
-                <label>{isHi ? 'जन्म दिनांक (DD-MM-YYYY)' : 'Date of Birth (DD-MM-YYYY)'}</label>
+                <label>{mh.birthDate}</label>
                 <DateDmyInput
                   value={quickForm.date}
                   onChange={(d) => setQuickForm({ ...quickForm, date: d })}
@@ -658,12 +659,12 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
               </div>
 
               <div className="mob-form-field">
-                <label>{isHi ? 'जन्म स्थान (शहर)' : 'Birth Place (City)'}</label>
+                <label>{mh.birthPlace}</label>
                 <InlineCityAutocomplete
                   value={quickForm.city}
                   country={quickForm.country}
                   lang={lang}
-                  placeholder={isHi ? 'शहर खोजें...' : 'Search city...'}
+                  placeholder={mh.searchCity}
                   onChangeText={(txt) => setQuickForm((prev) => ({ ...prev, city: txt }))}
                   onSelectCity={handleQuickCitySelect}
                 />
@@ -671,7 +672,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
 
               <button type="submit" className="mob-cta-primary" style={{ width: '100%', height: '48px', marginTop: '6px' }}>
                 <Layers size={16} />
-                <span>{isHi ? 'कुंडली बनाएं व खोलें' : 'Generate & Open Kundli'}</span>
+                <span>{mh.generateOpen}</span>
               </button>
             </form>
           </div>

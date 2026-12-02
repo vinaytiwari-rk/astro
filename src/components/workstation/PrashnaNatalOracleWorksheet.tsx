@@ -54,6 +54,7 @@ import {
   type DualChartDiagnosisResult,
 } from '../../astro/predictions/prashnaNatalOracleEngine';
 import type { BirthInput, CalcSettings, ChartData, ChartStyle, DivisionalChartId } from '../../astro/types';
+import { getLocalTodayIso } from '../../astro/time';
 import { trPlanetShort, trSign, type AppLanguage } from '../../i18n/translations';
 import { VedicChartSvg, type ChartBadgeItem } from '../VedicChartSvg';
 import { buildVargaBadges } from './AvChartPaneWidget';
@@ -203,7 +204,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
   const [showTelemetryDrawer, setShowTelemetryDrawer] = useState(false);
 
   // 3. Live Prashna Parameters (defaults to current system time and native's place)
-  const [prashnaDate, setPrashnaDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [prashnaDate, setPrashnaDate] = useState<string>(() => getLocalTodayIso(chart.input.timezone));
   const [prashnaTime, setPrashnaTime] = useState<string>(() => {
     const d = new Date();
     return [
@@ -228,7 +229,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
   // Sync Prashna Time to "Now"
   const handleSyncToNow = () => {
     const d = new Date();
-    setPrashnaDate(d.toISOString().slice(0, 10));
+    setPrashnaDate(getLocalTodayIso(chart.input.timezone, d));
     setPrashnaTime(
       [
         String(d.getHours()).padStart(2, '0'),
@@ -265,7 +266,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
     const transitInput: BirthInput = {
       id: 'live-gochara-chart',
       name: 'Current Transit (Gochara)',
-      date: now.toISOString().slice(0, 10),
+      date: getLocalTodayIso(chart.input.timezone, now),
       time: now.toTimeString().slice(0, 8),
       city: chart.input.city,
       latitude: chart.input.latitude,
@@ -986,7 +987,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
               <div className="av-pane-title">
                 4. {isHi ? 'गोचर चक्र (वर्तमान ग्रह स्थिति)' : 'Gochara Chart (Live Transits)'}
               </div>
-              <span className="av-pill-sub">{new Date().toISOString().slice(0, 10)}</span>
+              <span className="av-pill-sub">{getLocalTodayIso(chart.input.timezone)}</span>
             </div>
             <div className="av-pane-chart-wrap">
               <VedicChartSvg
