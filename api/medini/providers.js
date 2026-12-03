@@ -25,6 +25,18 @@ const ALLOWLISTED_RSS_FEEDS = {
     label: 'Frontpage.ink Global News RSS',
     url: 'https://frontpage.ink/rss.xml',
   },
+  the_hindu_national: {
+    label: 'The Hindu National & Political News RSS',
+    url: 'https://www.thehindu.com/news/national/feeder/default.rss',
+  },
+  indian_express_politics: {
+    label: 'The Indian Express Politics RSS',
+    url: 'https://indianexpress.com/section/political-pulse/feed/',
+  },
+  ndtv_india: {
+    label: 'NDTV India News RSS',
+    url: 'https://feeds.feedburner.com/ndtvnews-india-news',
+  },
 };
 
 function stripXmlCdataAndTags(raw) {

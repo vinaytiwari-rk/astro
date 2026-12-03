@@ -43,6 +43,7 @@ import { MediniKoormaSudarshanaView } from './pages/MediniKoormaSudarshanaView';
 import { MediniNavVarshView } from './pages/MediniNavVarshView';
 import { MediniOathInaugurationView } from './pages/MediniOathInaugurationView';
 import { MediniPlanetaryCyclesView } from './pages/MediniPlanetaryCyclesView';
+import { MediniPoliticsView } from './pages/MediniPoliticsView';
 import { MediniRuleAnalysisView } from './pages/MediniRuleAnalysisView';
 import { MediniSettingsPanel } from './pages/MediniSettingsPanel';
 import { MediniVerificationCenterView } from './pages/MediniVerificationCenterView';
@@ -82,6 +83,7 @@ export type MediniMenuId =
   | 'country-analysis'
   | 'geopolitical'
   | 'oath-inaugurations'
+  | 'politics-hub'
   | 'global-events'
   | 'weather-agriculture'
   | 'accidents-intelligence'
@@ -142,6 +144,7 @@ export const MEDINI_MENUS: MediniNavItem[] = [
   { id: 'country-analysis', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'Country-wise Analysis', labelHi: 'देश-वार विश्लेषण', scopeSummary: '30 nations & multi-candidate foundation/constitution charts', phaseTarget: 'Active', icon: <MapPin size={15} /> },
   { id: 'geopolitical', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'Geopolitical & Conflict Audit', labelHi: 'भू-राजनीतिक विश्लेषण', scopeSummary: 'Classical Samhita indications audit alongside transparent contradictions', phaseTarget: 'Active', icon: <Compass size={15} /> },
   { id: 'oath-inaugurations', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'Oath & Inauguration Charts', labelHi: 'शपथ ग्रहण व नेतृत्व विश्लेषण', scopeSummary: 'PM/President oath timing, cabinet strength, national overlay & Vimshottari Dasha', phaseTarget: 'Active (M2)', icon: <Award size={15} /> },
+  { id: 'politics-hub', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'Politics, Parties & Leaders (RSS)', labelHi: 'राजनीति, दल व नेता (RSS)', scopeSummary: 'National & Regional Parties, Political Persons & live RSS decision correlation', phaseTarget: 'Active', icon: <Landmark size={15} /> },
 
   { id: 'global-events', group: 'D_NATURAL_EVENTS', labelEn: 'Natural Disasters & Samhita Rules', labelHi: 'प्राकृतिक आपदा व संहिता नियम', scopeSummary: 'Quake, flood, tsunami & Pancha-Tatva classical rule audit', phaseTarget: 'Active', icon: <Layers size={15} /> },
   { id: 'weather-agriculture', group: 'D_NATURAL_EVENTS', labelEn: 'Weather, Monsoon & Agriculture', labelHi: 'मौसम व कृषि', scopeSummary: 'Samhita rainfall/crop rules compared vs IMD/NOAA datasets', phaseTarget: 'Active', icon: <Sprout size={15} /> },
@@ -618,6 +621,10 @@ export const MediniApp: React.FC<MediniAppProps> = ({
 
           {activeMenu === 'economy-financial' && (
             <MediniEconomyComparisonView settings={mediniSettings} isHi={isHi} />
+          )}
+
+          {activeMenu === 'politics-hub' && (
+            <MediniPoliticsView settings={mediniSettings} isHi={isHi} />
           )}
 
           {activeMenu === 'weather-agriculture' && (
