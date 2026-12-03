@@ -1,15 +1,15 @@
 {
-  "version": "2.5.1",
-  "buildCode": 17,
+  "version": "2.5.2",
+  "buildCode": 18,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-03",
-  "title": "AV Astro Vibe v2.5.1",
+  "title": "AV Astro Vibe v2.5.2",
   "notes": [
+    "Clean Medini UI: strip developer/CSV/Poller/NASA/JSON clutter and add 9x9 Sarvatobhadra visual SVG",
     "ci: upgrade build-android-apk workflow to Node 22 for Capacitor CLI",
     "Add Western Mundane Toolkit, Vedic Sarvatobhadra Chakra, and Simple Daily/Monthly/Annual Country Predictions Hub",
-    "Add K.N. Rao BVB Mundane parameters, surface Live RSS Feeds & Medini Analysis, and remove broken RSS feeds",
-    "Integrate verified NDMA Sachet, NDTV World, and Frontpage.ink RSS feeds into AV Medini live proxy and Global Event Monitor"
+    "Add K.N. Rao BVB Mundane parameters, surface Live RSS Feeds & Medini Analysis, and remove broken RSS feeds"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.5.1/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.5.1"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.5.2/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.5.2"
 }

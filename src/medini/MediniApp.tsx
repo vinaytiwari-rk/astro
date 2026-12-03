@@ -122,13 +122,14 @@ interface MediniNavItem {
   scopeSummary: string;
   phaseTarget: string;
   icon: React.ReactNode;
+  visibleInNav?: boolean;
 }
 
 export const MEDINI_MENUS: MediniNavItem[] = [
   { id: 'world-dashboard', group: 'A_WORLD_INTELLIGENCE', labelEn: 'World Dashboard', labelHi: 'विश्व डैशबोर्ड', scopeSummary: 'Global & India overview, interactive map hierarchy, candidate charts & Samhita stats', phaseTarget: 'Active', icon: <Globe size={15} /> },
   { id: 'country-predictions', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Daily / Monthly / Annual Predictions', labelHi: 'दैनिक / मासिक / वार्षिक भविष्यफल', scopeSummary: 'Simple-language Daily, Monthly & Annual predictions for 10 main countries', phaseTarget: 'Active', icon: <TrendingUp size={15} /> },
   { id: 'event-monitor', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Global Event Monitor (RSS)', labelHi: 'वैश्विक घटना व RSS निगरानी', scopeSummary: 'Live NDMA Sachet, PIB, USGS, NDTV, BBC RSS feeds with Medini Jyotish analysis', phaseTarget: 'Active (M1)', icon: <Activity size={15} /> },
-  { id: 'regional-analysis', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Regional & India Zones', labelHi: 'क्षेत्रीय व भारतीय ज़ोन', scopeSummary: 'Continent, State/Province, District/County & Coastal/Border zones', phaseTarget: 'Active', icon: <MapPin size={15} /> },
+  { id: 'regional-analysis', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Regional & India Zones', labelHi: 'क्षेत्रीय व भारतीय ज़ोन', scopeSummary: 'Continent, State/Province, District/County & Coastal/Border zones', phaseTarget: 'Active', icon: <MapPin size={15} />, visibleInNav: false },
 
   { id: 'annual-monthly-forecast', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Annual & Monthly Forecast', labelHi: 'वार्षिक व मासिक पूर्वानुमान', scopeSummary: 'Structured immutable forecast snapshots & versioned revisions', phaseTarget: 'Active', icon: <Calendar size={15} /> },
   { id: 'eclipse-planetary-events', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Eclipse & Planetary Events', labelHi: 'ग्रहण व खगोलीय घटनाएँ', scopeSummary: 'Solar/Lunar eclipses, Graha Yuddha, planetary rise/set & comets', phaseTarget: 'Active', icon: <Sun size={15} /> },
@@ -145,14 +146,14 @@ export const MEDINI_MENUS: MediniNavItem[] = [
   { id: 'global-events', group: 'D_NATURAL_EVENTS', labelEn: 'Natural Disasters & Samhita Rules', labelHi: 'प्राकृतिक आपदा व संहिता नियम', scopeSummary: 'Quake, flood, tsunami & Pancha-Tatva classical rule audit', phaseTarget: 'Active', icon: <Layers size={15} /> },
   { id: 'weather-agriculture', group: 'D_NATURAL_EVENTS', labelEn: 'Weather, Monsoon & Agriculture', labelHi: 'मौसम व कृषि', scopeSummary: 'Samhita rainfall/crop rules compared vs IMD/NOAA datasets', phaseTarget: 'Active', icon: <Sprout size={15} /> },
 
-  { id: 'accidents-intelligence', group: 'E_ACCIDENTS_HUMAN', labelEn: 'Air / Land / Water Accidents', labelHi: 'वायु / भूमि / जल दुर्घटनाएँ', scopeSummary: 'Aviation, Rail, Maritime, Industrial & Public Health event feed with sidereal chart audit', phaseTarget: 'Active (M1)', icon: <AlertOctagon size={15} /> },
+  { id: 'accidents-intelligence', group: 'E_ACCIDENTS_HUMAN', labelEn: 'Air / Land / Water Accidents', labelHi: 'वायु / भूमि / जल दुर्घटनाएँ', scopeSummary: 'Aviation, Rail, Maritime, Industrial & Public Health event feed with sidereal chart audit', phaseTarget: 'Active (M1)', icon: <AlertOctagon size={15} />, visibleInNav: false },
 
   { id: 'economy-financial', group: 'F_ECONOMY_RESOURCES', labelEn: 'Economy & Financial Analysis', labelHi: 'अर्थव्यवस्था व वित्तीय विश्लेषण', scopeSummary: 'Commodities (Argha-Kanda) & official macroeconomic comparison', phaseTarget: 'Active', icon: <TrendingUp size={15} /> },
 
-  { id: 'historical-events', group: 'G_RESEARCH_VERIFICATION', labelEn: 'Historical Event Research', labelHi: 'ऐतिहासिक घटना शोध', scopeSummary: 'Deduplicated historical event records & official scientific data feeds', phaseTarget: 'Active', icon: <History size={15} /> },
-  { id: 'prediction-verification', group: 'G_RESEARCH_VERIFICATION', labelEn: 'Prediction Verification', labelHi: 'भविष्यवाणी सत्यापन केंद्र', scopeSummary: 'Immutable snapshots, outcomes (Match/Partial/Miss/False Positive) & backtests', phaseTarget: 'Active', icon: <BarChart3 size={15} /> },
+  { id: 'historical-events', group: 'G_RESEARCH_VERIFICATION', labelEn: 'Historical Event Research', labelHi: 'ऐतिहासिक घटना शोध', scopeSummary: 'Deduplicated historical event records & official scientific data feeds', phaseTarget: 'Active', icon: <History size={15} />, visibleInNav: false },
+  { id: 'prediction-verification', group: 'G_RESEARCH_VERIFICATION', labelEn: 'Prediction Verification', labelHi: 'भविष्यवाणी सत्यापन केंद्र', scopeSummary: 'Immutable snapshots, outcomes (Match/Partial/Miss/False Positive) & backtests', phaseTarget: 'Active', icon: <BarChart3 size={15} />, visibleInNav: false },
   { id: 'classical-library', group: 'G_RESEARCH_VERIFICATION', labelEn: 'Classical Research Library', labelHi: 'शास्त्रीय ग्रंथ पुस्तकालय', scopeSummary: 'Verified Brihat Samhita & classical Samhita rule registry', phaseTarget: 'Active', icon: <BookOpen size={15} /> },
-  { id: 'data-sources-settings', group: 'G_RESEARCH_VERIFICATION', labelEn: 'Data Sources & Settings', labelHi: 'डेटा स्रोत व सेटिंग्स', scopeSummary: 'Medini ayanamsa/ephemeris config, official providers & schema status', phaseTarget: 'Active', icon: <Database size={15} /> },
+  { id: 'data-sources-settings', group: 'G_RESEARCH_VERIFICATION', labelEn: 'Data Sources & Settings', labelHi: 'डेटा स्रोत व सेटिंग्स', scopeSummary: 'Medini ayanamsa/ephemeris config, official providers & schema status', phaseTarget: 'Active', icon: <Database size={15} />, visibleInNav: false },
 ];
 
 export interface MediniAppProps {
@@ -399,7 +400,8 @@ export const MediniApp: React.FC<MediniAppProps> = ({
           </div>
           <div className="av-medini-nav-list">
             {MEDINI_DEPARTMENT_GROUPS.map((grp) => {
-              const items = MEDINI_MENUS.filter((m) => m.group === grp.id);
+              const items = MEDINI_MENUS.filter((m) => m.group === grp.id && m.visibleInNav !== false);
+              if (items.length === 0) return null;
               return (
                 <div key={grp.id} className="av-medini-nav-group">
                   <div className="av-medini-nav-group-label">

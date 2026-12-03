@@ -186,7 +186,7 @@ describe('AV Medini Milestone 3 — Future Point Mediniya Jyotish & Official Ind
     expect(weatherHtml).toContain('Import Official IMD CSV / JSON');
 
     const monitorHtml = renderToStaticMarkup(<MediniGlobalMonitorView settings={SETTINGS} isHi={false} />);
-    expect(monitorHtml).toContain('Live / Offline Comparative Research Summary');
+    expect(monitorHtml).toContain('Live RSS Feeds');
   }, 15000);
 
   it('renders enhanced Economy view cleanly with Sasya Jataka, Teji-Mandi & RBI Importer', () => {

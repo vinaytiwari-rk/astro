@@ -1,12 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Download, Globe, Printer, RefreshCw } from 'lucide-react';
+import { Globe, Printer } from 'lucide-react';
 import { trPlanetShort, trSign } from '../../i18n/translations';
 import { VedicChartSvg, type ChartBadgeItem } from '../../components/VedicChartSvg';
 import { triggerAppPrint } from '../../utils/printHelper';
-import {
-  verifyPlanetWithNasaHorizons,
-  type HorizonsVerificationResult,
-} from '../astronomy/mediniHorizonsVerifier';
 import {
   buildMediniChart,
   MEDINI_CHART_DEFINITIONS,
@@ -36,8 +32,6 @@ export const MediniChartConsole: React.FC<MediniChartConsoleProps> = ({
   const [selectedCandidateId, setSelectedCandidateId] = useState<string>('');
   const [selectedRegionId, setSelectedRegionId] = useState<string>(settings.selectedRegionId || '');
   const [chartStyle, setChartStyle] = useState<'north' | 'south' | 'east'>('north');
-  const [horizonsResult, setHorizonsResult] = useState<HorizonsVerificationResult | null>(null);
-  const [verifying, setVerifying] = useState(false);
 
   const country =
     MEDINI_COUNTRIES.find((c) => c.countryId === settings.selectedCountryId) || MEDINI_COUNTRIES[0];
@@ -79,45 +73,14 @@ export const MediniChartConsole: React.FC<MediniChartConsoleProps> = ({
     ];
   }, [artifact, isHi]);
 
-  const handleHorizonsVerify = async () => {
-    const sun = artifact.planets.find((p) => p.id === 'Sun') || artifact.planets[0];
-    if (!sun) return;
-    setVerifying(true);
-    const res = await verifyPlanetWithNasaHorizons({
-      planet: sun,
-      utcIso: artifact.provenance.eventUtcIso,
-    });
-    setHorizonsResult(res);
-    setVerifying(false);
-  };
-
-  const handleExportJson = () => {
-    if (typeof window === 'undefined' || typeof document === 'undefined') return;
-    const blob = new Blob([JSON.stringify(artifact, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${artifact.chartId}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <div className="av-medini-workspace-card">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
         <div className="av-medini-workspace-badge">
           <Globe size={14} />
-          <span>{isHi ? '9-चक्र मेदिनी कुंडली कार्यशाला' : '9-CHART MEDINI COMPUTATION CONSOLE'}</span>
+          <span>{isHi ? 'मेदिनी कुंडली कार्यशाला' : 'MEDINI CHART WORKBENCH'}</span>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <button type="button" className="av-medini-pill" onClick={handleHorizonsVerify} disabled={verifying}>
-            <RefreshCw size={12} className={verifying ? 'spin' : ''} />
-            <span>{isHi ? 'NASA/JPL सत्यापन' : 'Verify via NASA/JPL Horizons'}</span>
-          </button>
-          <button type="button" className="av-medini-pill" onClick={handleExportJson}>
-            <Download size={12} />
-            <span>{isHi ? 'JSON निर्यात' : 'Export JSON'}</span>
-          </button>
           <button type="button" className="av-medini-pill" onClick={() => triggerAppPrint(artifact.titleEn)}>
             <Printer size={12} />
             <span>{isHi ? 'प्रिंट' : 'Print Chart'}</span>
@@ -133,7 +96,6 @@ export const MediniChartConsole: React.FC<MediniChartConsoleProps> = ({
           value={chartKind}
           onChange={(e) => {
             setChartKind(e.target.value as MediniChartKind);
-            setHorizonsResult(null);
           }}
         >
           {MEDINI_CHART_DEFINITIONS.map((def) => (
@@ -213,17 +175,6 @@ export const MediniChartConsole: React.FC<MediniChartConsoleProps> = ({
           <option value="east">East Indian</option>
         </select>
       </div>
-
-      {/* Horizons Cross-Check Result */}
-      {horizonsResult && (
-        <div className="av-medini-info-box" style={{ borderLeft: `4px solid ${horizonsResult.status === 'verified' ? '#059669' : '#d97706'}` }}>
-          <strong>
-            <CheckCircle2 size={13} style={{ verticalAlign: 'middle', marginRight: '5px' }} />
-            {horizonsResult.provider} ({horizonsResult.status.toUpperCase()})
-          </strong>
-          <p>{horizonsResult.message}</p>
-        </div>
-      )}
 
       {/* Main Split: Chart SVG + Provenance & Specific Metadata */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '14px' }}>

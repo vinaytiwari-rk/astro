@@ -219,14 +219,32 @@ export const MediniWorldDashboard: React.FC<MediniWorldDashboardProps> = ({
                 : `Samvatsara: ${liveOutlook.samvatsara.samvatsaraNameEn} | Raja: ${liveOutlook.samvatsara.rajaLord} · Mantri: ${liveOutlook.samvatsara.mantriLord}`}
             </h2>
           </div>
-          <button
-            type="button"
-            className="av-medini-btn-primary"
-            onClick={() => onNavigateMenu('event-monitor')}
-          >
-            <Activity size={14} />
-            <span>{isHi ? 'लाइव RSS व वैश्विक घटनाएँ देखें' : 'Live RSS & Global Events'}</span>
-          </button>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="av-medini-btn-primary"
+              onClick={() => onNavigateMenu('country-predictions')}
+            >
+              <Sparkles size={14} />
+              <span>{isHi ? 'दैनिक / मासिक / वार्षिक भविष्यफल' : 'Daily / Monthly / Annual Predictions'}</span>
+            </button>
+            <button
+              type="button"
+              className="av-medini-pill"
+              onClick={() => onNavigateMenu('western-sbc')}
+            >
+              <Compass size={14} />
+              <span>{isHi ? 'वेस्टर्न Ingress + सर्वतोभद्र चक्र' : 'Western Ingress + Sarvatobhadra'}</span>
+            </button>
+            <button
+              type="button"
+              className="av-medini-pill"
+              onClick={() => onNavigateMenu('event-monitor')}
+            >
+              <Activity size={14} />
+              <span>{isHi ? 'लाइव समाचार व घटना कुंडली' : 'Live News & Event Charts'}</span>
+            </button>
+          </div>
         </div>
 
         <div className="av-medini-prediction-grid">
@@ -300,94 +318,6 @@ export const MediniWorldDashboard: React.FC<MediniWorldDashboardProps> = ({
           </span>
         </div>
       </div>
-
-      {/* Live Infrastructure & Foundation Summary Cards */}
-      <div className="av-medini-status-grid">
-        <div className="av-medini-workspace-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800 }}>
-            <Landmark size={16} />
-            <span>{isHi ? 'चयनित देश व चार्ट उम्मीदवार' : 'Selected Country & Candidate Charts'}</span>
-          </div>
-          <div className="av-medini-stat-num">{candidates.length}</div>
-          <p className="av-medini-workspace-desc">
-            {candidates[0]
-              ? `${isHi ? candidates[0].labelHi : candidates[0].labelEn} (${formatDateDmy(candidates[0].eventDateIso)}) · ${candidates[0].timeReliability}`
-              : isHi
-                ? 'उम्मीदवार चार्ट जोड़ें'
-                : 'Add candidate chart in Country Analysis'}
-          </p>
-          <button
-            type="button"
-            className="av-medini-action-link"
-            onClick={() => onNavigateMenu('country-analysis')}
-          >
-            {isHi ? 'देश-वार चार्ट खोलें →' : 'Open Country Charts →'}
-          </button>
-        </div>
-
-        <div className="av-medini-workspace-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800 }}>
-            <MapPin size={16} />
-            <span>{isHi ? 'वैश्विक भूगोल व क्षेत्रीय स्तर' : 'Global Geography & Regions'}</span>
-          </div>
-          <div className="av-medini-stat-num">
-            {MEDINI_COUNTRIES.length} / {MEDINI_REGIONS.length}
-          </div>
-          <p className="av-medini-workspace-desc">
-            {isHi
-              ? `${selectedCountry.nameHi} के लिए ${countryRegions.length} राज्य/कृषि/तटीय क्षेत्र उपलब्ध`
-              : `${countryRegions.length} mapped sub-national / agro / coastal zones for ${selectedCountry.nameEn}`}
-          </p>
-          <button
-            type="button"
-            className="av-medini-action-link"
-            onClick={() => onNavigateMenu('regional-analysis')}
-          >
-            {isHi ? 'क्षेत्रीय एक्सप्लोरर खोलें →' : 'Open Regional Explorer →'}
-          </button>
-        </div>
-
-        <div className="av-medini-workspace-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800 }}>
-            <BookOpen size={16} />
-            <span>{isHi ? 'शास्त्रीय संहिता नियम संग्रह' : 'Classical Research Registry'}</span>
-          </div>
-          <div className="av-medini-stat-num">
-            {verifiedRulesCount} / {allRules.length}
-          </div>
-          <p className="av-medini-workspace-desc">
-            {isHi
-              ? `${CLASSICAL_SAMHITA_SOURCES.length} मूल स्रोत · प्रत्येक नियम पर प्रामाणिकता टैग`
-              : `${CLASSICAL_SAMHITA_SOURCES.length} primary sources · Explicit status classification enforced`}
-          </p>
-          <button
-            type="button"
-            className="av-medini-action-link"
-            onClick={() => onNavigateMenu('classical-library')}
-          >
-            {isHi ? 'शास्त्रीय पुस्तकालय खोलें →' : 'Open Classical Library →'}
-          </button>
-        </div>
-
-        <div className="av-medini-workspace-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800 }}>
-            <Database size={16} />
-            <span>{isHi ? 'डेटाबेस व सिंक स्थिति' : 'Storage & Schema Status'}</span>
-          </div>
-          <div className="av-medini-stat-num" style={{ fontSize: '18px' }}>
-            {backendHealth.storageMode === 'postgres' ? 'PostgreSQL Active' : 'Offline + Schema Ready'}
-          </div>
-          <p className="av-medini-workspace-desc">{backendHealth.note}</p>
-          <button
-            type="button"
-            className="av-medini-action-link"
-            onClick={() => onNavigateMenu('data-sources-settings')}
-          >
-            {isHi ? 'डेटा स्रोत व सेटिंग्स देखें →' : 'Configure Settings & Sources →'}
-          </button>
-        </div>
-      </div>
-
     </div>
   );
 };

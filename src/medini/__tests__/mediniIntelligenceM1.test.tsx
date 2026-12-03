@@ -361,8 +361,7 @@ describe('AV Medini Intelligence Milestone 1 — Global Event Intelligence Found
     );
     expect(monitorHtml).toContain('Global Events Intelligence');
     expect(monitorHtml).toContain('Safety Integrity Policy');
-    expect(monitorHtml).toContain('GDELT 2.0 Global Event &amp; News Wire');
-    expect(monitorHtml).toContain('GDACS (UN / European Commission Disaster Alerts)');
+    expect(monitorHtml).toContain('Live RSS Feeds');
 
     const appHtml = renderToStaticMarkup(
       <LanguageProvider>
@@ -370,8 +369,7 @@ describe('AV Medini Intelligence Milestone 1 — Global Event Intelligence Found
       </LanguageProvider>
     );
     expect(appHtml).toContain('A. WORLD INTELLIGENCE');
-    expect(appHtml).toContain('E. ACCIDENTS &amp; HUMAN EVENTS');
-    expect(appHtml).toContain('Global Event Monitor');
+    expect(appHtml).toContain('Global Event Monitor (RSS)');
     expect(appHtml).toContain('Toggle Medini Menu');
     expect(appHtml).toContain('LIVE MUNDANE PREDICTIONS');
   });

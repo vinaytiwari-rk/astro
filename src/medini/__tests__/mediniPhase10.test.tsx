@@ -231,7 +231,7 @@ describe('AV Medini Phase 10 — End-to-End Platform & Dual-Mode Integration Sig
     const liveSkyHtml = renderToStaticMarkup(<MediniLiveSkyTopicalPanel settings={DEFAULT_IN_SETTINGS} isHi={false} />);
     expect(liveSkyHtml).toContain('LIVE SKY GRAHAS, D9 PANCHA-TATVA');
     expect(liveSkyHtml).toContain('Jupiter–Saturn Synodic Cycle Meter');
-    for (const item of MEDINI_MENUS) {
+    for (const item of MEDINI_MENUS.filter((m) => m.visibleInNav !== false)) {
       expect(shellHtml).toContain(item.labelEn.replace(/&/g, '&amp;'));
     }
 

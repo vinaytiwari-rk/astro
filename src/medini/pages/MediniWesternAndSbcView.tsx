@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Compass, Globe, Layers, Orbit } from 'lucide-react';
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
 import { computeSarvatobhadraReport } from '../classical/sarvatobhadraEngine';
+import { MediniSarvatobhadraSvg } from '../components/MediniSarvatobhadraSvg';
 import {
   computeMonthlyLunationTrigger,
   computeMundaneAstrocartography,
@@ -166,8 +167,11 @@ export const MediniWesternAndSbcView: React.FC<MediniWesternAndSbcViewProps> = (
       <section className="av-medini-card">
         <h3>
           <Layers size={15} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-          {isHi ? 'वैदिक सर्वतोभद्र चक्र (28-नक्षत्र वेध: देश व बाज़ार)' : 'Vedic Sarvatobhadra Chakra (28-Nakshatra Vedha: Countries & Markets)'}
+          {isHi ? 'वैदिक सर्वतोभद्र चक्र (9×9 ग्रिड व 28-नक्षत्र वेध: देश व बाज़ार)' : 'Vedic Sarvatobhadra Chakra (9×9 Grid & 28-Nakshatra Vedha: Countries & Markets)'}
         </h3>
+        <div style={{ margin: '12px 0' }}>
+          <MediniSarvatobhadraSvg planets={ingress.snapshot.planets} hits={sbcReport.hits} isHi={isHi} />
+        </div>
         <div className="av-medini-table-wrap" style={{ marginTop: 10 }}>
           <table className="av-medini-table">
             <thead>

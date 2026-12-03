@@ -158,7 +158,7 @@ describe('AV Medini Phase 4 (Calculation Engine & 9-Chart System)', () => {
         <MediniChartConsole settings={TEST_SETTINGS} customCharts={[]} isHi={false} />
       </LanguageProvider>
     );
-    expect(consoleHtml).toContain('9-CHART MEDINI COMPUTATION CONSOLE');
+    expect(consoleHtml).toContain('MEDINI CHART WORKBENCH');
     expect(consoleHtml).toContain('Mesha Sankranti 2026');
 
     const eclipseHtml = renderToStaticMarkup(

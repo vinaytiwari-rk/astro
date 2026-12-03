@@ -133,8 +133,8 @@ describe('Dual Astrology Platform (Phase 2 Foundation)', () => {
     expect(html).toContain('SWITCH TO PERSONAL ASTROLOGY');
     expect(html).toContain('World Dashboard');
     expect(html).toContain('India Analysis');
-    expect(html).toContain('Prediction Verification');
-    expect(html).toContain('Data Sources &amp; Settings');
+    expect(html).toContain('Daily / Monthly / Annual Predictions');
+    expect(html).toContain('Western Ingress + Sarvatobhadra');
     expect(html).not.toContain('Janam Kundli');
     expect(html).not.toContain('Parashara');
     expect(html).not.toContain('SWITCH TO WORLD ASTROLOGY');
