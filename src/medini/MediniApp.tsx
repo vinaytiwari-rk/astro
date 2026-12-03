@@ -37,6 +37,7 @@ import { MediniEconomyComparisonView } from './pages/MediniEconomyComparisonView
 import { MediniForecastsView } from './pages/MediniForecastsView';
 import { MediniGeographyExplorer } from './pages/MediniGeographyExplorer';
 import { MediniGlobalMonitorView } from './pages/MediniGlobalMonitorView';
+import { MediniGlobalPredictionsHub } from './pages/MediniGlobalPredictionsHub';
 import { MediniHistoricalEventsView } from './pages/MediniHistoricalEventsView';
 import { MediniKoormaSudarshanaView } from './pages/MediniKoormaSudarshanaView';
 import { MediniNavVarshView } from './pages/MediniNavVarshView';
@@ -46,6 +47,7 @@ import { MediniRuleAnalysisView } from './pages/MediniRuleAnalysisView';
 import { MediniSettingsPanel } from './pages/MediniSettingsPanel';
 import { MediniVerificationCenterView } from './pages/MediniVerificationCenterView';
 import { MediniWeatherAgriComparisonView } from './pages/MediniWeatherAgriComparisonView';
+import { MediniWesternAndSbcView } from './pages/MediniWesternAndSbcView';
 import { printMediniPublicationReport } from './reports/mediniReportExporter';
 import { MediniWorldDashboard } from './pages/MediniWorldDashboard';
 import {
@@ -67,6 +69,7 @@ import type {
 
 export type MediniMenuId =
   | 'world-dashboard'
+  | 'country-predictions'
   | 'event-monitor'
   | 'regional-analysis'
   | 'annual-monthly-forecast'
@@ -74,6 +77,7 @@ export type MediniMenuId =
   | 'planetary-cycles'
   | 'nav-varsh-cabinet'
   | 'koorma-sudarshana'
+  | 'western-sbc'
   | 'india-analysis'
   | 'country-analysis'
   | 'geopolitical'
@@ -122,14 +126,16 @@ interface MediniNavItem {
 
 export const MEDINI_MENUS: MediniNavItem[] = [
   { id: 'world-dashboard', group: 'A_WORLD_INTELLIGENCE', labelEn: 'World Dashboard', labelHi: 'विश्व डैशबोर्ड', scopeSummary: 'Global & India overview, interactive map hierarchy, candidate charts & Samhita stats', phaseTarget: 'Active', icon: <Globe size={15} /> },
-  { id: 'event-monitor', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Global Event Monitor', labelHi: 'वैश्विक घटना निगरानी केंद्र', scopeSummary: 'Live GDELT, GDACS, USGS & EONET feeds with 3-tier verification & decoupled charts', phaseTarget: 'Active (M1)', icon: <Activity size={15} /> },
+  { id: 'country-predictions', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Daily / Monthly / Annual Predictions', labelHi: 'दैनिक / मासिक / वार्षिक भविष्यफल', scopeSummary: 'Simple-language Daily, Monthly & Annual predictions for 10 main countries', phaseTarget: 'Active', icon: <TrendingUp size={15} /> },
+  { id: 'event-monitor', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Global Event Monitor (RSS)', labelHi: 'वैश्विक घटना व RSS निगरानी', scopeSummary: 'Live NDMA Sachet, PIB, USGS, NDTV, BBC RSS feeds with Medini Jyotish analysis', phaseTarget: 'Active (M1)', icon: <Activity size={15} /> },
   { id: 'regional-analysis', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Regional & India Zones', labelHi: 'क्षेत्रीय व भारतीय ज़ोन', scopeSummary: 'Continent, State/Province, District/County & Coastal/Border zones', phaseTarget: 'Active', icon: <MapPin size={15} /> },
 
   { id: 'annual-monthly-forecast', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Annual & Monthly Forecast', labelHi: 'वार्षिक व मासिक पूर्वानुमान', scopeSummary: 'Structured immutable forecast snapshots & versioned revisions', phaseTarget: 'Active', icon: <Calendar size={15} /> },
   { id: 'eclipse-planetary-events', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Eclipse & Planetary Events', labelHi: 'ग्रहण व खगोलीय घटनाएँ', scopeSummary: 'Solar/Lunar eclipses, Graha Yuddha, planetary rise/set & comets', phaseTarget: 'Active', icon: <Sun size={15} /> },
   { id: 'planetary-cycles', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Planetary Cycles & Sankranti', labelHi: 'ग्रह चक्र व संक्रांति', scopeSummary: 'Jupiter/Saturn cycles, Mesha & Monthly Sankranti, Samvatsara cycles', phaseTarget: 'Active', icon: <Compass size={15} /> },
-  { id: 'nav-varsh-cabinet', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Hindu Nav Varsh (11 Adhikari)', labelHi: 'हिन्दू नववर्ष (11 अधिकारी)', scopeSummary: 'Full Chaitra Shukla Pratipada cabinet: Raja, Mantri, Senadhipati, Sasyesh, Meghesh, Dhanyesh, Rasadhipati', phaseTarget: 'Active (M2)', icon: <Crown size={15} /> },
-  { id: 'koorma-sudarshana', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Koorma Chakra & SC Dasha', labelHi: 'कूर्म चक्र व सुदर्शन दशा', scopeSummary: 'Brihat Samhita & PVNR Dynamic Koorma Chakra, Sarvatobhadra Vedha, D30/D40/D60 & Parashara Sudarshana Dasha', phaseTarget: 'Active (M2)', icon: <Compass size={15} /> },
+  { id: 'nav-varsh-cabinet', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Hindu Nav Varsh (11 Adhikari)', labelHi: 'हिन्दू नववर्ष (11 अधिकारी)', scopeSummary: 'Full Chaitra Shukla Pratipada cabinet + K.N. Rao Diwali New Moon, Condensed Dasha & Sanghatta Chakra', phaseTarget: 'Active (M2)', icon: <Crown size={15} /> },
+  { id: 'koorma-sudarshana', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Koorma Chakra & SC Dasha', labelHi: 'कूर्म चक्र व सुदर्शन दशा', scopeSummary: 'Brihat Samhita & PVNR Dynamic Koorma Chakra, D30/D40/D60 & Parashara Sudarshana Dasha', phaseTarget: 'Active (M2)', icon: <Compass size={15} /> },
+  { id: 'western-sbc', group: 'B_MEDINI_PREDICTIONS', labelEn: 'Western Ingress + Sarvatobhadra', labelHi: 'वेस्टर्न Ingress + सर्वतोभद्र चक्र', scopeSummary: 'Aries/Cancer/Libra/Capricorn Ingress, Lunations, Great Conjunctions, Astrocartography & 28-Nakshatra SBC Vedha', phaseTarget: 'Active', icon: <Layers size={15} /> },
 
   { id: 'india-analysis', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'India Analysis (1947/1950)', labelHi: 'भारत विश्लेषण', scopeSummary: 'India Independence (1947) & Republic (1950) candidate chart registry', phaseTarget: 'Active', icon: <Landmark size={15} /> },
   { id: 'country-analysis', group: 'C_GOVERNMENT_GEOPOLITICS', labelEn: 'Country-wise Analysis', labelHi: 'देश-वार विश्लेषण', scopeSummary: '30 nations & multi-candidate foundation/constitution charts', phaseTarget: 'Active', icon: <MapPin size={15} /> },
@@ -467,6 +473,14 @@ export const MediniApp: React.FC<MediniAppProps> = ({
 
           {activeMenu === 'koorma-sudarshana' && (
             <MediniKoormaSudarshanaView settings={mediniSettings} isHi={isHi} />
+          )}
+
+          {activeMenu === 'country-predictions' && (
+            <MediniGlobalPredictionsHub settings={mediniSettings} isHi={isHi} />
+          )}
+
+          {activeMenu === 'western-sbc' && (
+            <MediniWesternAndSbcView settings={mediniSettings} isHi={isHi} />
           )}
 
           {activeMenu === 'oath-inaugurations' && (

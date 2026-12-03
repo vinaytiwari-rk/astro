@@ -1,15 +1,15 @@
 {
-  "version": "2.4.3",
-  "buildCode": 15,
+  "version": "2.5.0",
+  "buildCode": 16,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-03",
-  "title": "AV Astro Vibe v2.4.3",
+  "title": "AV Astro Vibe v2.5.0",
   "notes": [
+    "Add Western Mundane Toolkit, Vedic Sarvatobhadra Chakra, and Simple Daily/Monthly/Annual Country Predictions Hub",
     "Add K.N. Rao BVB Mundane parameters, surface Live RSS Feeds & Medini Analysis, and remove broken RSS feeds",
     "Integrate verified NDMA Sachet, NDTV World, and Frontpage.ink RSS feeds into AV Medini live proxy and Global Event Monitor",
-    "Fix AV Medini Home icon, mobile Menu drawer visibility, and duplicate Karnataka key",
-    "AV Medini v2.4.0: Reliable Tag-Pinned APK Auto-Updater, Mobile-First Slide Drawer & Responsive Grid CSS, Plain-Language Live Predictions Dashboard & Real-Time RSS/Atom Feeds (PIB India, GDACS, USGS, BBC, ReliefWeb)"
+    "Fix AV Medini Home icon, mobile Menu drawer visibility, and duplicate Karnataka key"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.4.3/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.4.3"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.5.0/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.5.0"
 }
