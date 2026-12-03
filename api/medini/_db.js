@@ -43,6 +43,9 @@ export function verifyMediniWriteAuthorization(req) {
   return { authorized: true, status: 200 };
 }
 
+let sharedPool = null;
+let sharedPoolUrl = '';
+
 export async function runMediniQuery(sql, params = []) {
   const { hasDatabaseUrl, databaseUrl } = getMediniDatabaseConfig();
   if (!hasDatabaseUrl) {
@@ -52,18 +55,17 @@ export async function runMediniQuery(sql, params = []) {
   // Dynamically import `pg` if installed in deployment runtime so Capacitor/client builds
   // and Vercel static bundles never fail if `pg` is externalized or omitted locally.
   try {
-    const pgMod = await import('pg');
-    const Pool = pgMod.Pool || pgMod.default?.Pool;
-    if (!Pool) {
-      return { mode: 'fallback_offline', rows: [], warning: 'pg Pool unavailable' };
+    if (!sharedPool || sharedPoolUrl !== databaseUrl) {
+      const pgMod = await import('pg');
+      const Pool = pgMod.Pool || pgMod.default?.Pool;
+      if (!Pool) {
+        return { mode: 'fallback_offline', rows: [], warning: 'pg Pool unavailable' };
+      }
+      sharedPool = new Pool({ connectionString: databaseUrl, max: 3 });
+      sharedPoolUrl = databaseUrl;
     }
-    const pool = new Pool({ connectionString: databaseUrl, max: 3 });
-    try {
-      const result = await pool.query(sql, params);
-      return { mode: 'postgres', rows: result.rows || [] };
-    } finally {
-      await pool.end();
-    }
+    const result = await sharedPool.query(sql, params);
+    return { mode: 'postgres', rows: result.rows || [] };
   } catch (err) {
     return {
       mode: 'fallback_offline',

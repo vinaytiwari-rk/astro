@@ -51,7 +51,24 @@ export const SAMPLE_ICAO_AVIATION_CSV = `date_utc,title,country_id,location,lat,
  * Parses official IMD Meteorological Subdivision Rainfall CSV exports into
  * normalized Scientific Indicator records + extreme anomaly events (Departure <= -20% or >= +25%).
  */
-export function parseImdRainfallCsv(csvText: string): OfficialImportSummary {
+function resolveImdPeriodDateUtc(year: number, period: string, explicitDate?: string): string {
+  if (explicitDate && Number.isFinite(Date.parse(explicitDate))) {
+    return new Date(Date.parse(explicitDate)).toISOString();
+  }
+  const p = period.toUpperCase();
+  if (p.includes('JF') || p.includes('WINTER')) return `${year}-02-28T12:00:00.000Z`;
+  if (p.includes('MAM') || p.includes('PRE')) return `${year}-05-31T12:00:00.000Z`;
+  if (p.includes('JJAS') || p.includes('MONSOON')) return `${year}-09-30T12:00:00.000Z`;
+  if (p.includes('OND') || p.includes('POST') || p.includes('ANNUAL')) return `${year}-12-31T12:00:00.000Z`;
+  return `${year}-09-30T12:00:00.000Z`;
+}
+
+export function parseImdRainfallCsv(
+  csvText: string,
+  options?: { excessThresholdPct?: number; deficitThresholdPct?: number }
+): OfficialImportSummary {
+  const excessThreshold = options?.excessThresholdPct ?? 20;
+  const deficitThreshold = options?.deficitThresholdPct ?? -20;
   const lines = csvText
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -68,6 +85,7 @@ export function parseImdRainfallCsv(csvText: string): OfficialImportSummary {
   const idxDep = headers.indexOf('departure_pct');
   const idxLat = headers.indexOf('lat');
   const idxLon = headers.indexOf('lon');
+  const idxDate = headers.indexOf('date_utc') >= 0 ? headers.indexOf('date_utc') : headers.indexOf('observation_date');
 
   const nowIso = new Date().toISOString();
   const indicators: MediniScientificIndicatorRecord[] = [];
@@ -106,10 +124,11 @@ export function parseImdRainfallCsv(csvText: string): OfficialImportSummary {
       retrievedAtUtc: nowIso,
     });
 
-    if (Number.isFinite(depPct) && (depPct >= 20 || depPct <= -20)) {
-      const isExcess = depPct >= 20;
+    if (Number.isFinite(depPct) && (depPct >= excessThreshold || depPct <= deficitThreshold)) {
+      const isExcess = depPct >= excessThreshold;
       const domain: GlobalEventDomainId = isExcess ? 'water_flood' : 'weather_climate';
-      const eventStartUtc = `${yr}-09-30T12:00:00.000Z`;
+      const explicitDate = idxDate >= 0 ? cols[idxDate] : undefined;
+      const eventStartUtc = resolveImdPeriodDateUtc(yr, period, explicitDate);
       events.push({
         id: `imd-anom-${code}-${yr}`,
         canonicalGroupId: `${domain}::imd-${code}-${yr}`,

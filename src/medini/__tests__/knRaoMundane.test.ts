@@ -6,6 +6,7 @@ import {
   computeSolarCycleContext,
 } from '../classical/knRaoMundaneEngine';
 import { evaluateMediniBookRulebook } from '../classical/mediniBookRulebookEngine';
+import { parseImdRainfallCsv } from '../intelligence/indiaOfficialConnectors';
 
 describe('K.N. Rao / BVB Mundane Astrology Engine', () => {
   it('computes Diwali New Moon report with 9 condensed annual Vimshottari dasha periods summing ~365 days', () => {
@@ -35,11 +36,27 @@ describe('K.N. Rao / BVB Mundane Astrology Engine', () => {
     expect(computeCondensedAnnualVimshottari('2026-11-08T12:00:00Z', 200).length).toBe(9);
   });
 
-  it('evaluates 11-chapter Mediniya Jyotish PDF Rulebook (M1, M6, M10, M11) cleanly', () => {
-    const rb = evaluateMediniBookRulebook({ year: 2026, monthZeroIndexed: 11 });
+  it('evaluates 11-chapter Mediniya Jyotish PDF Rulebook (M1, M6, M10, M11) cleanly with location & dynamic eclipses', () => {
+    const rb = evaluateMediniBookRulebook({
+      year: 2026,
+      monthZeroIndexed: 11,
+      latitude: 38.9072,
+      longitude: -77.0369,
+      timezone: 'America/New_York',
+      utcOffsetMinutes: -300,
+    });
     expect(rb.samvatsaraGroupLord.ruleId).toBe('M1-004');
     expect(rb.grahaCharMonthly).toHaveLength(8);
+    expect(rb.grahaCharMonthly[0].validationStatus).toBe('software_derived');
     expect(rb.nakshatraSankhyaBodhak.ruleIds).toContain('M6-003');
-    expect(rb.eclipseMonthRules[0].ruleId).toBe('M11-001');
+    expect(rb.eclipseMonthRules.length).toBeGreaterThanOrEqual(2);
+    expect(rb.eclipseMonthRules[0].ruleId).toMatch(/^M11-(SOL|LUN)-1$/);
+  });
+
+  it('resolves period-aware IMD rainfall anomaly dates and custom thresholds', () => {
+    const csv = `subdivision,year,period,actual_mm,normal_mm,departure_pct,lat,lon\nDelhi,2024,JF-Winter,12,40,-70,28.61,77.21`;
+    const res = parseImdRainfallCsv(csv, { deficitThresholdPct: -15 });
+    expect(res.events).toHaveLength(1);
+    expect(res.events[0].eventStartUtc).toBe('2024-02-28T12:00:00.000Z');
   });
 });

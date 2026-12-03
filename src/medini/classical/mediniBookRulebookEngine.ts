@@ -1,5 +1,9 @@
 import type { AyanamsaId, NodeMode } from '../../astro/types';
-import { computeMediniSnapshot, type MediniPlanetaryBody } from '../astronomy/mediniCalculationEngine';
+import {
+  computeMediniEclipsesForYear,
+  computeMediniSnapshot,
+  type MediniPlanetaryBody,
+} from '../astronomy/mediniCalculationEngine';
 
 export type RuleValidationStatus = 'source_verified' | 'ambiguous_ocr' | 'incomplete_source' | 'software_derived';
 
@@ -29,6 +33,7 @@ export interface GrahaCharPlanetEvaluation {
   indicationHi: string;
   indicationEn: string;
   ruleId: string;
+  validationStatus: RuleValidationStatus;
 }
 
 export interface MediniBookRulebookReport {
@@ -84,19 +89,27 @@ export function evaluateMediniBookRulebook(params: {
   utcMs?: number;
   ayanamsha?: AyanamsaId;
   nodeMode?: NodeMode;
+  latitude?: number;
+  longitude?: number;
+  timezone?: string;
+  utcOffsetMinutes?: number;
 }): MediniBookRulebookReport {
   const year = params.year;
   const month = params.monthZeroIndexed ?? new Date().getUTCMonth();
   const utcMs = params.utcMs ?? Date.UTC(year, month, 15, 6, 0, 0);
   const ayanamsha: AyanamsaId = params.ayanamsha || 'lahiri';
   const nodeMode: NodeMode = params.nodeMode || 'mean';
+  const latitude = params.latitude ?? 28.6139;
+  const longitude = params.longitude ?? 77.209;
+  const timezone = params.timezone ?? 'Asia/Kolkata';
+  const utcOffsetMinutes = params.utcOffsetMinutes ?? 330;
 
   const snap = computeMediniSnapshot({
     utcMs,
-    latitude: 28.6139,
-    longitude: 77.209,
-    timezone: 'Asia/Kolkata',
-    utcOffsetMinutes: 330,
+    latitude,
+    longitude,
+    timezone,
+    utcOffsetMinutes,
     ayanamsha,
     nodeMode,
   });
@@ -298,8 +311,9 @@ export function evaluateMediniBookRulebook(params: {
         motionState: isRetro ? 'Retrograde' : 'Direct',
         commodityTrend,
         indicationHi: `${sectorMap[p.id] || p.id}: ${p.signName} (${p.nakshatraName} चरण ${p.pada}, ${isRetro ? 'वक्री' : 'मार्गी'}) — ${commodityTrend} संकेत।`,
-        indicationEn: `${p.id} in ${p.signName} (${p.nakshatraName} Pada ${p.pada}, ${isRetro ? 'Retrograde' : 'Direct'}): ${commodityTrend} indication for owned commodities.`,
+        indicationEn: `${p.id} in ${p.signName} (${p.nakshatraName} Pada ${p.pada}, ${isRetro ? 'Retrograde' : 'Direct'}): ${commodityTrend} indication for owned commodities (AV analytical summary).`,
         ruleId: `M10-${p.id.toUpperCase()}`,
+        validationStatus: 'software_derived',
       };
     });
 
@@ -307,24 +321,61 @@ export function evaluateMediniBookRulebook(params: {
   const hasBearish = grahaCharMonthly.some((g) => g.commodityTrend === 'मंदी (Bearish)');
   const conflictingTrendsCount = hasBullish && hasBearish ? grahaCharMonthly.filter((g) => g.commodityTrend !== 'मिश्रित (Mixed)').length : 0;
 
-  // M11: Eclipse Month Reference (Chaitra..Phalguna mapped cleanly without inventing dates)
-  const eclipseMonthRules: StructuredMediniPrediction[] = [
-    {
-      ruleId: 'M11-001',
+  // M11: Dynamic Eclipse Analysis using actual Solar & Lunar Eclipses of `year`
+  const yearEclipses = computeMediniEclipsesForYear({
+    year,
+    latitude,
+    longitude,
+    ayanamsha,
+    nodeMode,
+    offsetMinutes: utcOffsetMinutes,
+  });
+  const eclipseMonthRules: StructuredMediniPrediction[] = yearEclipses.map((ec, idx) => {
+    const ecSnap = computeMediniSnapshot({
+      utcMs: ec.peakMs,
+      latitude,
+      longitude,
+      timezone,
+      utcOffsetMinutes,
+      ayanamsha,
+      nodeMode,
+    });
+    const ecSat = ecSnap.planets.find((p) => p.id === 'Saturn');
+    const ecMar = ecSnap.planets.find((p) => p.id === 'Mars');
+    const satInSameSign = ecSat?.signIndex === ec.signIndex;
+    const marAspect = ecMar && ((ecMar.signIndex - ec.signIndex + 12) % 12 === 0 || (ecMar.signIndex - ec.signIndex + 12) % 12 === 3 || (ecMar.signIndex - ec.signIndex + 12) % 12 === 6 || (ecMar.signIndex - ec.signIndex + 12) % 12 === 7);
+
+    // Check 15-day sequential pair (M4-009)
+    const nextEc = yearEclipses[idx + 1];
+    const daysToNext = nextEc ? (nextEc.peakMs - ec.peakMs) / 86400_000 : 999;
+    let seqNoteHi = '';
+    let seqNoteEn = '';
+    if (daysToNext > 10 && daysToNext <= 17 && nextEc) {
+      if (ec.kind === 'lunar_eclipse' && nextEc.kind === 'solar_eclipse') {
+        seqNoteHi = ' 15 दिन में चंद्र ग्रहण के बाद सूर्य ग्रहण: शासक वर्ग में अनीति/अस्थिरता का संकेत (M4-009)।';
+        seqNoteEn = ' Lunar eclipse followed by Solar eclipse within ~15 days: administrative/ruler friction (M4-009).';
+      } else if (ec.kind === 'solar_eclipse' && nextEc.kind === 'lunar_eclipse') {
+        seqNoteHi = ' 15 दिन में सूर्य ग्रहण के बाद चंद्र ग्रहण: धार्मिक प्रवृत्ति व जन-सुख का संकेत (M4-009)।';
+        seqNoteEn = ' Solar eclipse followed by Lunar eclipse within ~15 days: public resilience & harmony (M4-009).';
+      }
+    }
+
+    return {
+      ruleId: `M11-${ec.kind === 'solar_eclipse' ? 'SOL' : 'LUN'}-${idx + 1}`,
       chapterRef: 'Chapter 11 — Grahan Phala',
       pageRef: 'p. 113–117',
-      titleEn: 'Eclipse Axis & Same-Sign Saturn Watch',
-      titleHi: 'ग्रहण अक्ष व शनि-युति नियम',
-      subject: 'Eclipses & Commodities',
-      indicationHi: 'ग्रहण जिस मास, वार, राशि व नक्षत्र में पड़े तथा शनि-मंगल की दृष्टि हो, उस नक्षत्र से जुड़ी धातु/अनाज में तीव्र उतार-चढ़ाव होता है।',
-      indicationEn: 'Eclipse month, weekday, sign, nakshatra & Saturn/Mars aspect govern metal and grain volatility.',
-      astrologicalBasis: `Current Saturn in ${sat?.signName || '—'} (${sat?.nakshatraName || '—'}); Rahu in ${rah?.signName || '—'}`,
+      titleEn: `${ec.kind === 'solar_eclipse' ? 'Solar' : 'Lunar'} Eclipse (${ec.localDateDmy}) in ${ec.signName}`,
+      titleHi: `${ec.kind === 'solar_eclipse' ? 'सूर्य' : 'चंद्र'} ग्रहण (${ec.localDateDmy}) — ${ec.signName}`,
+      subject: `${ec.signName} · ${ec.nakshatraName}`,
+      indicationHi: `${ec.signName} (${ec.nakshatraName} नक्षत्र) में ${ec.eclipseClass} ग्रहण।${satInSameSign ? ' शनि उसी राशि में होने से अनावृष्टि/कठिनाई का योग।' : ''}${marAspect ? ' मंगल दृष्टि से अग्निकांड व तनाव की संभावना।' : ''}${seqNoteHi}`,
+      indicationEn: `${ec.eclipseClass} eclipse in ${ec.signName} (${ec.nakshatraName}).${satInSameSign ? ' Saturn in same sign increases scarcity/rigidity.' : ''}${marAspect ? ' Mars aspect elevates fire/conflict sensitivity.' : ''}${seqNoteEn}`,
+      astrologicalBasis: `Peak ${ec.peakUtcIso.slice(0, 16)} UTC · Visible locally: ${ec.locallyVisibleForCoords ? 'Yes' : 'No'}`,
       supportingRules: ['M4-006', 'M4-007', 'M4-008'],
       contradictoryRules: [],
-      duration: 'खग्रास/त्रिपाद/अर्धग्रहण अनुसार मास-पर्व अवधि',
+      duration: ec.durationMinutes ? `${ec.durationMinutes} min eclipse duration` : undefined,
       validationStatus: 'source_verified',
-    },
-  ];
+    };
+  });
 
   return {
     computedAtUtc: new Date(utcMs).toISOString(),

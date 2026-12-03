@@ -134,7 +134,17 @@ export function computeCountrySimpleOutlook(params: {
 
   const bookRb =
     params.bookRulebook ||
-    evaluateMediniBookRulebook({ year, monthZeroIndexed: month, utcMs, ayanamsha, nodeMode });
+    evaluateMediniBookRulebook({
+      year,
+      monthZeroIndexed: month,
+      utcMs,
+      ayanamsha,
+      nodeMode,
+      latitude: c.lat,
+      longitude: c.lon,
+      timezone: c.timezone,
+      utcOffsetMinutes: c.offsetMinutes,
+    });
   const radar =
     params.skyRadar ||
     computeLiveSkyRadar({ utcMs, ayanamsha, nodeMode });
