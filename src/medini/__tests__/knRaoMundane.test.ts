@@ -5,6 +5,7 @@ import {
   computeSanghattaRashiChakra,
   computeSolarCycleContext,
 } from '../classical/knRaoMundaneEngine';
+import { evaluateMediniBookRulebook } from '../classical/mediniBookRulebookEngine';
 
 describe('K.N. Rao / BVB Mundane Astrology Engine', () => {
   it('computes Diwali New Moon report with 9 condensed annual Vimshottari dasha periods summing ~365 days', () => {
@@ -32,5 +33,13 @@ describe('K.N. Rao / BVB Mundane Astrology Engine', () => {
     expect(computeSolarCycleContext(2019).isJunctionWindow).toBe(true);
     expect(computeSolarCycleContext(2026).isJunctionWindow).toBe(false);
     expect(computeCondensedAnnualVimshottari('2026-11-08T12:00:00Z', 200).length).toBe(9);
+  });
+
+  it('evaluates 11-chapter Mediniya Jyotish PDF Rulebook (M1, M6, M10, M11) cleanly', () => {
+    const rb = evaluateMediniBookRulebook({ year: 2026, monthZeroIndexed: 11 });
+    expect(rb.samvatsaraGroupLord.ruleId).toBe('M1-004');
+    expect(rb.grahaCharMonthly).toHaveLength(8);
+    expect(rb.nakshatraSankhyaBodhak.ruleIds).toContain('M6-003');
+    expect(rb.eclipseMonthRules[0].ruleId).toBe('M11-001');
   });
 });

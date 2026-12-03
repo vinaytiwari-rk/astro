@@ -11,6 +11,7 @@ import type {
   ClassicalSamhitaRule,
   MediniRuleCategory,
 } from '../types';
+import { MediniBookRulebookView } from './MediniBookRulebookView';
 
 interface MediniClassicalLibraryViewProps {
   experimentalRules: ClassicalSamhitaRule[];
@@ -227,6 +228,8 @@ export const MediniClassicalLibraryView: React.FC<MediniClassicalLibraryViewProp
           })}
         </div>
       </div>
+
+      <MediniBookRulebookView isHi={isHi} />
     </div>
   );
 };
