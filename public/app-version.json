@@ -1,15 +1,15 @@
 {
-  "version": "2.5.2",
-  "buildCode": 18,
+  "version": "2.6.0",
+  "buildCode": 19,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-03",
-  "title": "AV Astro Vibe v2.5.2",
+  "title": "AV Astro Vibe v2.6.0",
   "notes": [
+    "Add Brihat Samhita Live Sky Radar (Strain Score, Mars AU, Volatility, 9-Dir Koorma) and World Map Layer Pills (Rashi, Nakshatra, Events, Koorma)",
     "Clean Medini UI: strip developer/CSV/Poller/NASA/JSON clutter and add 9x9 Sarvatobhadra visual SVG",
     "ci: upgrade build-android-apk workflow to Node 22 for Capacitor CLI",
-    "Add Western Mundane Toolkit, Vedic Sarvatobhadra Chakra, and Simple Daily/Monthly/Annual Country Predictions Hub",
-    "Add K.N. Rao BVB Mundane parameters, surface Live RSS Feeds & Medini Analysis, and remove broken RSS feeds"
+    "Add Western Mundane Toolkit, Vedic Sarvatobhadra Chakra, and Simple Daily/Monthly/Annual Country Predictions Hub"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.5.2/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.5.2"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.6.0/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.6.0"
 }

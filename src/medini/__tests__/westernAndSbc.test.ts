@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeSarvatobhadraReport, SBC_28_NAKSHATRAS } from '../classical/sarvatobhadraEngine';
+import { computeLiveSkyRadar } from '../classical/liveSkyRadarEngine';
 import { computeCountrySimpleOutlook, MAIN_PREDICTION_COUNTRIES } from '../forecasts/countryOutlookEngine';
 import {
   computeMonthlyLunationTrigger,
@@ -44,5 +45,13 @@ describe('Western + Vedic Sarvatobhadra & Country Outlook Engines', () => {
     expect(india.daily.politicsHi.length).toBeGreaterThan(20);
     expect(india.monthly.summaryEn.length).toBeGreaterThan(20);
     expect(india.annual.summaryHi.length).toBeGreaterThan(20);
+  });
+
+  it('computes Live Sky Watchtower Radar with Strain Score, Mars AU distance and Volatility meter', () => {
+    const radar = computeLiveSkyRadar({ utcMs: Date.UTC(2026, 11, 3) });
+    expect(radar.strainScore).toBeGreaterThanOrEqual(0);
+    expect(radar.strainScore).toBeLessThanOrEqual(100);
+    expect(radar.marsDistanceAu).toBeGreaterThan(0.3);
+    expect(radar.volatilityPct).toBeGreaterThanOrEqual(5);
   });
 });

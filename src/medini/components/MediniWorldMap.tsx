@@ -11,6 +11,7 @@ import {
   CONTINENT_VIEWBOXES,
   getWorldAtlasCountryShapes,
 } from '../geography/worldAtlasGeometry';
+import { CURATED_HISTORICAL_EVENT_SEEDS } from '../events/historicalEventBaseline';
 import type { ContinentId, MediniCountry, MediniRegionNode } from '../types';
 
 interface MediniWorldMapProps {
@@ -39,6 +40,9 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
   const [hoveredCountryLabel, setHoveredCountryLabel] = useState<string | null>(null);
   const [geoSearchQuery, setGeoSearchQuery] = useState<string>('');
   const [searchPin, setSearchPin] = useState<MediniGeoSearchHit | null>(null);
+  const [mapLayer, setMapLayer] = useState<'rashi' | 'nakshatra' | 'events' | 'koorma'>('rashi');
+
+  const RASHI_LAYER_COLORS = ['#991b1b', '#065f46', '#1e40af', '#0f766e', '#9a3412', '#166534', '#3730a3', '#831843', '#92400e', '#115e59', '#1d4ed8', '#0e7490'];
 
   const countryShapes = useMemo(() => getWorldAtlasCountryShapes(), []);
 
@@ -197,6 +201,28 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
             <Maximize2 size={12} />
           </button>
         </div>
+      </div>
+
+      {/* Map Layer Pills: Rashi | Nakshatra | Events | Koorma Chakra */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px', alignItems: 'center' }}>
+        <span style={{ fontSize: '11.5px', fontWeight: 700, opacity: 0.75 }}>
+          {isHi ? 'मानचित्र परत:' : 'Map Layer:'}
+        </span>
+        {([
+          { id: 'rashi', en: 'Rashi', hi: 'राशि' },
+          { id: 'nakshatra', en: 'Nakshatra', hi: 'नक्षत्र' },
+          { id: 'events', en: `Events (${CURATED_HISTORICAL_EVENT_SEEDS.length})`, hi: `घटनाएँ (${CURATED_HISTORICAL_EVENT_SEEDS.length})` },
+          { id: 'koorma', en: 'Koorma Chakra', hi: 'कूर्म चक्र' },
+        ] as const).map((layer) => (
+          <button
+            key={layer.id}
+            type="button"
+            className={`av-medini-pill ${mapLayer === layer.id ? 'is-active' : ''}`}
+            onClick={() => setMapLayer(layer.id)}
+          >
+            {isHi ? layer.hi : layer.en}
+          </button>
+        ))}
       </div>
 
       {/* Universal Search: Country, State/Province, or City */}
@@ -386,13 +412,14 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
 
         {/* Natural Earth Borders + Opaque Survey-of-India Kashmir/Ladakh Overlay */}
         <g clipPath="url(#mediniGlobeClip)">
-          {countryShapes.map((shape) => {
+          {countryShapes.map((shape, idx) => {
             const isSelected = shape.countryId === selectedCountryId;
             const isCatalogCountry = shape.countryId !== null;
+            const layerTint = RASHI_LAYER_COLORS[(shape.countryId ? shape.countryId.charCodeAt(0) + shape.countryId.charCodeAt(shape.countryId.length - 1) : idx) % RASHI_LAYER_COLORS.length];
             const fill = isSelected
               ? '#0f766e'
               : isCatalogCountry
-                ? '#114e4a'
+                ? (mapLayer === 'rashi' || mapLayer === 'nakshatra' || mapLayer === 'koorma' ? layerTint : '#114e4a')
                 : '#1c333d';
             const stroke = isSelected
               ? '#5eead4'
@@ -426,6 +453,30 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
             );
           })}
         </g>
+
+        {/* Events Layer Markers */}
+        {mapLayer === 'events' && CURATED_HISTORICAL_EVENT_SEEDS
+          .filter((ev) => typeof ev.latitude === 'number' && typeof ev.longitude === 'number')
+          .map((ev, eIdx) => {
+            const pt = projectLonLatToSvg(ev.latitude!, ev.longitude!);
+            return (
+              <circle
+                key={`ev-dot-${eIdx}`}
+                cx={pt.x}
+                cy={pt.y}
+                r={3.2 * pinScale}
+                fill="#f97316"
+                stroke="#ffffff"
+                strokeWidth={0.7 * pinScale}
+                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  if (ev.countryId) onSelectCountry(ev.countryId);
+                }}
+              >
+                <title>{`${ev.eventStartUtc.slice(0, 10)}: ${ev.title} (${ev.countryId})`}</title>
+              </circle>
+            );
+          })}
 
         {/* Sub-national Regional Pins for Active Country (States / Coastal / Agri / Borders) */}
         {regionsForCountry.map((reg) => {

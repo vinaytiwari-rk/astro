@@ -25,6 +25,7 @@ import {
   CLASSICAL_SAMHITA_SOURCES,
 } from '../classical/classicalSamhitaRegistry';
 import { MediniWorldMap } from '../components/MediniWorldMap';
+import { MediniLiveSkyRadar } from '../components/MediniLiveSkyRadar';
 import { getCountryChartCandidates } from '../geography/countryChartsCatalog';
 import {
   getRegionsForCountry,
@@ -139,6 +140,9 @@ export const MediniWorldDashboard: React.FC<MediniWorldDashboardProps> = ({
 
   return (
     <div className="av-medini-stack">
+      {/* Live Sky Watchtower Radar (Brihat Samhita Strain, Volatility, Mars AU & Koorma) */}
+      <MediniLiveSkyRadar settings={settings} isHi={isHi} />
+
       {/* Header Banner */}
       <div className="av-medini-workspace-card">
         <div className="av-medini-workspace-badge">
