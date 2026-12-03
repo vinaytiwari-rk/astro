@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Calendar, Globe, Sparkles, Sun } from 'lucide-react';
+import { AlertTriangle, Calendar, CheckCircle2, Globe, MinusCircle, Sparkles, Sun } from 'lucide-react';
 import {
   computeCountrySimpleOutlook,
   MAIN_PREDICTION_COUNTRIES,
-  type MainCountryMeta,
+  type DetailedDomainPrediction,
+  type PredictionPolarity,
 } from '../forecasts/countryOutlookEngine';
 import { evaluateMediniBookRulebook } from '../classical/mediniBookRulebookEngine';
 import { computeLiveSkyRadar } from '../classical/liveSkyRadarEngine';
@@ -14,6 +15,31 @@ import type { MediniSettings } from '../types';
 export interface MediniGlobalPredictionsHubProps {
   settings: MediniSettings;
   isHi: boolean;
+}
+
+function getPolarityStyle(p: PredictionPolarity): { bg: string; fg: string; border: string; icon: React.ReactNode } {
+  if (p === 'positive') {
+    return {
+      bg: 'rgba(22, 163, 74, 0.12)',
+      fg: '#15803d',
+      border: 'rgba(22, 163, 74, 0.35)',
+      icon: <CheckCircle2 size={14} />,
+    };
+  }
+  if (p === 'negative') {
+    return {
+      bg: 'rgba(220, 38, 38, 0.11)',
+      fg: '#b91c1c',
+      border: 'rgba(220, 38, 38, 0.35)',
+      icon: <AlertTriangle size={14} />,
+    };
+  }
+  return {
+    bg: 'rgba(217, 119, 6, 0.12)',
+    fg: '#b45309',
+    border: 'rgba(217, 119, 6, 0.35)',
+    icon: <MinusCircle size={14} />,
+  };
 }
 
 export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProps> = ({ settings, isHi }) => {
@@ -50,22 +76,44 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
     return { sbcReport, outerCycles, acgHits, bookRulebook, skyRadar };
   }, [nowMs, settings.ayanamsa, settings.nodeMode]);
 
-  const allOutlooks = useMemo(() => {
-    return MAIN_PREDICTION_COUNTRIES.map((country: MainCountryMeta) =>
+  const selectedCountry = useMemo(
+    () => MAIN_PREDICTION_COUNTRIES.find((c) => c.countryId === selectedId) || MAIN_PREDICTION_COUNTRIES[0],
+    [selectedId]
+  );
+
+  const activeOutlook = useMemo(
+    () =>
       computeCountrySimpleOutlook({
-        country,
+        country: selectedCountry,
         utcMs: nowMs,
         ayanamsha: settings.ayanamsa,
         nodeMode: settings.nodeMode,
         ...sharedContext,
-      })
-    );
-  }, [nowMs, settings.ayanamsa, settings.nodeMode, sharedContext]);
-
-  const activeOutlook = useMemo(
-    () => allOutlooks.find((o) => o.country.countryId === selectedId) || allOutlooks[0],
-    [allOutlooks, selectedId]
+      }),
+    [selectedCountry, nowMs, settings.ayanamsa, settings.nodeMode, sharedContext]
   );
+
+  const activeSections: DetailedDomainPrediction[] =
+    horizon === 'daily'
+      ? activeOutlook.daily.sections
+      : horizon === 'monthly'
+        ? activeOutlook.monthly.sections
+        : activeOutlook.annual.sections;
+
+  const overallPolarity: PredictionPolarity =
+    horizon === 'daily'
+      ? activeOutlook.daily.overallPolarity
+      : horizon === 'monthly'
+        ? activeOutlook.monthly.overallPolarity
+        : activeOutlook.annual.overallPolarity;
+
+  const overallStyle = getPolarityStyle(overallPolarity);
+  const overallText =
+    overallPolarity === 'positive'
+      ? (isHi ? 'समग्र संकेत: सकारात्मक (शुभ व अनुकूल)' : 'Overall Verdict: POSITIVE / FAVORABLE')
+      : overallPolarity === 'negative'
+        ? (isHi ? 'समग्र संकेत: नकारात्मक (सावधानी अपेक्षित)' : 'Overall Verdict: NEGATIVE / CAUTION ADVISED')
+        : (isHi ? 'समग्र संकेत: मिश्रित (संतुलित व सतर्क)' : 'Overall Verdict: MIXED / WATCHFUL');
 
   return (
     <div className="av-medini-stack">
@@ -75,15 +123,48 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
             <h2>
               <Sparkles size={18} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
               {isHi
-                ? 'सरल भाषा में प्रमुख देशों का दैनिक, मासिक व वार्षिक भविष्यफल'
-                : 'Simple-Language Daily, Monthly & Annual Predictions (10 Main Countries)'}
+                ? 'देशवार विस्तृत मेदिनी भविष्यफल (दैनिक, मासिक व वार्षिक)'
+                : 'Detailed Country Predictions (Daily, Monthly & Annual)'}
             </h2>
             <p className="av-medini-muted">
               {isHi
-                ? 'वैदिक (गोचर, सर्वतोभद्र चक्र, नववर्ष, दीपावली कुंडली) और वेस्टर्न (Aries Ingress, Lunations, Outer Cycles, ACG) का सरल संश्लेषण।'
-                : 'Plain-language synthesis combining Vedic (Gochar, Sarvatobhadra, Nav-Varsh, Diwali New Moon) and Western (Aries Ingress, Lunations, Outer Cycles, Astrocartography).'}
+                ? 'नीचे ड्रॉपडाउन से कोई भी देश और समय-अवधि चुनें — हर क्षेत्र के लिए स्पष्ट सकारात्मक/नकारात्मक स्थिति व विस्तृत विश्लेषण पढ़ें।'
+                : 'Select any country and timeframe from the dropdown below to read detailed Positive / Mixed / Negative predictions.'}
             </p>
           </div>
+        </div>
+
+        {/* Clean Dropdown Selection Bar (No Table Clutter) */}
+        <div className="av-medini-filter-row" style={{ marginTop: 12, gap: 12 }}>
+          <label className="av-medini-field-inline">
+            <span style={{ fontWeight: 700 }}>{isHi ? 'देश चुनें:' : 'Select Country:'}</span>
+            <select
+              aria-label={isHi ? 'देश चुनें' : 'Select Country'}
+              value={selectedId}
+              onChange={(e) => setSelectedId(e.target.value)}
+              style={{ minWidth: 210, fontWeight: 600 }}
+            >
+              {MAIN_PREDICTION_COUNTRIES.map((c) => (
+                <option key={c.countryId} value={c.countryId}>
+                  {isHi ? `${c.nameHi} (${c.capital})` : `${c.nameEn} (${c.capital})`}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="av-medini-field-inline">
+            <span style={{ fontWeight: 700 }}>{isHi ? 'अवधि चुनें:' : 'Timeframe:'}</span>
+            <select
+              aria-label={isHi ? 'अवधि चुनें' : 'Select Timeframe'}
+              value={horizon}
+              onChange={(e) => setHorizon(e.target.value as 'daily' | 'monthly' | 'annual')}
+              style={{ minWidth: 180, fontWeight: 600 }}
+            >
+              <option value="daily">{isHi ? 'दैनिक भविष्यफल (Today)' : 'Daily Forecast (Today)'}</option>
+              <option value="monthly">{isHi ? 'मासिक भविष्यफल (This Month)' : 'Monthly Forecast (This Month)'}</option>
+              <option value="annual">{isHi ? 'वार्षिक भविष्यफल (Annual)' : 'Annual Forecast (Full Year)'}</option>
+            </select>
+          </label>
 
           <div className="av-medini-actions-row">
             <button
@@ -92,7 +173,7 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
               onClick={() => setHorizon('daily')}
             >
               <Sun size={14} />
-              <span>{isHi ? 'दैनिक (Daily)' : 'Daily'}</span>
+              <span>{isHi ? 'दैनिक' : 'Daily'}</span>
             </button>
             <button
               type="button"
@@ -100,7 +181,7 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
               onClick={() => setHorizon('monthly')}
             >
               <Calendar size={14} />
-              <span>{isHi ? 'मासिक (Monthly)' : 'Monthly'}</span>
+              <span>{isHi ? 'मासिक' : 'Monthly'}</span>
             </button>
             <button
               type="button"
@@ -108,141 +189,83 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
               onClick={() => setHorizon('annual')}
             >
               <Globe size={14} />
-              <span>{isHi ? 'वार्षिक (Annual)' : 'Annual'}</span>
+              <span>{isHi ? 'वार्षिक' : 'Annual'}</span>
             </button>
           </div>
         </div>
-
-        {/* 10 Main Country Quick Selector Pills */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
-          {allOutlooks.map((o) => {
-            const active = o.country.countryId === activeOutlook.country.countryId;
-            return (
-              <button
-                key={o.country.countryId}
-                type="button"
-                className={active ? 'av-medini-btn-primary' : 'av-medini-pill'}
-                onClick={() => setSelectedId(o.country.countryId)}
-                style={{ fontSize: 12 }}
-              >
-                {isHi ? o.country.nameHi : o.country.nameEn}
-              </button>
-            );
-          })}
-        </div>
       </section>
 
-      {/* Focused Country Simple-Language Card */}
+      {/* Overall Verdict Banner + Detailed Cards */}
       <section className="av-medini-card">
-        <div className="av-medini-card-head">
-          <h3>
-            {isHi ? activeOutlook.country.nameHi : activeOutlook.country.nameEn} ({activeOutlook.country.capital})
-          </h3>
-          <span className="av-medini-pill">
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 10,
+            padding: '12px 14px',
+            borderRadius: 12,
+            background: overallStyle.bg,
+            border: `1.5px solid ${overallStyle.border}`,
+            color: overallStyle.fg,
+            marginBottom: 14,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 15 }}>
+            {overallStyle.icon}
+            <span>
+              {isHi ? activeOutlook.country.nameHi : activeOutlook.country.nameEn} ({activeOutlook.country.capital}) — {overallText}
+            </span>
+          </div>
+          <span style={{ fontSize: 12, fontWeight: 700 }}>
             {horizon === 'daily'
-              ? (isHi ? activeOutlook.daily.moodBadgeHi : activeOutlook.daily.moodBadgeEn)
+              ? new Date(nowMs).toISOString().slice(0, 10)
               : horizon === 'monthly'
                 ? activeOutlook.monthly.lunationWindow
                 : activeOutlook.annual.ingressSign}
           </span>
         </div>
 
-        {horizon === 'daily' && (
-          <div className="av-medini-two-col" style={{ marginTop: 10 }}>
-            <div className="av-medini-info-box">
-              <strong>{isHi ? 'राजनीति व शासन (Politics):' : 'Politics & Governance:'}</strong>
-              <p style={{ margin: '6px 0 0' }}>{isHi ? activeOutlook.daily.politicsHi : activeOutlook.daily.politicsEn}</p>
-            </div>
-            <div className="av-medini-info-box">
-              <strong>{isHi ? 'अर्थव्यवस्था व बाज़ार (Economy & Commodities):' : 'Economy & Commodities:'}</strong>
-              <p style={{ margin: '6px 0 0' }}>{isHi ? activeOutlook.daily.economyHi : activeOutlook.daily.economyEn}</p>
-            </div>
-            <div className="av-medini-info-box">
-              <strong>{isHi ? 'मौसम व जन-सुरक्षा (Weather & Safety):' : 'Weather & Public Safety:'}</strong>
-              <p style={{ margin: '6px 0 4px' }}>{isHi ? activeOutlook.daily.weatherSafetyHi : activeOutlook.daily.weatherSafetyEn}</p>
-              <small className="av-medini-muted">Rules: {activeOutlook.daily.rulesApplied.join(', ')}</small>
-            </div>
-          </div>
-        )}
-
-        {horizon === 'monthly' && (
-          <div className="av-medini-two-col" style={{ marginTop: 10 }}>
-            <div className="av-medini-info-box">
-              <strong>{isHi ? 'मासिक सारांश (Monthly Outlook):' : 'Monthly Lunation Outlook:'}</strong>
-              <p style={{ margin: '6px 0 0' }}>{isHi ? activeOutlook.monthly.summaryHi : activeOutlook.monthly.summaryEn}</p>
-            </div>
-            <div className="av-medini-info-box">
-              <strong>{isHi ? 'बाज़ार तेजी-मंदी व फोकस:' : 'Commodities & Focus Areas:'}</strong>
-              <p style={{ margin: '6px 0 4px' }}>{isHi ? activeOutlook.monthly.commoditySignalsHi : activeOutlook.monthly.commoditySignalsEn}</p>
-              <p style={{ margin: '4px 0 4px' }}>{isHi ? activeOutlook.monthly.focusAreasHi : activeOutlook.monthly.focusAreasEn}</p>
-              <small className="av-medini-muted">Rules: {activeOutlook.monthly.rulesApplied.join(', ')}</small>
-            </div>
-          </div>
-        )}
-
-        {horizon === 'annual' && (
-          <div className="av-medini-two-col" style={{ marginTop: 10 }}>
-            <div className="av-medini-info-box">
-              <strong>{isHi ? 'वार्षिक दिशा (Annual Forecast):' : 'Annual Outlook:'}</strong>
-              <p style={{ margin: '6px 0 4px' }}>{isHi ? activeOutlook.annual.summaryHi : activeOutlook.annual.summaryEn}</p>
-              <p style={{ margin: '4px 0 0' }}>{isHi ? activeOutlook.annual.weatherCropHi : activeOutlook.annual.weatherCropEn}</p>
-            </div>
-            <div className="av-medini-info-box">
-              <strong>{isHi ? 'अर्थव्यवस्था, दीपावली कुंडली व वैश्विक चक्र:' : 'Economy, Diwali Chart & Global Backdrop:'}</strong>
-              <p style={{ margin: '6px 0 4px' }}>{isHi ? activeOutlook.annual.watchPointsHi : activeOutlook.annual.watchPointsEn}</p>
-              <small className="av-medini-muted">Rules: {activeOutlook.annual.rulesApplied.join(', ')}</small>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* All 10 Main Countries Quick Overview Table */}
-      <section className="av-medini-card">
-        <h3>
-          {isHi
-            ? `सभी 10 प्रमुख देशों का ${horizon === 'daily' ? 'दैनिक' : horizon === 'monthly' ? 'मासिक' : 'वार्षिक'} सारांश`
-            : `All 10 Main Countries — ${horizon.toUpperCase()} Snapshot`}
-        </h3>
-        <div className="av-medini-table-wrap" style={{ marginTop: 10 }}>
-          <table className="av-medini-table">
-            <thead>
-              <tr>
-                <th>{isHi ? 'देश' : 'Country'}</th>
-                <th>{isHi ? 'मुख्य स्थिति' : 'Key Signal'}</th>
-                <th>{isHi ? 'सरल भविष्यफल' : 'Plain-Language Summary'}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {allOutlooks.map((o) => (
-                <tr
-                  key={o.country.countryId}
-                  onClick={() => setSelectedId(o.country.countryId)}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <td>
-                    <strong>{isHi ? o.country.nameHi : o.country.nameEn}</strong>
-                    <div className="av-medini-muted" style={{ fontSize: 11 }}>{o.country.capital}</div>
-                  </td>
-                  <td>
-                    <span className="av-medini-pill" style={{ fontSize: 11 }}>
-                      {horizon === 'daily'
-                        ? (isHi ? o.daily.moodBadgeHi : o.daily.moodBadgeEn)
-                        : horizon === 'monthly'
-                          ? o.monthly.lunationWindow
-                          : o.annual.ingressSign}
-                    </span>
-                  </td>
-                  <td style={{ fontSize: 12.5 }}>
-                    {horizon === 'daily'
-                      ? (isHi ? `${o.daily.politicsHi} ${o.daily.economyHi}` : `${o.daily.politicsEn} ${o.daily.economyEn}`)
-                      : horizon === 'monthly'
-                        ? (isHi ? o.monthly.summaryHi : o.monthly.summaryEn)
-                        : (isHi ? o.annual.summaryHi : o.annual.summaryEn)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="av-medini-stack" style={{ gap: 12 }}>
+          {activeSections.map((sec, idx) => {
+            const st = getPolarityStyle(sec.polarity);
+            return (
+              <div
+                key={idx}
+                style={{
+                  padding: '14px 16px',
+                  borderRadius: 12,
+                  border: `1px solid ${st.border}`,
+                  background: 'var(--bg-subtle, #f8fafc)',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+                  <strong style={{ fontSize: 14.5 }}>{isHi ? sec.titleHi : sec.titleEn}</strong>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '3px 10px',
+                      borderRadius: 999,
+                      fontSize: 11.5,
+                      fontWeight: 800,
+                      background: st.bg,
+                      color: st.fg,
+                      border: `1px solid ${st.border}`,
+                    }}
+                  >
+                    {st.icon}
+                    <span>{isHi ? sec.polarityLabelHi : sec.polarityLabelEn}</span>
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.65 }}>
+                  {isHi ? sec.detailHi : sec.detailEn}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>

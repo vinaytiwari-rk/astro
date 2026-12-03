@@ -35,16 +35,18 @@ describe('Western + Vedic Sarvatobhadra & Country Outlook Engines', () => {
     expect(sbc.hits.length).toBeGreaterThan(0);
   });
 
-  it('produces plain-language Daily, Monthly and Annual predictions for 10 main countries', () => {
-    expect(MAIN_PREDICTION_COUNTRIES).toHaveLength(10);
+  it('produces plain-language Daily, Monthly and Annual predictions for 20 main countries', () => {
+    expect(MAIN_PREDICTION_COUNTRIES.length).toBeGreaterThanOrEqual(20);
     const india = computeCountrySimpleOutlook({
       country: MAIN_PREDICTION_COUNTRIES[0],
       utcMs: Date.UTC(2026, 11, 3),
     });
-    expect(india.daily.politicsEn.length).toBeGreaterThan(20);
-    expect(india.daily.politicsHi.length).toBeGreaterThan(20);
-    expect(india.monthly.summaryEn.length).toBeGreaterThan(20);
-    expect(india.annual.summaryHi.length).toBeGreaterThan(20);
+    expect(['positive', 'mixed', 'negative']).toContain(india.daily.overallPolarity);
+    expect(india.daily.sections.length).toBeGreaterThanOrEqual(4);
+    expect(india.daily.sections[0].detailEn.length).toBeGreaterThan(40);
+    expect(india.daily.sections[0].detailHi.length).toBeGreaterThan(40);
+    expect(india.monthly.sections.length).toBeGreaterThanOrEqual(3);
+    expect(india.annual.sections.length).toBeGreaterThanOrEqual(3);
   });
 
   it('computes Live Sky Watchtower Radar with Strain Score, Mars AU distance and Volatility meter', () => {

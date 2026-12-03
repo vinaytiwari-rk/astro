@@ -49,7 +49,7 @@ export const MediniLiveSkyRadar: React.FC<MediniLiveSkyRadarProps> = ({ settings
         <div>
           <div className="av-medini-workspace-badge">
             <Activity size={13} />
-            <span>{isHi ? 'बृहत् संहिता लाइव आकाश रडार' : 'BRIHAT SAMHITA LIVE SKY RADAR'}</span>
+            <span>{isHi ? 'लाइव आकाश रडार व ग्रह तनाव' : 'LIVE SKY RADAR & PLANETARY STRAIN'}</span>
           </div>
           <p className="av-medini-muted" style={{ margin: '6px 0 0', fontSize: 12 }}>
             {isHi

@@ -1,15 +1,15 @@
 {
-  "version": "2.8.1",
-  "buildCode": 22,
+  "version": "2.8.2",
+  "buildCode": 23,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-03",
-  "title": "AV Astro Vibe v2.8.1",
+  "title": "AV Astro Vibe v2.8.2",
   "notes": [
+    "Detailed Positive/Mixed/Negative Country Predictions with Dropdowns and zero book-citation clutter",
     "Wire all 11-chapter Book Rules (Megha/Naga, Stambha, Rohini Vasa, Sasya, Graha Char, SBC, Eclipse) directly into Daily/Monthly/Annual Country Predictions",
     "Implement 11-chapter Mediniya Jyotish PDF Rulebook engine (M1-M11), Monthly Graha Char, and Book Rulebook view",
-    "Expand to 114 countries, add real Rashi/Nakshatra map metadata, side-by-side D1+D9 charts, and 5-tab core navigation",
-    "Add Brihat Samhita Live Sky Radar (Strain Score, Mars AU, Volatility, 9-Dir Koorma) and World Map Layer Pills (Rashi, Nakshatra, Events, Koorma)"
+    "Expand to 114 countries, add real Rashi/Nakshatra map metadata, side-by-side D1+D9 charts, and 5-tab core navigation"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.8.1/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.8.1"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.8.2/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.8.2"
 }

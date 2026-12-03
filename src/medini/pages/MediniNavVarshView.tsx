@@ -224,8 +224,8 @@ export const MediniNavVarshView: React.FC<MediniNavVarshViewProps> = ({ settings
         <h3>
           <Calendar size={15} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
           {isHi
-            ? `के.एन. राव / BVB मेदिनी सूत्र (${year}): दीपावली अमावस्या, संक्षिप्त दशा, संघट्ट चक्र व सौर चक्र`
-            : `K.N. Rao / BVB Mundane Parameters (${year}): Diwali New Moon, Condensed Dasha, Sanghatta Chakra & Solar Cycle`}
+            ? `वार्षिक दीपावली अमावस्या, संक्षिप्त दशा, संघट्ट चक्र व सौर चक्र (${year})`
+            : `Annual Diwali New Moon, Condensed Dasha, Sanghatta Chakra & Solar Cycle (${year})`}
         </h3>
         <p className="av-medini-muted" style={{ fontSize: 12.5 }}>
           {isHi
