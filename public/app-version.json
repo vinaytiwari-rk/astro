@@ -1,15 +1,15 @@
 {
-  "version": "2.8.2",
-  "buildCode": 23,
+  "version": "2.8.3",
+  "buildCode": 24,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-03",
-  "title": "AV Astro Vibe v2.8.2",
+  "title": "AV Astro Vibe v2.8.3",
   "notes": [
+    "Multi-Tradition Mundane Lab (Indian, Hellenistic, Persian-Arabic, Medieval, Modern Western) & Technique Encyclopedia Registry",
+    "Audit fixes: country-specific coordinates, dynamic eclipses, IMD period date resolution, and PostgreSQL pool singleton",
     "Detailed Positive/Mixed/Negative Country Predictions with Dropdowns and zero book-citation clutter",
-    "Wire all 11-chapter Book Rules (Megha/Naga, Stambha, Rohini Vasa, Sasya, Graha Char, SBC, Eclipse) directly into Daily/Monthly/Annual Country Predictions",
-    "Implement 11-chapter Mediniya Jyotish PDF Rulebook engine (M1-M11), Monthly Graha Char, and Book Rulebook view",
-    "Expand to 114 countries, add real Rashi/Nakshatra map metadata, side-by-side D1+D9 charts, and 5-tab core navigation"
+    "All 11-chapter classical rules wired into Daily/Monthly/Annual Country Predictions"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.8.2/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.8.2"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.8.3/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.8.3"
 }
