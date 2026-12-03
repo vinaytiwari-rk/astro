@@ -147,13 +147,15 @@ export const PortalHubViews: React.FC<PortalHubViewsProps> = ({
   const [chinYear, setChinYear] = useState<number>(
     () => parseInt(baseInput.date.slice(0, 4), 10) || 1995
   );
-  const [chinTargetYear, setChinTargetYear] = useState<number>(2027);
+  const [chinTargetYear, setChinTargetYear] = useState<number>(() => new Date().getFullYear());
   useEffect(() => {
     if (mode === 'chinese') {
       const y = parseInt(baseInput.date.slice(0, 4), 10);
       if (Number.isFinite(y) && y > 1900) setChinYear(y);
-      if (subFocus === '2026') setChinTargetYear(2026);
-      else if (subFocus === '2027') setChinTargetYear(2027);
+      const focusYear = subFocus ? parseInt(subFocus, 10) : NaN;
+      if (Number.isFinite(focusYear) && focusYear >= 1900 && focusYear <= 2200) {
+        setChinTargetYear(focusYear);
+      }
     }
   }, [mode, subFocus, baseInput.date]);
 
@@ -476,7 +478,7 @@ export const PortalHubViews: React.FC<PortalHubViewsProps> = ({
           <div className="panel-header">
             <h3>
               <Moon size={15} />{' '}
-              {isHi ? 'चाइनीज राशिफल एवं वार्षिक सामंजस्य (2026–2027)' : 'Chinese Horoscope & Annual Synergy (2026–2027)'}
+              {isHi ? 'चाइनीज राशिफल एवं वार्षिक सामंजस्य' : 'Chinese Horoscope & Annual Synergy'} ({chinTargetYear})
             </h3>
             <div className="toolbar-group">
               <label className="small-text muted">{isHi ? 'जन्म वर्ष:' : 'Birth Year:'}</label>
@@ -487,10 +489,16 @@ export const PortalHubViews: React.FC<PortalHubViewsProps> = ({
                 value={chinYear}
                 onChange={(e) => setChinYear(parseInt(e.target.value, 10) || 1995)}
               />
-              <select className="select-compact" value={chinTargetYear} onChange={(e) => setChinTargetYear(parseInt(e.target.value, 10))}>
-                <option value={2026}>2026 (Fire Horse)</option>
-                <option value={2027}>2027 (Fire Goat)</option>
-              </select>
+              <label className="small-text muted">{isHi ? 'लक्ष्य वर्ष:' : 'Target Year:'}</label>
+              <input
+                type="number"
+                min={1900}
+                max={2200}
+                className="text-input mono"
+                style={{ width: 92 }}
+                value={chinTargetYear}
+                onChange={(e) => setChinTargetYear(parseInt(e.target.value, 10) || new Date().getFullYear())}
+              />
             </div>
           </div>
           <div className="pred-card-body">

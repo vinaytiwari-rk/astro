@@ -39,6 +39,8 @@ export const PortalMegaNav: React.FC<PortalMegaNavProps> = ({
 }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
+  const curYear = new Date().getFullYear();
+  const nextYear = curYear + 1;
 
   const categories: TopMenuCategory[] = [
     {
@@ -90,18 +92,18 @@ export const PortalMegaNav: React.FC<PortalMegaNavProps> = ({
     },
     {
       id: 'y2027',
-      labelEn: '2027',
-      labelHi: '2027',
+      labelEn: `${nextYear}`,
+      labelHi: `${nextYear}`,
       defaultAction: () => onNavigate('astro_tools', 'rashifal_2027'),
       items: [
-        { labelEn: 'Horoscope 2027', labelHi: 'वार्षिक राशिफल 2027', action: () => onNavigate('astro_tools', 'rashifal_2027') },
-        { labelEn: 'राशिफल 2027 (Hindi)', labelHi: 'राशिफल 2027', action: () => onNavigate('astro_tools', 'rashifal_2027') },
-        { labelEn: 'Holidays 2027', labelHi: 'पर्व एवं अवकाश 2027', action: () => onNavigate('tools', 'calendar_2027') },
-        { labelEn: 'Calendar 2027', labelHi: 'पंचांग कैलेंडर 2027', action: () => onNavigate('tools', 'calendar_2027') },
-        { labelEn: 'Chinese Horoscope 2026', labelHi: 'चाइनीज राशिफल 2026', action: () => onNavigate('hub', 'chinese', '2026') },
-        { labelEn: 'Chinese Horoscope 2027', labelHi: 'चाइनीज राशिफल 2027', action: () => onNavigate('hub', 'chinese', '2027') },
-        { labelEn: 'Shubh Muhurat 2027', labelHi: 'शुभ मुहूर्त 2027', action: () => onNavigate('tools', 'muhurta_2027') },
-        { labelEn: 'Saturn & Rahu Transits 2027', labelHi: 'शनि-राहु गोचर 2027', action: () => onNavigate('transits') },
+        { labelEn: `Horoscope ${nextYear}`, labelHi: `वार्षिक राशिफल ${nextYear}`, action: () => onNavigate('astro_tools', 'rashifal_2027') },
+        { labelEn: `राशिफल ${nextYear} (Hindi)`, labelHi: `राशिफल ${nextYear}`, action: () => onNavigate('astro_tools', 'rashifal_2027') },
+        { labelEn: `Holidays ${nextYear}`, labelHi: `पर्व एवं अवकाश ${nextYear}`, action: () => onNavigate('tools', 'calendar_2027') },
+        { labelEn: `Calendar ${nextYear}`, labelHi: `पंचांग कैलेंडर ${nextYear}`, action: () => onNavigate('tools', 'calendar_2027') },
+        { labelEn: `Chinese Horoscope ${curYear}`, labelHi: `चाइनीज राशिफल ${curYear}`, action: () => onNavigate('hub', 'chinese', String(curYear)) },
+        { labelEn: `Chinese Horoscope ${nextYear}`, labelHi: `चाइनीज राशिफल ${nextYear}`, action: () => onNavigate('hub', 'chinese', String(nextYear)) },
+        { labelEn: `Shubh Muhurat ${nextYear}`, labelHi: `शुभ मुहूर्त ${nextYear}`, action: () => onNavigate('tools', 'muhurta_2027') },
+        { labelEn: `Saturn & Rahu Transits ${nextYear}`, labelHi: `शनि-राहु गोचर ${nextYear}`, action: () => onNavigate('transits') },
       ],
     },
     {
@@ -235,7 +237,7 @@ export const PortalMegaNav: React.FC<PortalMegaNavProps> = ({
       defaultAction: () => onNavigate('tools', 'calendar'),
       items: [
         { labelEn: 'Annual Hindu Festivals', labelHi: 'वार्षिक हिंदू पर्व', action: () => onNavigate('tools', 'calendar') },
-        { labelEn: '2027 Holidays & Calendar', labelHi: '2027 पर्व एवं कैलेंडर', action: () => onNavigate('tools', 'calendar_2027') },
+        { labelEn: `${nextYear} Holidays & Calendar`, labelHi: `${nextYear} पर्व एवं कैलेंडर`, action: () => onNavigate('tools', 'calendar_2027') },
         { labelEn: 'Ekadashi, Purnima & Sankranti', labelHi: 'एकादशी, पूर्णिमा व संक्रांति', action: () => onNavigate('tools', 'calendar') },
       ],
     },

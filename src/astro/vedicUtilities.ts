@@ -397,7 +397,10 @@ const CHINESE_ANIMALS: Array<{ en: string; hi: string; trineEn: string; trineHi:
   { en: 'Pig', hi: 'वराह (Pig)', trineEn: 'Rabbit & Goat', trineHi: 'शशक व मेष', traitEn: 'Generous, warm-hearted, patient & sincere.', traitHi: 'उदार, सहृदय, संतोषी व सत्यनिष्ठ।' },
 ];
 
-export function computeChineseHoroscope(birthYear: number, targetYear = 2027): ChineseHoroscopeReport {
+export function computeChineseHoroscope(
+  birthYear: number,
+  targetYear: number = new Date().getFullYear()
+): ChineseHoroscopeReport {
   const animalIdx = ((birthYear - 4) % 12 + 12) % 12;
   const stemIdx = ((birthYear - 4) % 10 + 10) % 10;
   const elemsEn = ['Wood', 'Wood', 'Fire', 'Fire', 'Earth', 'Earth', 'Metal', 'Metal', 'Water', 'Water'];

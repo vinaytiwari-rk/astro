@@ -169,6 +169,13 @@ export function computePersianArabicReport(params: {
   const greatConjunctionType: PersianArabicReport['greatConjunctionType'] =
     params.year >= 2020 && params.year <= 2025 ? 'Middle (240-yr Triplicity)' : 'Lesser (20-yr)';
 
+  const activeTriplicityEra =
+    params.year < 2020
+      ? 'Earth Triplicity Era (1802–2019)'
+      : params.year < 2220
+        ? 'Air Triplicity Era (2020–2219, Aquarius 0° Great Conjunction)'
+        : 'Water Triplicity Era (2220–2419)';
+
   return {
     year: params.year,
     ariesAscendantSign: ingress.ascendantSign,
@@ -176,10 +183,10 @@ export function computePersianArabicReport(params: {
     kingSignificator: `Sun in ${sun?.signName || '—'} (H${sun?.houseNumber || 1})`,
     peopleSignificator: `Moon in ${moon?.signName || '—'} (H${moon?.houseNumber || 1})`,
     greatConjunctionType,
-    activeTriplicityEra: 'Air Triplicity Era (2020–2219, Aquarius 0° Great Conjunction)',
+    activeTriplicityEra,
     jupiterSaturnDeg: jupSatDeg,
-    summaryEn: `Abu Ma'shar World Revolution (${params.year}): ${ingress.ascendantSign} rising, Lord of the Year ${lordOfTheYear}; Jupiter–Saturn separation ${jupSatDeg}° in Air Triplicity Era.`,
-    summaryHi: `अबू माशर वर्ष प्रवेश (${params.year}): ${ingress.ascendantSign} लग्न, वर्ष स्वामी ${lordOfTheYear}; गुरु–शनि कोणीय अंतर ${jupSatDeg}° (वायु त्रिकोण महायुति युग)।`,
+    summaryEn: `Abu Ma'shar World Revolution (${params.year}): ${ingress.ascendantSign} rising, Lord of the Year ${lordOfTheYear}; Jupiter–Saturn separation ${jupSatDeg}° in ${activeTriplicityEra}.`,
+    summaryHi: `अबू माशर वर्ष प्रवेश (${params.year}): ${ingress.ascendantSign} लग्न, वर्ष स्वामी ${lordOfTheYear}; गुरु–शनि कोणीय अंतर ${jupSatDeg}° (${activeTriplicityEra})।`,
   };
 }
 

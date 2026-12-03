@@ -16,7 +16,7 @@ export const DEFAULT_MEDINI_SETTINGS: MediniSettings = {
   nodeMode: 'mean',
   selectedCountryId: 'IN',
   selectedRegionId: null,
-  referenceEpochYear: 2026,
+  referenceEpochYear: new Date().getFullYear(),
 };
 
 function getSafeLocalStorage(): Storage | null {

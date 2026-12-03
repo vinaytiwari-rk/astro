@@ -93,10 +93,10 @@ export const ToolsSuiteView: React.FC<ToolsSuiteViewProps> = ({
       setSubTab(id);
     } else if (id === 'calendar_2027') {
       setSubTab('calendar');
-      setFestYear(2027);
+      setFestYear(new Date().getFullYear() + 1);
     } else if (id === 'muhurta_2027') {
       setSubTab('muhurta');
-      setMuhurtaStart('2027-01-01');
+      setMuhurtaStart(`${new Date().getFullYear() + 1}-01-01`);
     }
   }, [requestedSubTab?.nonce, requestedSubTab?.id]);
 
@@ -1080,7 +1080,7 @@ export const ToolsSuiteView: React.FC<ToolsSuiteViewProps> = ({
                   value={festYear}
                   onChange={(e) => setFestYear(parseInt(e.target.value, 10))}
                 >
-                  {[2024, 2025, 2026, 2027, 2028, 2029, 2030].map((y) => (
+                  {Array.from({ length: 21 }, (_, i) => new Date().getFullYear() - 5 + i).map((y) => (
                     <option key={y} value={y}>{y}</option>
                   ))}
                 </select>
@@ -1245,7 +1245,7 @@ export const ToolsSuiteView: React.FC<ToolsSuiteViewProps> = ({
                 value={monthYear}
                 onChange={(e) => setMonthYear(parseInt(e.target.value, 10))}
               >
-                {[2025, 2026, 2027, 2028].map((y) => (
+                {Array.from({ length: 21 }, (_, i) => new Date().getFullYear() - 5 + i).map((y) => (
                   <option key={y} value={y}>{y}</option>
                 ))}
               </select>

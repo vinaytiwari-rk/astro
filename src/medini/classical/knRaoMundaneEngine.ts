@@ -268,7 +268,12 @@ export function computeSanghattaRashiChakra(
 }
 
 export function computeSolarCycleContext(year: number): SolarCycleContext {
-  const found = SOLAR_CYCLES.find((c) => year >= c.start && year < c.end);
+  let found = SOLAR_CYCLES.find((c) => year >= c.start && year < c.end);
+  if (!found && year >= 2041) {
+    const offset = Math.floor((year - 2030) / 11);
+    const start = 2030 + offset * 11;
+    found = { num: 26 + offset, start, end: start + 11 };
+  }
   if (found) {
     const nearStart = Math.abs(year - found.start) <= 1;
     const nearEnd = Math.abs(found.end - year) <= 1;

@@ -71,7 +71,7 @@ export const AstroSageToolsView: React.FC<AstroSageToolsViewProps> = ({ chart, r
     } else if (id === 'rashifal_2027') {
       setMode('rashifal');
       setRashiPeriod('yearly');
-      setRashiDate('2027-01-15');
+      setRashiDate(`${new Date().getFullYear() + 1}-01-15`);
     }
   }, [requestedMode?.nonce, requestedMode?.id]);
 

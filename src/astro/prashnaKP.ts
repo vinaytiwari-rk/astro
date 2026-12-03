@@ -1,6 +1,7 @@
 import { NAKSHATRAS, SIGNS, VIMSHOTTARI_ORDER, VIMSHOTTARI_YEARS } from './constants';
 import { calculateChart } from './calculator';
 import { DEFAULT_SETTINGS } from '../data/cities';
+import { getLocalTodayIso } from './time';
 import type { NineGrahaId, SevenPlanetId } from './types';
 
 export type PrashnaCategory =
@@ -245,7 +246,7 @@ export function computePrashnaKP(
       horaryNumber: horaryNumberArg || 108,
       category: categoryArg || 'job_career',
       question: 'Horary Query',
-      questionDate: '2026-01-01',
+      questionDate: getLocalTodayIso('Asia/Kolkata'),
       questionTime: '12:00:00',
       latitude: 28.6139,
       longitude: 77.209,
@@ -256,7 +257,7 @@ export function computePrashnaKP(
   const sub = getKPSubByNumber(query.horaryNumber);
   const rules = CATEGORY_RULES[query.category] || CATEGORY_RULES.job_career;
 
-  const qDate = query.questionDate || '2026-01-01';
+  const qDate = query.questionDate || getLocalTodayIso(query.timezone || 'Asia/Kolkata');
   const qTime = query.questionTime || '12:00:00';
   const qTz = query.timezone || 'Asia/Kolkata';
   const qLat = Number.isFinite(query.latitude) ? query.latitude : 28.6139;
