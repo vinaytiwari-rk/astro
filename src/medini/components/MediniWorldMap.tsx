@@ -12,6 +12,7 @@ import {
   getWorldAtlasCountryShapes,
 } from '../geography/worldAtlasGeometry';
 import { CURATED_HISTORICAL_EVENT_SEEDS } from '../events/historicalEventBaseline';
+import { getCountryAstroProfile } from '../geography/countryRashiMetadata';
 import type { ContinentId, MediniCountry, MediniRegionNode } from '../types';
 
 interface MediniWorldMapProps {
@@ -415,7 +416,10 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
           {countryShapes.map((shape, idx) => {
             const isSelected = shape.countryId === selectedCountryId;
             const isCatalogCountry = shape.countryId !== null;
-            const layerTint = RASHI_LAYER_COLORS[(shape.countryId ? shape.countryId.charCodeAt(0) + shape.countryId.charCodeAt(shape.countryId.length - 1) : idx) % RASHI_LAYER_COLORS.length];
+            const astroProfile = shape.countryId ? getCountryAstroProfile(shape.countryId) : null;
+            const layerTint = astroProfile
+              ? RASHI_LAYER_COLORS[astroProfile.rashiIndex % RASHI_LAYER_COLORS.length]
+              : RASHI_LAYER_COLORS[idx % RASHI_LAYER_COLORS.length];
             const fill = isSelected
               ? '#0f766e'
               : isCatalogCountry
@@ -445,8 +449,8 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
                 }}
               >
                 <title>
-                  {isCatalogCountry
-                    ? `${shape.name} (${shape.countryId}) — Click to select`
+                  {isCatalogCountry && astroProfile
+                    ? `${shape.name} (${shape.countryId}) · ${astroProfile.rashiName} / ${astroProfile.nakshatra} — Click to select`
                     : shape.name}
                 </title>
               </path>

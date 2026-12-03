@@ -431,6 +431,38 @@ export const MediniApp: React.FC<MediniAppProps> = ({
         </nav>
 
         <main className="av-medini-main" role="main">
+          {/* AstroFusion-style 5-Tab Core Navigation Bar */}
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '6px',
+              marginBottom: '12px',
+              padding: '8px 10px',
+              borderRadius: '10px',
+              background: 'var(--bg-card, #ffffff)',
+              border: '1px solid var(--border, #e2e8f0)',
+            }}
+          >
+            {([
+              { id: 'world-dashboard', en: '1. Map & Live Radar', hi: '1. मैप व लाइव रडार' },
+              { id: 'country-analysis', en: '2. All Countries (114) & D1/D9', hi: '2. सभी देश (114) व कुंडली' },
+              { id: 'country-predictions', en: '3. Daily / Monthly / Annual Predictions', hi: '3. दैनिक / मासिक / वार्षिक भविष्यफल' },
+              { id: 'event-monitor', en: '4. Live News (RSS) & Event Charts', hi: '4. लाइव समाचार व घटना कुंडली' },
+              { id: 'western-sbc', en: '5. Western Ingress + Sarvatobhadra', hi: '5. वेस्टर्न + सर्वतोभद्र चक्र' },
+            ] as const).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={activeMenu === t.id ? 'av-medini-btn-primary' : 'av-medini-pill'}
+                onClick={() => setActiveMenu(t.id)}
+                style={{ fontSize: '12px' }}
+              >
+                {isHi ? t.hi : t.en}
+              </button>
+            ))}
+          </div>
+
           {updateState?.hasUpdate && !updateModalOpen && (
             <div
               role="status"

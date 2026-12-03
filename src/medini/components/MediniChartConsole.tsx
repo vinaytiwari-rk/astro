@@ -73,6 +73,31 @@ export const MediniChartConsole: React.FC<MediniChartConsoleProps> = ({
     ];
   }, [artifact, isHi]);
 
+  const d9AscSignIndex = useMemo(() => {
+    const m = /^(\d+)°(\d+)'(\d+)/.exec(artifact.ascendantDms || '');
+    const degInSign = m ? Number(m[1]) + Number(m[2]) / 60 + Number(m[3]) / 3600 : 0;
+    const totalDeg = artifact.ascendantSignIndex * 30 + degInSign;
+    return Math.floor(totalDeg / (30 / 9)) % 12;
+  }, [artifact.ascendantSignIndex, artifact.ascendantDms]);
+
+  const d9SvgItems: ChartBadgeItem[] = useMemo(() => {
+    const lang = isHi ? 'hi' : 'en';
+    return [
+      {
+        id: 'Asc',
+        label: trPlanetShort('Asc', lang),
+        signIndex: d9AscSignIndex,
+        isLagna: true,
+      },
+      ...artifact.planets.map((p) => ({
+        id: p.id,
+        label: trPlanetShort(p.id, lang),
+        signIndex: Math.floor((((p.siderealLongitude % 360) + 360) % 360) / (30 / 9)) % 12,
+        isRetrograde: p.isRetrograde,
+      })),
+    ];
+  }, [artifact, d9AscSignIndex, isHi]);
+
   return (
     <div className="av-medini-workspace-card">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
@@ -176,17 +201,30 @@ export const MediniChartConsole: React.FC<MediniChartConsoleProps> = ({
         </select>
       </div>
 
-      {/* Main Split: Chart SVG + Provenance & Specific Metadata */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '14px' }}>
+      {/* Main Split: Side-by-Side D1 & D9 Charts + Provenance & Specific Metadata */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
         <div className="av-medini-info-box" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <strong style={{ marginBottom: '6px' }}>{isHi ? artifact.titleHi : artifact.titleEn}</strong>
+          <strong style={{ marginBottom: '6px' }}>{isHi ? `${artifact.titleHi} (D1 लग्न)` : `${artifact.titleEn} (D1 Rasi)`}</strong>
           <VedicChartSvg
             title={artifact.locationLabel}
             subtitle={`${artifact.provenance.eventLocalDateDmy} · ${artifact.provenance.eventLocalTimeHms} (${artifact.provenance.timezone})`}
             style={chartStyle}
             lagnaSignIndex={artifact.ascendantSignIndex}
             items={svgItems}
-            centerLabel={artifact.kind.toUpperCase()}
+            centerLabel="D1 RASI"
+            compact
+          />
+        </div>
+
+        <div className="av-medini-info-box" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <strong style={{ marginBottom: '6px' }}>{isHi ? 'नवांश कुंडली (D9 Navamsha)' : 'D9 Navamsha Chart'}</strong>
+          <VedicChartSvg
+            title={artifact.locationLabel}
+            subtitle={isHi ? 'आंतरिक बल व दांपत्य/संधि परीक्षण' : 'Navamsha Divisional Strength'}
+            style={chartStyle}
+            lagnaSignIndex={d9AscSignIndex}
+            items={d9SvgItems}
+            centerLabel="D9 NAVAMSHA"
             compact
           />
         </div>
