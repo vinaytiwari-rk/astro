@@ -41,7 +41,7 @@ import {
   type DispatchedSourceAlert,
   type SourceHealthRecord,
 } from '../intelligence/adaptiveMonitoringScheduler';
-import { MEDINI_INTELLIGENCE_SOURCES } from '../intelligence/globalEventConnectors';
+import { MEDINI_INTELLIGENCE_SOURCES, RSS_FEED_CATALOG } from '../intelligence/globalEventConnectors';
 
 export interface MediniGlobalMonitorViewProps {
   settings: MediniSettings;
@@ -274,6 +274,36 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
             {isHi
               ? 'सुरक्षा नीति: ज्योतिषीय विश्लेषण कभी भी मौसम, भूकंप, यातायात या महामारी की आधिकारिक चेतावनियों (IMD / USGS / GDACS / NOAA / WHO) का स्थान नहीं लेता। सभी अलर्ट केवल सत्यापित स्रोतों पर आधारित हैं।'
               : 'Safety Integrity Policy: Astrological rule notes never substitute official IMD, USGS, GDACS, NOAA, ICAO, or WHO safety alerts. Confidence badges strictly measure source corroboration.'}
+          </span>
+        </div>
+
+        {/* Active Live RSS Feeds + Medini Analysis Guide */}
+        <div
+          style={{
+            marginTop: 10,
+            padding: '10px 12px',
+            borderRadius: 10,
+            background: 'rgba(15, 118, 110, 0.06)',
+            border: '1px solid rgba(15, 118, 110, 0.22)',
+            fontSize: 12,
+          }}
+        >
+          <div style={{ fontWeight: 700, color: '#0f766e', marginBottom: 4 }}>
+            {isHi
+              ? `लाइव RSS फ़ीड्स (${RSS_FEED_CATALOG.length} सक्रिय स्रोत) व मेदिनी ज्योतिष विश्लेषण:`
+              : `Live RSS Feeds (${RSS_FEED_CATALOG.length} Active Sources) & Medini Astrology Analysis:`}
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
+            {RSS_FEED_CATALOG.map((feed) => (
+              <span key={feed.id} className="av-medini-pill" style={{ fontSize: 11 }}>
+                {isHi ? feed.labelHi : feed.labelEn}
+              </span>
+            ))}
+          </div>
+          <span className="av-medini-muted">
+            {isHi
+              ? 'ऊपर "सक्रिय फ़ीड सिंक करें" दबाएँ, फिर नीचे किसी भी खबर पर क्लिक करें — दाईं/निचली पैनल में उसका मेदिनी ज्योतिष विश्लेषण (गोचर, नक्षत्र व संहिता नियम) तुरंत दिखेगा।'
+              : 'Click "Poll Eligible Public Feeds" above, then select any news event below to inspect its automated Medini Jyotish analysis.'}
           </span>
         </div>
 

@@ -857,13 +857,11 @@ export interface RawRssParsedItem {
 }
 
 export const RSS_FEED_CATALOG: ReadonlyArray<{ id: string; labelEn: string; labelHi: string; defaultTier: VerificationTier; trustTier: SourceTrustTier }> = [
-  { id: 'gdacs_rss', labelEn: 'GDACS Global Disasters RSS', labelHi: 'GDACS वैश्विक आपदा RSS', defaultTier: 'level_2_corroborated', trustTier: 'official_agency' },
-  { id: 'usgs_atom', labelEn: 'USGS M4.5+ Real-Time Quakes Atom', labelHi: 'USGS भूकंप रियल-टाइम Atom', defaultTier: 'level_3_officially_confirmed', trustTier: 'scientific_telemetry' },
-  { id: 'pib_india', labelEn: 'PIB India Official Press Releases RSS', labelHi: 'PIB भारत सरकार आधिकारिक RSS', defaultTier: 'level_3_officially_confirmed', trustTier: 'official_agency' },
-  { id: 'bbc_world', labelEn: 'BBC World Breaking News RSS', labelHi: 'BBC विश्व समाचार RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
-  { id: 'reliefweb_rss', labelEn: 'UN ReliefWeb Humanitarian RSS', labelHi: 'UN ReliefWeb आपदा RSS', defaultTier: 'level_2_corroborated', trustTier: 'official_agency' },
   { id: 'ndma_sachet', labelEn: 'NDMA Sachet India CAP Alerts RSS', labelHi: 'NDMA सचेत भारत आपदा व मौसम अलर्ट RSS', defaultTier: 'level_3_officially_confirmed', trustTier: 'official_agency' },
+  { id: 'pib_india', labelEn: 'PIB India Official Press Releases RSS', labelHi: 'PIB भारत सरकार आधिकारिक RSS', defaultTier: 'level_3_officially_confirmed', trustTier: 'official_agency' },
+  { id: 'usgs_atom', labelEn: 'USGS M4.5+ Real-Time Quakes Atom', labelHi: 'USGS भूकंप रियल-टाइम Atom', defaultTier: 'level_3_officially_confirmed', trustTier: 'scientific_telemetry' },
   { id: 'ndtv_world', labelEn: 'NDTV World News RSS', labelHi: 'NDTV विश्व समाचार RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'bbc_world', labelEn: 'BBC World Breaking News RSS', labelHi: 'BBC विश्व समाचार RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
   { id: 'frontpage_ink', labelEn: 'Frontpage.ink Global News RSS', labelHi: 'Frontpage.ink वैश्विक समाचार RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
 ];
 
@@ -927,7 +925,7 @@ export function normalizeRssFeedItemsToGlobalEvents(
 }
 
 export async function fetchRealtimeRssFeeds(
-  feedIds: string[] = ['ndma_sachet', 'gdacs_rss', 'usgs_atom', 'pib_india', 'ndtv_world', 'bbc_world']
+  feedIds: string[] = ['ndma_sachet', 'pib_india', 'usgs_atom', 'ndtv_world', 'bbc_world', 'frontpage_ink']
 ): Promise<LiveConnectorFetchResult> {
   const startedMs = Date.now();
   const detectedAtUtc = new Date().toISOString();

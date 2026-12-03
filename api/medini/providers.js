@@ -1,10 +1,6 @@
 import { setMediniCorsHeaders } from './_db.js';
 
 const ALLOWLISTED_RSS_FEEDS = {
-  gdacs_rss: {
-    label: 'GDACS Global Disasters RSS',
-    url: 'https://www.gdacs.org/xml/rss.xml',
-  },
   usgs_atom: {
     label: 'USGS M4.5+ Real-Time Earthquakes Atom',
     url: 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.atom',
@@ -16,10 +12,6 @@ const ALLOWLISTED_RSS_FEEDS = {
   bbc_world: {
     label: 'BBC World News RSS',
     url: 'https://feeds.bbci.co.uk/news/world/rss.xml',
-  },
-  reliefweb_rss: {
-    label: 'UN ReliefWeb Disasters & Updates RSS',
-    url: 'https://reliefweb.int/updates/rss.xml',
   },
   ndma_sachet: {
     label: 'NDMA Sachet India CAP Disaster & Weather Alerts RSS',
@@ -195,7 +187,7 @@ export default async function handler(req, res) {
     const indicator = String(req.query?.indicator || 'FP.CPI.TOTL.ZG').replace(/[^a-zA-Z0-9._]/g, '');
     targetUrl = `https://api.worldbank.org/v2/country/${country}/indicator/${indicator}?format=json&per_page=15`;
   } else if (provider === 'rss') {
-    const feedId = String(req.query?.feed || 'gdacs_rss').toLowerCase();
+    const feedId = String(req.query?.feed || 'ndma_sachet').toLowerCase();
     const cfg = ALLOWLISTED_RSS_FEEDS[feedId];
     if (!cfg) {
       res.status(400).json({ error: `Unsupported RSS feed: ${feedId}` });
@@ -230,7 +222,7 @@ export default async function handler(req, res) {
     }
     const payload =
       provider === 'rss'
-        ? { feedId: String(req.query?.feed || 'gdacs_rss').toLowerCase(), items: parseRssOrAtomXml(await upstream.text(), String(req.query?.feed || 'gdacs_rss').toLowerCase()) }
+        ? { feedId: String(req.query?.feed || 'ndma_sachet').toLowerCase(), items: parseRssOrAtomXml(await upstream.text(), String(req.query?.feed || 'ndma_sachet').toLowerCase()) }
         : await upstream.json();
     res.status(200).json({
       availability: 'active_public_api',

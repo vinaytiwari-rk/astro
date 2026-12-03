@@ -6,6 +6,7 @@ import {
   PANCHANGA_TRADITIONS,
   type PanchangaTraditionId,
 } from '../classical/navVarshCabinetEngine';
+import { computeNewMoonDiwaliReport } from '../classical/knRaoMundaneEngine';
 import type { MediniSettings } from '../types';
 
 export interface MediniNavVarshViewProps {
@@ -40,6 +41,20 @@ export const MediniNavVarshView: React.FC<MediniNavVarshViewProps> = ({ settings
   );
 
   const activeTraditionMeta = PANCHANGA_TRADITIONS.find((t) => t.id === tradition) || PANCHANGA_TRADITIONS[0];
+
+  const knRaoReport = useMemo(
+    () =>
+      computeNewMoonDiwaliReport({
+        year,
+        ayanamsha: settings.ayanamsa,
+        nodeMode: settings.nodeMode,
+        latitude: country.latitude,
+        longitude: country.longitude,
+        timezone: country.primaryTimezone,
+        offsetMinutes,
+      }),
+    [year, settings.ayanamsa, settings.nodeMode, country.latitude, country.longitude, country.primaryTimezone, offsetMinutes]
+  );
 
   return (
     <div className="av-medini-stack">
@@ -201,6 +216,81 @@ export const MediniNavVarshView: React.FC<MediniNavVarshViewProps> = ({ settings
         <div className="av-medini-alert-banner" style={{ marginTop: 12 }}>
           <ShieldAlert size={15} />
           <span>{isHi ? report.traditionNoteHi : report.traditionNoteEn}</span>
+        </div>
+      </section>
+
+      {/* K.N. Rao / Bharatiya Vidya Bhavan Mundane Parameters */}
+      <section className="av-medini-card">
+        <h3>
+          <Calendar size={15} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
+          {isHi
+            ? `के.एन. राव / BVB मेदिनी सूत्र (${year}): दीपावली अमावस्या, संक्षिप्त दशा, संघट्ट चक्र व सौर चक्र`
+            : `K.N. Rao / BVB Mundane Parameters (${year}): Diwali New Moon, Condensed Dasha, Sanghatta Chakra & Solar Cycle`}
+        </h3>
+        <p className="av-medini-muted" style={{ fontSize: 12.5 }}>
+          {isHi
+            ? `दीपावली अमावस्या (New Moon): ${knRaoReport.amavasyaUtcIso.replace('T', ' ').slice(0, 16)} UTC · लग्न: ${knRaoReport.snapshot.ascendantSignName}`
+            : `Diwali New Moon Chart: ${knRaoReport.amavasyaUtcIso.replace('T', ' ').slice(0, 16)} UTC · Lagna: ${knRaoReport.snapshot.ascendantSignName}`}
+        </p>
+
+        <div className="av-medini-two-col" style={{ marginTop: 10 }}>
+          <div style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border, #e2e8f0)' }}>
+            <div style={{ fontWeight: 700, fontSize: 13 }}>
+              {isHi ? 'शनि–मंगल अंश व आर्थिक-व्यापारिक दृष्टि' : 'Saturn–Mars Degree Orb & Diwali Trade Outlook'}
+            </div>
+            <p style={{ fontSize: 12.5, marginTop: 6, marginBottom: 6 }}>
+              {isHi ? knRaoReport.saturnMarsRelationHi : knRaoReport.saturnMarsRelationEn}
+            </p>
+            <p className="av-medini-muted" style={{ fontSize: 12, margin: 0 }}>
+              {isHi ? knRaoReport.outlookHi : knRaoReport.outlookEn}
+            </p>
+          </div>
+
+          <div style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border, #e2e8f0)' }}>
+            <div style={{ fontWeight: 700, fontSize: 13 }}>
+              {isHi ? '11-वर्षीय सौर चक्र व संघट्ट राशि चक्र' : '11-Year Solar Cycle & Sanghatta Rashi Chakra'}
+            </div>
+            <p style={{ fontSize: 12.5, marginTop: 6, marginBottom: 6 }}>
+              {isHi ? knRaoReport.solarCycle.noteHi : knRaoReport.solarCycle.noteEn}
+            </p>
+            {knRaoReport.sanghattaLinks.length === 0 ? (
+              <p className="av-medini-muted" style={{ fontSize: 12, margin: 0 }}>
+                {isHi ? 'दीपावली कुंडली में कोई तीव्र संघट्ट क्रूर अक्ष सक्रिय नहीं।' : 'No high-severity malefic Sanghatta Chakra axis active in this chart.'}
+              </p>
+            ) : (
+              <ul style={{ margin: '4px 0 0 16px', padding: 0, fontSize: 12 }}>
+                {knRaoReport.sanghattaLinks.slice(0, 4).map((lnk, idx) => (
+                  <li key={idx} style={{ marginBottom: 4 }}>
+                    <strong>{lnk.planetA}–{lnk.planetB}</strong> ({lnk.signAName}–{lnk.signBName}): {isHi ? lnk.noteHi : lnk.noteEn}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        {/* Condensed Annual Vimshottari Dasha */}
+        <div className="av-medini-table-wrap" style={{ marginTop: 12 }}>
+          <table className="av-medini-table">
+            <thead>
+              <tr>
+                <th>{isHi ? 'संक्षिप्त महादशा (Condensed Dasha)' : 'Condensed Mahadasha (1-Yr)'}</th>
+                <th>{isHi ? 'अवधि (दिन)' : 'Duration (Days)'}</th>
+                <th>{isHi ? 'प्रारंभ तिथि' : 'Start Date'}</th>
+                <th>{isHi ? 'समाप्ति तिथि' : 'End Date'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {knRaoReport.condensedDasha.map((d, i) => (
+                <tr key={i}>
+                  <td><strong>{isHi ? `${d.lordHi} (${d.lord})` : d.lord}</strong></td>
+                  <td>{d.durationDays} d</td>
+                  <td>{d.startIso}</td>
+                  <td>{d.endIso}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
     </div>
