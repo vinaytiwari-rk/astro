@@ -55,9 +55,7 @@ jobs:
           AV_KEY_PASS: ${{ secrets.AV_KEY_PASS }}
         run: |
           chmod +x gradlew
-          APP_VER="$(node -p "require('../package.json').version")"
-          APP_CODE="$(node -e "const fs=require('fs');const m=fs.readFileSync('../src/version.ts','utf8').match(/APP_BUILD_CODE\s*=\s*(\d+)/);console.log(m?m[1]:25)")"
-          ./gradlew assembleRelease "-PAV_VERSION_NAME=${APP_VER}" "-PAV_VERSION_CODE=${APP_CODE}"
+          ./gradlew assembleRelease
 
       - name: Prepare APK
         shell: bash
