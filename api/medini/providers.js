@@ -21,6 +21,18 @@ const ALLOWLISTED_RSS_FEEDS = {
     label: 'UN ReliefWeb Disasters & Updates RSS',
     url: 'https://reliefweb.int/updates/rss.xml',
   },
+  ndma_sachet: {
+    label: 'NDMA Sachet India CAP Disaster & Weather Alerts RSS',
+    url: 'https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml',
+  },
+  ndtv_world: {
+    label: 'NDTV World News RSS',
+    url: 'https://feeds.feedburner.com/ndtvnews-world-news',
+  },
+  frontpage_ink: {
+    label: 'Frontpage.ink Global News RSS',
+    url: 'https://frontpage.ink/rss.xml',
+  },
 };
 
 function stripXmlCdataAndTags(raw) {
