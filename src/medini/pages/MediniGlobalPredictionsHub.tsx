@@ -5,6 +5,8 @@ import {
   MAIN_PREDICTION_COUNTRIES,
   type MainCountryMeta,
 } from '../forecasts/countryOutlookEngine';
+import { evaluateMediniBookRulebook } from '../classical/mediniBookRulebookEngine';
+import { computeLiveSkyRadar } from '../classical/liveSkyRadarEngine';
 import { computeSarvatobhadraReport } from '../classical/sarvatobhadraEngine';
 import { computeMundaneAstrocartography, computeOuterPlanetCycles } from '../western/westernMundaneEngine';
 import type { MediniSettings } from '../types';
@@ -32,7 +34,20 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
     });
     const outerCycles = computeOuterPlanetCycles(nowMs);
     const acgHits = computeMundaneAstrocartography(nowMs);
-    return { sbcReport, outerCycles, acgHits };
+    const dt = new Date(nowMs);
+    const bookRulebook = evaluateMediniBookRulebook({
+      year: dt.getUTCFullYear(),
+      monthZeroIndexed: dt.getUTCMonth(),
+      utcMs: nowMs,
+      ayanamsha: settings.ayanamsa,
+      nodeMode: settings.nodeMode,
+    });
+    const skyRadar = computeLiveSkyRadar({
+      utcMs: nowMs,
+      ayanamsha: settings.ayanamsa,
+      nodeMode: settings.nodeMode,
+    });
+    return { sbcReport, outerCycles, acgHits, bookRulebook, skyRadar };
   }, [nowMs, settings.ayanamsa, settings.nodeMode]);
 
   const allOutlooks = useMemo(() => {
@@ -139,12 +154,13 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
               <p style={{ margin: '6px 0 0' }}>{isHi ? activeOutlook.daily.politicsHi : activeOutlook.daily.politicsEn}</p>
             </div>
             <div className="av-medini-info-box">
-              <strong>{isHi ? 'अर्थव्यवस्था व बाज़ार (Economy):' : 'Economy & Markets:'}</strong>
+              <strong>{isHi ? 'अर्थव्यवस्था व बाज़ार (Economy & Commodities):' : 'Economy & Commodities:'}</strong>
               <p style={{ margin: '6px 0 0' }}>{isHi ? activeOutlook.daily.economyHi : activeOutlook.daily.economyEn}</p>
             </div>
             <div className="av-medini-info-box">
               <strong>{isHi ? 'मौसम व जन-सुरक्षा (Weather & Safety):' : 'Weather & Public Safety:'}</strong>
-              <p style={{ margin: '6px 0 0' }}>{isHi ? activeOutlook.daily.weatherSafetyHi : activeOutlook.daily.weatherSafetyEn}</p>
+              <p style={{ margin: '6px 0 4px' }}>{isHi ? activeOutlook.daily.weatherSafetyHi : activeOutlook.daily.weatherSafetyEn}</p>
+              <small className="av-medini-muted">Rules: {activeOutlook.daily.rulesApplied.join(', ')}</small>
             </div>
           </div>
         )}
@@ -156,8 +172,10 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
               <p style={{ margin: '6px 0 0' }}>{isHi ? activeOutlook.monthly.summaryHi : activeOutlook.monthly.summaryEn}</p>
             </div>
             <div className="av-medini-info-box">
-              <strong>{isHi ? 'मुख्य फोकस बिंदु:' : 'Key Focus Areas:'}</strong>
-              <p style={{ margin: '6px 0 0' }}>{isHi ? activeOutlook.monthly.focusAreasHi : activeOutlook.monthly.focusAreasEn}</p>
+              <strong>{isHi ? 'बाज़ार तेजी-मंदी व फोकस:' : 'Commodities & Focus Areas:'}</strong>
+              <p style={{ margin: '6px 0 4px' }}>{isHi ? activeOutlook.monthly.commoditySignalsHi : activeOutlook.monthly.commoditySignalsEn}</p>
+              <p style={{ margin: '4px 0 4px' }}>{isHi ? activeOutlook.monthly.focusAreasHi : activeOutlook.monthly.focusAreasEn}</p>
+              <small className="av-medini-muted">Rules: {activeOutlook.monthly.rulesApplied.join(', ')}</small>
             </div>
           </div>
         )}
@@ -166,11 +184,13 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
           <div className="av-medini-two-col" style={{ marginTop: 10 }}>
             <div className="av-medini-info-box">
               <strong>{isHi ? 'वार्षिक दिशा (Annual Forecast):' : 'Annual Outlook:'}</strong>
-              <p style={{ margin: '6px 0 0' }}>{isHi ? activeOutlook.annual.summaryHi : activeOutlook.annual.summaryEn}</p>
+              <p style={{ margin: '6px 0 4px' }}>{isHi ? activeOutlook.annual.summaryHi : activeOutlook.annual.summaryEn}</p>
+              <p style={{ margin: '4px 0 0' }}>{isHi ? activeOutlook.annual.weatherCropHi : activeOutlook.annual.weatherCropEn}</p>
             </div>
             <div className="av-medini-info-box">
-              <strong>{isHi ? 'अर्थव्यवस्था, मौसम व वैश्विक संकेत:' : 'Economy, Weather & Global Backdrop:'}</strong>
-              <p style={{ margin: '6px 0 0' }}>{isHi ? activeOutlook.annual.watchPointsHi : activeOutlook.annual.watchPointsEn}</p>
+              <strong>{isHi ? 'अर्थव्यवस्था, दीपावली कुंडली व वैश्विक चक्र:' : 'Economy, Diwali Chart & Global Backdrop:'}</strong>
+              <p style={{ margin: '6px 0 4px' }}>{isHi ? activeOutlook.annual.watchPointsHi : activeOutlook.annual.watchPointsEn}</p>
+              <small className="av-medini-muted">Rules: {activeOutlook.annual.rulesApplied.join(', ')}</small>
             </div>
           </div>
         )}
