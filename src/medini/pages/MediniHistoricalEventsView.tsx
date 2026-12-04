@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   Database,
   Download,
+  Edit3,
   FileUp,
   Globe,
   History,
@@ -10,8 +11,11 @@ import {
   RefreshCw,
   Search,
   ShieldAlert,
+  Sparkles,
+  Trash2,
   TrendingUp,
 } from 'lucide-react';
+import { computeMediniEclipsesForYear, computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
 import {
   MEDINI_EVENT_CATEGORIES,
   type MediniEventCategory,
@@ -22,6 +26,7 @@ import {
   type MediniScientificIndicatorRecord,
 } from '../events/historicalEventTypes';
 import {
+  deleteHistoricalEvent,
   filterHistoricalEvents,
   importEventsFromCsvPayload,
   importEventsFromJsonPayload,
@@ -29,6 +34,7 @@ import {
   loadHistoricalEvents,
   loadScientificIndicators,
   mergeAndPersistIndicators,
+  updateHistoricalEvent,
 } from '../events/historicalEventStore';
 import {
   MEDINI_EXTERNAL_PROVIDERS,
@@ -53,6 +59,16 @@ export const MediniHistoricalEventsView: React.FC<MediniHistoricalEventsViewProp
 }) => {
   const [events, setEvents] = useState<MediniHistoricalEvent[]>(() => loadHistoricalEvents());
   const [indicators, setIndicators] = useState<MediniScientificIndicatorRecord[]>(() => loadScientificIndicators());
+  const [editingEventId, setEditingEventId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState<string>('');
+  const [editCategory, setEditCategory] = useState<MediniEventCategory>('earthquakes');
+  const [editCountryId, setEditCountryId] = useState<string>('IN');
+  const [editLocation, setEditLocation] = useState<string>('');
+  const [editEventUtc, setEditEventUtc] = useState<string>('');
+  const [editSeverity, setEditSeverity] = useState<MediniEventSeverity>('moderate');
+  const [editStatus, setEditStatus] = useState<MediniEventVerificationStatus>('verified');
+  const [editSummary, setEditSummary] = useState<string>('');
+  const [expandedSkyEventId, setExpandedSkyEventId] = useState<string | null>(null);
 
   // Filters
   const [categoryFilter, setCategoryFilter] = useState<MediniEventCategory | 'all'>('all');
@@ -481,23 +497,159 @@ export const MediniHistoricalEventsView: React.FC<MediniHistoricalEventsViewProp
         <div className="av-medini-status-grid">
           {filteredEvents.map((evt) => {
             const catMeta = categoryMap.get(evt.category);
+            const isEditing = editingEventId === evt.id;
+            const showSky = expandedSkyEventId === evt.id;
+            const evtMs = Date.parse(evt.eventStartUtc);
+            const skySnap =
+              showSky && Number.isFinite(evtMs)
+                ? computeMediniSnapshot({
+                    utcMs: evtMs,
+                    latitude: evt.latitude ?? 28.6139,
+                    longitude: evt.longitude ?? 77.209,
+                    timezone: evt.timezoneId || 'UTC',
+                    ayanamsha: 'lahiri',
+                    nodeMode: 'mean',
+                  })
+                : null;
+            const nearbyEclipses =
+              showSky && Number.isFinite(evtMs)
+                ? computeMediniEclipsesForYear({
+                    year: new Date(evtMs).getUTCFullYear(),
+                    latitude: evt.latitude ?? 28.6139,
+                    longitude: evt.longitude ?? 77.209,
+                    ayanamsha: 'lahiri',
+                    nodeMode: 'mean',
+                    offsetMinutes: 0,
+                  }).filter((ec) => Math.abs(Date.parse(ec.peakUtcIso) - evtMs) <= 14 * 86_400_000)
+                : [];
+
             return (
               <div key={evt.id} className="av-medini-info-box" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                   <strong>{evt.title}</strong>
-                  <span className="av-medini-pill" style={{ fontSize: '10px', flexShrink: 0 }}>
-                    {evt.verificationStatus}
-                  </span>
+                  <div style={{ display: 'flex', gap: '4px', alignItems: 'center', flexShrink: 0 }}>
+                    <span className="av-medini-pill" style={{ fontSize: '10px' }}>
+                      {evt.verificationStatus}
+                    </span>
+                    <button
+                      type="button"
+                      className="av-medini-pill"
+                      style={{ fontSize: '10px' }}
+                      title={isHi ? 'ज्योतिष आकाश व ग्रहण' : 'Sky & Eclipses'}
+                      onClick={() => setExpandedSkyEventId(showSky ? null : evt.id)}
+                    >
+                      <Sparkles size={11} /> {isHi ? 'आकाश' : 'Sky'}
+                    </button>
+                    <button
+                      type="button"
+                      className="av-medini-pill"
+                      style={{ fontSize: '10px' }}
+                      title={isHi ? 'घटना संपादित करें' : 'Edit Event'}
+                      onClick={() => {
+                        setEditingEventId(evt.id);
+                        setEditTitle(evt.title);
+                        setEditCategory(evt.category);
+                        setEditCountryId(evt.countryId);
+                        setEditLocation(evt.locationName);
+                        setEditEventUtc(evt.eventStartUtc);
+                        setEditSeverity(evt.severity);
+                        setEditStatus(evt.verificationStatus);
+                        setEditSummary(evt.summary);
+                      }}
+                    >
+                      <Edit3 size={11} />
+                    </button>
+                    <button
+                      type="button"
+                      className="av-medini-pill"
+                      style={{ fontSize: '10px', color: '#fca5a5' }}
+                      title={isHi ? 'घटना हटाएँ' : 'Delete Event'}
+                      onClick={() => setEvents(deleteHistoricalEvent(evt.id))}
+                    >
+                      <Trash2 size={11} />
+                    </button>
+                  </div>
                 </div>
-                <div style={{ fontSize: '11.5px', opacity: 0.85 }}>
-                  <span>{isHi ? catMeta?.labelHi : catMeta?.labelEn}</span> ·{' '}
-                  <strong>{evt.countryId}</strong> ({evt.locationName}) ·{' '}
-                  <span>Severity: {evt.severity}</span>
-                  {evt.numericValue !== undefined && (
-                    <span> · <strong>{evt.numericValue} {evt.numericUnit}</strong></span>
-                  )}
-                </div>
-                <p style={{ margin: 0, fontSize: '12px' }}>{evt.summary}</p>
+
+                {isEditing ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setEvents(
+                        updateHistoricalEvent(evt.id, {
+                          title: editTitle,
+                          category: editCategory,
+                          countryId: editCountryId,
+                          locationName: editLocation,
+                          eventStartUtc: editEventUtc,
+                          severity: editSeverity,
+                          verificationStatus: editStatus,
+                          summary: editSummary,
+                        }),
+                      );
+                      setEditingEventId(null);
+                    }}
+                    style={{ display: 'grid', gap: '6px', padding: '8px', borderRadius: '6px', background: 'rgba(15,23,42,0.35)' }}
+                  >
+                    <input className="av-medini-input" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} required placeholder="Title" />
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '6px' }}>
+                      <select className="av-medini-input" value={editCategory} onChange={(e) => setEditCategory(e.target.value as MediniEventCategory)}>
+                        {MEDINI_EVENT_CATEGORIES.map((c) => (
+                          <option key={c.id} value={c.id}>{c.labelEn}</option>
+                        ))}
+                      </select>
+                      <input className="av-medini-input" value={editCountryId} onChange={(e) => setEditCountryId(e.target.value)} placeholder="Country ISO2" />
+                      <input className="av-medini-input" value={editLocation} onChange={(e) => setEditLocation(e.target.value)} placeholder="Location" />
+                      <input className="av-medini-input" value={editEventUtc} onChange={(e) => setEditEventUtc(e.target.value)} placeholder="UTC ISO" />
+                      <select className="av-medini-input" value={editSeverity} onChange={(e) => setEditSeverity(e.target.value as MediniEventSeverity)}>
+                        <option value="low">low</option>
+                        <option value="moderate">moderate</option>
+                        <option value="high">high</option>
+                        <option value="critical">critical</option>
+                      </select>
+                      <select className="av-medini-input" value={editStatus} onChange={(e) => setEditStatus(e.target.value as MediniEventVerificationStatus)}>
+                        <option value="verified">verified</option>
+                        <option value="unverified">unverified</option>
+                        <option value="disputed">disputed</option>
+                      </select>
+                    </div>
+                    <textarea className="av-medini-input" value={editSummary} onChange={(e) => setEditSummary(e.target.value)} rows={2} />
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <button type="submit" className="av-medini-pill">{isHi ? 'सहेजें' : 'Save Changes'}</button>
+                      <button type="button" className="av-medini-pill" onClick={() => setEditingEventId(null)}>{isHi ? 'रद्द' : 'Cancel'}</button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <div style={{ fontSize: '11.5px', opacity: 0.85 }}>
+                      <span>{isHi ? catMeta?.labelHi : catMeta?.labelEn}</span> ·{' '}
+                      <strong>{evt.countryId}</strong> ({evt.locationName}) ·{' '}
+                      <span>Severity: {evt.severity}</span>
+                      {evt.numericValue !== undefined && (
+                        <span> · <strong>{evt.numericValue} {evt.numericUnit}</strong></span>
+                      )}
+                    </div>
+                    <p style={{ margin: 0, fontSize: '12px' }}>{evt.summary}</p>
+                  </>
+                )}
+
+                {skySnap && (
+                  <div style={{ fontSize: '11.5px', padding: '8px', borderRadius: '6px', background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.25)' }}>
+                    <strong>{isHi ? 'लहिरी आकाश स्थिति (Event Time):' : 'Lahiri Sky Snapshot (Event Time):'}</strong>{' '}
+                    Asc {skySnap.ascendantSignName} ·{' '}
+                    {['Sun', 'Moon', 'Mars', 'Saturn'].map((pid) => {
+                      const pl = skySnap.planets.find((x) => x.id === pid);
+                      return pl ? `${pid} ${pl.signName} (${pl.nakshatraName}${pl.isRetrograde ? ', R' : ''})` : pid;
+                    }).join(' | ')}
+                    {nearbyEclipses.length > 0 && (
+                      <div style={{ marginTop: '4px', color: '#fde047' }}>
+                        <strong>{isHi ? '±14 दिन में ग्रहण:' : 'Nearby Eclipse (±14d):'}</strong>{' '}
+                        {nearbyEclipses.map((ec) => `${ec.kind} (${ec.localDateDmy}, ${ec.signName})`).join(', ')}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div style={{ fontSize: '11px', opacity: 0.78, borderTop: '1px solid rgba(148,163,184,0.2)', paddingTop: '6px' }}>
                   <div><strong>Event UTC:</strong> {evt.eventStartUtc} {evt.localTimeIso ? `| Local: ${evt.localTimeIso}` : ''}</div>
                   <div><strong>Published UTC:</strong> {evt.publishedAtUtc} | <strong>TZ:</strong> {evt.timezoneId}</div>

@@ -1,8 +1,19 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BUILTIN_POLITICAL_PARTIES,
   BUILTIN_POLITICAL_PERSONS,
+  deletePoliticalParty,
+  deletePoliticalPerson,
+  loadAllPoliticalParties,
+  loadAllPoliticalPersons,
+  upsertPoliticalParty,
+  upsertPoliticalPerson,
 } from '../politics/politicalCatalog';
+import {
+  deleteHistoricalEvent,
+  loadHistoricalEvents,
+  updateHistoricalEvent,
+} from '../events/historicalEventStore';
 import {
   classifyPoliticalDecisionCategory,
   matchPoliticalEntities,
@@ -73,9 +84,11 @@ describe('Medini Politics, Parties, Leaders & RSS Decisions Engine', () => {
     expect(['Positive', 'Mixed', 'Caution']).toContain(partyOutlook.stance);
     expect(partyOutlook.factorsEn.length).toBeGreaterThanOrEqual(1);
 
-    const verifiedOathLeader = BUILTIN_POLITICAL_PERSONS.find((p) => p.personId === 'P_MODI')!;
-    const leaderOutlook = evaluatePersonDecisionWindow(verifiedOathLeader, TEST_SETTINGS, Date.UTC(2026, 5, 1));
-    expect(leaderOutlook.referenceAscendant).not.toBeNull();
+    const modi = BUILTIN_POLITICAL_PERSONS.find((p) => p.personId === 'P_MODI')!;
+    expect(modi.birthDateIso.startsWith('1950-09-17')).toBe(true);
+    expect(modi.birthPlace).toContain('Vadnagar');
+    const leaderOutlook = evaluatePersonDecisionWindow(modi, TEST_SETTINGS, Date.UTC(2026, 5, 1));
+    expect(leaderOutlook.referenceAscendant).toBeNull();
     expect(['Positive', 'Mixed', 'Caution']).toContain(leaderOutlook.stance);
   });
 
@@ -109,5 +122,47 @@ describe('Medini Politics, Parties, Leaders & RSS Decisions Engine', () => {
     );
     expect(snap.moonSign.length).toBeGreaterThan(2);
     expect(['Positive', 'Mixed', 'Caution']).toContain(snap.tone);
+  });
+
+  describe('Edit and Delete CRUD for Parties, Persons & Historical Events', () => {
+    beforeEach(() => {
+      const store = new Map<string, string>();
+      vi.stubGlobal('localStorage', {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+        removeItem: (k: string) => store.delete(k),
+        clear: () => store.clear(),
+      });
+    });
+
+    it('supports editing and deleting political parties and persons', () => {
+      const bjp = loadAllPoliticalParties().find((p) => p.partyId === 'IN_BJP')!;
+      upsertPoliticalParty({ ...bjp, headquartersCity: 'New Delhi HQ' });
+      expect(loadAllPoliticalParties().find((p) => p.partyId === 'IN_BJP')?.headquartersCity).toBe('New Delhi HQ');
+
+      deletePoliticalParty('IN_BSP');
+      expect(loadAllPoliticalParties().some((p) => p.partyId === 'IN_BSP')).toBe(false);
+
+      const rahul = loadAllPoliticalPersons().find((p) => p.personId === 'P_RAHUL')!;
+      upsertPoliticalPerson({ ...rahul, roleEn: 'LoP Lok Sabha (Edited)' });
+      expect(loadAllPoliticalPersons().find((p) => p.personId === 'P_RAHUL')?.roleEn).toBe('LoP Lok Sabha (Edited)');
+
+      deletePoliticalPerson('P_STARMER');
+      expect(loadAllPoliticalPersons().some((p) => p.personId === 'P_STARMER')).toBe(false);
+    });
+
+    it('supports editing and deleting historical events', () => {
+      const events = loadHistoricalEvents();
+      expect(events.length).toBeGreaterThan(0);
+      const target = events[0];
+
+      const updated = updateHistoricalEvent(target.id, { title: 'Updated Event Title', severity: 'critical' });
+      const found = updated.find((e) => e.id === target.id);
+      expect(found?.title).toBe('Updated Event Title');
+      expect(found?.severity).toBe('critical');
+
+      const afterDelete = deleteHistoricalEvent(target.id);
+      expect(afterDelete.some((e) => e.id === target.id)).toBe(false);
+    });
   });
 });

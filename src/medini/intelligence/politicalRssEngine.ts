@@ -200,6 +200,18 @@ export function loadStoredPoliticalDecisions(): PoliticalRssDecision[] {
   }
 }
 
+export function deletePoliticalDecision(decisionId: string): PoliticalRssDecision[] {
+  const next = loadStoredPoliticalDecisions().filter((d) => d.id !== decisionId);
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(POLITICAL_DECISIONS_STORAGE_KEY, JSON.stringify(next));
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+  return next;
+}
+
 export function persistPoliticalDecisions(decisions: PoliticalRssDecision[]): PoliticalRssDecision[] {
   const seen = new Set<string>();
   const deduped: PoliticalRssDecision[] = [];

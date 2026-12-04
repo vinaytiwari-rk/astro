@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { ExternalLink, Landmark, Plus, RefreshCw, Rss, Users } from 'lucide-react';
+import { Edit3, ExternalLink, Landmark, Plus, RefreshCw, Rss, Trash2, Users } from 'lucide-react';
 import { formatDateDmy } from '../../astro/time';
 import {
+  deletePoliticalParty,
+  deletePoliticalPerson,
   loadAllPoliticalParties,
   loadAllPoliticalPersons,
-  saveCustomPoliticalParty,
-  saveCustomPoliticalPerson,
+  upsertPoliticalParty,
+  upsertPoliticalPerson,
   type PoliticalPartyEntry,
   type PoliticalPersonEntry,
   type PoliticalScope,
@@ -17,6 +19,7 @@ import {
   type PoliticalStance,
 } from '../politics/politicalAstroEngine';
 import {
+  deletePoliticalDecision,
   fetchPoliticalRssDecisions,
   loadStoredPoliticalDecisions,
   type PoliticalDecisionCategory,
@@ -71,19 +74,25 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
   const [rssErrors, setRssErrors] = useState<Array<{ feedId: string; error: string }>>([]);
   const [lastFetchedUtc, setLastFetchedUtc] = useState<string | null>(null);
 
-  // Quick-add forms
-  const [showAddParty, setShowAddParty] = useState<boolean>(false);
-  const [newPartyName, setNewPartyName] = useState<string>('');
-  const [newPartyCode, setNewPartyCode] = useState<string>('');
-  const [newPartyScope, setNewPartyScope] = useState<PoliticalScope>('regional');
-  const [newPartyRegion, setNewPartyRegion] = useState<string>('');
-  const [newPartyDate, setNewPartyDate] = useState<string>('2000-01-01');
+  // Add / Edit Party state
+  const [showPartyForm, setShowPartyForm] = useState<boolean>(false);
+  const [editingPartyId, setEditingPartyId] = useState<string | null>(null);
+  const [partyName, setPartyName] = useState<string>('');
+  const [partyCode, setPartyCode] = useState<string>('');
+  const [partyScope, setPartyScope] = useState<PoliticalScope>('regional');
+  const [partyRegion, setPartyRegion] = useState<string>('');
+  const [partyDate, setPartyDate] = useState<string>('2000-01-01');
 
-  const [showAddPerson, setShowAddPerson] = useState<boolean>(false);
-  const [newPersonName, setNewPersonName] = useState<string>('');
-  const [newPersonRole, setNewPersonRole] = useState<string>('');
-  const [newPersonPartyId, setNewPersonPartyId] = useState<string>('IN_BJP');
-  const [newPersonDate, setNewPersonDate] = useState<string>('2024-06-09');
+  // Add / Edit Person state
+  const [showPersonForm, setShowPersonForm] = useState<boolean>(false);
+  const [editingPersonId, setEditingPersonId] = useState<string | null>(null);
+  const [personName, setPersonName] = useState<string>('');
+  const [personRole, setPersonRole] = useState<string>('');
+  const [personPartyId, setPersonPartyId] = useState<string>('IN_BJP');
+  const [personBirthDate, setPersonBirthDate] = useState<string>('1970-01-01');
+  const [personBirthTime, setPersonBirthTime] = useState<string>('');
+  const [personBirthPlace, setPersonBirthPlace] = useState<string>('New Delhi');
+  const [personOathDate, setPersonOathDate] = useState<string>('');
 
   const filteredParties = useMemo(
     () => parties.filter((p) => scopeFilter === 'all' || p.scope === scopeFilter),
@@ -142,67 +151,146 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
     }
   };
 
-  const handleAddParty = (e: React.FormEvent) => {
+  const openNewPartyForm = () => {
+    setEditingPartyId(null);
+    setPartyName('');
+    setPartyCode('');
+    setPartyScope('regional');
+    setPartyRegion('');
+    setPartyDate('2000-01-01');
+    setShowPartyForm(true);
+  };
+
+  const openEditPartyForm = (p: PoliticalPartyEntry) => {
+    setEditingPartyId(p.partyId);
+    setPartyName(p.nameEn);
+    setPartyCode(p.shortCode);
+    setPartyScope(p.scope);
+    setPartyRegion(p.stateRegions.join(', '));
+    setPartyDate(p.foundationDateIso.slice(0, 10));
+    setShowPartyForm(true);
+  };
+
+  const handleSaveParty = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPartyName.trim()) return;
-    const code = (newPartyCode.trim() || newPartyName.trim().slice(0, 6)).toUpperCase();
-    const id = `CUSTOM_P_${Date.now()}`;
-    const updated = saveCustomPoliticalParty({
+    if (!partyName.trim()) return;
+    const existing = editingPartyId ? parties.find((p) => p.partyId === editingPartyId) : undefined;
+    const code = (partyCode.trim() || partyName.trim().slice(0, 6)).toUpperCase();
+    const id = existing ? existing.partyId : `CUSTOM_P_${Date.now()}`;
+    const regions = partyRegion
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const updated = upsertPoliticalParty({
+      ...(existing || {
+        countryId: 'IN',
+        headquartersCity: regions[0] || 'New Delhi',
+        latitude: 28.6139,
+        longitude: 77.209,
+        timezone: 'Asia/Kolkata',
+        offsetMinutes: 330,
+        timePrecision: 'date_only_noon' as const,
+        sbcNakshatraIndex: 0,
+      }),
       partyId: id,
       shortCode: code,
-      nameEn: newPartyName.trim(),
-      nameHi: newPartyName.trim(),
-      scope: newPartyScope,
-      countryId: 'IN',
-      stateRegions: [newPartyRegion.trim() || 'India'],
-      foundationDateIso: `${newPartyDate}T06:30:00Z`,
-      headquartersCity: newPartyRegion.trim() || 'New Delhi',
-      latitude: 28.6139,
-      longitude: 77.209,
-      timezone: 'Asia/Kolkata',
-      offsetMinutes: 330,
-      timePrecision: 'date_only_noon',
-      sbcNakshatraIndex: 0,
-      aliases: [newPartyName.trim().toLowerCase(), code.toLowerCase()],
+      nameEn: partyName.trim(),
+      nameHi: existing && existing.nameEn === partyName.trim() ? existing.nameHi : partyName.trim(),
+      scope: partyScope,
+      stateRegions: regions.length > 0 ? regions : ['India'],
+      foundationDateIso: `${partyDate}T06:30:00Z`,
+      aliases: existing?.aliases?.length
+        ? Array.from(new Set([...existing.aliases, partyName.trim().toLowerCase(), code.toLowerCase()]))
+        : [partyName.trim().toLowerCase(), code.toLowerCase()],
       isCustom: true,
     });
     setParties(updated);
     setSelectedPartyId(id);
-    setNewPartyName('');
-    setNewPartyCode('');
-    setShowAddParty(false);
+    setShowPartyForm(false);
+    setEditingPartyId(null);
   };
 
-  const handleAddPerson = (e: React.FormEvent) => {
+  const handleDeleteParty = (partyId: string) => {
+    const updated = deletePoliticalParty(partyId);
+    setParties(updated);
+    if (selectedPartyId === partyId && updated[0]) {
+      setSelectedPartyId(updated[0].partyId);
+    }
+  };
+
+  const openNewPersonForm = () => {
+    setEditingPersonId(null);
+    setPersonName('');
+    setPersonRole('');
+    setPersonPartyId(activeParty?.partyId || 'IN_BJP');
+    setPersonBirthDate('1970-01-01');
+    setPersonBirthTime('');
+    setPersonBirthPlace('New Delhi');
+    setPersonOathDate('');
+    setShowPersonForm(true);
+  };
+
+  const openEditPersonForm = (p: PoliticalPersonEntry) => {
+    setEditingPersonId(p.personId);
+    setPersonName(p.nameEn);
+    setPersonRole(p.roleEn);
+    setPersonPartyId(p.partyId);
+    setPersonBirthDate(p.birthDateIso.slice(0, 10));
+    setPersonBirthTime(p.timePrecision === 'verified_time' ? p.birthDateIso.slice(11, 16) : '');
+    setPersonBirthPlace(p.birthPlace || p.stateOrRegion);
+    setPersonOathDate(p.oathDateIso ? p.oathDateIso.slice(0, 10) : '');
+    setShowPersonForm(true);
+  };
+
+  const handleSavePerson = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPersonName.trim()) return;
-    const id = `CUSTOM_L_${Date.now()}`;
-    const updated = saveCustomPoliticalPerson({
+    if (!personName.trim()) return;
+    const existing = editingPersonId ? persons.find((p) => p.personId === editingPersonId) : undefined;
+    const id = existing ? existing.personId : `CUSTOM_L_${Date.now()}`;
+    const hasExactTime = Boolean(personBirthTime.trim());
+    const birthIso = hasExactTime
+      ? `${personBirthDate}T${personBirthTime.trim()}:00Z`
+      : `${personBirthDate}T06:30:00Z`;
+    const updated = upsertPoliticalPerson({
+      ...(existing || {
+        scope: 'regional' as const,
+        countryId: 'IN',
+        stateOrRegion: personBirthPlace.trim() || 'India',
+        latitude: 28.6139,
+        longitude: 77.209,
+        timezone: 'Asia/Kolkata',
+        offsetMinutes: 330,
+        sbcNakshatraIndex: 0,
+      }),
       personId: id,
-      nameEn: newPersonName.trim(),
-      nameHi: newPersonName.trim(),
-      partyId: newPersonPartyId,
-      roleEn: newPersonRole.trim() || 'Political Leader',
-      roleHi: newPersonRole.trim() || 'राजनीतिक नेता',
-      scope: 'regional',
-      countryId: 'IN',
-      stateOrRegion: 'India',
-      referenceDateIso: `${newPersonDate}T06:30:00Z`,
-      referenceDateKind: 'natal_date_only',
-      timePrecision: 'date_only_noon',
-      latitude: 28.6139,
-      longitude: 77.209,
-      timezone: 'Asia/Kolkata',
-      offsetMinutes: 330,
-      sbcNakshatraIndex: 0,
-      aliases: [newPersonName.trim().toLowerCase()],
+      nameEn: personName.trim(),
+      nameHi: existing && existing.nameEn === personName.trim() ? existing.nameHi : personName.trim(),
+      partyId: personPartyId,
+      roleEn: personRole.trim() || 'Political Leader',
+      roleHi: existing && existing.roleEn === personRole.trim() ? existing.roleHi : personRole.trim() || 'राजनीतिक नेता',
+      birthDateIso: birthIso,
+      birthPlace: personBirthPlace.trim() || 'India',
+      oathDateIso: personOathDate.trim() ? `${personOathDate.trim()}T06:30:00Z` : undefined,
+      referenceDateIso: birthIso,
+      referenceDateKind: hasExactTime ? 'natal_verified' : 'natal_date_only',
+      timePrecision: hasExactTime ? 'verified_time' : 'date_only_noon',
+      aliases: existing?.aliases?.length
+        ? Array.from(new Set([...existing.aliases, personName.trim().toLowerCase()]))
+        : [personName.trim().toLowerCase()],
       isCustom: true,
     });
     setPersons(updated);
     setSelectedPersonId(id);
-    setNewPersonName('');
-    setNewPersonRole('');
-    setShowAddPerson(false);
+    setShowPersonForm(false);
+    setEditingPersonId(null);
+  };
+
+  const handleDeletePerson = (personId: string) => {
+    const updated = deletePoliticalPerson(personId);
+    setPersons(updated);
+    if (selectedPersonId === personId && updated[0]) {
+      setSelectedPersonId(updated[0].personId);
+    }
   };
 
   return (
@@ -303,28 +391,51 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                 ))}
               </select>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowAddParty((v) => !v)}
-              className="av-medini-btn"
-              style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5 }}
-            >
-              <Plus size={13} />
-              {isHi ? 'कस्टम दल जोड़ें' : 'Add Custom Party'}
-            </button>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={openNewPartyForm}
+                className="av-medini-btn"
+                style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+              >
+                <Plus size={13} />
+                {isHi ? 'कस्टम दल जोड़ें' : 'Add Party'}
+              </button>
+              <button
+                type="button"
+                onClick={() => openEditPartyForm(activeParty)}
+                className="av-medini-btn"
+                style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+              >
+                <Edit3 size={13} />
+                {isHi ? 'संपादित करें' : 'Edit'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteParty(activeParty.partyId)}
+                className="av-medini-btn"
+                style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fca5a5' }}
+              >
+                <Trash2 size={13} />
+                {isHi ? 'हटाएँ' : 'Delete'}
+              </button>
+            </div>
           </div>
 
-          {showAddParty && (
-            <form onSubmit={handleAddParty} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 10, padding: 10, borderRadius: 8, background: 'rgba(15,23,42,0.35)' }}>
-              <input placeholder={isHi ? 'दल का नाम' : 'Party Name'} value={newPartyName} onChange={(e) => setNewPartyName(e.target.value)} required style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
-              <input placeholder={isHi ? 'संक्षिप्त कोड' : 'Short Code'} value={newPartyCode} onChange={(e) => setNewPartyCode(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
-              <select value={newPartyScope} onChange={(e) => setNewPartyScope(e.target.value as PoliticalScope)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }}>
+          {showPartyForm && (
+            <form onSubmit={handleSaveParty} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 10, padding: 10, borderRadius: 8, background: 'rgba(15,23,42,0.35)' }}>
+              <input placeholder={isHi ? 'दल का नाम' : 'Party Name'} value={partyName} onChange={(e) => setPartyName(e.target.value)} required style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <input placeholder={isHi ? 'संक्षिप्त कोड' : 'Short Code'} value={partyCode} onChange={(e) => setPartyCode(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <select value={partyScope} onChange={(e) => setPartyScope(e.target.value as PoliticalScope)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }}>
                 <option value="regional">{isHi ? 'क्षेत्रीय' : 'Regional'}</option>
                 <option value="national">{isHi ? 'राष्ट्रीय' : 'National'}</option>
               </select>
-              <input placeholder={isHi ? 'राज्य / क्षेत्र' : 'State / Region'} value={newPartyRegion} onChange={(e) => setNewPartyRegion(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
-              <input type="date" value={newPartyDate} onChange={(e) => setNewPartyDate(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
-              <button type="submit" className="av-medini-btn" style={{ fontSize: 12 }}>{isHi ? 'सहेजें' : 'Save Party'}</button>
+              <input placeholder={isHi ? 'राज्य / क्षेत्र' : 'State / Region'} value={partyRegion} onChange={(e) => setPartyRegion(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <input type="date" value={partyDate} onChange={(e) => setPartyDate(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button type="submit" className="av-medini-btn" style={{ fontSize: 12 }}>{editingPartyId ? (isHi ? 'अपडेट करें' : 'Update') : (isHi ? 'सहेजें' : 'Save')}</button>
+                <button type="button" onClick={() => setShowPartyForm(false)} className="av-medini-btn" style={{ fontSize: 12 }}>{isHi ? 'रद्द' : 'Cancel'}</button>
+              </div>
             </form>
           )}
 
@@ -400,28 +511,54 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                 ))}
               </select>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowAddPerson((v) => !v)}
-              className="av-medini-btn"
-              style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5 }}
-            >
-              <Plus size={13} />
-              {isHi ? 'कस्टम नेता जोड़ें' : 'Add Custom Person'}
-            </button>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={openNewPersonForm}
+                className="av-medini-btn"
+                style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+              >
+                <Plus size={13} />
+                {isHi ? 'कस्टम नेता जोड़ें' : 'Add Person'}
+              </button>
+              <button
+                type="button"
+                onClick={() => openEditPersonForm(activePerson)}
+                className="av-medini-btn"
+                style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+              >
+                <Edit3 size={13} />
+                {isHi ? 'संपादित करें' : 'Edit'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeletePerson(activePerson.personId)}
+                className="av-medini-btn"
+                style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fca5a5' }}
+              >
+                <Trash2 size={13} />
+                {isHi ? 'हटाएँ' : 'Delete'}
+              </button>
+            </div>
           </div>
 
-          {showAddPerson && (
-            <form onSubmit={handleAddPerson} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 10, padding: 10, borderRadius: 8, background: 'rgba(15,23,42,0.35)' }}>
-              <input placeholder={isHi ? 'नेता का नाम' : 'Leader Name'} value={newPersonName} onChange={(e) => setNewPersonName(e.target.value)} required style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
-              <input placeholder={isHi ? 'पद / भूमिका' : 'Role / Position'} value={newPersonRole} onChange={(e) => setNewPersonRole(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
-              <select value={newPersonPartyId} onChange={(e) => setNewPersonPartyId(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }}>
+          {showPersonForm && (
+            <form onSubmit={handleSavePerson} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 10, padding: 10, borderRadius: 8, background: 'rgba(15,23,42,0.35)' }}>
+              <input placeholder={isHi ? 'नेता का नाम' : 'Leader Name'} value={personName} onChange={(e) => setPersonName(e.target.value)} required style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <input placeholder={isHi ? 'पद / भूमिका' : 'Role / Position'} value={personRole} onChange={(e) => setPersonRole(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <select value={personPartyId} onChange={(e) => setPersonPartyId(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }}>
                 {parties.map((p) => (
                   <option key={p.partyId} value={p.partyId}>{p.shortCode}</option>
                 ))}
               </select>
-              <input type="date" value={newPersonDate} onChange={(e) => setNewPersonDate(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
-              <button type="submit" className="av-medini-btn" style={{ fontSize: 12 }}>{isHi ? 'सहेजें' : 'Save Leader'}</button>
+              <input type="date" title={isHi ? 'जन्म तिथि' : 'Birth Date'} value={personBirthDate} onChange={(e) => setPersonBirthDate(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <input type="time" title={isHi ? 'जन्म समय (वैकल्पिक)' : 'Birth Time (Optional)'} value={personBirthTime} onChange={(e) => setPersonBirthTime(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <input placeholder={isHi ? 'जन्म स्थान' : 'Birth Place'} value={personBirthPlace} onChange={(e) => setPersonBirthPlace(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <input type="date" title={isHi ? 'शपथ तिथि (वैकल्पिक)' : 'Oath Date (Optional)'} value={personOathDate} onChange={(e) => setPersonOathDate(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button type="submit" className="av-medini-btn" style={{ fontSize: 12 }}>{editingPersonId ? (isHi ? 'अपडेट करें' : 'Update') : (isHi ? 'सहेजें' : 'Save')}</button>
+                <button type="button" onClick={() => setShowPersonForm(false)} className="av-medini-btn" style={{ fontSize: 12 }}>{isHi ? 'रद्द' : 'Cancel'}</button>
+              </div>
             </form>
           )}
 
@@ -429,8 +566,14 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
               <div>
                 <h3 style={{ margin: 0 }}>{isHi ? activePerson.nameHi : activePerson.nameEn}</h3>
+                <div style={{ fontSize: 12, opacity: 0.82, marginTop: 2 }}>
+                  {isHi ? activePerson.roleHi : activePerson.roleEn} · {activePerson.stateOrRegion}
+                </div>
                 <div style={{ fontSize: 12, opacity: 0.78, marginTop: 2 }}>
-                  {isHi ? activePerson.roleHi : activePerson.roleEn} · {activePerson.stateOrRegion} · {isHi ? 'संदर्भ:' : 'Ref:'} {formatDateDmy(activePerson.referenceDateIso.slice(0, 10))}
+                  <strong>{isHi ? 'जन्म:' : 'Birth:'}</strong> {formatDateDmy(activePerson.birthDateIso.slice(0, 10))} ({activePerson.birthPlace})
+                  {activePerson.oathDateIso && (
+                    <> · <strong>{isHi ? 'शपथ:' : 'Oath:'}</strong> {formatDateDmy(activePerson.oathDateIso.slice(0, 10))}</>
+                  )}
                 </div>
               </div>
               <span style={{ ...stanceStyle(personOutlook.stance), padding: '4px 10px', borderRadius: 999, fontSize: 12, fontWeight: 600 }}>
@@ -522,9 +665,19 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                       <span style={{ fontSize: 11, opacity: 0.78 }}>
                         {d.publishedDateDmy} · {d.feedLabel} · {isHi ? CATEGORY_LABELS[d.decisionCategory].hi : CATEGORY_LABELS[d.decisionCategory].en}
                       </span>
-                      <span style={{ ...stanceStyle(snap.tone), padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>
-                        {snap.moonSign} · {snap.moonNakshatra}
-                      </span>
+                      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                        <span style={{ ...stanceStyle(snap.tone), padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>
+                          {snap.moonSign} · {snap.moonNakshatra}
+                        </span>
+                        <button
+                          type="button"
+                          title={isHi ? 'निर्णय हटाएँ' : 'Delete decision'}
+                          onClick={() => setDecisions(deletePoliticalDecision(d.id))}
+                          style={{ background: 'transparent', border: 'none', color: '#fca5a5', cursor: 'pointer', padding: 2 }}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
                     </div>
                     <div style={{ fontSize: 13.5, fontWeight: 600, marginTop: 4 }}>{d.title}</div>
                     <p style={{ fontSize: 12, opacity: 0.85, margin: '4px 0' }}>{d.summary}</p>

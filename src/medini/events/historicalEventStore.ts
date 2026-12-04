@@ -306,6 +306,56 @@ export function ingestAndPersistHistoricalEvents(incoming: ReadonlyArray<MediniE
   return result;
 }
 
+export function updateHistoricalEvent(
+  eventId: string,
+  patch: Partial<
+    Pick<
+      MediniHistoricalEvent,
+      'title' | 'category' | 'countryId' | 'locationName' | 'eventStartUtc' | 'publishedAtUtc' | 'severity' | 'verificationStatus' | 'summary'
+    >
+  >,
+): MediniHistoricalEvent[] {
+  const current = loadHistoricalEvents();
+  const nowUtc = new Date().toISOString();
+  const next = current.map((evt) => {
+    if (evt.id !== eventId) return evt;
+    const eventStartUtc =
+      patch.eventStartUtc && isValidIsoTimestamp(patch.eventStartUtc)
+        ? normalizeIsoUtc(patch.eventStartUtc)
+        : evt.eventStartUtc;
+    const publishedAtUtc =
+      patch.publishedAtUtc && isValidIsoTimestamp(patch.publishedAtUtc)
+        ? normalizeIsoUtc(patch.publishedAtUtc)
+        : evt.publishedAtUtc;
+    const title = patch.title?.trim() || evt.title;
+    const category = patch.category || evt.category;
+    const countryId = patch.countryId?.trim().toUpperCase() || evt.countryId;
+    return {
+      ...evt,
+      title,
+      category,
+      countryId,
+      locationName: patch.locationName?.trim() || evt.locationName,
+      eventStartUtc,
+      publishedAtUtc,
+      severity: patch.severity || evt.severity,
+      verificationStatus: patch.verificationStatus || evt.verificationStatus,
+      summary: patch.summary !== undefined ? patch.summary.trim() : evt.summary,
+      dedupeFingerprint: computeEventDedupeFingerprint({ category, countryId, eventStartUtc, title }),
+      updatedAtUtc: nowUtc,
+    };
+  });
+  next.sort((a, b) => Date.parse(b.eventStartUtc) - Date.parse(a.eventStartUtc));
+  saveHistoricalEvents(next);
+  return next;
+}
+
+export function deleteHistoricalEvent(eventId: string): MediniHistoricalEvent[] {
+  const next = loadHistoricalEvents().filter((evt) => evt.id !== eventId);
+  saveHistoricalEvents(next);
+  return next;
+}
+
 export function filterHistoricalEvents(
   events: ReadonlyArray<MediniHistoricalEvent>,
   filter: MediniEventFilter,

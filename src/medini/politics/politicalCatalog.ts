@@ -17,7 +17,7 @@ export interface PoliticalPartyEntry {
   timezone: string;
   offsetMinutes: number;
   timePrecision: PoliticalTimePrecision;
-  sbcNakshatraIndex: number; // 0..27 SBC index based on party name Akshara
+  sbcNakshatraIndex: number;
   aliases: string[];
   isCustom?: boolean;
 }
@@ -32,7 +32,10 @@ export interface PoliticalPersonEntry {
   scope: PoliticalScope;
   countryId: string;
   stateOrRegion: string;
-  referenceDateIso: string;
+  birthDateIso: string;
+  birthPlace: string;
+  oathDateIso?: string;
+  referenceDateIso: string; // Active chart reference (natal if verified_time, else birth noon or oath)
   referenceDateKind: PersonChartKind;
   timePrecision: PoliticalTimePrecision;
   latitude: number;
@@ -44,11 +47,12 @@ export interface PoliticalPersonEntry {
   isCustom?: boolean;
 }
 
-const CUSTOM_PARTIES_KEY = 'av_medini_custom_parties_v1';
-const CUSTOM_PERSONS_KEY = 'av_medini_custom_persons_v1';
+const PARTY_OVERRIDES_KEY = 'av_medini_custom_parties_v1';
+const PARTY_DELETED_KEY = 'av_medini_deleted_parties_v1';
+const PERSON_OVERRIDES_KEY = 'av_medini_custom_persons_v1';
+const PERSON_DELETED_KEY = 'av_medini_deleted_persons_v1';
 
 export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
-  // India — National Parties
   {
     partyId: 'IN_BJP',
     shortCode: 'BJP',
@@ -64,7 +68,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 19, // Purva Ashadha (Bha)
+    sbcNakshatraIndex: 19,
     aliases: ['bjp', 'bharatiya janata party', 'bhajpa', 'nda'],
   },
   {
@@ -82,7 +86,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 7, // Pushya (Ka/Ko)
+    sbcNakshatraIndex: 7,
     aliases: ['congress', 'indian national congress', 'inc', 'i.n.c'],
   },
   {
@@ -100,7 +104,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 2, // Krittika (Aa)
+    sbcNakshatraIndex: 2,
     aliases: ['aap', 'aam aadmi party'],
   },
   {
@@ -118,7 +122,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 5, // Ardra (Ka/Chha)
+    sbcNakshatraIndex: 5,
     aliases: ['cpi(m)', 'cpim', 'cpm', 'left front'],
   },
   {
@@ -136,7 +140,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 3, // Rohini (Ba)
+    sbcNakshatraIndex: 3,
     aliases: ['bsp', 'bahujan samaj party'],
   },
   {
@@ -154,11 +158,9 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 16, // Anuradha (Na)
+    sbcNakshatraIndex: 16,
     aliases: ['npp', "national people's party"],
   },
-
-  // India — Regional / State Parties
   {
     partyId: 'IN_TMC',
     shortCode: 'AITC/TMC',
@@ -174,7 +176,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 12, // Hasta (Ta/Tha)
+    sbcNakshatraIndex: 12,
     aliases: ['tmc', 'trinamool', 'aitc'],
   },
   {
@@ -192,7 +194,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 23, // Dhanishtha (Da/Ga)
+    sbcNakshatraIndex: 23,
     aliases: ['dmk', 'dravida munnetra kazhagam'],
   },
   {
@@ -210,7 +212,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 0, // Ashwini (A)
+    sbcNakshatraIndex: 0,
     aliases: ['aiadmk', 'anna dmk'],
   },
   {
@@ -228,7 +230,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 24, // Shatabhisha (Sa)
+    sbcNakshatraIndex: 24,
     aliases: ['samajwadi party', 'sp ', 'sapa'],
   },
   {
@@ -246,7 +248,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 13, // Chitra (Ra)
+    sbcNakshatraIndex: 13,
     aliases: ['rjd', 'rashtriya janata dal'],
   },
   {
@@ -264,7 +266,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 22, // Shravana (Ja/Ju)
+    sbcNakshatraIndex: 22,
     aliases: ['jd(u)', 'jdu', 'janata dal united'],
   },
   {
@@ -282,7 +284,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 14, // Swati (Ta/Te)
+    sbcNakshatraIndex: 14,
     aliases: ['tdp', 'telugu desam'],
   },
   {
@@ -300,7 +302,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 3, // Rohini (Ba/Bi)
+    sbcNakshatraIndex: 3,
     aliases: ['bjd', 'biju janata dal'],
   },
   {
@@ -318,7 +320,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 22, // Shravana (Sha/Shi)
+    sbcNakshatraIndex: 22,
     aliases: ['shiv sena', 'shinde faction', 'ubt'],
   },
   {
@@ -336,7 +338,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 16, // Anuradha (Na)
+    sbcNakshatraIndex: 16,
     aliases: ['ncp', 'nationalist congress party'],
   },
   {
@@ -354,7 +356,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 22, // Shravana (Jha/Ja)
+    sbcNakshatraIndex: 22,
     aliases: ['jmm', 'jharkhand mukti morcha'],
   },
   {
@@ -372,11 +374,9 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 19, // Purva Ashadha (Bha)
+    sbcNakshatraIndex: 19,
     aliases: ['brs', 'bharat rashtra samithi', 'trs'],
   },
-
-  // Global Major National Parties
   {
     partyId: 'US_GOP',
     shortCode: 'GOP',
@@ -392,7 +392,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'America/New_York',
     offsetMinutes: -300,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 13, // Chitra (Ra/Ri)
+    sbcNakshatraIndex: 13,
     aliases: ['republican', 'gop', 'white house'],
   },
   {
@@ -410,7 +410,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'America/New_York',
     offsetMinutes: -300,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 23, // Dhanishtha (Da)
+    sbcNakshatraIndex: 23,
     aliases: ['democratic party', 'democrats', 'senate democrats'],
   },
   {
@@ -428,7 +428,7 @@ export const BUILTIN_POLITICAL_PARTIES: ReadonlyArray<PoliticalPartyEntry> = [
     timezone: 'Europe/London',
     offsetMinutes: 0,
     timePrecision: 'date_only_noon',
-    sbcNakshatraIndex: 1, // Bharani (La)
+    sbcNakshatraIndex: 1,
     aliases: ['labour party', 'downing street', 'uk government'],
   },
 ];
@@ -444,14 +444,17 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'national',
     countryId: 'IN',
     stateOrRegion: 'India (National)',
-    referenceDateIso: '2024-06-09T13:45:00Z', // 3rd Term Oath of Office
-    referenceDateKind: 'oath_of_office',
-    timePrecision: 'verified_time',
-    latitude: 28.6139,
-    longitude: 77.209,
+    birthDateIso: '1950-09-17T06:30:00Z',
+    birthPlace: 'Vadnagar, Gujarat',
+    oathDateIso: '2024-06-09T13:45:00Z',
+    referenceDateIso: '1950-09-17T06:30:00Z',
+    referenceDateKind: 'natal_date_only',
+    timePrecision: 'date_only_noon',
+    latitude: 23.7852,
+    longitude: 72.6392,
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
-    sbcNakshatraIndex: 16, // Anuradha (Na)
+    sbcNakshatraIndex: 16,
     aliases: ['narendra modi', 'pm modi', 'prime minister modi', 'modi'],
   },
   {
@@ -464,6 +467,8 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'national',
     countryId: 'IN',
     stateOrRegion: 'India (National)',
+    birthDateIso: '1970-06-19T06:30:00Z',
+    birthPlace: 'New Delhi',
     referenceDateIso: '1970-06-19T06:30:00Z',
     referenceDateKind: 'natal_date_only',
     timePrecision: 'date_only_noon',
@@ -471,7 +476,7 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     longitude: 77.209,
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
-    sbcNakshatraIndex: 13, // Chitra (Ra)
+    sbcNakshatraIndex: 13,
     aliases: ['rahul gandhi', 'leader of opposition'],
   },
   {
@@ -484,14 +489,17 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'national',
     countryId: 'IN',
     stateOrRegion: 'India (National)',
-    referenceDateIso: '2024-06-09T13:52:00Z',
-    referenceDateKind: 'oath_of_office',
-    timePrecision: 'verified_time',
-    latitude: 28.6139,
-    longitude: 77.209,
+    birthDateIso: '1964-10-22T06:30:00Z',
+    birthPlace: 'Mumbai, Maharashtra',
+    oathDateIso: '2024-06-09T13:52:00Z',
+    referenceDateIso: '1964-10-22T06:30:00Z',
+    referenceDateKind: 'natal_date_only',
+    timePrecision: 'date_only_noon',
+    latitude: 19.076,
+    longitude: 72.8777,
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
-    sbcNakshatraIndex: 2, // Krittika (A)
+    sbcNakshatraIndex: 2,
     aliases: ['amit shah', 'home minister'],
   },
   {
@@ -504,14 +512,17 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'national',
     countryId: 'IN',
     stateOrRegion: 'India (National)',
-    referenceDateIso: '2022-10-26T05:00:00Z',
-    referenceDateKind: 'oath_of_office',
+    birthDateIso: '1942-07-21T06:30:00Z',
+    birthPlace: 'Varavatti, Karnataka',
+    oathDateIso: '2022-10-26T05:00:00Z',
+    referenceDateIso: '1942-07-21T06:30:00Z',
+    referenceDateKind: 'natal_date_only',
     timePrecision: 'date_only_noon',
-    latitude: 28.6139,
-    longitude: 77.209,
+    latitude: 17.9104,
+    longitude: 77.5199,
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
-    sbcNakshatraIndex: 9, // Magha (Ma)
+    sbcNakshatraIndex: 9,
     aliases: ['mallikarjun kharge', 'kharge'],
   },
   {
@@ -524,14 +535,16 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'national',
     countryId: 'IN',
     stateOrRegion: 'Delhi / Punjab',
+    birthDateIso: '1968-08-16T06:30:00Z',
+    birthPlace: 'Siwani, Haryana',
     referenceDateIso: '1968-08-16T06:30:00Z',
     referenceDateKind: 'natal_date_only',
     timePrecision: 'date_only_noon',
-    latitude: 28.6139,
-    longitude: 77.209,
+    latitude: 28.9167,
+    longitude: 75.6167,
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
-    sbcNakshatraIndex: 0, // Ashwini (A)
+    sbcNakshatraIndex: 0,
     aliases: ['arvind kejriwal', 'kejriwal'],
   },
   {
@@ -544,14 +557,17 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'regional',
     countryId: 'IN',
     stateOrRegion: 'West Bengal',
-    referenceDateIso: '2021-05-05T05:15:00Z',
-    referenceDateKind: 'oath_of_office',
-    timePrecision: 'verified_time',
+    birthDateIso: '1955-01-05T06:30:00Z',
+    birthPlace: 'Kolkata, West Bengal',
+    oathDateIso: '2021-05-05T05:15:00Z',
+    referenceDateIso: '1955-01-05T06:30:00Z',
+    referenceDateKind: 'natal_date_only',
+    timePrecision: 'date_only_noon',
     latitude: 22.5726,
     longitude: 88.3639,
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
-    sbcNakshatraIndex: 9, // Magha (Ma)
+    sbcNakshatraIndex: 9,
     aliases: ['mamata banerjee', 'mamata'],
   },
   {
@@ -564,14 +580,17 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'regional',
     countryId: 'IN',
     stateOrRegion: 'Tamil Nadu',
-    referenceDateIso: '2021-05-07T03:40:00Z',
-    referenceDateKind: 'oath_of_office',
-    timePrecision: 'verified_time',
+    birthDateIso: '1953-03-01T06:30:00Z',
+    birthPlace: 'Chennai, Tamil Nadu',
+    oathDateIso: '2021-05-07T03:40:00Z',
+    referenceDateIso: '1953-03-01T06:30:00Z',
+    referenceDateKind: 'natal_date_only',
+    timePrecision: 'date_only_noon',
     latitude: 13.0827,
     longitude: 80.2707,
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
-    sbcNakshatraIndex: 14, // Swati (Sa/St)
+    sbcNakshatraIndex: 14,
     aliases: ['mk stalin', 'm.k. stalin', 'stalin'],
   },
   {
@@ -584,14 +603,17 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'regional',
     countryId: 'IN',
     stateOrRegion: 'Uttar Pradesh',
-    referenceDateIso: '2022-03-25T10:30:00Z',
-    referenceDateKind: 'oath_of_office',
-    timePrecision: 'verified_time',
-    latitude: 26.8467,
-    longitude: 80.9462,
+    birthDateIso: '1972-06-05T06:30:00Z',
+    birthPlace: 'Panchur, Uttarakhand',
+    oathDateIso: '2022-03-25T10:30:00Z',
+    referenceDateIso: '1972-06-05T06:30:00Z',
+    referenceDateKind: 'natal_date_only',
+    timePrecision: 'date_only_noon',
+    latitude: 29.96,
+    longitude: 78.6,
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
-    sbcNakshatraIndex: 25, // Purva Bhadrapada (Yo)
+    sbcNakshatraIndex: 25,
     aliases: ['yogi adityanath', 'cm yogi'],
   },
   {
@@ -604,14 +626,17 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'regional',
     countryId: 'IN',
     stateOrRegion: 'Bihar',
-    referenceDateIso: '2024-01-28T11:30:00Z',
-    referenceDateKind: 'oath_of_office',
-    timePrecision: 'verified_time',
-    latitude: 25.5941,
-    longitude: 85.1376,
+    birthDateIso: '1951-03-01T06:30:00Z',
+    birthPlace: 'Bakhtiarpur, Bihar',
+    oathDateIso: '2024-01-28T11:30:00Z',
+    referenceDateIso: '1951-03-01T06:30:00Z',
+    referenceDateKind: 'natal_date_only',
+    timePrecision: 'date_only_noon',
+    latitude: 25.4667,
+    longitude: 85.5333,
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
-    sbcNakshatraIndex: 16, // Anuradha (Ni)
+    sbcNakshatraIndex: 16,
     aliases: ['nitish kumar'],
   },
   {
@@ -624,14 +649,17 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'regional',
     countryId: 'IN',
     stateOrRegion: 'Andhra Pradesh',
-    referenceDateIso: '2024-06-12T05:57:00Z',
-    referenceDateKind: 'oath_of_office',
-    timePrecision: 'verified_time',
-    latitude: 16.5062,
-    longitude: 80.648,
+    birthDateIso: '1950-04-20T06:30:00Z',
+    birthPlace: 'Naravaripalle, Andhra Pradesh',
+    oathDateIso: '2024-06-12T05:57:00Z',
+    referenceDateIso: '1950-04-20T06:30:00Z',
+    referenceDateKind: 'natal_date_only',
+    timePrecision: 'date_only_noon',
+    latitude: 13.6288,
+    longitude: 79.4192,
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
-    sbcNakshatraIndex: 5, // Ardra (Cha)
+    sbcNakshatraIndex: 5,
     aliases: ['chandrababu naidu', 'naidu'],
   },
   {
@@ -644,14 +672,16 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'regional',
     countryId: 'IN',
     stateOrRegion: 'Uttar Pradesh',
+    birthDateIso: '1973-07-01T06:30:00Z',
+    birthPlace: 'Saifai, Uttar Pradesh',
     referenceDateIso: '1973-07-01T06:30:00Z',
     referenceDateKind: 'natal_date_only',
     timePrecision: 'date_only_noon',
-    latitude: 26.8467,
-    longitude: 80.9462,
+    latitude: 26.96,
+    longitude: 78.96,
     timezone: 'Asia/Kolkata',
     offsetMinutes: 330,
-    sbcNakshatraIndex: 2, // Krittika (A)
+    sbcNakshatraIndex: 2,
     aliases: ['akhilesh yadav'],
   },
   {
@@ -664,14 +694,17 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'national',
     countryId: 'US',
     stateOrRegion: 'United States',
-    referenceDateIso: '2025-01-20T17:00:00Z',
-    referenceDateKind: 'oath_of_office',
-    timePrecision: 'verified_time',
-    latitude: 38.9072,
-    longitude: -77.0369,
+    birthDateIso: '1946-06-14T16:00:00Z',
+    birthPlace: 'New York City, USA',
+    oathDateIso: '2025-01-20T17:00:00Z',
+    referenceDateIso: '1946-06-14T16:00:00Z',
+    referenceDateKind: 'natal_date_only',
+    timePrecision: 'date_only_noon',
+    latitude: 40.7128,
+    longitude: -74.006,
     timezone: 'America/New_York',
     offsetMinutes: -300,
-    sbcNakshatraIndex: 23, // Dhanishtha (Da/Do)
+    sbcNakshatraIndex: 23,
     aliases: ['donald trump', 'trump'],
   },
   {
@@ -684,58 +717,104 @@ export const BUILTIN_POLITICAL_PERSONS: ReadonlyArray<PoliticalPersonEntry> = [
     scope: 'national',
     countryId: 'GB',
     stateOrRegion: 'United Kingdom',
-    referenceDateIso: '2024-07-05T11:30:00Z',
-    referenceDateKind: 'oath_of_office',
-    timePrecision: 'verified_time',
+    birthDateIso: '1962-09-02T12:00:00Z',
+    birthPlace: 'London, UK',
+    oathDateIso: '2024-07-05T11:30:00Z',
+    referenceDateIso: '1962-09-02T12:00:00Z',
+    referenceDateKind: 'natal_date_only',
+    timePrecision: 'date_only_noon',
     latitude: 51.5074,
     longitude: -0.1278,
     timezone: 'Europe/London',
     offsetMinutes: 0,
-    sbcNakshatraIndex: 6, // Punarvasu (Ke)
+    sbcNakshatraIndex: 6,
     aliases: ['keir starmer', 'starmer'],
   },
 ];
 
-export function loadAllPoliticalParties(): PoliticalPartyEntry[] {
+function safeGetJson<T>(key: string, fallback: T): T {
   try {
-    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(CUSTOM_PARTIES_KEY) : null;
-    const custom: PoliticalPartyEntry[] = raw ? JSON.parse(raw) : [];
-    return [...BUILTIN_POLITICAL_PARTIES, ...custom];
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+    return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
-    return [...BUILTIN_POLITICAL_PARTIES];
+    return fallback;
   }
 }
 
-export function saveCustomPoliticalParty(party: PoliticalPartyEntry): PoliticalPartyEntry[] {
+function safeSetJson(key: string, value: unknown): void {
   try {
-    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(CUSTOM_PARTIES_KEY) : null;
-    const custom: PoliticalPartyEntry[] = raw ? JSON.parse(raw) : [];
-    const next = [{ ...party, isCustom: true }, ...custom.filter((p) => p.partyId !== party.partyId)];
-    if (typeof localStorage !== 'undefined') localStorage.setItem(CUSTOM_PARTIES_KEY, JSON.stringify(next));
-    return [...BUILTIN_POLITICAL_PARTIES, ...next];
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
   } catch {
-    return loadAllPoliticalParties();
+    // ignore quota errors
   }
 }
+
+export function loadAllPoliticalParties(): PoliticalPartyEntry[] {
+  const overrides = safeGetJson<PoliticalPartyEntry[]>(PARTY_OVERRIDES_KEY, []);
+  const deleted = new Set(safeGetJson<string[]>(PARTY_DELETED_KEY, []));
+  const byId = new Map<string, PoliticalPartyEntry>();
+  for (const p of BUILTIN_POLITICAL_PARTIES) {
+    if (!deleted.has(p.partyId)) byId.set(p.partyId, p);
+  }
+  for (const ov of overrides) {
+    if (!deleted.has(ov.partyId)) byId.set(ov.partyId, ov);
+  }
+  return Array.from(byId.values());
+}
+
+export function upsertPoliticalParty(party: PoliticalPartyEntry): PoliticalPartyEntry[] {
+  const overrides = safeGetJson<PoliticalPartyEntry[]>(PARTY_OVERRIDES_KEY, []);
+  const deleted = safeGetJson<string[]>(PARTY_DELETED_KEY, []).filter((id) => id !== party.partyId);
+  const next = [{ ...party, isCustom: true }, ...overrides.filter((p) => p.partyId !== party.partyId)];
+  safeSetJson(PARTY_OVERRIDES_KEY, next);
+  safeSetJson(PARTY_DELETED_KEY, deleted);
+  return loadAllPoliticalParties();
+}
+
+export function deletePoliticalParty(partyId: string): PoliticalPartyEntry[] {
+  const overrides = safeGetJson<PoliticalPartyEntry[]>(PARTY_OVERRIDES_KEY, []).filter(
+    (p) => p.partyId !== partyId,
+  );
+  const deleted = Array.from(new Set([...safeGetJson<string[]>(PARTY_DELETED_KEY, []), partyId]));
+  safeSetJson(PARTY_OVERRIDES_KEY, overrides);
+  safeSetJson(PARTY_DELETED_KEY, deleted);
+  return loadAllPoliticalParties();
+}
+
+export const saveCustomPoliticalParty = upsertPoliticalParty;
 
 export function loadAllPoliticalPersons(): PoliticalPersonEntry[] {
-  try {
-    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(CUSTOM_PERSONS_KEY) : null;
-    const custom: PoliticalPersonEntry[] = raw ? JSON.parse(raw) : [];
-    return [...BUILTIN_POLITICAL_PERSONS, ...custom];
-  } catch {
-    return [...BUILTIN_POLITICAL_PERSONS];
+  const overrides = safeGetJson<PoliticalPersonEntry[]>(PERSON_OVERRIDES_KEY, []);
+  const deleted = new Set(safeGetJson<string[]>(PERSON_DELETED_KEY, []));
+  const byId = new Map<string, PoliticalPersonEntry>();
+  for (const p of BUILTIN_POLITICAL_PERSONS) {
+    if (!deleted.has(p.personId)) byId.set(p.personId, p);
   }
+  for (const ov of overrides) {
+    if (!deleted.has(ov.personId)) byId.set(ov.personId, ov);
+  }
+  return Array.from(byId.values());
 }
 
-export function saveCustomPoliticalPerson(person: PoliticalPersonEntry): PoliticalPersonEntry[] {
-  try {
-    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(CUSTOM_PERSONS_KEY) : null;
-    const custom: PoliticalPersonEntry[] = raw ? JSON.parse(raw) : [];
-    const next = [{ ...person, isCustom: true }, ...custom.filter((p) => p.personId !== person.personId)];
-    if (typeof localStorage !== 'undefined') localStorage.setItem(CUSTOM_PERSONS_KEY, JSON.stringify(next));
-    return [...BUILTIN_POLITICAL_PERSONS, ...next];
-  } catch {
-    return loadAllPoliticalPersons();
-  }
+export function upsertPoliticalPerson(person: PoliticalPersonEntry): PoliticalPersonEntry[] {
+  const overrides = safeGetJson<PoliticalPersonEntry[]>(PERSON_OVERRIDES_KEY, []);
+  const deleted = safeGetJson<string[]>(PERSON_DELETED_KEY, []).filter((id) => id !== person.personId);
+  const next = [{ ...person, isCustom: true }, ...overrides.filter((p) => p.personId !== person.personId)];
+  safeSetJson(PERSON_OVERRIDES_KEY, next);
+  safeSetJson(PERSON_DELETED_KEY, deleted);
+  return loadAllPoliticalPersons();
 }
+
+export function deletePoliticalPerson(personId: string): PoliticalPersonEntry[] {
+  const overrides = safeGetJson<PoliticalPersonEntry[]>(PERSON_OVERRIDES_KEY, []).filter(
+    (p) => p.personId !== personId,
+  );
+  const deleted = Array.from(new Set([...safeGetJson<string[]>(PERSON_DELETED_KEY, []), personId]));
+  safeSetJson(PERSON_OVERRIDES_KEY, overrides);
+  safeSetJson(PERSON_DELETED_KEY, deleted);
+  return loadAllPoliticalPersons();
+}
+
+export const saveCustomPoliticalPerson = upsertPoliticalPerson;
