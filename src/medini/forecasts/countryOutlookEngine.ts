@@ -203,8 +203,12 @@ export function computeCountrySimpleOutlook(params: {
   const bearishPlanets = bookRb.grahaCharMonthly.filter((g) => g.commodityTrend.includes('Bearish')).map((g) => g.planetId);
 
   const diagnostics = evaluateMundaneChartDiagnostics(dailySnap, utcMs);
-  const departments = computeDynamicDepartmentImpacts(dailySnap, 'politics_governance');
+  const departments = computeDynamicDepartmentImpacts(dailySnap, 'politics_governance', c.countryId);
   const geoImpacts = computeDynamicGeoImpacts({
+    countryId: c.countryId,
+    countryNameEn: c.nameEn,
+    countryNameHi: c.nameHi,
+    capitalCity: c.capital,
     utcMs,
     latitude: c.lat,
     longitude: c.lon,
@@ -216,6 +220,9 @@ export function computeCountrySimpleOutlook(params: {
   });
   const samForHorizon = computeMediniSamvatsara({ year, ayanamsha, offsetMinutes: c.offsetMinutes });
   const horizonTexts = buildEventTimeHorizonForecasts({
+    countryId: c.countryId,
+    countryNameEn: c.nameEn,
+    countryNameHi: c.nameHi,
     utcMs,
     latitude: c.lat,
     longitude: c.lon,

@@ -360,25 +360,25 @@ export function analyzeCustomMediniEvent(input: {
   const moonSnap = snapshot.planets.find((p) => p.id === 'Moon');
   const lagnaLordName = SIGNS[snapshot.ascendantSignIndex].lord;
   const lagnaLordSnap = snapshot.planets.find((p) => p.id === lagnaLordName);
-  const topCitiesEn = geoImpacts.slice(0, 2).map((g) => g.statesAndCitiesEn).join('; ') || input.placeName;
-  const topCitiesHi = geoImpacts.slice(0, 2).map((g) => g.statesAndCitiesHi).join('; ') || input.placeName;
-  const topDeptsEn = departments.slice(0, 2).map((d) => `${d.departmentEn} (${d.stance})`).join('; ');
-  const topDeptsHi = departments.slice(0, 2).map((d) => `${d.departmentHi} (${d.stance})`).join('; ');
+  const tenthLordName = SIGNS[(snapshot.ascendantSignIndex + 9) % 12].lord;
+  const tenthLordSnap = snapshot.planets.find((p) => p.id === tenthLordName);
+  const tenthOccupants = snapshot.planets.filter((p) => p.houseNumber === 10).map((p) => p.id);
 
   const synthesisEn =
-    `Descriptive Event Reading (${detectedType.replace(/_/g, ' ')} at ${input.placeName}): ` +
+    `Event Chart Reading (${detectedType.replace(/_/g, ' ')} at ${input.placeName}): ` +
     `${snapshot.ascendantSignName} Lagna rises with Lagna lord ${lagnaLordName} in ${lagnaLordSnap?.houseNumber || '—'}H (${lagnaLordSnap?.signName || '—'}), ` +
-    `while Moon transits ${moonSnap?.signName || '—'} (${moonSnap?.nakshatraName || '—'}, ${moonSnap?.houseNumber || '—'}H). ` +
-    `Jaimini Chara Dasha highlights ${diagnostics.jaimini.activeCharaSign} and Panchakam registers ${diagnostics.panchakam.nameEn}. ` +
-    `Primary departments affected: ${topDeptsEn}. Key states & cities under Vedha sensitivity: ${topCitiesEn}. ` +
-    `Overall balance: ${stressSignals} stress vs ${supportSignals} supportive factors (${overallTone}).`;
+    `while Moon transits ${moonSnap?.signName || '—'} (${moonSnap?.nakshatraName || '—'}, ${moonSnap?.houseNumber || '—'}H) and 10th lord ${tenthLordName} sits in ${tenthLordSnap?.houseNumber || '—'}H` +
+    `${tenthOccupants.length > 0 ? ` with ${tenthOccupants.join(', ')} in 10H` : ''}. ` +
+    `Jaimini Chara Dasha activates ${diagnostics.jaimini.activeCharaSign} and Muhurta Panchakam registers ${diagnostics.panchakam.nameEn}. ` +
+    `${diagnostics.findings.length > 0 ? `Key classical flags: ${diagnostics.findings.map((f) => f.titleEn).join('; ')}. ` : ''}` +
+    `Balance: ${stressSignals} stress vs ${supportSignals} supportive factors (${overallTone} outlook).`;
 
   const synthesisHi =
-    `विस्तृत घटना विश्लेषण (${detectedType.replace(/_/g, ' ')} — ${input.placeName}): ` +
-    `${snapshot.ascendantSignName} लग्न उदित है तथा लग्नेश ${lagnaLordName} ${lagnaLordSnap?.houseNumber || '—'}वें भाव (${lagnaLordSnap?.signName || '—'}) में स्थित हैं। ` +
-    `चंद्रमा ${moonSnap?.signName || '—'} (${moonSnap?.nakshatraName || '—'}, ${moonSnap?.houseNumber || '—'}वां भाव) में हैं और जैमिनी चर दशा ${diagnostics.jaimini.activeCharaSign} सक्रिय है। ` +
-    `प्रमुख प्रभावित विभाग: ${topDeptsHi}। संवेदनशील राज्य व नगर: ${topCitiesHi}। ` +
-    `समग्र संतुलन: ${stressSignals} दबाव बनाम ${supportSignals} शुभ कारक (${overallTone})।`;
+    `घटना कुंडली विश्लेषण (${detectedType.replace(/_/g, ' ')} — ${input.placeName}): ` +
+    `${snapshot.ascendantSignName} लग्न उदित है तथा लग्नेश ${lagnaLordName} ${lagnaLordSnap?.houseNumber || '—'}वें भाव (${lagnaLordSnap?.signName || '—'}) में हैं। ` +
+    `चंद्रमा ${moonSnap?.signName || '—'} (${moonSnap?.nakshatraName || '—'}, ${moonSnap?.houseNumber || '—'}वां भाव) में और दशमेश ${tenthLordName} ${tenthLordSnap?.houseNumber || '—'}वें भाव में स्थित हैं। ` +
+    `जैमिनी चर दशा ${diagnostics.jaimini.activeCharaSign} व पंचक ${diagnostics.panchakam.nameHi} सक्रिय हैं। ` +
+    `संतुलन: ${stressSignals} दबाव बनाम ${supportSignals} शुभ कारक (${overallTone})।`;
 
   return {
     detectedType,

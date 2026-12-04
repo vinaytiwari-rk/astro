@@ -15,7 +15,7 @@ export interface MediniEventAnalyzerViewProps {
   isHi: boolean;
 }
 
-type ResultTab = 'chart' | 'sectors' | 'houses' | 'signs' | 'planets' | 'rules';
+type ResultTab = 'chart' | 'houses' | 'signs' | 'planets' | 'rules';
 
 const EVENT_TYPE_LABELS: Record<EventAnalyzerType, { en: string; hi: string }> = {
   auto: { en: 'Auto-Detect from Description', hi: 'विवरण से स्वतः पहचानें (Auto)' },
@@ -291,11 +291,10 @@ export const MediniEventAnalyzerView: React.FC<MediniEventAnalyzerViewProps> = (
           {(
             [
               { id: 'chart', en: '1. Event Chart', hi: '1. घटना कुंडली' },
-              { id: 'sectors', en: '2. States, Cities & Departments', hi: '2. राज्य, नगर व विभाग' },
-              { id: 'houses', en: '3. House-wise (12)', hi: '3. भाव-वार (12)' },
-              { id: 'signs', en: '4. Sign-wise (12)', hi: '4. राशि-वार (12)' },
-              { id: 'planets', en: '5. Planet-wise (9)', hi: '5. ग्रह-वार (9)' },
-              { id: 'rules', en: '6. Medini Techniques & Rules', hi: '6. मेदिनी तकनीक व नियम' },
+              { id: 'houses', en: '2. House-wise (12)', hi: '2. भाव-वार (12)' },
+              { id: 'signs', en: '3. Sign-wise (12)', hi: '3. राशि-वार (12)' },
+              { id: 'planets', en: '4. Planet-wise (9)', hi: '4. ग्रह-वार (9)' },
+              { id: 'rules', en: '5. Medini Techniques & Rules', hi: '5. मेदिनी तकनीक व नियम' },
             ] as const
           ).map((t) => (
             <button
@@ -343,54 +342,6 @@ export const MediniEventAnalyzerView: React.FC<MediniEventAnalyzerViewProps> = (
                   <li key={idx}>{line}</li>
                 ))}
               </ul>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 2: States, Cities & Departments */}
-        {resultTab === 'sectors' && (
-          <div style={{ marginTop: 12, display: 'grid', gap: 12 }}>
-            <div className="av-medini-info-box">
-              <strong>{isHi ? 'प्रभावित राज्य, नगर व दिशाएँ (कूर्म एवं सर्वतोभद्र चक्र)' : 'Impacted States, Cities & Regions (Koorma & Sarvatobhadra)'}</strong>
-              <div className="av-medini-status-grid" style={{ marginTop: 8 }}>
-                {report.geoImpacts.map((g, i) => (
-                  <div
-                    key={i}
-                    className="av-medini-info-box"
-                    style={{
-                      borderLeft: `3px solid ${g.severity === 'alert' ? '#dc2626' : g.severity === 'watch' ? '#d97706' : '#0f766e'}`,
-                    }}
-                  >
-                    <strong>{isHi ? g.directionHi : g.directionEn}</strong>
-                    <div style={{ fontSize: 12, fontWeight: 600, marginTop: 3 }}>
-                      {isHi ? g.statesAndCitiesHi : g.statesAndCitiesEn}
-                    </div>
-                    <p style={{ margin: '4px 0 0', fontSize: 11.5, opacity: 0.85 }}>
-                      {isHi ? g.triggerReasonHi : g.triggerReasonEn}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="av-medini-info-box">
-              <strong>{isHi ? 'प्रभावित मंत्रालय, विभाग व कार्यक्षेत्र (Departments & Divisions)' : 'Impacted Ministries, Departments & Divisions'}</strong>
-              <div className="av-medini-status-grid" style={{ marginTop: 8 }}>
-                {report.departments.map((d, i) => (
-                  <div key={i} className="av-medini-info-box">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
-                      <strong>{isHi ? d.departmentHi : d.departmentEn}</strong>
-                      <span className="av-medini-pill" style={{ fontSize: 10.5 }}>{d.stance}</span>
-                    </div>
-                    <div style={{ fontSize: 12, fontWeight: 600, marginTop: 3 }}>
-                      {isHi ? d.divisionHi : d.divisionEn}
-                    </div>
-                    <p style={{ margin: '4px 0 0', fontSize: 11.5, opacity: 0.85 }}>
-                      {isHi ? d.rationaleHi : d.rationaleEn}
-                    </p>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         )}

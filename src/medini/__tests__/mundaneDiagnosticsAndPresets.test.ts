@@ -186,5 +186,15 @@ describe('Mundane Chart Diagnostics, Dasha-Chiddra & Verified Presets', () => {
     const words = (s: string) => s.trim().split(/\s+/).length;
     expect(words(outlook.annual.sections[0].detailEn)).toBeGreaterThan(words(outlook.monthly.sections[0].detailEn));
     expect(words(outlook.monthly.sections[0].detailEn)).toBeGreaterThan(words(outlook.weekly.sections[0].detailEn));
+
+    const us = MAIN_PREDICTION_COUNTRIES.find((c) => c.countryId === 'US')!;
+    const usOutlook = computeCountrySimpleOutlook({
+      country: us,
+      utcMs: Date.UTC(2026, 11, 4, 10, 30),
+      ayanamsha: 'lahiri',
+      nodeMode: 'true',
+    });
+    expect(usOutlook.daily.sections[0].detailEn).not.toContain('Maharashtra');
+    expect(usOutlook.daily.sections[0].detailEn).not.toContain('Bihar');
   });
 });
