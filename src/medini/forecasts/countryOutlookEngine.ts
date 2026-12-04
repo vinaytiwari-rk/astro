@@ -5,7 +5,13 @@ import { evaluateMediniBookRulebook } from '../classical/mediniBookRulebookEngin
 import { computeMediniMeteorologyReport } from '../classical/mediniMeteorologyEngine';
 import { computeNewMoonDiwaliReport } from '../classical/knRaoMundaneEngine';
 import { computeLiveSkyRadar } from '../classical/liveSkyRadarEngine';
+import { evaluateMundaneChartDiagnostics } from '../classical/mundaneChartDiagnostics';
 import { computeSarvatobhadraReport } from '../classical/sarvatobhadraEngine';
+import {
+  buildEventTimeHorizonForecasts,
+  computeDynamicDepartmentImpacts,
+  computeDynamicGeoImpacts,
+} from './mediniEventHorizonEngine';
 import {
   computeMonthlyLunationTrigger,
   computeMundaneAstrocartography,
@@ -40,6 +46,12 @@ export interface MainCountryMeta {
 export interface SimpleCountryOutlook {
   country: MainCountryMeta;
   daily: {
+    overallPolarity: PredictionPolarity;
+    moodBadgeEn: string;
+    moodBadgeHi: string;
+    sections: DetailedDomainPrediction[];
+  };
+  weekly: {
     overallPolarity: PredictionPolarity;
     moodBadgeEn: string;
     moodBadgeHi: string;
@@ -190,25 +202,53 @@ export function computeCountrySimpleOutlook(params: {
   const bullishPlanets = bookRb.grahaCharMonthly.filter((g) => g.commodityTrend.includes('Bullish')).map((g) => g.planetId);
   const bearishPlanets = bookRb.grahaCharMonthly.filter((g) => g.commodityTrend.includes('Bearish')).map((g) => g.planetId);
 
+  const diagnostics = evaluateMundaneChartDiagnostics(dailySnap, utcMs);
+  const departments = computeDynamicDepartmentImpacts(dailySnap, 'politics_governance');
+  const geoImpacts = computeDynamicGeoImpacts({
+    utcMs,
+    latitude: c.lat,
+    longitude: c.lon,
+    timezone: c.timezone,
+    offsetMinutes: c.offsetMinutes,
+    ayanamsa: ayanamsha,
+    nodeMode,
+    sbc,
+  });
+  const samForHorizon = computeMediniSamvatsara({ year, ayanamsha, offsetMinutes: c.offsetMinutes });
+  const horizonTexts = buildEventTimeHorizonForecasts({
+    utcMs,
+    latitude: c.lat,
+    longitude: c.lon,
+    timezone: c.timezone,
+    offsetMinutes: c.offsetMinutes,
+    ayanamsa: ayanamsha,
+    nodeMode,
+    placeName: `${c.capital}, ${c.nameEn}`,
+    detectedType: 'politics_governance',
+    snapshot: dailySnap,
+    samvatsaraNameEn: samForHorizon.samvatsaraNameEn,
+    samvatsaraNameHi: samForHorizon.samvatsaraNameHi,
+    rajaLord: samForHorizon.rajaLord,
+    mantriLord: samForHorizon.mantriLord,
+    nearbyEclipses: [],
+    diagnostics,
+    geoImpacts,
+    departments,
+  });
+  const statesListEn = geoImpacts.slice(0, 3).map((g) => g.statesAndCitiesEn).join(' · ') || c.capital;
+  const statesListHi = geoImpacts.slice(0, 3).map((g) => g.statesAndCitiesHi).join(' · ') || c.capital;
+  const deptListEn = departments.slice(0, 3).map((d) => `${d.departmentEn} (${d.divisionEn})`).join('; ');
+  const deptListHi = departments.slice(0, 3).map((d) => `${d.departmentHi} (${d.divisionHi})`).join('; ');
+
   const dailySections: DetailedDomainPrediction[] = [
     {
-      titleEn: '1. Politics, Leadership & Public Mood',
-      titleHi: '1. राजनीति, शासन और जन-मन',
+      titleEn: '1. Daily Jyotish Synthesis, States & Departments',
+      titleHi: '1. दैनिक ज्योतिष संश्लेषण, राज्य व विभाग',
       polarity: polPol,
       polarityLabelEn: polarityLabels(polPol).en,
       polarityLabelHi: polarityLabels(polPol).hi,
-      detailEn:
-        polPol === 'negative'
-          ? `Today brings heightened political pressure and public debate in ${c.capital}. With the Moon transiting ${moon?.nakshatraName || 'its current star'} and overall planetary strain at ${radar.strainScore}/100, administrative announcements may face pushback or sudden revisions. Leaders should avoid confrontational statements today.`
-          : polPol === 'positive'
-            ? `A constructive and stable day for governance in ${c.nameEn}. The Moon in ${moon?.nakshatraName || 'a supportive star'} and favorable stellar alignment support smooth policy execution, diplomatic dialogue, and calm public sentiment.`
-            : `Mixed administrative currents in ${c.nameEn} today. Routine governance moves ahead smoothly in ${c.capital}, though opposition voices or policy scrutiny remain active while Moon transits ${moon?.nakshatraName || ''}.`,
-      detailHi:
-        polPol === 'negative'
-          ? `आज ${c.nameHi} (${c.capital}) में शासन व राजनीतिक स्तर पर दबाव और तीखी बहस का वातावरण रह सकता है। चंद्रमा के ${moon?.nakshatraName || ''} नक्षत्र में गोचर और ग्रह तनाव स्कोर (${radar.strainScore}/100) के कारण लिए गए फैसलों का विरोध या अचानक बदलाव संभव है। आज बड़े विवादित बयानों से बचना बेहतर रहेगा।`
-          : polPol === 'positive'
-            ? `आज ${c.nameHi} के प्रशासन और नेतृत्व के लिए सकारात्मक दिन है। ${moon?.nakshatraName || ''} नक्षत्र में चंद्रमा की अनुकूल स्थिति से सरकारी कामकाज सुचारु रूप से आगे बढ़ेंगे, महत्वपूर्ण बैठकों में सहमति बनेगी और जन-मानस शांत रहेगा।`
-            : `आज ${c.nameHi} में शासन-प्रशासन की स्थिति मिली-जुली रहेगी। दैनिक सरकारी कार्य समय पर पूरे होंगे, लेकिन ${moon?.nakshatraName || ''} चंद्रमा के प्रभाव से कुछ नीतिगत विषयों पर समीक्षा और चर्चा बनी रह सकती है।`,
+      detailEn: horizonTexts.dailyEn,
+      detailHi: horizonTexts.dailyHi,
     },
     {
       titleEn: '2. Economy, Trade & Commodity Markets',
@@ -218,12 +258,12 @@ export function computeCountrySimpleOutlook(params: {
       polarityLabelHi: polarityLabels(econPol).hi,
       detailEn:
         mercury?.isRetrograde
-          ? `With Mercury retrograde in ${mercury.signName}, markets and financial announcements may experience intraday volatility or data revisions. Bullish price pressure is indicated in sectors linked to ${bullishPlanets.join(', ') || 'energy/metals'}, while ${bearishPlanets.join(', ') || 'consumer goods'} remain softer. Avoid impulsive large positions.`
-          : `Commercial activity in ${c.nameEn} shows ${econPol === 'positive' ? 'steady and constructive momentum' : 'selective movement'}. Jupiter in ${jupiter?.signName || ''} supports banking and institutional confidence, while commodity signals point toward firmness in ${bullishPlanets.join(', ') || 'select metals'} and moderation in ${bearishPlanets.join(', ') || 'grains/textiles'}.`,
+          ? `Mercury retrograde in ${mercury.signName} brings intraday volatility across ${deptListEn}. Bullish pressure in ${bullishPlanets.join(', ') || 'energy/metals'}, softer ${bearishPlanets.join(', ') || 'consumer goods'}.`
+          : `Commercial momentum in ${c.nameEn} is ${econPol === 'positive' ? 'constructive' : 'selective'} with Jupiter in ${jupiter?.signName || ''}; active focus across ${statesListEn}.`,
       detailHi:
         mercury?.isRetrograde
-          ? `बुध के ${mercury.signName} में वक्री होने के कारण आज शेयर बाज़ार, बैंकिंग व व्यापारिक आंकड़ों में उतार-चढ़ाव रह सकता है। ग्रह स्थिति के अनुसार ${bullishPlanets.join(', ') || 'धातु/ऊर्जा'} से जुड़ी वस्तुओं में तेजी और ${bearishPlanets.join(', ') || 'दैनिक उपभोग'} वर्ग में नरमी रह सकती है। बड़े आर्थिक निवेश में जल्दबाज़ी न करें।`
-          : `${c.nameHi} के व्यापार और बाज़ार में आज ${econPol === 'positive' ? 'सकारात्मक और स्थिर गति' : 'संतुलित चाल'} देखने को मिल सकती है। गुरु के ${jupiter?.signName || ''} में होने से बैंकिंग व संस्थागत भरोसा मजबूत रहेगा; वस्तु बाज़ार में ${bullishPlanets.join(', ') || 'चुनिंदा क्षेत्रों'} में मजबूती और ${bearishPlanets.join(', ') || 'अनाज/वस्त्र'} में सामान्य या मंदी का रुख संभावित है।`,
+          ? `बुध के ${mercury.signName} में वक्री होने से ${deptListHi} में उतार-चढ़ाव संभव है। ${bullishPlanets.join(', ') || 'धातु/ऊर्जा'} में तेजी व ${bearishPlanets.join(', ') || 'दैनिक उपभोग'} में नरमी रह सकती है।`
+          : `${c.nameHi} के व्यापार में ${econPol === 'positive' ? 'सकारात्मक गति' : 'संतुलित चाल'} तथा ${statesListHi} क्षेत्रों में सक्रियता रहेगी।`,
     },
     {
       titleEn: '3. Weather, Rainfall & Public Safety',
@@ -233,12 +273,12 @@ export function computeCountrySimpleOutlook(params: {
       polarityLabelHi: polarityLabels(weatherPol).hi,
       detailEn:
         weatherPol === 'negative'
-          ? `Heightened atmospheric and tidal sensitivity today (Sun–Moon angle ${radar.sunMoonElongationDeg}°). Local weather shifts, strong winds, or transport delays are possible in vulnerable zones of ${c.nameEn}. Follow official weather advisories for travel.`
-          : `Weather and public infrastructure across ${c.nameEn} remain largely steady today (${bookRb.nakshatraSankhyaBodhak.resultEn}). Routine rail, road, and aviation movement faces no major planetary disruption.`,
+          ? `Atmospheric sensitivity (Sun–Moon ${radar.sunMoonElongationDeg}°) highlights wind, rain, or transit delays across ${statesListEn}.`
+          : `Weather and infrastructure across ${c.nameEn} (${statesListEn}) remain steady (${bookRb.nakshatraSankhyaBodhak.resultEn}).`,
       detailHi:
         weatherPol === 'negative'
-          ? `आज सूर्य–चंद्र के कोणीय दबाव (${radar.sunMoonElongationDeg}°) और चंद्र-मंगल स्थिति के कारण ${c.nameHi} के संवेदनशील हिस्सों में मौसम में अचानक बदलाव, तेज़ हवा, वर्षा या यातायात में देरी की संभावना है। यात्रा से पहले आधिकारिक मौसम सूचना देख लें।`
-          : `आज ${c.nameHi} में मौसम और जन-सुरक्षा की स्थिति सामान्य व अनुकूल रहने के संकेत हैं (${bookRb.nakshatraSankhyaBodhak.resultHi})। सड़क, रेल व हवाई यातायात सामान्य रूप से सुचारु रहने की उम्मीद है।`,
+          ? `सूर्य–चंद्र कोणीय दबाव (${radar.sunMoonElongationDeg}°) से ${statesListHi} में मौसम बदलाव या यातायात विलंब संभव है।`
+          : `${c.nameHi} (${statesListHi}) में मौसम व जन-सुरक्षा सामान्य रहने के संकेत हैं (${bookRb.nakshatraSankhyaBodhak.resultHi})।`,
     },
     {
       titleEn: '4. Foreign Relations & Border Security',
@@ -248,12 +288,36 @@ export function computeCountrySimpleOutlook(params: {
       polarityLabelHi: polarityLabels(secPol).hi,
       detailEn:
         secPol === 'negative'
-          ? `Mars (${mars?.signName || ''}) and Saturn (${saturn?.signName || ''}) separation (${radar.marsSaturnSeparationDeg}°) activates defense and diplomatic sensitivity for ${c.nameEn}. Border vigilance and measured foreign-policy communication are advised.`
-          : `Diplomatic channels and border security remain stable for ${c.nameEn} today. Constructive bilateral talks and trade coordination are favored.`,
+          ? `Mars (${mars?.signName || ''}) and Saturn (${saturn?.signName || ''}) separation (${radar.marsSaturnSeparationDeg}°) calls for vigilance across ${deptListEn}.`
+          : `Diplomatic channels and border security remain stable for ${c.nameEn}.`,
       detailHi:
         secPol === 'negative'
-          ? `मंगल (${mars?.signName || ''}) और शनि (${saturn?.signName || ''}) के प्रभाव से आज ${c.nameHi} के लिए सीमा सुरक्षा व कूटनीतिक मोर्चे पर सतर्कता जरूरी है। रक्षा व विदेश मामलों में संयमित और सावधानीपूर्ण रुख लाभदायक रहेगा।`
-          : `आज ${c.nameHi} के अंतर्राष्ट्रीय संबंधों और सीमा सुरक्षा की स्थिति शांत व स्थिर रहने के संकेत हैं। द्विपक्षीय बातचीत और व्यापारिक सहयोग के लिए समय अनुकूल है।`,
+          ? `मंगल (${mars?.signName || ''}) व शनि (${saturn?.signName || ''}) से ${deptListHi} में सतर्कता आवश्यक है।`
+          : `${c.nameHi} के अंतर्राष्ट्रीय संबंध व सीमा सुरक्षा शांत रहने के संकेत हैं।`,
+    },
+  ];
+
+  // --- WEEKLY SECTIONS (matched length with Daily) ---
+  const weeklyOverallPol: PredictionPolarity =
+    polPol === 'negative' || secPol === 'negative' ? 'negative' : econPol === 'positive' ? 'positive' : 'mixed';
+  const weeklySections: DetailedDomainPrediction[] = [
+    {
+      titleEn: '1. Weekly Jyotish Progression, States & Cities',
+      titleHi: '1. साप्ताहिक ज्योतिष संचरण, राज्य व नगर',
+      polarity: weeklyOverallPol,
+      polarityLabelEn: polarityLabels(weeklyOverallPol).en,
+      polarityLabelHi: polarityLabels(weeklyOverallPol).hi,
+      detailEn: horizonTexts.weeklyEn,
+      detailHi: horizonTexts.weeklyHi,
+    },
+    {
+      titleEn: '2. Weekly Ministries, Departments & Divisions',
+      titleHi: '2. साप्ताहिक मंत्रालय, विभाग व कार्यक्षेत्र',
+      polarity: econPol,
+      polarityLabelEn: polarityLabels(econPol).en,
+      polarityLabelHi: polarityLabels(econPol).hi,
+      detailEn: `Primary weekly institutional load falls on ${deptListEn}. Mid-week Moon and Mars transits test execution speed, regulatory compliance, and market liquidity across ${statesListEn}.`,
+      detailHi: `इस सप्ताह मुख्य प्रशासनिक दबाव ${deptListHi} पर रहेगा। सप्ताह के मध्य में चंद्र व मंगल का गोचर ${statesListHi} क्षेत्रों में कार्य-गति व बाज़ार तरलता की परीक्षा लेगा।`,
     },
   ];
 
@@ -282,13 +346,13 @@ export function computeCountrySimpleOutlook(params: {
 
   const monthlySections: DetailedDomainPrediction[] = [
     {
-      titleEn: '1. Monthly Political & Public Focus',
-      titleHi: '1. मासिक राजनीतिक व प्रशासनिक दिशा',
+      titleEn: '1. Monthly Surya Sankranti, Lunation & Regional Focus',
+      titleHi: '1. मासिक सूर्य संक्रांति, अमावस्या/पूर्णिमा व क्षेत्रीय दिशा',
       polarity: monPolPos,
       polarityLabelEn: polarityLabels(monPolPos).en,
       polarityLabelHi: polarityLabels(monPolPos).hi,
-      detailEn: `This month's New Moon (${lunation.newMoonUtcIso.slice(0, 10)} in ${lunation.newMoonSign}) activates House ${lunHouse} of ${c.nameEn}'s annual chart, while the Full Moon (${lunation.fullMoonUtcIso.slice(0, 10)}) brings public matters to a peak. Expect major focus on ${lunHouse <= 4 ? 'domestic welfare, public infrastructure, and cost of living' : lunHouse <= 8 ? 'foreign partnerships, defense readiness, and legal reforms' : 'executive leadership, national budget, and global standing'}.`,
-      detailHi: `इस माह की अमावस्या (${lunation.newMoonUtcIso.slice(0, 10)}, ${lunation.newMoonSign}) ${c.nameHi} की वार्षिक कुंडली के ${lunHouse}वें भाव को सक्रिय कर रही है, और पूर्णिमा (${lunation.fullMoonUtcIso.slice(0, 10)}) जन-मन व घटनाओं को चरम पर लाएगी। इस महीने मुख्य रूप से ${lunHouse <= 4 ? 'घरेलू अर्थव्यवस्था, आम जनता की सुविधाओं और बुनियादी ढाँचे' : lunHouse <= 8 ? 'विदेश नीति, रक्षा तैयारियों और कानूनी/संविदा सुधारों' : 'शीर्ष नेतृत्व, राजकोष और अंतर्राष्ट्रीय प्रतिष्ठा'} पर विशेष ध्यान रहेगा।`,
+      detailEn: `${horizonTexts.monthlyEn} New Moon (${lunation.newMoonUtcIso.slice(0, 10)} in ${lunation.newMoonSign}) activates House ${lunHouse}, while Full Moon (${lunation.fullMoonUtcIso.slice(0, 10)}) brings public matters to a peak.`,
+      detailHi: `${horizonTexts.monthlyHi} अमावस्या (${lunation.newMoonUtcIso.slice(0, 10)}, ${lunation.newMoonSign}) ${lunHouse}वें भाव को सक्रिय कर रही है तथा पूर्णिमा (${lunation.fullMoonUtcIso.slice(0, 10)}) जन-मन को चरम पर लाएगी।`,
     },
     {
       titleEn: '2. Monthly Market & Commodity Outlook',
@@ -352,13 +416,13 @@ export function computeCountrySimpleOutlook(params: {
 
   const annualSections: DetailedDomainPrediction[] = [
     {
-      titleEn: `1. Annual Governance & National Direction (${year})`,
-      titleHi: `1. वार्षिक शासन, नेतृत्व व राष्ट्रीय दिशा (${year})`,
+      titleEn: `1. Annual Governance, States, Departments & Leadership (${year})`,
+      titleHi: `1. वार्षिक शासन, राज्य, विभाग व नेतृत्व (${year})`,
       polarity: annPolPol,
       polarityLabelEn: polarityLabels(annPolPol).en,
       polarityLabelHi: polarityLabels(annPolPol).hi,
-      detailEn: `For ${year}, ${c.nameEn} enters the ${sam.samvatsaraNameEn} cycle with King ${sam.rajaLord} and Minister ${sam.mantriLord}. The annual chart rises in ${ingress.ascendantSign} (${ingress.ascendantModality}), indicating ${ingress.modalityMeaningEn}${bookRb.angaAfflictions.length > 0 ? ` Watchful note: ${bookRb.angaAfflictions.map((a) => a.indicationEn).join('; ')}.` : ''}`,
-      detailHi: `वर्ष ${year} में ${c.nameHi} के लिए ${sam.samvatsaraNameHi} संवत्सर चल रहा है, जिसमें वर्ष के राजा ${sam.rajaLord} और मंत्री ${sam.mantriLord} हैं। वार्षिक लग्न ${ingress.ascendantSign} (${ingress.ascendantModality}) होने से ${ingress.modalityMeaningHi}${bookRb.angaAfflictions.length > 0 ? ` विशेष सावधानी: ${bookRb.angaAfflictions.map((a) => a.indicationHi).join('; ')}।` : ''}`,
+      detailEn: `${horizonTexts.yearlyEn} Annual Ascendant rises in ${ingress.ascendantSign} (${ingress.ascendantModality}): ${ingress.modalityMeaningEn}${bookRb.angaAfflictions.length > 0 ? ` Watchful note: ${bookRb.angaAfflictions.map((a) => a.indicationEn).join('; ')}.` : ''}`,
+      detailHi: `${horizonTexts.yearlyHi} वार्षिक लग्न ${ingress.ascendantSign} (${ingress.ascendantModality}) होने से ${ingress.modalityMeaningHi}${bookRb.angaAfflictions.length > 0 ? ` विशेष सावधानी: ${bookRb.angaAfflictions.map((a) => a.indicationHi).join('; ')}।` : ''}`,
     },
     {
       titleEn: '2. Annual Economy, Trade & Inflation',
@@ -381,6 +445,7 @@ export function computeCountrySimpleOutlook(params: {
   ];
 
   const dailyOverall = overallFromSections(dailySections);
+  const weeklyOverall = overallFromSections(weeklySections);
   const monthlyOverall = overallFromSections(monthlySections);
   const annualOverall = overallFromSections(annualSections);
 
@@ -391,6 +456,12 @@ export function computeCountrySimpleOutlook(params: {
       moodBadgeEn: polarityLabels(dailyOverall).en,
       moodBadgeHi: polarityLabels(dailyOverall).hi,
       sections: dailySections,
+    },
+    weekly: {
+      overallPolarity: weeklyOverall,
+      moodBadgeEn: polarityLabels(weeklyOverall).en,
+      moodBadgeHi: polarityLabels(weeklyOverall).hi,
+      sections: weeklySections,
     },
     monthly: {
       overallPolarity: monthlyOverall,

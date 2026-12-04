@@ -15,7 +15,7 @@ export interface MediniEventAnalyzerViewProps {
   isHi: boolean;
 }
 
-type ResultTab = 'chart' | 'horizons' | 'sectors' | 'houses' | 'signs' | 'planets' | 'rules';
+type ResultTab = 'chart' | 'sectors' | 'houses' | 'signs' | 'planets' | 'rules';
 
 const EVENT_TYPE_LABELS: Record<EventAnalyzerType, { en: string; hi: string }> = {
   auto: { en: 'Auto-Detect from Description', hi: 'विवरण से स्वतः पहचानें (Auto)' },
@@ -291,12 +291,11 @@ export const MediniEventAnalyzerView: React.FC<MediniEventAnalyzerViewProps> = (
           {(
             [
               { id: 'chart', en: '1. Event Chart', hi: '1. घटना कुंडली' },
-              { id: 'horizons', en: '2. Daily / Weekly / Monthly / Yearly', hi: '2. दैनिक / साप्ताहिक / मासिक / वार्षिक' },
-              { id: 'sectors', en: '3. States, Cities & Departments', hi: '3. राज्य, नगर व विभाग' },
-              { id: 'houses', en: '4. House-wise (12)', hi: '4. भाव-वार (12)' },
-              { id: 'signs', en: '5. Sign-wise (12)', hi: '5. राशि-वार (12)' },
-              { id: 'planets', en: '6. Planet-wise (9)', hi: '6. ग्रह-वार (9)' },
-              { id: 'rules', en: '7. Medini Techniques & Rules', hi: '7. मेदिनी तकनीक व नियम' },
+              { id: 'sectors', en: '2. States, Cities & Departments', hi: '2. राज्य, नगर व विभाग' },
+              { id: 'houses', en: '3. House-wise (12)', hi: '3. भाव-वार (12)' },
+              { id: 'signs', en: '4. Sign-wise (12)', hi: '4. राशि-वार (12)' },
+              { id: 'planets', en: '5. Planet-wise (9)', hi: '5. ग्रह-वार (9)' },
+              { id: 'rules', en: '6. Medini Techniques & Rules', hi: '6. मेदिनी तकनीक व नियम' },
             ] as const
           ).map((t) => (
             <button
@@ -348,39 +347,7 @@ export const MediniEventAnalyzerView: React.FC<MediniEventAnalyzerViewProps> = (
           </div>
         )}
 
-        {/* Tab 2: Daily / Weekly / Monthly / Yearly Horizons */}
-        {resultTab === 'horizons' && (
-          <div style={{ marginTop: 12, display: 'grid', gap: 10 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10 }}>
-              <div className="av-medini-info-box">
-                <strong>{isHi ? 'दैनिक फलित (Daily)' : 'Daily Forecast'}</strong>
-                <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.55 }}>
-                  {isHi ? report.horizons.dailyHi : report.horizons.dailyEn}
-                </p>
-              </div>
-              <div className="av-medini-info-box">
-                <strong>{isHi ? 'साप्ताहिक फलित (Weekly)' : 'Weekly Forecast'}</strong>
-                <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.55 }}>
-                  {isHi ? report.horizons.weeklyHi : report.horizons.weeklyEn}
-                </p>
-              </div>
-            </div>
-            <div className="av-medini-info-box">
-              <strong>{isHi ? 'मासिक फलित (Monthly — सूर्य संक्रांति एवं ग्रहण चक्र)' : 'Monthly Forecast (Surya Sankranti & Lunation Cycle)'}</strong>
-              <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.6 }}>
-                {isHi ? report.horizons.monthlyHi : report.horizons.monthlyEn}
-              </p>
-            </div>
-            <div className="av-medini-info-box">
-              <strong>{isHi ? 'वार्षिक विस्तृत फलित (Yearly — संवत्सर, चैत्र प्रतिपदा व जैमिनी)' : 'Yearly Descriptive Forecast (Samvatsara, Annual & Jaimini Cycles)'}</strong>
-              <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.65 }}>
-                {isHi ? report.horizons.yearlyHi : report.horizons.yearlyEn}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 3: States, Cities & Departments */}
+        {/* Tab 2: States, Cities & Departments */}
         {resultTab === 'sectors' && (
           <div style={{ marginTop: 12, display: 'grid', gap: 12 }}>
             <div className="av-medini-info-box">

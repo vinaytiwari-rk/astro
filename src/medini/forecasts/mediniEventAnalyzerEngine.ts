@@ -357,8 +357,28 @@ export function analyzeCustomMediniEvent(input: {
   const overallTone: 'Positive' | 'Mixed' | 'Caution' =
     stressSignals >= supportSignals + 2 ? 'Caution' : supportSignals >= stressSignals + 2 ? 'Positive' : 'Mixed';
 
-  const synthesisEn = `Event analyzed under ${snapshot.ascendantSignName} Lagna (${detectedType.replace(/_/g, ' ')}). ${stressSignals} stress vs ${supportSignals} supportive angular/trikona factors -> ${overallTone} mundane tone.`;
-  const synthesisHi = `${snapshot.ascendantSignName} लग्न में घटना विश्लेषण (${detectedType.replace(/_/g, ' ')})। ${stressSignals} दबाव बनाम ${supportSignals} शुभ कारक → ${overallTone} संकेत।`;
+  const moonSnap = snapshot.planets.find((p) => p.id === 'Moon');
+  const lagnaLordName = SIGNS[snapshot.ascendantSignIndex].lord;
+  const lagnaLordSnap = snapshot.planets.find((p) => p.id === lagnaLordName);
+  const topCitiesEn = geoImpacts.slice(0, 2).map((g) => g.statesAndCitiesEn).join('; ') || input.placeName;
+  const topCitiesHi = geoImpacts.slice(0, 2).map((g) => g.statesAndCitiesHi).join('; ') || input.placeName;
+  const topDeptsEn = departments.slice(0, 2).map((d) => `${d.departmentEn} (${d.stance})`).join('; ');
+  const topDeptsHi = departments.slice(0, 2).map((d) => `${d.departmentHi} (${d.stance})`).join('; ');
+
+  const synthesisEn =
+    `Descriptive Event Reading (${detectedType.replace(/_/g, ' ')} at ${input.placeName}): ` +
+    `${snapshot.ascendantSignName} Lagna rises with Lagna lord ${lagnaLordName} in ${lagnaLordSnap?.houseNumber || '—'}H (${lagnaLordSnap?.signName || '—'}), ` +
+    `while Moon transits ${moonSnap?.signName || '—'} (${moonSnap?.nakshatraName || '—'}, ${moonSnap?.houseNumber || '—'}H). ` +
+    `Jaimini Chara Dasha highlights ${diagnostics.jaimini.activeCharaSign} and Panchakam registers ${diagnostics.panchakam.nameEn}. ` +
+    `Primary departments affected: ${topDeptsEn}. Key states & cities under Vedha sensitivity: ${topCitiesEn}. ` +
+    `Overall balance: ${stressSignals} stress vs ${supportSignals} supportive factors (${overallTone}).`;
+
+  const synthesisHi =
+    `विस्तृत घटना विश्लेषण (${detectedType.replace(/_/g, ' ')} — ${input.placeName}): ` +
+    `${snapshot.ascendantSignName} लग्न उदित है तथा लग्नेश ${lagnaLordName} ${lagnaLordSnap?.houseNumber || '—'}वें भाव (${lagnaLordSnap?.signName || '—'}) में स्थित हैं। ` +
+    `चंद्रमा ${moonSnap?.signName || '—'} (${moonSnap?.nakshatraName || '—'}, ${moonSnap?.houseNumber || '—'}वां भाव) में हैं और जैमिनी चर दशा ${diagnostics.jaimini.activeCharaSign} सक्रिय है। ` +
+    `प्रमुख प्रभावित विभाग: ${topDeptsHi}। संवेदनशील राज्य व नगर: ${topCitiesHi}। ` +
+    `समग्र संतुलन: ${stressSignals} दबाव बनाम ${supportSignals} शुभ कारक (${overallTone})।`;
 
   return {
     detectedType,

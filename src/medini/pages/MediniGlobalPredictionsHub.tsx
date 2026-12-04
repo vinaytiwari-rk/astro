@@ -44,7 +44,7 @@ function getPolarityStyle(p: PredictionPolarity): { bg: string; fg: string; bord
 }
 
 export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProps> = ({ settings, isHi }) => {
-  const [horizon, setHorizon] = useState<'daily' | 'monthly' | 'annual'>('daily');
+  const [horizon, setHorizon] = useState<'daily' | 'weekly' | 'monthly' | 'annual'>('daily');
   const [selectedId, setSelectedId] = useState<string>(
     MAIN_PREDICTION_COUNTRIES.some((c) => c.countryId === settings.selectedCountryId)
       ? settings.selectedCountryId
@@ -105,16 +105,20 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
   const activeSections: DetailedDomainPrediction[] =
     horizon === 'daily'
       ? activeOutlook.daily.sections
-      : horizon === 'monthly'
-        ? activeOutlook.monthly.sections
-        : activeOutlook.annual.sections;
+      : horizon === 'weekly'
+        ? activeOutlook.weekly.sections
+        : horizon === 'monthly'
+          ? activeOutlook.monthly.sections
+          : activeOutlook.annual.sections;
 
   const overallPolarity: PredictionPolarity =
     horizon === 'daily'
       ? activeOutlook.daily.overallPolarity
-      : horizon === 'monthly'
-        ? activeOutlook.monthly.overallPolarity
-        : activeOutlook.annual.overallPolarity;
+      : horizon === 'weekly'
+        ? activeOutlook.weekly.overallPolarity
+        : horizon === 'monthly'
+          ? activeOutlook.monthly.overallPolarity
+          : activeOutlook.annual.overallPolarity;
 
   const overallStyle = getPolarityStyle(overallPolarity);
   const overallText =
@@ -132,8 +136,8 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
             <h2>
               <Sparkles size={18} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
               {isHi
-                ? 'देशवार विस्तृत मेदिनी भविष्यफल (दैनिक, मासिक व वार्षिक)'
-                : 'Detailed Country Predictions (Daily, Monthly & Annual)'}
+                ? 'देशवार विस्तृत मेदिनी भविष्यफल (दैनिक, साप्ताहिक, मासिक व वार्षिक)'
+                : 'Detailed Country Predictions (Daily, Weekly, Monthly & Annual)'}
             </h2>
             <p className="av-medini-muted">
               {isHi
@@ -166,10 +170,11 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
             <select
               aria-label={isHi ? 'अवधि चुनें' : 'Select Timeframe'}
               value={horizon}
-              onChange={(e) => setHorizon(e.target.value as 'daily' | 'monthly' | 'annual')}
+              onChange={(e) => setHorizon(e.target.value as 'daily' | 'weekly' | 'monthly' | 'annual')}
               style={{ minWidth: 180, fontWeight: 600 }}
             >
               <option value="daily">{isHi ? 'दैनिक भविष्यफल (Today)' : 'Daily Forecast (Today)'}</option>
+              <option value="weekly">{isHi ? 'साप्ताहिक भविष्यफल (7 Days)' : 'Weekly Forecast (7 Days)'}</option>
               <option value="monthly">{isHi ? 'मासिक भविष्यफल (This Month)' : 'Monthly Forecast (This Month)'}</option>
               <option value="annual">{isHi ? 'वार्षिक भविष्यफल (Annual)' : 'Annual Forecast (Full Year)'}</option>
             </select>
@@ -188,6 +193,14 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
             >
               <Sun size={14} />
               <span>{isHi ? 'दैनिक' : 'Daily'}</span>
+            </button>
+            <button
+              type="button"
+              className={horizon === 'weekly' ? 'av-medini-btn-primary' : 'av-medini-pill'}
+              onClick={() => setHorizon('weekly')}
+            >
+              <Calendar size={14} />
+              <span>{isHi ? 'साप्ताहिक' : 'Weekly'}</span>
             </button>
             <button
               type="button"

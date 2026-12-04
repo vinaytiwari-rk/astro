@@ -7,6 +7,7 @@ import {
   OATH_INAUGURATION_PRESETS,
 } from '../classical/oathAndInaugurationEngine';
 import { CURATED_HISTORICAL_EVENT_SEEDS } from '../events/historicalEventBaseline';
+import { computeCountrySimpleOutlook, MAIN_PREDICTION_COUNTRIES } from '../forecasts/countryOutlookEngine';
 import { analyzeCustomMediniEvent } from '../forecasts/mediniEventAnalyzerEngine';
 import { BUILTIN_POLITICAL_PARTIES } from '../politics/politicalCatalog';
 
@@ -166,5 +167,24 @@ describe('Mundane Chart Diagnostics, Dasha-Chiddra & Verified Presets', () => {
     expect(res.departments[0].divisionEn.length).toBeGreaterThan(5);
     expect(res.houseAnalyses[0].interpretationEn).toContain('Lord ');
     expect(res.planetAnalyses[0].mundaneRoleEn).toMatch(/^\[(Exalted|Own Sign|Debilitated|Neutral)\]/);
+  });
+
+  it('generates Daily, Weekly, Monthly, and Annual Detailed Country Predictions with states and departments', () => {
+    const india = MAIN_PREDICTION_COUNTRIES.find((c) => c.countryId === 'IN')!;
+    const outlook = computeCountrySimpleOutlook({
+      country: india,
+      utcMs: Date.UTC(2026, 11, 4, 10, 30),
+      ayanamsha: 'lahiri',
+      nodeMode: 'true',
+    });
+
+    expect(outlook.daily.sections.length).toBeGreaterThanOrEqual(3);
+    expect(outlook.weekly.sections.length).toBeGreaterThanOrEqual(2);
+    expect(outlook.monthly.sections.length).toBeGreaterThanOrEqual(3);
+    expect(outlook.annual.sections.length).toBeGreaterThanOrEqual(3);
+
+    const words = (s: string) => s.trim().split(/\s+/).length;
+    expect(words(outlook.annual.sections[0].detailEn)).toBeGreaterThan(words(outlook.monthly.sections[0].detailEn));
+    expect(words(outlook.monthly.sections[0].detailEn)).toBeGreaterThan(words(outlook.weekly.sections[0].detailEn));
   });
 });
