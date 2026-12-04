@@ -9,8 +9,13 @@ import {
 import type { AyanamsaId, NineGrahaId, NodeMode, SevenPlanetId } from '../../astro/types';
 import {
   computeMediniSnapshot,
+  computeYearlySankrantis,
   type MediniMomentCalculation,
 } from '../astronomy/mediniCalculationEngine';
+import {
+  evaluateMundaneChartDiagnostics,
+  type MundaneChartDiagnosticsReport,
+} from './mundaneChartDiagnostics';
 
 export interface OathPresetRecord {
   id: string;
@@ -35,14 +40,59 @@ export const OATH_INAUGURATION_PRESETS: ReadonlyArray<OathPresetRecord> = [
     roleTitleEn: 'India Union Cabinet & PM Swearing-In (2024)',
     roleTitleHi: 'भारत प्रधानमंत्री व मंत्रिमंडल शपथ ग्रहण (2024)',
     eventDateIso: '2024-06-09',
-    localTimeHms: '19:15:00',
+    localTimeHms: '19:23:00',
     utcOffsetMinutes: 330,
     timezone: 'Asia/Kolkata',
     latitude: 28.6139,
     longitude: 77.209,
     locationName: 'Rashtrapati Bhavan, New Delhi',
     sourceReliability: 'official_gazette_recorded',
-    notesEn: 'Ceremonial Presidential forecourt swearing-in start (19:15 IST).',
+    notesEn: 'Prime Minister swearing-in start (19:23 IST, Godhuli Bela).',
+  },
+  {
+    id: 'in-up-yogi-2022',
+    countryId: 'IN',
+    roleTitleEn: 'Uttar Pradesh CM Yogi Adityanath Oath (2022)',
+    roleTitleHi: 'उत्तर प्रदेश मुख्यमंत्री योगी आदित्यनाथ शपथ (2022)',
+    eventDateIso: '2022-03-25',
+    localTimeHms: '16:21:00',
+    utcOffsetMinutes: 330,
+    timezone: 'Asia/Kolkata',
+    latitude: 26.8467,
+    longitude: 80.9462,
+    locationName: 'Ekana Stadium, Lucknow',
+    sourceReliability: 'official_gazette_recorded',
+    notesEn: 'Recorded second-term oath timestamp (16:21 IST).',
+  },
+  {
+    id: 'in-rss-1925',
+    countryId: 'IN',
+    roleTitleEn: 'Rashtriya Swayamsevak Sangh (RSS) Founding (1925)',
+    roleTitleHi: 'राष्ट्रीय स्वयंसेवक संघ (RSS) स्थापना (1925)',
+    eventDateIso: '1925-09-27',
+    localTimeHms: '10:10:00',
+    utcOffsetMinutes: 330,
+    timezone: 'Asia/Kolkata',
+    latitude: 21.1458,
+    longitude: 79.0882,
+    locationName: 'Nagpur, Maharashtra',
+    sourceReliability: 'ceremonial_standard',
+    notesEn: 'Vijayadashami 1925 Nagpur founding benchmark (10:10 IST).',
+  },
+  {
+    id: 'in-parliament-2023',
+    countryId: 'IN',
+    roleTitleEn: 'New Parliament House (Sansad Bhavan) Inauguration (2023)',
+    roleTitleHi: 'नया संसद भवन उद्घाटन (2023)',
+    eventDateIso: '2023-05-28',
+    localTimeHms: '12:00:00',
+    utcOffsetMinutes: 330,
+    timezone: 'Asia/Kolkata',
+    latitude: 28.61722,
+    longitude: 77.21,
+    locationName: '118 Rafi Marg, Central Vista, New Delhi',
+    sourceReliability: 'official_gazette_recorded',
+    notesEn: 'Abhijit Muhurta inauguration (28.61722°N, 77.21000°E, Sunday Shukla Ashtami).',
   },
   {
     id: 'in-pm-oath-2019',
@@ -176,7 +226,11 @@ export interface OathAnalysisReport {
   houseEvaluations: OathHouseEvaluation[];
   nationalOverlaySummaryEn: string;
   nationalOverlaySummaryHi: string;
+  activeSankrantiSummaryEn: string;
+  activeSankrantiSummaryHi: string;
+  natalHitAlerts: string[];
   muhurtaObservations: string[];
+  diagnostics: MundaneChartDiagnosticsReport;
   disclaimerEn: string;
 }
 
@@ -280,6 +334,7 @@ export function evaluateOathOrInaugurationChart(params: {
 
   let nationalOverlaySummaryEn = 'No national base chart provided for angular overlay.';
   let nationalOverlaySummaryHi = 'राष्ट्रीय आधार कुंडली तुलना चयनित नहीं है।';
+  const natalHitAlerts: string[] = [];
   if (params.nationalFoundationUtcIso && Number.isFinite(Date.parse(params.nationalFoundationUtcIso))) {
     const natChart = computeMediniSnapshot({
       utcMs: Date.parse(params.nationalFoundationUtcIso),
@@ -293,7 +348,52 @@ export function evaluateOathOrInaugurationChart(params: {
     const relHouse = ((chart.ascendantSignIndex - natChart.ascendantSignIndex) % 12 + 12) % 12 + 1;
     nationalOverlaySummaryEn = `Oath Lagna (${chart.ascendantSignName}) falls in the ${relHouse}th sign from the National Chart Lagna (${natChart.ascendantSignName}).`;
     nationalOverlaySummaryHi = `शपथ लग्न (${SIGNS[chart.ascendantSignIndex].sanskrit}) राष्ट्र कुंडली लग्न (${SIGNS[natChart.ascendantSignIndex].sanskrit}) से ${relHouse}वें भाव में स्थित है।`;
+
+    // Check <= 1.0 deg hits against National Sun, Mars, Moon, and Lagna
+    const natAnchors: Array<{ label: string; lon: number }> = [
+      { label: 'National Lagna', lon: natChart.ascendantSidereal },
+      ...natChart.planets
+        .filter((p) => p.id === 'Sun' || p.id === 'Moon' || p.id === 'Mars')
+        .map((p) => ({ label: `National ${p.id}`, lon: p.siderealLongitude })),
+    ];
+    for (const tp of chart.planets) {
+      for (const anchor of natAnchors) {
+        const rawDiff = Math.abs(tp.siderealLongitude - anchor.lon) % 360;
+        const orb = rawDiff > 180 ? 360 - rawDiff : rawDiff;
+        if (orb <= 1.0) {
+          natalHitAlerts.push(`${tp.id} within ${orb.toFixed(2)}° of ${anchor.label}`);
+        }
+      }
+    }
   }
+
+  // Compute active monthly Surya Sankranti chart
+  const eventYear = new Date(utcMs).getUTCFullYear();
+  const sankrantis = computeYearlySankrantis({
+    year: eventYear,
+    ayanamsha: params.ayanamsha,
+    offsetMinutes: params.utcOffsetMinutes,
+  });
+  const activeSankranti =
+    [...sankrantis].reverse().find((s) => s.ingressMs <= utcMs) || sankrantis[0];
+  let activeSankrantiSummaryEn = 'Solar Ingress benchmark unavailable.';
+  let activeSankrantiSummaryHi = 'सूर्य संक्रांति तुलना उपलब्ध नहीं।';
+  if (activeSankranti) {
+    const sankChart = computeMediniSnapshot({
+      utcMs: activeSankranti.ingressMs,
+      latitude: params.latitude,
+      longitude: params.longitude,
+      timezone: params.timezone,
+      utcOffsetMinutes: params.utcOffsetMinutes,
+      ayanamsha: params.ayanamsha,
+      nodeMode: params.nodeMode,
+    });
+    const tenthOccupants = sankChart.planets.filter((p) => p.houseNumber === 10).map((p) => p.id);
+    activeSankrantiSummaryEn = `${activeSankranti.sankrantiNameEn} (${activeSankranti.localDateDmy}): ${sankChart.ascendantSignName} Lagna · 10H: ${tenthOccupants.length > 0 ? tenthOccupants.join(', ') : 'Empty'}`;
+    activeSankrantiSummaryHi = `${activeSankranti.sankrantiNameHi} (${activeSankranti.localDateDmy}): ${SIGNS[sankChart.ascendantSignIndex].sanskrit} लग्न · दशम भाव: ${tenthOccupants.length > 0 ? tenthOccupants.join(', ') : 'रिक्त'}`;
+  }
+
+  const diagnostics = evaluateMundaneChartDiagnostics(chart, utcMs);
 
   return {
     oathUtcIso: new Date(utcMs).toISOString(),
@@ -302,7 +402,11 @@ export function evaluateOathOrInaugurationChart(params: {
     houseEvaluations,
     nationalOverlaySummaryEn,
     nationalOverlaySummaryHi,
+    activeSankrantiSummaryEn,
+    activeSankrantiSummaryHi,
+    natalHitAlerts,
     muhurtaObservations,
+    diagnostics,
     disclaimerEn:
       'Methodological Note: Oath/inauguration astrology evaluates classical Muhurta & Kendra/Upachaya structure; electoral outcomes and governance performance remain determined by constitutional processes and verified civic metrics.',
   };
@@ -314,6 +418,7 @@ export interface NationalVimshottariPeriod {
   endYear: number;
   durationYears: number;
   isActiveNow: boolean;
+  isDashaChiddra: boolean;
 }
 
 /**
@@ -333,6 +438,8 @@ export function computeNationalVimshottariTimeline(params: {
   startingLord: NineGrahaId;
   periods: NationalVimshottariPeriod[];
   activeMahadasha: NationalVimshottariPeriod | null;
+  activeAntardasha: { lord: NineGrahaId; startYear: number; endYear: number } | null;
+  activePratyantardasha: { lord: NineGrahaId; startYear: number; endYear: number } | null;
 } {
   const ms = Date.parse(params.foundationUtcIso);
   const safeMs = Number.isFinite(ms) ? ms : Date.UTC(1947, 7, 14, 18, 30, 0);
@@ -364,20 +471,66 @@ export function computeNationalVimshottariTimeline(params: {
     const lord = VIMSHOTTARI_ORDER[(startOrderIdx + i) % 9];
     const dur = i === 0 ? balance : VIMSHOTTARI_YEARS[lord];
     const end = cursor + dur;
+    const isActiveNow = params.referenceYear >= cursor && params.referenceYear < end;
+    const chiddraWindow = Math.max(0.5, Math.min(1.5, dur * 0.12));
+    const isDashaChiddra = isActiveNow && end - params.referenceYear <= chiddraWindow;
     periods.push({
       lord,
       startYear: Number(cursor.toFixed(1)),
       endYear: Number(end.toFixed(1)),
       durationYears: Number(dur.toFixed(1)),
-      isActiveNow: params.referenceYear >= cursor && params.referenceYear < end,
+      isActiveNow,
+      isDashaChiddra,
     });
     cursor = end;
+  }
+
+  const activeMahadasha = periods.find((p) => p.isActiveNow) || null;
+  let activeAntardasha: { lord: NineGrahaId; startYear: number; endYear: number } | null = null;
+  let activePratyantardasha: { lord: NineGrahaId; startYear: number; endYear: number } | null = null;
+
+  if (activeMahadasha) {
+    const mdIdx = VIMSHOTTARI_ORDER.indexOf(activeMahadasha.lord);
+    const mdSpan = activeMahadasha.endYear - activeMahadasha.startYear;
+    let adCursor = activeMahadasha.startYear;
+    for (let j = 0; j < 9; j++) {
+      const adLord = VIMSHOTTARI_ORDER[(mdIdx + j) % 9];
+      const adDur = mdSpan * (VIMSHOTTARI_YEARS[adLord] / 120);
+      const adEnd = adCursor + adDur;
+      if (params.referenceYear >= adCursor && params.referenceYear < adEnd) {
+        activeAntardasha = {
+          lord: adLord,
+          startYear: Number(adCursor.toFixed(2)),
+          endYear: Number(adEnd.toFixed(2)),
+        };
+        const pdIdx = VIMSHOTTARI_ORDER.indexOf(adLord);
+        let pdCursor = adCursor;
+        for (let k = 0; k < 9; k++) {
+          const pdLord = VIMSHOTTARI_ORDER[(pdIdx + k) % 9];
+          const pdDur = adDur * (VIMSHOTTARI_YEARS[pdLord] / 120);
+          const pdEnd = pdCursor + pdDur;
+          if (params.referenceYear >= pdCursor && params.referenceYear < pdEnd) {
+            activePratyantardasha = {
+              lord: pdLord,
+              startYear: Number(pdCursor.toFixed(2)),
+              endYear: Number(pdEnd.toFixed(2)),
+            };
+            break;
+          }
+          pdCursor = pdEnd;
+        }
+        break;
+      }
+      adCursor = adEnd;
+    }
   }
 
   return {
     moonNakshatraName: NAKSHATRAS[nakIdx].name,
     startingLord: startLord,
     periods,
-    activeMahadasha: periods.find((p) => p.isActiveNow) || null,
+    activeMahadasha,
+    activeAntardasha,
+    activePratyantardasha,
   };
 }

@@ -9,6 +9,10 @@ import {
   type MediniMomentCalculation,
 } from '../astronomy/mediniCalculationEngine';
 import { evaluateMediniBookRulebook, type MediniBookRulebookReport } from '../classical/mediniBookRulebookEngine';
+import {
+  evaluateMundaneChartDiagnostics,
+  type MundaneChartDiagnosticsReport,
+} from '../classical/mundaneChartDiagnostics';
 import { computeSarvatobhadraReport } from '../classical/sarvatobhadraEngine';
 
 export type EventAnalyzerType =
@@ -69,6 +73,7 @@ export interface CustomMediniEventReport {
   techniquesAppliedHi: string[];
   nearbyEclipses: MediniEclipseRecord[];
   bookRulebook: MediniBookRulebookReport;
+  diagnostics: MundaneChartDiagnosticsReport;
   overallTone: 'Positive' | 'Mixed' | 'Caution';
   synthesisEn: string;
   synthesisHi: string;
@@ -259,27 +264,39 @@ export function analyzeCustomMediniEvent(input: {
     };
   });
 
+  const diagnostics = evaluateMundaneChartDiagnostics(snapshot, utcMs);
+
   const techniquesAppliedEn: string[] = [
     `Event Lagna: ${snapshot.ascendantSignName} (${snapshot.ascendantDms}) at ${input.placeName}`,
     `Samvatsara: ${samvatsara.samvatsaraNameEn} · Raja: ${samvatsara.rajaLord}, Mantri: ${samvatsara.mantriLord}`,
     `Moon Nakshatra: ${snapshot.planets.find((p) => p.id === 'Moon')?.nakshatraName || '—'}`,
+    `Panchakam (Muhurta): ${diagnostics.panchakam.nameEn} (rem ${diagnostics.panchakam.remainder})${diagnostics.panchakam.adhomukhaNakshatra ? ' · Adhomukha Nakshatra' : ''}${diagnostics.panchakam.weekdayLordRetrograde ? ' · Weekday Lord Retrograde' : ''}`,
+    `Chaldean Date Pattern: ${diagnostics.chaldeanDate.summaryEn}`,
+    `Jaimini Chara Dasha Focus: ${diagnostics.jaimini.activeCharaSign} (${diagnostics.jaimini.activeCharaYears}) · Trikona: ${diagnostics.jaimini.trikonaSigns.join('/')}`,
     `Active Planetary Wars (Graha Yuddha): ${snapshot.grahaYuddhaActive.length > 0 ? snapshot.grahaYuddhaActive.map((g) => `${g.planetA}-${g.planetB}`).join(', ') : 'None'}`,
     `Nearby Eclipses (±14 days): ${nearbyEclipses.length > 0 ? nearbyEclipses.map((e) => `${e.kind} (${e.localDateDmy})`).join(', ') : 'None'}`,
     `Sarvatobhadra Chakra Active Hits: ${sbc.hits.length} total Vedha links evaluated`,
+    ...diagnostics.findings.map((f) => `${f.titleEn}: ${f.detailEn}`),
   ];
 
   const techniquesAppliedHi: string[] = [
     `घटना लग्न: ${snapshot.ascendantSignName} (${snapshot.ascendantDms}) — ${input.placeName}`,
     `संवत्सर: ${samvatsara.samvatsaraNameHi} · राजा: ${samvatsara.rajaLord}, मंत्री: ${samvatsara.mantriLord}`,
     `चंद्र नक्षत्र: ${snapshot.planets.find((p) => p.id === 'Moon')?.nakshatraName || '—'}`,
+    `पंचक (मुहूर्त): ${diagnostics.panchakam.nameHi} (शेष ${diagnostics.panchakam.remainder})${diagnostics.panchakam.adhomukhaNakshatra ? ' · अधोमुख नक्षत्र' : ''}${diagnostics.panchakam.weekdayLordRetrograde ? ' · वारेश वक्री' : ''}`,
+    `तिथि अंक (Chaldean): ${diagnostics.chaldeanDate.summaryHi}`,
+    `जैमिनी चर दशा संकेत: ${diagnostics.jaimini.activeCharaSign} (${diagnostics.jaimini.activeCharaYears}) · त्रिकोण: ${diagnostics.jaimini.trikonaSigns.join('/')}`,
     `सक्रिय ग्रह युद्ध: ${snapshot.grahaYuddhaActive.length > 0 ? snapshot.grahaYuddhaActive.map((g) => `${g.planetA}-${g.planetB}`).join(', ') : 'कोई नहीं'}`,
     `निकटवर्ती ग्रहण (±14 दिन): ${nearbyEclipses.length > 0 ? nearbyEclipses.map((e) => `${e.kind} (${e.localDateDmy})`).join(', ') : 'कोई नहीं'}`,
     `सर्वतोभद्र चक्र सक्रिय वेध: ${sbc.hits.length} वेध प्रभाव जाँचे गए`,
+    ...diagnostics.findings.map((f) => `${f.titleHi}: ${f.detailHi}`),
   ];
 
   const stressSignals =
     (snapshot.grahaYuddhaActive.length > 0 ? 2 : 0) +
     (nearbyEclipses.length > 0 ? 2 : 0) +
+    diagnostics.findings.filter((f) => f.severity === 'alert').length * 2 +
+    diagnostics.findings.filter((f) => f.severity === 'watch').length +
     snapshot.planets.filter((p) => [1, 7, 8, 10].includes(p.houseNumber) && MALEFICS.has(p.id)).length;
   const supportSignals = snapshot.planets.filter(
     (p) => [1, 4, 5, 9, 10, 11].includes(p.houseNumber) && !MALEFICS.has(p.id),
@@ -306,6 +323,7 @@ export function analyzeCustomMediniEvent(input: {
     techniquesAppliedHi,
     nearbyEclipses,
     bookRulebook,
+    diagnostics,
     overallTone,
     synthesisEn,
     synthesisHi,

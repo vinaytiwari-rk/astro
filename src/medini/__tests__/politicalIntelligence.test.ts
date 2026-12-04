@@ -78,11 +78,15 @@ describe('Medini Politics, Parties, Leaders & RSS Decisions Engine', () => {
   });
 
   it('respects timePrecision and omits ascendant when birth/founding time is date-only', () => {
-    const dateOnlyParty = BUILTIN_POLITICAL_PARTIES.find((p) => p.partyId === 'IN_BJP')!;
+    const dateOnlyParty = BUILTIN_POLITICAL_PARTIES.find((p) => p.partyId === 'IN_INC')!;
     const partyOutlook = evaluatePartyMomentum(dateOnlyParty, TEST_SETTINGS, Date.UTC(2026, 5, 1));
     expect(partyOutlook.referenceAscendant).toBeNull();
     expect(['Positive', 'Mixed', 'Caution']).toContain(partyOutlook.stance);
     expect(partyOutlook.factorsEn.length).toBeGreaterThanOrEqual(1);
+
+    const bjp = BUILTIN_POLITICAL_PARTIES.find((p) => p.partyId === 'IN_BJP')!;
+    const bjpOutlook = evaluatePartyMomentum(bjp, TEST_SETTINGS, Date.UTC(2026, 5, 1));
+    expect(bjpOutlook.referenceAscendant).toBe('Gemini');
 
     const modi = BUILTIN_POLITICAL_PERSONS.find((p) => p.personId === 'P_MODI')!;
     expect(modi.birthDateIso.startsWith('1950-09-17')).toBe(true);

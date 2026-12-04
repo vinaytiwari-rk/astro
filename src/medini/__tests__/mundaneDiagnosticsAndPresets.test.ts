@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest';
+import { computeNavVarshCabinet } from '../classical/navVarshCabinetEngine';
+import { computeChaldeanDateReduction } from '../classical/mundaneChartDiagnostics';
+import {
+  computeNationalVimshottariTimeline,
+  evaluateOathOrInaugurationChart,
+  OATH_INAUGURATION_PRESETS,
+} from '../classical/oathAndInaugurationEngine';
+import { CURATED_HISTORICAL_EVENT_SEEDS } from '../events/historicalEventBaseline';
+import { analyzeCustomMediniEvent } from '../forecasts/mediniEventAnalyzerEngine';
+import { BUILTIN_POLITICAL_PARTIES } from '../politics/politicalCatalog';
+
+describe('Mundane Chart Diagnostics, Dasha-Chiddra & Verified Presets', () => {
+  it('includes verified BJP foundation time and Modi 3.0 / Yogi / RSS oath presets', () => {
+    const bjp = BUILTIN_POLITICAL_PARTIES.find((p) => p.partyId === 'IN_BJP');
+    expect(bjp?.foundationDateIso).toBe('1980-04-06T06:15:00Z');
+    expect(bjp?.timePrecision).toBe('verified_time');
+
+    const modi2024 = OATH_INAUGURATION_PRESETS.find((p) => p.id === 'in-pm-oath-2024');
+    expect(modi2024?.localTimeHms).toBe('19:23:00');
+
+    expect(OATH_INAUGURATION_PRESETS.some((p) => p.id === 'in-up-yogi-2022')).toBe(true);
+    expect(OATH_INAUGURATION_PRESETS.some((p) => p.id === 'in-rss-1925')).toBe(true);
+  });
+
+  it('evaluates Modi 3.0 oath chart with Jaimini summary and diagnostics', () => {
+    const report = evaluateOathOrInaugurationChart({
+      eventDateIso: '2024-06-09',
+      localTimeHms: '19:23:00',
+      utcOffsetMinutes: 330,
+      timezone: 'Asia/Kolkata',
+      latitude: 28.6139,
+      longitude: 77.209,
+      ayanamsha: 'lahiri',
+      nodeMode: 'true',
+      nationalFoundationUtcIso: '1947-08-14T18:30:00Z',
+    });
+
+    expect(report.chart.ascendantSignName).toBe('Scorpio');
+    expect(report.diagnostics.jaimini.trikonaSigns).toHaveLength(3);
+    expect(report.diagnostics.jaimini.activeCharaSign).toBeTruthy();
+    expect(Array.isArray(report.diagnostics.findings)).toBe(true);
+  });
+
+  it('detects Dasha-Chiddra in closing phase of India Moon Mahadasha (2025)', () => {
+    const timeline = computeNationalVimshottariTimeline({
+      foundationUtcIso: '1947-08-14T18:30:00Z',
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'Asia/Kolkata',
+      offsetMinutes: 330,
+      ayanamsha: 'lahiri',
+      nodeMode: 'true',
+      referenceYear: 2025.3,
+    });
+
+    expect(timeline.activeMahadasha?.lord).toBe('Moon');
+    expect(timeline.activeMahadasha?.isDashaChiddra).toBe(true);
+  });
+
+  it('includes classical mundane diagnostics and Jaimini triggers in Event Analyzer', () => {
+    const res = analyzeCustomMediniEvent({
+      eventType: 'auto',
+      dateIso: '2024-06-09',
+      timeHms: '19:23:00',
+      placeName: 'New Delhi',
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'Asia/Kolkata',
+      utcOffsetMinutes: 330,
+      description: 'Prime Minister oath ceremony and cabinet formation',
+      ayanamsa: 'lahiri',
+      nodeMode: 'true',
+    });
+
+    expect(res.detectedType).toBe('politics_governance');
+    expect(res.diagnostics.jaimini.activeCharaSign).toBeTruthy();
+    expect(res.techniquesAppliedEn.some((t) => t.includes('Jaimini Chara Dasha Focus'))).toBe(true);
+    expect(res.techniquesAppliedEn.some((t) => t.includes('Panchakam (Muhurta)'))).toBe(true);
+  });
+
+  it('computes Chaldean 4-8-9 pattern, Pratyantardasha, Surya Sankranti, and Parliament 2023 preset', () => {
+    const chaldean = computeChaldeanDateReduction(Date.UTC(2014, 6, 17, 13, 20));
+    expect(chaldean.daySum).toBe(8);
+    expect(chaldean.fullDateSum).toBe(4);
+    expect(chaldean.is489Alert).toBe(true);
+
+    expect(OATH_INAUGURATION_PRESETS.some((p) => p.id === 'in-parliament-2023')).toBe(true);
+
+    const timeline = computeNationalVimshottariTimeline({
+      foundationUtcIso: '1947-08-14T18:30:00Z',
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'Asia/Kolkata',
+      offsetMinutes: 330,
+      ayanamsha: 'lahiri',
+      nodeMode: 'true',
+      referenceYear: 2026.9,
+    });
+    expect(timeline.activeAntardasha?.lord).toBeTruthy();
+    expect(timeline.activePratyantardasha?.lord).toBeTruthy();
+
+    const oath = evaluateOathOrInaugurationChart({
+      eventDateIso: '2023-05-28',
+      localTimeHms: '12:00:00',
+      utcOffsetMinutes: 330,
+      timezone: 'Asia/Kolkata',
+      latitude: 28.61722,
+      longitude: 77.21,
+      ayanamsha: 'lahiri',
+      nodeMode: 'true',
+      nationalFoundationUtcIso: '1947-08-14T18:30:00Z',
+    });
+    expect(oath.activeSankrantiSummaryEn).toContain('Sankranti');
+  });
+
+  it('evaluates Chaitra Shukla Pratipada 4-condition leadership audit and seeds Delimitation & Aviation events', () => {
+    const navVarsh = computeNavVarshCabinet({
+      year: 2026,
+      tradition: 'drik_siddhanta',
+      ayanamsha: 'lahiri',
+      nodeMode: 'true',
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'Asia/Kolkata',
+      offsetMinutes: 330,
+    });
+    expect(navVarsh.leadershipAudit.conditions).toHaveLength(4);
+    expect(['Low', 'Moderate', 'Elevated']).toContain(navVarsh.leadershipAudit.riskLevel);
+
+    const ids = new Set(CURATED_HISTORICAL_EVENT_SEEDS.map((e) => e.id));
+    expect(ids.has('hist-in-1953-delimitation-act')).toBe(true);
+    expect(ids.has('hist-in-2002-delimitation-act')).toBe(true);
+    expect(ids.has('hist-av-2025-ai171-ahmedabad')).toBe(true);
+    expect(ids.has('hist-av-1996-charkhi-dadri')).toBe(true);
+  });
+});

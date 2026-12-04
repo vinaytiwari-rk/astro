@@ -213,6 +213,42 @@ export const MediniNavVarshView: React.FC<MediniNavVarshViewProps> = ({ settings
         </div>
       </section>
 
+      {/* Chaitra Shukla Pratipada 4-Condition Leadership Stability Audit */}
+      <section className="av-medini-card">
+        <div className="av-medini-card-head">
+          <div>
+            <h3>
+              <ShieldAlert size={15} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
+              {isHi
+                ? 'चैत्र शुक्ल प्रतिपदा: 4-चरणीय नेतृत्व एवं सत्ता स्थिरता ऑडिट'
+                : 'Chaitra Shukla Pratipada: 4-Condition Leadership & Regime Stability Audit'}
+            </h3>
+            <p className="av-medini-muted">
+              {isHi
+                ? `सक्रिय संकेत: ${report.leadershipAudit.triggeredCount}/4 · स्तर: ${report.leadershipAudit.riskLevel}${report.leadershipAudit.navamsha10HAfflicted ? ' · नवांश (D9) दशम भाव पर क्रूर प्रभाव' : ''}`
+                : `Triggered: ${report.leadershipAudit.triggeredCount}/4 · Risk Level: ${report.leadershipAudit.riskLevel}${report.leadershipAudit.navamsha10HAfflicted ? ' · Navamsha (D9) 10H Afflicted' : ''}`}
+            </p>
+          </div>
+        </div>
+        <div className="av-medini-status-grid" style={{ marginTop: 8 }}>
+          {report.leadershipAudit.conditions.map((cond) => (
+            <div
+              key={cond.id}
+              className="av-medini-info-box"
+              style={{
+                borderLeft: `3px solid ${cond.triggered ? '#d97706' : '#0f766e'}`,
+              }}
+            >
+              <strong>{isHi ? cond.labelHi : cond.labelEn}</strong>
+              <p style={{ margin: '4px 0 0', fontSize: 12 }}>
+                {cond.triggered ? (isHi ? 'सक्रिय: ' : 'Triggered: ') : isHi ? 'संतुलित: ' : 'Clear: '}
+                {isHi ? cond.detailHi : cond.detailEn}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* K.N. Rao / Bharatiya Vidya Bhavan Mundane Parameters */}
       <section className="av-medini-card">
         <h3>

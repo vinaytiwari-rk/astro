@@ -11,6 +11,10 @@ import {
   type MediniMomentCalculation,
   type MediniSamvatsaraInfo,
 } from '../astronomy/mediniCalculationEngine';
+import {
+  evaluateChaitraLeadershipRisk,
+  type ChaitraLeadershipRiskReport,
+} from './mundaneChartDiagnostics';
 
 export type PanchangaTraditionId =
   | 'drik_siddhanta'
@@ -98,6 +102,7 @@ export interface NavVarshCabinetReport {
   ardraPraveshaUtcIso: string;
   ardraPraveshaDateDmy: string;
   pratipadaChart: MediniMomentCalculation;
+  leadershipAudit: ChaitraLeadershipRiskReport;
   cabinet: NavVarshAdhikariEntry[];
   beneficCount: number;
   maleficCount: number;
@@ -501,6 +506,7 @@ export function computeNavVarshCabinet(params: {
     ardraPraveshaUtcIso: new Date(ardraMs).toISOString(),
     ardraPraveshaDateDmy: ardraLocal.localDateDmy,
     pratipadaChart,
+    leadershipAudit: evaluateChaitraLeadershipRisk(pratipadaChart),
     cabinet,
     beneficCount,
     maleficCount,

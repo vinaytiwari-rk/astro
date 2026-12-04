@@ -266,7 +266,7 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
             <strong>{vimshottari.activeMahadasha?.lord || '—'} Mahadasha</strong>
             <small>
               {vimshottari.activeMahadasha
-                ? `${vimshottari.activeMahadasha.startYear}–${vimshottari.activeMahadasha.endYear} (${vimshottari.moonNakshatraName})`
+                ? `${vimshottari.activeMahadasha.startYear}–${vimshottari.activeMahadasha.endYear}${vimshottari.activeAntardasha ? ` · AD: ${vimshottari.activeAntardasha.lord}` : ''}${vimshottari.activePratyantardasha ? ` · PD: ${vimshottari.activePratyantardasha.lord}` : ''}`
                 : 'Base Cycle'}
             </small>
           </div>
@@ -307,6 +307,47 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
             <li key={idx}>{obs}</li>
           ))}
         </ul>
+
+        <div style={{ marginTop: 12, display: 'grid', gap: 8 }}>
+          <div className="av-medini-info-box">
+            <strong>{isHi ? 'सक्रिय सूर्य संक्रांति व पंचांग/अंक सारांश' : 'Active Surya Sankranti, Panchakam & Chaldean Date'}</strong>
+            <p style={{ margin: '4px 0 0', fontSize: 12 }}>
+              {isHi ? oathReport.activeSankrantiSummaryHi : oathReport.activeSankrantiSummaryEn}
+              {' · '}
+              {isHi ? oathReport.diagnostics.panchakam.nameHi : oathReport.diagnostics.panchakam.nameEn}
+              {' · '}
+              {isHi ? oathReport.diagnostics.chaldeanDate.summaryHi : oathReport.diagnostics.chaldeanDate.summaryEn}
+            </p>
+            {oathReport.natalHitAlerts.length > 0 && (
+              <p style={{ margin: '4px 0 0', fontSize: 12, color: '#b45309' }}>
+                <strong>{isHi ? '≤1° राष्ट्रीय बिंदु संपर्क:' : '≤1° National Anchor Hits:'}</strong>{' '}
+                {oathReport.natalHitAlerts.join(' · ')}
+              </p>
+            )}
+          </div>
+          <div className="av-medini-info-box">
+            <strong>
+              {isHi ? 'जैमिनी व विशेष मेदिनी योग जांच' : 'Jaimini Sign Dasha & Stability Diagnostics'}
+            </strong>
+            <p style={{ margin: '4px 0 0', fontSize: 12 }}>
+              {isHi
+                ? `सक्रिय चर दशा: ${oathReport.diagnostics.jaimini.activeCharaSign} (${oathReport.diagnostics.jaimini.activeCharaYears}) · त्रिकोण: ${oathReport.diagnostics.jaimini.trikonaSigns.join(' / ')} · मंडूक संकेत: ${oathReport.diagnostics.jaimini.mandookaFocusSign}`
+                : `Active Chara Dasha: ${oathReport.diagnostics.jaimini.activeCharaSign} (${oathReport.diagnostics.jaimini.activeCharaYears}) · Trikona: ${oathReport.diagnostics.jaimini.trikonaSigns.join(' / ')} · Mandooka Focus: ${oathReport.diagnostics.jaimini.mandookaFocusSign}`}
+            </p>
+          </div>
+          {oathReport.diagnostics.findings.map((f) => (
+            <div
+              key={f.id}
+              className="av-medini-info-box"
+              style={{
+                borderLeft: `3px solid ${f.severity === 'alert' ? '#dc2626' : f.severity === 'watch' ? '#d97706' : '#0f766e'}`,
+              }}
+            >
+              <strong>{isHi ? f.titleHi : f.titleEn}</strong>
+              <p style={{ margin: '3px 0 0', fontSize: 12 }}>{isHi ? f.detailHi : f.detailEn}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* National 120-Year Vimshottari Dasha Sequence */}
@@ -317,17 +358,45 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
             ? `${selectedCountry.nameHi} — राष्ट्रीय विंशोत्तरी दशा चक्र (120 वर्ष)`
             : `${selectedCountry.nameEn} — National Vimshottari Mahadasha Cycle (${primaryCountryChart.labelEn})`}
         </h3>
+        {vimshottari.activeMahadasha?.isDashaChiddra && (
+          <div className="av-medini-alert-banner" style={{ marginTop: 8 }}>
+            <ShieldAlert size={15} />
+            <span>
+              {isHi
+                ? `दशा-छिद्र चेतावनी: वर्तमान ${vimshottari.activeMahadasha.lord} महादशा अपने अंतिम संधि काल में है — नेतृत्व व नीति में बड़े परिवर्तन के संकेत।`
+                : `Dasha-Chiddra Window Active: Current ${vimshottari.activeMahadasha.lord} Mahadasha is in its closing transition phase — heightened policy/leadership turnover risk.`}
+            </span>
+          </div>
+        )}
         <div className="av-medini-kpi-grid" style={{ marginTop: 8 }}>
           {vimshottari.periods.map((p) => (
             <div
               key={`${p.lord}-${p.startYear}`}
               className="av-medini-kpi"
               style={{
-                border: p.isActiveNow ? '1.5px solid #0f766e' : undefined,
-                background: p.isActiveNow ? 'rgba(15, 118, 110, 0.08)' : undefined,
+                border: p.isDashaChiddra
+                  ? '1.5px solid #d97706'
+                  : p.isActiveNow
+                    ? '1.5px solid #0f766e'
+                    : undefined,
+                background: p.isDashaChiddra
+                  ? 'rgba(217, 119, 6, 0.1)'
+                  : p.isActiveNow
+                    ? 'rgba(15, 118, 110, 0.08)'
+                    : undefined,
               }}
             >
-              <span>{p.isActiveNow ? (isHi ? 'वर्तमान महादशा' : 'ACTIVE NOW') : `${p.durationYears} yrs`}</span>
+              <span>
+                {p.isDashaChiddra
+                  ? isHi
+                    ? 'दशा-छिद्र (संधि)'
+                    : 'DASHA-CHIDDRA'
+                  : p.isActiveNow
+                    ? isHi
+                      ? 'वर्तमान महादशा'
+                      : 'ACTIVE NOW'
+                    : `${p.durationYears} yrs`}
+              </span>
               <strong>{p.lord}</strong>
               <small>{p.startYear} – {p.endYear}</small>
             </div>
