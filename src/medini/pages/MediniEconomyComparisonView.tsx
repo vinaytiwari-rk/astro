@@ -251,12 +251,12 @@ export const MediniEconomyComparisonView: React.FC<MediniEconomyComparisonViewPr
             </table>
           </div>
 
-          <div style={{ padding: 10, borderRadius: 10, border: '1px solid var(--border, #e2e8f0)' }}>
-            <strong style={{ fontSize: 12.5 }}>
+          <details style={{ padding: 10, borderRadius: 10, border: '1px solid var(--border, #e2e8f0)' }}>
+            <summary style={{ fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
               <Upload size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />
-              {isHi ? 'आधिकारिक RBI DBIE / MOSPI आर्थिक CSV आयात' : 'Official RBI DBIE & MOSPI Macro CSV Importer'}
-            </strong>
-            <p className="av-medini-muted" style={{ fontSize: 11.5, marginTop: 4 }}>
+              {isHi ? 'उन्नत: आधिकारिक RBI DBIE / MOSPI आर्थिक CSV आयात' : 'Advanced: Import Official RBI DBIE & MOSPI Macro CSV'}
+            </summary>
+            <p className="av-medini-muted" style={{ fontSize: 11.5, marginTop: 6 }}>
               {arghaTejiMandi.disclaimerEn}
             </p>
             <textarea
@@ -271,7 +271,7 @@ export const MediniEconomyComparisonView: React.FC<MediniEconomyComparisonViewPr
               </button>
               {rbiImportMsg && <span style={{ fontSize: 11.5, color: '#0f766e', fontWeight: 600 }}>{rbiImportMsg}</span>}
             </div>
-          </div>
+          </details>
         </div>
       </section>
 

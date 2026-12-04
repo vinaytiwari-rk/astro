@@ -182,16 +182,16 @@ describe('AV Medini Milestone 3 — Future Point Mediniya Jyotish & Official Ind
   it('renders enhanced Weather view cleanly with Meteorology & IMD CSV/JSON Importer', () => {
     const weatherHtml = renderToStaticMarkup(<MediniWeatherAgriComparisonView settings={SETTINGS} isHi={false} />);
     expect(weatherHtml).toContain('9 Megha, 12 Naga, 4 Samvat Stambha');
-    expect(weatherHtml).toContain('Official IMD Subdivision Rainfall CSV Importer');
+    expect(weatherHtml).toContain('Advanced: Import Official IMD Subdivision Rainfall CSV');
     expect(weatherHtml).toContain('Import Official IMD CSV / JSON');
 
     const monitorHtml = renderToStaticMarkup(<MediniGlobalMonitorView settings={SETTINGS} isHi={false} />);
-    expect(monitorHtml).toContain('Live RSS Feeds');
+    expect(monitorHtml).toContain('Canonical Event Stream');
   }, 15000);
 
   it('renders enhanced Economy view cleanly with Sasya Jataka, Teji-Mandi & RBI Importer', () => {
     const econHtml = renderToStaticMarkup(<MediniEconomyComparisonView settings={SETTINGS} isHi={false} />);
     expect(econHtml).toContain('Sharad &amp; Grishma Sasya Jataka');
-    expect(econHtml).toContain('Official RBI DBIE &amp; MOSPI Macro CSV Importer');
+    expect(econHtml).toContain('Advanced: Import Official RBI DBIE &amp; MOSPI Macro CSV');
   }, 15000);
 });

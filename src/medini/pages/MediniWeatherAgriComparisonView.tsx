@@ -271,11 +271,11 @@ export const MediniWeatherAgriComparisonView: React.FC<MediniWeatherAgriComparis
               </div>
             </div>
 
-            <div style={{ padding: 10, borderRadius: 10, border: '1px solid var(--border, #e2e8f0)' }}>
-              <strong style={{ fontSize: 12.5 }}>
+            <details style={{ padding: 10, borderRadius: 10, border: '1px solid var(--border, #e2e8f0)' }}>
+              <summary style={{ fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
                 <Upload size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />
-                {isHi ? 'आधिकारिक IMD उप-मंडल वर्षा CSV आयात (IMD Connector)' : 'Official IMD Subdivision Rainfall CSV Importer'}
-              </strong>
+                {isHi ? 'उन्नत: आधिकारिक IMD उप-मंडल वर्षा CSV आयात' : 'Advanced: Import Official IMD Subdivision Rainfall CSV'}
+              </summary>
               <textarea
                 rows={4}
                 value={imdCsvInput}
@@ -295,7 +295,7 @@ export const MediniWeatherAgriComparisonView: React.FC<MediniWeatherAgriComparis
                 </button>
                 {imdImportMsg && <span style={{ fontSize: 11.5, color: '#0f766e', fontWeight: 600 }}>{imdImportMsg}</span>}
               </div>
-            </div>
+            </details>
           </div>
         </div>
       </section>

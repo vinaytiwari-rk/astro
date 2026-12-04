@@ -361,7 +361,8 @@ describe('AV Medini Intelligence Milestone 1 — Global Event Intelligence Found
     );
     expect(monitorHtml).toContain('Global Events Intelligence');
     expect(monitorHtml).toContain('Safety Integrity Policy');
-    expect(monitorHtml).toContain('Live RSS Feeds');
+    expect(monitorHtml).toContain('Canonical Event Stream');
+    expect(monitorHtml).toContain('Event Inspector: Facts vs. Astrology');
 
     const appHtml = renderToStaticMarkup(
       <LanguageProvider>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -14,7 +14,7 @@ import {
 import type { MediniSettings } from '../types';
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
 import { convertGlobalEventToHistoricalInput, getDomainDefinition, GLOBAL_EVENT_DOMAINS, type GlobalEventDomainId, type GlobalIntelligenceEventRecord, type VerificationTier } from '../intelligence/eventTaxonomy';
-import { ingestAndPersistHistoricalEvents, loadScientificIndicators, mergeAndPersistIndicators } from '../events/historicalEventStore';
+import { ingestAndPersistHistoricalEvents, loadHistoricalEvents, loadScientificIndicators, mergeAndPersistIndicators } from '../events/historicalEventStore';
 import {
   buildComparativeResearchSummary,
   parseIcaoAviationInputAuto,
@@ -41,7 +41,7 @@ import {
   type DispatchedSourceAlert,
   type SourceHealthRecord,
 } from '../intelligence/adaptiveMonitoringScheduler';
-import { MEDINI_INTELLIGENCE_SOURCES, RSS_FEED_CATALOG } from '../intelligence/globalEventConnectors';
+import { MEDINI_INTELLIGENCE_SOURCES } from '../intelligence/globalEventConnectors';
 
 export interface MediniGlobalMonitorViewProps {
   settings: MediniSettings;
@@ -81,12 +81,59 @@ function tierBadgeLabel(tier: VerificationTier, isHi: boolean): { label: string;
   };
 }
 
+function buildBaselineIntelligenceEvents(ayanamsha: MediniSettings['ayanamsa'], nodeMode: MediniSettings['nodeMode']): GlobalIntelligenceEventRecord[] {
+  const existing = loadIntelligenceEvents();
+  if (existing.length > 0) return existing;
+  const seeds = loadHistoricalEvents().slice(0, 10);
+  return seeds.map((s) => {
+    const base: GlobalIntelligenceEventRecord = {
+      id: `seed-${s.id}`,
+      canonicalGroupId: s.dedupeFingerprint,
+      title: s.title,
+      summary: s.summary,
+      domain: (GLOBAL_EVENT_DOMAINS.some((d) => d.id === s.category) ? s.category : 'earthquakes') as GlobalEventDomainId,
+      subcategory: s.category,
+      countryId: s.countryId,
+      countryName: s.locationName || s.countryId,
+      latitude: s.latitude ?? 28.6139,
+      longitude: s.longitude ?? 77.209,
+      timezone: s.timezoneId || 'UTC',
+      eventStartUtc: s.eventStartUtc,
+      sourcePublishedAtUtc: s.publishedAtUtc,
+      detectedAtUtc: s.updatedAtUtc,
+      detectionLagSeconds: 0,
+      severityScore: s.severity === 'critical' ? 9 : s.severity === 'high' ? 7 : s.severity === 'moderate' ? 5 : 3,
+      verificationLevel: s.verificationStatus === 'verified' ? 'level_3_officially_confirmed' : 'level_2_corroborated',
+      lifecycleStatus: 'updated',
+      astrologyAnalysisStatus: 'pending',
+      updateLogs: [],
+      confidenceBasis: s.sources.map((src) => src.providerName).join(', ') || 'Verified Historical Baseline',
+      mentions: s.sources.map((src, idx) => ({
+        mentionId: `seed-m-${s.id}-${idx}`,
+        sourceId: 'usgs_earthquakes',
+        sourceName: src.providerName,
+        sourceTrustTier: 'official_agency',
+        headline: s.title,
+        sourcePublishedAtUtc: src.publishedAtUtc,
+        detectedAtUtc: s.updatedAtUtc,
+      })),
+    };
+    return analyzeVerifiedEventAstrology(base, {
+      ayanamsha,
+      nodeMode,
+      allowDevelopingExperimental: true,
+    });
+  });
+}
+
 export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = ({
   settings,
   isHi,
   initialFocusMode = 'all',
 }) => {
-  const [events, setEvents] = useState<GlobalIntelligenceEventRecord[]>(loadIntelligenceEvents);
+  const [events, setEvents] = useState<GlobalIntelligenceEventRecord[]>(() =>
+    buildBaselineIntelligenceEvents(settings.ayanamsa, settings.nodeMode)
+  );
   const [sourceHealth, setSourceHealth] = useState<SourceHealthRecord[]>(loadDefaultSourceHealth);
   const [alertRules, setAlertRules] = useState<CustomAlertRule[]>(loadAlertRules);
   const [alerts, setAlerts] = useState<DispatchedSourceAlert[]>(loadTriggeredAlerts);
@@ -194,6 +241,11 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
     }
   };
 
+  useEffect(() => {
+    void handleSyncFeeds(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleComputeExperimentalAstrology = (eventId: string) => {
     const next = events.map((ev) =>
       ev.id === eventId
@@ -274,36 +326,6 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
             {isHi
               ? 'सुरक्षा नीति: ज्योतिषीय विश्लेषण कभी भी मौसम, भूकंप, यातायात या महामारी की आधिकारिक चेतावनियों (IMD / USGS / GDACS / NOAA / WHO) का स्थान नहीं लेता। सभी अलर्ट केवल सत्यापित स्रोतों पर आधारित हैं।'
               : 'Safety Integrity Policy: Astrological rule notes never substitute official IMD, USGS, GDACS, NOAA, ICAO, or WHO safety alerts. Confidence badges strictly measure source corroboration.'}
-          </span>
-        </div>
-
-        {/* Active Live RSS Feeds + Medini Analysis Guide */}
-        <div
-          style={{
-            marginTop: 10,
-            padding: '10px 12px',
-            borderRadius: 10,
-            background: 'rgba(15, 118, 110, 0.06)',
-            border: '1px solid rgba(15, 118, 110, 0.22)',
-            fontSize: 12,
-          }}
-        >
-          <div style={{ fontWeight: 700, color: '#0f766e', marginBottom: 4 }}>
-            {isHi
-              ? `लाइव RSS फ़ीड्स (${RSS_FEED_CATALOG.length} सक्रिय स्रोत) व मेदिनी ज्योतिष विश्लेषण:`
-              : `Live RSS Feeds (${RSS_FEED_CATALOG.length} Active Sources) & Medini Astrology Analysis:`}
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
-            {RSS_FEED_CATALOG.map((feed) => (
-              <span key={feed.id} className="av-medini-pill" style={{ fontSize: 11 }}>
-                {isHi ? feed.labelHi : feed.labelEn}
-              </span>
-            ))}
-          </div>
-          <span className="av-medini-muted">
-            {isHi
-              ? 'ऊपर "सक्रिय फ़ीड सिंक करें" दबाएँ, फिर नीचे किसी भी खबर पर क्लिक करें — दाईं/निचली पैनल में उसका मेदिनी ज्योतिष विश्लेषण (गोचर, नक्षत्र व संहिता नियम) तुरंत दिखेगा।'
-              : 'Click "Poll Eligible Public Feeds" above, then select any news event below to inspect its automated Medini Jyotish analysis.'}
           </span>
         </div>
 
@@ -406,6 +428,11 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
                       {isHi ? def.labelHi : def.labelEn} · {ev.countryName} · {ev.mentions.length}{' '}
                       {isHi ? 'स्रोत' : 'source(s)'} · {new Date(ev.eventStartUtc).toISOString().slice(0, 16).replace('T', ' ')} UTC
                     </div>
+                    {ev.astrologySummary && (
+                      <div style={{ fontSize: 11, marginTop: 4, color: '#38bdf8' }}>
+                        {isHi ? 'मेदिनी:' : 'Astrology:'} Lagna {ev.astrologySummary.lagnaSign} · Moon {ev.astrologySummary.moonNakshatra} · {ev.astrologySummary.dominantTatva}
+                      </div>
+                    )}
                   </button>
                 );
               })}
