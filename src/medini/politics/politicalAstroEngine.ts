@@ -41,6 +41,13 @@ function houseFromMoon(moonSignIdx: number, transitSignIdx: number): number {
   return ((transitSignIdx - moonSignIdx + 12) % 12) + 1;
 }
 
+function ordinalEn(n: number): string {
+  if (n === 1) return '1st';
+  if (n === 2) return '2nd';
+  if (n === 3) return '3rd';
+  return `${n}th`;
+}
+
 function evaluateTransitAndSbc(params: {
   entityId: string;
   refUtcMs: number;
@@ -108,11 +115,11 @@ function evaluateTransitAndSbc(params: {
     const h = houseFromMoon(refMoonIdx, jup.signIndex);
     if ([2, 5, 7, 9, 11].includes(h)) {
       positivePts += 2;
-      factorsEn.push(`Jupiter transiting ${h}th from reference Moon (${jup.signName}): supportive for alliances, legitimacy & expansion.`);
+      factorsEn.push(`Jupiter transiting ${ordinalEn(h)} from reference Moon (${jup.signName}): supportive for alliances, legitimacy & expansion.`);
       factorsHi.push(`बृहस्पति संदर्भ चंद्र से ${h}वें भाव (${jup.signName}) में हैं: गठबंधन, साख व विस्तार के लिए सहयोगी।`);
     } else if ([6, 8, 12].includes(h)) {
       cautionPts += 1;
-      factorsEn.push(`Jupiter in ${h}th from reference Moon (${jup.signName}): requires careful policy consensus and resource management.`);
+      factorsEn.push(`Jupiter in ${ordinalEn(h)} from reference Moon (${jup.signName}): requires careful policy consensus and resource management.`);
       factorsHi.push(`बृहस्पति संदर्भ चंद्र से ${h}वें भाव (${jup.signName}) में हैं: नीतिगत सहमति और संसाधन प्रबंधन में सावधानी आवश्यक।`);
     }
   }
@@ -123,11 +130,11 @@ function evaluateTransitAndSbc(params: {
     const h = houseFromMoon(refMoonIdx, sat.signIndex);
     if ([3, 6, 11].includes(h)) {
       positivePts += 2;
-      factorsEn.push(`Saturn in ${h}th from reference Moon (${sat.signName}): strengthens organizational discipline and electoral endurance.`);
+      factorsEn.push(`Saturn in ${ordinalEn(h)} from reference Moon (${sat.signName}): strengthens organizational discipline and electoral endurance.`);
       factorsHi.push(`शनि संदर्भ चंद्र से ${h}वें भाव (${sat.signName}) में हैं: संगठनात्मक अनुशासन और दीर्घकालिक मजबूती का संकेत।`);
     } else if ([1, 4, 8, 12].includes(h)) {
       cautionPts += 2;
-      factorsEn.push(`Saturn in ${h}th from reference Moon (${sat.signName}): signals administrative friction, public scrutiny, or restructuring.`);
+      factorsEn.push(`Saturn in ${ordinalEn(h)} from reference Moon (${sat.signName}): signals administrative friction, public scrutiny, or restructuring.`);
       factorsHi.push(`शनि संदर्भ चंद्र से ${h}वें भाव (${sat.signName}) में हैं: प्रशासनिक दबाव, जन-समीक्षा या पुनर्गठन के संकेत।`);
     }
   }
@@ -137,7 +144,7 @@ function evaluateTransitAndSbc(params: {
     const h = houseFromMoon(refMoonIdx, rahu.signIndex);
     if ([1, 7, 8, 10].includes(h)) {
       cautionPts += 1;
-      factorsEn.push(`Rahu in ${h}th from reference Moon (${rahu.signName}): sudden narrative shifts or unexpected political realignments possible.`);
+      factorsEn.push(`Rahu in ${ordinalEn(h)} from reference Moon (${rahu.signName}): sudden narrative shifts or unexpected political realignments possible.`);
       factorsHi.push(`राहु संदर्भ चंद्र से ${h}वें भाव (${rahu.signName}) में हैं: अचानक राजनीतिक समीकरण या नीतिगत मोड़ की संभावना।`);
     }
   }
