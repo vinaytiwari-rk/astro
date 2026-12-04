@@ -4,6 +4,7 @@ import { evaluateMediniClassicalRules } from '../classical/mediniRuleEngine';
 import { MediniLiveSkyTopicalPanel } from '../components/MediniLiveSkyTopicalPanel';
 import { MediniMundaneSynthesisPanel } from '../components/MediniMundaneSynthesisPanel';
 import { MediniRuleAuditPanel } from '../components/MediniRuleAuditPanel';
+import { MediniYearControl } from '../components/MediniYearControl';
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
 import type {
   ClassicalSamhitaRule,
@@ -83,16 +84,7 @@ export const MediniRuleAnalysisView: React.FC<MediniRuleAnalysisViewProps> = ({
               ))}
             </select>
 
-            <input
-              aria-label="Evaluation Year"
-              type="number"
-              min={1900}
-              max={2100}
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value) || 2026)}
-              className="av-medini-input"
-              style={{ width: '90px' }}
-            />
+            <MediniYearControl year={year} onChangeYear={setYear} isHi={isHi} />
 
             <select
               aria-label="Category Focus"

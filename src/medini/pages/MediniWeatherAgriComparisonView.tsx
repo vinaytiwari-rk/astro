@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { CloudRain, RefreshCw, ShieldAlert, Sprout, Upload } from 'lucide-react';
 import { evaluateWeatherAndAgricultureComparison } from '../comparison/mediniComparisonEngine';
+import { MediniYearControl } from '../components/MediniYearControl';
 import {
   computeMediniMeteorologyReport,
   lookupWinterToMonsoonMirrorDate,
@@ -129,15 +130,7 @@ export const MediniWeatherAgriComparisonView: React.FC<MediniWeatherAgriComparis
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <label style={{ fontSize: '12px', fontWeight: 600 }}>
               {isHi ? 'वर्ष:' : 'Year:'}{' '}
-              <input
-                type="number"
-                className="av-medini-input"
-                style={{ width: '90px' }}
-                min={1950}
-                max={2050}
-                value={year}
-                onChange={(e) => setYear(Number(e.target.value) || settings.referenceEpochYear)}
-              />
+              <MediniYearControl year={year} onChangeYear={setYear} isHi={isHi} />
             </label>
             <button type="button" className="av-medini-pill" disabled={isSyncing} onClick={handleRefreshAgriGdp}>
               <RefreshCw size={12} /> {isHi ? 'कृषि % GDP सिंक' : 'Sync Agri % GDP'}

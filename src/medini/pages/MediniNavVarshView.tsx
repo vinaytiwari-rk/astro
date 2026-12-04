@@ -7,6 +7,7 @@ import {
   type PanchangaTraditionId,
 } from '../classical/navVarshCabinetEngine';
 import { computeNewMoonDiwaliReport } from '../classical/knRaoMundaneEngine';
+import { MediniYearControl } from '../components/MediniYearControl';
 import type { MediniSettings } from '../types';
 
 export interface MediniNavVarshViewProps {
@@ -77,14 +78,7 @@ export const MediniNavVarshView: React.FC<MediniNavVarshViewProps> = ({ settings
           <div className="av-medini-filter-row">
             <label className="av-medini-field-inline">
               <span>{isHi ? 'वर्ष:' : 'Year:'}</span>
-              <input
-                type="number"
-                min={1900}
-                max={2100}
-                value={year}
-                onChange={(e) => setYear(Math.min(2100, Math.max(1900, Number(e.target.value) || 2026)))}
-                style={{ width: 84, padding: '6px 8px', borderRadius: 8, border: '1px solid var(--border, #cbd5e1)' }}
-              />
+              <MediniYearControl year={year} onChangeYear={setYear} isHi={isHi} />
             </label>
 
             <label className="av-medini-field-inline">

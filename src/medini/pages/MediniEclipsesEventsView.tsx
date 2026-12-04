@@ -7,6 +7,7 @@ import {
   computeMediniPlanetaryRiseSet,
 } from '../astronomy/mediniCalculationEngine';
 import { MediniChartConsole } from '../components/MediniChartConsole';
+import { MediniYearControl } from '../components/MediniYearControl';
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
 import type { CountryChartCandidate, MediniSettings } from '../types';
 
@@ -81,17 +82,9 @@ export const MediniEclipsesEventsView: React.FC<MediniEclipsesEventsViewProps> =
           </div>
 
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <label style={{ fontSize: '12px', fontWeight: 700 }}>
+            <label style={{ fontSize: '12px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               {isHi ? 'वर्ष:' : 'Year:'}{' '}
-              <input
-                type="number"
-                min={1900}
-                max={2100}
-                value={year}
-                onChange={(e) => setYear(Number(e.target.value) || 2026)}
-                className="av-medini-input"
-                style={{ width: '90px' }}
-              />
+              <MediniYearControl year={year} onChangeYear={setYear} isHi={isHi} />
             </label>
           </div>
         </div>

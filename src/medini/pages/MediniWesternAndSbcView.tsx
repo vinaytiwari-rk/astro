@@ -3,6 +3,7 @@ import { BookOpen, Compass, Globe, Layers, Orbit, Scale, Search } from 'lucide-r
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
 import { computeSarvatobhadraReport } from '../classical/sarvatobhadraEngine';
 import { MediniSarvatobhadraSvg } from '../components/MediniSarvatobhadraSvg';
+import { MediniYearControl } from '../components/MediniYearControl';
 import {
   MEDINI_TECHNIQUE_REGISTRY,
   type TechniqueTradition,
@@ -116,14 +117,7 @@ export const MediniWesternAndSbcView: React.FC<MediniWesternAndSbcViewProps> = (
           <div className="av-medini-filter-row">
             <label className="av-medini-field-inline">
               <span>{isHi ? 'वर्ष:' : 'Year:'}</span>
-              <input
-                type="number"
-                min={1900}
-                max={2100}
-                value={year}
-                onChange={(e) => setYear(Math.min(2100, Math.max(1900, Number(e.target.value) || 2026)))}
-                style={{ width: 84, padding: '6px 8px', borderRadius: 8, border: '1px solid var(--border, #cbd5e1)' }}
-              />
+              <MediniYearControl year={year} onChangeYear={setYear} isHi={isHi} />
             </label>
             <label className="av-medini-field-inline">
               <span>{isHi ? 'Ingress:' : 'Ingress:'}</span>

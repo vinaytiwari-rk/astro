@@ -8,6 +8,7 @@ import {
   computeYearlySankrantis,
 } from '../astronomy/mediniCalculationEngine';
 import { MediniChartConsole } from '../components/MediniChartConsole';
+import { MediniYearControl } from '../components/MediniYearControl';
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
 import type { CountryChartCandidate, MediniSettings } from '../types';
 
@@ -80,24 +81,10 @@ export const MediniPlanetaryCyclesView: React.FC<MediniPlanetaryCyclesViewProps>
           </div>
 
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <button type="button" className="av-medini-pill" onClick={() => setYear((y) => Math.max(1900, y - 1))}>
-              ← {year - 1}
-            </button>
-            <label style={{ fontSize: '12px', fontWeight: 700 }}>
+            <label style={{ fontSize: '12px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               {isHi ? 'वर्ष:' : 'Year:'}{' '}
-              <input
-                type="number"
-                min={1900}
-                max={2100}
-                value={year}
-                onChange={(e) => setYear(Number(e.target.value) || 2026)}
-                className="av-medini-input"
-                style={{ width: '90px' }}
-              />
+              <MediniYearControl year={year} onChangeYear={setYear} isHi={isHi} />
             </label>
-            <button type="button" className="av-medini-pill" onClick={() => setYear((y) => Math.min(2100, y + 1))}>
-              {year + 1} →
-            </button>
             <span className="av-medini-pill is-active" style={{ fontSize: '11px' }}>
               Cycle #{samvatsara.samvatsaraIndex + 1} / 60
             </span>

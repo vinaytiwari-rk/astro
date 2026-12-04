@@ -3,6 +3,7 @@ import { Globe, Printer } from 'lucide-react';
 import { trPlanetShort, trSign } from '../../i18n/translations';
 import { VedicChartSvg, type ChartBadgeItem } from '../../components/VedicChartSvg';
 import { triggerAppPrint } from '../../utils/printHelper';
+import { MediniYearControl } from './MediniYearControl';
 import {
   buildMediniChart,
   MEDINI_CHART_DEFINITIONS,
@@ -131,16 +132,7 @@ export const MediniChartConsole: React.FC<MediniChartConsoleProps> = ({
         </select>
 
         {chartKind !== 'country_chart' && (
-          <input
-            aria-label="Reference Year"
-            type="number"
-            min={1900}
-            max={2100}
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value) || 2026)}
-            className="av-medini-input"
-            style={{ width: '96px' }}
-          />
+          <MediniYearControl year={year} onChangeYear={setYear} isHi={isHi} />
         )}
 
         {chartKind === 'monthly_sankranti' && (

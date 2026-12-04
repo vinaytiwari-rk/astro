@@ -8,6 +8,7 @@ import {
   KOORMA_GEO_ANCHORS,
   type KoormaMode,
 } from '../classical/koormaAndSudarshanaEngine';
+import { MediniYearControl } from '../components/MediniYearControl';
 import type { MediniSettings } from '../types';
 
 export interface MediniKoormaSudarshanaViewProps {
@@ -144,14 +145,7 @@ export const MediniKoormaSudarshanaView: React.FC<MediniKoormaSudarshanaViewProp
 
             <label className="av-medini-field-inline">
               <span>{isHi ? 'वर्ष:' : 'Year:'}</span>
-              <input
-                type="number"
-                min={1900}
-                max={2100}
-                value={year}
-                onChange={(e) => setYear(Math.min(2100, Math.max(1900, Number(e.target.value) || 2026)))}
-                style={{ width: 82, padding: '6px 8px', borderRadius: 8, border: '1px solid var(--border, #cbd5e1)' }}
-              />
+              <MediniYearControl year={year} onChangeYear={setYear} isHi={isHi} />
             </label>
           </div>
         </div>

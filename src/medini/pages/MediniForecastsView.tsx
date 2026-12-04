@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Calendar, CheckCircle2, FileText, GitBranch, Lock, ShieldCheck } from 'lucide-react';
 import { loadHistoricalEvents } from '../events/historicalEventStore';
 import { generateStructuredForecastDraft } from '../forecasts/mediniForecastEngine';
+import { MediniYearControl } from '../components/MediniYearControl';
 import {
   createForecastRevision,
   loadPublishedForecasts,
@@ -165,15 +166,9 @@ export const MediniForecastsView: React.FC<MediniForecastsViewProps> = ({
 
           <label style={{ fontSize: '12px', fontWeight: 600 }}>
             {isHi ? 'वर्ष:' : 'Year:'}
-            <input
-              type="number"
-              className="av-medini-input"
-              style={{ display: 'block', marginTop: '4px', width: '92px' }}
-              min={1950}
-              max={2050}
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value) || 2026)}
-            />
+            <div style={{ marginTop: '4px' }}>
+              <MediniYearControl year={year} onChangeYear={setYear} isHi={isHi} />
+            </div>
           </label>
 
           {reportType === 'monthly_sankranti' && (

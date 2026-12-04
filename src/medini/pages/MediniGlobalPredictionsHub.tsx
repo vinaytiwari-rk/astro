@@ -10,6 +10,7 @@ import { evaluateMediniBookRulebook } from '../classical/mediniBookRulebookEngin
 import { computeLiveSkyRadar } from '../classical/liveSkyRadarEngine';
 import { computeSarvatobhadraReport } from '../classical/sarvatobhadraEngine';
 import { computeMundaneAstrocartography, computeOuterPlanetCycles } from '../western/westernMundaneEngine';
+import { MediniYearControl } from '../components/MediniYearControl';
 import type { MediniSettings } from '../types';
 
 export interface MediniGlobalPredictionsHubProps {
@@ -50,7 +51,15 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
       : 'IN'
   );
 
-  const nowMs = useMemo(() => Date.now(), []);
+  const [targetYear, setTargetYear] = useState<number>(
+    () => settings.referenceEpochYear || new Date().getUTCFullYear()
+  );
+
+  const nowMs = useMemo(() => {
+    const now = new Date();
+    if (targetYear === now.getUTCFullYear()) return now.getTime();
+    return Date.UTC(targetYear, now.getUTCMonth(), now.getUTCDate(), 6, 0, 0);
+  }, [targetYear]);
 
   const sharedContext = useMemo(() => {
     const sbcReport = computeSarvatobhadraReport({
@@ -164,6 +173,11 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
               <option value="monthly">{isHi ? 'मासिक भविष्यफल (This Month)' : 'Monthly Forecast (This Month)'}</option>
               <option value="annual">{isHi ? 'वार्षिक भविष्यफल (Annual)' : 'Annual Forecast (Full Year)'}</option>
             </select>
+          </label>
+
+          <label className="av-medini-field-inline">
+            <span style={{ fontWeight: 700 }}>{isHi ? 'वर्ष:' : 'Year:'}</span>
+            <MediniYearControl year={targetYear} onChangeYear={setTargetYear} isHi={isHi} />
           </label>
 
           <div className="av-medini-actions-row">
