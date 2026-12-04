@@ -860,7 +860,21 @@ export const RSS_FEED_CATALOG: ReadonlyArray<{ id: string; labelEn: string; labe
   { id: 'ndma_sachet', labelEn: 'NDMA Sachet India CAP Alerts RSS', labelHi: 'NDMA सचेत भारत आपदा व मौसम अलर्ट RSS', defaultTier: 'level_3_officially_confirmed', trustTier: 'official_agency' },
   { id: 'pib_india', labelEn: 'PIB India Official Press Releases RSS', labelHi: 'PIB भारत सरकार आधिकारिक RSS', defaultTier: 'level_3_officially_confirmed', trustTier: 'official_agency' },
   { id: 'usgs_atom', labelEn: 'USGS M4.5+ Real-Time Quakes Atom', labelHi: 'USGS भूकंप रियल-टाइम Atom', defaultTier: 'level_3_officially_confirmed', trustTier: 'scientific_telemetry' },
+  { id: 'wto_latest', labelEn: 'WTO Global Trade & Tariff News RSS', labelHi: 'WTO वैश्विक व्यापार समाचार RSS', defaultTier: 'level_3_officially_confirmed', trustTier: 'official_agency' },
+  { id: 'the_hindu_national', labelEn: 'The Hindu National RSS', labelHi: 'द हिंदू राष्ट्रीय RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'the_hindu_international', labelEn: 'The Hindu International RSS', labelHi: 'द हिंदू अंतरराष्ट्रीय RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'the_hindu_economy', labelEn: 'The Hindu Economy & Markets RSS', labelHi: 'द हिंदू अर्थव्यवस्था व बाज़ार RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'the_hindu_agri', labelEn: 'The Hindu Agri-Business RSS', labelHi: 'द हिंदू कृषि-व्यवसाय RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'toi_india', labelEn: 'Times of India National RSS', labelHi: 'टाइम्स ऑफ इंडिया राष्ट्रीय RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'toi_business', labelEn: 'Times of India Business RSS', labelHi: 'टाइम्स ऑफ इंडिया व्यापार RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'ndtv_india', labelEn: 'NDTV India News RSS', labelHi: 'NDTV भारत समाचार RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'ndtv_khabar', labelEn: 'NDTV Khabar Hindi RSS', labelHi: 'NDTV खबर हिंदी RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'ndtv_profit', labelEn: 'NDTV Profit Economy RSS', labelHi: 'NDTV प्रॉफिट अर्थव्यवस्था RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
   { id: 'ndtv_world', labelEn: 'NDTV World News RSS', labelHi: 'NDTV विश्व समाचार RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'nyt_world', labelEn: 'NYTimes World News RSS', labelHi: 'NYTimes विश्व समाचार RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'nyt_asiapacific', labelEn: 'NYTimes Asia-Pacific RSS', labelHi: 'NYTimes एशिया-प्रशांत RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'bhaskar_4587', labelEn: 'Dainik Bhaskar National Hindi RSS', labelHi: 'दैनिक भास्कर राष्ट्रीय हिंदी RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
+  { id: 'google_news_in', labelEn: 'Google News India RSS', labelHi: 'गूगल न्यूज़ भारत RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
   { id: 'bbc_world', labelEn: 'BBC World Breaking News RSS', labelHi: 'BBC विश्व समाचार RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
   { id: 'frontpage_ink', labelEn: 'Frontpage.ink Global News RSS', labelHi: 'Frontpage.ink वैश्विक समाचार RSS', defaultTier: 'level_1_detected', trustTier: 'wire_aggregator' },
 ];
@@ -925,31 +939,55 @@ export function normalizeRssFeedItemsToGlobalEvents(
 }
 
 export async function fetchRealtimeRssFeeds(
-  feedIds: string[] = ['ndma_sachet', 'pib_india', 'usgs_atom', 'ndtv_world', 'bbc_world', 'frontpage_ink']
+  feedIds: string[] = [
+    'ndma_sachet',
+    'pib_india',
+    'usgs_atom',
+    'wto_latest',
+    'the_hindu_national',
+    'the_hindu_economy',
+    'toi_india',
+    'ndtv_india',
+    'ndtv_khabar',
+    'nyt_world',
+    'bhaskar_4587',
+    'google_news_in',
+    'bbc_world',
+  ]
 ): Promise<LiveConnectorFetchResult> {
   const startedMs = Date.now();
   const detectedAtUtc = new Date().toISOString();
   const collected: GlobalIntelligenceEventRecord[] = [];
   let okFeeds = 0;
 
-  for (const feedId of feedIds) {
-    try {
+  const results = await Promise.allSettled(
+    feedIds.map(async (feedId) => {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8000);
-      const res = await fetch(`/api/medini/providers?provider=rss&feed=${encodeURIComponent(feedId)}`, {
-        headers: { Accept: 'application/json' },
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
-      if (!res.ok) continue;
-      const json = (await res.json()) as { payload?: { items?: RawRssParsedItem[] } };
-      const items = json?.payload?.items;
-      if (Array.isArray(items) && items.length > 0) {
-        okFeeds += 1;
-        collected.push(...normalizeRssFeedItemsToGlobalEvents(feedId, items, detectedAtUtc));
+      try {
+        const res = await fetch(`/api/medini/providers?provider=rss&feed=${encodeURIComponent(feedId)}`, {
+          headers: { Accept: 'application/json' },
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        if (!res.ok) return [];
+        const json = (await res.json()) as { payload?: { items?: RawRssParsedItem[] } };
+        const items = json?.payload?.items;
+        if (Array.isArray(items) && items.length > 0) {
+          return normalizeRssFeedItemsToGlobalEvents(feedId, items, detectedAtUtc);
+        }
+        return [];
+      } catch {
+        clearTimeout(timer);
+        return [];
       }
-    } catch {
-      // Skip unreachable feed gracefully
+    })
+  );
+
+  for (const r of results) {
+    if (r.status === 'fulfilled' && r.value.length > 0) {
+      okFeeds += 1;
+      collected.push(...r.value);
     }
   }
 

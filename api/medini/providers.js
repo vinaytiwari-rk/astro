@@ -37,6 +37,234 @@ const ALLOWLISTED_RSS_FEEDS = {
     label: 'NDTV India News RSS',
     url: 'https://feeds.feedburner.com/ndtvnews-india-news',
   },
+  the_hindu_international: {
+    label: 'The Hindu International RSS',
+    url: 'https://www.thehindu.com/news/international/feeder/default.rss',
+  },
+  the_hindu_states: {
+    label: 'The Hindu States RSS',
+    url: 'https://www.thehindu.com/news/states/feeder/default.rss',
+  },
+  the_hindu_cities: {
+    label: 'The Hindu Cities RSS',
+    url: 'https://www.thehindu.com/news/cities/feeder/default.rss',
+  },
+  the_hindu_agri: {
+    label: 'The Hindu Agri-Business RSS',
+    url: 'https://www.thehindu.com/business/agri-business/feeder/default.rss',
+  },
+  the_hindu_industry: {
+    label: 'The Hindu Industry RSS',
+    url: 'https://www.thehindu.com/business/Industry/feeder/default.rss',
+  },
+  the_hindu_economy: {
+    label: 'The Hindu Economy RSS',
+    url: 'https://www.thehindu.com/business/Economy/feeder/default.rss',
+  },
+  the_hindu_markets: {
+    label: 'The Hindu Markets RSS',
+    url: 'https://www.thehindu.com/business/markets/feeder/default.rss',
+  },
+  the_hindu_budget: {
+    label: 'The Hindu Budget RSS',
+    url: 'https://www.thehindu.com/business/budget/feeder/default.rss',
+  },
+  toi_top: {
+    label: 'Times of India Top Stories RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeedstopstories.cms',
+  },
+  toi_recent: {
+    label: 'Times of India Most Recent RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeedmostrecent.cms',
+  },
+  toi_india: {
+    label: 'Times of India National RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms',
+  },
+  toi_business: {
+    label: 'Times of India Business RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/1898055.cms',
+  },
+  toi_us: {
+    label: 'Times of India US RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds_us/72258322.cms',
+  },
+  toi_env: {
+    label: 'Times of India Environment & Science RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/2647163.cms',
+  },
+  toi_edu: {
+    label: 'Times of India Education RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/54829575.cms',
+  },
+  toi_sports: {
+    label: 'Times of India Sports RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/4719148.cms',
+  },
+  toi_nri: {
+    label: 'Times of India NRI / Global RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/65857041.cms',
+  },
+  toi_mumbai: {
+    label: 'Times of India Mumbai RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/-2128839596.cms',
+  },
+  toi_delhi: {
+    label: 'Times of India Delhi RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/-2128838597.cms',
+  },
+  toi_bengaluru: {
+    label: 'Times of India Bengaluru RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/8021716.cms',
+  },
+  toi_chennai: {
+    label: 'Times of India Chennai RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/6547154.cms',
+  },
+  toi_kolkata: {
+    label: 'Times of India Kolkata RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/30359534.cms',
+  },
+  toi_hyderabad: {
+    label: 'Times of India Hyderabad RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/2177298.cms',
+  },
+  toi_ahmedabad: {
+    label: 'Times of India Ahmedabad RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/1898272.cms',
+  },
+  toi_lucknow: {
+    label: 'Times of India Lucknow RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/3907412.cms',
+  },
+  toi_pune: {
+    label: 'Times of India Pune RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/30359486.cms',
+  },
+  toi_jaipur: {
+    label: 'Times of India Jaipur RSS',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/1898274.cms',
+  },
+  ndtv_latest: {
+    label: 'NDTV Latest News RSS',
+    url: 'https://feeds.feedburner.com/ndtvnews-latest',
+  },
+  ndtv_khabar: {
+    label: 'NDTV Khabar (Hindi) RSS',
+    url: 'https://feeds.feedburner.com/ndtvkhabar-latest',
+  },
+  ndtv_south: {
+    label: 'NDTV South India RSS',
+    url: 'https://feeds.feedburner.com/ndtvnews-south',
+  },
+  ndtv_profit: {
+    label: 'NDTV Profit Markets & Economy RSS',
+    url: 'https://feeds.feedburner.com/ndtvprofit-latest',
+  },
+  ndtv_cooks: {
+    label: 'NDTV Lifestyle RSS',
+    url: 'https://feeds.feedburner.com/ndtvcooks-latest',
+  },
+  nyt_world: {
+    label: 'NYTimes World RSS',
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml',
+  },
+  nyt_africa: {
+    label: 'NYTimes Africa RSS',
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/Africa.xml',
+  },
+  nyt_americas: {
+    label: 'NYTimes Americas RSS',
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/Americas.xml',
+  },
+  nyt_asiapacific: {
+    label: 'NYTimes Asia-Pacific RSS',
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/AsiaPacific.xml',
+  },
+  nyt_europe: {
+    label: 'NYTimes Europe RSS',
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/Europe.xml',
+  },
+  nyt_middleeast: {
+    label: 'NYTimes Middle East RSS',
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/MiddleEast.xml',
+  },
+  bhaskar_4587: {
+    label: 'Dainik Bhaskar National RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-4587.xml',
+  },
+  bhaskar_1051: {
+    label: 'Dainik Bhaskar India / Politics RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-1051.xml',
+  },
+  bhaskar_1061: {
+    label: 'Dainik Bhaskar Top Stories RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-1061.xml',
+  },
+  bhaskar_1125: {
+    label: 'Dainik Bhaskar International RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-1125.xml',
+  },
+  bhaskar_2314: {
+    label: 'Dainik Bhaskar Business RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-2314.xml',
+  },
+  bhaskar_12084: {
+    label: 'Dainik Bhaskar Category 12084 RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-12084.xml',
+  },
+  bhaskar_11649: {
+    label: 'Dainik Bhaskar Category 11649 RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-11649.xml',
+  },
+  bhaskar_1743: {
+    label: 'Dainik Bhaskar State 1743 RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-1743.xml',
+  },
+  bhaskar_3682: {
+    label: 'Dainik Bhaskar State 3682 RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-3682.xml',
+  },
+  bhaskar_2318: {
+    label: 'Dainik Bhaskar State 2318 RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-2318.xml',
+  },
+  bhaskar_7140: {
+    label: 'Dainik Bhaskar State 7140 RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-7140.xml',
+  },
+  bhaskar_1742: {
+    label: 'Dainik Bhaskar State 1742 RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-1742.xml',
+  },
+  bhaskar_1741: {
+    label: 'Dainik Bhaskar State 1741 RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-1741.xml',
+  },
+  bhaskar_3679: {
+    label: 'Dainik Bhaskar State 3679 RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-3679.xml',
+  },
+  bhaskar_2052: {
+    label: 'Dainik Bhaskar State 2052 RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-2052.xml',
+  },
+  bhaskar_1739: {
+    label: 'Dainik Bhaskar State 1739 RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-1739.xml',
+  },
+  bhaskar_1740: {
+    label: 'Dainik Bhaskar State 1740 RSS',
+    url: 'https://www.bhaskar.com/rss-v1--category-1740.xml',
+  },
+  google_news_in: {
+    label: 'Google News India Top Stories RSS',
+    url: 'https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en',
+  },
+  wto_latest: {
+    label: 'World Trade Organization (WTO) Latest News RSS',
+    url: 'https://www.wto.org/library/rss/latest_news_e.xml',
+  },
 };
 
 function stripXmlCdataAndTags(raw) {

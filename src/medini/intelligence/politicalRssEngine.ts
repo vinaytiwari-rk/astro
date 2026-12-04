@@ -54,15 +54,57 @@ export const POLITICAL_RSS_FEEDS: ReadonlyArray<{
     trustTier: 'wire_aggregator',
   },
   {
-    feedId: 'indian_express_politics',
-    labelEn: 'The Indian Express Political Pulse',
-    labelHi: 'इंडियन एक्सप्रेस पॉलिटिकल पल्स',
+    feedId: 'the_hindu_international',
+    labelEn: 'The Hindu International',
+    labelHi: 'द हिंदू अंतरराष्ट्रीय',
+    trustTier: 'wire_aggregator',
+  },
+  {
+    feedId: 'the_hindu_states',
+    labelEn: 'The Hindu States Politics',
+    labelHi: 'द हिंदू राज्य राजनीति',
+    trustTier: 'wire_aggregator',
+  },
+  {
+    feedId: 'toi_india',
+    labelEn: 'Times of India National',
+    labelHi: 'टाइम्स ऑफ इंडिया राष्ट्रीय',
     trustTier: 'wire_aggregator',
   },
   {
     feedId: 'ndtv_india',
     labelEn: 'NDTV India News',
     labelHi: 'NDTV भारत समाचार',
+    trustTier: 'wire_aggregator',
+  },
+  {
+    feedId: 'ndtv_khabar',
+    labelEn: 'NDTV Khabar (Hindi)',
+    labelHi: 'NDTV खबर (हिंदी)',
+    trustTier: 'wire_aggregator',
+  },
+  {
+    feedId: 'bhaskar_4587',
+    labelEn: 'Dainik Bhaskar National (Hindi)',
+    labelHi: 'दैनिक भास्कर राष्ट्रीय (हिंदी)',
+    trustTier: 'wire_aggregator',
+  },
+  {
+    feedId: 'bhaskar_1051',
+    labelEn: 'Dainik Bhaskar Politics (Hindi)',
+    labelHi: 'दैनिक भास्कर राजनीति (हिंदी)',
+    trustTier: 'wire_aggregator',
+  },
+  {
+    feedId: 'google_news_in',
+    labelEn: 'Google News India',
+    labelHi: 'गूगल न्यूज़ भारत',
+    trustTier: 'wire_aggregator',
+  },
+  {
+    feedId: 'nyt_world',
+    labelEn: 'NYTimes World Politics',
+    labelHi: 'NYTimes विश्व राजनीति',
     trustTier: 'wire_aggregator',
   },
   {
@@ -75,19 +117,19 @@ export const POLITICAL_RSS_FEEDS: ReadonlyArray<{
 
 export function classifyPoliticalDecisionCategory(text: string): PoliticalDecisionCategory {
   const t = text.toLowerCase();
-  if (/(supreme court|high court|election commission|eci|verdict|bail|notice|disqualif|floor test)/.test(t)) {
+  if (/(supreme court|high court|election commission|eci|verdict|bail|notice|disqualif|floor test|सुप्रीम कोर्ट|हाई कोर्ट|चुनाव आयोग|फैसला|जमानत)/.test(t)) {
     return 'judicial_ec_action';
   }
-  if (/(bill|parliament|lok sabha|rajya sabha|cabinet|ordinance|policy|budget|gst|amendment|act|scheme)/.test(t)) {
+  if (/(bill|parliament|lok sabha|rajya sabha|cabinet|ordinance|policy|budget|gst|amendment|act|scheme|संसद|लोकसभा|राज्यसभा|कैबिनेट|विधेयक|बजट|नीति|अध्यादेश)/.test(t)) {
     return 'policy_bill';
   }
-  if (/(alliance|coalition|seat-sharing|seat sharing|split|merger|india bloc|nda|tie-up)/.test(t)) {
+  if (/(alliance|coalition|seat-sharing|seat sharing|split|merger|india bloc|nda|tie-up|गठबंधन|सीट बंटवारा|विभाजन|विलय)/.test(t)) {
     return 'alliance_split';
   }
-  if (/(resign|resignation|appoint|swearing-in|oath|portfolio|minister|governor|speaker|expelled)/.test(t)) {
+  if (/(resign|resignation|appoint|swearing-in|oath|portfolio|minister|governor|speaker|expelled|इस्तीफा|शपथ|नियुक्ति|मंत्रिमंडल|राज्यपाल)/.test(t)) {
     return 'appointment_resignation';
   }
-  if (/(election|poll|manifesto|campaign|candidate|constituency|bypoll|voting|ballot)/.test(t)) {
+  if (/(election|poll|manifesto|campaign|candidate|constituency|bypoll|voting|ballot|चुनाव|मतदान|प्रचार|उम्मीदवार|घोषणापत्र)/.test(t)) {
     return 'election_campaign';
   }
   return 'general_politics';
@@ -137,7 +179,7 @@ export function matchPoliticalEntities(
 
 function isPoliticsRelevant(text: string, matchedPartyIds: string[], matchedPersonIds: string[]): boolean {
   if (matchedPartyIds.length > 0 || matchedPersonIds.length > 0) return true;
-  return /(parliament|cabinet|prime minister|chief minister|election|minister|bill|party|opposition|governor|senate|congress|president)/.test(
+  return /(parliament|cabinet|prime minister|chief minister|election|minister|bill|party|opposition|governor|senate|congress|president|संसद|कैबिनेट|प्रधानमंत्री|मुख्यमंत्री|चुनाव|सरकार|मंत्री|भाजपा|कांग्रेस|विपक्ष)/.test(
     text.toLowerCase(),
   );
 }
@@ -243,25 +285,33 @@ export async function fetchPoliticalRssDecisions(
   const collected: PoliticalRssDecision[] = [];
   const errors: Array<{ feedId: string; error: string }> = [];
 
-  for (const feedId of feedIds) {
-    try {
-      const res = await fetch(`/api/medini/providers?provider=rss&feed=${encodeURIComponent(feedId)}`, {
-        headers: { Accept: 'application/json' },
-      });
-      if (!res.ok) {
-        errors.push({ feedId, error: `HTTP ${res.status}` });
-        continue;
+  const settled = await Promise.allSettled(
+    feedIds.map(async (feedId) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(`/api/medini/providers?provider=rss&feed=${encodeURIComponent(feedId)}`, {
+          headers: { Accept: 'application/json' },
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        if (!res.ok) {
+          errors.push({ feedId, error: `HTTP ${res.status}` });
+          return;
+        }
+        const json = (await res.json()) as { payload?: { items?: RawRssParsedItem[] } };
+        const items = json?.payload?.items || [];
+        collected.push(...normalizePoliticalRssItems(feedId, items, parties, persons));
+      } catch (err) {
+        clearTimeout(timer);
+        errors.push({
+          feedId,
+          error: err instanceof Error ? err.message : 'RSS proxy unreachable',
+        });
       }
-      const json = (await res.json()) as { payload?: { items?: RawRssParsedItem[] } };
-      const items = json?.payload?.items || [];
-      collected.push(...normalizePoliticalRssItems(feedId, items, parties, persons));
-    } catch (err) {
-      errors.push({
-        feedId,
-        error: err instanceof Error ? err.message : 'RSS proxy unreachable',
-      });
-    }
-  }
+    }),
+  );
+  void settled;
 
   const existing = loadStoredPoliticalDecisions();
   const merged = persistPoliticalDecisions([...collected, ...existing]);
