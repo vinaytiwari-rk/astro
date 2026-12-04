@@ -9,11 +9,17 @@ import {
   type MediniMomentCalculation,
 } from '../astronomy/mediniCalculationEngine';
 import { evaluateMediniBookRulebook, type MediniBookRulebookReport } from '../classical/mediniBookRulebookEngine';
-import {
-  evaluateMundaneChartDiagnostics,
-  type MundaneChartDiagnosticsReport,
-} from '../classical/mundaneChartDiagnostics';
+import { evaluateMundaneChartDiagnostics, type MundaneChartDiagnosticsReport } from '../classical/mundaneChartDiagnostics';
 import { computeSarvatobhadraReport } from '../classical/sarvatobhadraEngine';
+import {
+  buildEventTimeHorizonForecasts,
+  computeDynamicDepartmentImpacts,
+  computeDynamicGeoImpacts,
+  getPlanetDignityTag,
+  type EventDepartmentImpact,
+  type EventGeoImpact,
+  type EventTimeHorizonForecasts,
+} from './mediniEventHorizonEngine';
 
 export type EventAnalyzerType =
   | 'auto'
@@ -74,6 +80,9 @@ export interface CustomMediniEventReport {
   nearbyEclipses: MediniEclipseRecord[];
   bookRulebook: MediniBookRulebookReport;
   diagnostics: MundaneChartDiagnosticsReport;
+  departments: EventDepartmentImpact[];
+  geoImpacts: EventGeoImpact[];
+  horizons: EventTimeHorizonForecasts;
   overallTone: 'Positive' | 'Mixed' | 'Caution';
   synthesisEn: string;
   synthesisHi: string;
@@ -196,6 +205,15 @@ export function analyzeCustomMediniEvent(input: {
     const signIdx = (snapshot.ascendantSignIndex + idx) % 12;
     const signName = SIGNS[signIdx].name;
     const lord = SIGNS[signIdx].lord;
+    const lordBody = snapshot.planets.find((p) => p.id === lord);
+    const lordDignity = lordBody ? getPlanetDignityTag(lord, lordBody.signIndex) : 'Neutral';
+    const lordLocEn = lordBody
+      ? `Lord ${lord} (${lordDignity}${lordBody.isRetrograde ? ', Retro' : ''}) is in ${lordBody.houseNumber}H (${lordBody.signName}).`
+      : `Lord ${lord} governs ${signName}.`;
+    const lordLocHi = lordBody
+      ? `भावेश ${lord} (${lordDignity}${lordBody.isRetrograde ? ', वक्री' : ''}) ${lordBody.houseNumber}वें भाव (${lordBody.signName}) में हैं।`
+      : `भावेश ${lord} (${signName})।`;
+
     const occupants = snapshot.planets.filter((p) => p.houseNumber === houseNumber).map((p) => p.id);
     const dom = MUNDANE_HOUSES[idx];
     const malCount = occupants.filter((id) => MALEFICS.has(id)).length;
@@ -203,17 +221,17 @@ export function analyzeCustomMediniEvent(input: {
 
     const interpretationEn =
       occupants.length === 0
-        ? `Empty house; results depend on lord ${lord} (${signName}).`
+        ? `Unoccupied ${signName}; ${lordLocEn} Results manifest through ${lord}'s house (${lordBody?.houseNumber || '—'}H).`
         : malCount > benCount
-          ? `Occupied by ${occupants.join(', ')}: heightened activity, pressure, or sudden developments in this sector.`
-          : `Occupied by ${occupants.join(', ')}: constructive or stabilizing influence supporting this domain.`;
+          ? `Occupied by ${occupants.join(', ')} (${malCount} malefic vs ${benCount} benefic): intense pressure, scrutiny, or sudden action in this sector. ${lordLocEn}`
+          : `Occupied by ${occupants.join(', ')} (${benCount} benefic): constructive momentum and institutional support. ${lordLocEn}`;
 
     const interpretationHi =
       occupants.length === 0
-        ? `यह भाव रिक्त है; फल भावेश ${lord} (${signName}) की स्थिति पर निर्भर रहेगा।`
+        ? `रिक्त ${signName}; ${lordLocHi} इस भाव का फल ${lord} के भाव (${lordBody?.houseNumber || '—'}वां) से प्राप्त होगा।`
         : malCount > benCount
-          ? `${occupants.join(', ')} स्थित हैं: इस क्षेत्र में तीव्र गतिविधि, दबाव या आकस्मिक घटनाक्रम के संकेत।`
-          : `${occupants.join(', ')} स्थित हैं: इस क्षेत्र में सहयोगी व संतुलित परिणामों के संकेत।`;
+          ? `${occupants.join(', ')} स्थित हैं: इस क्षेत्र में तीव्र दबाव, समीक्षा या आकस्मिक घटनाक्रम के संकेत। ${lordLocHi}`
+          : `${occupants.join(', ')} स्थित हैं: इस क्षेत्र में सहयोगी व संतुलित परिणामों के संकेत। ${lordLocHi}`;
 
     return {
       houseNumber,
@@ -227,11 +245,13 @@ export function analyzeCustomMediniEvent(input: {
     };
   });
 
+  const SIGN_DIRECTIONS = ['East', 'South', 'West', 'North'];
   const signAnalyses: EventSignAnalysis[] = SIGNS.map((signInfo, signIndex) => {
     const signName = signInfo.name;
     const occupants = snapshot.planets.filter((p) => p.signIndex === signIndex).map((p) => p.id);
     const elementEn = SIGN_ELEMENTS[signIndex % 4];
     const modalityEn = SIGN_MODALITIES[signIndex % 3];
+    const dir = SIGN_DIRECTIONS[signIndex % 4];
     return {
       signIndex,
       signName,
@@ -240,17 +260,18 @@ export function analyzeCustomMediniEvent(input: {
       occupants,
       mundaneFocusEn:
         occupants.length > 0
-          ? `Activated by ${occupants.join(', ')} (${elementEn}, ${modalityEn}).`
-          : `Unoccupied (${elementEn}, ${modalityEn}).`,
+          ? `Ruled by ${signInfo.lord} (${dir} sector) · Activated by ${occupants.join(', ')} (${elementEn}, ${modalityEn}).`
+          : `Ruled by ${signInfo.lord} (${dir} sector) · Unoccupied (${elementEn}, ${modalityEn}).`,
       mundaneFocusHi:
         occupants.length > 0
-          ? `${occupants.join(', ')} द्वारा सक्रिय (${elementEn}, ${modalityEn})।`
-          : `रिक्त राशि (${elementEn}, ${modalityEn})।`,
+          ? `स्वामी ${signInfo.lord} (${dir} दिशा) · ${occupants.join(', ')} द्वारा सक्रिय (${elementEn}, ${modalityEn})।`
+          : `स्वामी ${signInfo.lord} (${dir} दिशा) · रिक्त राशि (${elementEn}, ${modalityEn})।`,
     };
   });
 
   const planetAnalyses: EventPlanetAnalysis[] = snapshot.planets.map((p) => {
     const role = PLANET_ROLES[p.id] || { en: 'General mundane indicator', hi: 'सामान्य मेदिनी संकेतक' };
+    const dignity = getPlanetDignityTag(p.id, p.signIndex);
     return {
       planetId: p.id,
       signName: p.signName,
@@ -259,12 +280,43 @@ export function analyzeCustomMediniEvent(input: {
       pada: p.pada,
       houseNumber: p.houseNumber,
       isRetrograde: p.isRetrograde,
-      mundaneRoleEn: role.en,
-      mundaneRoleHi: role.hi,
+      mundaneRoleEn: `[${dignity}] ${role.en}`,
+      mundaneRoleHi: `[${dignity}] ${role.hi}`,
     };
   });
 
   const diagnostics = evaluateMundaneChartDiagnostics(snapshot, utcMs);
+  const departments = computeDynamicDepartmentImpacts(snapshot, detectedType);
+  const geoImpacts = computeDynamicGeoImpacts({
+    utcMs,
+    latitude: input.latitude,
+    longitude: input.longitude,
+    timezone: input.timezone,
+    offsetMinutes: input.utcOffsetMinutes,
+    ayanamsa: input.ayanamsa,
+    nodeMode: input.nodeMode,
+    sbc,
+  });
+  const horizons = buildEventTimeHorizonForecasts({
+    utcMs,
+    latitude: input.latitude,
+    longitude: input.longitude,
+    timezone: input.timezone,
+    offsetMinutes: input.utcOffsetMinutes,
+    ayanamsa: input.ayanamsa,
+    nodeMode: input.nodeMode,
+    placeName: input.placeName,
+    detectedType,
+    snapshot,
+    samvatsaraNameEn: samvatsara.samvatsaraNameEn,
+    samvatsaraNameHi: samvatsara.samvatsaraNameHi,
+    rajaLord: samvatsara.rajaLord,
+    mantriLord: samvatsara.mantriLord,
+    nearbyEclipses,
+    diagnostics,
+    geoImpacts,
+    departments,
+  });
 
   const techniquesAppliedEn: string[] = [
     `Event Lagna: ${snapshot.ascendantSignName} (${snapshot.ascendantDms}) at ${input.placeName}`,
@@ -324,6 +376,9 @@ export function analyzeCustomMediniEvent(input: {
     nearbyEclipses,
     bookRulebook,
     diagnostics,
+    departments,
+    geoImpacts,
+    horizons,
     overallTone,
     synthesisEn,
     synthesisHi,

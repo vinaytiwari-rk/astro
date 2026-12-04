@@ -134,4 +134,37 @@ describe('Mundane Chart Diagnostics, Dasha-Chiddra & Verified Presets', () => {
     expect(ids.has('hist-av-2025-ai171-ahmedabad')).toBe(true);
     expect(ids.has('hist-av-1996-charkhi-dadri')).toBe(true);
   });
+
+  it('generates dynamic Daily/Weekly/Monthly/Yearly horizons, States/Cities, and Departments in Event Analyzer', () => {
+    const res = analyzeCustomMediniEvent({
+      eventType: 'auto',
+      dateIso: '2026-11-30',
+      timeHms: '11:00:00',
+      placeName: 'New Delhi',
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'Asia/Kolkata',
+      utcOffsetMinutes: 330,
+      description: 'Parliament winter session delimitation bill and farmer policy debate',
+      ayanamsa: 'lahiri',
+      nodeMode: 'true',
+    });
+
+    const words = (s: string) => s.trim().split(/\s+/).length;
+    const dCount = words(res.horizons.dailyEn);
+    const wCount = words(res.horizons.weeklyEn);
+    const mCount = words(res.horizons.monthlyEn);
+    const yCount = words(res.horizons.yearlyEn);
+
+    expect(Math.abs(dCount - wCount)).toBeLessThanOrEqual(45);
+    expect(mCount).toBeGreaterThan(wCount);
+    expect(yCount).toBeGreaterThan(mCount);
+
+    expect(res.geoImpacts.length).toBeGreaterThanOrEqual(3);
+    expect(res.geoImpacts[0].statesAndCitiesEn.length).toBeGreaterThan(5);
+    expect(res.departments.length).toBeGreaterThanOrEqual(4);
+    expect(res.departments[0].divisionEn.length).toBeGreaterThan(5);
+    expect(res.houseAnalyses[0].interpretationEn).toContain('Lord ');
+    expect(res.planetAnalyses[0].mundaneRoleEn).toMatch(/^\[(Exalted|Own Sign|Debilitated|Neutral)\]/);
+  });
 });
