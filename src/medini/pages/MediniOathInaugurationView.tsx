@@ -1,11 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Award, Clock, Layers, ShieldAlert } from 'lucide-react';
+import { Award, Clock, Edit3, Layers, Plus, ShieldAlert, Trash2 } from 'lucide-react';
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
 import { COUNTRY_CHARTS_CATALOG } from '../geography/countryChartsCatalog';
 import {
   computeNationalVimshottariTimeline,
+  deleteOathPreset,
   evaluateOathOrInaugurationChart,
-  OATH_INAUGURATION_PRESETS,
+  loadAllOathPresets,
+  upsertOathPreset,
+  type OathPresetRecord,
 } from '../classical/oathAndInaugurationEngine';
 import type { MediniSettings } from '../types';
 
@@ -18,17 +21,29 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
   settings,
   isHi,
 }) => {
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(OATH_INAUGURATION_PRESETS[0].id);
+  const [presets, setPresets] = useState<OathPresetRecord[]>(() => loadAllOathPresets());
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(() => loadAllOathPresets()[0]?.id || 'in-pm-oath-2024');
   const activePreset = useMemo(
-    () => OATH_INAUGURATION_PRESETS.find((p) => p.id === selectedPresetId) || OATH_INAUGURATION_PRESETS[0],
-    [selectedPresetId]
+    () => presets.find((p) => p.id === selectedPresetId) || presets[0],
+    [presets, selectedPresetId]
   );
 
-  const [dateIso, setDateIso] = useState<string>(activePreset.eventDateIso);
-  const [timeHms, setTimeHms] = useState<string>(activePreset.localTimeHms);
-  const [offsetMin, setOffsetMin] = useState<number>(activePreset.utcOffsetMinutes);
-  const [lat, setLat] = useState<number>(activePreset.latitude);
-  const [lon, setLon] = useState<number>(activePreset.longitude);
+  const [showForm, setShowForm] = useState<boolean>(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formTitle, setFormTitle] = useState<string>('');
+  const [formLocation, setFormLocation] = useState<string>('New Delhi');
+  const [formDate, setFormDate] = useState<string>('2024-06-09');
+  const [formTime, setFormTime] = useState<string>('12:00:00');
+  const [formLat, setFormLat] = useState<string>('28.6139');
+  const [formLon, setFormLon] = useState<string>('77.209');
+  const [formOffset, setFormOffset] = useState<string>('330');
+  const [formNotes, setFormNotes] = useState<string>('');
+
+  const [dateIso, setDateIso] = useState<string>(activePreset?.eventDateIso || '2024-06-09');
+  const [timeHms, setTimeHms] = useState<string>(activePreset?.localTimeHms || '19:15:00');
+  const [offsetMin, setOffsetMin] = useState<number>(activePreset?.utcOffsetMinutes ?? 330);
+  const [lat, setLat] = useState<number>(activePreset?.latitude ?? 28.6139);
+  const [lon, setLon] = useState<number>(activePreset?.longitude ?? 77.209);
 
   const selectedCountry = useMemo(
     () => MEDINI_COUNTRIES.find((c) => c.countryId === settings.selectedCountryId) || MEDINI_COUNTRIES[0],
@@ -42,15 +57,76 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
 
   const nationalFoundationUtcIso = `${primaryCountryChart.eventDateIso}T${primaryCountryChart.localTimeHms || '00:00:00'}Z`;
 
-  const applyPreset = (id: string) => {
+  const applyPreset = (id: string, list: OathPresetRecord[] = presets) => {
     setSelectedPresetId(id);
-    const p = OATH_INAUGURATION_PRESETS.find((item) => item.id === id);
+    const p = list.find((item) => item.id === id);
     if (p) {
       setDateIso(p.eventDateIso);
       setTimeHms(p.localTimeHms);
       setOffsetMin(p.utcOffsetMinutes);
       setLat(p.latitude);
       setLon(p.longitude);
+    }
+  };
+
+  const openNewOathForm = () => {
+    setEditingId(null);
+    setFormTitle('');
+    setFormLocation('New Delhi');
+    setFormDate(dateIso);
+    setFormTime(timeHms);
+    setFormLat(String(lat));
+    setFormLon(String(lon));
+    setFormOffset(String(offsetMin));
+    setFormNotes('');
+    setShowForm(true);
+  };
+
+  const openEditOathForm = (p: OathPresetRecord) => {
+    setEditingId(p.id);
+    setFormTitle(p.roleTitleEn);
+    setFormLocation(p.locationName);
+    setFormDate(p.eventDateIso);
+    setFormTime(p.localTimeHms);
+    setFormLat(String(p.latitude));
+    setFormLon(String(p.longitude));
+    setFormOffset(String(p.utcOffsetMinutes));
+    setFormNotes(p.notesEn);
+    setShowForm(true);
+  };
+
+  const handleSaveOath = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formTitle.trim()) return;
+    const id = editingId || `custom-oath-${Date.now()}`;
+    const existing = editingId ? presets.find((x) => x.id === editingId) : undefined;
+    const normalizedTime = formTime.length === 5 ? `${formTime}:00` : formTime || '12:00:00';
+    const nextList = upsertOathPreset({
+      id,
+      countryId: existing?.countryId || settings.selectedCountryId || 'IN',
+      roleTitleEn: formTitle.trim(),
+      roleTitleHi: existing && existing.roleTitleEn === formTitle.trim() ? existing.roleTitleHi : formTitle.trim(),
+      eventDateIso: formDate,
+      localTimeHms: normalizedTime,
+      utcOffsetMinutes: parseInt(formOffset, 10) || 0,
+      timezone: existing?.timezone || 'Asia/Kolkata',
+      latitude: parseFloat(formLat) || 28.6139,
+      longitude: parseFloat(formLon) || 77.209,
+      locationName: formLocation.trim() || 'New Delhi',
+      sourceReliability: existing?.sourceReliability || 'official_gazette_recorded',
+      notesEn: formNotes.trim() || 'User-recorded Oath / Institutional Inauguration chart.',
+    });
+    setPresets(nextList);
+    applyPreset(id, nextList);
+    setShowForm(false);
+    setEditingId(null);
+  };
+
+  const handleDeleteOath = (id: string) => {
+    const nextList = deleteOathPreset(id);
+    setPresets(nextList);
+    if (selectedPresetId === id && nextList[0]) {
+      applyPreset(nextList[0].id, nextList);
     }
   };
 
@@ -108,13 +184,28 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
           <label className="av-medini-field-inline">
             <span>{isHi ? 'प्रमुख उदाहरण:' : 'Preset:'}</span>
             <select value={selectedPresetId} onChange={(e) => applyPreset(e.target.value)}>
-              {OATH_INAUGURATION_PRESETS.map((p) => (
+              {presets.map((p) => (
                 <option key={p.id} value={p.id}>
                   {isHi ? p.roleTitleHi : p.roleTitleEn}
                 </option>
               ))}
             </select>
           </label>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button type="button" className="av-medini-pill" onClick={openNewOathForm}>
+              <Plus size={12} /> {isHi ? 'नया जोड़ें' : 'Add Oath / Institution'}
+            </button>
+            {activePreset && (
+              <>
+                <button type="button" className="av-medini-pill" onClick={() => openEditOathForm(activePreset)}>
+                  <Edit3 size={12} /> {isHi ? 'संपादित' : 'Edit'}
+                </button>
+                <button type="button" className="av-medini-pill" style={{ color: '#fca5a5' }} onClick={() => handleDeleteOath(activePreset.id)}>
+                  <Trash2 size={12} /> {isHi ? 'हटाएँ' : 'Delete'}
+                </button>
+              </>
+            )}
+          </div>
 
           <label className="av-medini-field-inline">
             <span>{isHi ? 'दिनांक:' : 'Date:'}</span>
@@ -137,6 +228,23 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
             />
           </label>
         </div>
+
+        {showForm && (
+          <form onSubmit={handleSaveOath} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginTop: 10, padding: 10, borderRadius: 8, background: 'rgba(15,23,42,0.3)' }}>
+            <input className="av-medini-input" required placeholder={isHi ? 'शीर्षक (जैसे संसद / शपथ)' : 'Title (Oath / Institution)'} value={formTitle} onChange={(e) => setFormTitle(e.target.value)} />
+            <input className="av-medini-input" placeholder={isHi ? 'स्थान' : 'Location Name'} value={formLocation} onChange={(e) => setFormLocation(e.target.value)} />
+            <input className="av-medini-input" type="date" value={formDate} onChange={(e) => setFormDate(e.target.value)} />
+            <input className="av-medini-input" type="time" step="1" value={formTime} onChange={(e) => setFormTime(e.target.value)} />
+            <input className="av-medini-input" placeholder="Lat (e.g. 28.61)" value={formLat} onChange={(e) => setFormLat(e.target.value)} />
+            <input className="av-medini-input" placeholder="Lon (e.g. 77.21)" value={formLon} onChange={(e) => setFormLon(e.target.value)} />
+            <input className="av-medini-input" placeholder="UTC Offset Min (330)" value={formOffset} onChange={(e) => setFormOffset(e.target.value)} />
+            <input className="av-medini-input" placeholder={isHi ? 'टिप्पणी' : 'Notes'} value={formNotes} onChange={(e) => setFormNotes(e.target.value)} />
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button type="submit" className="av-medini-btn-primary">{editingId ? (isHi ? 'अपडेट' : 'Update') : (isHi ? 'सहेजें' : 'Save')}</button>
+              <button type="button" className="av-medini-pill" onClick={() => setShowForm(false)}>{isHi ? 'रद्द' : 'Cancel'}</button>
+            </div>
+          </form>
+        )}
 
         <div className="av-medini-kpi-grid" style={{ marginTop: 12 }}>
           <div className="av-medini-kpi">

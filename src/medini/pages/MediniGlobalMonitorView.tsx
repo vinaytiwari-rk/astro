@@ -145,6 +145,7 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
   const [regionFilter, setRegionFilter] = useState<'all' | 'IN' | 'selected'>('all');
   const [selectedEventId, setSelectedEventId] = useState<string>('');
   const [syncing, setSyncing] = useState(false);
+  const [autoSync, setAutoSync] = useState(true);
   const [syncMessage, setSyncMessage] = useState<string>('');
   const [newRuleName, setNewRuleName] = useState('');
   const [newRuleDomain, setNewRuleDomain] = useState<GlobalEventDomainId | ''>('air_accidents');
@@ -243,8 +244,13 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
 
   useEffect(() => {
     void handleSyncFeeds(false);
+    if (!autoSync) return undefined;
+    const timer = setInterval(() => {
+      void handleSyncFeeds(false);
+    }, 120_000);
+    return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [autoSync]);
 
   const handleComputeExperimentalAstrology = (eventId: string) => {
     const next = events.map((ev) =>
@@ -298,6 +304,20 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
             </p>
           </div>
           <div className="av-medini-actions-row">
+            <button
+              type="button"
+              className="av-medini-pill"
+              onClick={() => setAutoSync((v) => !v)}
+              style={{
+                background: autoSync ? 'rgba(16, 185, 129, 0.14)' : undefined,
+                borderColor: autoSync ? 'rgba(16, 185, 129, 0.45)' : undefined,
+              }}
+            >
+              <Clock size={12} />{' '}
+              {autoSync
+                ? (isHi ? 'ऑटो-सिंक: चालू (2m)' : 'Auto-Sync: ON (2m)')
+                : (isHi ? 'ऑटो-सिंक: बंद' : 'Auto-Sync: OFF')}
+            </button>
             <button
               type="button"
               className="av-medini-btn-primary"

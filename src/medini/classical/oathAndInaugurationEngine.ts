@@ -106,6 +106,58 @@ export const OATH_INAUGURATION_PRESETS: ReadonlyArray<OathPresetRecord> = [
   },
 ];
 
+const OATH_OVERRIDES_KEY = 'av_medini_oath_presets_v1';
+const OATH_DELETED_KEY = 'av_medini_oath_deleted_v1';
+
+function safeGetOathJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeSetOathJson(key: string, value: unknown): void {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadAllOathPresets(): OathPresetRecord[] {
+  const overrides = safeGetOathJson<OathPresetRecord[]>(OATH_OVERRIDES_KEY, []);
+  const deleted = new Set(safeGetOathJson<string[]>(OATH_DELETED_KEY, []));
+  const byId = new Map<string, OathPresetRecord>();
+  for (const p of OATH_INAUGURATION_PRESETS) {
+    if (!deleted.has(p.id)) byId.set(p.id, p);
+  }
+  for (const ov of overrides) {
+    if (!deleted.has(ov.id)) byId.set(ov.id, ov);
+  }
+  return Array.from(byId.values());
+}
+
+export function upsertOathPreset(preset: OathPresetRecord): OathPresetRecord[] {
+  const overrides = safeGetOathJson<OathPresetRecord[]>(OATH_OVERRIDES_KEY, []);
+  const deleted = safeGetOathJson<string[]>(OATH_DELETED_KEY, []).filter((id) => id !== preset.id);
+  const next = [preset, ...overrides.filter((p) => p.id !== preset.id)];
+  safeSetOathJson(OATH_OVERRIDES_KEY, next);
+  safeSetOathJson(OATH_DELETED_KEY, deleted);
+  return loadAllOathPresets();
+}
+
+export function deleteOathPreset(presetId: string): OathPresetRecord[] {
+  const overrides = safeGetOathJson<OathPresetRecord[]>(OATH_OVERRIDES_KEY, []).filter(
+    (p) => p.id !== presetId,
+  );
+  const deleted = Array.from(new Set([...safeGetOathJson<string[]>(OATH_DELETED_KEY, []), presetId]));
+  safeSetOathJson(OATH_OVERRIDES_KEY, overrides);
+  safeSetOathJson(OATH_DELETED_KEY, deleted);
+  return loadAllOathPresets();
+}
+
 export interface OathHouseEvaluation {
   houseNumber: number;
   labelEn: string;

@@ -1,0 +1,313 @@
+import { SIGNS } from '../../astro/constants';
+import type { AyanamsaId, NodeMode } from '../../astro/types';
+import { resolveUtcFromBirth } from '../../astro/time';
+import {
+  computeMediniEclipsesForYear,
+  computeMediniSamvatsara,
+  computeMediniSnapshot,
+  type MediniEclipseRecord,
+  type MediniMomentCalculation,
+} from '../astronomy/mediniCalculationEngine';
+import { evaluateMediniBookRulebook, type MediniBookRulebookReport } from '../classical/mediniBookRulebookEngine';
+import { computeSarvatobhadraReport } from '../classical/sarvatobhadraEngine';
+
+export type EventAnalyzerType =
+  | 'auto'
+  | 'politics_governance'
+  | 'war_conflict'
+  | 'disaster_earthquake'
+  | 'economy_market'
+  | 'weather_agriculture'
+  | 'transport_accident'
+  | 'public_health';
+
+export interface EventHouseAnalysis {
+  houseNumber: number;
+  domainEn: string;
+  domainHi: string;
+  signName: string;
+  lord: string;
+  occupants: string[];
+  interpretationEn: string;
+  interpretationHi: string;
+}
+
+export interface EventSignAnalysis {
+  signIndex: number;
+  signName: string;
+  elementEn: string;
+  modalityEn: string;
+  occupants: string[];
+  mundaneFocusEn: string;
+  mundaneFocusHi: string;
+}
+
+export interface EventPlanetAnalysis {
+  planetId: string;
+  signName: string;
+  dms: string;
+  nakshatraName: string;
+  pada: number;
+  houseNumber: number;
+  isRetrograde: boolean;
+  mundaneRoleEn: string;
+  mundaneRoleHi: string;
+}
+
+export interface CustomMediniEventReport {
+  detectedType: Exclude<EventAnalyzerType, 'auto'>;
+  eventUtcIso: string;
+  snapshot: MediniMomentCalculation;
+  samvatsaraNameEn: string;
+  samvatsaraNameHi: string;
+  rajaLord: string;
+  mantriLord: string;
+  houseAnalyses: EventHouseAnalysis[];
+  signAnalyses: EventSignAnalysis[];
+  planetAnalyses: EventPlanetAnalysis[];
+  techniquesAppliedEn: string[];
+  techniquesAppliedHi: string[];
+  nearbyEclipses: MediniEclipseRecord[];
+  bookRulebook: MediniBookRulebookReport;
+  overallTone: 'Positive' | 'Mixed' | 'Caution';
+  synthesisEn: string;
+  synthesisHi: string;
+}
+
+const MUNDANE_HOUSES: Array<{ en: string; hi: string }> = [
+  { en: '1st · Nation, Public Mood & General Welfare', hi: 'प्रथम · राष्ट्र, जनमानस व सामान्य स्थिति' },
+  { en: '2nd · National Treasury, Currency & Prices', hi: 'द्वितीय · राजकोष, मुद्रा व बाज़ार भाव' },
+  { en: '3rd · Transport, Media & Neighboring States', hi: 'तृतीय · परिवहन, संचार व पड़ोसी संबंध' },
+  { en: '4th · Agriculture, Land, Weather & Opposition', hi: 'चतुर्थ · कृषि, भूमि, मौसम व विपक्ष' },
+  { en: '5th · Capital Markets, Youth & Diplomacy', hi: 'पंचम · शेयर बाज़ार, युवा व कूटनीति' },
+  { en: '6th · Armed Forces, Public Health & Debt', hi: 'षष्ठ · सेना, जन-स्वास्थ्य व ऋण' },
+  { en: '7th · Foreign Relations, Treaties & War', hi: 'सप्तम · विदेश संबंध, संधि व संघर्ष' },
+  { en: '8th · Calamities, Mortality & Sudden Shocks', hi: 'अष्टम · आपदा, संकट व आकस्मिक घटनाएँ' },
+  { en: '9th · Judiciary, Law, Religion & Maritime Trade', hi: 'नवम · न्यायपालिका, कानून व समुद्री व्यापार' },
+  { en: '10th · Government, Head of State & Authority', hi: 'दशम · शासन, राष्ट्राध्यक्ष व प्रशासन' },
+  { en: '11th · Parliament, Allies & National Gains', hi: 'एकादश · संसद, सहयोगी व राष्ट्रीय लाभ' },
+  { en: '12th · Secret Enemies, Losses & Hospitals', hi: 'द्वादश · गुप्त विरोध, व्यय व चिकित्सालय' },
+];
+
+const PLANET_ROLES: Record<string, { en: string; hi: string }> = {
+  Sun: { en: 'Sovereign leadership, executive authority & state prestige', hi: 'राष्ट्राध्यक्ष, प्रशासनिक तेज व सत्ता' },
+  Moon: { en: 'Public sentiment, masses, agriculture & water resources', hi: 'जनता, मन, कृषि व जल संसाधन' },
+  Mars: { en: 'Military, police, fire, border tension & engineering', hi: 'सेना, पुलिस, अग्नि, सीमा तनाव व ऊर्जा' },
+  Mercury: { en: 'Trade, currency, markets, media & diplomatic communication', hi: 'व्यापार, मुद्रा, बाज़ार, मीडिया व संवाद' },
+  Jupiter: { en: 'Judiciary, treasury expansion, wisdom & peaceful treaties', hi: 'न्याय, राजकोष, धर्म व शांति संधि' },
+  Venus: { en: 'Diplomacy, alliances, luxury commodities & public harmony', hi: 'कूटनीति, गठबंधन, समृद्धि व सामाजिक सौहार्द' },
+  Saturn: { en: 'Labor, infrastructure, mining, delays & structural discipline', hi: 'श्रम, अवसंरचना, खनन, विलंब व अनुशासन' },
+  Rahu: { en: 'Sudden disruption, foreign/tech shifts, storms & mass agitation', hi: 'आकस्मिक उथल-पुथल, तकनीकी मोड़ व जन-आंदोलन' },
+  Ketu: { en: 'Hidden crises, epidemics, border secrecy & sudden reversals', hi: 'गुप्त संकट, महामारी, रहस्य व आकस्मिक परिवर्तन' },
+};
+
+const SIGN_ELEMENTS = ['Fire (Agni)', 'Earth (Prithvi)', 'Air (Vayu)', 'Water (Jala)'];
+const SIGN_MODALITIES = ['Movable (Chara)', 'Fixed (Sthira)', 'Dual (Dwiswabhava)'];
+const MALEFICS = new Set(['Saturn', 'Mars', 'Rahu', 'Ketu', 'Sun']);
+
+export function detectEventTypeFromDescription(description: string): Exclude<EventAnalyzerType, 'auto'> {
+  const t = description.toLowerCase();
+  if (/(war|attack|missile|border|military|strike|conflict|treaty|ceasefire|troop)/.test(t)) return 'war_conflict';
+  if (/(earthquake|quake|tsunami|flood|cyclone|landslide|volcano|storm|disaster|tremor)/.test(t)) return 'disaster_earthquake';
+  if (/(election|cabinet|oath|parliament|minister|prime minister|president|bill|court|verdict|party|government|resign)/.test(t)) return 'politics_governance';
+  if (/(market|stock|nifty|sensex|inflation|rbi|bank|gdp|gold|oil|tariff|currency|budget|economy|crash)/.test(t)) return 'economy_market';
+  if (/(monsoon|rain|drought|crop|harvest|wheat|rice|weather|heatwave|agriculture)/.test(t)) return 'weather_agriculture';
+  if (/(plane|flight|train|rail|ship|accident|derail|crash|bridge|highway|aviation)/.test(t)) return 'transport_accident';
+  if (/(pandemic|virus|outbreak|epidemic|hospital|health|vaccine|disease)/.test(t)) return 'public_health';
+  return 'politics_governance';
+}
+
+export function analyzeCustomMediniEvent(input: {
+  eventType: EventAnalyzerType;
+  dateIso: string;
+  timeHms: string;
+  placeName: string;
+  latitude: number;
+  longitude: number;
+  timezone: string;
+  utcOffsetMinutes: number;
+  description: string;
+  ayanamsa: AyanamsaId;
+  nodeMode: NodeMode;
+}): CustomMediniEventReport {
+  const detectedType =
+    input.eventType === 'auto' ? detectEventTypeFromDescription(input.description) : input.eventType;
+
+  const normalizedTime = input.timeHms.length === 5 ? `${input.timeHms}:00` : input.timeHms || '12:00:00';
+  const { utcMs } = resolveUtcFromBirth(
+    input.dateIso,
+    normalizedTime,
+    input.timezone || 'Asia/Kolkata',
+    input.utcOffsetMinutes,
+  );
+  const dt = new Date(utcMs);
+  const year = dt.getUTCFullYear();
+
+  const snapshot = computeMediniSnapshot({
+    utcMs,
+    latitude: input.latitude,
+    longitude: input.longitude,
+    timezone: input.timezone,
+    utcOffsetMinutes: input.utcOffsetMinutes,
+    ayanamsha: input.ayanamsa,
+    nodeMode: input.nodeMode,
+  });
+
+  const samvatsara = computeMediniSamvatsara({
+    year,
+    ayanamsha: input.ayanamsa,
+    offsetMinutes: input.utcOffsetMinutes,
+  });
+
+  const sbc = computeSarvatobhadraReport({
+    utcMs,
+    ayanamsha: input.ayanamsa,
+    nodeMode: input.nodeMode,
+  });
+
+  const bookRulebook = evaluateMediniBookRulebook({
+    year,
+    monthZeroIndexed: dt.getUTCMonth(),
+    utcMs,
+    latitude: input.latitude,
+    longitude: input.longitude,
+    timezone: input.timezone,
+    utcOffsetMinutes: input.utcOffsetMinutes,
+    ayanamsha: input.ayanamsa,
+    nodeMode: input.nodeMode,
+  });
+
+  const nearbyEclipses = computeMediniEclipsesForYear({
+    year,
+    latitude: input.latitude,
+    longitude: input.longitude,
+    ayanamsha: input.ayanamsa,
+    nodeMode: input.nodeMode,
+    offsetMinutes: input.utcOffsetMinutes,
+  }).filter((ec) => Math.abs(Date.parse(ec.peakUtcIso) - utcMs) <= 14 * 86_400_000);
+
+  const houseAnalyses: EventHouseAnalysis[] = Array.from({ length: 12 }, (_, idx) => {
+    const houseNumber = idx + 1;
+    const signIdx = (snapshot.ascendantSignIndex + idx) % 12;
+    const signName = SIGNS[signIdx].name;
+    const lord = SIGNS[signIdx].lord;
+    const occupants = snapshot.planets.filter((p) => p.houseNumber === houseNumber).map((p) => p.id);
+    const dom = MUNDANE_HOUSES[idx];
+    const malCount = occupants.filter((id) => MALEFICS.has(id)).length;
+    const benCount = occupants.filter((id) => !MALEFICS.has(id)).length;
+
+    const interpretationEn =
+      occupants.length === 0
+        ? `Empty house; results depend on lord ${lord} (${signName}).`
+        : malCount > benCount
+          ? `Occupied by ${occupants.join(', ')}: heightened activity, pressure, or sudden developments in this sector.`
+          : `Occupied by ${occupants.join(', ')}: constructive or stabilizing influence supporting this domain.`;
+
+    const interpretationHi =
+      occupants.length === 0
+        ? `यह भाव रिक्त है; फल भावेश ${lord} (${signName}) की स्थिति पर निर्भर रहेगा।`
+        : malCount > benCount
+          ? `${occupants.join(', ')} स्थित हैं: इस क्षेत्र में तीव्र गतिविधि, दबाव या आकस्मिक घटनाक्रम के संकेत।`
+          : `${occupants.join(', ')} स्थित हैं: इस क्षेत्र में सहयोगी व संतुलित परिणामों के संकेत।`;
+
+    return {
+      houseNumber,
+      domainEn: dom.en,
+      domainHi: dom.hi,
+      signName,
+      lord,
+      occupants,
+      interpretationEn,
+      interpretationHi,
+    };
+  });
+
+  const signAnalyses: EventSignAnalysis[] = SIGNS.map((signInfo, signIndex) => {
+    const signName = signInfo.name;
+    const occupants = snapshot.planets.filter((p) => p.signIndex === signIndex).map((p) => p.id);
+    const elementEn = SIGN_ELEMENTS[signIndex % 4];
+    const modalityEn = SIGN_MODALITIES[signIndex % 3];
+    return {
+      signIndex,
+      signName,
+      elementEn,
+      modalityEn,
+      occupants,
+      mundaneFocusEn:
+        occupants.length > 0
+          ? `Activated by ${occupants.join(', ')} (${elementEn}, ${modalityEn}).`
+          : `Unoccupied (${elementEn}, ${modalityEn}).`,
+      mundaneFocusHi:
+        occupants.length > 0
+          ? `${occupants.join(', ')} द्वारा सक्रिय (${elementEn}, ${modalityEn})।`
+          : `रिक्त राशि (${elementEn}, ${modalityEn})।`,
+    };
+  });
+
+  const planetAnalyses: EventPlanetAnalysis[] = snapshot.planets.map((p) => {
+    const role = PLANET_ROLES[p.id] || { en: 'General mundane indicator', hi: 'सामान्य मेदिनी संकेतक' };
+    return {
+      planetId: p.id,
+      signName: p.signName,
+      dms: p.dms,
+      nakshatraName: p.nakshatraName,
+      pada: p.pada,
+      houseNumber: p.houseNumber,
+      isRetrograde: p.isRetrograde,
+      mundaneRoleEn: role.en,
+      mundaneRoleHi: role.hi,
+    };
+  });
+
+  const techniquesAppliedEn: string[] = [
+    `Event Lagna: ${snapshot.ascendantSignName} (${snapshot.ascendantDms}) at ${input.placeName}`,
+    `Samvatsara: ${samvatsara.samvatsaraNameEn} · Raja: ${samvatsara.rajaLord}, Mantri: ${samvatsara.mantriLord}`,
+    `Moon Nakshatra: ${snapshot.planets.find((p) => p.id === 'Moon')?.nakshatraName || '—'}`,
+    `Active Planetary Wars (Graha Yuddha): ${snapshot.grahaYuddhaActive.length > 0 ? snapshot.grahaYuddhaActive.map((g) => `${g.planetA}-${g.planetB}`).join(', ') : 'None'}`,
+    `Nearby Eclipses (±14 days): ${nearbyEclipses.length > 0 ? nearbyEclipses.map((e) => `${e.kind} (${e.localDateDmy})`).join(', ') : 'None'}`,
+    `Sarvatobhadra Chakra Active Hits: ${sbc.hits.length} total Vedha links evaluated`,
+  ];
+
+  const techniquesAppliedHi: string[] = [
+    `घटना लग्न: ${snapshot.ascendantSignName} (${snapshot.ascendantDms}) — ${input.placeName}`,
+    `संवत्सर: ${samvatsara.samvatsaraNameHi} · राजा: ${samvatsara.rajaLord}, मंत्री: ${samvatsara.mantriLord}`,
+    `चंद्र नक्षत्र: ${snapshot.planets.find((p) => p.id === 'Moon')?.nakshatraName || '—'}`,
+    `सक्रिय ग्रह युद्ध: ${snapshot.grahaYuddhaActive.length > 0 ? snapshot.grahaYuddhaActive.map((g) => `${g.planetA}-${g.planetB}`).join(', ') : 'कोई नहीं'}`,
+    `निकटवर्ती ग्रहण (±14 दिन): ${nearbyEclipses.length > 0 ? nearbyEclipses.map((e) => `${e.kind} (${e.localDateDmy})`).join(', ') : 'कोई नहीं'}`,
+    `सर्वतोभद्र चक्र सक्रिय वेध: ${sbc.hits.length} वेध प्रभाव जाँचे गए`,
+  ];
+
+  const stressSignals =
+    (snapshot.grahaYuddhaActive.length > 0 ? 2 : 0) +
+    (nearbyEclipses.length > 0 ? 2 : 0) +
+    snapshot.planets.filter((p) => [1, 7, 8, 10].includes(p.houseNumber) && MALEFICS.has(p.id)).length;
+  const supportSignals = snapshot.planets.filter(
+    (p) => [1, 4, 5, 9, 10, 11].includes(p.houseNumber) && !MALEFICS.has(p.id),
+  ).length;
+
+  const overallTone: 'Positive' | 'Mixed' | 'Caution' =
+    stressSignals >= supportSignals + 2 ? 'Caution' : supportSignals >= stressSignals + 2 ? 'Positive' : 'Mixed';
+
+  const synthesisEn = `Event analyzed under ${snapshot.ascendantSignName} Lagna (${detectedType.replace(/_/g, ' ')}). ${stressSignals} stress vs ${supportSignals} supportive angular/trikona factors -> ${overallTone} mundane tone.`;
+  const synthesisHi = `${snapshot.ascendantSignName} लग्न में घटना विश्लेषण (${detectedType.replace(/_/g, ' ')})। ${stressSignals} दबाव बनाम ${supportSignals} शुभ कारक → ${overallTone} संकेत।`;
+
+  return {
+    detectedType,
+    eventUtcIso: new Date(utcMs).toISOString(),
+    snapshot,
+    samvatsaraNameEn: samvatsara.samvatsaraNameEn,
+    samvatsaraNameHi: samvatsara.samvatsaraNameHi,
+    rajaLord: samvatsara.rajaLord,
+    mantriLord: samvatsara.mantriLord,
+    houseAnalyses,
+    signAnalyses,
+    planetAnalyses,
+    techniquesAppliedEn,
+    techniquesAppliedHi,
+    nearbyEclipses,
+    bookRulebook,
+    overallTone,
+    synthesisEn,
+    synthesisHi,
+  };
+}

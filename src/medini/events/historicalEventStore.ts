@@ -284,6 +284,15 @@ export function loadHistoricalEvents(): MediniHistoricalEvent[] {
     try {
       const parsed = JSON.parse(raw) as MediniHistoricalEvent[];
       if (Array.isArray(parsed) && parsed.length > 0) {
+        const deleted = new Set(safeLocalStorageGet('av_medini_deleted_events_v1') ? JSON.parse(safeLocalStorageGet('av_medini_deleted_events_v1')!) : []);
+        const missingSeeds = CURATED_HISTORICAL_EVENT_SEEDS.filter(
+          (s) => !deleted.has(s.id) && !parsed.some((e) => e.id === s.id),
+        );
+        if (missingSeeds.length > 0) {
+          const merged = ingestHistoricalEventsIntoList(parsed, missingSeeds, '2026-01-01T00:00:00.000Z').events;
+          safeLocalStorageSet(MEDINI_EVENTS_STORAGE_KEY, JSON.stringify(merged));
+          return merged;
+        }
         return parsed.sort((a, b) => Date.parse(b.eventStartUtc) - Date.parse(a.eventStartUtc));
       }
     } catch {
@@ -352,6 +361,14 @@ export function updateHistoricalEvent(
 
 export function deleteHistoricalEvent(eventId: string): MediniHistoricalEvent[] {
   const next = loadHistoricalEvents().filter((evt) => evt.id !== eventId);
+  try {
+    const rawDel = safeLocalStorageGet('av_medini_deleted_events_v1');
+    const delList: string[] = rawDel ? JSON.parse(rawDel) : [];
+    if (!delList.includes(eventId)) delList.push(eventId);
+    safeLocalStorageSet('av_medini_deleted_events_v1', JSON.stringify(delList));
+  } catch {
+    // ignore
+  }
   saveHistoricalEvents(next);
   return next;
 }

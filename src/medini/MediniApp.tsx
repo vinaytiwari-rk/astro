@@ -34,6 +34,7 @@ import { MediniClassicalLibraryView } from './pages/MediniClassicalLibraryView';
 import { MediniCountryChartsView } from './pages/MediniCountryChartsView';
 import { MediniEclipsesEventsView } from './pages/MediniEclipsesEventsView';
 import { MediniEconomyComparisonView } from './pages/MediniEconomyComparisonView';
+import { MediniEventAnalyzerView } from './pages/MediniEventAnalyzerView';
 import { MediniForecastsView } from './pages/MediniForecastsView';
 import { MediniGeographyExplorer } from './pages/MediniGeographyExplorer';
 import { MediniGlobalMonitorView } from './pages/MediniGlobalMonitorView';
@@ -71,6 +72,7 @@ import type {
 export type MediniMenuId =
   | 'world-dashboard'
   | 'country-predictions'
+  | 'event-analyzer'
   | 'event-monitor'
   | 'regional-analysis'
   | 'annual-monthly-forecast'
@@ -130,6 +132,7 @@ interface MediniNavItem {
 export const MEDINI_MENUS: MediniNavItem[] = [
   { id: 'world-dashboard', group: 'A_WORLD_INTELLIGENCE', labelEn: 'World Dashboard', labelHi: 'विश्व डैशबोर्ड', scopeSummary: 'Global & India overview, interactive map hierarchy, candidate charts & Samhita stats', phaseTarget: 'Active', icon: <Globe size={15} /> },
   { id: 'country-predictions', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Daily / Monthly / Annual Predictions', labelHi: 'दैनिक / मासिक / वार्षिक भविष्यफल', scopeSummary: 'Simple-language Daily, Monthly & Annual predictions for 10 main countries', phaseTarget: 'Active', icon: <TrendingUp size={15} /> },
+  { id: 'event-analyzer', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Event Chart & Medini Analyzer', labelHi: 'घटना कुंडली व मेदिनी विश्लेषक', scopeSummary: 'Personal-style event horoscope: Chart, House-wise, Sign-wise, Planet-wise & Medini Rules', phaseTarget: 'Active', icon: <Compass size={15} /> },
   { id: 'event-monitor', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Global Event Monitor (RSS)', labelHi: 'वैश्विक घटना व RSS निगरानी', scopeSummary: 'Live NDMA Sachet, PIB, USGS, NDTV, BBC RSS feeds with Medini Jyotish analysis', phaseTarget: 'Active (M1)', icon: <Activity size={15} /> },
   { id: 'regional-analysis', group: 'A_WORLD_INTELLIGENCE', labelEn: 'Regional & India Zones', labelHi: 'क्षेत्रीय व भारतीय ज़ोन', scopeSummary: 'Continent, State/Province, District/County & Coastal/Border zones', phaseTarget: 'Active', icon: <MapPin size={15} />, visibleInNav: false },
 
@@ -625,6 +628,10 @@ export const MediniApp: React.FC<MediniAppProps> = ({
 
           {activeMenu === 'politics-hub' && (
             <MediniPoliticsView settings={mediniSettings} isHi={isHi} />
+          )}
+
+          {activeMenu === 'event-analyzer' && (
+            <MediniEventAnalyzerView settings={mediniSettings} isHi={isHi} />
           )}
 
           {activeMenu === 'weather-agriculture' && (

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Edit3, ExternalLink, Landmark, Plus, RefreshCw, Rss, Trash2, Users } from 'lucide-react';
 import { formatDateDmy } from '../../astro/time';
 import {
@@ -71,8 +71,30 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
   const [decisions, setDecisions] = useState<PoliticalRssDecision[]>(() => loadStoredPoliticalDecisions());
   const [categoryFilter, setCategoryFilter] = useState<'all' | PoliticalDecisionCategory>('all');
   const [fetchingRss, setFetchingRss] = useState<boolean>(false);
+  const [autoSyncRss, setAutoSyncRss] = useState<boolean>(true);
   const [rssErrors, setRssErrors] = useState<Array<{ feedId: string; error: string }>>([]);
   const [lastFetchedUtc, setLastFetchedUtc] = useState<string | null>(null);
+
+  useEffect(() => {
+    const run = async () => {
+      setFetchingRss(true);
+      try {
+        const res = await fetchPoliticalRssDecisions(parties, persons);
+        setDecisions(res.decisions);
+        setRssErrors(res.errors);
+        setLastFetchedUtc(res.fetchedAtUtc);
+      } finally {
+        setFetchingRss(false);
+      }
+    };
+    void run();
+    if (!autoSyncRss) return undefined;
+    const timer = setInterval(() => {
+      void run();
+    }, 120_000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSyncRss]);
 
   // Add / Edit Party state
   const [showPartyForm, setShowPartyForm] = useState<boolean>(false);
@@ -320,6 +342,16 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
               <option value="national">{isHi ? 'राष्ट्रीय दल व नेता' : 'National Parties & Leaders'}</option>
               <option value="regional">{isHi ? 'क्षेत्रीय दल व नेता' : 'Regional / State Parties & Leaders'}</option>
             </select>
+            <button
+              type="button"
+              onClick={() => setAutoSyncRss((v) => !v)}
+              className="av-medini-btn"
+              style={{ fontSize: 12 }}
+            >
+              {autoSyncRss
+                ? (isHi ? 'ऑटो-सिंक: चालू (2m)' : 'Auto-Sync: ON (2m)')
+                : (isHi ? 'ऑटो-सिंक: बंद' : 'Auto-Sync: OFF')}
+            </button>
             <button
               type="button"
               onClick={handleFetchRss}
