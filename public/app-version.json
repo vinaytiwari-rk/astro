@@ -1,13 +1,14 @@
 {
-  "version": "2.8.8",
-  "buildCode": 29,
+  "version": "2.8.9",
+  "buildCode": 30,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-05",
-  "title": "AV Astro Vibe v2.8.8",
+  "title": "AV Astro Vibe v2.8.9",
   "notes": [
-    "Always-visible Active Country selector in top bar + instant sync across Country Predictions and all Medini views",
-    "Dynamic Jyotish synthesis in Daily/Weekly/Monthly/Annual predictions: Lagna lord, 10th lord, Exalted/Debilitated planets, National Vimshottari MD/AD/Dasha-Chiddra, Sarva Ashtakavarga & Tajaka Muntha"
+    "Psychological Astrology: Jungian Archetypes (Persona, Ego, Unconscious, Anima/Animus, Shadow), Maslow/Tyl Motivational Drives & Huber 6-Yr Age Point",
+    "Traditional Essential Dignities, Dispositors & 7 Classical Arabic Lots (Fortune, Spirit, Occupation, Eros, Marriage, Father, Mother)",
+    "Hamburg 90-Degree Dial Midpoints & Ancient Cultural Traditions (Egyptian 36 Decans, Mayan Tzolk'in, Chinese Wu Xing, Medicine Wheel & Babylonian Bit Nisirti)"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.8.8/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.8.8"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.8.9/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.8.9"
 }

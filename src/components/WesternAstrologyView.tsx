@@ -17,6 +17,7 @@ import {
   type DetectedWesternAspect,
   type WesternPlanetPlacement,
 } from '../astro/westernAstrology';
+import { computeMultiTraditionAndPsychReport } from '../astro/multiTraditionAndPsychEngine';
 import type { ChartData } from '../astro/types';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -30,6 +31,7 @@ export const WesternAstrologyView: React.FC<WesternAstrologyViewProps> = ({ char
   const [selectedBody, setSelectedBody] = useState<string | null>(null);
 
   const report = useMemo(() => computeWesternAstrologyReport(chart), [chart]);
+  const multiPsych = useMemo(() => computeMultiTraditionAndPsychReport(chart), [chart]);
 
   // SVG dimensions for the circular wheel
   const size = 520;
@@ -411,6 +413,102 @@ export const WesternAstrologyView: React.FC<WesternAstrologyViewProps> = ({ char
               ))}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      {/* Psychological Astrology (Jungian, Maslow/Tyl & Huber Age Point) */}
+      <div className="card">
+        <h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Sparkles size={16} />
+          <span>{isHi ? 'मनोवैज्ञानिक ज्योतिष (Jungian, Huber व आवश्यकता सिद्धांत)' : 'Psychological Astrology (Jungian Archetypes, Huber Age Point & Needs)'}</span>
+        </h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10, fontSize: 12.5 }}>
+          <div><strong>Persona:</strong> {multiPsych.psychological.personaEn}</div>
+          <div><strong>Conscious Ego:</strong> {multiPsych.psychological.egoEn}</div>
+          <div><strong>Unconscious:</strong> {multiPsych.psychological.unconsciousEn}</div>
+          <div><strong>Anima / Animus:</strong> {multiPsych.psychological.animaAnimusEn}</div>
+          <div><strong>Shadow:</strong> {multiPsych.psychological.shadowEn}</div>
+          <div><strong>Motivational Drive:</strong> {multiPsych.psychological.motivationalDriveEn}</div>
+          <div><strong>Huber Age Point (6 yr/house):</strong> {multiPsych.psychological.huberAgePoint.phaseEn} ({multiPsych.psychological.huberAgePoint.signName})</div>
+        </div>
+      </div>
+
+      {/* Traditional Essential Dignities & 7 Classical Arabic Lots */}
+      <div className="card">
+        <h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Compass size={16} />
+          <span>{isHi ? 'पारंपरिक ग्रह बल (Essential Dignities) व 7 अरबी लॉट्स' : 'Traditional Essential Dignities, Dispositors & 7 Arabic Lots'}</span>
+        </h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 14 }}>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="data-table" style={{ width: '100%', fontSize: 12 }}>
+              <thead>
+                <tr>
+                  <th>Planet</th>
+                  <th>Sign</th>
+                  <th>Dignity</th>
+                  <th>Score</th>
+                  <th>Dispositor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {multiPsych.dignities.map((d) => (
+                  <tr key={d.planetId}>
+                    <td><strong>{d.planetId}</strong></td>
+                    <td>{d.signName}</td>
+                    <td>{d.dignities.join(', ')}</td>
+                    <td className="mono">{d.score >= 0 ? `+${d.score}` : d.score}</td>
+                    <td>{d.dispositor}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="data-table" style={{ width: '100%', fontSize: 12 }}>
+              <thead>
+                <tr>
+                  <th>Arabic Lot</th>
+                  <th>Position</th>
+                  <th>House</th>
+                  <th>Focus</th>
+                </tr>
+              </thead>
+              <tbody>
+                {multiPsych.arabicLots.map((lot) => (
+                  <tr key={lot.nameEn}>
+                    <td><strong>{lot.nameEn}</strong></td>
+                    <td>{lot.signName} {lot.degreeInSign}</td>
+                    <td>H{lot.houseNumber}</td>
+                    <td>{lot.meaningEn}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Hamburg 90° Midpoints & Ancient Cultural Traditions */}
+      <div className="card">
+        <h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Orbit size={16} />
+          <span>{isHi ? 'हैम्बर्ग 90° मध्यबिंदु व प्राचीन विश्व परंपराएँ' : 'Hamburg 90° Midpoints & Ancient Cultural Traditions'}</span>
+        </h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, fontSize: 12.5, marginBottom: 12 }}>
+          <div><strong>Egyptian 36 Decans:</strong> Asc Decan #{multiPsych.cultural.egyptianDecan.ascDecanNumber} ({multiPsych.cultural.egyptianDecan.ascDecanRuler}) · Sun Decan #{multiPsych.cultural.egyptianDecan.sunDecanNumber} ({multiPsych.cultural.egyptianDecan.sunDecanRuler})</div>
+          <div><strong>Mayan Tzolk&apos;in:</strong> {multiPsych.cultural.mayanTzolkin.combinedLabel}</div>
+          <div><strong>Chinese Wu Xing:</strong> {multiPsych.cultural.chineseZodiac.label}</div>
+          <div><strong>Medicine Wheel:</strong> {multiPsych.cultural.nativeAmericanTotem.totem} · {multiPsych.cultural.nativeAmericanTotem.seasonSpirit}</div>
+          <div><strong>Babylonian Bit Nisirti:</strong> {multiPsych.cultural.babylonianOmens.join('; ')}</div>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: 12 }}>
+          {multiPsych.hamburgMidpoints.map((m) => (
+            <div key={m.axis} style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid var(--border, #cbd5e1)' }}>
+              <strong>{m.axis}:</strong> {m.signName} {m.midpointDeg} (90° dial: {m.dial90Deg})
+              {m.nearestContact ? ` · ${m.nearestContact}` : ''}
+            </div>
+          ))}
         </div>
       </div>
     </div>

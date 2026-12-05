@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calculateChart } from '../../astro/calculator';
+import { computeMultiTraditionAndPsychReport } from '../../astro/multiTraditionAndPsychEngine';
 import { computeMediniAshtakavargaAndTajaka, evaluateHeadToHeadElection } from '../classical/mediniAshtakavargaAndElection';
 import { computeNavVarshCabinet } from '../classical/navVarshCabinetEngine';
 import { computeChaldeanDateReduction } from '../classical/mundaneChartDiagnostics';
@@ -296,5 +297,13 @@ describe('Mundane Chart Diagnostics, Dasha-Chiddra & Verified Presets', () => {
     const pAlert = computePersonalTransitAlertBanner(personalChart, Date.UTC(2026, 11, 5, 6, 0));
     expect(pAlert.panchangLineEn).toContain('Saturday');
     expect(['Supportive', 'Watch', 'Caution']).toContain(pAlert.overallTone);
+
+    const multiPsych = computeMultiTraditionAndPsychReport(personalChart, 2026);
+    expect(multiPsych.dignities).toHaveLength(7);
+    expect(multiPsych.arabicLots).toHaveLength(7);
+    expect(multiPsych.hamburgMidpoints).toHaveLength(4);
+    expect(multiPsych.psychological.huberAgePoint.ageYears).toBe(36);
+    expect(multiPsych.cultural.chineseZodiac.animal).toBe('Horse');
+    expect(multiPsych.cultural.egyptianDecan.ascDecanNumber).toBeGreaterThanOrEqual(1);
   });
 });

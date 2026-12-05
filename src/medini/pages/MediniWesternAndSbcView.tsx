@@ -312,6 +312,47 @@ export const MediniWesternAndSbcView: React.FC<MediniWesternAndSbcViewProps> = (
           {(isHi ? consensus.experimentalNotesHi : consensus.experimentalNotesEn).join(' ')}
         </div>
       </section>
+
+      {/* Babylonian, Egyptian 36 Decans, Chinese Wu Xing & Mayan Mundane Correspondences */}
+      <section className="av-medini-card">
+        <h3>
+          <Compass size={15} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
+          {isHi
+            ? 'प्राचीन विश्व मेदिनी परंपराएँ (बेबीलोनियन, मिस्री 36 डेकन, चीनी व माया)'
+            : 'Ancient Global Mundane Correspondences (Babylonian, Egyptian 36 Decans, Chinese Wu Xing & Mayan)'}
+        </h3>
+        {(() => {
+          const animals = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
+          const elems = ['Metal', 'Metal', 'Water', 'Water', 'Wood', 'Wood', 'Fire', 'Fire', 'Earth', 'Earth'];
+          const cAnimal = animals[((year - 4) % 12 + 12) % 12];
+          const stemIdx = ((year - 4) % 10 + 10) % 10;
+          const cLabel = `${stemIdx % 2 === 0 ? 'Yang' : 'Yin'} ${elems[stemIdx]} ${cAnimal}`;
+          const ascDecan = (Math.floor(ingress.snapshot.ascendantSidereal / 10) % 36) + 1;
+          const decanRulers = ['Mars', 'Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter'];
+          const ascDecanRuler = decanRulers[(ascDecan - 1) % 7];
+          const jd = Math.floor(Date.parse(ingress.ingressUtcIso) / 86_400_000 + 2440587.5 + 0.5);
+          const mDays = jd - 584283;
+          const tone = (((mDays + 3) % 13) + 13) % 13 + 1;
+          return (
+            <div className="av-medini-status-grid" style={{ marginTop: 8 }}>
+              <div className="av-medini-info-box">
+                <strong>{isHi ? 'मिस्री 36 डेकन (Egyptian Decan)' : 'Egyptian 36-Decan Ingress Ruler'}</strong>
+                <p style={{ margin: '4px 0 0', fontSize: 12 }}>
+                  Ingress Ascendant Decan #{ascDecan} · Ruler: {ascDecanRuler}
+                </p>
+              </div>
+              <div className="av-medini-info-box">
+                <strong>{isHi ? 'चीनी पंच-तत्व वर्ष (Wu Xing)' : 'Chinese Zodiac & Wu Xing Year'}</strong>
+                <p style={{ margin: '4px 0 0', fontSize: 12 }}>{cLabel} ({year})</p>
+              </div>
+              <div className="av-medini-info-box">
+                <strong>{isHi ? 'माया ट्ज़ोलकिन अंक (Mayan Tone)' : 'Mayan Tzolk\'in Ingress Tone'}</strong>
+                <p style={{ margin: '4px 0 0', fontSize: 12 }}>Galactic Tone {tone} on {ingress.ingressUtcIso.slice(0, 10)}</p>
+              </div>
+            </div>
+          );
+        })()}
+      </section>
     </div>
   );
 };
