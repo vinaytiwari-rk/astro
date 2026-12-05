@@ -1,4 +1,5 @@
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
+import { resolveMediniApiUrl } from '../mediniApiBase';
 import {
   computeDetectionLagSeconds,
   type GlobalEventDomainId,
@@ -707,7 +708,7 @@ export async function fetchLiveConnectorFeed(
     const startDate = new Date(Date.now() - 14 * 86400_000).toISOString().slice(0, 10);
     const minmag = options?.minMagnitude ?? 5.0;
     const direct = `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${startDate}&minmagnitude=${minmag}&limit=30&orderby=time`;
-    const proxy = `/api/medini/providers?provider=usgs&starttime=${startDate}&minmagnitude=${minmag}&limit=30`;
+    const proxy = resolveMediniApiUrl(`/api/medini/providers?provider=usgs&starttime=${startDate}&minmagnitude=${minmag}&limit=30`);
     const resp = await fetchJsonWithFallback(direct, proxy);
     if (!resp.ok) {
       return {
@@ -732,7 +733,7 @@ export async function fetchLiveConnectorFeed(
 
   if (sourceId === 'gdacs_disasters') {
     const direct = 'https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ;FL;TC;VO;WF&alertlevel=Orange;Red;Green';
-    const proxy = '/api/medini/providers?provider=gdacs&eventlist=EQ;FL;TC;VO;WF&alertlevel=Orange;Red;Green';
+    const proxy = resolveMediniApiUrl('/api/medini/providers?provider=gdacs&eventlist=EQ;FL;TC;VO;WF&alertlevel=Orange;Red;Green');
     const resp = await fetchJsonWithFallback(direct, proxy);
     if (!resp.ok) {
       return {
@@ -759,7 +760,7 @@ export async function fetchLiveConnectorFeed(
     const q = options?.gdeltQuery || '(earthquake OR flood OR cyclone OR plane crash OR train derailment OR election OR summit) sourcelang:eng';
     const enc = encodeURIComponent(q);
     const direct = `https://api.gdeltproject.org/api/v2/doc/doc?query=${enc}&mode=ArtList&format=json&maxrecords=25&timespan=24h&sort=DateDesc`;
-    const proxy = `/api/medini/providers?provider=gdelt&query=${enc}&maxrecords=25&timespan=24h`;
+    const proxy = resolveMediniApiUrl(`/api/medini/providers?provider=gdelt&query=${enc}&maxrecords=25&timespan=24h`);
     const resp = await fetchJsonWithFallback(direct, proxy);
     if (!resp.ok) {
       return {
@@ -784,7 +785,7 @@ export async function fetchLiveConnectorFeed(
 
   if (sourceId === 'nws_noaa_alerts') {
     const direct = 'https://api.weather.gov/alerts/active?status=actual&message_type=alert&limit=25';
-    const proxy = '/api/medini/providers?provider=nws&limit=25';
+    const proxy = resolveMediniApiUrl('/api/medini/providers?provider=nws&limit=25');
     const resp = await fetchJsonWithFallback(direct, proxy);
     if (!resp.ok) {
       return {
@@ -809,7 +810,7 @@ export async function fetchLiveConnectorFeed(
 
   if (sourceId === 'nasa_eonet') {
     const direct = 'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=25';
-    const proxy = '/api/medini/providers?provider=eonet&limit=25';
+    const proxy = resolveMediniApiUrl('/api/medini/providers?provider=eonet&limit=25');
     const resp = await fetchJsonWithFallback(direct, proxy);
     if (!resp.ok) {
       return {
@@ -965,7 +966,7 @@ export async function fetchRealtimeRssFeeds(
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8000);
       try {
-        const res = await fetch(`/api/medini/providers?provider=rss&feed=${encodeURIComponent(feedId)}`, {
+        const res = await fetch(resolveMediniApiUrl(`/api/medini/providers?provider=rss&feed=${encodeURIComponent(feedId)}`), {
           headers: { Accept: 'application/json' },
           signal: controller.signal,
         });

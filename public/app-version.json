@@ -1,14 +1,14 @@
 {
-  "version": "2.9.8",
-  "buildCode": 39,
+  "version": "2.9.9",
+  "buildCode": 40,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-05",
-  "title": "AV Astro Vibe v2.9.8",
+  "title": "AV Astro Vibe v2.9.9",
   "notes": [
-    "Expanded Vastu Gallery with 7 Running Horses, Meditating Buddha & Radha-Krishna Vastu Paintings, 4 Sacred Vastu Yantras & 6 Cleanly Cropped Crystal/Rudraksha Remedies",
-    "Added Category Filters (Vastu Paintings, Sacred Yantras, Crystals & Rudraksha), Placement Rules & Direct WhatsApp/Instagram Order Integration (+91 9958862033 · @astroav3)",
-    "Added Birth-Chart & Dosha-based Vastu Painting / Crystal / Yantra Recommender inside Astro Vastu Chakra"
+    "Fixed Fetch Political RSS & Live Global Event Connectors on Mobile (Capacitor Android APK) and GitHub Pages by routing /api/medini/* requests to the CORS-enabled Vercel API origin",
+    "Enabled NASA/JPL Horizons & Medini Health checks on mobile Capacitor builds",
+    "Includes full Astro Vastu Shastra Suite, 7 Horses / Buddha / Radha-Krishna Paintings & Cropped Crystal Remedies"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.8/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.8"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.9/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.9"
 }

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { resolveMediniApiUrl } from '../mediniApiBase';
 import {
   BUILTIN_POLITICAL_PARTIES,
   BUILTIN_POLITICAL_PERSONS,
@@ -167,6 +168,17 @@ describe('Medini Politics, Parties, Leaders & RSS Decisions Engine', () => {
 
       const afterDelete = deleteHistoricalEvent(target.id);
       expect(afterDelete.some((e) => e.id === target.id)).toBe(false);
+    });
+
+    it('resolves Medini RSS & API URLs to Vercel origin on mobile Capacitor and keeps relative paths on Vercel', () => {
+      const path = '/api/medini/providers?provider=rss&feed=pib_india';
+      expect(resolveMediniApiUrl(path, { protocol: 'https:', hostname: 'localhost' })).toBe(
+        'https://astrovibeav.vercel.app/api/medini/providers?provider=rss&feed=pib_india',
+      );
+      expect(resolveMediniApiUrl(path, { protocol: 'capacitor:', hostname: 'localhost' })).toBe(
+        'https://astrovibeav.vercel.app/api/medini/providers?provider=rss&feed=pib_india',
+      );
+      expect(resolveMediniApiUrl(path, { protocol: 'https:', hostname: 'astrovibeav.vercel.app' })).toBe(path);
     });
   });
 });

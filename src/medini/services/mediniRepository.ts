@@ -1,3 +1,4 @@
+import { resolveMediniApiUrl } from '../mediniApiBase';
 import type {
   ClassicalSamhitaRule,
   CountryChartCandidate,
@@ -170,14 +171,14 @@ export async function probeMediniBackendHealth(): Promise<MediniBackendHealth> {
     note: 'Using local IndexedDB + localStorage offline store cleanly (PostgreSQL DATABASE_URL optional on server).',
   };
 
-  if (typeof window === 'undefined' || !window.location?.protocol?.startsWith('http') || window.location?.hostname === 'localhost') {
+  if (typeof window === 'undefined' || typeof fetch === 'undefined') {
     return fallbackResult;
   }
 
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
-    const res = await fetch('/api/medini/health', { cache: 'no-store', signal: controller.signal });
+    const res = await fetch(resolveMediniApiUrl('/api/medini/health'), { cache: 'no-store', signal: controller.signal });
     clearTimeout(timer);
     if (!res.ok) return fallbackResult;
     const json = (await res.json()) as {

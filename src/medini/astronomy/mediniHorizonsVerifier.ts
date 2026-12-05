@@ -1,3 +1,4 @@
+import { resolveMediniApiUrl } from '../mediniApiBase';
 import type { MediniPlanetaryBody } from './mediniCalculationEngine';
 
 export interface HorizonsVerificationResult {
@@ -32,14 +33,14 @@ export async function verifyPlanetWithNasaHorizons(params: {
       'NASA/JPL Horizons verification requires live network access to /api/medini/horizons (unavailable in offline mode).',
   };
 
-  if (typeof window === 'undefined' || !window.location?.protocol?.startsWith('http') || window.location?.hostname === 'localhost') {
+  if (typeof window === 'undefined' || typeof fetch === 'undefined') {
     return offlineRes;
   }
 
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
-    const url = `/api/medini/horizons?body=${encodeURIComponent(planet.id)}&utc=${encodeURIComponent(utcIso)}`;
+    const url = resolveMediniApiUrl(`/api/medini/horizons?body=${encodeURIComponent(planet.id)}&utc=${encodeURIComponent(utcIso)}`);
     const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
     clearTimeout(timer);
     if (!res.ok) return offlineRes;

@@ -1,4 +1,5 @@
 import { formatDateDmy } from '../../astro/time';
+import { resolveMediniApiUrl } from '../mediniApiBase';
 import type { PoliticalPartyEntry, PoliticalPersonEntry } from '../politics/politicalCatalog';
 import type { RawRssParsedItem } from './globalEventConnectors';
 import type { SourceTrustTier } from './eventTaxonomy';
@@ -290,7 +291,8 @@ export async function fetchPoliticalRssDecisions(
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8000);
       try {
-        const res = await fetch(`/api/medini/providers?provider=rss&feed=${encodeURIComponent(feedId)}`, {
+        const url = resolveMediniApiUrl(`/api/medini/providers?provider=rss&feed=${encodeURIComponent(feedId)}`);
+        const res = await fetch(url, {
           headers: { Accept: 'application/json' },
           signal: controller.signal,
         });
