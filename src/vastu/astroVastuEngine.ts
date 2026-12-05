@@ -446,3 +446,108 @@ export function evaluateHouseFacing(rawDegrees: number): {
     subZone16: VASTU_16_ZONES[idx16] ?? VASTU_16_ZONES[0],
   };
 }
+
+export interface AyadiShadVargaResult {
+  areaSqFt: number;
+  aya: number;
+  vyaya: number;
+  yoni: number;
+  yoniName: string;
+  vara: number;
+  nakshatraIndex: number;
+  tithi: number;
+  isAuspicious: boolean;
+  summaryEn: string;
+  summaryHi: string;
+}
+
+const AYADI_YONI_NAMES = [
+  'Dhwaja (East · Auspicious)',
+  'Dhooma (SE · Smoke/Avoid)',
+  'Simha (North · Auspicious)',
+  'Shwana (SW · Dog/Avoid)',
+  'Vrisha (West · Auspicious)',
+  'Khara (NW · Donkey/Avoid)',
+  'Gaja (South · Auspicious)',
+  'Kaka (NE · Crow/Avoid)',
+];
+
+/**
+ * Classical Ayadi Shad-Varga calculation taught in Bhavan Bhaskar & Vastu Chintamani.
+ * Evaluates architectural harmony from area (Length × Width):
+ *   Aya = (Area × 9) mod 8, Vyaya = (Area × 8) mod 12,
+ *   Yoni = (Area × 3) mod 8, Vara = (Area × 9) mod 7,
+ *   Nakshatra = (Area × 8) mod 27, Tithi = (Area × 9) mod 30.
+ */
+export function computeAyadiShadVarga(lengthFt: number, widthFt: number): AyadiShadVargaResult {
+  const safeL = Math.max(1, Math.round(Number.isFinite(lengthFt) ? lengthFt : 30));
+  const safeW = Math.max(1, Math.round(Number.isFinite(widthFt) ? widthFt : 40));
+  const areaSqFt = safeL * safeW;
+  const modPos = (val: number, m: number) => {
+    const r = val % m;
+    return r === 0 ? m : r;
+  };
+  const aya = modPos(areaSqFt * 9, 8);
+  const vyaya = modPos(areaSqFt * 8, 12);
+  const yoni = modPos(areaSqFt * 3, 8);
+  const vara = modPos(areaSqFt * 9, 7);
+  const nakshatraIndex = modPos(areaSqFt * 8, 27);
+  const tithi = modPos(areaSqFt * 9, 30);
+  const isOddYoni = yoni % 2 === 1;
+  const isAuspicious = aya > vyaya && isOddYoni;
+  const yoniName = AYADI_YONI_NAMES[yoni - 1] ?? AYADI_YONI_NAMES[0];
+
+  return {
+    areaSqFt,
+    aya,
+    vyaya,
+    yoni,
+    yoniName,
+    vara,
+    nakshatraIndex,
+    tithi,
+    isAuspicious,
+    summaryEn: isAuspicious
+      ? `Auspicious Ayadi proportion (Aya ${aya} > Vyaya ${vyaya}, ${yoniName}): supports prosperity & stability.`
+      : `Needs dimensional adjustment (Aya ${aya} vs Vyaya ${vyaya}, ${yoniName}): aim for Aya > Vyaya and an odd Yoni (1, 3, 5, 7).`,
+    summaryHi: isAuspicious
+      ? `शुभ आयादि अनुपात (आय ${aya} > व्यय ${vyaya}, ${yoniName}): समृद्धि व स्थिरता दायक।`
+      : `आयादि समायोजन अपेक्षित (आय ${aya} बनाम व्यय ${vyaya}, ${yoniName}): आय > व्यय एवं विषम योनि (1, 3, 5, 7) शुभ मानी जाती है।`,
+  };
+}
+
+export interface ClassicalVastuGranth {
+  id: string;
+  titleEn: string;
+  titleHi: string;
+  pdfUrl: string;
+  highlightsEn: string;
+  highlightsHi: string;
+}
+
+export const CLASSICAL_VASTU_GRANTHS: ReadonlyArray<ClassicalVastuGranth> = [
+  {
+    id: 'bhavan-bhaskar',
+    titleEn: 'Bhavan Bhaskar Vastu Shastra',
+    titleHi: 'भवन भास्कर वास्तु शास्त्र',
+    pdfUrl: 'https://vedpuran.net/wp-content/uploads/2016/07/bhavanbhaskar-vastu-shastra.pdf',
+    highlightsEn: 'Classical Hindi-Sanskrit treatise covering Bhumi Pariksha (soil/color/taste/slope), Ayadi Shad-Varga formulas, Shalya Shodhana, Griharambha & Grihapravesha Muhurta, and Dwara Vedha.',
+    highlightsHi: 'भूमि परीक्षा, आयादि षड्वर्ग (आय-व्यय-योनि-नक्षत्र), शल्य शोधन, गृहारंभ-गृहप्रवेश मुहूर्त व द्वार वेध का प्रामाणिक ग्रंथ।',
+  },
+  {
+    id: 'vastu-chintamani',
+    titleEn: 'Vastu Chintamani',
+    titleHi: 'वास्तु चिन्तामणि',
+    pdfUrl: 'https://jainworld.jainworld.com/JWHindi/Books/Vastu+Chintamani.pdf',
+    highlightsEn: 'Classical treatise on 64/81-Pada Vastu Purusha Mandala, Ashtadikpala worship, Chandra-Bala & Nakshatra selection for foundation laying, Khat-Chakra, and Vastu Shanti Vidhi.',
+    highlightsHi: '64/81-पद वास्तु पुरुष मंडल, अष्टदिक्पाल पूजन, नक्षत्र-चन्द्रबल विचार, खाट-चक्र एवं वास्तु शांति विधि का शास्त्रीय ग्रंथ।',
+  },
+  {
+    id: 'uou-dvs-103',
+    titleEn: 'UOU DVS-103: Vastu Shastra Academic Manual',
+    titleHi: 'उत्तराखंड मुक्त विश्वविद्यालय (DVS-103): वास्तु शास्त्र',
+    pdfUrl: 'https://uou.ac.in/sites/default/files/slm/DVS-103.pdf',
+    highlightsEn: 'University syllabus covering Panchamahabhuta (5 elements) balance, directional deities & planetary rulership, residential/commercial layouts, plot shapes, Veethi Shoola & remedial Vastu.',
+    highlightsHi: 'पंचमहाभूत संतुलन, दिक्पाल व ग्रह स्वामित्व, आवासीय-व्यावसायिक भवन विन्यास, भूखंड आकार, वीथि शूल व बिना तोड़फोड़ उपाय।',
+  },
+];

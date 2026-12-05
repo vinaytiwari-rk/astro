@@ -5,6 +5,8 @@ import { calculateChart } from '../../astro/calculator';
 import { LanguageProvider } from '../../i18n/LanguageContext';
 import {
   auditPropertyVastu,
+  CLASSICAL_VASTU_GRANTHS,
+  computeAyadiShadVarga,
   evaluateHouseFacing,
   ROOM_DIRECTION_CHEAT_SHEET,
   VASTU_16_ZONES,
@@ -33,6 +35,12 @@ describe('Astro Vastu Shastra (16-Zone Vastu Chakra, Auditor & 34 Guides)', () =
     expect(neFacing.facing.id).toBe('NE');
     expect(neFacing.facing.verdict).toBe('Best');
     expect(neFacing.subZone16.id).toBe('NE');
+
+    expect(CLASSICAL_VASTU_GRANTHS).toHaveLength(3);
+    const ayadi = computeAyadiShadVarga(30, 40);
+    expect(ayadi.areaSqFt).toBe(1200);
+    expect(ayadi.aya).toBeGreaterThanOrEqual(1);
+    expect(ayadi.vyaya).toBeGreaterThanOrEqual(1);
   });
 
   it('audits property Vastu, Vedha Dosha, and links Personal Birth Chart', () => {

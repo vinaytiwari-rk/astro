@@ -19,6 +19,8 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { LANGUAGE_LABELS, type AppLanguage } from '../i18n/translations';
 import {
   auditPropertyVastu,
+  CLASSICAL_VASTU_GRANTHS,
+  computeAyadiShadVarga,
   evaluateHouseFacing,
   ROOM_DIRECTION_CHEAT_SHEET,
   VASTU_16_ZONES,
@@ -55,6 +57,8 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
   const [guideSearch, setGuideSearch] = useState<string>('');
   const [facingDegrees, setFacingDegrees] = useState<number>(45);
   const [selectedRoomRow, setSelectedRoomRow] = useState<number>(0);
+  const [ayadiLength, setAyadiLength] = useState<number>(30);
+  const [ayadiWidth, setAyadiWidth] = useState<number>(40);
   const [propertyInput, setPropertyInput] = useState<PropertyVastuInput>({
     entranceZone: 'NE',
     kitchenZone: 'SE',
@@ -557,6 +561,75 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                       Classical Vastu treats every building as a living organism inhabited by Vastu Purusha (head in NE Ishanya, feet in SW Nairutya, Brahma at center). Human destiny blends Karma, Fate (Birth Chart), and Vastu: balanced Vastu cushions difficult planetary periods and amplifies auspicious yogas.
                     </p>
                   </div>
+                </div>
+
+                {/* Ayadi Shad-Varga Calculator (Bhavan Bhaskar & Vastu Chintamani) */}
+                {(() => {
+                  const ayadi = computeAyadiShadVarga(ayadiLength, ayadiWidth);
+                  return (
+                    <div className="av-medini-info-box" style={{ marginTop: 12 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                        <strong>
+                          {isHi
+                            ? 'आयादि षड्वर्ग कैलकुलेटर (भवन भास्कर एवं वास्तु चिन्तामणि)'
+                            : 'Ayadi Shad-Varga Proportion Calculator (Bhavan Bhaskar & Vastu Chintamani)'}
+                        </strong>
+                        <span
+                          className="av-medini-pill"
+                          style={{ background: ayadi.isAuspicious ? '#16a34a' : '#d97706', color: '#fff' }}
+                        >
+                          {ayadi.isAuspicious ? (isHi ? 'शुभ आयादि' : 'Auspicious') : (isHi ? 'समायोजन योग्य' : 'Adjust Dimensions')}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 8, alignItems: 'center' }}>
+                        <label style={{ fontSize: 12 }}>
+                          {isHi ? 'लंबाई (फीट/हस्त): ' : 'Length: '}
+                          <input
+                            type="number"
+                            min={1}
+                            className="av-medini-input"
+                            style={{ width: 80 }}
+                            value={ayadiLength}
+                            onChange={(e) => setAyadiLength(Number(e.target.value) || 1)}
+                          />
+                        </label>
+                        <label style={{ fontSize: 12 }}>
+                          {isHi ? 'चौड़ाई (फीट/हस्त): ' : 'Width: '}
+                          <input
+                            type="number"
+                            min={1}
+                            className="av-medini-input"
+                            style={{ width: 80 }}
+                            value={ayadiWidth}
+                            onChange={(e) => setAyadiWidth(Number(e.target.value) || 1)}
+                          />
+                        </label>
+                        <span style={{ fontSize: 12 }}>
+                          <strong>Area:</strong> {ayadi.areaSqFt} · <strong>Aya:</strong> {ayadi.aya} · <strong>Vyaya:</strong> {ayadi.vyaya} · <strong>Yoni:</strong> {ayadi.yoni} ({ayadi.yoniName}) · <strong>Vara:</strong> {ayadi.vara} · <strong>Nakshatra:</strong> {ayadi.nakshatraIndex} · <strong>Tithi:</strong> {ayadi.tithi}
+                        </span>
+                      </div>
+                      <p style={{ margin: '6px 0 0', fontSize: 12 }}>{isHi ? ayadi.summaryHi : ayadi.summaryEn}</p>
+                    </div>
+                  );
+                })()}
+
+                {/* Classical Granth PDF References */}
+                <div className="av-medini-status-grid" style={{ marginTop: 12 }}>
+                  {CLASSICAL_VASTU_GRANTHS.map((g) => (
+                    <div key={g.id} className="av-medini-info-box">
+                      <strong>{isHi ? g.titleHi : g.titleEn}</strong>
+                      <p style={{ margin: '4px 0 6px', fontSize: 12 }}>{isHi ? g.highlightsHi : g.highlightsEn}</p>
+                      <a
+                        href={g.pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="av-medini-pill"
+                        style={{ display: 'inline-block', textDecoration: 'none' }}
+                      >
+                        {isHi ? 'मूल ग्रंथ PDF खोलें ↗' : 'Open Reference PDF ↗'}
+                      </a>
+                    </div>
+                  ))}
                 </div>
               </section>
             </div>
