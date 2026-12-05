@@ -167,6 +167,50 @@ export const AstrologyModeSelector: React.FC<AstrologyModeSelectorProps> = ({
               <ArrowRight size={17} />
             </button>
           </section>
+
+          {/* OPTION 3: ASTRO VASTU SHASTRA */}
+          <section className="av-mode-card" aria-labelledby="mode-vastu-heading">
+            <div className="av-mode-card-top">
+              <div className="av-mode-card-icon is-world">
+                <Compass size={24} />
+              </div>
+              <div className="av-mode-card-meta">
+                {currentSavedMode === 'vastu' && (
+                  <span className="av-mode-last-badge">
+                    {isHi ? 'पिछली बार चयनित' : 'LAST USED'}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <h2 id="mode-vastu-heading" className="av-mode-card-title">
+              ASTRO VASTU SHASTRA
+            </h2>
+            <div className="av-mode-card-subtitle">
+              {isHi
+                ? 'वास्तु चक्र व एस्ट्रो-वास्तु — Residential · Commercial · Daily Life'
+                : '16-Zone Vastu Chakra & Kundli Alignment'}
+            </div>
+
+            <p className="av-mode-card-desc">
+              Interactive 16-Zone Vastu Chakra, Property &amp; Vedha Dosha Auditor linked to your Birth
+              Chart, plus 34 complete guides across Residential, Commercial, and Daily Life Vastu.
+            </p>
+            {isHi && (
+              <p className="av-mode-card-desc-hi">
+                16-क्षेत्रीय वास्तु चक्र, जन्म कुंडली आधारित एस्ट्रो-वास्तु ऑडिट व आवासीय, व्यावसायिक तथा दैनिक जीवन के 34 संपूर्ण वास्तु मार्गदर्शक।
+              </p>
+            )}
+
+            <button
+              type="button"
+              className="av-mode-enter-btn is-personal"
+              onClick={() => onSelectMode('vastu')}
+            >
+              <span>ENTER ASTRO VASTU SHASTRA</span>
+              <ArrowRight size={17} />
+            </button>
+          </section>
         </div>
 
         <footer className="av-mode-selector-footer">

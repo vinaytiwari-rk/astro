@@ -24,6 +24,10 @@ const MediniApp = React.lazy(() =>
   import('../medini/MediniApp').then((m) => ({ default: m.MediniApp }))
 );
 
+const AstroVastuApp = React.lazy(() =>
+  import('../vastu/AstroVastuApp').then((m) => ({ default: m.AstroVastuApp }))
+);
+
 const ModeLoadingFallback: React.FC = () => (
   <div
     style={{
@@ -112,9 +116,11 @@ export const ModeRouter: React.FC = () => {
           const restoredHash = loadModeRouteHash(target);
           if (target === 'world') {
             window.location.hash = restoredHash || 'medini/world-dashboard';
+          } else if (target === 'vastu') {
+            window.location.hash = 'vastu';
           } else if (restoredHash && !restoredHash.startsWith('medini')) {
             window.location.hash = restoredHash;
-          } else if (currentHash.startsWith('#medini') || currentHash === '#mode-selector') {
+          } else if (currentHash.startsWith('#medini') || currentHash.startsWith('#vastu') || currentHash === '#mode-selector') {
             window.location.hash = 'workstation';
           }
         }
@@ -136,6 +142,10 @@ export const ModeRouter: React.FC = () => {
         savePreferredMode('world');
         setSavedMode('world');
         setScreenState('world');
+      } else if (h === 'vastu' || h.startsWith('vastu/')) {
+        savePreferredMode('vastu');
+        setSavedMode('vastu');
+        setScreenState('vastu');
       }
     };
     window.addEventListener('hashchange', onHash);
@@ -167,6 +177,14 @@ export const ModeRouter: React.FC = () => {
 
           {screenState === 'world' && (
             <MediniApp
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
+              onSwitchMode={(target) => switchScreen(target)}
+            />
+          )}
+
+          {screenState === 'vastu' && (
+            <AstroVastuApp
               theme={theme}
               onToggleTheme={handleToggleTheme}
               onSwitchMode={(target) => switchScreen(target)}

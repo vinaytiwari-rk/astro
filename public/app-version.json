@@ -1,14 +1,14 @@
 {
-  "version": "2.8.9",
-  "buildCode": 30,
+  "version": "2.9.0",
+  "buildCode": 31,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-05",
-  "title": "AV Astro Vibe v2.8.9",
+  "title": "AV Astro Vibe v2.9.0",
   "notes": [
-    "Psychological Astrology: Jungian Archetypes (Persona, Ego, Unconscious, Anima/Animus, Shadow), Maslow/Tyl Motivational Drives & Huber 6-Yr Age Point",
-    "Traditional Essential Dignities, Dispositors & 7 Classical Arabic Lots (Fortune, Spirit, Occupation, Eros, Marriage, Father, Mother)",
-    "Hamburg 90-Degree Dial Midpoints & Ancient Cultural Traditions (Egyptian 36 Decans, Mayan Tzolk'in, Chinese Wu Xing, Medicine Wheel & Babylonian Bit Nisirti)"
+    "Astro Vastu Shastra Suite: Top-level Astro Vastu section alongside Personal Astrology & Mundane Astrology",
+    "Interactive 16-Zone Vastu Chakra & Property/Vedha Dosha Auditor synchronized with Personal Birth Chart planets",
+    "34 Complete Vastu Guides across Residential (8), Commercial (13), and Daily Life (13) + Admin-only Vastu Shanti Paintings Gallery with pricing & discount calculator"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.8.9/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.8.9"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.0/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.0"
 }

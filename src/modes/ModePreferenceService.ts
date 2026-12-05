@@ -1,6 +1,6 @@
 import { DEFAULT_SETTINGS } from '../data/cities';
 
-export type AstrologyMode = 'personal' | 'world';
+export type AstrologyMode = 'personal' | 'world' | 'vastu';
 export type DualModeScreenState = AstrologyMode | 'selector';
 
 export const DUAL_MODE_STORAGE_KEYS = {
@@ -33,6 +33,11 @@ export function isMediniHash(rawHash: string): boolean {
   return cleaned === 'medini' || cleaned.startsWith('medini/');
 }
 
+export function isVastuHash(rawHash: string): boolean {
+  const cleaned = (rawHash || '').replace(/^#\/?/, '').trim().toLowerCase();
+  return cleaned === 'vastu' || cleaned.startsWith('vastu/');
+}
+
 export function isSelectorHash(rawHash: string): boolean {
   const cleaned = (rawHash || '').replace(/^#\/?/, '').trim().toLowerCase();
   return cleaned === 'mode-selector' || cleaned === 'select-mode';
@@ -51,7 +56,11 @@ export function loadPreferredMode(): AstrologyMode | null {
     const settingsRaw = storage.getItem(DUAL_MODE_STORAGE_KEYS.settings);
     if (settingsRaw) {
       const parsed = JSON.parse(settingsRaw) as Record<string, unknown>;
-      if (parsed?.preferredAstrologyMode === 'personal' || parsed?.preferredAstrologyMode === 'world') {
+      if (
+        parsed?.preferredAstrologyMode === 'personal' ||
+        parsed?.preferredAstrologyMode === 'world' ||
+        parsed?.preferredAstrologyMode === 'vastu'
+      ) {
         return parsed.preferredAstrologyMode;
       }
     }
@@ -158,10 +167,11 @@ export function resolveInitialScreenState(): DualModeScreenState {
     const hash = window.location.hash || '';
     if (isSelectorHash(hash)) return 'selector';
     if (isMediniHash(hash)) return 'world';
+    if (isVastuHash(hash)) return 'vastu';
   }
 
   const saved = loadPreferredMode();
-  if (saved === 'personal' || saved === 'world') {
+  if (saved === 'personal' || saved === 'world' || saved === 'vastu') {
     return saved;
   }
 

@@ -166,7 +166,7 @@ export const MEDINI_MENUS: MediniNavItem[] = [
 export interface MediniAppProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
-  onSwitchMode: (target: 'personal' | 'selector') => void;
+  onSwitchMode: (target: 'personal' | 'vastu' | 'selector') => void;
 }
 
 /**
@@ -326,6 +326,16 @@ export const MediniApp: React.FC<MediniAppProps> = ({
           >
             <ArrowLeftRight size={14} />
             <span>SWITCH TO PERSONAL ASTROLOGY</span>
+          </button>
+
+          <button
+            type="button"
+            className="av-medini-btn-secondary"
+            onClick={() => onSwitchMode('vastu')}
+            title={isHi ? 'एस्ट्रो वास्तु शास्त्र खोलें' : 'Open Astro Vastu Shastra'}
+          >
+            <Compass size={14} />
+            <span>{isHi ? 'वास्तु शास्त्र' : 'Astro Vastu'}</span>
           </button>
 
           <button
