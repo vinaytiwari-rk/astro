@@ -818,3 +818,91 @@ export function deletePoliticalPerson(personId: string): PoliticalPersonEntry[] 
 }
 
 export const saveCustomPoliticalPerson = upsertPoliticalPerson;
+
+export interface StateAssemblyPreset {
+  stateId: string;
+  stateNameEn: string;
+  stateNameHi: string;
+  capitalCity: string;
+  latitude: number;
+  longitude: number;
+  timezone: string;
+  offsetMinutes: number;
+  foundationDateIso: string;
+  notesEn: string;
+}
+
+export const BUILTIN_STATE_ASSEMBLY_CHARTS: ReadonlyArray<StateAssemblyPreset> = [
+  {
+    stateId: 'IN-UP',
+    stateNameEn: 'Uttar Pradesh (Lucknow)',
+    stateNameHi: 'उत्तर प्रदेश (लखनऊ)',
+    capitalCity: 'Lucknow',
+    latitude: 26.8467,
+    longitude: 80.9462,
+    timezone: 'Asia/Kolkata',
+    offsetMinutes: 330,
+    foundationDateIso: '1950-01-24T06:30:00Z',
+    notesEn: 'UP statehood benchmark (24 Jan 1950) & Lucknow capital transits.',
+  },
+  {
+    stateId: 'IN-MH',
+    stateNameEn: 'Maharashtra (Mumbai)',
+    stateNameHi: 'महाराष्ट्र (मुंबई)',
+    capitalCity: 'Mumbai',
+    latitude: 19.076,
+    longitude: 72.8777,
+    timezone: 'Asia/Kolkata',
+    offsetMinutes: 330,
+    foundationDateIso: '1960-05-01T00:00:00+05:30',
+    notesEn: 'Maharashtra Formation Day (1 May 1960) & Mumbai capital transits.',
+  },
+  {
+    stateId: 'IN-TN',
+    stateNameEn: 'Tamil Nadu (Chennai)',
+    stateNameHi: 'तमिलनाडु (चेन्नई)',
+    capitalCity: 'Chennai',
+    latitude: 13.0827,
+    longitude: 80.2707,
+    timezone: 'Asia/Kolkata',
+    offsetMinutes: 330,
+    foundationDateIso: '1956-11-01T00:00:00+05:30',
+    notesEn: 'States Reorganisation benchmark (1 Nov 1956) & Chennai capital transits.',
+  },
+  {
+    stateId: 'IN-KL',
+    stateNameEn: 'Kerala (Thiruvananthapuram)',
+    stateNameHi: 'केरल (तिरुवनंतपुरम)',
+    capitalCity: 'Thiruvananthapuram',
+    latitude: 8.5241,
+    longitude: 76.9366,
+    timezone: 'Asia/Kolkata',
+    offsetMinutes: 330,
+    foundationDateIso: '1956-11-01T00:00:00+05:30',
+    notesEn: 'Kerala Piravi benchmark (1 Nov 1956) & Thiruvananthapuram transits.',
+  },
+  {
+    stateId: 'IN-BR',
+    stateNameEn: 'Bihar (Patna)',
+    stateNameHi: 'बिहार (पटना)',
+    capitalCity: 'Patna',
+    latitude: 25.5941,
+    longitude: 85.1376,
+    timezone: 'Asia/Kolkata',
+    offsetMinutes: 330,
+    foundationDateIso: '1912-03-22T06:30:00Z',
+    notesEn: 'Bihar Diwas benchmark (22 Mar 1912) & Patna capital transits.',
+  },
+  {
+    stateId: 'IN-MN',
+    stateNameEn: 'Manipur (Imphal)',
+    stateNameHi: 'मणिपुर (इंफाल)',
+    capitalCity: 'Imphal',
+    latitude: 24.817,
+    longitude: 93.9368,
+    timezone: 'Asia/Kolkata',
+    offsetMinutes: 330,
+    foundationDateIso: '1972-01-21T06:30:00Z',
+    notesEn: 'Manipur Statehood Day (21 Jan 1972) & Imphal capital transits.',
+  },
+];

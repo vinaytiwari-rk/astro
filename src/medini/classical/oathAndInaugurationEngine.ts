@@ -6,6 +6,7 @@ import {
   VIMSHOTTARI_ORDER,
   VIMSHOTTARI_YEARS,
 } from '../../astro/constants';
+import { getDivisionalSignIndex } from '../../astro/vargas';
 import type { AyanamsaId, NineGrahaId, NodeMode, SevenPlanetId } from '../../astro/types';
 import {
   computeMediniSnapshot,
@@ -532,5 +533,84 @@ export function computeNationalVimshottariTimeline(params: {
     activeMahadasha,
     activeAntardasha,
     activePratyantardasha,
+  };
+}
+
+export interface TransitOverlayRow {
+  planetId: string;
+  transitSign: string;
+  houseFromBaseLagna: number;
+  d9Sign: string;
+  d10Sign: string;
+  isRetrograde: boolean;
+  natalHitNote: string | null;
+}
+
+export interface TransitOverlayReport {
+  transitDateIso: string;
+  transitLagna: string;
+  exactHits: string[];
+  rows: TransitOverlayRow[];
+}
+
+export function computeTransitOverlayReport(params: {
+  baseChart: MediniMomentCalculation;
+  transitDateIso: string;
+  latitude: number;
+  longitude: number;
+  timezone: string;
+  utcOffsetMinutes: number;
+  ayanamsha: AyanamsaId;
+  nodeMode: NodeMode;
+}): TransitOverlayReport {
+  const transitMs = localToUtcMs(params.transitDateIso, '12:00:00', params.utcOffsetMinutes);
+  const tSnap = computeMediniSnapshot({
+    utcMs: transitMs,
+    latitude: params.latitude,
+    longitude: params.longitude,
+    timezone: params.timezone,
+    utcOffsetMinutes: params.utcOffsetMinutes,
+    ayanamsha: params.ayanamsha,
+    nodeMode: params.nodeMode,
+  });
+
+  const baseAnchors: Array<{ label: string; lon: number }> = [
+    { label: 'Base Lagna', lon: params.baseChart.ascendantSidereal },
+    ...params.baseChart.planets.map((p) => ({ label: `Base ${p.id}`, lon: p.siderealLongitude })),
+  ];
+
+  const exactHits: string[] = [];
+  const rows: TransitOverlayRow[] = tSnap.planets.map((tp) => {
+    const houseFromBaseLagna = ((tp.signIndex - params.baseChart.ascendantSignIndex) % 12 + 12) % 12 + 1;
+    const d9Sign = SIGNS[getDivisionalSignIndex(tp.siderealLongitude, 'D9')].name;
+    const d10Sign = SIGNS[getDivisionalSignIndex(tp.siderealLongitude, 'D10')].name;
+
+    let hitNote: string | null = null;
+    for (const anchor of baseAnchors) {
+      const raw = Math.abs(tp.siderealLongitude - anchor.lon) % 360;
+      const orb = raw > 180 ? 360 - raw : raw;
+      if (orb <= 1.0) {
+        hitNote = `Within ${orb.toFixed(2)}° of ${anchor.label}`;
+        exactHits.push(`${tp.id} (${tp.signName}) -> ${hitNote}`);
+        break;
+      }
+    }
+
+    return {
+      planetId: tp.id,
+      transitSign: tp.signName,
+      houseFromBaseLagna,
+      d9Sign,
+      d10Sign,
+      isRetrograde: tp.isRetrograde,
+      natalHitNote: hitNote,
+    };
+  });
+
+  return {
+    transitDateIso: params.transitDateIso,
+    transitLagna: tSnap.ascendantSignName,
+    exactHits,
+    rows,
   };
 }

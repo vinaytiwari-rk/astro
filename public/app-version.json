@@ -1,15 +1,15 @@
 {
-  "version": "2.8.5",
-  "buildCode": 26,
+  "version": "2.8.6",
+  "buildCode": 27,
   "minSupportedBuild": 1,
-  "releasedAt": "2026-12-04",
-  "title": "AV Astro Vibe v2.8.5",
+  "releasedAt": "2026-12-05",
+  "title": "AV Astro Vibe v2.8.6",
   "notes": [
-    "Detailed Country Predictions: added Weekly timeframe alongside Daily, Monthly & Annual with dynamic Jyotish rules, country-accurate states/cities, and departments",
-    "Event Chart & Medini Analyzer: place-accurate Jyotish synthesis, house-lord dignity, Panchakam, Kemadruma, Mrityu Bhaga & Jaimini Chara Dasha",
-    "Oath, Institutional & Hindu New Year: added Surya Sankranti, Pratyantardasha, Dasha-Chiddra, 4-Condition Leadership Audit & New Parliament 2023 preset",
-    "Expanded RSS & Research Library: 50+ live news feeds with 2-minute auto-sync, Historical Delimitation Acts & Aviation case studies"
+    "Interactive Transit Scrubber & D1/D9/D10 Overlay with ≤1° Natal Hit alerts on Oath, Institutional & National charts",
+    "Research Library Backtest & Rule Trigger Scoreboard evaluating classical mundane indicators across historical events",
+    "State Capital & Assembly Election Transit Desk (UP, Maharashtra, Tamil Nadu, Kerala, Bihar, Manipur)",
+    "Daily Panchang & Muhurta Quick Card, Universal Command/Search Bar, Offline Snapshot Cache & Branded Print Header"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.8.5/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.8.5"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.8.6/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.8.6"
 }

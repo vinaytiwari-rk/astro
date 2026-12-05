@@ -30,6 +30,7 @@ import { LANGUAGE_LABELS, type AppLanguage } from '../i18n/translations';
 import { AppUpdateModal } from '../components/common/AppUpdateModal';
 import { checkForAppUpdate, type UpdateCheckResult } from '../utils/appUpdater';
 import { MediniChartConsole } from './components/MediniChartConsole';
+import { UniversalCommandBar } from './components/UniversalCommandBar';
 import { MediniClassicalLibraryView } from './pages/MediniClassicalLibraryView';
 import { MediniCountryChartsView } from './pages/MediniCountryChartsView';
 import { MediniEclipsesEventsView } from './pages/MediniEclipsesEventsView';
@@ -498,6 +499,13 @@ export const MediniApp: React.FC<MediniAppProps> = ({
               </button>
             </div>
           )}
+
+          <UniversalCommandBar
+            settings={mediniSettings}
+            isHi={isHi}
+            onNavigateMenu={(menuId) => setActiveMenu(menuId as MediniMenuId)}
+            onSelectCountry={handleSelectCountry}
+          />
 
           {(activeMenu === 'event-monitor' || activeMenu === 'accidents-intelligence') && (
             <MediniGlobalMonitorView

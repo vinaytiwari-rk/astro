@@ -3,13 +3,16 @@ import { computeNavVarshCabinet } from '../classical/navVarshCabinetEngine';
 import { computeChaldeanDateReduction } from '../classical/mundaneChartDiagnostics';
 import {
   computeNationalVimshottariTimeline,
+  computeTransitOverlayReport,
   evaluateOathOrInaugurationChart,
   OATH_INAUGURATION_PRESETS,
 } from '../classical/oathAndInaugurationEngine';
 import { CURATED_HISTORICAL_EVENT_SEEDS } from '../events/historicalEventBaseline';
+import { runMediniHistoricalBacktest } from '../events/mediniBacktestEngine';
 import { computeCountrySimpleOutlook, MAIN_PREDICTION_COUNTRIES } from '../forecasts/countryOutlookEngine';
 import { analyzeCustomMediniEvent } from '../forecasts/mediniEventAnalyzerEngine';
-import { BUILTIN_POLITICAL_PARTIES } from '../politics/politicalCatalog';
+import { BUILTIN_POLITICAL_PARTIES, BUILTIN_STATE_ASSEMBLY_CHARTS } from '../politics/politicalCatalog';
+import { computeDailyPanchangQuickCard } from '../../utils/dailyAlertsAndCache';
 
 describe('Mundane Chart Diagnostics, Dasha-Chiddra & Verified Presets', () => {
   it('includes verified BJP foundation time and Modi 3.0 / Yogi / RSS oath presets', () => {
@@ -196,5 +199,41 @@ describe('Mundane Chart Diagnostics, Dasha-Chiddra & Verified Presets', () => {
     });
     expect(usOutlook.daily.sections[0].detailEn).not.toContain('Maharashtra');
     expect(usOutlook.daily.sections[0].detailEn).not.toContain('Bihar');
+  });
+
+  it('computes Transit Scrubber D1/D9/D10 overlay, Research Backtest Scoreboard, State Desk & Daily Panchang Card', () => {
+    const base = evaluateOathOrInaugurationChart({
+      eventDateIso: '2024-06-09',
+      localTimeHms: '19:23:00',
+      utcOffsetMinutes: 330,
+      timezone: 'Asia/Kolkata',
+      latitude: 28.6139,
+      longitude: 77.209,
+      ayanamsha: 'lahiri',
+      nodeMode: 'true',
+    });
+    const overlay = computeTransitOverlayReport({
+      baseChart: base.chart,
+      transitDateIso: '2026-12-05',
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'Asia/Kolkata',
+      utcOffsetMinutes: 330,
+      ayanamsha: 'lahiri',
+      nodeMode: 'true',
+    });
+    expect(overlay.rows).toHaveLength(9);
+    expect(overlay.rows[0].d9Sign).toBeTruthy();
+    expect(overlay.rows[0].d10Sign).toBeTruthy();
+
+    const backtest = runMediniHistoricalBacktest({ maxEvents: 10 });
+    expect(backtest.totalEvaluated).toBe(10);
+    expect(backtest.hitRatePercent).toBeGreaterThan(0);
+
+    expect(BUILTIN_STATE_ASSEMBLY_CHARTS.length).toBeGreaterThanOrEqual(6);
+
+    const card = computeDailyPanchangQuickCard({ utcMs: Date.UTC(2026, 11, 5, 6, 0) });
+    expect(card.varaEn).toBe('Saturday');
+    expect(card.moonNakshatra).toBeTruthy();
   });
 });

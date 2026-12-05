@@ -16,6 +16,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { computeMediniEclipsesForYear, computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
+import { runMediniHistoricalBacktest } from '../events/mediniBacktestEngine';
 import {
   MEDINI_EVENT_CATEGORIES,
   type MediniEventCategory,
@@ -236,6 +237,8 @@ export const MediniHistoricalEventsView: React.FC<MediniHistoricalEventsViewProp
     [],
   );
 
+  const backtest = useMemo(() => runMediniHistoricalBacktest({ maxEvents: 20 }), []);
+
   return (
     <div className="av-medini-stack">
       {/* Header Card */}
@@ -302,6 +305,32 @@ export const MediniHistoricalEventsView: React.FC<MediniHistoricalEventsViewProp
           </div>
         )}
       </div>
+
+      {/* Research Backtest & Trigger Verification Scoreboard */}
+      <section className="av-medini-card">
+        <div className="av-medini-card-head">
+          <div>
+            <h3>
+              <Sparkles size={15} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
+              {isHi
+                ? 'ऐतिहासिक अनुसंधान बैकटेस्ट व नियम सटीकता स्कोरबोर्ड'
+                : 'Research Library Verification & Rule Trigger Scoreboard'}
+            </h3>
+            <p className="av-medini-muted">
+              {isHi
+                ? `${backtest.totalEvaluated} सत्यापित घटनाओं में से ${backtest.triggeredEvents} (${backtest.hitRatePercent}%) में कम से कम 1 मेदिनी योग/संकट नियम सक्रिय पाया गया।`
+                : `${backtest.triggeredEvents} of ${backtest.totalEvaluated} verified historical events (${backtest.hitRatePercent}%) triggered ≥1 classical mundane indicator.`}
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {backtest.ruleFrequency.map((rf) => (
+              <span key={rf.rule} className="av-medini-pill" style={{ fontSize: 11 }}>
+                {rf.rule}: <strong>{rf.count}</strong>
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Filter Bar (Shown on Events & Indicators) */}
       {(activeTab === 'events' || activeTab === 'indicators') && (

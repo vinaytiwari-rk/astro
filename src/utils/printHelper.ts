@@ -41,12 +41,15 @@ function scheduleAfterPaint(fn: () => void, delayMs: number): void {
   }, delayMs);
 }
 
+import { loadAstrologerBrand } from './dailyAlertsAndCache';
+
 export function triggerAppPrint(
   titleOrOptions: string | AppPrintOptions = 'AV Astro Vibe - Vedic Report'
 ): Promise<PrintTriggerResult> {
+  const brand = loadAstrologerBrand();
   const opts: AppPrintOptions =
     typeof titleOrOptions === 'string' ? { title: titleOrOptions } : titleOrOptions || {};
-  const documentTitle = (opts.title || 'AV Astro Vibe - Vedic Report').trim();
+  const documentTitle = (opts.title || `${brand.studioName} - ${brand.tagline}`).trim();
   const orientation = opts.orientation === 'landscape' ? 'landscape' : 'portrait';
   const delayMs = typeof opts.delayMs === 'number' && opts.delayMs >= 0 ? opts.delayMs : 90;
 

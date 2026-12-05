@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Edit3, ExternalLink, Landmark, Plus, RefreshCw, Rss, Trash2, Users } from 'lucide-react';
 import { formatDateDmy } from '../../astro/time';
 import {
+  BUILTIN_STATE_ASSEMBLY_CHARTS,
   deletePoliticalParty,
   deletePoliticalPerson,
   loadAllPoliticalParties,
@@ -25,6 +26,8 @@ import {
   type PoliticalDecisionCategory,
   type PoliticalRssDecision,
 } from '../intelligence/politicalRssEngine';
+import { computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
+import { evaluateMundaneChartDiagnostics } from '../classical/mundaneChartDiagnostics';
 import type { MediniSettings } from '../types';
 
 export interface MediniPoliticsViewProps {
@@ -32,7 +35,7 @@ export interface MediniPoliticsViewProps {
   isHi: boolean;
 }
 
-type PoliticsTab = 'parties' | 'persons' | 'decisions';
+type PoliticsTab = 'parties' | 'persons' | 'decisions' | 'states';
 
 const CATEGORY_LABELS: Record<PoliticalDecisionCategory, { en: string; hi: string }> = {
   policy_bill: { en: 'Policy / Bill / Cabinet', hi: 'नीति / विधेयक / कैबिनेट' },
@@ -393,6 +396,14 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
             <Rss size={13} style={{ marginRight: 5 }} />
             {isHi ? `निर्णय व RSS फ़ीड (${decisions.length})` : `RSS Decisions (${decisions.length})`}
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('states')}
+            className={activeTab === 'states' ? 'av-medini-tab active' : 'av-medini-tab'}
+          >
+            <Landmark size={13} style={{ marginRight: 5 }} />
+            {isHi ? `राज्य व विधानसभा (${BUILTIN_STATE_ASSEMBLY_CHARTS.length})` : `State & Election Desk (${BUILTIN_STATE_ASSEMBLY_CHARTS.length})`}
+          </button>
         </div>
 
         {lastFetchedUtc && (
@@ -404,6 +415,47 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
       </section>
 
       {/* TAB 1: PARTIES */}
+      {activeTab === 'states' && (
+        <section className="av-medini-card">
+          <h3>{isHi ? 'राज्य राजधानी व विधानसभा चुनाव डेस्क' : 'State Capital & Assembly Election Transit Desk'}</h3>
+          <p className="av-medini-muted">
+            {isHi
+              ? 'प्रमुख राज्यों की स्थापना कुंडली व वर्तमान राजधानी गोचर का तुलनात्मक विश्लेषण।'
+              : 'Live capital transit Lagna, Moon Nakshatra, and mundane stability flags for major state assembly centers.'}
+          </p>
+          <div className="av-medini-status-grid" style={{ marginTop: 10 }}>
+            {BUILTIN_STATE_ASSEMBLY_CHARTS.map((st) => {
+              const nowMs = Date.now();
+              const snap = computeMediniSnapshot({
+                utcMs: nowMs,
+                latitude: st.latitude,
+                longitude: st.longitude,
+                timezone: st.timezone,
+                utcOffsetMinutes: st.offsetMinutes,
+                ayanamsha: settings.ayanamsa,
+                nodeMode: settings.nodeMode,
+              });
+              const diag = evaluateMundaneChartDiagnostics(snap, nowMs);
+              const moon = snap.planets.find((p) => p.id === 'Moon');
+              return (
+                <div key={st.stateId} className="av-medini-info-box">
+                  <strong>{isHi ? st.stateNameHi : st.stateNameEn}</strong>
+                  <div style={{ fontSize: 12, marginTop: 4 }}>
+                    <strong>{isHi ? 'गोचर लग्न:' : 'Transit Lagna:'}</strong> {snap.ascendantSignName} ·{' '}
+                    <strong>{isHi ? 'चंद्र:' : 'Moon:'}</strong> {moon?.signName} ({moon?.nakshatraName})
+                  </div>
+                  <div style={{ fontSize: 11.5, marginTop: 3, opacity: 0.85 }}>
+                    {isHi ? 'चर दशा:' : 'Chara Dasha:'} {diag.jaimini.activeCharaSign} ·{' '}
+                    {diag.findings.length > 0 ? diag.findings[0].titleEn : 'Balanced Angular Sky'}
+                  </div>
+                  <div style={{ fontSize: 11, opacity: 0.72, marginTop: 3 }}>{st.notesEn}</div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {activeTab === 'parties' && activeParty && partyOutlook && (
         <section className="av-medini-card">
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center' }}>

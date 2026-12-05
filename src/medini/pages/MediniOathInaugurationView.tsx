@@ -4,6 +4,7 @@ import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
 import { COUNTRY_CHARTS_CATALOG } from '../geography/countryChartsCatalog';
 import {
   computeNationalVimshottariTimeline,
+  computeTransitOverlayReport,
   deleteOathPreset,
   evaluateOathOrInaugurationChart,
   loadAllOathPresets,
@@ -44,6 +45,7 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
   const [offsetMin, setOffsetMin] = useState<number>(activePreset?.utcOffsetMinutes ?? 330);
   const [lat, setLat] = useState<number>(activePreset?.latitude ?? 28.6139);
   const [lon, setLon] = useState<number>(activePreset?.longitude ?? 77.209);
+  const [transitDateIso, setTransitDateIso] = useState<string>(() => new Date().toISOString().slice(0, 10));
 
   const selectedCountry = useMemo(
     () => MEDINI_COUNTRIES.find((c) => c.countryId === settings.selectedCountryId) || MEDINI_COUNTRIES[0],
@@ -159,6 +161,21 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
         referenceYear: settings.referenceEpochYear || 2026,
       }),
     [nationalFoundationUtcIso, primaryCountryChart, settings.ayanamsa, settings.nodeMode, settings.referenceEpochYear]
+  );
+
+  const transitOverlay = useMemo(
+    () =>
+      computeTransitOverlayReport({
+        baseChart: oathReport.chart,
+        transitDateIso,
+        latitude: lat,
+        longitude: lon,
+        timezone: activePreset.timezone,
+        utcOffsetMinutes: offsetMin,
+        ayanamsha: settings.ayanamsa,
+        nodeMode: settings.nodeMode,
+      }),
+    [oathReport.chart, transitDateIso, lat, lon, activePreset.timezone, offsetMin, settings.ayanamsa, settings.nodeMode]
   );
 
   return (
@@ -406,6 +423,81 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
         <div className="av-medini-alert-banner" style={{ marginTop: 12 }}>
           <ShieldAlert size={15} />
           <span>{oathReport.disclaimerEn}</span>
+        </div>
+      </section>
+
+      {/* Interactive Transit Scrubber & D1/D9/D10 Overlay */}
+      <section className="av-medini-card">
+        <div className="av-medini-card-head">
+          <div>
+            <h3>
+              <Layers size={15} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
+              {isHi
+                ? 'इंटरैक्टिव गोचर स्क्रबर व D1 / D9 / D10 तुलना'
+                : 'Interactive Transit Scrubber & D1 / D9 / D10 Overlay'}
+            </h3>
+            <p className="av-medini-muted">
+              {isHi
+                ? `किसी भी तिथि पर ग्रहों का गोचर इस शपथ/स्थापना कुंडली पर देखें (${transitOverlay.transitLagna} गोचर लग्न)`
+                : `Scrub any date to inspect planetary transits & ≤1° hits over this chart (${transitOverlay.transitLagna} transit Lagna)`}
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <input
+              type="date"
+              className="av-medini-input"
+              value={transitDateIso}
+              onChange={(e) => setTransitDateIso(e.target.value)}
+            />
+            <button type="button" className="av-medini-pill" onClick={() => setTransitDateIso(new Date().toISOString().slice(0, 10))}>
+              {isHi ? 'आज' : 'Today'}
+            </button>
+            <button type="button" className="av-medini-pill" onClick={() => setTransitDateIso('2026-12-05')}>
+              2026-12-05
+            </button>
+            <button type="button" className="av-medini-pill" onClick={() => setTransitDateIso('2026-12-11')}>
+              2026-12-11
+            </button>
+          </div>
+        </div>
+
+        {transitOverlay.exactHits.length > 0 && (
+          <div className="av-medini-alert-banner" style={{ marginTop: 8 }}>
+            <ShieldAlert size={15} />
+            <span>
+              <strong>{isHi ? '≤1° सटीक गोचर संपर्क:' : '≤1° Exact Transit Hits:'}</strong>{' '}
+              {transitOverlay.exactHits.join(' · ')}
+            </span>
+          </div>
+        )}
+
+        <div className="av-medini-table-wrap" style={{ marginTop: 10 }}>
+          <table className="av-medini-table">
+            <thead>
+              <tr>
+                <th>{isHi ? 'ग्रह' : 'Planet'}</th>
+                <th>{isHi ? 'गोचर राशि (D1)' : 'Transit Sign (D1)'}</th>
+                <th>{isHi ? 'आधार कुंडली भाव' : 'House from Base'}</th>
+                <th>{isHi ? 'नवांश (D9)' : 'Navamsha (D9)'}</th>
+                <th>{isHi ? 'दशमांश (D10)' : 'Dashamsha (D10)'}</th>
+                <th>{isHi ? '≤1° संपर्क' : '≤1° Natal Hit'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {transitOverlay.rows.map((r) => (
+                <tr key={r.planetId}>
+                  <td><strong>{r.planetId}{r.isRetrograde ? ' (R)' : ''}</strong></td>
+                  <td>{r.transitSign}</td>
+                  <td>H{r.houseFromBaseLagna}</td>
+                  <td>{r.d9Sign}</td>
+                  <td>{r.d10Sign}</td>
+                  <td style={{ fontSize: 12, color: r.natalHitNote ? '#b45309' : undefined }}>
+                    {r.natalHitNote || '—'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
     </div>
