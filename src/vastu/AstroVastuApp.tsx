@@ -470,7 +470,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
               {/* Interactive Room x Direction Cheat Sheet */}
               <section className="av-medini-card">
                 <h2 style={{ marginTop: 0 }}>
-                  {isHi ? 'कक्ष × दिशा वास्तु चीट शीट (9×9 मैट्रिक्स)' : 'Room × Direction Cheat Sheet (9 Rooms × 9 Zones)'}
+                  {isHi ? 'कक्ष, उपयोगिता × दिशा वास्तु चीट शीट (15×9 मैट्रिक्स)' : 'Room & Utility × Direction Cheat Sheet (15×9 Matrix)'}
                 </h2>
                 <p className="av-medini-muted" style={{ fontSize: 12 }}>
                   {isHi
@@ -549,6 +549,12 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                     <strong>Primary Sanskrit Treatises & 4 Shilpis</strong>
                     <p style={{ margin: '4px 0 0', fontSize: 12 }}>
                       Manasara, Mayamata, Samarangana Sutradhara, Brihat Samhita (Ch. 53–58), Vishvakarmaprakasha, Aparajitaprccha, Rajavallabha, Manushyalaya Chandrika, Silpa Prakasa. Four classical Vastu practitioners: Sthapati (chief architect), Sutragrahin (draftsman/surveyor), Vardhaki (joiner/painter), Takshaka (sculptor).
+                    </p>
+                  </div>
+                  <div className="av-medini-info-box">
+                    <strong>Karma, Fate (Kundli) & Vastu Purusha Origin</strong>
+                    <p style={{ margin: '4px 0 0', fontSize: 12 }}>
+                      Classical Vastu treats every building as a living organism inhabited by Vastu Purusha (head in NE Ishanya, feet in SW Nairutya, Brahma at center). Human destiny blends Karma, Fate (Birth Chart), and Vastu: balanced Vastu cushions difficult planetary periods and amplifies auspicious yogas.
                     </p>
                   </div>
                 </div>

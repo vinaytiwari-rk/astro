@@ -1,14 +1,14 @@
 {
-  "version": "2.9.2",
-  "buildCode": 33,
+  "version": "2.9.3",
+  "buildCode": 34,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-05",
-  "title": "AV Astro Vibe v2.9.2",
+  "title": "AV Astro Vibe v2.9.3",
   "notes": [
-    "House Facing & 0–360° Degree Compass Analyzer with 8-direction verdicts & 16-zone sub-direction lookup",
-    "Interactive 9×9 Room × Direction Vastu Cheat Sheet Matrix with non-demolition remedies + Vastu Purush 9-Zone Mandala & Pada Vinyasa classical grid reference",
-    "Pre-seeded 4 Sacred Vastu Yantras (Sampoorna Vastu Yantram, Vastu Dosh Nivaran Yantram, Sri Lakshmi Yantra, Sri Vastu Devata Yantra) in Vastu Shanti Gallery"
+    "Expanded Room & Utility × Direction Cheat Sheet to 15×9 Matrix (Study Room, Septic Tank, Overhead & Underground Water Tanks, Car Parking/Garage, Wall Clock & Garden)",
+    "Added Karma + Fate (Kundli) + Vastu Purusha Origin principle reference alongside Pada Vinyasa Mandalas & Sanskrit Treatises",
+    "Includes 16-Zone Vastu Chakra, House Facing 0–360° Compass, 34 Vastu Guides & Admin Vastu Shanti Paintings/Yantras Gallery"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.2/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.2"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.3/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.3"
 }

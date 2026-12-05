@@ -26,7 +26,7 @@ describe('Astro Vastu Shastra (16-Zone Vastu Chakra, Auditor & 34 Guides)', () =
     expect(VASTU_GUIDES_CATALOG.filter((g) => g.category === 'residential')).toHaveLength(8);
     expect(VASTU_GUIDES_CATALOG.filter((g) => g.category === 'commercial')).toHaveLength(13);
     expect(VASTU_GUIDES_CATALOG.filter((g) => g.category === 'daily_life')).toHaveLength(13);
-    expect(ROOM_DIRECTION_CHEAT_SHEET).toHaveLength(9);
+    expect(ROOM_DIRECTION_CHEAT_SHEET).toHaveLength(15);
     expect(DEFAULT_VASTU_YANTRA_CATALOG).toHaveLength(4);
 
     const neFacing = evaluateHouseFacing(45);

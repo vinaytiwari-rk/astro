@@ -1,6 +1,6 @@
 {
   "name": "av-astro-vibe",
-  "version": "2.9.2",
+  "version": "2.9.3",
   "description": "AV Astro Vibe — Professional Vedic Astrology & Planetary Ephemeris Portal",
   "scripts": {
     "dev": "vite",
