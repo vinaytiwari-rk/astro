@@ -1,14 +1,14 @@
 {
-  "version": "2.9.4",
-  "buildCode": 35,
+  "version": "2.9.5",
+  "buildCode": 36,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-05",
-  "title": "AV Astro Vibe v2.9.4",
+  "title": "AV Astro Vibe v2.9.5",
   "notes": [
-    "Added Ayadi Shad-Varga Architectural Proportion Calculator (Aya, Vyaya, Yoni, Vara, Nakshatra, Tithi) from Bhavan Bhaskar & Vastu Chintamani",
-    "Added Classical Vastu Granth Library (Bhavan Bhaskar Vastu Shastra, Vastu Chintamani, UOU DVS-103)",
-    "Complete Astro Vastu Shastra Suite inside Personal Astrology & standalone Astro Vastu mode"
+    "Extracted Bhumi Pariksha & Shalya Shodhana Predictor (Soil color, Plot slope, Gou-mukhi/Simha-mukhi shapes & Shalya rules)",
+    "Extracted Dwara Vedha & Veethi Shoola Analyzer (Vriksha, Stambha, Kupa, Mandir, Corner & T-junction predictions/exceptions/remedies)",
+    "Extracted Khat-Chakra, Griha-Arambh/Pravesh Muhurta Predictor & Ayadi Shad-Varga Calculator (no external PDF links)"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.4/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.4"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.5/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.5"
 }

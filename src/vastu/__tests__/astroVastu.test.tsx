@@ -5,9 +5,12 @@ import { calculateChart } from '../../astro/calculator';
 import { LanguageProvider } from '../../i18n/LanguageContext';
 import {
   auditPropertyVastu,
-  CLASSICAL_VASTU_GRANTHS,
   computeAyadiShadVarga,
+  evaluateBhumiPariksha,
+  evaluateDwaraVedha,
   evaluateHouseFacing,
+  evaluateRashiVastuAlignment,
+  evaluateVastuMuhurtaAndKhat,
   ROOM_DIRECTION_CHEAT_SHEET,
   VASTU_16_ZONES,
 } from '../astroVastuEngine';
@@ -36,11 +39,31 @@ describe('Astro Vastu Shastra (16-Zone Vastu Chakra, Auditor & 34 Guides)', () =
     expect(neFacing.facing.verdict).toBe('Best');
     expect(neFacing.subZone16.id).toBe('NE');
 
-    expect(CLASSICAL_VASTU_GRANTHS).toHaveLength(3);
     const ayadi = computeAyadiShadVarga(30, 40);
     expect(ayadi.areaSqFt).toBe(1200);
     expect(ayadi.aya).toBeGreaterThanOrEqual(1);
     expect(ayadi.vyaya).toBeGreaterThanOrEqual(1);
+
+    const bhumi = evaluateBhumiPariksha({
+      soilColor: 'yellow_clay',
+      slope: 'ne_n_e',
+      shape: 'square_rect',
+      shalya: 'clean_firm',
+      usage: 'residential',
+    });
+    expect(bhumi.score).toBeGreaterThanOrEqual(80);
+
+    const vedhaSW = evaluateDwaraVedha('veethi_shoola', 'SW');
+    expect(vedhaSW.hasDosha).toBe(true);
+    const vedhaNE = evaluateDwaraVedha('veethi_shoola', 'NE');
+    expect(vedhaNE.hasDosha).toBe(false);
+
+    const mk = evaluateVastuMuhurtaAndKhat('vaishakha', 'mon_wed_thu_fri', 'S');
+    expect(mk.auspiciousNakshatras).toContain('Rohini');
+
+    const rashiVastu = evaluateRashiVastuAlignment(3); // Water sign Cancer
+    expect(rashiVastu.tattva).toBe('Water');
+    expect(rashiVastu.bestFacingsEn).toContain('North');
   });
 
   it('audits property Vastu, Vedha Dosha, and links Personal Birth Chart', () => {

@@ -516,38 +516,324 @@ export function computeAyadiShadVarga(lengthFt: number, widthFt: number): AyadiS
   };
 }
 
-export interface ClassicalVastuGranth {
-  id: string;
-  titleEn: string;
-  titleHi: string;
-  pdfUrl: string;
-  highlightsEn: string;
-  highlightsHi: string;
+export type SoilColorType = 'white_sandy' | 'red_loam' | 'yellow_clay' | 'black_stony';
+export type PlotSlopeType = 'ne_n_e' | 'flat' | 'sw_s_w';
+export type PlotShapeType = 'square_rect' | 'goumukhi' | 'simhamukhi' | 'irregular_cut';
+export type ShalyaStatus = 'clean_firm' | 'damp_hollow_bones';
+
+export interface BhumiParikshaInput {
+  soilColor: SoilColorType;
+  slope: PlotSlopeType;
+  shape: PlotShapeType;
+  shalya: ShalyaStatus;
+  usage: 'residential' | 'commercial';
 }
 
-export const CLASSICAL_VASTU_GRANTHS: ReadonlyArray<ClassicalVastuGranth> = [
-  {
-    id: 'bhavan-bhaskar',
-    titleEn: 'Bhavan Bhaskar Vastu Shastra',
-    titleHi: 'भवन भास्कर वास्तु शास्त्र',
-    pdfUrl: 'https://vedpuran.net/wp-content/uploads/2016/07/bhavanbhaskar-vastu-shastra.pdf',
-    highlightsEn: 'Classical Hindi-Sanskrit treatise covering Bhumi Pariksha (soil/color/taste/slope), Ayadi Shad-Varga formulas, Shalya Shodhana, Griharambha & Grihapravesha Muhurta, and Dwara Vedha.',
-    highlightsHi: 'भूमि परीक्षा, आयादि षड्वर्ग (आय-व्यय-योनि-नक्षत्र), शल्य शोधन, गृहारंभ-गृहप्रवेश मुहूर्त व द्वार वेध का प्रामाणिक ग्रंथ।',
-  },
-  {
-    id: 'vastu-chintamani',
-    titleEn: 'Vastu Chintamani',
-    titleHi: 'वास्तु चिन्तामणि',
-    pdfUrl: 'https://jainworld.jainworld.com/JWHindi/Books/Vastu+Chintamani.pdf',
-    highlightsEn: 'Classical treatise on 64/81-Pada Vastu Purusha Mandala, Ashtadikpala worship, Chandra-Bala & Nakshatra selection for foundation laying, Khat-Chakra, and Vastu Shanti Vidhi.',
-    highlightsHi: '64/81-पद वास्तु पुरुष मंडल, अष्टदिक्पाल पूजन, नक्षत्र-चन्द्रबल विचार, खाट-चक्र एवं वास्तु शांति विधि का शास्त्रीय ग्रंथ।',
-  },
-  {
-    id: 'uou-dvs-103',
-    titleEn: 'UOU DVS-103: Vastu Shastra Academic Manual',
-    titleHi: 'उत्तराखंड मुक्त विश्वविद्यालय (DVS-103): वास्तु शास्त्र',
-    pdfUrl: 'https://uou.ac.in/sites/default/files/slm/DVS-103.pdf',
-    highlightsEn: 'University syllabus covering Panchamahabhuta (5 elements) balance, directional deities & planetary rulership, residential/commercial layouts, plot shapes, Veethi Shoola & remedial Vastu.',
-    highlightsHi: 'पंचमहाभूत संतुलन, दिक्पाल व ग्रह स्वामित्व, आवासीय-व्यावसायिक भवन विन्यास, भूखंड आकार, वीथि शूल व बिना तोड़फोड़ उपाय।',
-  },
+export interface BhumiParikshaResult {
+  score: number;
+  verdictEn: string;
+  verdictHi: string;
+  predictionsEn: string[];
+  predictionsHi: string[];
+  remediesEn: string[];
+  remediesHi: string[];
+}
+
+export function evaluateBhumiPariksha(input: BhumiParikshaInput): BhumiParikshaResult {
+  let score = 60;
+  const predictionsEn: string[] = [];
+  const predictionsHi: string[] = [];
+  const remediesEn: string[] = [];
+  const remediesHi: string[] = [];
+
+  if (input.soilColor === 'white_sandy') {
+    score += 12;
+    predictionsEn.push('White/sandy soil (Brahmana Bhumi): supports wisdom, peace, and steady spiritual & academic growth.');
+    predictionsHi.push('श्वेत/बलुई मिट्टी (ब्राह्मण भूमि): ज्ञान, शांति और स्थिर प्रगति दायक।');
+  } else if (input.soilColor === 'red_loam') {
+    score += 10;
+    predictionsEn.push('Red soil (Kshatriya Bhumi): bestows authority, courage, leadership, and administrative success.');
+    predictionsHi.push('लाल मिट्टी (क्षत्रिय भूमि): साहस, नेतृत्व व प्रशासनिक सफलता प्रदान करती है।');
+  } else if (input.soilColor === 'yellow_clay') {
+    score += 10;
+    predictionsEn.push('Yellow soil (Vaishya Bhumi): favors trade, commerce, wealth accumulation, and prosperity.');
+    predictionsHi.push('पीली मिट्टी (वैश्य भूमि): व्यापार, धन संचय और समृद्धि के लिए उत्तम।');
+  } else {
+    score -= 12;
+    predictionsEn.push('Black/stony soil: may cause delays, heaviness, or dampness unless purified before foundation.');
+    predictionsHi.push('काली/पथरीली मिट्टी: नींव से पूर्व भूमि शुद्धि न करने पर कार्यों में विलंब व भारीपन ला सकती है।');
+    remediesEn.push('Perform Bhumi Shodhana with Panchagavya and replace top 2–3 ft with clean yellow/sandy earth.');
+    remediesHi.push('पंचगव्य से भूमि शोधन करें और ऊपरी 2–3 फीट मिट्टी शुद्ध पीली/बलुई मिट्टी से बदलें।');
+  }
+
+  if (input.slope === 'ne_n_e') {
+    score += 15;
+    predictionsEn.push('North/East/NE slope (Gaja-Prishtha / Auspicious Plava): attracts continuous wealth flow, vitality, and family harmony.');
+    predictionsHi.push('उत्तर/पूर्व/ईशान ढलान: निरंतर धन प्रवाह, स्वास्थ्य और पारिवारिक सुख देता है।');
+  } else if (input.slope === 'flat') {
+    score += 5;
+    predictionsEn.push('Level plot: balanced and neutral; ensure rainwater drains toward North or East.');
+    predictionsHi.push('समतल भूखंड: संतुलित; वर्षा जल की निकासी उत्तर या पूर्व की ओर रखें।');
+  } else {
+    score -= 18;
+    predictionsEn.push('South/West/SW slope: classical texts warn of wealth outflow and restlessness if unaddressed.');
+    predictionsHi.push('दक्षिण/पश्चिम/नैऋत्य ढलान: बिना समतलीकरण के धन क्षय और अस्थिरता का कारण बन सकता है।');
+    remediesEn.push('Raise plinth height in SW/South and grade drainage strictly toward North or East.');
+    remediesHi.push('SW/दक्षिण में कुर्सी (प्लिंथ) ऊँची करें और जल निकासी उत्तर/पूर्व की ओर मोड़ें।');
+  }
+
+  if (input.shape === 'square_rect') {
+    score += 10;
+    predictionsEn.push('Square/Rectangular plot (1:1 to 1:2 ratio): ideal stability, balanced 5 elements, and all-round prosperity.');
+    predictionsHi.push('वर्गाकार/आयताकार भूखंड (1:1 से 1:2): पंचमहाभूत संतुलन व सर्वांगीण समृद्धि देता है।');
+  } else if (input.shape === 'goumukhi') {
+    if (input.usage === 'residential') {
+      score += 8;
+      predictionsEn.push('Gou-mukhi plot (narrow front, wider rear): highly auspicious for residential peace, family growth, and savings.');
+      predictionsHi.push('गौमुखी भूखंड (आगे संकरा, पीछे चौड़ा): आवासीय शांति, संतान व बचत के लिए अत्यंत शुभ।');
+    } else {
+      score -= 5;
+      predictionsEn.push('Gou-mukhi plot for commercial use: slower customer footfall; better suited to residence.');
+      predictionsHi.push('व्यावसायिक उपयोग में गौमुखी भूखंड: ग्राहक प्रवाह धीमा रहता है; आवास हेतु श्रेष्ठ।');
+    }
+  } else if (input.shape === 'simhamukhi') {
+    if (input.usage === 'commercial') {
+      score += 10;
+      predictionsEn.push('Simha-mukhi plot (wide front, narrow rear): very auspicious for shops, offices, showrooms, and authority.');
+      predictionsHi.push('सिंहमुखी भूखंड (आगे चौड़ा, पीछे संकरा): दुकान, ऑफिस व शोरूम के लिए अत्यंत शुभ।');
+    } else {
+      score -= 8;
+      predictionsEn.push('Simha-mukhi plot for residence: creates excess outward energy; square off the living zone with compound walls.');
+      predictionsHi.push('आवास में सिंहमुखी भूखंड: अतिरिक्त बाह्य ऊर्जा; चारदीवारी से आवासीय भाग वर्गाकार करें।');
+      remediesEn.push('Use internal fencing/garden to carve a clean square/rectangle around the built house.');
+      remediesHi.push('मुख्य भवन के चारों ओर वर्गाकार/आयताकार आंतरिक सीमा बनाएं।');
+    }
+  } else {
+    score -= 16;
+    predictionsEn.push('Irregular / Cut-corner / Triangular plot: disturbs Vastu Purusha limbs and creates directional stress.');
+    predictionsHi.push('त्रिकोणीय या कटे हुए कोने वाला भूखंड: वास्तु पुरुष के अंगों में असंतुलन पैदा करता है।');
+    remediesEn.push('Correct missing corners with copper/brass pyramids, mirror boundary alignment, and Navaratna foundation.');
+    remediesHi.push('कटे कोने में तांबे/पीतल के पिरामिड और वर्गाकार चारदीवारी से संतुलन करें।');
+  }
+
+  if (input.shalya === 'clean_firm') {
+    score += 5;
+    predictionsEn.push('Firm, sweet-smelling earth free of bones/charcoal: no Shalya Dosha detected.');
+    predictionsHi.push('दृढ़ व गंध-रहित शुद्ध भूमि: कोई शल्य दोष नहीं।');
+  } else {
+    score -= 15;
+    predictionsEn.push('Hollow sound / foul odor / buried bones or charcoal: indicates Shalya Dosha requiring purification.');
+    predictionsHi.push('खोखली ध्वनि / दुर्गंध / हड्डी या कोयला मिलना: शल्य दोष का संकेत।');
+    remediesEn.push('Perform Shalya Shodhana (excavate debris up to 1 purusha depth), sprinkle Panchagavya, and conduct Vastu Shanti.');
+    remediesHi.push('शल्य शोधन (दूषित अवशेष निकालकर शुद्ध मिट्टी भरें), पंचगव्य छिड़काव व वास्तु शांति कराएं।');
+  }
+
+  score = Math.max(15, Math.min(100, score));
+  const verdictEn = score >= 80 ? 'Highly Auspicious Bhumi' : score >= 55 ? 'Moderate — Minor Corrections' : 'Bhumi Shodhana Required';
+  const verdictHi = score >= 80 ? 'अत्यंत शुभ भूमि' : score >= 55 ? 'मध्यम — सामान्य सुधार योग्य' : 'भूमि शोधन व वास्तु शांति आवश्यक';
+
+  return { score, verdictEn, verdictHi, predictionsEn, predictionsHi, remediesEn, remediesHi };
+}
+
+export type DwaraVedhaType = 'none' | 'vriksha' | 'stambha' | 'kupa' | 'mandir' | 'veethi_shoola' | 'corner';
+
+export interface DwaraVedhaResult {
+  hasDosha: boolean;
+  predictionEn: string;
+  predictionHi: string;
+  exceptionEn: string;
+  exceptionHi: string;
+  remedyEn: string;
+  remedyHi: string;
+}
+
+export function evaluateDwaraVedha(
+  vedhaType: DwaraVedhaType,
+  facingZone: 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW',
+): DwaraVedhaResult {
+  switch (vedhaType) {
+    case 'none':
+      return {
+        hasDosha: false,
+        predictionEn: 'Clear main entrance with unobstructed Prana flow: supports vitality, social goodwill, and prosperity.',
+        predictionHi: 'बाधा-रहित मुख्य द्वार: उत्तम प्राण ऊर्जा, स्वास्थ्य व समृद्धि दायक।',
+        exceptionEn: 'Ensure threshold stays well-lit and free of shoe racks or dustbins.',
+        exceptionHi: 'दहलीज़ पर पर्याप्त प्रकाश व स्वच्छता बनाए रखें।',
+        remedyEn: 'No Vedha remedy needed; place auspicious Swastika or Toran on door.',
+        remedyHi: 'कोई वेध दोष नहीं; मुख्य द्वार पर शुभ स्वास्तिक या तोरण लगाएं।',
+      };
+    case 'vriksha':
+      return {
+        hasDosha: true,
+        predictionEn: 'Vriksha Vedha (tree directly blocking main door): may obstruct career growth, children’s progress, and sunlight.',
+        predictionHi: 'वृक्ष वेध (द्वार के ठीक सामने बड़ा वृक्ष): प्रगति, संतान सुख व सूर्य प्रकाश में अवरोध लाता है।',
+        exceptionEn: 'No Vedha applies if the tree stands farther than twice the height of the house, or is separated by a public road.',
+        exceptionHi: 'यदि वृक्ष भवन की ऊँचाई से दोगुनी दूरी के बाहर हो या बीच में सड़क हो, तो वेध मान्य नहीं होता।',
+        remedyEn: 'Trim overhanging branches, keep Tulsi/Ashoka on sides, and place a brass Swastika & bright warm lamp above the door.',
+        remedyHi: 'झुकी शाखाएं छांटें, किनारे तुलसी/अशोक रखें और द्वार के ऊपर पीतल स्वास्तिक व उजाला रखें।',
+      };
+    case 'stambha':
+      return {
+        hasDosha: true,
+        predictionEn: 'Stambha Vedha (electric pole/pillar facing door): creates mental stress, disputes, and financial friction.',
+        predictionHi: 'स्तंभ वेध (द्वार के सामने खंभा/पिलर): मानसिक तनाव, विवाद और आर्थिक अड़चनें देता है।',
+        exceptionEn: 'Exempt if distance exceeds 2× building height or lies outside the central door width.',
+        exceptionHi: 'भवन की दोगुनी ऊँचाई से दूर होने या द्वार चौड़ाई के बाहर होने पर दोष समाप्त हो जाता है।',
+        remedyEn: 'Place a convex/octagonal mirror or Panchadhatu Vedha-Nivaran Yantra above the door frame.',
+        remedyHi: 'द्वार के ऊपर उत्तल दर्पण या पंचधातु वेध-निवारण यन्त्र स्थापित करें।',
+      };
+    case 'kupa':
+      return {
+        hasDosha: true,
+        predictionEn: 'Kupa / Jalashaya Vedha (open pit, well, or drain facing door): causes wealth leakage and chronic health fatigue.',
+        predictionHi: 'कूप/गड्ढा वेध (द्वार के सामने कुआँ, नाला या गड्ढा): धन क्षय व स्वास्थ्य थकान देता है।',
+        exceptionEn: 'Covered underground water storage in NE with a clean slab reduces Vedha significantly.',
+        exceptionHi: 'ईशान (NE) में ढका हुआ स्वच्छ जल टैंक होने पर वेध प्रभाव कम हो जाता है।',
+        remedyEn: 'Cover open drains/pits completely, place a copper strip across the threshold, and keep threshold elevated.',
+        remedyHi: 'खुले नाले/गड्ढे को ढकें, दहलीज़ पर तांबे की पट्टी लगाएं और दहलीज़ ऊँची रखें।',
+      };
+    case 'mandir':
+      return {
+        hasDosha: true,
+        predictionEn: 'Mandir / Chhaya Vedha (temple shadow or direct shrine gate facing house): can create intense ascetic/detached energy for householders.',
+        predictionHi: 'मंदिर/छाया वेध (मंदिर का ठीक सामने द्वार या छाया): गृहस्थ जीवन में वैराग्य या अस्थिरता दे सकता है।',
+        exceptionEn: 'No Vedha if a public street separates the house and temple or shadow falls between 10 AM and 3 PM outside.',
+        exceptionHi: 'बीच में सार्वजनिक मार्ग होने पर मंदिर वेध मान्य नहीं होता।',
+        remedyEn: 'Shift the entrance slightly off-axis from the temple gate and install a Vastu Dosh Nivaran Yantra inside.',
+        remedyHi: 'द्वार की सीध मंदिर द्वार से थोड़ी हटाएं और भीतर वास्तु दोष निवारण यन्त्र लगाएं।',
+      };
+    case 'veethi_shoola': {
+      const auspiciousFacing = facingZone === 'N' || facingZone === 'NE' || facingZone === 'E';
+      return {
+        hasDosha: !auspiciousFacing,
+        predictionEn: auspiciousFacing
+          ? `Veethi Shoola on ${facingZone} entrance: N/NE/E frontal road thrust is classically auspicious and brings fame & brisk prosperity.`
+          : `Veethi Shoola (T-junction road hitting ${facingZone} door): brings sudden disturbances, accidents, or financial volatility.`,
+        predictionHi: auspiciousFacing
+          ? `${facingZone} द्वार पर वीथि शूल: उत्तर/ईशान/पूर्व दिशा में यह राजयोग, यश और तीव्र उन्नति देता है।`
+          : `${facingZone} द्वार पर वीथि शूल (सीधी सड़क का प्रहार): आकस्मिक बाधा, दुर्घटना या धन अस्थिरता लाता है।`,
+        exceptionEn: 'North-NE, East-NE, and North-NW road thrusts are beneficial; South, SW, and SE T-junctions require strong shielding.',
+        exceptionHi: 'N-NE, E-NE और N-NW मार्ग प्रहार शुभ हैं; S, SW व SE मार्ग प्रहार में सुरक्षा आवश्यक है।',
+        remedyEn: auspiciousFacing
+          ? 'Keep boundary clean and main gate well-proportioned to harness positive Prana.'
+          : 'Build a solid compound wall/hedge in front of the T-junction, shift gate away from road axis, and install convex mirror + brass pyramid.',
+        remedyHi: auspiciousFacing
+          ? 'मुख्य द्वार स्वच्छ व संतुलित रखें।'
+          : 'सड़क की सीध में ठोस दीवार/बगीचा बनाएं, गेट को थोड़ा खिसकाएं और उत्तल दर्पण व पीतल पिरामिड लगाएं।',
+      };
+    }
+    case 'corner':
+      return {
+        hasDosha: true,
+        predictionEn: 'Kona / Corner Vedha (sharp corner of neighboring structure pointing at entrance): generates sharp Chi/Prana friction.',
+        predictionHi: 'कोण वेध (पड़ोसी भवन का तीखा कोना द्वार पर पड़ना): ऊर्जा घर्षण व तनाव उत्पन्न करता है।',
+        exceptionEn: 'Softened if lush evergreen plants or a solid boundary screen sit between the corner and door.',
+        exceptionHi: 'बीच में घने पौधे या ठोस दीवार होने पर कोण वेध शांत हो जाता है।',
+        remedyEn: 'Place tall potted Ashoka/Bamboo plants to deflect the sharp angle and hang a brass wind-chime or Swastika.',
+        remedyHi: 'तीखे कोण को रोकने के लिए अशोक/बाँस के पौधे रखें और पीतल का स्वास्तिक लगाएं।',
+      };
+  }
+}
+
+export interface VastuMuhurtaKhatResult {
+  monthVerdictEn: string;
+  monthVerdictHi: string;
+  weekdayVerdictEn: string;
+  weekdayVerdictHi: string;
+  khatVerdictEn: string;
+  khatVerdictHi: string;
+  auspiciousNakshatras: string;
+}
+
+export const VASTU_MUHURTA_MONTHS: ReadonlyArray<{ id: string; labelEn: string; auspicious: boolean; noteEn: string; noteHi: string }> = [
+  { id: 'vaishakha', labelEn: 'Vaishakha (Apr–May)', auspicious: true, noteEn: 'Auspicious: brings wealth, grains, and family happiness.', noteHi: 'शुभ: धन, धान्य और पारिवारिक सुख देता है।' },
+  { id: 'shravana', labelEn: 'Shravana (Jul–Aug)', auspicious: true, noteEn: 'Auspicious for Griha-Arambh: brings abundance and progeny.', noteHi: 'शुभ (गृहारंभ): समृद्धि और संतान सुख दायक।' },
+  { id: 'margashirsha', labelEn: 'Margashirsha (Nov–Dec)', auspicious: true, noteEn: 'Highly auspicious: brings steady income and harmony.', noteHi: 'अत्यंत शुभ: स्थिर आय और सौहार्द देता है।' },
+  { id: 'magha', labelEn: 'Magha (Jan–Feb)', auspicious: true, noteEn: 'Auspicious: brings fame, gains, and long-lasting residence.', noteHi: 'शुभ: यश, लाभ और दीर्घकालिक निवास देता है।' },
+  { id: 'phalguna', labelEn: 'Phalguna (Feb–Mar)', auspicious: true, noteEn: 'Very auspicious: brings joy, festivities, and gold/prosperity.', noteHi: 'अत्यंत शुभ: हर्ष, उत्सव और समृद्धि देता है।' },
+  { id: 'jyeshtha', labelEn: 'Jyeshtha (May–Jun)', auspicious: true, noteEn: 'Good for Griha-Pravesh in Vastu Chintamani (avoid extreme heat stress).', noteHi: 'गृहप्रवेश हेतु शुभ (वास्तु चिन्तामणि अनुसार)।' },
+  { id: 'ashadha_pausha_chaitra', labelEn: 'Chaitra / Ashadha / Bhadrapada / Pausha', auspicious: false, noteEn: 'Generally avoided for new Griha-Arambh/Pravesh unless urgent with special Muhurta.', noteHi: 'नए गृहारंभ/प्रवेश हेतु सामान्यतः वर्जित (विशेष मुहूर्त के बिना टालें)।' },
 ];
+
+export const VASTU_MUHURTA_WEEKDAYS: ReadonlyArray<{ id: string; labelEn: string; auspicious: boolean; noteEn: string; noteHi: string }> = [
+  { id: 'mon_wed_thu_fri', labelEn: 'Monday / Wednesday / Thursday / Friday', auspicious: true, noteEn: 'Best Shubha-Vara days for Griha-Arambh & Griha-Pravesh.', noteHi: 'गृहारंभ व गृहप्रवेश के लिए सर्वोत्तम शुभ वार।' },
+  { id: 'saturday', labelEn: 'Saturday', auspicious: true, noteEn: 'Good for permanent home stability & factory/iron machinery setup (avoid if thief-yoga).', noteHi: 'स्थायी निवास व कारखाने की स्थापना हेतु उत्तम।' },
+  { id: 'sun_tue', labelEn: 'Sunday / Tuesday', auspicious: false, noteEn: 'Avoid for Griha-Pravesh (fire/agni risk); Tuesday is acceptable only for land leveling.', noteHi: 'गृहप्रवेश हेतु वर्जित (अग्नि भय); मंगलवार केवल भूमि समतलीकरण हेतु मान्य।' },
+];
+
+export function evaluateVastuMuhurtaAndKhat(
+  monthId: string,
+  weekdayId: string,
+  sleepHeadDir: 'S' | 'E' | 'W' | 'N',
+): VastuMuhurtaKhatResult {
+  const m = VASTU_MUHURTA_MONTHS.find((x) => x.id === monthId) ?? VASTU_MUHURTA_MONTHS[0];
+  const w = VASTU_MUHURTA_WEEKDAYS.find((x) => x.id === weekdayId) ?? VASTU_MUHURTA_WEEKDAYS[0];
+  const khatMap: Record<'S' | 'E' | 'W' | 'N', { en: string; hi: string }> = {
+    S: { en: 'Head South (Feet North): Best in Khat-Chakra — deep restful sleep, longevity, and wealth retention.', hi: 'दक्षिण सिर (उत्तर पैर): खाट-चक्र में सर्वोत्तम — गहरी नींद, दीर्घायु व धन स्थिरता।' },
+    E: { en: 'Head East (Feet West): Ideal for students, researchers & vitality — sharpens memory and clarity.', hi: 'पूर्व सिर (पश्चिम पैर): विद्यार्थियों व शोधकर्ताओं हेतु श्रेष्ठ — स्मरण शक्ति व ऊर्जा बढ़ाता है।' },
+    W: { en: 'Head West (Feet East): Acceptable for guests/travelers — drives ambition and movement.', hi: 'पश्चिम सिर (पूर्व पैर): अतिथि/यात्रा हेतु मध्यम — महत्वाकांक्षा व गति देता है।' },
+    N: { en: 'Head North (Feet South): Avoid in Khat-Chakra — magnetic polarity conflict causes restless sleep and fatigue.', hi: 'उत्तर सिर (दक्षिण पैर): वर्जित — चुंबकीय विपरीतता से अनिद्रा व थकान होती है।' },
+  };
+  return {
+    monthVerdictEn: m.noteEn,
+    monthVerdictHi: m.noteHi,
+    weekdayVerdictEn: w.noteEn,
+    weekdayVerdictHi: w.noteHi,
+    khatVerdictEn: khatMap[sleepHeadDir].en,
+    khatVerdictHi: khatMap[sleepHeadDir].hi,
+    auspiciousNakshatras: 'Rohini, Mrigashira, Pushya, Uttara Phalguni, Chitra, Anuradha, Uttara Ashadha, Uttara Bhadrapada, Revati',
+  };
+}
+
+export interface RashiVastuAlignment {
+  rashiName: string;
+  tattva: 'Fire' | 'Earth' | 'Air' | 'Water';
+  bestFacingsEn: string;
+  luckyColorsEn: string;
+  remediesEn: string;
+  remediesHi: string;
+}
+
+export function evaluateRashiVastuAlignment(signIndex: number): RashiVastuAlignment {
+  const safeIdx = ((Math.floor(signIndex) % 12) + 12) % 12;
+  const rashiName = SIGNS[safeIdx]?.name ?? 'Mesha';
+  const mod4 = safeIdx % 4;
+  if (mod4 === 0) {
+    return {
+      rashiName,
+      tattva: 'Fire',
+      bestFacingsEn: 'East (Purva) & South-East (Agneya) — also NE',
+      luckyColorsEn: 'Cream, Soft Saffron, Light Coral, Off-White',
+      remediesEn: 'Place 7 Running Horses or Sunrise painting on South/East wall (horses facing inward); avoid overhead beams over bed/desk.',
+      remediesHi: 'दक्षिण या पूर्व दीवार पर भीतर दौड़ते 7 घोड़ों या सूर्योदय का चित्र लगाएं; बिस्तर/मेज़ के ठीक ऊपर बीम से बचें।',
+    };
+  }
+  if (mod4 === 1) {
+    return {
+      rashiName,
+      tattva: 'Earth',
+      bestFacingsEn: 'South (Dakshina) & West (Paschima) — also NE',
+      luckyColorsEn: 'Earthy Beige, Light Yellow, Mint Green, Cream',
+      remediesEn: 'Keep SW heavy with safe/wardrobe; never place mirrors directly opposite the bed or main entrance.',
+      remediesHi: 'नैऋत्य (SW) में भारी अलमारी/तिजोरी रखें; बिस्तर या मुख्य द्वार के ठीक सामने दर्पण न लगाएं।',
+    };
+  }
+  if (mod4 === 2) {
+    return {
+      rashiName,
+      tattva: 'Air',
+      bestFacingsEn: 'West (Paschima) & North (Uttara)',
+      luckyColorsEn: 'Mint Green, Sky Blue, White, Pastel Yellow',
+      remediesEn: 'Keep NW airy & well-ventilated; place a working wall clock on North or East wall and sea-salt bowl in bathroom.',
+      remediesHi: 'वायव्य (NW) में अच्छा वेंटिलेशन रखें; उत्तर/पूर्व दीवार पर घड़ी और स्नानघर में समुद्री नमक की कटोरी रखें।',
+    };
+  }
+  return {
+    rashiName,
+    tattva: 'Water',
+    bestFacingsEn: 'North (Uttara) & North-East (Ishanya)',
+    luckyColorsEn: 'Pure White, Pearl Cream, Light Blue, Pale Yellow',
+    remediesEn: 'Keep NE spotless with a small water bowl/Tulsi; avoid sharing a wall between Pooja room and toilet (use brass/wooden partition if shared).',
+    remediesHi: 'ईशान (NE) अत्यंत स्वच्छ रखें और तुलसी/जल कलश रखें; पूजा कक्ष व शौचालय की साझा दीवार पर लकड़ी/पीतल का विभाजन लगाएं।',
+  };
+}

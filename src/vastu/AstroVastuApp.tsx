@@ -19,12 +19,19 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { LANGUAGE_LABELS, type AppLanguage } from '../i18n/translations';
 import {
   auditPropertyVastu,
-  CLASSICAL_VASTU_GRANTHS,
   computeAyadiShadVarga,
+  evaluateBhumiPariksha,
+  evaluateDwaraVedha,
   evaluateHouseFacing,
+  evaluateRashiVastuAlignment,
+  evaluateVastuMuhurtaAndKhat,
   ROOM_DIRECTION_CHEAT_SHEET,
   VASTU_16_ZONES,
+  VASTU_MUHURTA_MONTHS,
+  VASTU_MUHURTA_WEEKDAYS,
   VASTU_NINE_ZONES,
+  type BhumiParikshaInput,
+  type DwaraVedhaType,
   type PropertyVastuInput,
   type VastuZoneId,
 } from './astroVastuEngine';
@@ -59,6 +66,18 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
   const [selectedRoomRow, setSelectedRoomRow] = useState<number>(0);
   const [ayadiLength, setAyadiLength] = useState<number>(30);
   const [ayadiWidth, setAyadiWidth] = useState<number>(40);
+  const [bhumiInput, setBhumiInput] = useState<BhumiParikshaInput>({
+    soilColor: 'yellow_clay',
+    slope: 'ne_n_e',
+    shape: 'square_rect',
+    shalya: 'clean_firm',
+    usage: 'residential',
+  });
+  const [vedhaType, setVedhaType] = useState<DwaraVedhaType>('none');
+  const [vedhaFacing, setVedhaFacing] = useState<'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW'>('NE');
+  const [muhurtaMonth, setMuhurtaMonth] = useState<string>('vaishakha');
+  const [muhurtaWeekday, setMuhurtaWeekday] = useState<string>('mon_wed_thu_fri');
+  const [khatHeadDir, setKhatHeadDir] = useState<'S' | 'E' | 'W' | 'N'>('S');
   const [propertyInput, setPropertyInput] = useState<PropertyVastuInput>({
     entranceZone: 'NE',
     kitchenZone: 'SE',
@@ -613,24 +632,131 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                   );
                 })()}
 
-                {/* Classical Granth PDF References */}
-                <div className="av-medini-status-grid" style={{ marginTop: 12 }}>
-                  {CLASSICAL_VASTU_GRANTHS.map((g) => (
-                    <div key={g.id} className="av-medini-info-box">
-                      <strong>{isHi ? g.titleHi : g.titleEn}</strong>
-                      <p style={{ margin: '4px 0 6px', fontSize: 12 }}>{isHi ? g.highlightsHi : g.highlightsEn}</p>
-                      <a
-                        href={g.pdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="av-medini-pill"
-                        style={{ display: 'inline-block', textDecoration: 'none' }}
-                      >
-                        {isHi ? 'मूल ग्रंथ PDF खोलें ↗' : 'Open Reference PDF ↗'}
-                      </a>
+                {/* Extracted Classical Predictions, Techniques & Rules */}
+                {(() => {
+                  const bhumi = evaluateBhumiPariksha(bhumiInput);
+                  const vedha = evaluateDwaraVedha(vedhaType, vedhaFacing);
+                  const muhurtaKhat = evaluateVastuMuhurtaAndKhat(muhurtaMonth, muhurtaWeekday, khatHeadDir);
+                  return (
+                    <div className="av-medini-status-grid" style={{ marginTop: 12 }}>
+                      {/* 1. Bhumi Pariksha & Shalya Shodhana */}
+                      <div className="av-medini-info-box">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <strong>{isHi ? 'भूमि परीक्षा व शल्य शोधन (Bhumi Pariksha)' : 'Bhumi Pariksha & Plot Slope/Shape Predictor'}</strong>
+                          <span className="av-medini-pill" style={{ background: bhumi.score >= 80 ? '#16a34a' : bhumi.score >= 55 ? '#2563eb' : '#dc2626', color: '#fff' }}>
+                            {bhumi.score}/100
+                          </span>
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginTop: 8 }}>
+                          <select className="av-medini-input" value={bhumiInput.soilColor} onChange={(e) => setBhumiInput((p) => ({ ...p, soilColor: e.target.value as BhumiParikshaInput['soilColor'] }))}>
+                            <option value="white_sandy">Soil: White / Sandy</option>
+                            <option value="red_loam">Soil: Red Loam</option>
+                            <option value="yellow_clay">Soil: Yellow Clay</option>
+                            <option value="black_stony">Soil: Black / Stony</option>
+                          </select>
+                          <select className="av-medini-input" value={bhumiInput.slope} onChange={(e) => setBhumiInput((p) => ({ ...p, slope: e.target.value as BhumiParikshaInput['slope'] }))}>
+                            <option value="ne_n_e">Slope: North / East / NE</option>
+                            <option value="flat">Slope: Flat / Level</option>
+                            <option value="sw_s_w">Slope: South / West / SW</option>
+                          </select>
+                          <select className="av-medini-input" value={bhumiInput.shape} onChange={(e) => setBhumiInput((p) => ({ ...p, shape: e.target.value as BhumiParikshaInput['shape'] }))}>
+                            <option value="square_rect">Shape: Square / Rectangle</option>
+                            <option value="goumukhi">Shape: Gou-mukhi</option>
+                            <option value="simhamukhi">Shape: Simha-mukhi</option>
+                            <option value="irregular_cut">Shape: Irregular / Cut</option>
+                          </select>
+                          <select className="av-medini-input" value={bhumiInput.shalya} onChange={(e) => setBhumiInput((p) => ({ ...p, shalya: e.target.value as BhumiParikshaInput['shalya'] }))}>
+                            <option value="clean_firm">Earth: Clean & Firm</option>
+                            <option value="damp_hollow_bones">Earth: Hollow / Bones / Foul</option>
+                          </select>
+                        </div>
+                        <p style={{ margin: '6px 0 4px', fontSize: 12 }}><strong>{isHi ? bhumi.verdictHi : bhumi.verdictEn}</strong></p>
+                        <ul style={{ margin: 0, paddingLeft: 16, fontSize: 11.5 }}>
+                          {(isHi ? bhumi.predictionsHi : bhumi.predictionsEn).map((pt) => <li key={pt}>{pt}</li>)}
+                          {(isHi ? bhumi.remediesHi : bhumi.remediesEn).map((rm) => <li key={rm}><em>Remedy:</em> {rm}</li>)}
+                        </ul>
+                      </div>
+
+                      {/* 2. Dwara Vedha & Veethi Shoola */}
+                      <div className="av-medini-info-box">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <strong>{isHi ? 'द्वार वेध व वीथि शूल (Dwara Vedha)' : 'Dwara Vedha & Veethi Shoola Analyzer'}</strong>
+                          <span className="av-medini-pill" style={{ background: vedha.hasDosha ? '#dc2626' : '#16a34a', color: '#fff' }}>
+                            {vedha.hasDosha ? (isHi ? 'वेध दोष' : 'Vedha Active') : (isHi ? 'शुभ / दोष-मुक्त' : 'Clear / Auspicious')}
+                          </span>
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginTop: 8 }}>
+                          <select className="av-medini-input" value={vedhaType} onChange={(e) => setVedhaType(e.target.value as DwaraVedhaType)}>
+                            <option value="none">None (Clear Door)</option>
+                            <option value="vriksha">Vriksha Vedha (Tree)</option>
+                            <option value="stambha">Stambha Vedha (Pole/Pillar)</option>
+                            <option value="kupa">Kupa/Drain Vedha (Pit/Well)</option>
+                            <option value="mandir">Mandir Vedha (Temple)</option>
+                            <option value="veethi_shoola">Veethi Shoola (T-Junction)</option>
+                            <option value="corner">Kona Vedha (Sharp Corner)</option>
+                          </select>
+                          <select className="av-medini-input" value={vedhaFacing} onChange={(e) => setVedhaFacing(e.target.value as typeof vedhaFacing)}>
+                            {(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const).map((d) => (
+                              <option key={d} value={d}>Door Facing: {d}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <p style={{ margin: '6px 0 4px', fontSize: 12 }}>{isHi ? vedha.predictionHi : vedha.predictionEn}</p>
+                        <p className="av-medini-muted" style={{ margin: '0 0 4px', fontSize: 11.5 }}><strong>Rule/Exception:</strong> {isHi ? vedha.exceptionHi : vedha.exceptionEn}</p>
+                        <p style={{ margin: 0, fontSize: 11.5 }}><strong>Remedy:</strong> {isHi ? vedha.remedyHi : vedha.remedyEn}</p>
+                      </div>
+
+                      {/* 3. Khat-Chakra, Griha-Arambh & Griha-Pravesh Muhurta */}
+                      <div className="av-medini-info-box">
+                        <strong>{isHi ? 'खाट-चक्र एवं गृहारंभ/गृहप्रवेश मुहूर्त' : 'Khat-Chakra & Griha-Arambh / Pravesh Muhurta'}</strong>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 6, marginTop: 8 }}>
+                          <select className="av-medini-input" value={muhurtaMonth} onChange={(e) => setMuhurtaMonth(e.target.value)}>
+                            {VASTU_MUHURTA_MONTHS.map((m) => <option key={m.id} value={m.id}>Month: {m.labelEn}</option>)}
+                          </select>
+                          <select className="av-medini-input" value={muhurtaWeekday} onChange={(e) => setMuhurtaWeekday(e.target.value)}>
+                            {VASTU_MUHURTA_WEEKDAYS.map((w) => <option key={w.id} value={w.id}>Day: {w.labelEn}</option>)}
+                          </select>
+                          <select className="av-medini-input" value={khatHeadDir} onChange={(e) => setKhatHeadDir(e.target.value as typeof khatHeadDir)}>
+                            <option value="S">Khat-Chakra Sleep Head: South (Best)</option>
+                            <option value="E">Khat-Chakra Sleep Head: East (Students)</option>
+                            <option value="W">Khat-Chakra Sleep Head: West (Okay)</option>
+                            <option value="N">Khat-Chakra Sleep Head: North (Avoid)</option>
+                          </select>
+                        </div>
+                        <ul style={{ margin: '6px 0 0', paddingLeft: 16, fontSize: 11.5 }}>
+                          <li>{isHi ? muhurtaKhat.monthVerdictHi : muhurtaKhat.monthVerdictEn}</li>
+                          <li>{isHi ? muhurtaKhat.weekdayVerdictHi : muhurtaKhat.weekdayVerdictEn}</li>
+                          <li>{isHi ? muhurtaKhat.khatVerdictHi : muhurtaKhat.khatVerdictEn}</li>
+                          <li><strong>Auspicious Nakshatras:</strong> {muhurtaKhat.auspiciousNakshatras}</li>
+                        </ul>
+                      </div>
+
+                      {/* 4. Saral Vastu Rashi-Based Facing, Colors & Non-Demolition Remedies */}
+                      {(() => {
+                        const moonSignIdx = activeChart.planets.find((p) => p.id === 'Moon')?.signIndex ?? activeChart.ascendant.signIndex;
+                        const rashiVastu = evaluateRashiVastuAlignment(moonSignIdx);
+                        return (
+                          <div className="av-medini-info-box">
+                            <strong>
+                              {isHi
+                                ? `राशि आधारित सरल वास्तु (${rashiVastu.rashiName} · ${rashiVastu.tattva})`
+                                : `Saral Vastu Rashi Alignment (${rashiVastu.rashiName} · ${rashiVastu.tattva} Tattva)`}
+                            </strong>
+                            <p style={{ margin: '6px 0 4px', fontSize: 12 }}>
+                              <strong>{isHi ? 'शुभ मुख्य द्वार:' : 'Lucky Facings:'}</strong> {rashiVastu.bestFacingsEn}
+                            </p>
+                            <p style={{ margin: '0 0 4px', fontSize: 12 }}>
+                              <strong>{isHi ? 'शुभ रंग:' : 'Wall Colors:'}</strong> {rashiVastu.luckyColorsEn}
+                            </p>
+                            <p style={{ margin: 0, fontSize: 11.5 }}>
+                              <strong>{isHi ? 'बिना तोड़फोड़ उपाय:' : 'Non-Demolition Remedies:'}</strong> {isHi ? rashiVastu.remediesHi : rashiVastu.remediesEn}
+                            </p>
+                          </div>
+                        );
+                      })()}
                     </div>
-                  ))}
-                </div>
+                  );
+                })()}
               </section>
             </div>
           );
