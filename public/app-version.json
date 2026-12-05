@@ -1,14 +1,14 @@
 {
-  "version": "2.9.5",
-  "buildCode": 36,
+  "version": "2.9.6",
+  "buildCode": 37,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-05",
-  "title": "AV Astro Vibe v2.9.5",
+  "title": "AV Astro Vibe v2.9.6",
   "notes": [
-    "Extracted Bhumi Pariksha & Shalya Shodhana Predictor (Soil color, Plot slope, Gou-mukhi/Simha-mukhi shapes & Shalya rules)",
-    "Extracted Dwara Vedha & Veethi Shoola Analyzer (Vriksha, Stambha, Kupa, Mandir, Corner & T-junction predictions/exceptions/remedies)",
-    "Extracted Khat-Chakra, Griha-Arambh/Pravesh Muhurta Predictor & Ayadi Shad-Varga Calculator (no external PDF links)"
+    "Added Home Interior & Structural Quick-Fix Audit (Staircase clockwise/odd steps, Mirror placement, Stove-Sink Fire/Water clash, Overhead Beam & Pooja-Toilet shared wall remedies)",
+    "Combined with Bhumi Pariksha, Dwara Vedha, Khat-Chakra/Muhurta, Saral Vastu Rashi Alignment & Ayadi Shad-Varga Calculator",
+    "Available inside Personal Astrology & standalone Astro Vastu Shastra mode"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.5/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.5"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.6/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.6"
 }

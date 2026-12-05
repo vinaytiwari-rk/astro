@@ -8,6 +8,7 @@ import {
   computeAyadiShadVarga,
   evaluateBhumiPariksha,
   evaluateDwaraVedha,
+  evaluateHomeInteriorVastu,
   evaluateHouseFacing,
   evaluateRashiVastuAlignment,
   evaluateVastuMuhurtaAndKhat,
@@ -64,6 +65,15 @@ describe('Astro Vastu Shastra (16-Zone Vastu Chakra, Auditor & 34 Guides)', () =
     const rashiVastu = evaluateRashiVastuAlignment(3); // Water sign Cancer
     expect(rashiVastu.tattva).toBe('Water');
     expect(rashiVastu.bestFacingsEn).toContain('North');
+
+    const interiorBad = evaluateHomeInteriorVastu({
+      staircase: 'center_ne',
+      mirror: 'opposite_bed',
+      kitchenStoveSink: 'adjacent_clash',
+      beamOrSharedWall: 'pooja_toilet_wall',
+    });
+    expect(interiorBad.score).toBeLessThan(50);
+    expect(interiorBad.remediesEn.length).toBeGreaterThanOrEqual(4);
   });
 
   it('audits property Vastu, Vedha Dosha, and links Personal Birth Chart', () => {

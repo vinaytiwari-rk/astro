@@ -837,3 +837,96 @@ export function evaluateRashiVastuAlignment(signIndex: number): RashiVastuAlignm
     remediesHi: 'ईशान (NE) अत्यंत स्वच्छ रखें और तुलसी/जल कलश रखें; पूजा कक्ष व शौचालय की साझा दीवार पर लकड़ी/पीतल का विभाजन लगाएं।',
   };
 }
+
+export interface HomeInteriorInput {
+  staircase: 'clockwise_odd' | 'anticlockwise_even' | 'center_ne';
+  mirror: 'north_east_wall' | 'opposite_bed' | 'opposite_door';
+  kitchenStoveSink: 'separated' | 'adjacent_clash';
+  beamOrSharedWall: 'none' | 'beam_over_bed_desk' | 'pooja_toilet_wall';
+}
+
+export interface HomeInteriorResult {
+  score: number;
+  findingsEn: string[];
+  findingsHi: string[];
+  remediesEn: string[];
+  remediesHi: string[];
+}
+
+export function evaluateHomeInteriorVastu(input: HomeInteriorInput): HomeInteriorResult {
+  let score = 100;
+  const findingsEn: string[] = [];
+  const findingsHi: string[] = [];
+  const remediesEn: string[] = [];
+  const remediesHi: string[] = [];
+
+  if (input.staircase === 'clockwise_odd') {
+    findingsEn.push('Staircase ascends clockwise with odd steps: supports steady career & financial climb.');
+    findingsHi.push('दक्षिणावर्त एवं विषम सीढ़ियाँ: करियर व आर्थिक उन्नति में सहायक।');
+  } else if (input.staircase === 'anticlockwise_even') {
+    score -= 15;
+    findingsEn.push('Counter-clockwise or even-numbered steps: can cause recurring delays or effort-reward mismatch.');
+    findingsHi.push('वामावर्त या सम संख्या सीढ़ियाँ: कार्यों में अनावश्यक विलंब व श्रम का पूरा फल न मिलना।');
+    remediesEn.push('Add a small extra step at the top/bottom to make the count odd and place a bright light at the landing.');
+    remediesHi.push('नीचे या ऊपर एक छोटा पायदान जोड़कर संख्या विषम करें और लैंडिंग पर उजाला रखें।');
+  } else {
+    score -= 25;
+    findingsEn.push('Staircase in Center (Brahmasthan) or NE: heavy weight presses vital energy, causing health/mental stress.');
+    findingsHi.push('केंद्र (ब्रह्मस्थान) या ईशान (NE) में सीढ़ियाँ: मानसिक दबाव व स्वास्थ्य अस्थिरता का कारण।');
+    remediesEn.push('Paint stairs light cream/off-white, place copper Vastu strips at base, and never store clutter under stairs.');
+    remediesHi.push('सीढ़ियों पर हल्का क्रीम रंग करें, नीचे तांबे की पट्टी लगाएं और नीचे कबाड़ न रखें।');
+  }
+
+  if (input.mirror === 'north_east_wall') {
+    findingsEn.push('Mirror on North/East wall: doubles positive light and Kubera/Surya energy.');
+    findingsHi.push('उत्तर/पूर्व दीवार पर दर्पण: सकारात्मक प्रकाश व धन ऊर्जा को दोगुना करता है।');
+  } else if (input.mirror === 'opposite_bed') {
+    score -= 15;
+    findingsEn.push('Mirror facing bed: disturbs sleep quality, drains vitality, and creates relationship friction.');
+    findingsHi.push('बिस्तर के सामने दर्पण: नींद में खलल, थकान और दांपत्य तनाव बढ़ाता है।');
+    remediesEn.push('Cover the mirror with a soft curtain at night or shift it to a side wall.');
+    remediesHi.push('रात में दर्पण को कपड़े से ढक दें या बगल की दीवार पर स्थानांतरित करें।');
+  } else {
+    score -= 15;
+    findingsEn.push('Mirror directly opposite main door: bounces incoming auspicious Prana back outside.');
+    findingsHi.push('मुख्य द्वार के ठीक सामने दर्पण: घर में आने वाली शुभ ऊर्जा को बाहर परावर्तित कर देता है।');
+    remediesEn.push('Relocate the foyer mirror to a side wall perpendicular to the main entrance.');
+    remediesHi.push('प्रवेश द्वार के ठीक सामने से दर्पण हटाकर बगल की दीवार पर लगाएं।');
+  }
+
+  if (input.kitchenStoveSink === 'separated') {
+    findingsEn.push('Cooking stove and water sink are well-separated: preserves Agni–Jala harmony & family health.');
+    findingsHi.push('चूल्हा व सिंक अलग-अलग: अग्नि-जल संतुलन व पारिवारिक स्वास्थ्य उत्तम।');
+  } else {
+    score -= 15;
+    findingsEn.push('Stove & sink side-by-side (Fire–Water clash): triggers digestive stress, irritability, and cash-flow friction.');
+    findingsHi.push('चूल्हा व सिंक पास-पास (अग्नि-जल टकराव): पाचन समस्या, चिड़चिड़ापन व खर्च अधिक कराता है।');
+    remediesEn.push('Place a green/yellow marble or wooden divider strip between the stove and sink.');
+    remediesHi.push('चूल्हे और सिंक के बीच हरे/पीले संगमरमर या लकड़ी का विभाजक रखें।');
+  }
+
+  if (input.beamOrSharedWall === 'none') {
+    findingsEn.push('No overhead beam over bed/desk and Pooja wall is separate: clean energy circulation.');
+    findingsHi.push('बिस्तर/मेज़ के ऊपर बीम नहीं है और पूजा कक्ष की दीवार अलग है: स्वच्छ ऊर्जा प्रवाह।');
+  } else if (input.beamOrSharedWall === 'beam_over_bed_desk') {
+    score -= 15;
+    findingsEn.push('Overhead structural beam above bed or study desk: causes headaches, pressure, and mental fatigue.');
+    findingsHi.push('बिस्तर या स्टडी टेबल के ऊपर बीम: सिरदर्द, दबाव और मानसिक थकान देता है।');
+    remediesEn.push('Shift bed/desk slightly off the beam line, or hang two bamboo flutes at 45° / install a false ceiling.');
+    remediesHi.push('बिस्तर/मेज़ को बीम की सीध से थोड़ा हटाएं या फाल्स सीलिंग / बाँसुरी लगाएं।');
+  } else {
+    score -= 20;
+    findingsEn.push('Pooja room shares a wall with toilet (or sits below a toilet): weakens spiritual clarity & peace.');
+    findingsHi.push('पूजा कक्ष व शौचालय की साझा दीवार: आध्यात्मिक शांति व एकाग्रता में कमी।');
+    remediesEn.push('Add a wooden/brass paneling barrier on the Pooja side, keep toilet spotless, and use sea-salt bowl.');
+    remediesHi.push('पूजा की ओर लकड़ी/पीतल का पैनल लगाएं, शौचालय स्वच्छ रखें व समुद्री नमक रखें।');
+  }
+
+  return {
+    score: Math.max(20, score),
+    findingsEn,
+    findingsHi,
+    remediesEn,
+    remediesHi,
+  };
+}

@@ -22,6 +22,7 @@ import {
   computeAyadiShadVarga,
   evaluateBhumiPariksha,
   evaluateDwaraVedha,
+  evaluateHomeInteriorVastu,
   evaluateHouseFacing,
   evaluateRashiVastuAlignment,
   evaluateVastuMuhurtaAndKhat,
@@ -32,6 +33,7 @@ import {
   VASTU_NINE_ZONES,
   type BhumiParikshaInput,
   type DwaraVedhaType,
+  type HomeInteriorInput,
   type PropertyVastuInput,
   type VastuZoneId,
 } from './astroVastuEngine';
@@ -78,6 +80,12 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
   const [muhurtaMonth, setMuhurtaMonth] = useState<string>('vaishakha');
   const [muhurtaWeekday, setMuhurtaWeekday] = useState<string>('mon_wed_thu_fri');
   const [khatHeadDir, setKhatHeadDir] = useState<'S' | 'E' | 'W' | 'N'>('S');
+  const [interiorInput, setInteriorInput] = useState<HomeInteriorInput>({
+    staircase: 'clockwise_odd',
+    mirror: 'north_east_wall',
+    kitchenStoveSink: 'separated',
+    beamOrSharedWall: 'none',
+  });
   const [propertyInput, setPropertyInput] = useState<PropertyVastuInput>({
     entranceZone: 'NE',
     kitchenZone: 'SE',
@@ -751,6 +759,46 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                             <p style={{ margin: 0, fontSize: 11.5 }}>
                               <strong>{isHi ? 'बिना तोड़फोड़ उपाय:' : 'Non-Demolition Remedies:'}</strong> {isHi ? rashiVastu.remediesHi : rashiVastu.remediesEn}
                             </p>
+                          </div>
+                        );
+                      })()}
+
+                      {/* 5. Home Interior & Structural Quick-Fix Audit */}
+                      {(() => {
+                        const interior = evaluateHomeInteriorVastu(interiorInput);
+                        return (
+                          <div className="av-medini-info-box">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                              <strong>{isHi ? 'गृह आंतरिक वास्तु व त्वरित सुधार (Interior Vastu)' : 'Home Interior & Structural Quick-Fix Audit'}</strong>
+                              <span className="av-medini-pill" style={{ background: interior.score >= 85 ? '#16a34a' : interior.score >= 65 ? '#2563eb' : '#dc2626', color: '#fff' }}>
+                                {interior.score}/100
+                              </span>
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginTop: 8 }}>
+                              <select className="av-medini-input" value={interiorInput.staircase} onChange={(e) => setInteriorInput((p) => ({ ...p, staircase: e.target.value as HomeInteriorInput['staircase'] }))}>
+                                <option value="clockwise_odd">Stairs: Clockwise & Odd</option>
+                                <option value="anticlockwise_even">Stairs: Counter-clockwise / Even</option>
+                                <option value="center_ne">Stairs: In Center or NE</option>
+                              </select>
+                              <select className="av-medini-input" value={interiorInput.mirror} onChange={(e) => setInteriorInput((p) => ({ ...p, mirror: e.target.value as HomeInteriorInput['mirror'] }))}>
+                                <option value="north_east_wall">Mirror: North / East Wall</option>
+                                <option value="opposite_bed">Mirror: Facing Bed</option>
+                                <option value="opposite_door">Mirror: Facing Main Door</option>
+                              </select>
+                              <select className="av-medini-input" value={interiorInput.kitchenStoveSink} onChange={(e) => setInteriorInput((p) => ({ ...p, kitchenStoveSink: e.target.value as HomeInteriorInput['kitchenStoveSink'] }))}>
+                                <option value="separated">Kitchen: Stove & Sink Separate</option>
+                                <option value="adjacent_clash">Kitchen: Stove & Sink Adjacent</option>
+                              </select>
+                              <select className="av-medini-input" value={interiorInput.beamOrSharedWall} onChange={(e) => setInteriorInput((p) => ({ ...p, beamOrSharedWall: e.target.value as HomeInteriorInput['beamOrSharedWall'] }))}>
+                                <option value="none">Structure: No Beam / Shared Wall</option>
+                                <option value="beam_over_bed_desk">Structure: Beam Over Bed/Desk</option>
+                                <option value="pooja_toilet_wall">Structure: Pooja-Toilet Shared Wall</option>
+                              </select>
+                            </div>
+                            <ul style={{ margin: '6px 0 0', paddingLeft: 16, fontSize: 11.5 }}>
+                              {(isHi ? interior.findingsHi : interior.findingsEn).map((fn) => <li key={fn}>{fn}</li>)}
+                              {(isHi ? interior.remediesHi : interior.remediesEn).map((rm) => <li key={rm}><em>Remedy:</em> {rm}</li>)}
+                            </ul>
                           </div>
                         );
                       })()}
