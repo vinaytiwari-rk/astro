@@ -13,6 +13,7 @@ import {
   evaluateHouseFacing,
   evaluateRashiVastuAlignment,
   evaluateVastuMuhurtaAndKhat,
+  recommendVastuArtAndRemedies,
   ROOM_DIRECTION_CHEAT_SHEET,
   VASTU_16_ZONES,
 } from '../astroVastuEngine';
@@ -34,7 +35,7 @@ describe('Astro Vastu Shastra (16-Zone Vastu Chakra, Auditor & 34 Guides)', () =
     expect(VASTU_GUIDES_CATALOG.filter((g) => g.category === 'commercial')).toHaveLength(13);
     expect(VASTU_GUIDES_CATALOG.filter((g) => g.category === 'daily_life')).toHaveLength(13);
     expect(ROOM_DIRECTION_CHEAT_SHEET).toHaveLength(15);
-    expect(DEFAULT_VASTU_YANTRA_CATALOG).toHaveLength(4);
+    expect(DEFAULT_VASTU_YANTRA_CATALOG).toHaveLength(13);
 
     const neFacing = evaluateHouseFacing(45);
     expect(neFacing.facing.id).toBe('NE');
@@ -84,6 +85,14 @@ describe('Astro Vastu Shastra (16-Zone Vastu Chakra, Auditor & 34 Guides)', () =
     const n4 = evaluateDwaraPada32('North', 4);
     expect(n4.deity).toContain('Bhallata');
     expect(n4.verdict).toBe('Auspicious');
+
+    const recs = recommendVastuArtAndRemedies(undefined, {
+      score: 70,
+      grade: 'Balanced',
+      findings: [],
+      astroVastuLinks: [],
+    });
+    expect(recs.length).toBeGreaterThanOrEqual(2);
   });
 
   it('audits property Vastu, Vedha Dosha, and links Personal Birth Chart', () => {

@@ -27,6 +27,7 @@ import {
   evaluateHouseFacing,
   evaluateRashiVastuAlignment,
   evaluateVastuMuhurtaAndKhat,
+  recommendVastuArtAndRemedies,
   ROOM_DIRECTION_CHEAT_SHEET,
   VASTU_16_ZONES,
   VASTU_MUHURTA_MONTHS,
@@ -424,6 +425,24 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                   <div key={lnk.zoneId} className="av-medini-info-box">
                     <strong>{lnk.zoneNameEn}</strong> ({lnk.planetIds.join(', ')})
                     <p style={{ margin: '4px 0 0', fontSize: 12 }}>{isHi ? lnk.noteHi : lnk.noteEn}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
+                <h4 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <ImageIcon size={14} />
+                  <span>{isHi ? 'कुंडली व वास्तु दोष अनुसार अनुशंसित पेंटिंग्स व उपाय' : 'Recommended Vastu Paintings, Yantras & Crystals for Your Chart'}</span>
+                </h4>
+                <button type="button" className="av-medini-pill" onClick={() => setActiveTab('gallery')}>
+                  {isHi ? 'पेंटिंग्स व क्रिस्टल गैलरी खोलें →' : 'Open Paintings & Remedies Gallery →'}
+                </button>
+              </div>
+              <div className="av-medini-status-grid" style={{ marginTop: 8 }}>
+                {recommendVastuArtAndRemedies(activeChart, audit).map((rec) => (
+                  <div key={rec.productId} className="av-medini-info-box">
+                    <strong>{isHi ? rec.titleHi : rec.titleEn}</strong> · <span className="av-medini-muted">{rec.zone}</span>
+                    <p style={{ margin: '4px 0 0', fontSize: 12 }}>{isHi ? rec.reasonHi : rec.reasonEn}</p>
                   </div>
                 ))}
               </div>

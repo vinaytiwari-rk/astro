@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Edit3, Image as ImageIcon, Lock, LogOut, Plus, Tag, Trash2, Upload } from 'lucide-react';
+import { Edit3, Image as ImageIcon, Lock, LogOut, MessageCircle, Plus, Tag, Trash2, Upload } from 'lucide-react';
 import { VASTU_16_ZONES, type VastuZoneId } from './astroVastuEngine';
 import {
   computeDiscountedPrice,
@@ -9,7 +9,9 @@ import {
   setVastuAdminSession,
   upsertVastuPainting,
   VASTU_PAINTING_PURPOSES,
+  VASTU_STORE_CONTACT,
   verifyVastuAdminCredentials,
+  type VastuGalleryCategory,
   type VastuPaintingRecord,
 } from './vastuGalleryStore';
 
@@ -25,6 +27,7 @@ export const VastuPaintingsGallery: React.FC<VastuPaintingsGalleryProps> = ({ is
   const [loginPassword, setLoginPassword] = useState<string>('');
   const [loginError, setLoginError] = useState<string>('');
 
+  const [categoryFilter, setCategoryFilter] = useState<'ALL' | VastuGalleryCategory>('ALL');
   const [purposeFilter, setPurposeFilter] = useState<string>('ALL');
   const [showUploadForm, setShowUploadForm] = useState<boolean>(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -38,9 +41,13 @@ export const VastuPaintingsGallery: React.FC<VastuPaintingsGalleryProps> = ({ is
   const [description, setDescription] = useState<string>('');
 
   const filteredPaintings = useMemo(() => {
-    if (purposeFilter === 'ALL') return paintings;
-    return paintings.filter((p) => p.purpose === purposeFilter);
-  }, [paintings, purposeFilter]);
+    return paintings.filter((p) => {
+      const cat = p.category ?? 'painting';
+      const catMatch = categoryFilter === 'ALL' || cat === categoryFilter;
+      const purpMatch = purposeFilter === 'ALL' || p.purpose === purposeFilter;
+      return catMatch && purpMatch;
+    });
+  }, [paintings, categoryFilter, purposeFilter]);
 
   const handleAdminLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,16 +146,25 @@ export const VastuPaintingsGallery: React.FC<VastuPaintingsGalleryProps> = ({ is
           <div>
             <h2 style={{ margin: 0 }}>
               <ImageIcon size={18} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-              {isHi ? 'वास्तु शांति पेंटिंग्स गैलरी (बिक्री एवं उपाय)' : 'Vastu Shanti Paintings Gallery'}
+              {isHi ? 'वास्तु शांति पेंटिंग्स, यन्त्र व क्रिस्टल गैलरी' : 'Vastu Paintings, Yantras & Remedies Gallery'}
             </h2>
             <p className="av-medini-muted">
               {isHi
-                ? 'दिशा व उद्देश्य के अनुसार वास्तु शांति पेंटिंग्स देखें। अपलोड अधिकार केवल सत्यापित एडमिन के पास है।'
-                : 'Curated Vastu Shanti Paintings categorized by purpose, Vastu zone, rate & discount. Strictly Admin-uploaded.'}
+                ? '7 घोड़े, बुद्ध, राधा-कृष्ण पेंटिंग्स, वास्तु यन्त्र व ऊर्जा क्रिस्टल — दिशा नियम, दर व छूट सहित। अपलोड केवल एडमिन के पास है।'
+                : 'Curated 7 Horses, Buddha, Radha-Krishna paintings, Vastu Yantras & energized crystals with placement rules & pricing.'}
             </p>
           </div>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <a
+              href={`https://wa.me/${VASTU_STORE_CONTACT.whatsappNumber}?text=${encodeURIComponent('Namaste! I want to enquire about Vastu Paintings / Remedies from AV Astro Vibe.')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="av-medini-pill"
+              style={{ textDecoration: 'none', background: '#16a34a', color: '#fff', fontWeight: 600 }}
+            >
+              <MessageCircle size={13} /> WhatsApp: {VASTU_STORE_CONTACT.whatsappDisplay} · {VASTU_STORE_CONTACT.instagramHandle}
+            </a>
             <select
               aria-label={isHi ? 'उद्देश्य फ़िल्टर' : 'Filter by Purpose'}
               className="av-medini-input"
@@ -176,6 +192,25 @@ export const VastuPaintingsGallery: React.FC<VastuPaintingsGalleryProps> = ({ is
               </button>
             )}
           </div>
+        </div>
+
+        {/* Category Filter Pills */}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+          {([
+            { id: 'ALL', label: isHi ? `सभी (${paintings.length})` : `All (${paintings.length})` },
+            { id: 'painting', label: isHi ? 'वास्तु पेंटिंग्स (7 घोड़े, बुद्ध, राधा-कृष्ण)' : 'Vastu Paintings (7 Horses, Buddha, Radha-Krishna)' },
+            { id: 'yantra', label: isHi ? 'वास्तु यन्त्र' : 'Sacred Yantras' },
+            { id: 'crystal', label: isHi ? 'क्रिस्टल व रुद्राक्ष' : 'Crystals & Rudraksha' },
+          ] as const).map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              className={categoryFilter === cat.id ? 'av-medini-btn-primary' : 'av-medini-pill'}
+              onClick={() => setCategoryFilter(cat.id)}
+            >
+              {cat.label}
+            </button>
+          ))}
         </div>
 
         {/* Strict Admin Login Form */}
@@ -357,7 +392,13 @@ export const VastuPaintingsGallery: React.FC<VastuPaintingsGalleryProps> = ({ is
               <img
                 src={p.imageUrl}
                 alt={p.title}
-                style={{ width: '100%', height: 200, objectFit: 'cover', borderRadius: 8 }}
+                style={{
+                  width: '100%',
+                  height: 210,
+                  objectFit: p.category === 'crystal' || p.category === 'yantra' ? 'contain' : 'cover',
+                  background: p.category === 'crystal' || p.category === 'yantra' ? 'rgba(15, 23, 42, 0.05)' : undefined,
+                  borderRadius: 8,
+                }}
               />
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 }}>
                 <h3 style={{ margin: 0, fontSize: 15 }}>{p.title}</h3>
@@ -367,6 +408,11 @@ export const VastuPaintingsGallery: React.FC<VastuPaintingsGalleryProps> = ({ is
                 <Tag size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />
                 {p.purpose}
               </div>
+              {p.placementRule && (
+                <div style={{ fontSize: 11.5, padding: '6px 8px', borderRadius: 6, background: 'rgba(59, 130, 246, 0.08)' }}>
+                  <strong>{isHi ? 'वास्तु स्थापना नियम:' : 'Vastu Placement:'}</strong> {p.placementRule}
+                </div>
+              )}
               {p.description && <p style={{ margin: 0, fontSize: 12, opacity: 0.85 }}>{p.description}</p>}
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
                 <strong style={{ fontSize: 16 }}>₹{p.finalPriceInr.toLocaleString('en-IN')}</strong>
@@ -381,7 +427,18 @@ export const VastuPaintingsGallery: React.FC<VastuPaintingsGalleryProps> = ({ is
                   </>
                 )}
               </div>
-              <div style={{ fontSize: 11, opacity: 0.7 }}>{p.dimensions}</div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 11, opacity: 0.7 }}>{p.dimensions}</span>
+                <a
+                  href={`https://wa.me/${VASTU_STORE_CONTACT.whatsappNumber}?text=${encodeURIComponent(`Namaste ${VASTU_STORE_CONTACT.consultantName}, I want to order "${p.title}" (₹${p.finalPriceInr}) from AV Astro Vibe.`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="av-medini-pill"
+                  style={{ textDecoration: 'none', fontSize: 11.5, background: '#16a34a', color: '#fff', fontWeight: 600 }}
+                >
+                  <MessageCircle size={12} /> {isHi ? 'ऑर्डर / पूछताछ' : 'Order on WhatsApp'}
+                </a>
+              </div>
 
               {isAdmin && (
                 <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>

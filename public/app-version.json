@@ -1,14 +1,14 @@
 {
-  "version": "2.9.7",
-  "buildCode": 38,
+  "version": "2.9.8",
+  "buildCode": 39,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-05",
-  "title": "AV Astro Vibe v2.9.7",
+  "title": "AV Astro Vibe v2.9.8",
   "notes": [
-    "Rebuilt Home Interior & Structural Quick-Fix Audit as a full-width 8-check interactive scorecard (Staircase, Mirror, Stove-Sink, Beam/Shared Wall, Brahmasthan, Wall Clock, Threshold/Footwear & Cash Locker)",
-    "Added 32-Pada Main Entrance (Dwara Pada) Evaluator (N1–N8, E1–E8, S1–S8, W1–W8) with Pada Deity, Verdict & Remedies",
-    "Complete Astro Vastu Shastra Suite inside Personal Astrology & standalone Astro Vastu mode"
+    "Expanded Vastu Gallery with 7 Running Horses, Meditating Buddha & Radha-Krishna Vastu Paintings, 4 Sacred Vastu Yantras & 6 Cleanly Cropped Crystal/Rudraksha Remedies",
+    "Added Category Filters (Vastu Paintings, Sacred Yantras, Crystals & Rudraksha), Placement Rules & Direct WhatsApp/Instagram Order Integration (+91 9958862033 · @astroav3)",
+    "Added Birth-Chart & Dosha-based Vastu Painting / Crystal / Yantra Recommender inside Astro Vastu Chakra"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.7/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.7"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.8/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.8"
 }

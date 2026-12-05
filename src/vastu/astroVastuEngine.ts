@@ -1274,3 +1274,83 @@ export function evaluateDwaraPada32(
         : 'दहलीज़ पर पंचधातु पट्टी, मुख्य द्वार पर पीतल स्वास्तिक व बिना तोड़फोड़ पिरामिड उपाय करें।',
   };
 }
+
+export interface VastuArtRecommendation {
+  productId: string;
+  titleEn: string;
+  titleHi: string;
+  zone: string;
+  reasonEn: string;
+  reasonHi: string;
+}
+
+export function recommendVastuArtAndRemedies(
+  chart: ChartData | null | undefined,
+  audit: VastuAuditReport,
+): VastuArtRecommendation[] {
+  const recs: VastuArtRecommendation[] = [];
+
+  if (audit.score < 80 || audit.findings.some((f) => f.severity === 'dosha')) {
+    recs.push({
+      productId: 'default-sampoorna-vastu-yantram',
+      titleEn: 'Shri Sampoorna Vastu Yantram (12-in-1 Maha Yantra)',
+      titleHi: 'श्री सम्पूर्ण वास्तुयन्त्रम् (12-इन-1 महायन्त्र)',
+      zone: 'NE / Main Entrance',
+      reasonEn: `Property Vastu score is ${audit.score}/100 with active dosha(s): balances directional defects without demolition.`,
+      reasonHi: `वास्तु स्कोर ${audit.score}/100 है: बिना तोड़फोड़ दिशा दोषों के संतुलन हेतु।`,
+    });
+  }
+
+  const hasMoonStress = chart?.planets.some(
+    (p) => p.id === 'Moon' && ([6, 8, 12].includes(p.houseNumber) || p.signIndex === 7),
+  );
+  if (hasMoonStress) {
+    recs.push({
+      productId: 'default-moonstone-bracelet',
+      titleEn: 'Natural Moonstone Bracelet + Meditating Buddha Painting',
+      titleHi: 'मूनस्टोन ब्रेसलेट + ध्यानमग्न बुद्ध पेंटिंग',
+      zone: 'NE / NW',
+      reasonEn: 'Moon is stressed/sensitive in chart: Moonstone + Buddha calm the mind, sleep, and emotional clarity.',
+      reasonHi: 'कुंडली में चंद्र संवेदनशील है: मूनस्टोन व बुद्ध पेंटिंग मानसिक शांति व निद्रा सुधारते हैं।',
+    });
+  } else {
+    recs.push({
+      productId: 'default-buddha-meditation-painting',
+      titleEn: 'Meditating Gautama Buddha (Bodhi Peace Art)',
+      titleHi: 'ध्यानमग्न गौतम बुद्ध पेंटिंग',
+      zone: 'NE (Ishanya)',
+      reasonEn: 'Enhances Ishanya peace, intuition, and spiritual focus in the home meditation/living zone.',
+      reasonHi: 'ईशान कोण में शांति, ध्यान और सकारात्मक ऊर्जा बढ़ाने हेतु उत्तम।',
+    });
+  }
+
+  const hasVenusOr7thFocus = chart?.planets.some(
+    (p) => (p.id === 'Venus' && [6, 8, 12].includes(p.houseNumber)) || p.houseNumber === 7,
+  );
+  if (hasVenusOr7thFocus) {
+    recs.push({
+      productId: 'default-radha-krishna-painting',
+      titleEn: 'Divine Radha-Krishna Painting + Rose Quartz Bracelet',
+      titleHi: 'दिव्य राधा-कृष्ण पेंटिंग + रोज़ क्वार्ट्ज़ ब्रेसलेट',
+      zone: 'SW / SE',
+      reasonEn: '7th house / Venus focus in chart: nurtures marital harmony, warmth, and relationship healing.',
+      reasonHi: 'सप्तम भाव / शुक्र सक्रियता: दांपत्य सौहार्द और प्रेम संतुलन के लिए श्रेष्ठ।',
+    });
+  }
+
+  const hasSunOr10thFocus = chart?.planets.some(
+    (p) => p.id === 'Sun' || p.houseNumber === 10 || p.houseNumber === 11,
+  );
+  if (hasSunOr10thFocus) {
+    recs.push({
+      productId: 'default-seven-horses-painting',
+      titleEn: '7 Running White Horses Painting + Money Magnet Bracelet',
+      titleHi: '7 दौड़ते सफेद घोड़े पेंटिंग + मनी मैग्नेट ब्रेसलेट',
+      zone: 'South / East Wall & North Desk',
+      reasonEn: 'Activates Sun/10th-house career momentum, leadership, and steady cash-flow.',
+      reasonHi: 'सूर्य/दशम भाव करियर गति, यश और धन प्रवाह बढ़ाने हेतु।',
+    });
+  }
+
+  return recs.slice(0, 4);
+}
