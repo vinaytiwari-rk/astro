@@ -56,6 +56,7 @@ const FinancialAstrologyView = React.lazy(() => import('./components/onlinejyoti
 const SamudrikaShastraView = React.lazy(() => import('./components/onlinejyotish/SamudrikaShastraView').then(m => ({ default: m.SamudrikaShastraView })));
 const AstrocartographyView = React.lazy(() => import('./components/onlinejyotish/AstrocartographyView').then(m => ({ default: m.AstrocartographyView })));
 const AstroVastuApp = React.lazy(() => import('./vastu/AstroVastuApp').then(m => ({ default: m.AstroVastuApp })));
+const TarotOracleView = React.lazy(() => import('./tarot/TarotOracleView').then(m => ({ default: m.TarotOracleView })));
 const CelebrityTwinView = React.lazy(() => import('./components/onlinejyotish/CelebrityTwinView').then(m => ({ default: m.CelebrityTwinView })));
 const HumanDesignView = React.lazy(() => import('./components/onlinejyotish/HumanDesignView').then(m => ({ default: m.HumanDesignView })));
 const VarshaphalaView = React.lazy(() => import('./components/onlinejyotish/VarshaphalaView').then(m => ({ default: m.VarshaphalaView })));
@@ -1311,6 +1312,10 @@ export function App({
                   setActiveId(input.id);
                 }}
               />
+            )}
+
+            {currentView === 'tarot-oracle' && (
+              <TarotOracleView chart={chart} lang={language} />
             )}
 
             {currentView === 'astro-vastu' && (

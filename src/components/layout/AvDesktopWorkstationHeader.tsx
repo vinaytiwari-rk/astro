@@ -442,6 +442,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: isHi ? 'वैदिक रत्न व रुद्राक्ष परामर्श' : 'Astrological Remedies & Gemstones', onClick: () => onNavigate('gemstones') },
                   { label: isHi ? 'वैदिक समग्र उपचार व मंत्र' : 'Holistic Remedies & Vedic Mantras', onClick: () => onNavigate('holistic-remedies') },
                   { label: isHi ? 'एस्ट्रो वास्तु शास्त्र (16-ज़ोन चक्र व गैलरी)' : 'Astro Vastu Shastra (16-Zone Chakra & Gallery)', highlight: true, onClick: () => onNavigate('astro-vastu') },
+                  { label: isHi ? 'एस्ट्रो-टैरो कार्ड ऑरेकल (78 कार्ड्स)' : 'Astro-Tarot Oracle (78 Cards & Spreads)', highlight: true, onClick: () => onNavigate('tarot-oracle') },
                 ])}
               </div>
             )}
