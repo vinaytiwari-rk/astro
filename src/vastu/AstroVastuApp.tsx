@@ -21,6 +21,7 @@ import {
   auditPropertyVastu,
   computeAyadiShadVarga,
   evaluateBhumiPariksha,
+  evaluateDwaraPada32,
   evaluateDwaraVedha,
   evaluateHomeInteriorVastu,
   evaluateHouseFacing,
@@ -85,7 +86,13 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
     mirror: 'north_east_wall',
     kitchenStoveSink: 'separated',
     beamOrSharedWall: 'none',
+    brahmasthan: 'open_light',
+    wallClock: 'north_east_working',
+    threshold: 'clean_lit',
+    cashSafe: 'sw_opens_north',
   });
+  const [padaWall, setPadaWall] = useState<'North' | 'East' | 'South' | 'West'>('North');
+  const [padaNumber, setPadaNumber] = useState<number>(4);
   const [propertyInput, setPropertyInput] = useState<PropertyVastuInput>({
     entranceZone: 'NE',
     kitchenZone: 'SE',
@@ -763,42 +770,36 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                         );
                       })()}
 
-                      {/* 5. Home Interior & Structural Quick-Fix Audit */}
+                      {/* 5. 32-Pada Main Entrance (Dwara Pada) Evaluator */}
                       {(() => {
-                        const interior = evaluateHomeInteriorVastu(interiorInput);
+                        const padaEval = evaluateDwaraPada32(padaWall, padaNumber);
                         return (
                           <div className="av-medini-info-box">
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                              <strong>{isHi ? 'गृह आंतरिक वास्तु व त्वरित सुधार (Interior Vastu)' : 'Home Interior & Structural Quick-Fix Audit'}</strong>
-                              <span className="av-medini-pill" style={{ background: interior.score >= 85 ? '#16a34a' : interior.score >= 65 ? '#2563eb' : '#dc2626', color: '#fff' }}>
-                                {interior.score}/100
+                              <strong>{isHi ? '32-पद मुख्य द्वार मूल्यांकन (Dwara Pada)' : '32-Pada Main Entrance Evaluator'}</strong>
+                              <span className="av-medini-pill" style={{ background: padaEval.verdict === 'Auspicious' ? '#16a34a' : padaEval.verdict === 'Moderate' ? '#d97706' : '#dc2626', color: '#fff' }}>
+                                {padaEval.verdict}
                               </span>
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginTop: 8 }}>
-                              <select className="av-medini-input" value={interiorInput.staircase} onChange={(e) => setInteriorInput((p) => ({ ...p, staircase: e.target.value as HomeInteriorInput['staircase'] }))}>
-                                <option value="clockwise_odd">Stairs: Clockwise & Odd</option>
-                                <option value="anticlockwise_even">Stairs: Counter-clockwise / Even</option>
-                                <option value="center_ne">Stairs: In Center or NE</option>
+                              <select className="av-medini-input" value={padaWall} onChange={(e) => setPadaWall(e.target.value as typeof padaWall)}>
+                                <option value="North">Wall: North (N1–N8)</option>
+                                <option value="East">Wall: East (E1–E8)</option>
+                                <option value="South">Wall: South (S1–S8)</option>
+                                <option value="West">Wall: West (W1–W8)</option>
                               </select>
-                              <select className="av-medini-input" value={interiorInput.mirror} onChange={(e) => setInteriorInput((p) => ({ ...p, mirror: e.target.value as HomeInteriorInput['mirror'] }))}>
-                                <option value="north_east_wall">Mirror: North / East Wall</option>
-                                <option value="opposite_bed">Mirror: Facing Bed</option>
-                                <option value="opposite_door">Mirror: Facing Main Door</option>
-                              </select>
-                              <select className="av-medini-input" value={interiorInput.kitchenStoveSink} onChange={(e) => setInteriorInput((p) => ({ ...p, kitchenStoveSink: e.target.value as HomeInteriorInput['kitchenStoveSink'] }))}>
-                                <option value="separated">Kitchen: Stove & Sink Separate</option>
-                                <option value="adjacent_clash">Kitchen: Stove & Sink Adjacent</option>
-                              </select>
-                              <select className="av-medini-input" value={interiorInput.beamOrSharedWall} onChange={(e) => setInteriorInput((p) => ({ ...p, beamOrSharedWall: e.target.value as HomeInteriorInput['beamOrSharedWall'] }))}>
-                                <option value="none">Structure: No Beam / Shared Wall</option>
-                                <option value="beam_over_bed_desk">Structure: Beam Over Bed/Desk</option>
-                                <option value="pooja_toilet_wall">Structure: Pooja-Toilet Shared Wall</option>
+                              <select className="av-medini-input" value={padaNumber} onChange={(e) => setPadaNumber(Number(e.target.value))}>
+                                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                                  <option key={n} value={n}>Pada #{n}</option>
+                                ))}
                               </select>
                             </div>
-                            <ul style={{ margin: '6px 0 0', paddingLeft: 16, fontSize: 11.5 }}>
-                              {(isHi ? interior.findingsHi : interior.findingsEn).map((fn) => <li key={fn}>{fn}</li>)}
-                              {(isHi ? interior.remediesHi : interior.remediesEn).map((rm) => <li key={rm}><em>Remedy:</em> {rm}</li>)}
-                            </ul>
+                            <p style={{ margin: '6px 0 4px', fontSize: 12 }}>
+                              <strong>Deity:</strong> {padaEval.deity} — {isHi ? padaEval.predictionHi : padaEval.predictionEn}
+                            </p>
+                            <p style={{ margin: 0, fontSize: 11.5 }}>
+                              <strong>Remedy:</strong> {isHi ? padaEval.remedyHi : padaEval.remedyEn}
+                            </p>
                           </div>
                         );
                       })()}
@@ -806,6 +807,95 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                   );
                 })()}
               </section>
+
+              {/* Dedicated Full-Width Home Interior & Structural Quick-Fix Audit */}
+              {(() => {
+                const interior = evaluateHomeInteriorVastu(interiorInput);
+                return (
+                  <section className="av-medini-card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      <h2 style={{ margin: 0 }}>
+                        {isHi ? 'गृह आंतरिक वास्तु व त्वरित सुधार ऑडिट (8 मानक)' : 'Home Interior & Structural Quick-Fix Audit (8 Checks)'}
+                      </h2>
+                      <span
+                        className="av-medini-pill"
+                        style={{
+                          background: interior.score >= 85 ? '#16a34a' : interior.score >= 65 ? '#2563eb' : '#dc2626',
+                          color: '#fff',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {interior.score}/100 · {interior.grade}
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 8, marginTop: 10 }}>
+                      <select className="av-medini-input" value={interiorInput.staircase} onChange={(e) => setInteriorInput((p) => ({ ...p, staircase: e.target.value as HomeInteriorInput['staircase'] }))}>
+                        <option value="clockwise_odd">Stairs: Clockwise & Odd Steps</option>
+                        <option value="anticlockwise_even">Stairs: Counter-clockwise / Even</option>
+                        <option value="center_ne">Stairs: In Center or NE</option>
+                      </select>
+                      <select className="av-medini-input" value={interiorInput.mirror} onChange={(e) => setInteriorInput((p) => ({ ...p, mirror: e.target.value as HomeInteriorInput['mirror'] }))}>
+                        <option value="north_east_wall">Mirror: North / East Wall</option>
+                        <option value="opposite_bed">Mirror: Facing Bed</option>
+                        <option value="opposite_door">Mirror: Facing Main Door</option>
+                      </select>
+                      <select className="av-medini-input" value={interiorInput.kitchenStoveSink} onChange={(e) => setInteriorInput((p) => ({ ...p, kitchenStoveSink: e.target.value as HomeInteriorInput['kitchenStoveSink'] }))}>
+                        <option value="separated">Kitchen: Stove & Sink Separate</option>
+                        <option value="adjacent_clash">Kitchen: Stove & Sink Adjacent</option>
+                      </select>
+                      <select className="av-medini-input" value={interiorInput.beamOrSharedWall} onChange={(e) => setInteriorInput((p) => ({ ...p, beamOrSharedWall: e.target.value as HomeInteriorInput['beamOrSharedWall'] }))}>
+                        <option value="none">Structure: No Beam / Shared Wall</option>
+                        <option value="beam_over_bed_desk">Structure: Beam Over Bed/Desk</option>
+                        <option value="pooja_toilet_wall">Structure: Pooja-Toilet Shared Wall</option>
+                      </select>
+                      <select className="av-medini-input" value={interiorInput.brahmasthan} onChange={(e) => setInteriorInput((p) => ({ ...p, brahmasthan: e.target.value as HomeInteriorInput['brahmasthan'] }))}>
+                        <option value="open_light">Center (Brahmasthan): Open & Light</option>
+                        <option value="heavy_clutter">Center: Heavy Furniture / Clutter</option>
+                        <option value="toilet_pillar">Center: Toilet / Heavy Pillar</option>
+                      </select>
+                      <select className="av-medini-input" value={interiorInput.wallClock} onChange={(e) => setInteriorInput((p) => ({ ...p, wallClock: e.target.value as HomeInteriorInput['wallClock'] }))}>
+                        <option value="north_east_working">Wall Clock: Working on N / E</option>
+                        <option value="south_wall">Wall Clock: On South Wall</option>
+                        <option value="stopped_broken">Wall Clock: Stopped / Broken</option>
+                      </select>
+                      <select className="av-medini-input" value={interiorInput.threshold} onChange={(e) => setInteriorInput((p) => ({ ...p, threshold: e.target.value as HomeInteriorInput['threshold'] }))}>
+                        <option value="clean_lit">Threshold: Clean & Well-Lit</option>
+                        <option value="shoe_rack_dustbin">Threshold: Shoe Rack / Dustbin</option>
+                        <option value="creaking_damaged">Threshold: Creaking / Damaged Door</option>
+                      </select>
+                      <select className="av-medini-input" value={interiorInput.cashSafe} onChange={(e) => setInteriorInput((p) => ({ ...p, cashSafe: e.target.value as HomeInteriorInput['cashSafe'] }))}>
+                        <option value="sw_opens_north">Cash Safe: SW Opening North</option>
+                        <option value="ne_or_se">Cash Safe: In NE or SE</option>
+                        <option value="under_stairs">Cash Safe: Under Stairs</option>
+                      </select>
+                    </div>
+
+                    <div className="av-medini-status-grid" style={{ marginTop: 10 }}>
+                      {interior.items.map((item) => (
+                        <div
+                          key={item.id}
+                          className="av-medini-info-box"
+                          style={{
+                            borderLeft: `3px solid ${item.severity === 'dosha' ? '#dc2626' : item.severity === 'watch' ? '#d97706' : '#16a34a'}`,
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                            <strong>{isHi ? item.labelHi : item.labelEn}</strong>
+                            <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: item.severity === 'dosha' ? '#dc2626' : item.severity === 'watch' ? '#d97706' : '#16a34a' }}>
+                              {item.severity}
+                            </span>
+                          </div>
+                          <p style={{ margin: '4px 0 3px', fontSize: 12 }}>{isHi ? item.predictionHi : item.predictionEn}</p>
+                          <p className="av-medini-muted" style={{ margin: 0, fontSize: 11.5 }}>
+                            <strong>{isHi ? 'उपाय:' : 'Remedy:'}</strong> {isHi ? item.remedyHi : item.remedyEn}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })()}
             </div>
           );
         })()}

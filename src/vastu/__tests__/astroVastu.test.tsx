@@ -7,6 +7,7 @@ import {
   auditPropertyVastu,
   computeAyadiShadVarga,
   evaluateBhumiPariksha,
+  evaluateDwaraPada32,
   evaluateDwaraVedha,
   evaluateHomeInteriorVastu,
   evaluateHouseFacing,
@@ -71,9 +72,18 @@ describe('Astro Vastu Shastra (16-Zone Vastu Chakra, Auditor & 34 Guides)', () =
       mirror: 'opposite_bed',
       kitchenStoveSink: 'adjacent_clash',
       beamOrSharedWall: 'pooja_toilet_wall',
+      brahmasthan: 'toilet_pillar',
+      wallClock: 'stopped_broken',
+      threshold: 'shoe_rack_dustbin',
+      cashSafe: 'under_stairs',
     });
-    expect(interiorBad.score).toBeLessThan(50);
-    expect(interiorBad.remediesEn.length).toBeGreaterThanOrEqual(4);
+    expect(interiorBad.score).toBeLessThan(40);
+    expect(interiorBad.items).toHaveLength(8);
+    expect(interiorBad.remediesEn.length).toBe(8);
+
+    const n4 = evaluateDwaraPada32('North', 4);
+    expect(n4.deity).toContain('Bhallata');
+    expect(n4.verdict).toBe('Auspicious');
   });
 
   it('audits property Vastu, Vedha Dosha, and links Personal Birth Chart', () => {

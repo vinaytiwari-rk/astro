@@ -843,90 +843,434 @@ export interface HomeInteriorInput {
   mirror: 'north_east_wall' | 'opposite_bed' | 'opposite_door';
   kitchenStoveSink: 'separated' | 'adjacent_clash';
   beamOrSharedWall: 'none' | 'beam_over_bed_desk' | 'pooja_toilet_wall';
+  brahmasthan: 'open_light' | 'heavy_clutter' | 'toilet_pillar';
+  wallClock: 'north_east_working' | 'south_wall' | 'stopped_broken';
+  threshold: 'clean_lit' | 'shoe_rack_dustbin' | 'creaking_damaged';
+  cashSafe: 'sw_opens_north' | 'ne_or_se' | 'under_stairs';
+}
+
+export interface HomeInteriorItemResult {
+  id: string;
+  labelEn: string;
+  labelHi: string;
+  severity: 'auspicious' | 'watch' | 'dosha';
+  predictionEn: string;
+  predictionHi: string;
+  remedyEn: string;
+  remedyHi: string;
 }
 
 export interface HomeInteriorResult {
   score: number;
+  grade: 'Harmonious' | 'Moderate — Needs Tweaks' | 'Critical Vastu Corrections';
+  items: HomeInteriorItemResult[];
   findingsEn: string[];
   findingsHi: string[];
   remediesEn: string[];
   remediesHi: string[];
 }
 
-export function evaluateHomeInteriorVastu(input: HomeInteriorInput): HomeInteriorResult {
+export function evaluateHomeInteriorVastu(input: Partial<HomeInteriorInput>): HomeInteriorResult {
+  const full: HomeInteriorInput = {
+    staircase: input.staircase ?? 'clockwise_odd',
+    mirror: input.mirror ?? 'north_east_wall',
+    kitchenStoveSink: input.kitchenStoveSink ?? 'separated',
+    beamOrSharedWall: input.beamOrSharedWall ?? 'none',
+    brahmasthan: input.brahmasthan ?? 'open_light',
+    wallClock: input.wallClock ?? 'north_east_working',
+    threshold: input.threshold ?? 'clean_lit',
+    cashSafe: input.cashSafe ?? 'sw_opens_north',
+  };
+
   let score = 100;
-  const findingsEn: string[] = [];
-  const findingsHi: string[] = [];
-  const remediesEn: string[] = [];
-  const remediesHi: string[] = [];
+  const items: HomeInteriorItemResult[] = [];
 
-  if (input.staircase === 'clockwise_odd') {
-    findingsEn.push('Staircase ascends clockwise with odd steps: supports steady career & financial climb.');
-    findingsHi.push('दक्षिणावर्त एवं विषम सीढ़ियाँ: करियर व आर्थिक उन्नति में सहायक।');
-  } else if (input.staircase === 'anticlockwise_even') {
-    score -= 15;
-    findingsEn.push('Counter-clockwise or even-numbered steps: can cause recurring delays or effort-reward mismatch.');
-    findingsHi.push('वामावर्त या सम संख्या सीढ़ियाँ: कार्यों में अनावश्यक विलंब व श्रम का पूरा फल न मिलना।');
-    remediesEn.push('Add a small extra step at the top/bottom to make the count odd and place a bright light at the landing.');
-    remediesHi.push('नीचे या ऊपर एक छोटा पायदान जोड़कर संख्या विषम करें और लैंडिंग पर उजाला रखें।');
-  } else {
-    score -= 25;
-    findingsEn.push('Staircase in Center (Brahmasthan) or NE: heavy weight presses vital energy, causing health/mental stress.');
-    findingsHi.push('केंद्र (ब्रह्मस्थान) या ईशान (NE) में सीढ़ियाँ: मानसिक दबाव व स्वास्थ्य अस्थिरता का कारण।');
-    remediesEn.push('Paint stairs light cream/off-white, place copper Vastu strips at base, and never store clutter under stairs.');
-    remediesHi.push('सीढ़ियों पर हल्का क्रीम रंग करें, नीचे तांबे की पट्टी लगाएं और नीचे कबाड़ न रखें।');
-  }
-
-  if (input.mirror === 'north_east_wall') {
-    findingsEn.push('Mirror on North/East wall: doubles positive light and Kubera/Surya energy.');
-    findingsHi.push('उत्तर/पूर्व दीवार पर दर्पण: सकारात्मक प्रकाश व धन ऊर्जा को दोगुना करता है।');
-  } else if (input.mirror === 'opposite_bed') {
-    score -= 15;
-    findingsEn.push('Mirror facing bed: disturbs sleep quality, drains vitality, and creates relationship friction.');
-    findingsHi.push('बिस्तर के सामने दर्पण: नींद में खलल, थकान और दांपत्य तनाव बढ़ाता है।');
-    remediesEn.push('Cover the mirror with a soft curtain at night or shift it to a side wall.');
-    remediesHi.push('रात में दर्पण को कपड़े से ढक दें या बगल की दीवार पर स्थानांतरित करें।');
-  } else {
-    score -= 15;
-    findingsEn.push('Mirror directly opposite main door: bounces incoming auspicious Prana back outside.');
-    findingsHi.push('मुख्य द्वार के ठीक सामने दर्पण: घर में आने वाली शुभ ऊर्जा को बाहर परावर्तित कर देता है।');
-    remediesEn.push('Relocate the foyer mirror to a side wall perpendicular to the main entrance.');
-    remediesHi.push('प्रवेश द्वार के ठीक सामने से दर्पण हटाकर बगल की दीवार पर लगाएं।');
-  }
-
-  if (input.kitchenStoveSink === 'separated') {
-    findingsEn.push('Cooking stove and water sink are well-separated: preserves Agni–Jala harmony & family health.');
-    findingsHi.push('चूल्हा व सिंक अलग-अलग: अग्नि-जल संतुलन व पारिवारिक स्वास्थ्य उत्तम।');
-  } else {
-    score -= 15;
-    findingsEn.push('Stove & sink side-by-side (Fire–Water clash): triggers digestive stress, irritability, and cash-flow friction.');
-    findingsHi.push('चूल्हा व सिंक पास-पास (अग्नि-जल टकराव): पाचन समस्या, चिड़चिड़ापन व खर्च अधिक कराता है।');
-    remediesEn.push('Place a green/yellow marble or wooden divider strip between the stove and sink.');
-    remediesHi.push('चूल्हे और सिंक के बीच हरे/पीले संगमरमर या लकड़ी का विभाजक रखें।');
-  }
-
-  if (input.beamOrSharedWall === 'none') {
-    findingsEn.push('No overhead beam over bed/desk and Pooja wall is separate: clean energy circulation.');
-    findingsHi.push('बिस्तर/मेज़ के ऊपर बीम नहीं है और पूजा कक्ष की दीवार अलग है: स्वच्छ ऊर्जा प्रवाह।');
-  } else if (input.beamOrSharedWall === 'beam_over_bed_desk') {
-    score -= 15;
-    findingsEn.push('Overhead structural beam above bed or study desk: causes headaches, pressure, and mental fatigue.');
-    findingsHi.push('बिस्तर या स्टडी टेबल के ऊपर बीम: सिरदर्द, दबाव और मानसिक थकान देता है।');
-    remediesEn.push('Shift bed/desk slightly off the beam line, or hang two bamboo flutes at 45° / install a false ceiling.');
-    remediesHi.push('बिस्तर/मेज़ को बीम की सीध से थोड़ा हटाएं या फाल्स सीलिंग / बाँसुरी लगाएं।');
+  // 1. Staircase
+  if (full.staircase === 'clockwise_odd') {
+    items.push({
+      id: 'staircase',
+      labelEn: 'Staircase Ascent & Step Count',
+      labelHi: 'सीढ़ियों की दिशा व संख्या',
+      severity: 'auspicious',
+      predictionEn: 'Clockwise ascent with odd steps supports steady career growth and financial stability.',
+      predictionHi: 'दक्षिणावर्त व विषम सीढ़ियाँ करियर व आर्थिक उन्नति में सहायक हैं।',
+      remedyEn: 'Keep steps well-lit and avoid storing clutter beneath the staircase.',
+      remedyHi: 'सीढ़ियों पर पर्याप्त प्रकाश रखें और नीचे कबाड़ न जमा करें।',
+    });
+  } else if (full.staircase === 'anticlockwise_even') {
+    score -= 12;
+    items.push({
+      id: 'staircase',
+      labelEn: 'Staircase Ascent & Step Count',
+      labelHi: 'सीढ़ियों की दिशा व संख्या',
+      severity: 'watch',
+      predictionEn: 'Counter-clockwise or even steps can cause recurring delays or effort-reward mismatch.',
+      predictionHi: 'वामावर्त या सम संख्या सीढ़ियाँ कार्यों में विलंब लाती हैं।',
+      remedyEn: 'Add one small step at the bottom/top to make the total odd and place a bright warm sconce at the landing.',
+      remedyHi: 'नीचे/ऊपर एक छोटा पायदान जोड़कर संख्या विषम करें और लैंडिंग पर उजाला रखें।',
+    });
   } else {
     score -= 20;
-    findingsEn.push('Pooja room shares a wall with toilet (or sits below a toilet): weakens spiritual clarity & peace.');
-    findingsHi.push('पूजा कक्ष व शौचालय की साझा दीवार: आध्यात्मिक शांति व एकाग्रता में कमी।');
-    remediesEn.push('Add a wooden/brass paneling barrier on the Pooja side, keep toilet spotless, and use sea-salt bowl.');
-    remediesHi.push('पूजा की ओर लकड़ी/पीतल का पैनल लगाएं, शौचालय स्वच्छ रखें व समुद्री नमक रखें।');
+    items.push({
+      id: 'staircase',
+      labelEn: 'Staircase Ascent & Step Count',
+      labelHi: 'सीढ़ियों की दिशा व संख्या',
+      severity: 'dosha',
+      predictionEn: 'Staircase in Center (Brahmasthan) or NE presses vital Prana, causing mental pressure and health fatigue.',
+      predictionHi: 'केंद्र (ब्रह्मस्थान) या ईशान में सीढ़ियाँ मानसिक दबाव व स्वास्थ्य थकान देती हैं।',
+      remedyEn: 'Paint stairs off-white/cream, install copper Vastu strips at base, and keep the area bright and clutter-free.',
+      remedyHi: 'सीढ़ियों पर क्रीम रंग करें, नीचे तांबे की पट्टी लगाएं और स्थान स्वच्छ रखें।',
+    });
   }
 
+  // 2. Mirror
+  if (full.mirror === 'north_east_wall') {
+    items.push({
+      id: 'mirror',
+      labelEn: 'Mirror Placement',
+      labelHi: 'दर्पण (शीशा) की दिशा',
+      severity: 'auspicious',
+      predictionEn: 'Mirror on North or East wall doubles incoming light and Kubera/Surya prosperity.',
+      predictionHi: 'उत्तर या पूर्व दीवार पर दर्पण प्रकाश व समृद्धि को दोगुना करता है।',
+      remedyEn: 'Keep mirror spotless and framed in light wood or metallic gold/silver.',
+      remedyHi: 'दर्पण को स्वच्छ रखें और हल्के लकड़ी/सुनहरे फ्रेम में लगाएं।',
+    });
+  } else if (full.mirror === 'opposite_bed') {
+    score -= 12;
+    items.push({
+      id: 'mirror',
+      labelEn: 'Mirror Placement',
+      labelHi: 'दर्पण (शीशा) की दिशा',
+      severity: 'dosha',
+      predictionEn: 'Mirror facing bed disturbs deep sleep, drains vitality, and creates marital friction.',
+      predictionHi: 'बिस्तर के सामने दर्पण नींद में खलल, थकान और दांपत्य तनाव बढ़ाता है।',
+      remedyEn: 'Cover the mirror with a soft cloth/curtain at night or relocate it to a side wall.',
+      remedyHi: 'रात में दर्पण को कपड़े से ढक दें या बगल की दीवार पर लगाएं।',
+    });
+  } else {
+    score -= 12;
+    items.push({
+      id: 'mirror',
+      labelEn: 'Mirror Placement',
+      labelHi: 'दर्पण (शीशा) की दिशा',
+      severity: 'dosha',
+      predictionEn: 'Mirror opposite main entrance reflects auspicious incoming Prana back outside.',
+      predictionHi: 'मुख्य द्वार के ठीक सामने दर्पण आने वाली शुभ ऊर्जा को बाहर लौटा देता है।',
+      remedyEn: 'Move the foyer mirror to a side wall perpendicular to the main door.',
+      remedyHi: 'प्रवेश द्वार के सामने से दर्पण हटाकर बगल की दीवार पर लगाएं।',
+    });
+  }
+
+  // 3. Kitchen Stove & Sink
+  if (full.kitchenStoveSink === 'separated') {
+    items.push({
+      id: 'kitchen_fire_water',
+      labelEn: 'Kitchen Stove & Sink Balance',
+      labelHi: 'रसोई चूल्हा व सिंक संतुलन',
+      severity: 'auspicious',
+      predictionEn: 'Separated stove and sink preserve Agni–Jala harmony, good digestion, and family peace.',
+      predictionHi: 'चूल्हा व सिंक अलग होने से अग्नि-जल संतुलन व पाचन स्वास्थ्य उत्तम रहता है।',
+      remedyEn: 'Cook facing East and keep the SE corner tidy.',
+      remedyHi: 'पूर्व मुख होकर भोजन बनाएं और आग्नेय कोण स्वच्छ रखें।',
+    });
+  } else {
+    score -= 14;
+    items.push({
+      id: 'kitchen_fire_water',
+      labelEn: 'Kitchen Stove & Sink Balance',
+      labelHi: 'रसोई चूल्हा व सिंक संतुलन',
+      severity: 'dosha',
+      predictionEn: 'Stove & sink side-by-side creates Fire–Water clash: irritability, digestive issues, and unexpected expenses.',
+      predictionHi: 'चूल्हा व सिंक पास-पास होने से अग्नि-जल टकराव, चिड़चिड़ापन व खर्च बढ़ता है।',
+      remedyEn: 'Place a green/yellow marble strip or wooden partition between the stove and sink.',
+      remedyHi: 'चूल्हे और सिंक के बीच हरे/पीले पत्थर या लकड़ी का विभाजक रखें।',
+    });
+  }
+
+  // 4. Beam & Shared Wall
+  if (full.beamOrSharedWall === 'none') {
+    items.push({
+      id: 'beam_wall',
+      labelEn: 'Overhead Beams & Shared Walls',
+      labelHi: 'बीम व साझा दीवार',
+      severity: 'auspicious',
+      predictionEn: 'No overhead beam over bed/desk and separate Pooja wall ensures calm focus.',
+      predictionHi: 'बीम रहित शयन/अध्ययन व अलग पूजा दीवार मानसिक शांति देती है।',
+      remedyEn: 'Maintain open ceiling height above sleeping and study areas.',
+      remedyHi: 'शयन व अध्ययन क्षेत्र के ऊपर छत खुली रखें।',
+    });
+  } else if (full.beamOrSharedWall === 'beam_over_bed_desk') {
+    score -= 12;
+    items.push({
+      id: 'beam_wall',
+      labelEn: 'Overhead Beams & Shared Walls',
+      labelHi: 'बीम व साझा दीवार',
+      severity: 'watch',
+      predictionEn: 'Overhead structural beam above bed or desk creates mental pressure and headaches.',
+      predictionHi: 'बिस्तर या मेज़ के ऊपर बीम होने से सिरदर्द व मानसिक दबाव रहता है।',
+      remedyEn: 'Shift bed/desk slightly off the beam line or install a false ceiling / two bamboo flutes at 45°.',
+      remedyHi: 'बिस्तर/मेज़ को बीम की सीध से हटाएं या फाल्स सीलिंग / बाँसुरी लगाएं।',
+    });
+  } else {
+    score -= 16;
+    items.push({
+      id: 'beam_wall',
+      labelEn: 'Overhead Beams & Shared Walls',
+      labelHi: 'बीम व साझा दीवार',
+      severity: 'dosha',
+      predictionEn: 'Pooja room sharing a wall with a toilet weakens spiritual clarity and household harmony.',
+      predictionHi: 'पूजा कक्ष व शौचालय की साझा दीवार से आध्यात्मिक शांति घटती है।',
+      remedyEn: 'Install a wooden/brass paneling barrier on the Pooja wall, keep toilet spotless, and place sea salt inside.',
+      remedyHi: 'पूजा की दीवार पर लकड़ी/पीतल का पैनल लगाएं व शौचालय में समुद्री नमक रखें।',
+    });
+  }
+
+  // 5. Brahmasthan (Center)
+  if (full.brahmasthan === 'open_light') {
+    items.push({
+      id: 'brahmasthan',
+      labelEn: 'Brahmasthan (Center of Home)',
+      labelHi: 'ब्रह्मस्थान (घर का मध्य भाग)',
+      severity: 'auspicious',
+      predictionEn: 'Open, bright Brahmasthan circulates Prana freely to all 8 directions.',
+      predictionHi: 'खुला व प्रकाशित ब्रह्मस्थान पूरे घर में सकारात्मक ऊर्जा का संचार करता है।',
+      remedyEn: 'Keep center unobstructed; a small Tulsi or soft ceiling light enhances harmony.',
+      remedyHi: 'केंद्र को खुला व हल्का रखें।',
+    });
+  } else if (full.brahmasthan === 'heavy_clutter') {
+    score -= 12;
+    items.push({
+      id: 'brahmasthan',
+      labelEn: 'Brahmasthan (Center of Home)',
+      labelHi: 'ब्रह्मस्थान (घर का मध्य भाग)',
+      severity: 'watch',
+      predictionEn: 'Heavy furniture or clutter in center blocks energy distribution and causes lethargy.',
+      predictionHi: 'मध्य भाग में भारी सामान से ऊर्जा अवरुद्ध होती है व आलस्य बढ़ता है।',
+      remedyEn: 'Move heavy items to South/West walls and keep center airy and uncluttered.',
+      remedyHi: 'भारी सामान दक्षिण/पश्चिम में हटाएं और केंद्र खाली रखें।',
+    });
+  } else {
+    score -= 22;
+    items.push({
+      id: 'brahmasthan',
+      labelEn: 'Brahmasthan (Center of Home)',
+      labelHi: 'ब्रह्मस्थान (घर का मध्य भाग)',
+      severity: 'dosha',
+      predictionEn: 'Toilet or heavy pillar in Brahmasthan causes major Vastu imbalance and health/finance stress.',
+      predictionHi: 'ब्रह्मस्थान में शौचालय या भारी पिलर प्रमुख वास्तु दोष उत्पन्न करता है।',
+      remedyEn: 'Use a brass Vastu pyramid, copper boundary strip around the zone, and keep the area spotlessly clean.',
+      remedyHi: 'पीतल वास्तु पिरामिड व तांबे की पट्टी से क्षेत्र संतुलित करें और स्वच्छता रखें।',
+    });
+  }
+
+  // 6. Wall Clock
+  if (full.wallClock === 'north_east_working') {
+    items.push({
+      id: 'wall_clock',
+      labelEn: 'Wall Clock Placement',
+      labelHi: 'दीवार घड़ी की दिशा',
+      severity: 'auspicious',
+      predictionEn: 'Working clock on North or East wall attracts timely opportunities and smooth progress.',
+      predictionHi: 'उत्तर या पूर्व दीवार पर चलती घड़ी समय पर अवसर व प्रगति लाती है।',
+      remedyEn: 'Keep batteries fresh; round/square wooden or metallic clocks in North/East are ideal.',
+      remedyHi: 'घड़ी हमेशा चालू रखें।',
+    });
+  } else if (full.wallClock === 'south_wall') {
+    score -= 6;
+    items.push({
+      id: 'wall_clock',
+      labelEn: 'Wall Clock Placement',
+      labelHi: 'दीवार घड़ी की दिशा',
+      severity: 'watch',
+      predictionEn: 'Clock on South wall (Yama zone) is linked to sluggish momentum and delays.',
+      predictionHi: 'दक्षिण दीवार पर घड़ी कार्यों में धीमापन ला सकती है।',
+      remedyEn: 'Shift the clock to the North, East, or West wall.',
+      remedyHi: 'घड़ी को उत्तर या पूर्व दीवार पर स्थानांतरित करें।',
+    });
+  } else {
+    score -= 10;
+    items.push({
+      id: 'wall_clock',
+      labelEn: 'Wall Clock Placement',
+      labelHi: 'दीवार घड़ी की दिशा',
+      severity: 'dosha',
+      predictionEn: 'Stopped or broken clocks symbolize stagnant time and blocked career/cash flow.',
+      predictionHi: 'बंद या टूटी घड़ी रुके हुए समय व अवरुद्ध प्रगति का प्रतीक है।',
+      remedyEn: 'Immediately replace batteries or remove broken clocks from the house.',
+      remedyHi: 'तुरंत सेल बदलें या खराब घड़ी घर से हटा दें।',
+    });
+  }
+
+  // 7. Threshold & Footwear
+  if (full.threshold === 'clean_lit') {
+    items.push({
+      id: 'threshold',
+      labelEn: 'Main Door Threshold & Footwear',
+      labelHi: 'मुख्य द्वार दहलीज़ व स्वच्छता',
+      severity: 'auspicious',
+      predictionEn: 'Clean, well-lit threshold welcomes Lakshmi and positive social goodwill.',
+      predictionHi: 'स्वच्छ व प्रकाशित दहलीज़ सुख-समृद्धि का स्वागत करती है।',
+      remedyEn: 'Place a Swastika/Toran and keep entrance lighting warm and welcoming.',
+      remedyHi: 'द्वार पर शुभ स्वास्तिक/तोरण व मधुर प्रकाश रखें।',
+    });
+  } else if (full.threshold === 'shoe_rack_dustbin') {
+    score -= 10;
+    items.push({
+      id: 'threshold',
+      labelEn: 'Main Door Threshold & Footwear',
+      labelHi: 'मुख्य द्वार दहलीज़ व स्वच्छता',
+      severity: 'watch',
+      predictionEn: 'Shoe racks or dustbins at the main entrance block incoming opportunities and breed friction.',
+      predictionHi: 'मुख्य द्वार पर जूते-चप्पल या कूड़ादान अवसरों में बाधा डालता है।',
+      remedyEn: 'Move footwear into a closed cabinet to the side (SW/W/NW) and keep dustbins hidden inside utility.',
+      remedyHi: 'जूते बंद कैबिनेट में बगल में रखें और कूड़ादान द्वार से हटाएं।',
+    });
+  } else {
+    score -= 10;
+    items.push({
+      id: 'threshold',
+      labelEn: 'Main Door Threshold & Footwear',
+      labelHi: 'मुख्य द्वार दहलीज़ व स्वच्छता',
+      severity: 'dosha',
+      predictionEn: 'Creaking hinges or chipped main door signals household discord and financial leaks.',
+      predictionHi: 'मुख्य द्वार में चरमराहट या टूट-फूट कलह व धन हानि का संकेत है।',
+      remedyEn: 'Oil hinges promptly, repair chipped wood/threshold, and keep door opening smoothly inward.',
+      remedyHi: 'कब्जों में तेल लगाएं, टूटा हिस्सा ठीक कराएं और दरवाज़ा भीतर की ओर सुचारु खोलें।',
+    });
+  }
+
+  // 8. Cash Safe / Locker
+  if (full.cashSafe === 'sw_opens_north') {
+    items.push({
+      id: 'cash_safe',
+      labelEn: 'Cash Locker / Safe Placement',
+      labelHi: 'तिजोरी / लॉकर की दिशा',
+      severity: 'auspicious',
+      predictionEn: 'Locker in SW (against South/West wall) opening toward North (Kubera) multiplies savings.',
+      predictionHi: 'नैऋत्य (SW) में उत्तर की ओर खुलने वाली तिजोरी बचत व धन वृद्धि करती है।',
+      remedyEn: 'Keep a small Shri Yantra or clean mirror inside the locker.',
+      remedyHi: 'तिजोरी में श्री यन्त्र या छोटा दर्पण रखें।',
+    });
+  } else if (full.cashSafe === 'ne_or_se') {
+    score -= 10;
+    items.push({
+      id: 'cash_safe',
+      labelEn: 'Cash Locker / Safe Placement',
+      labelHi: 'तिजोरी / लॉकर की दिशा',
+      severity: 'watch',
+      predictionEn: 'Locker in SE (Fire) burns cash via expenses; in NE it can scatter savings.',
+      predictionHi: 'आग्नेय (SE) में तिजोरी खर्च बढ़ाती है; ईशान (NE) में स्थिरता कम रहती है।',
+      remedyEn: 'Shift locker to SW/South wall facing North, or place a yellow/gold cloth under valuables.',
+      remedyHi: 'तिजोरी को SW/दक्षिण दीवार के सहारे उत्तर मुखी करें।',
+    });
+  } else {
+    score -= 14;
+    items.push({
+      id: 'cash_safe',
+      labelEn: 'Cash Locker / Safe Placement',
+      labelHi: 'तिजोरी / लॉकर की दिशा',
+      severity: 'dosha',
+      predictionEn: 'Cash safe under stairs or in toilet-adjacent wall suppresses financial growth.',
+      predictionHi: 'सीढ़ियों के नीचे तिजोरी रखने से आर्थिक प्रगति दब जाती है।',
+      remedyEn: 'Relocate valuables out from under stairs into a calm SW/W wardrobe opening North/East.',
+      remedyHi: 'सीढ़ियों के नीचे से तिजोरी हटाकर SW/पश्चिम अलमारी में रखें।',
+    });
+  }
+
+  const finalScore = Math.max(20, score);
+  const grade: HomeInteriorResult['grade'] =
+    finalScore >= 85 ? 'Harmonious' : finalScore >= 65 ? 'Moderate — Needs Tweaks' : 'Critical Vastu Corrections';
+
+  const findingsEn = items.map((i) => i.predictionEn);
+  const findingsHi = items.map((i) => i.predictionHi);
+  const remediesEn = items.filter((i) => i.severity !== 'auspicious').map((i) => i.remedyEn);
+  const remediesHi = items.filter((i) => i.severity !== 'auspicious').map((i) => i.remedyHi);
+
   return {
-    score: Math.max(20, score),
+    score: finalScore,
+    grade,
+    items,
     findingsEn,
     findingsHi,
     remediesEn,
     remediesHi,
+  };
+}
+
+export interface DwaraPadaResult {
+  wall: 'North' | 'East' | 'South' | 'West';
+  padaNumber: number;
+  deity: string;
+  verdict: 'Auspicious' | 'Moderate' | 'Avoid';
+  predictionEn: string;
+  predictionHi: string;
+  remedyEn: string;
+  remedyHi: string;
+}
+
+const PADA_32_DATA: Record<'North' | 'East' | 'South' | 'West', Array<{ deity: string; verdict: 'Auspicious' | 'Moderate' | 'Avoid'; en: string; hi: string }>> = {
+  North: [
+    { deity: 'Roga (N1)', verdict: 'Avoid', en: 'Causes chronic health fatigue or enmity.', hi: 'रोग व शत्रुता की आशंका।' },
+    { deity: 'Naga (N2)', verdict: 'Avoid', en: 'Creates jealousy and unstable partnerships.', hi: 'ईर्ष्या व अस्थिर संबंध।' },
+    { deity: 'Mukhya (N3)', verdict: 'Auspicious', en: 'Bestows abundant wealth, sons, and honors.', hi: 'अत्यंत शुभ: धन, संतान व सम्मान दायक।' },
+    { deity: 'Bhallata (N4)', verdict: 'Auspicious', en: 'Grand Kubera prosperity, property, and abundance.', hi: 'अत्यंत शुभ: कुबेर समृद्धि व संपत्ति लाभ।' },
+    { deity: 'Soma (N5)', verdict: 'Auspicious', en: 'Brings spiritual grace, peace, and steady fortune.', hi: 'शुभ: आध्यात्मिक शांति व सौभाग्य।' },
+    { deity: 'Bhujaga (N6)', verdict: 'Moderate', en: 'Mixed results; watch over-spending.', hi: 'मिश्रित फल: व्यय पर नियंत्रण रखें।' },
+    { deity: 'Aditi (N7)', verdict: 'Moderate', en: 'Supports family women but requires clean NE.', hi: 'मध्यम: ईशान स्वच्छ रखने पर शुभ।' },
+    { deity: 'Diti (N8)', verdict: 'Auspicious', en: 'Good for NE entry if bright and clutter-free.', hi: 'ईशान प्रवेश में प्रकाश रखने पर शुभ।' },
+  ],
+  East: [
+    { deity: 'Shikhi (E1)', verdict: 'Avoid', en: 'Fire hazard or restless mind if used as main door.', hi: 'अग्नि भय व मानसिक अस्थिरता।' },
+    { deity: 'Parjanya (E2)', verdict: 'Moderate', en: 'Good for rain/agriculture; excessive expenses.', hi: 'मध्यम: खर्च अधिक हो सकता है।' },
+    { deity: 'Jayanta (E3)', verdict: 'Auspicious', en: 'Immense wealth, victory, and career elevation.', hi: 'अत्यंत शुभ: विजय, धन व पदोन्नति।' },
+    { deity: 'Mahendra / Indra (E4)', verdict: 'Auspicious', en: 'Royal favor, authority, and high social status.', hi: 'अत्यंत शुभ: राजयोग, प्रतिष्ठा व नेतृत्व।' },
+    { deity: 'Surya (E5)', verdict: 'Moderate', en: 'High energy; guard against short temper.', hi: 'मध्यम: क्रोध पर नियंत्रण रखें।' },
+    { deity: 'Satya (E6)', verdict: 'Moderate', en: 'Truthful nature; watch promises & contracts.', hi: 'मध्यम: अनुबंधों में सावधानी रखें।' },
+    { deity: 'Bhrisha (E7)', verdict: 'Avoid', en: 'Can cause anger or friction in household.', hi: 'क्रोध व पारिवारिक मतभेद संभव।' },
+    { deity: 'Antariksha (E8)', verdict: 'Avoid', en: 'Risk of theft or financial leakage.', hi: 'हानि व चोरी का भय।' },
+  ],
+  South: [
+    { deity: 'Anila (S1)', verdict: 'Avoid', en: 'Affects progeny progress or brings restlessness.', hi: 'संतान व मानसिक अस्थिरता।' },
+    { deity: 'Pusha (S2)', verdict: 'Avoid', en: 'Subservience or slow career recognition.', hi: 'करियर में धीमी प्रगति।' },
+    { deity: 'Vitatha (S3)', verdict: 'Auspicious', en: 'Favorable South door: wealth and steady gains.', hi: 'शुभ दक्षिण द्वार: धन व स्थिर लाभ।' },
+    { deity: 'Grihakshata (S4)', verdict: 'Auspicious', en: 'Best South entrance: prosperity, name, and fame.', hi: 'सर्वोत्तम दक्षिण द्वार: समृद्धि व यश।' },
+    { deity: 'Yama (S5)', verdict: 'Avoid', en: 'Heavy discipline stress or debt pressure.', hi: 'ऋण व मानसिक दबाव।' },
+    { deity: 'Gandharva (S6)', verdict: 'Avoid', en: 'Unsteady fortune or ingratitude.', hi: 'अस्थिर भाग्य।' },
+    { deity: 'Bhringaraja (S7)', verdict: 'Avoid', en: 'Loss of vitality and effort.', hi: 'परिश्रम की अधिकता व थकान।' },
+    { deity: 'Mriga (S8)', verdict: 'Avoid', en: 'SW corner entry: avoid as main door.', hi: 'नैऋत्य कोना द्वार: वर्जित।' },
+  ],
+  West: [
+    { deity: 'Pitra (W1)', verdict: 'Avoid', en: 'SW-West corner: financial and health drain.', hi: 'SW-पश्चिम कोना: स्वास्थ्य व धन हानि।' },
+    { deity: 'Dauvarika (W2)', verdict: 'Avoid', en: 'Insecure finances and shifting career.', hi: 'अस्थिर करियर व बचत में कमी।' },
+    { deity: 'Sugriva (W3)', verdict: 'Auspicious', en: 'Brings immense wealth, vehicles, and gains.', hi: 'अत्यंत शुभ: धन, वाहन व लाभ।' },
+    { deity: 'Pushpadanta (W4)', verdict: 'Auspicious', en: 'Best West entrance: prosperity, children, and joy.', hi: 'सर्वोत्तम पश्चिम द्वार: समृद्धि व सुख।' },
+    { deity: 'Varuna (W5)', verdict: 'Auspicious', en: 'Balanced fortune, trade, and creative fame.', hi: 'शुभ: व्यापार, यश व संतुलन।' },
+    { deity: 'Asura (W6)', verdict: 'Avoid', en: 'Disputes with authorities or mental anxiety.', hi: 'विवाद व मानसिक चिंता।' },
+    { deity: 'Shosha (W7)', verdict: 'Avoid', en: 'Gradual depletion of savings.', hi: 'बचत में क्रमिक कमी।' },
+    { deity: 'Papayakshma (W8)', verdict: 'Avoid', en: 'Health vulnerability; keep NW light.', hi: 'स्वास्थ्य में कमजोरी।' },
+  ],
+};
+
+export function evaluateDwaraPada32(
+  wall: 'North' | 'East' | 'South' | 'West',
+  padaNumber: number,
+): DwaraPadaResult {
+  const safePada = Math.min(8, Math.max(1, Math.round(padaNumber)));
+  const entry = PADA_32_DATA[wall][safePada - 1] ?? PADA_32_DATA[wall][2];
+  return {
+    wall,
+    padaNumber: safePada,
+    deity: entry.deity,
+    verdict: entry.verdict,
+    predictionEn: entry.en,
+    predictionHi: entry.hi,
+    remedyEn:
+      entry.verdict === 'Auspicious'
+        ? 'No pada correction needed; keep threshold clean and well-lit.'
+        : 'Install a Panchadhatu threshold strip, place brass Swastika on door, and use directional tape/pyramid balancing without breaking the wall.',
+    remedyHi:
+      entry.verdict === 'Auspicious'
+        ? 'पद सुधार की आवश्यकता नहीं; दहलीज़ स्वच्छ व प्रकाशित रखें।'
+        : 'दहलीज़ पर पंचधातु पट्टी, मुख्य द्वार पर पीतल स्वास्तिक व बिना तोड़फोड़ पिरामिड उपाय करें।',
   };
 }
