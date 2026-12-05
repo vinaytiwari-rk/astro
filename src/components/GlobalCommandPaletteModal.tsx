@@ -531,18 +531,6 @@ export const COMMAND_REGISTRY: CommandPaletteItem[] = [
     iconType: 'compass',
   },
   {
-    id: 'tarot-oracle',
-    titleHi: 'एस्ट्रो-टैरो कार्ड ऑरेकल (78 कार्ड्स, सेल्टिक क्रॉस व कुंडली समन्वय)',
-    titleEn: 'Astro-Tarot Oracle (78 Cards, Spreads & Kundli Resonance)',
-    descriptionHi: '22 मेजर व 56 माइनर आर्काना, सीधे/उल्टे फल, हाँ/नहीं निर्णय, तत्व संतुलन व उपाय',
-    descriptionEn: 'Complete 78-card Major & Minor Arcana deck, Upright/Reversed readings, Celtic Cross & Birth Chart alignment',
-    categoryHi: 'ज्योतिष व वास्तु',
-    categoryEn: 'Astrology & Vastu',
-    keywords: ['tarot', 'tarot cards', 'oracle', 'celtic cross', 'major arcana', 'टैरो'],
-    targetView: 'tarot-oracle',
-    iconType: 'star',
-  },
-  {
     id: 'ayurdaya-longevity',
     titleHi: 'शास्त्रीय आयुर्दाय वर्ग निर्णय (जैमिनी त्रिक सूत्र)',
     titleEn: 'Classical Ayurdaya Span (Jaimini 3-Pair Rule)',

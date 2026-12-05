@@ -1,14 +1,14 @@
 {
-  "version": "2.10.0",
-  "buildCode": 41,
+  "version": "2.10.1",
+  "buildCode": 42,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-05",
-  "title": "AV Astro Vibe v2.10.0",
+  "title": "AV Astro Vibe v2.10.1",
   "notes": [
-    "New Astro-Tarot Oracle (78-Card Deck: 22 Major + 56 Minor Arcana) with Upright/Reversed readings, Yes/No synthesis, Elemental Balance & Birth Chart Planetary Resonance",
-    "5 Interactive Spreads: 1-Card Daily, 3-Card Past/Present/Future, 5-Card Love & Relationship, 3-Card Career & Wealth & 10-Card Celtic Cross + Full 78-Card Browser",
-    "Includes Mobile Political RSS fix, Astro Vastu Shastra Suite & Vastu Paintings/Crystals Gallery"
+    "Moved Astro-Tarot Cards (78-Card Oracle, 5 Spreads & Kundli Resonance) directly inside Astro Vastu Shastra as a main tab (removed from Prediction/Personal Astrology menus)",
+    "Accessible directly from the Astro Vastu Shastra tab bar both in standalone Astro Vastu mode and inside Astro Vastu view",
+    "Includes Mobile Political RSS fix, 16-Zone Vastu Chakra, 34 Vastu Guides & Vastu Paintings/Crystals Gallery"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.10.0/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.10.0"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.10.1/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.10.1"
 }

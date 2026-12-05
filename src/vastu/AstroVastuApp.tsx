@@ -42,6 +42,7 @@ import {
 import { VastuChakraSvg } from './VastuChakraSvg';
 import { VASTU_GUIDES_CATALOG, type VastuGuideCategory } from './vastuGuidesCatalog';
 import { VastuPaintingsGallery } from './VastuPaintingsGallery';
+import { TarotOracleView } from '../tarot/TarotOracleView';
 
 export interface AstroVastuAppProps {
   theme?: 'light' | 'dark';
@@ -51,7 +52,7 @@ export interface AstroVastuAppProps {
   externalChart?: ChartData;
 }
 
-type VastuTab = 'chakra' | 'reference' | 'residential' | 'commercial' | 'daily_life' | 'gallery';
+type VastuTab = 'chakra' | 'reference' | 'residential' | 'commercial' | 'daily_life' | 'gallery' | 'tarot';
 
 export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
   theme = 'light',
@@ -266,6 +267,14 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
           >
             <Grid size={14} />
             <span>{isHi ? 'दिशा कम्पास, रूम चार्ट व मंडल' : 'Facing Compass, Cheat Sheet & Mandalas'}</span>
+          </button>
+          <button
+            type="button"
+            className={activeTab === 'tarot' ? 'av-medini-btn-primary' : 'av-medini-pill'}
+            onClick={() => setActiveTab('tarot')}
+          >
+            <Sparkles size={14} />
+            <span>{isHi ? 'एस्ट्रो-टैरो कार्ड्स (78)' : 'Astro-Tarot Cards (78)'}</span>
           </button>
           <button
             type="button"
@@ -923,6 +932,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
         {activeTab === 'commercial' && renderGuides('commercial')}
         {activeTab === 'daily_life' && renderGuides('daily_life')}
         {activeTab === 'gallery' && <VastuPaintingsGallery isHi={isHi} />}
+        {activeTab === 'tarot' && <TarotOracleView chart={activeChart} lang={lang} />}
       </div>
     </div>
   );
