@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { calculateChart } from './astro/calculator';
+import { computePersonalTransitAlertBanner } from './utils/dailyAlertsAndCache';
 import type { BirthInput, CalcSettings, ChartStyle } from './astro/types';
 import { shiftBirthInputTime } from './astro/workstationUtils';
 import { OnlineJyotishHomePortal } from './components/OnlineJyotishHomePortal';
@@ -779,6 +780,39 @@ export function App({
               </button>
             </div>
           )}
+          {(() => {
+            const pAlert = computePersonalTransitAlertBanner(chart);
+            return (
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                  padding: '6px 14px',
+                  fontSize: '12px',
+                  background:
+                    pAlert.overallTone === 'Caution'
+                      ? 'rgba(239, 68, 68, 0.08)'
+                      : pAlert.overallTone === 'Watch'
+                        ? 'rgba(217, 119, 6, 0.08)'
+                        : 'rgba(15, 118, 110, 0.07)',
+                  borderBottom: '1px solid var(--border, rgba(148, 163, 184, 0.25))',
+                }}
+              >
+                <span>
+                  <strong>{language !== 'en' ? 'आज का पंचांग:' : 'Today:'}</strong>{' '}
+                  {language !== 'en' ? pAlert.panchangLineHi : pAlert.panchangLineEn}
+                </span>
+                {pAlert.alertsEn.length > 0 && (
+                  <span style={{ fontWeight: 600 }}>
+                    {(language !== 'en' ? pAlert.alertsHi : pAlert.alertsEn).slice(0, 2).join(' · ')}
+                  </span>
+                )}
+              </div>
+            );
+          })()}
           <main className={currentView === 'workstation' ? 'main-content is-av-desktop' : 'main-content'}>
             <ViewErrorBoundary
               viewKey={currentView}

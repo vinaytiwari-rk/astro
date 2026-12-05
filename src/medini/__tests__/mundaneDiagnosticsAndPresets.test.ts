@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { calculateChart } from '../../astro/calculator';
+import { computeMediniAshtakavargaAndTajaka, evaluateHeadToHeadElection } from '../classical/mediniAshtakavargaAndElection';
 import { computeNavVarshCabinet } from '../classical/navVarshCabinetEngine';
 import { computeChaldeanDateReduction } from '../classical/mundaneChartDiagnostics';
 import {
@@ -11,8 +13,12 @@ import { CURATED_HISTORICAL_EVENT_SEEDS } from '../events/historicalEventBaselin
 import { runMediniHistoricalBacktest } from '../events/mediniBacktestEngine';
 import { computeCountrySimpleOutlook, MAIN_PREDICTION_COUNTRIES } from '../forecasts/countryOutlookEngine';
 import { analyzeCustomMediniEvent } from '../forecasts/mediniEventAnalyzerEngine';
-import { BUILTIN_POLITICAL_PARTIES, BUILTIN_STATE_ASSEMBLY_CHARTS } from '../politics/politicalCatalog';
-import { computeDailyPanchangQuickCard } from '../../utils/dailyAlertsAndCache';
+import { BUILTIN_POLITICAL_PARTIES, BUILTIN_POLITICAL_PERSONS, BUILTIN_STATE_ASSEMBLY_CHARTS } from '../politics/politicalCatalog';
+import {
+  compute7DayTejiMandiCalendar,
+  computeDailyPanchangQuickCard,
+  computePersonalTransitAlertBanner,
+} from '../../utils/dailyAlertsAndCache';
 
 describe('Mundane Chart Diagnostics, Dasha-Chiddra & Verified Presets', () => {
   it('includes verified BJP foundation time and Modi 3.0 / Yogi / RSS oath presets', () => {
@@ -235,5 +241,60 @@ describe('Mundane Chart Diagnostics, Dasha-Chiddra & Verified Presets', () => {
     const card = computeDailyPanchangQuickCard({ utcMs: Date.UTC(2026, 11, 5, 6, 0) });
     expect(card.varaEn).toBe('Saturday');
     expect(card.moonNakshatra).toBeTruthy();
+  });
+
+  it('computes Medini Ashtakavarga, Tajaka Muntha, Head-to-Head Election, 7-Day Teji-Mandi & Personal Transit Alerts', () => {
+    const base = evaluateOathOrInaugurationChart({
+      eventDateIso: '2024-06-09',
+      localTimeHms: '19:23:00',
+      utcOffsetMinutes: 330,
+      timezone: 'Asia/Kolkata',
+      latitude: 28.6139,
+      longitude: 77.209,
+      ayanamsha: 'lahiri',
+      nodeMode: 'true',
+    });
+    const avTaj = computeMediniAshtakavargaAndTajaka(base.chart, 2024, 2026);
+    expect(avTaj.ashtakavarga.savBySign).toHaveLength(12);
+    expect(avTaj.ashtakavarga.lagnaBindus).toBeGreaterThan(0);
+    expect(avTaj.tajaka.munthaSign).toBeTruthy();
+    expect(avTaj.tajaka.rajyaSahamSign).toBeTruthy();
+
+    const cmp = evaluateHeadToHeadElection({
+      partyA: BUILTIN_POLITICAL_PARTIES[0],
+      leaderA: BUILTIN_POLITICAL_PERSONS[0],
+      partyB: BUILTIN_POLITICAL_PARTIES[1],
+      leaderB: BUILTIN_POLITICAL_PERSONS[1],
+      electionDateIso: '2026-12-05',
+      ayanamsa: 'lahiri',
+      nodeMode: 'true',
+    });
+    expect(cmp.edgeSummaryEn.length).toBeGreaterThan(10);
+
+    const cal = compute7DayTejiMandiCalendar({
+      startUtcMs: Date.UTC(2026, 11, 5, 6, 0),
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'Asia/Kolkata',
+      offsetMinutes: 330,
+      ayanamsa: 'lahiri',
+      nodeMode: 'true',
+    });
+    expect(cal).toHaveLength(7);
+
+    const personalChart = calculateChart({
+      id: 'test-native',
+      name: 'Test Native',
+      date: '1990-05-15',
+      time: '10:30:00',
+      city: 'New Delhi',
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'Asia/Kolkata',
+      utcOffsetMinutes: 330,
+    });
+    const pAlert = computePersonalTransitAlertBanner(personalChart, Date.UTC(2026, 11, 5, 6, 0));
+    expect(pAlert.panchangLineEn).toContain('Saturday');
+    expect(['Supportive', 'Watch', 'Caution']).toContain(pAlert.overallTone);
   });
 });

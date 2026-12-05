@@ -11,6 +11,7 @@ import {
   upsertOathPreset,
   type OathPresetRecord,
 } from '../classical/oathAndInaugurationEngine';
+import { computeMediniAshtakavargaAndTajaka } from '../classical/mediniAshtakavargaAndElection';
 import type { MediniSettings } from '../types';
 
 export interface MediniOathInaugurationViewProps {
@@ -178,6 +179,16 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
     [oathReport.chart, transitDateIso, lat, lon, activePreset.timezone, offsetMin, settings.ayanamsa, settings.nodeMode]
   );
 
+  const avTajaka = useMemo(
+    () =>
+      computeMediniAshtakavargaAndTajaka(
+        oathReport.chart,
+        Number(dateIso.slice(0, 4)) || 2024,
+        settings.referenceEpochYear || 2026,
+      ),
+    [oathReport.chart, dateIso, settings.referenceEpochYear]
+  );
+
   return (
     <div className="av-medini-stack">
       <section className="av-medini-card">
@@ -341,6 +352,19 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
                 {oathReport.natalHitAlerts.join(' · ')}
               </p>
             )}
+          </div>
+            <div className="av-medini-info-box">
+            <strong>{isHi ? 'सर्वाष्टकवर्ग एवं ताजिक मुंथा / सहम' : 'Sarva Ashtakavarga & Tajaka Muntha / Sahams'}</strong>
+            <p style={{ margin: '4px 0 0', fontSize: 12 }}>
+              {isHi
+                ? `अष्टकवर्ग बिंदु — लग्न: ${avTajaka.ashtakavarga.lagnaBindus}, दशम: ${avTajaka.ashtakavarga.tenthBindus}, सप्तम: ${avTajaka.ashtakavarga.seventhBindus} · सबसे बली: ${avTajaka.ashtakavarga.strongestSign}`
+                : `SAV Bindus — Lagna: ${avTajaka.ashtakavarga.lagnaBindus}, 10H: ${avTajaka.ashtakavarga.tenthBindus}, 7H: ${avTajaka.ashtakavarga.seventhBindus} · Strongest: ${avTajaka.ashtakavarga.strongestSign}`}
+            </p>
+            <p style={{ margin: '3px 0 0', fontSize: 12 }}>
+              {isHi
+                ? `ताजिक मुंथा: ${avTajaka.tajaka.munthaSign} (${avTajaka.tajaka.munthaHouse}भाव, स्वामी ${avTajaka.tajaka.munthaLord} ${avTajaka.tajaka.munthaLordHouse}भाव में) · राज्य सहम: ${avTajaka.tajaka.rajyaSahamSign} · अर्थ सहम: ${avTajaka.tajaka.arthaSahamSign}`
+                : `Tajaka Muntha: ${avTajaka.tajaka.munthaSign} (${avTajaka.tajaka.munthaHouse}H, lord ${avTajaka.tajaka.munthaLord} in ${avTajaka.tajaka.munthaLordHouse}H) · Rajya Saham: ${avTajaka.tajaka.rajyaSahamSign} · Artha Saham: ${avTajaka.tajaka.arthaSahamSign}`}
+            </p>
           </div>
           <div className="av-medini-info-box">
             <strong>

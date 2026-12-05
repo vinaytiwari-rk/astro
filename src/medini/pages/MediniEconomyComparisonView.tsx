@@ -9,6 +9,7 @@ import {
 } from '../intelligence/indiaOfficialConnectors';
 import { computeGuruShaniSynodicStatus } from '../classical/liveTopicalMundaneEngine';
 import { computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
+import { compute7DayTejiMandiCalendar } from '../../utils/dailyAlertsAndCache';
 import { MediniComparisonWorkbench } from '../components/MediniComparisonWorkbench';
 import {
   WORLD_BANK_MEDINI_INDICATORS,
@@ -250,6 +251,43 @@ export const MediniEconomyComparisonView: React.FC<MediniEconomyComparisonViewPr
               </tbody>
             </table>
           </div>
+
+          <details style={{ padding: 10, borderRadius: 10, border: '1px solid var(--border, #e2e8f0)' }}>
+            <summary style={{ fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
+              <TrendingUp size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+              {isHi ? '7-दिवसीय बाज़ार तेजी-मंदी कैलेंडर (Teji–Mandi Trigger Calendar)' : '7-Day Market & Commodity Teji–Mandi Trigger Calendar'}
+            </summary>
+            <div className="av-medini-table-wrap" style={{ marginTop: 8 }}>
+              <table className="av-medini-table">
+                <thead>
+                  <tr>
+                    <th>{isHi ? 'तिथि / वार' : 'Date / Day'}</th>
+                    <th>{isHi ? 'चंद्र नक्षत्र' : 'Moon Nakshatra'}</th>
+                    <th>{isHi ? 'तेजी / मंदी रुख' : 'Bias'}</th>
+                    <th>{isHi ? 'प्रमुख कमोडिटी क्षेत्र' : 'Sector Focus'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {compute7DayTejiMandiCalendar({
+                    startUtcMs: Date.now(),
+                    latitude: 28.6139,
+                    longitude: 77.209,
+                    timezone: 'Asia/Kolkata',
+                    offsetMinutes: 330,
+                    ayanamsa: settings.ayanamsa,
+                    nodeMode: settings.nodeMode,
+                  }).map((row) => (
+                    <tr key={row.dateIso}>
+                      <td><strong>{row.dateIso}</strong> ({row.weekdayName})</td>
+                      <td>{row.moonNakshatra}{row.mercuryRetro ? ' · Merc(R)' : ''}</td>
+                      <td><strong>{row.bias}</strong></td>
+                      <td style={{ fontSize: 12 }}>{row.sectorsNoteEn}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
 
           <details style={{ padding: 10, borderRadius: 10, border: '1px solid var(--border, #e2e8f0)' }}>
             <summary style={{ fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>

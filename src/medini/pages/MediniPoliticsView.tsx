@@ -27,6 +27,7 @@ import {
   type PoliticalRssDecision,
 } from '../intelligence/politicalRssEngine';
 import { computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
+import { evaluateHeadToHeadElection } from '../classical/mediniAshtakavargaAndElection';
 import { evaluateMundaneChartDiagnostics } from '../classical/mundaneChartDiagnostics';
 import type { MediniSettings } from '../types';
 
@@ -417,6 +418,26 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
       {/* TAB 1: PARTIES */}
       {activeTab === 'states' && (
         <section className="av-medini-card">
+          <h3>{isHi ? 'आमने-सामने चुनाव एवं गठबंधन तुलना (Head-to-Head Comparator)' : 'Head-to-Head Election & Coalition Comparator'}</h3>
+          {parties.length >= 2 && (() => {
+            const cmp = evaluateHeadToHeadElection({
+              partyA: parties[0],
+              leaderA: persons[0],
+              partyB: parties[1],
+              leaderB: persons[1],
+              electionDateIso: new Date().toISOString().slice(0, 10),
+              ayanamsa: settings.ayanamsa,
+              nodeMode: settings.nodeMode,
+            });
+            return (
+              <div className="av-medini-info-box" style={{ marginBottom: 14 }}>
+                <strong>{isHi ? cmp.edgeSummaryHi : cmp.edgeSummaryEn}</strong>
+                <div style={{ fontSize: 12, marginTop: 4 }}>
+                  {cmp.sideA.summaryEn} <strong>vs</strong> {cmp.sideB.summaryEn} ({cmp.electionLagna} Lagna)
+                </div>
+              </div>
+            );
+          })()}
           <h3>{isHi ? 'राज्य राजधानी व विधानसभा चुनाव डेस्क' : 'State Capital & Assembly Election Transit Desk'}</h3>
           <p className="av-medini-muted">
             {isHi
