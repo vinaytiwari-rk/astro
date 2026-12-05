@@ -12,6 +12,8 @@ import {
   type MundaneChartDiagnosticsReport,
 } from '../classical/mundaneChartDiagnostics';
 import { computeNavVarshCabinet } from '../classical/navVarshCabinetEngine';
+import { computeNationalVimshottariTimeline } from '../classical/oathAndInaugurationEngine';
+import { computeMediniAshtakavargaAndTajaka } from '../classical/mediniAshtakavargaAndElection';
 import type { SarvatobhadraReport } from '../classical/sarvatobhadraEngine';
 
 export interface EventDepartmentImpact {
@@ -306,6 +308,7 @@ export function buildEventTimeHorizonForecasts(params: {
   countryId?: string;
   countryNameEn?: string;
   countryNameHi?: string;
+  foundationIso?: string;
   utcMs: number;
   latitude: number;
   longitude: number;
@@ -338,6 +341,33 @@ export function buildEventTimeHorizonForecasts(params: {
   const jupiter = snapshot.planets.find((p) => p.id === 'Jupiter');
   const mercury = snapshot.planets.find((p) => p.id === 'Mercury');
 
+  const lagnaLord = SIGNS[snapshot.ascendantSignIndex].lord;
+  const lagnaLordBody = snapshot.planets.find((p) => p.id === lagnaLord);
+  const tenthLord = SIGNS[(snapshot.ascendantSignIndex + 9) % 12].lord;
+  const tenthLordBody = snapshot.planets.find((p) => p.id === tenthLord);
+  const exaltedPlanets = snapshot.planets.filter((p) => getPlanetDignityTag(p.id, p.signIndex) === 'Exalted').map((p) => p.id);
+  const debilitatedPlanets = snapshot.planets.filter((p) => getPlanetDignityTag(p.id, p.signIndex) === 'Debilitated').map((p) => p.id);
+
+  const avTaj = computeMediniAshtakavargaAndTajaka(snapshot, dt.getUTCFullYear(), dt.getUTCFullYear());
+  const natDashas = params.foundationIso
+    ? computeNationalVimshottariTimeline({
+        foundationUtcIso: `${params.foundationIso}T12:00:00Z`,
+        latitude: params.latitude,
+        longitude: params.longitude,
+        timezone: params.timezone,
+        offsetMinutes: params.offsetMinutes,
+        ayanamsha: params.ayanamsa,
+        nodeMode: params.nodeMode,
+        referenceYear: dt.getUTCFullYear() + dt.getUTCMonth() / 12,
+      })
+    : null;
+  const dashaTagEn = natDashas?.activeMahadasha
+    ? `National Dasha runs ${natDashas.activeMahadasha.lord}${natDashas.activeAntardasha ? `–${natDashas.activeAntardasha.lord}` : ''}${natDashas.activeMahadasha.isDashaChiddra ? ' (Dasha-Chiddra transition)' : ''}`
+    : `Chara Dasha runs ${diagnostics.jaimini.activeCharaSign}`;
+  const dashaTagHi = natDashas?.activeMahadasha
+    ? `राष्ट्रीय दशा ${natDashas.activeMahadasha.lord}${natDashas.activeAntardasha ? `–${natDashas.activeAntardasha.lord}` : ''}${natDashas.activeMahadasha.isDashaChiddra ? ' (दशा-छिद्र संधि)' : ''}`
+    : `चर दशा ${diagnostics.jaimini.activeCharaSign}`;
+
   const topGeoEn = geoImpacts.slice(0, 2).map((g) => g.statesAndCitiesEn).join('; ') || params.placeName;
   const topGeoHi = geoImpacts.slice(0, 2).map((g) => g.statesAndCitiesHi).join('; ') || params.placeName;
   const topDeptEn = departments.slice(0, 2).map((d) => `${d.departmentEn} (${d.divisionEn})`).join(' and ');
@@ -345,25 +375,25 @@ export function buildEventTimeHorizonForecasts(params: {
 
   // 1. DAILY (~100-125 words) — true predictive forecast, matched length to Weekly
   const dailyMoodEn =
-    moon && [1, 4, 5, 9, 10, 11].includes(moon.houseNumber)
-      ? 'public sentiment stays constructive and policy announcements are likely to gain steady acceptance'
-      : 'public debate sharpens and administrative decisions may face sudden pushback or revisions';
+    lagnaLordBody && [1, 4, 5, 9, 10, 11].includes(lagnaLordBody.houseNumber)
+      ? `Lagna lord ${lagnaLord} in ${lagnaLordBody.houseNumber}H (${lagnaLordBody.signName}) steadies executive authority`
+      : `Lagna lord ${lagnaLord} in ${lagnaLordBody?.houseNumber || '—'}H (${lagnaLordBody?.signName || '—'}) creates policy friction and sharp debate`;
   const dailyMoodHi =
-    moon && [1, 4, 5, 9, 10, 11].includes(moon.houseNumber)
-      ? 'जनमानस शांत रहेगा और प्रशासनिक घोषणाओं को सहज स्वीकृति मिलने के संकेत हैं'
-      : 'जन-बहस तीखी हो सकती है और सरकारी निर्णयों पर अचानक विरोध या समीक्षा संभव है';
+    lagnaLordBody && [1, 4, 5, 9, 10, 11].includes(lagnaLordBody.houseNumber)
+      ? `लग्नेश ${lagnaLord} के ${lagnaLordBody.houseNumber}वें भाव (${lagnaLordBody.signName}) में होने से प्रशासनिक नियंत्रण मजबूत रहेगा`
+      : `लग्नेश ${lagnaLord} के ${lagnaLordBody?.houseNumber || '—'}वें भाव में होने से नीतिगत विरोध व बहस संभव है`;
 
   const dailyEn =
     `Today in ${cNameEn} (${vara.name}, ruled by ${vara.lord}${diagnostics.panchakam.weekdayLordRetrograde ? ' retrograde' : ''}), ` +
-    `${dailyMoodEn} as the Moon transits ${moon?.signName} (${moon?.nakshatraName}, ${moon?.houseNumber}H). ` +
+    `${dailyMoodEn}, while Moon transits ${moon?.signName} (${moon?.nakshatraName}, ${moon?.houseNumber}H) and 10th lord ${tenthLord} sits in ${tenthLordBody?.houseNumber || '—'}H. ` +
     `With ${diagnostics.panchakam.nameEn} active, ${diagnostics.panchakam.isTravelRisk ? 'aviation, rail, and highway corridors require tighter safety and schedule buffers' : 'routine travel and civic operations proceed smoothly'}. ` +
-    `${mercury?.isRetrograde ? 'Retrograde Mercury signals intraday financial volatility, miscommunication, or revised official data. ' : 'Financial and commercial desks see orderly trade without major communication breakdowns. '}` +
-    `Operational attention will center on ${topDeptEn}, while civic or weather headlines are most likely to emerge from ${topGeoEn}.`;
+    `${exaltedPlanets.length > 0 ? `Exalted ${exaltedPlanets.join(', ')} strengthens institutional delivery. ` : ''}` +
+    `${debilitatedPlanets.length > 0 ? `Debilitated ${debilitatedPlanets.join(', ')} warns of localized lapses. ` : ''}` +
+    `Operational attention centers on ${topDeptEn}, while civic or weather headlines focus on ${topGeoEn}.`;
 
   const dailyHi =
-    `आज ${cNameHi} में (${vara.sanskrit}, वारेश ${vara.lord}${diagnostics.panchakam.weekdayLordRetrograde ? ' वक्री' : ''}) चंद्रमा के ${moon?.signName} (${moon?.nakshatraName}, ${moon?.houseNumber}वां भाव) में गोचर से ${dailyMoodHi}। ` +
-    `${diagnostics.panchakam.nameHi} के प्रभाव से ${diagnostics.panchakam.isTravelRisk ? 'विमानन, रेल व सड़क परिवहन में समय-सारणी और सुरक्षा की विशेष सावधानी आवश्यक होगी' : 'दैनिक यातायात व नागरिक सेवाएँ सामान्य रूप से सुचारु रहेंगी'}। ` +
-    `${mercury?.isRetrograde ? 'वक्री बुध के कारण बाज़ार में उतार-चढ़ाव और आंकड़ों में संशोधन की संभावना है। ' : 'व्यापारिक व बैंकिंग कार्य सुव्यवस्थित गति से आगे बढ़ेंगे। '}` +
+    `आज ${cNameHi} में (${vara.sanskrit}, वारेश ${vara.lord}${diagnostics.panchakam.weekdayLordRetrograde ? ' वक्री' : ''}) ${dailyMoodHi}। चंद्रमा ${moon?.signName} (${moon?.nakshatraName}, ${moon?.houseNumber}वां भाव) में व दशमेश ${tenthLord} ${tenthLordBody?.houseNumber || '—'}वें भाव में हैं। ` +
+    `${diagnostics.panchakam.nameHi} के प्रभाव से ${diagnostics.panchakam.isTravelRisk ? 'विमानन, रेल व सड़क परिवहन में विशेष सावधानी आवश्यक होगी' : 'दैनिक यातायात व नागरिक सेवाएँ सुचारु रहेंगी'}। ` +
     `मुख्य सक्रियता ${topDeptHi} में रहेगी तथा ${topGeoHi} क्षेत्रों से प्रमुख समाचार उभर सकते हैं।`;
 
   // 2. WEEKLY (~100-125 words) — matched length with Daily
@@ -441,7 +471,8 @@ export function buildEventTimeHorizonForecasts(params: {
 
   const yearlyEn =
     `Across the full annual cycle under Samvatsara ${params.samvatsaraNameEn} (King ${params.rajaLord}, Minister ${params.mantriLord}), ` +
-    `${cNameEn} enters a defining period of structural realignment and policy testing. ` +
+    `${cNameEn} enters a defining period of structural realignment (${dashaTagEn}). ` +
+    `Sarva Ashtakavarga scores Lagna at ${avTaj.ashtakavarga.lagnaBindus} bindus and 10th house at ${avTaj.ashtakavarga.tenthBindus} bindus, while Tajaka Muntha in ${avTaj.tajaka.munthaSign} (${avTaj.tajaka.munthaHouse}H, lord ${avTaj.tajaka.munthaLord} in ${avTaj.tajaka.munthaLordHouse}H) and Rajya Saham in ${avTaj.tajaka.rajyaSahamSign} govern executive momentum. ` +
     `The Chaitra Shukla Pratipada annual horoscope (${navVarsh.pratipadaChart.ascendantSignName} Lagna) registers ${leadershipAudit.triggeredCount}/4 leadership-stress conditions (${leadershipAudit.riskLevel} risk${leadershipAudit.navamsha10HAfflicted ? ', with Navamsha D9 10th-house pressure' : ''}), ` +
     `indicating that ${leadershipAudit.triggeredCount >= 3 ? 'top executive leadership must navigate coalition compromises, cabinet reshuffles, or intense judicial-constitutional scrutiny' : 'executive authority remains durable, though regional partners and public-welfare expectations will shape the legislative agenda'}. ` +
     `Jupiter's transit through ${jupiter?.signName} (${jupiter?.houseNumber}H${jupiter?.isRetrograde ? ', retrograde' : ''}) expands judicial, banking, and educational initiatives, while Saturn in ${saturn?.signName} (${saturn?.houseNumber}H${saturn?.isRetrograde ? ', retrograde' : ''}) enforces long-overdue discipline on labour, agriculture, public debt, and infrastructure delivery—rewarding steady execution over populist shortcuts. ` +
@@ -451,7 +482,8 @@ export function buildEventTimeHorizonForecasts(params: {
     `Geographically, Koorma and Sarvatobhadra alignments highlight ${geoImpacts.slice(0, 4).map((g) => g.statesAndCitiesEn).join(' | ')} as the principal states, provinces, and cities where major political realignments, economic investments, weather anomalies, or public-mobilization waves will take center stage.`;
 
   const yearlyHi =
-    `संवत्सर ${params.samvatsaraNameHi} (राजा ${params.rajaLord}, मंत्री ${params.mantriLord}) के संपूर्ण वार्षिक चक्र में ${cNameHi} नीतिगत पुनर्गठन और संस्थागत परीक्षा के महत्वपूर्ण दौर से गुजरेगा। ` +
+    `संवत्सर ${params.samvatsaraNameHi} (राजा ${params.rajaLord}, मंत्री ${params.mantriLord}) के संपूर्ण वार्षिक चक्र में ${cNameHi} (${dashaTagHi}) नीतिगत पुनर्गठन और संस्थागत परीक्षा के महत्वपूर्ण दौर से गुजरेगा। ` +
+    `सर्वाष्टकवर्ग में लग्न को ${avTaj.ashtakavarga.lagnaBindus} बिंदु व दशम भाव को ${avTaj.ashtakavarga.tenthBindus} बिंदु प्राप्त हैं, जबकि ताजिक मुंथा ${avTaj.tajaka.munthaSign} (${avTaj.tajaka.munthaHouse}भाव) व राज्य सहम ${avTaj.tajaka.rajyaSahamSign} में स्थित हैं। ` +
     `चैत्र शुक्ल प्रतिपदा वार्षिक कुंडली (${navVarsh.pratipadaChart.ascendantSignName} लग्न) में 4-चरणीय नेतृत्व स्थिरता ऑडिट ${leadershipAudit.triggeredCount}/4 सक्रिय संकेत (${leadershipAudit.riskLevel} स्तर${leadershipAudit.navamsha10HAfflicted ? ', नवांश D9 दशम भाव प्रभावित' : ''}) दर्शाता है, ` +
     `जिसका अर्थ है कि ${leadershipAudit.triggeredCount >= 3 ? 'शीर्ष नेतृत्व को गठबंधन समझौतों, मंत्रिमंडल बदलाव या न्यायिक-संवैधानिक चुनौतियों का सामना करना पड़ सकता है' : 'शासन की स्थिरता बनी रहेगी, यद्यपि क्षेत्रीय दलों और जन-कल्याण की अपेक्षाएँ नीतिगत प्राथमिकताएँ तय करेंगी'}। ` +
     `${jupiter?.signName} (${jupiter?.houseNumber}भाव${jupiter?.isRetrograde ? ', वक्री' : ''}) में गुरु न्यायिक, बैंकिंग व शैक्षणिक सुधारों को विस्तार देंगे, जबकि ${saturn?.signName} (${saturn?.houseNumber}भाव${saturn?.isRetrograde ? ', वक्री' : ''}) में शनि कृषि, श्रम, ऋण व अवसंरचना में दीर्घकालिक अनुशासन लागू करेंगे। ` +

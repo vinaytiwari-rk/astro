@@ -223,6 +223,7 @@ export function computeCountrySimpleOutlook(params: {
     countryId: c.countryId,
     countryNameEn: c.nameEn,
     countryNameHi: c.nameHi,
+    foundationIso: c.foundationIso,
     utcMs,
     latitude: c.lat,
     longitude: c.lon,

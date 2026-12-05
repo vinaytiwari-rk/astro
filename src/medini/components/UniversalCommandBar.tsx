@@ -95,8 +95,25 @@ export const UniversalCommandBar: React.FC<UniversalCommandBarProps> = ({
         justifyContent: 'space-between',
       }}
     >
-      {/* Daily Panchang & Muhurta Quick Card */}
+      {/* Daily Panchang & Muhurta Quick Card + Active Country Switcher */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12 }}>
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
+          <span>{isHi ? 'देश:' : 'Country:'}</span>
+          <select
+            aria-label={isHi ? 'सक्रिय देश' : 'Active Country'}
+            value={settings.selectedCountryId}
+            onChange={(e) => onSelectCountry(e.target.value)}
+            className="av-medini-input"
+            style={{ padding: '2px 6px', fontSize: 12, fontWeight: 700 }}
+          >
+            {MEDINI_COUNTRIES.map((c) => (
+              <option key={c.countryId} value={c.countryId}>
+                {isHi ? c.nameHi : c.nameEn}
+              </option>
+            ))}
+          </select>
+        </label>
+        <span>·</span>
         <Calendar size={14} />
         <strong>{isHi ? panchang.varaHi : panchang.varaEn}</strong>
         <span>·</span>

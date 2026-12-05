@@ -1,15 +1,13 @@
 {
-  "version": "2.8.7",
-  "buildCode": 28,
+  "version": "2.8.8",
+  "buildCode": 29,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-05",
-  "title": "AV Astro Vibe v2.8.7",
+  "title": "AV Astro Vibe v2.8.8",
   "notes": [
-    "Personal Astrology: Live Daily Panchang & Transit Alert Strip (Chandra Gochar, Sade Sati/Kantaka Shani & Panchakam)",
-    "Medini Sarva Ashtakavarga (0-56 bindus) & Tajaka Muntha / Rajya Saham / Artha Saham on Oath, Institutional & National charts",
-    "Head-to-Head Election & Coalition Comparator in Politics Hub",
-    "7-Day Market & Commodity Teji-Mandi Trigger Calendar in Economy & Argha View"
+    "Always-visible Active Country selector in top bar + instant sync across Country Predictions and all Medini views",
+    "Dynamic Jyotish synthesis in Daily/Weekly/Monthly/Annual predictions: Lagna lord, 10th lord, Exalted/Debilitated planets, National Vimshottari MD/AD/Dasha-Chiddra, Sarva Ashtakavarga & Tajaka Muntha"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.8.7/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.8.7"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.8.8/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.8.8"
 }

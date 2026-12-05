@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Calendar, CheckCircle2, Globe, MinusCircle, Sparkles, Sun } from 'lucide-react';
 import {
   computeCountrySimpleOutlook,
@@ -50,6 +50,12 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
       ? settings.selectedCountryId
       : 'IN'
   );
+
+  useEffect(() => {
+    if (MAIN_PREDICTION_COUNTRIES.some((c) => c.countryId === settings.selectedCountryId)) {
+      setSelectedId(settings.selectedCountryId);
+    }
+  }, [settings.selectedCountryId]);
 
   const [targetYear, setTargetYear] = useState<number>(
     () => settings.referenceEpochYear || new Date().getUTCFullYear()
