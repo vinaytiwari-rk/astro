@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Building2, Compass, Home, Image as ImageIcon, Moon, Sparkles, Sun, ShieldAlert } from 'lucide-react';
+import { BookOpen, Building2, Compass, Grid, Home, Image as ImageIcon, Moon, Sparkles, Sun, ShieldAlert } from 'lucide-react';
 import { calculateChart } from '../astro/calculator';
 import { DEFAULT_SETTINGS } from '../data/cities';
 import type { BirthInput, CalcSettings, ChartData } from '../astro/types';
@@ -19,7 +19,10 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { LANGUAGE_LABELS, type AppLanguage } from '../i18n/translations';
 import {
   auditPropertyVastu,
+  evaluateHouseFacing,
+  ROOM_DIRECTION_CHEAT_SHEET,
   VASTU_16_ZONES,
+  VASTU_NINE_ZONES,
   type PropertyVastuInput,
   type VastuZoneId,
 } from './astroVastuEngine';
@@ -35,7 +38,7 @@ export interface AstroVastuAppProps {
   externalChart?: ChartData;
 }
 
-type VastuTab = 'chakra' | 'residential' | 'commercial' | 'daily_life' | 'gallery';
+type VastuTab = 'chakra' | 'reference' | 'residential' | 'commercial' | 'daily_life' | 'gallery';
 
 export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
   theme = 'light',
@@ -50,6 +53,8 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
   const [activeTab, setActiveTab] = useState<VastuTab>('chakra');
   const [selectedZoneId, setSelectedZoneId] = useState<VastuZoneId>('NE');
   const [guideSearch, setGuideSearch] = useState<string>('');
+  const [facingDegrees, setFacingDegrees] = useState<number>(45);
+  const [selectedRoomRow, setSelectedRoomRow] = useState<number>(0);
   const [propertyInput, setPropertyInput] = useState<PropertyVastuInput>({
     entranceZone: 'NE',
     kitchenZone: 'SE',
@@ -217,6 +222,14 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
           </button>
           <button
             type="button"
+            className={activeTab === 'reference' ? 'av-medini-btn-primary' : 'av-medini-pill'}
+            onClick={() => setActiveTab('reference')}
+          >
+            <Grid size={14} />
+            <span>{isHi ? 'दिशा कम्पास, रूम चार्ट व मंडल' : 'Facing Compass, Cheat Sheet & Mandalas'}</span>
+          </button>
+          <button
+            type="button"
             className={activeTab === 'residential' ? 'av-medini-btn-primary' : 'av-medini-pill'}
             onClick={() => setActiveTab('residential')}
           >
@@ -379,6 +392,170 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
             </section>
           </div>
         )}
+
+        {activeTab === 'reference' && (() => {
+          const facingEval = evaluateHouseFacing(facingDegrees);
+          const activeRow = ROOM_DIRECTION_CHEAT_SHEET[selectedRoomRow] ?? ROOM_DIRECTION_CHEAT_SHEET[0];
+          const verdictColor = (v: string) =>
+            v === 'best' ? '#16a34a' : v === 'good' ? '#2563eb' : v === 'okay' ? '#d97706' : v === 'avoid' ? '#dc2626' : '#64748b';
+          return (
+            <div className="av-medini-stack">
+              {/* House Facing Compass + Vastu Purush 9-Zone Grid */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 14 }}>
+                <section className="av-medini-card">
+                  <h2 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Compass size={18} />
+                    <span>{isHi ? 'मुख्य द्वार दिशा व डिग्री कम्पास' : 'House Facing & Degree Compass Analyzer'}</span>
+                  </h2>
+                  <p className="av-medini-muted" style={{ fontSize: 12 }}>
+                    {isHi
+                      ? 'मुख्य द्वार की दहलीज़ पर बाहर की ओर मुख करके कम्पास डिग्री (0°–360°) चुनें:'
+                      : 'Stand on the main-door threshold looking out and dial your compass reading (0°–360°):'}
+                  </p>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 10 }}>
+                    <input
+                      type="range"
+                      min={0}
+                      max={359}
+                      value={facingDegrees}
+                      onChange={(e) => setFacingDegrees(Number(e.target.value))}
+                      style={{ flex: 1 }}
+                    />
+                    <input
+                      type="number"
+                      min={0}
+                      max={359}
+                      className="av-medini-input"
+                      style={{ width: 80 }}
+                      value={facingDegrees}
+                      onChange={(e) => setFacingDegrees(Number(e.target.value) || 0)}
+                    />
+                  </div>
+                  <div className="av-medini-info-box">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      <strong>
+                        {facingEval.facing.nameEn} ({facingEval.facing.sanskrit}) — {facingEval.normalizedDeg}°
+                      </strong>
+                      <span
+                        className="av-medini-pill"
+                        style={{
+                          background: facingEval.facing.verdict === 'Best' ? '#16a34a' : facingEval.facing.verdict === 'Good' ? '#2563eb' : facingEval.facing.verdict === 'Okay' ? '#d97706' : '#dc2626',
+                          color: '#fff',
+                        }}
+                      >
+                        {facingEval.facing.verdict}
+                      </span>
+                    </div>
+                    <p style={{ margin: '6px 0 4px', fontSize: 12 }}>
+                      {isHi ? facingEval.facing.doorNoteHi : facingEval.facing.doorNoteEn}
+                    </p>
+                    <p className="av-medini-muted" style={{ margin: 0, fontSize: 11.5 }}>
+                      <strong>16-Zone Sub-Direction:</strong> {facingEval.subZone16.id} ({facingEval.subZone16.nameEn} · {facingEval.subZone16.degreeRange}) · Devta: {facingEval.subZone16.devta}
+                    </p>
+                  </div>
+                </section>
+
+                <section className="av-medini-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                  <h3 style={{ marginTop: 0, alignSelf: 'flex-start' }}>
+                    {isHi ? 'वास्तु पुरुष 9-ज़ोन मंडल संदर्भ' : 'Vastu Purush 9-Zone Mandala Reference'}
+                  </h3>
+                  <img
+                    src="./vastu-yantras/vastu-purush-9-zone.jpg"
+                    alt="Vastu Purush 9-Zone Chart"
+                    style={{ maxWidth: '100%', maxHeight: 280, borderRadius: 8, objectFit: 'contain' }}
+                  />
+                </section>
+              </div>
+
+              {/* Interactive Room x Direction Cheat Sheet */}
+              <section className="av-medini-card">
+                <h2 style={{ marginTop: 0 }}>
+                  {isHi ? 'कक्ष × दिशा वास्तु चीट शीट (9×9 मैट्रिक्स)' : 'Room × Direction Cheat Sheet (9 Rooms × 9 Zones)'}
+                </h2>
+                <p className="av-medini-muted" style={{ fontSize: 12 }}>
+                  {isHi
+                    ? 'किसी भी पंक्ति पर क्लिक करके उसका शास्त्रीय व बिना तोड़फोड़ उपाय देखें।'
+                    : 'Click any room row to inspect its ideal zones and non-demolition Vastu remedy.'}
+                </p>
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                    <thead>
+                      <tr>
+                        <th style={{ textAlign: 'left', padding: '6px 8px', borderBottom: '1px solid rgba(148,163,184,0.35)' }}>Room</th>
+                        {VASTU_NINE_ZONES.map((z) => (
+                          <th key={z.id} style={{ padding: '6px 6px', borderBottom: '1px solid rgba(148,163,184,0.35)', textAlign: 'center' }}>
+                            {z.labelEn}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ROOM_DIRECTION_CHEAT_SHEET.map((row, idx) => (
+                        <tr
+                          key={row.roomEn}
+                          onClick={() => setSelectedRoomRow(idx)}
+                          style={{
+                            cursor: 'pointer',
+                            background: selectedRoomRow === idx ? 'rgba(59,130,246,0.1)' : 'transparent',
+                          }}
+                        >
+                          <td style={{ padding: '6px 8px', fontWeight: 600, borderBottom: '1px solid rgba(148,163,184,0.2)' }}>
+                            {isHi ? row.roomHi : row.roomEn}
+                          </td>
+                          {VASTU_NINE_ZONES.map((z) => {
+                            const v = row.verdicts[z.id];
+                            return (
+                              <td
+                                key={z.id}
+                                style={{
+                                  padding: '5px 4px',
+                                  textAlign: 'center',
+                                  borderBottom: '1px solid rgba(148,163,184,0.2)',
+                                  color: verdictColor(v),
+                                  fontWeight: 700,
+                                  textTransform: 'uppercase',
+                                  fontSize: 11,
+                                }}
+                              >
+                                {v === 'neutral' ? '—' : v}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="av-medini-info-box" style={{ marginTop: 10 }}>
+                  <strong>{isHi ? activeRow.roomHi : activeRow.roomEn}</strong> · {activeRow.bestZones}
+                  <p style={{ margin: '4px 0 0', fontSize: 12 }}>{isHi ? activeRow.remedyTipHi : activeRow.remedyTipEn}</p>
+                </div>
+              </section>
+
+              {/* Classical Pada Vinyasa Mandalas & Sanskrit Treatises */}
+              <section className="av-medini-card">
+                <h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <BookOpen size={16} />
+                  <span>{isHi ? 'शास्त्रीय पद-विन्यास मंडल व वास्तु ग्रंथ' : 'Classical Pada Vinyasa Mandalas & Sanskrit Treatises'}</span>
+                </h3>
+                <div className="av-medini-status-grid">
+                  <div className="av-medini-info-box">
+                    <strong>Pada Vinyasa Mandalas (Grid Types)</strong>
+                    <p style={{ margin: '4px 0 0', fontSize: 12 }}>
+                      Sakala (1×1 = 1), Pechaka (2×2 = 4), Pitha (3×3 = 9), Mahaapitha (4×4 = 16), Upapitha (5×5 = 25), Ugrapitha (6×6 = 36), Sthandila (7×7 = 49), Manduka / Chandita (8×8 = 64 — Temple standard), Paramasaayika (9×9 = 81 — Residential standard), Aasana (10×10 = 100), Bhadrmahasana (14×14 = 196).
+                    </p>
+                  </div>
+                  <div className="av-medini-info-box">
+                    <strong>Primary Sanskrit Treatises & 4 Shilpis</strong>
+                    <p style={{ margin: '4px 0 0', fontSize: 12 }}>
+                      Manasara, Mayamata, Samarangana Sutradhara, Brihat Samhita (Ch. 53–58), Vishvakarmaprakasha, Aparajitaprccha, Rajavallabha, Manushyalaya Chandrika, Silpa Prakasa. Four classical Vastu practitioners: Sthapati (chief architect), Sutragrahin (draftsman/surveyor), Vardhaki (joiner/painter), Takshaka (sculptor).
+                    </p>
+                  </div>
+                </div>
+              </section>
+            </div>
+          );
+        })()}
 
         {activeTab === 'residential' && renderGuides('residential')}
         {activeTab === 'commercial' && renderGuides('commercial')}

@@ -263,3 +263,138 @@ export function auditPropertyVastu(
     astroVastuLinks: astroVastuLinks.slice(0, 8),
   };
 }
+
+export type VastuNineZoneId = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW' | 'Centre';
+export type RoomVerdict = 'best' | 'good' | 'okay' | 'avoid' | 'neutral';
+
+export interface RoomCheatSheetRow {
+  roomEn: string;
+  roomHi: string;
+  bestZones: string;
+  remedyTipEn: string;
+  remedyTipHi: string;
+  verdicts: Record<VastuNineZoneId, RoomVerdict>;
+}
+
+export const VASTU_NINE_ZONES: ReadonlyArray<{ id: VastuNineZoneId; labelEn: string; sanskrit: string }> = [
+  { id: 'N', labelEn: 'N', sanskrit: 'Uttara' },
+  { id: 'NE', labelEn: 'NE', sanskrit: 'Ishanya' },
+  { id: 'E', labelEn: 'E', sanskrit: 'Purva' },
+  { id: 'SE', labelEn: 'SE', sanskrit: 'Agneya' },
+  { id: 'S', labelEn: 'S', sanskrit: 'Dakshina' },
+  { id: 'SW', labelEn: 'SW', sanskrit: 'Nairutya' },
+  { id: 'W', labelEn: 'W', sanskrit: 'Paschima' },
+  { id: 'NW', labelEn: 'NW', sanskrit: 'Vayavya' },
+  { id: 'Centre', labelEn: 'Centre', sanskrit: 'Brahmasthan' },
+];
+
+export const ROOM_DIRECTION_CHEAT_SHEET: ReadonlyArray<RoomCheatSheetRow> = [
+  {
+    roomEn: 'Kitchen',
+    roomHi: 'रसोईघर',
+    bestZones: 'SE (Best), NW (Good)',
+    remedyTipEn: 'Cook facing East. If in NE/N, place a yellow/green stone slab under the stove and avoid black granite.',
+    remedyTipHi: 'पूर्व मुखी होकर भोजन बनाएं। यदि NE/N में हो तो चूल्हे के नीचे पीला/हरा पत्थर रखें।',
+    verdicts: { N: 'avoid', NE: 'avoid', E: 'okay', SE: 'best', S: 'okay', SW: 'avoid', W: 'okay', NW: 'good', Centre: 'avoid' },
+  },
+  {
+    roomEn: 'Toilet / Bathroom',
+    roomHi: 'शौचालय / स्नानघर',
+    bestZones: 'NW (Best), S & W (Good)',
+    remedyTipEn: 'Keep door closed, use sea salt bowl (change weekly), and place brass/copper strip around NE/SW toilets.',
+    remedyTipHi: 'दरवाज़ा बंद रखें, समुद्री नमक की कटोरी रखें और NE/SW में तांबे/पीतल की पट्टी लगाएं।',
+    verdicts: { N: 'avoid', NE: 'avoid', E: 'okay', SE: 'okay', S: 'good', SW: 'avoid', W: 'good', NW: 'best', Centre: 'avoid' },
+  },
+  {
+    roomEn: 'Master Bedroom',
+    roomHi: 'मुख्य शयनकक्ष',
+    bestZones: 'SW (Best), S & W (Good)',
+    remedyTipEn: 'Sleep with head toward South or East. Avoid mirror facing the bed or sleeping directly under a beam.',
+    remedyTipHi: 'दक्षिण या पूर्व की ओर सिर करके सोएं। बिस्तर के सामने दर्पण या सिर के ऊपर बीम न रखें।',
+    verdicts: { N: 'okay', NE: 'avoid', E: 'okay', SE: 'avoid', S: 'good', SW: 'best', W: 'good', NW: 'okay', Centre: 'avoid' },
+  },
+  {
+    roomEn: 'Main Entrance',
+    roomHi: 'मुख्य प्रवेश द्वार',
+    bestZones: 'NE (Best), N, E & W (Good)',
+    remedyTipEn: 'Keep threshold clean, well-lit, with auspicious Swastika/Toran. If SW, add bright warm light & brass pyramid.',
+    remedyTipHi: 'दहलीज़ स्वच्छ व प्रकाशित रखें, स्वास्तिक/तोरण लगाएं। SW द्वार पर पीतल पिरामिड व तेज़ प्रकाश रखें।',
+    verdicts: { N: 'good', NE: 'best', E: 'good', SE: 'okay', S: 'okay', SW: 'avoid', W: 'good', NW: 'okay', Centre: 'neutral' },
+  },
+  {
+    roomEn: 'Staircase',
+    roomHi: 'सीढ़ियाँ',
+    bestZones: 'SW (Best), S & W (Good)',
+    remedyTipEn: 'Clockwise ascent (North→South or East→West) with odd number of steps; never build under Brahmasthan or NE.',
+    remedyTipHi: 'दक्षिणावर्त चढ़ाव और विषम संख्या में सीढ़ियाँ रखें; ब्रह्मस्थान या NE में न बनाएं।',
+    verdicts: { N: 'avoid', NE: 'avoid', E: 'avoid', SE: 'okay', S: 'good', SW: 'best', W: 'good', NW: 'okay', Centre: 'avoid' },
+  },
+  {
+    roomEn: 'Pooja Room',
+    roomHi: 'पूजा कक्ष',
+    bestZones: 'NE (Best), N & E (Good)',
+    remedyTipEn: 'Face East or North while praying. Never share a wall with a toilet or place under a staircase.',
+    remedyTipHi: 'पूजा करते समय पूर्व या उत्तर की ओर मुख रखें। शौचालय की दीवार या सीढ़ी के नीचे न रखें।',
+    verdicts: { N: 'good', NE: 'best', E: 'good', SE: 'avoid', S: 'avoid', SW: 'avoid', W: 'okay', NW: 'avoid', Centre: 'okay' },
+  },
+  {
+    roomEn: 'Living Room',
+    roomHi: 'बैठक कक्ष',
+    bestZones: 'N & E (Best), NE, NW & Centre (Good)',
+    remedyTipEn: 'Host/head of family should sit facing North or East; place heavy sofa against South or West walls.',
+    remedyTipHi: 'मुखिया उत्तर या पूर्व मुख करके बैठें; भारी सोफ़ा दक्षिण या पश्चिम दीवार के सहारे रखें।',
+    verdicts: { N: 'best', NE: 'good', E: 'best', SE: 'okay', S: 'okay', SW: 'okay', W: 'okay', NW: 'good', Centre: 'good' },
+  },
+  {
+    roomEn: 'Store Room',
+    roomHi: 'भंडार कक्ष',
+    bestZones: 'SW (Best), S, W & NW (Good)',
+    remedyTipEn: 'Store heavy grains and trunks in SW/S/W; keep NE and Brahmasthan light and open.',
+    remedyTipHi: 'भारी अनाज व बक्से SW/S/W में रखें; NE और ब्रह्मस्थान हल्का व खुला रखें।',
+    verdicts: { N: 'avoid', NE: 'avoid', E: 'avoid', SE: 'okay', S: 'good', SW: 'best', W: 'good', NW: 'good', Centre: 'avoid' },
+  },
+  {
+    roomEn: 'Dining Room',
+    roomHi: 'भोजन कक्ष',
+    bestZones: 'W (Best), N, E & NW (Good)',
+    remedyTipEn: 'Use a square or rectangular table; avoid eating facing South.',
+    remedyTipHi: 'चौकोर या आयताकार मेज़ का उपयोग करें; दक्षिण मुख होकर भोजन न करें।',
+    verdicts: { N: 'good', NE: 'avoid', E: 'good', SE: 'okay', S: 'okay', SW: 'avoid', W: 'best', NW: 'good', Centre: 'okay' },
+  },
+];
+
+export interface HouseFacingGuide {
+  id: 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW';
+  nameEn: string;
+  sanskrit: string;
+  degreeRange: string;
+  verdict: 'Best' | 'Good' | 'Okay' | 'Needs Care';
+  doorNoteEn: string;
+  doorNoteHi: string;
+}
+
+export const HOUSE_FACING_GUIDES: ReadonlyArray<HouseFacingGuide> = [
+  { id: 'N', nameEn: 'North Facing', sanskrit: 'Uttara', degreeRange: '337.5° – 22.5°', verdict: 'Good', doorNoteEn: 'Kubera direction: best door in the middle-right (N3–N4) of North wall.', doorNoteHi: 'कुबेर दिशा: उत्तर दीवार के मध्य-दाहिने (N3–N4) में मुख्य द्वार उत्तम।' },
+  { id: 'NE', nameEn: 'North-East Facing', sanskrit: 'Ishanya', degreeRange: '22.5° – 67.5°', verdict: 'Best', doorNoteEn: 'Most auspicious diagonal facing: keep NE lowest, open, and uncut.', doorNoteHi: 'सर्वोत्तम दिशा: ईशान कोण सबसे नीचा, खुला व अखंडित रखें।' },
+  { id: 'E', nameEn: 'East Facing', sanskrit: 'Purva', degreeRange: '67.5° – 112.5°', verdict: 'Good', doorNoteEn: 'Morning sun & Indra: best door just north of middle (E3–E4) on East wall.', doorNoteHi: 'प्रातः सूर्य व इंद्र: पूर्व दीवार के मध्य से थोड़ा उत्तर (E3–E4) में द्वार शुभ।' },
+  { id: 'SE', nameEn: 'South-East Facing', sanskrit: 'Agneya', degreeRange: '112.5° – 157.5°', verdict: 'Okay', doorNoteEn: 'Fire corner at entrance: place kitchen in SE, keep threshold clean & bright.', doorNoteHi: 'अग्नि कोण द्वार: रसोई SE में रखें, दहलीज़ स्वच्छ व प्रकाशित रखें।' },
+  { id: 'S', nameEn: 'South Facing', sanskrit: 'Dakshina', degreeRange: '157.5° – 202.5°', verdict: 'Okay', doorNoteEn: 'Works well when door is in S3–S4 (middle-east of South wall) and SW is heavy.', doorNoteHi: 'दक्षिण दीवार के S3–S4 पद में द्वार और SW भारी रखने पर शुभ फलदायी।' },
+  { id: 'SW', nameEn: 'South-West Facing', sanskrit: 'Nairutya', degreeRange: '202.5° – 247.5°', verdict: 'Needs Care', doorNoteEn: 'Requires careful balance: heavy SW walls, warm threshold light & brass remedies.', doorNoteHi: 'विशेष सावधानी: SW दीवार भारी रखें, मुख्य द्वार पर उजाला व पीतल उपाय करें।' },
+  { id: 'W', nameEn: 'West Facing', sanskrit: 'Paschima', degreeRange: '247.5° – 292.5°', verdict: 'Good', doorNoteEn: 'Varuna gains: suits business & professionals with door in middle W3–W4.', doorNoteHi: 'वरुण लाभ: पश्चिम दीवार के मध्य (W3–W4) में द्वार व्यापार व प्रगति हेतु उत्तम।' },
+  { id: 'NW', nameEn: 'North-West Facing', sanskrit: 'Vayavya', degreeRange: '292.5° – 337.5°', verdict: 'Okay', doorNoteEn: 'Vayu movement: favorable for trade, rentals, and dynamic careers.', doorNoteHi: 'वायव्य गति: व्यापार, किराए व गतिशील करियर हेतु अनुकूल।' },
+];
+
+export function evaluateHouseFacing(rawDegrees: number): {
+  normalizedDeg: number;
+  facing: HouseFacingGuide;
+  subZone16: VastuZoneSpec;
+} {
+  const normalizedDeg = ((Number.isFinite(rawDegrees) ? rawDegrees : 0) % 360 + 360) % 360;
+  const idx8 = Math.floor(((normalizedDeg + 22.5) % 360) / 45);
+  const idx16 = Math.floor(((normalizedDeg + 11.25) % 360) / 22.5);
+  return {
+    normalizedDeg: Math.round(normalizedDeg * 10) / 10,
+    facing: HOUSE_FACING_GUIDES[idx8] ?? HOUSE_FACING_GUIDES[0],
+    subZone16: VASTU_16_ZONES[idx16] ?? VASTU_16_ZONES[0],
+  };
+}

@@ -3,12 +3,18 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { calculateChart } from '../../astro/calculator';
 import { LanguageProvider } from '../../i18n/LanguageContext';
-import { auditPropertyVastu, VASTU_16_ZONES } from '../astroVastuEngine';
+import {
+  auditPropertyVastu,
+  evaluateHouseFacing,
+  ROOM_DIRECTION_CHEAT_SHEET,
+  VASTU_16_ZONES,
+} from '../astroVastuEngine';
 import { AstroVastuApp } from '../AstroVastuApp';
 import { VastuChakraSvg } from '../VastuChakraSvg';
 import { VASTU_GUIDES_CATALOG } from '../vastuGuidesCatalog';
 import {
   computeDiscountedPrice,
+  DEFAULT_VASTU_YANTRA_CATALOG,
   deleteVastuPainting,
   upsertVastuPainting,
   verifyVastuAdminCredentials,
@@ -20,6 +26,13 @@ describe('Astro Vastu Shastra (16-Zone Vastu Chakra, Auditor & 34 Guides)', () =
     expect(VASTU_GUIDES_CATALOG.filter((g) => g.category === 'residential')).toHaveLength(8);
     expect(VASTU_GUIDES_CATALOG.filter((g) => g.category === 'commercial')).toHaveLength(13);
     expect(VASTU_GUIDES_CATALOG.filter((g) => g.category === 'daily_life')).toHaveLength(13);
+    expect(ROOM_DIRECTION_CHEAT_SHEET).toHaveLength(9);
+    expect(DEFAULT_VASTU_YANTRA_CATALOG).toHaveLength(4);
+
+    const neFacing = evaluateHouseFacing(45);
+    expect(neFacing.facing.id).toBe('NE');
+    expect(neFacing.facing.verdict).toBe('Best');
+    expect(neFacing.subZone16.id).toBe('NE');
   });
 
   it('audits property Vastu, Vedha Dosha, and links Personal Birth Chart', () => {
@@ -147,6 +160,8 @@ describe('Astro Vastu Shastra (16-Zone Vastu Chakra, Auditor & 34 Guides)', () =
       true,
     );
     expect(uploaded[0].finalPriceInr).toBe(4000);
-    expect(deleteVastuPainting('p1', true)).toHaveLength(0);
+    const afterDelete = deleteVastuPainting('p1', true);
+    expect(afterDelete.some((p) => p.id === 'p1')).toBe(false);
+    expect(afterDelete).toHaveLength(DEFAULT_VASTU_YANTRA_CATALOG.length);
   });
 });

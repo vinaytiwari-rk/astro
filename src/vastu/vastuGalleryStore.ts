@@ -70,14 +70,73 @@ export const VASTU_PAINTING_PURPOSES: ReadonlyArray<string> = [
   'Students & Wisdom (WSW / NE)',
 ];
 
+export const DEFAULT_VASTU_YANTRA_CATALOG: ReadonlyArray<VastuPaintingRecord> = [
+  {
+    id: 'default-sampoorna-vastu-yantram',
+    title: 'Shri Sampoorna Vastu Yantram (12-in-1 Maha Yantra)',
+    purpose: 'Vastu Shanti & Positive Energy',
+    vastuZone: 'All',
+    imageUrl: './vastu-yantras/sampoorna-vastu-yantram.jpg',
+    rateInr: 2500,
+    discountPercent: 20,
+    finalPriceInr: 2000,
+    dimensions: '12 x 12 inch (Gold Plated Frame)',
+    description: 'Complete 12-Yantra sacred frame featuring Shri Vastu Dosh Nivaran Yantra at center surrounded by Ganapati, Baglamukhi, Navdurga, Mahamrityunjaya, Kubera, Kali, and Navagraha Yantras.',
+    uploadedBy: 'astroashu',
+    createdAtIso: '2026-12-05T00:00:00.000Z',
+  },
+  {
+    id: 'default-vastu-dosh-nivaran-yantram',
+    title: 'Shri Vastu Dosh Nivaran Yantram (Vastu Purush Mandala)',
+    purpose: 'Vedha Dosha Balancing Remedy',
+    vastuZone: 'Brahmasthan',
+    imageUrl: './vastu-yantras/vastu-dosh-nivaran-yantram.jpg',
+    rateInr: 1800,
+    discountPercent: 15,
+    finalPriceInr: 1530,
+    dimensions: '9 x 9 inch (24K Gold Plated)',
+    description: 'Sacred Vastu Purush Mandala yantra inscribed with "Om Vastu Devaya Namah" and Ashtadikpala mantras to harmonize structural & directional Vastu defects without demolition.',
+    uploadedBy: 'astroashu',
+    createdAtIso: '2026-12-05T00:00:00.000Z',
+  },
+  {
+    id: 'default-shri-lakshmi-yantra',
+    title: 'Shri Yantra (Maha Lakshmi Yantra)',
+    purpose: 'Wealth & Prosperity (North / Kubera)',
+    vastuZone: 'N',
+    imageUrl: './vastu-yantras/shri-lakshmi-yantra.jpg',
+    rateInr: 1500,
+    discountPercent: 20,
+    finalPriceInr: 1200,
+    dimensions: '6 x 6 inch (Gold Plated)',
+    description: 'Sacred Sri Chakra / Lakshmi Yantra with Kamalavasini mantra for attracting steady wealth, business growth, and financial harmony in North / NE zones.',
+    uploadedBy: 'astroashu',
+    createdAtIso: '2026-12-05T00:00:00.000Z',
+  },
+  {
+    id: 'default-vastu-devata-yantra',
+    title: 'Shri Vastu Devata Yantra (64-Pada Sacred Grid)',
+    purpose: 'Peace of Mind & Meditation (NE / Ishanya)',
+    vastuZone: 'NE',
+    imageUrl: './vastu-yantras/vastu-devata-yantra.jpg',
+    rateInr: 1200,
+    discountPercent: 15,
+    finalPriceInr: 1020,
+    dimensions: '6 x 6 inch (Brass / Gold Finish)',
+    description: 'Traditional Shatkona & 64-Pada Vastu Devata Yantra with "Om Namo Bhagavate Vastu Devatabhyo Namah" for Griha Pravesh, Vastu Shanti, and peaceful home vibrations.',
+    uploadedBy: 'astroashu',
+    createdAtIso: '2026-12-05T00:00:00.000Z',
+  },
+];
+
 export function loadVastuPaintings(): VastuPaintingRecord[] {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(GALLERY_STORAGE_KEY) : null;
-    if (!raw) return [];
+    if (!raw) return [...DEFAULT_VASTU_YANTRA_CATALOG];
     const parsed = JSON.parse(raw) as VastuPaintingRecord[];
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_VASTU_YANTRA_CATALOG];
   } catch {
-    return [];
+    return [...DEFAULT_VASTU_YANTRA_CATALOG];
   }
 }
 
