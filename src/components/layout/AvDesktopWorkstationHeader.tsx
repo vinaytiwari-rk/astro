@@ -82,7 +82,7 @@ export interface AvDesktopWorkstationHeaderProps {
   onResetRectify: () => void;
   onCommitRectify: () => void;
   onImportXmlChart: (imported: BirthInput) => void;
-  onSwitchMode?: (target: 'world' | 'selector') => void;
+  onSwitchMode?: (target: 'world' | 'vastu' | 'selector') => void;
 }
 
 export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProps> = ({
@@ -441,6 +441,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: isHi ? 'लाल किताब एवं वर्षफल उपाय' : 'Lal Kitab System & Remedies', onClick: () => onNavigate('lal-kitab') },
                   { label: isHi ? 'वैदिक रत्न व रुद्राक्ष परामर्श' : 'Astrological Remedies & Gemstones', onClick: () => onNavigate('gemstones') },
                   { label: isHi ? 'वैदिक समग्र उपचार व मंत्र' : 'Holistic Remedies & Vedic Mantras', onClick: () => onNavigate('holistic-remedies') },
+                  { label: isHi ? 'एस्ट्रो वास्तु शास्त्र (16-ज़ोन चक्र व गैलरी)' : 'Astro Vastu Shastra (16-Zone Chakra & Gallery)', highlight: true, onClick: () => onNavigate('astro-vastu') },
                 ])}
               </div>
             )}
@@ -552,6 +553,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   ...(onSwitchMode
                     ? [
                         { label: isHi ? 'विश्व ज्योतिष (AV Medini) पर जाएं' : 'SWITCH TO WORLD ASTROLOGY (AV Medini)', highlight: true, onClick: () => onSwitchMode('world') },
+                        { label: isHi ? 'एस्ट्रो वास्तु शास्त्र (Astro Vastu) खोलें' : 'OPEN ASTRO VASTU SHASTRA', highlight: true, onClick: () => onNavigate('astro-vastu') },
                         { label: isHi ? 'मोड चयन स्क्रीन खोलें' : 'Open Astrology Selection Screen', onClick: () => onSwitchMode('selector') },
                       ]
                     : []),

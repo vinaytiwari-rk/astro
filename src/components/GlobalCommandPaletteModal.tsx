@@ -519,6 +519,18 @@ export const COMMAND_REGISTRY: CommandPaletteItem[] = [
     iconType: 'shield',
   },
   {
+    id: 'astro-vastu',
+    titleHi: 'एस्ट्रो वास्तु शास्त्र (16-ज़ोन वास्तु चक्र, 34 मार्गदर्शिकाएं व गैलरी)',
+    titleEn: 'Astro Vastu Shastra (16-Zone Vastu Chakra, 34 Guides & Paintings)',
+    descriptionHi: 'कुंडली ग्रह-वास्तु समन्वय, वेध दोष ऑडिट, आवासीय/व्यावसायिक/दैनिक वास्तु व वास्तु शांति पेंटिंग्स',
+    descriptionEn: 'Kundli-Vastu 16-zone chakra audit, Vedha Dosha, Residential/Commercial/Daily Vastu & Paintings Gallery',
+    categoryHi: 'ज्योतिष व वास्तु',
+    categoryEn: 'Astrology & Vastu',
+    keywords: ['vastu', 'astro vastu', 'vastu chakra', 'vedha', 'paintings', 'वास्तु', 'एस्ट्रो वास्तु'],
+    targetView: 'astro-vastu',
+    iconType: 'compass',
+  },
+  {
     id: 'ayurdaya-longevity',
     titleHi: 'शास्त्रीय आयुर्दाय वर्ग निर्णय (जैमिनी त्रिक सूत्र)',
     titleEn: 'Classical Ayurdaya Span (Jaimini 3-Pair Rule)',

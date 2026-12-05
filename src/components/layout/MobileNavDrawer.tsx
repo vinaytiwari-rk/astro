@@ -49,7 +49,7 @@ interface MobileNavDrawerProps {
   onOpenBugReport?: () => void;
   onOpenBooklet: () => void;
   onOpenCommandPalette?: () => void;
-  onSwitchMode?: (target: 'world' | 'selector') => void;
+  onSwitchMode?: (target: 'world' | 'vastu' | 'selector') => void;
   settings: CalcSettings;
   onChangeChartStyle: (style: ChartStyle) => void;
   theme: 'light' | 'dark';
@@ -231,6 +231,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         { view: 'btr', labelEn: 'Birth Time Rectification (BTR)', labelHi: 'जन्म समय संशोधन (BTR)', icon: <Clock size={15} /> },
         { view: 'synastry', labelEn: 'Synastry & Partner Composite', labelHi: 'द्वि-कुंडली व युगल संयोग', icon: <Heart size={15} /> },
         { view: 'astrocartography', labelEn: 'Astrocartography (World Power Lines)', labelHi: 'एस्ट्रोकार्टोग्राफी (विश्व शक्ति रेखाएं)', icon: <Globe size={15} /> },
+        { view: 'astro-vastu', labelEn: 'Astro Vastu Shastra (16-Zone Chakra & Gallery)', labelHi: 'एस्ट्रो वास्तु शास्त्र (16-ज़ोन चक्र व गैलरी)', icon: <Compass size={15} /> },
         { view: 'human-design', labelEn: 'Human Design & 9 Energy Centers', labelHi: 'ह्यूमन डिज़ाइन व ९ चक्र', icon: <Layers size={15} /> },
         { view: 'samudrika-shastra', labelEn: 'Samudrika Shastra & Palmistry', labelHi: 'सामुद्रिक शास्त्र व हस्तरेखा', icon: <Sparkles size={15} /> },
         { view: 'celebrity-twins', labelEn: 'Celebrity Kundli Twin Matcher', labelHi: 'सेलिब्रिटी कुंडली ट्विन', icon: <Users size={15} /> },

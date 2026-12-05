@@ -230,6 +230,7 @@ export const DropdownNavHeader: React.FC<DropdownNavHeaderProps> = ({
     'western-astrology',
     'human-design',
     'astrocartography',
+    'astro-vastu',
     'parashara-workstation',
     'software-suite',
   ].includes(currentView);
@@ -739,6 +740,10 @@ export const DropdownNavHeader: React.FC<DropdownNavHeaderProps> = ({
                   <button type="button" onClick={() => handleLinkClick('astrocartography')}>
                     <strong>{isHi ? 'एस्ट्रोकार्टोग्राफी (विश्व मानचित्र)' : 'Astrocartography (World Lines)'}</strong>
                     <span className="oj-dd-sub">{isHi ? '१२०+ वैश्विक महानगर, MC/IC/AC रेखाएं' : '120+ Global Cities & Power Lines'}</span>
+                  </button>
+                  <button type="button" onClick={() => handleLinkClick('astro-vastu')}>
+                    <strong>{isHi ? 'एस्ट्रो वास्तु शास्त्र (16-ज़ोन चक्र व गैलरी)' : 'Astro Vastu Shastra (16-Zone Chakra)'}</strong>
+                    <span className="oj-dd-sub">{isHi ? 'कुंडली-वास्तु ऑडिट, 34 मार्गदर्शिकाएं व पेंटिंग्स' : 'Kundli-Vastu Audit, 34 Guides & Paintings'}</span>
                   </button>
                   <button type="button" onClick={() => handleLinkClick('parashara-workstation')}>
                     <strong>{isHi ? 'उन्नत फलित कार्यशाला' : 'Advanced Predictive Workstation'}</strong>

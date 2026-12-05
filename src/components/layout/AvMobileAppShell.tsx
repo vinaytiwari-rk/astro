@@ -36,7 +36,7 @@ export interface AvMobileAppShellProps {
   onOpenExplorer?: (tab: 'graha' | 'bhava') => void;
   onOpenKpQuickBox?: () => void;
   onOpenDrawer?: () => void;
-  onSwitchMode?: (target: 'world' | 'selector') => void;
+  onSwitchMode?: (target: 'world' | 'vastu' | 'selector') => void;
   rectifySeconds: number;
   onStepBirthSeconds: (sec: number) => void;
   onResetRectify: () => void;

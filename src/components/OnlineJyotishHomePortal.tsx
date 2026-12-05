@@ -322,6 +322,9 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
             <button type="button" className="oj-link-pill" onClick={() => onNavigate('samudrika-shastra')}>
               {isHi ? 'सामुद्रिक शास्त्र व हस्तरेखा' : 'Samudrika Shastra & Palmistry'}
             </button>
+            <button type="button" className="oj-link-pill" onClick={() => onNavigate('astro-vastu')}>
+              {isHi ? 'एस्ट्रो वास्तु शास्त्र (चक्र व गैलरी)' : 'Astro Vastu Shastra (Chakra & Gallery)'}
+            </button>
             <button type="button" className="oj-link-pill" onClick={onOpenBooklet}>
               {isHi ? 'जन्म पत्रिका PDF (निःशुल्क)' : 'Birth Report PDF (Free)'}
             </button>

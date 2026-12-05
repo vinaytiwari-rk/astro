@@ -55,6 +55,7 @@ const TransitCalendar365View = React.lazy(() => import('./components/onlinejyoti
 const FinancialAstrologyView = React.lazy(() => import('./components/onlinejyotish/FinancialAstrologyView').then(m => ({ default: m.FinancialAstrologyView })));
 const SamudrikaShastraView = React.lazy(() => import('./components/onlinejyotish/SamudrikaShastraView').then(m => ({ default: m.SamudrikaShastraView })));
 const AstrocartographyView = React.lazy(() => import('./components/onlinejyotish/AstrocartographyView').then(m => ({ default: m.AstrocartographyView })));
+const AstroVastuApp = React.lazy(() => import('./vastu/AstroVastuApp').then(m => ({ default: m.AstroVastuApp })));
 const CelebrityTwinView = React.lazy(() => import('./components/onlinejyotish/CelebrityTwinView').then(m => ({ default: m.CelebrityTwinView })));
 const HumanDesignView = React.lazy(() => import('./components/onlinejyotish/HumanDesignView').then(m => ({ default: m.HumanDesignView })));
 const VarshaphalaView = React.lazy(() => import('./components/onlinejyotish/VarshaphalaView').then(m => ({ default: m.VarshaphalaView })));
@@ -209,7 +210,7 @@ const ViewLoadingFallback: React.FC = () => {
 };
 
 export interface AppProps {
-  onSwitchMode?: (target: 'world' | 'selector') => void;
+  onSwitchMode?: (target: 'world' | 'vastu' | 'selector') => void;
   externalTheme?: 'light' | 'dark';
   onExternalThemeChange?: (next: 'light' | 'dark') => void;
   externalLanguage?: AppLanguage;
@@ -1308,6 +1309,22 @@ export function App({
                 onAddAndLoadProfile={(input) => {
                   setProfiles((prev) => (prev.some((p) => p.id === input.id) ? prev : [input, ...prev]));
                   setActiveId(input.id);
+                }}
+              />
+            )}
+
+            {currentView === 'astro-vastu' && (
+              <AstroVastuApp
+                embedded
+                externalChart={chart}
+                theme={theme}
+                onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
+                onSwitchMode={(target) => {
+                  if (target === 'personal') {
+                    navigateTo('workstation');
+                  } else {
+                    onSwitchMode?.(target);
+                  }
                 }}
               />
             )}

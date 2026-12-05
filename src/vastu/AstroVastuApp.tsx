@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Building2, Compass, Home, Image as ImageIcon, Moon, Sparkles, Sun, ShieldAlert } from 'lucide-react';
 import { calculateChart } from '../astro/calculator';
 import { DEFAULT_SETTINGS } from '../data/cities';
-import type { BirthInput, CalcSettings } from '../astro/types';
+import type { BirthInput, CalcSettings, ChartData } from '../astro/types';
 
 const FALLBACK_BIRTH_INPUT: BirthInput = {
   id: 'vastu-default',
@@ -28,17 +28,21 @@ import { VASTU_GUIDES_CATALOG, type VastuGuideCategory } from './vastuGuidesCata
 import { VastuPaintingsGallery } from './VastuPaintingsGallery';
 
 export interface AstroVastuAppProps {
-  theme: 'light' | 'dark';
-  onToggleTheme: () => void;
-  onSwitchMode: (target: 'personal' | 'world' | 'selector') => void;
+  theme?: 'light' | 'dark';
+  onToggleTheme?: () => void;
+  onSwitchMode?: (target: 'personal' | 'world' | 'selector') => void;
+  embedded?: boolean;
+  externalChart?: ChartData;
 }
 
 type VastuTab = 'chakra' | 'residential' | 'commercial' | 'daily_life' | 'gallery';
 
 export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
-  theme,
+  theme = 'light',
   onToggleTheme,
   onSwitchMode,
+  embedded = false,
+  externalChart,
 }) => {
   const { lang, setLang } = useLanguage();
   const isHi = lang === 'hi';
@@ -57,8 +61,9 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
     hasExternalVedha: false,
   });
 
-  // Load user's saved Personal Birth Chart from localStorage if available for Astro-Vastu overlay
-  const activeChart = useMemo(() => {
+  // Load user's saved Personal Birth Chart from localStorage if not passed from PersonalApp
+  const localChart = useMemo(() => {
+    if (externalChart) return externalChart;
     try {
       const rawProfiles = localStorage.getItem('jyotish_hora_profiles_v1');
       const rawActive = localStorage.getItem('jyotish_hora_active_id_v1');
@@ -70,7 +75,9 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
     } catch {
       return calculateChart(FALLBACK_BIRTH_INPUT, DEFAULT_SETTINGS);
     }
-  }, []);
+  }, [externalChart]);
+
+  const activeChart = externalChart ?? localChart;
 
   const audit = useMemo(
     () => auditPropertyVastu(propertyInput, activeChart),
@@ -157,37 +164,45 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
   return (
     <div className="av-medini-shell" data-theme={theme}>
       {/* Top Bar */}
-      <header className="av-medini-topbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <Compass size={20} />
-          <strong>{isHi ? 'एस्ट्रो वास्तु शास्त्र (Astro Vastu Shastra)' : 'Astro Vastu Shastra'}</strong>
-        </div>
+      {!embedded && (
+        <header className="av-medini-topbar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <Compass size={20} />
+            <strong>{isHi ? 'एस्ट्रो वास्तु शास्त्र (Astro Vastu Shastra)' : 'Astro Vastu Shastra'}</strong>
+          </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" className="av-medini-pill" onClick={() => onSwitchMode('personal')}>
-            {isHi ? 'व्यक्तिगत कुंडली' : 'Personal Astrology'}
-          </button>
-          <button type="button" className="av-medini-pill" onClick={() => onSwitchMode('world')}>
-            {isHi ? 'मेदिनी (विश्व)' : 'Mundane Astrology'}
-          </button>
-          <button type="button" className="av-medini-pill" onClick={() => onSwitchMode('selector')}>
-            {isHi ? 'मोड चुनें' : 'All Modes'}
-          </button>
-          <select
-            aria-label="Language"
-            className="av-medini-input"
-            value={lang}
-            onChange={(e) => setLang(e.target.value as AppLanguage)}
-          >
-            {Object.entries(LANGUAGE_LABELS).map(([code, label]) => (
-              <option key={code} value={code}>{label}</option>
-            ))}
-          </select>
-          <button type="button" className="av-medini-pill" onClick={onToggleTheme}>
-            {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
-          </button>
-        </div>
-      </header>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {onSwitchMode && (
+              <>
+                <button type="button" className="av-medini-pill" onClick={() => onSwitchMode('personal')}>
+                  {isHi ? 'व्यक्तिगत कुंडली' : 'Personal Astrology'}
+                </button>
+                <button type="button" className="av-medini-pill" onClick={() => onSwitchMode('world')}>
+                  {isHi ? 'मेदिनी (विश्व)' : 'Mundane Astrology'}
+                </button>
+                <button type="button" className="av-medini-pill" onClick={() => onSwitchMode('selector')}>
+                  {isHi ? 'मोड चुनें' : 'All Modes'}
+                </button>
+              </>
+            )}
+            <select
+              aria-label="Language"
+              className="av-medini-input"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as AppLanguage)}
+            >
+              {Object.entries(LANGUAGE_LABELS).map(([code, label]) => (
+                <option key={code} value={code}>{label}</option>
+              ))}
+            </select>
+            {onToggleTheme && (
+              <button type="button" className="av-medini-pill" onClick={onToggleTheme}>
+                {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+              </button>
+            )}
+          </div>
+        </header>
+      )}
 
       <div style={{ padding: '12px 16px', maxWidth: 1280, margin: '0 auto' }}>
         {/* Navigation Tabs */}

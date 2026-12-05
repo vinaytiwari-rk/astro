@@ -84,6 +84,26 @@ describe('Astro Vastu Shastra (16-Zone Vastu Chakra, Auditor & 34 Guides)', () =
     );
     expect(appHtml).toContain('Astro Vastu Shastra');
     expect(appHtml).toContain('Interactive 16-Zone Vastu Chakra');
+
+    const chart = calculateChart({
+      id: 'vastu-test-embedded',
+      name: 'Test Native',
+      date: '1990-05-15',
+      time: '10:30:00',
+      city: 'New Delhi',
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'Asia/Kolkata',
+      utcOffsetMinutes: 330,
+    });
+    const embeddedHtml = renderToStaticMarkup(
+      <LanguageProvider lang="en" setLang={() => undefined}>
+        <AstroVastuApp embedded externalChart={chart} />
+      </LanguageProvider>,
+    );
+    expect(embeddedHtml).not.toContain('av-medini-topbar');
+    expect(embeddedHtml).toContain('Interactive 16-Zone Vastu Chakra');
+    expect(embeddedHtml).toContain('Vastu Shanti Paintings Gallery');
   });
 
   it('enforces strict admin credentials (astroashu) and computes rate & discount for Vastu Shanti paintings', () => {

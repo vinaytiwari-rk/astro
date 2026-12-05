@@ -1,14 +1,14 @@
 {
-  "version": "2.9.0",
-  "buildCode": 31,
+  "version": "2.9.1",
+  "buildCode": 32,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-05",
-  "title": "AV Astro Vibe v2.9.0",
+  "title": "AV Astro Vibe v2.9.1",
   "notes": [
-    "Astro Vastu Shastra Suite: Top-level Astro Vastu section alongside Personal Astrology & Mundane Astrology",
-    "Interactive 16-Zone Vastu Chakra & Property/Vedha Dosha Auditor synchronized with Personal Birth Chart planets",
-    "34 Complete Vastu Guides across Residential (8), Commercial (13), and Daily Life (13) + Admin-only Vastu Shanti Paintings Gallery with pricing & discount calculator"
+    "Added Astro Vastu Shastra directly inside Personal Astrology (Workstation menu, Dropdown header, Mobile drawer, Home portal & Command Palette)",
+    "Live synchronization with active Personal Birth Chart for 16-Zone Vastu Chakra & Kundli-Vastu Alignments",
+    "Includes all 34 Residential/Commercial/Daily Life Vastu Guides & Admin Vastu Shanti Paintings Gallery"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.0/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.0"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.9.1/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.9.1"
 }
