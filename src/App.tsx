@@ -339,7 +339,7 @@ export function App({
     onExternalThemeChange?.(theme);
   }, [theme, onExternalThemeChange]);
 
-  // Global Ctrl + K and F1..F7, F9 Worksheet Shortcuts
+  // Global Ctrl + K and F1..F8 Worksheet Shortcuts
   useEffect(() => {
     const fKeyMap: Record<string, WorksheetId> = {
       F1: 'main',
@@ -349,7 +349,7 @@ export function App({
       F5: 'transits',
       F6: 'yogas_research',
       F7: 'matchmaking',
-      F9: 'oracle',
+      F8: 'oracle',
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {

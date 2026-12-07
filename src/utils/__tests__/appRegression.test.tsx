@@ -49,8 +49,8 @@ describe('Application Regression Guards (Part F)', () => {
     }) as Record<string, string>;
 
     expect(WORKSHEET_TABS.some((t) => (t.id as string) === 'ephemeris_panchang')).toBe(false);
-    expect(WORKSHEET_TABS.some((t) => t.shortcut === 'F8')).toBe(false);
-    expect(WORKSHEET_TABS.some((t) => t.id === 'oracle')).toBe(true);
+    expect(WORKSHEET_TABS.some((t) => t.shortcut === 'F9')).toBe(false);
+    expect(WORKSHEET_TABS.some((t) => t.id === 'oracle' && t.shortcut === 'F8')).toBe(true);
 
     for (const [modPath, content] of Object.entries(rawModules)) {
       expect(content, `${modPath} must not reference Ephemeris F8`).not.toContain("'ephemeris_panchang'");
