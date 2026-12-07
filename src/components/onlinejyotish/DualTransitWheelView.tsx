@@ -177,14 +177,21 @@ export const DualTransitWheelView: React.FC<DualTransitWheelViewProps> = ({
     return list;
   }, [selectedEvent, chart, today]);
 
-  // Compute live transit chart
+  // Compute live transit chart safely
+  const safeTransitDate = /^\d{4}-\d{2}-\d{2}$/.test(transitDate) ? transitDate : todayStr;
+  const safeTransitTime = /^\d{2}:\d{2}(:\d{2})?$/.test(transitTime)
+    ? transitTime.length === 5
+      ? `${transitTime}:00`
+      : transitTime
+    : '12:00:00';
+
   const transitChart = useMemo(() => {
     const transitInput: BirthInput = {
       id: 'transit-live',
       name: 'Gochar Transit',
       gender: 'other',
-      date: transitDate,
-      time: transitTime,
+      date: safeTransitDate,
+      time: safeTransitTime,
       city: chart.input.city || 'New Delhi',
       country: chart.input.country || 'India',
       latitude: chart.input.latitude || 28.6139,
@@ -192,13 +199,17 @@ export const DualTransitWheelView: React.FC<DualTransitWheelViewProps> = ({
       timezone: chart.input.timezone || 'Asia/Kolkata',
     };
     return calculateChart(transitInput, settings);
-  }, [transitDate, transitTime, chart.input, settings]);
+  }, [safeTransitDate, safeTransitTime, chart.input, settings]);
 
   // Step dates
   const stepDate = (days: number) => {
-    const d = new Date(`${transitDate}T${transitTime}`);
-    d.setDate(d.getDate() + days);
-    setTransitDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+    setTransitDate((prev) => {
+      const baseDate = /^\d{4}-\d{2}-\d{2}$/.test(prev) ? prev : todayStr;
+      const d = new Date(`${baseDate}T${safeTransitTime}`);
+      if (Number.isNaN(d.getTime())) return todayStr;
+      d.setDate(d.getDate() + days);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    });
   };
 
   const stepWeek = (weeks: number) => {
@@ -206,15 +217,23 @@ export const DualTransitWheelView: React.FC<DualTransitWheelViewProps> = ({
   };
 
   const stepMonth = (months: number) => {
-    const d = new Date(`${transitDate}T${transitTime}`);
-    d.setMonth(d.getMonth() + months);
-    setTransitDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+    setTransitDate((prev) => {
+      const baseDate = /^\d{4}-\d{2}-\d{2}$/.test(prev) ? prev : todayStr;
+      const d = new Date(`${baseDate}T${safeTransitTime}`);
+      if (Number.isNaN(d.getTime())) return todayStr;
+      d.setMonth(d.getMonth() + months);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    });
   };
 
   const stepYear = (years: number) => {
-    const d = new Date(`${transitDate}T${transitTime}`);
-    d.setFullYear(d.getFullYear() + years);
-    setTransitDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+    setTransitDate((prev) => {
+      const baseDate = /^\d{4}-\d{2}-\d{2}$/.test(prev) ? prev : todayStr;
+      const d = new Date(`${baseDate}T${safeTransitTime}`);
+      if (Number.isNaN(d.getTime())) return todayStr;
+      d.setFullYear(d.getFullYear() + years);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    });
   };
 
   const resetToToday = () => {
@@ -230,7 +249,7 @@ export const DualTransitWheelView: React.FC<DualTransitWheelViewProps> = ({
       stepDate(1);
     }, 700);
     return () => clearInterval(interval);
-  }, [isPlaying, transitDate, transitTime]);
+  }, [isPlaying]);
 
   // Compute exact aspects between transit planets and natal planets
   const aspectHits = useMemo<AspectHit[]>(() => {
