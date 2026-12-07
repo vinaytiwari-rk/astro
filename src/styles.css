@@ -15769,3 +15769,15 @@ h1, h2, h3, h4, .serif-heading {
 /* ---- Sudarshana Chakra: smooth 3-ring rotation ---- */
 .av-sudarshana-ring { transition: transform 0.6s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .av-sudarshana-ring { transition: none; } }
+
+/* ---- Dual Transit Wheel: gliding planets + tight-orb pulse ---- */
+.av-transit-glide { transition: transform 0.55s ease-in-out; }
+@keyframes avAspectPulse {
+  0%, 100% { stroke-opacity: 0.95; }
+  50% { stroke-opacity: 0.35; }
+}
+.av-aspect-tight { animation: avAspectPulse 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .av-transit-glide { transition: none; }
+  .av-aspect-tight { animation: none; }
+}

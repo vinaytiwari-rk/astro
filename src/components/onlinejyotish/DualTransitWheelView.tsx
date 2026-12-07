@@ -647,12 +647,13 @@ export const DualTransitWheelView: React.FC<DualTransitWheelViewProps> = ({
                 return (
                   <line
                     key={idx}
+                    className={hit.orb <= 1 ? 'av-aspect-tight' : undefined}
                     x1={p1.x}
                     y1={p1.y}
                     x2={p2.x}
                     y2={p2.y}
                     stroke={hit.aspectColor}
-                    strokeWidth={hit.orb <= 2 ? '2' : '1'}
+                    strokeWidth={hit.orb <= 1 ? '2.5' : hit.orb <= 2 ? '2' : '1'}
                     strokeDasharray={hit.aspectType === 'Trine' ? 'none' : '3 2'}
                     opacity={hit.orb <= 2 ? 0.9 : 0.6}
                   />
@@ -709,11 +710,15 @@ export const DualTransitWheelView: React.FC<DualTransitWheelViewProps> = ({
                 .map((tp) => {
                   const coord = getCoordinates(tp.longitude, middleR + 32);
                   return (
-                    <g key={tp.id}>
-                      <circle cx={coord.x} cy={coord.y} r="14" fill="#d97706" stroke="#ffffff" strokeWidth="2" />
+                    <g
+                      key={tp.id}
+                      className="av-transit-glide"
+                      style={{ transform: `translate(${coord.x}px, ${coord.y}px)` }}
+                    >
+                      <circle cx={0} cy={0} r="14" fill="#d97706" stroke="#ffffff" strokeWidth="2" />
                       <text
-                        x={coord.x}
-                        y={coord.y}
+                        x={0}
+                        y={0}
                         fill="#ffffff"
                         fontSize="9.5"
                         fontWeight="bold"
