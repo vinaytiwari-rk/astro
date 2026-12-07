@@ -233,6 +233,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         { view: 'astrocartography', labelEn: 'Astrocartography (World Power Lines)', labelHi: 'एस्ट्रोकार्टोग्राफी (विश्व शक्ति रेखाएं)', icon: <Globe size={15} /> },
         { view: 'astro-vastu', labelEn: 'Astro Vastu Shastra (16-Zone Chakra & Gallery)', labelHi: 'एस्ट्रो वास्तु शास्त्र (16-ज़ोन चक्र व गैलरी)', icon: <Compass size={15} /> },
         { view: 'human-design', labelEn: 'Human Design & 9 Energy Centers', labelHi: 'ह्यूमन डिज़ाइन व ९ चक्र', icon: <Layers size={15} /> },
+        { view: 'eastern-prashna', labelEn: 'BaZi · Zi Wei · I Ching · Flying Star · Prashna', labelHi: 'बाज़ी · ज़ि वेई · आई चिंग · फ्लाइंग स्टार · अष्टमंगल प्रश्न', icon: <Compass size={15} /> },
         { view: 'samudrika-shastra', labelEn: 'Samudrika Shastra & Palmistry', labelHi: 'सामुद्रिक शास्त्र व हस्तरेखा', icon: <Sparkles size={15} /> },
         { view: 'celebrity-twins', labelEn: 'Celebrity Kundli Twin Matcher', labelHi: 'सेलिब्रिटी कुंडली ट्विन', icon: <Users size={15} /> },
         { view: 'financial-astrology', labelEn: 'Financial & Market Astrology', labelHi: 'वित्तीय व शेयर बाजार ज्योतिष', icon: <Award size={15} /> },

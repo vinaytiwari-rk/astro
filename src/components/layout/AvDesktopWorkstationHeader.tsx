@@ -441,7 +441,6 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: isHi ? 'लाल किताब एवं वर्षफल उपाय' : 'Lal Kitab System & Remedies', onClick: () => onNavigate('lal-kitab') },
                   { label: isHi ? 'वैदिक रत्न व रुद्राक्ष परामर्श' : 'Astrological Remedies & Gemstones', onClick: () => onNavigate('gemstones') },
                   { label: isHi ? 'वैदिक समग्र उपचार व मंत्र' : 'Holistic Remedies & Vedic Mantras', onClick: () => onNavigate('holistic-remedies') },
-                  { label: isHi ? 'एस्ट्रो वास्तु शास्त्र (16-ज़ोन चक्र व गैलरी)' : 'Astro Vastu Shastra (16-Zone Chakra & Gallery)', highlight: true, onClick: () => onNavigate('astro-vastu') },
                 ])}
               </div>
             )}
@@ -476,6 +475,8 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 ])}
 
                 {renderAccordionSection('tool_verify', isHi ? 'गणना सत्यापन, बैकअप व उपकरण' : 'Calculation Verification & Tools', [
+                  { label: isHi ? 'आज आपके लिए + .ics कैलेंडर + दैनिक अलर्ट' : 'Today for You + .ics Calendar + Daily Alerts', highlight: true, onClick: () => onNavigate('home') },
+                  { label: isHi ? 'बाज़ी · ज़ि वेई · आई चिंग · फ्लाइंग स्टार · अष्टमंगल प्रश्न' : 'BaZi · Zi Wei · I Ching · Flying Star · Prashna', highlight: true, onClick: () => onNavigate('eastern-prashna') },
                   { label: isHi ? 'खगोलीय व गणितीय गणना सत्यापन केंद्र' : 'Astro Calculation Audit Center', highlight: true, onClick: () => onNavigate('calculation-audit') },
                   { label: isHi ? 'दैनिक व साप्ताहिक लाइव राशिफल फ़ीड' : 'Live Daily & Weekly Horoscope Feed', onClick: () => onNavigate('rashifal') },
                   { label: isHi ? 'शिशु नामकरण व नामाक्षर' : 'Newborn Baby Names & Nakshatra', onClick: () => onNavigate('baby-names') },
