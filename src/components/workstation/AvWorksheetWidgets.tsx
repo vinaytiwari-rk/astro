@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { computeAvakahadaChakra, computeGhatakChakra } from '../../astro/avakahadaChalit';
 import { computeBhavabalaReport } from '../../astro/bhavabalaEngine';
 import { computeAvasthasAndUpagrahas } from '../../astro/avasthasUpagrahas';
@@ -24,6 +24,7 @@ import { computeVarshaphala } from '../../astro/varshaphala';
 import { computeTimeOfTransits, computeVarshaphala12MonthlyCharts } from '../../astro/workstationUtils';
 import { trPlanet, trPlanetShort, trSign, trSignShort, type AppLanguage } from '../../i18n/translations';
 import { VedicChartSvg } from '../VedicChartSvg';
+import { AnimatedTransitWheel } from './AnimatedTransitWheel';
 import { AvRasiPane, AvVargaPane } from './AvChartPaneWidget';
 import { NativeFullDetailsSheet } from './NativeFullDetailsSheet';
 import type { ChartDisplayOptions, CustomWidgetId } from './workstationTypes';
@@ -582,10 +583,25 @@ export const GocharLiveWidget: React.FC<{ chart: ChartData; lang: AppLanguage }>
   const [targetDate, setTargetDate] = useState<string>(() => getLocalTodayIso(chart.input.timezone));
   const [tab, setTab] = useState<'live' | 'upcoming'>('live');
   const [transitFilterPlanet, setTransitFilterPlanet] = useState<NineGrahaId | 'ALL'>('ALL');
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [animStepDays, setAnimStepDays] = useState(1);
+  const [animTickMs, setAnimTickMs] = useState(600);
+  const [animDirection, setAnimDirection] = useState<1 | -1>(1);
 
   const stepDays = (days: number) => {
     setTargetDate((prev) => addDaysToIsoDate(prev, days));
   };
+
+  // Animation loop: advance the transit date every tick while playing on the Live tab.
+  useEffect(() => {
+    if (!isPlaying || tab !== 'live') return undefined;
+    const id = window.setInterval(() => {
+      setTargetDate((prev) => addDaysToIsoDate(prev, animStepDays * animDirection));
+    }, animTickMs);
+    return () => window.clearInterval(id);
+  }, [isPlaying, tab, animStepDays, animTickMs, animDirection]);
+
+  const goToday = () => setTargetDate(getLocalTodayIso(chart.input.timezone));
 
   const report = useMemo(() => computeDeepGochar(chart, targetDate), [chart, targetDate]);
   const sade = useMemo(() => {
@@ -633,9 +649,58 @@ export const GocharLiveWidget: React.FC<{ chart: ChartData; lang: AppLanguage }>
         </div>
       </div>
 
+      {tab === 'live' && (
+        <div className="av-anim-bar">
+          <button
+            type="button"
+            className={`av-step-btn av-anim-play ${isPlaying ? 'is-playing' : ''}`}
+            onClick={() => setIsPlaying((v) => !v)}
+            aria-pressed={isPlaying}
+          >
+            {isPlaying ? '⏸ Pause' : '▶ Play'}
+          </button>
+          <button
+            type="button"
+            className="av-step-btn"
+            onClick={() => setAnimDirection((d) => (d === 1 ? -1 : 1))}
+            title="Reverse direction"
+          >
+            {animDirection === 1 ? '⏩ Forward' : '⏪ Reverse'}
+          </button>
+          <label className="av-anim-field">
+            Step
+            <select className="av-select-xs" value={animStepDays} onChange={(e) => setAnimStepDays(Number(e.target.value))}>
+              <option value={1}>1 day</option>
+              <option value={3}>3 days</option>
+              <option value={7}>1 week</option>
+              <option value={30}>1 month</option>
+              <option value={91}>3 months</option>
+            </select>
+          </label>
+          <label className="av-anim-field">
+            Speed
+            <select className="av-select-xs" value={animTickMs} onChange={(e) => setAnimTickMs(Number(e.target.value))}>
+              <option value={1200}>Slow</option>
+              <option value={600}>Normal</option>
+              <option value={300}>Fast</option>
+            </select>
+          </label>
+          <button type="button" className="av-step-btn" onClick={() => { setIsPlaying(false); goToday(); }}>
+            Today
+          </button>
+          <span className="av-anim-date mono">{formatDateDmy(targetDate)}</span>
+        </div>
+      )}
+
       <div className="av-pane-scroll">
         {tab === 'live' ? (
           <>
+            <AnimatedTransitWheel
+              natalChart={chart}
+              transitChart={report.transitChart}
+              lang={lang}
+              dateLabel={formatDateDmy(targetDate)}
+            />
             <div className="av-mini-banner">
               <strong>Sade Sati / Saturn:</strong> {lang === 'hi' ? sade.statusSummaryHi : sade.statusSummaryEn}
             </div>

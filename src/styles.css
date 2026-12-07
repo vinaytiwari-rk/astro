@@ -15734,3 +15734,34 @@ h1, h2, h3, h4, .serif-heading {
     border-color: #cbd5e1 !important;
   }
 }
+
+/* ---- F5 Live Gochar: animation controls + moving transit wheel ---- */
+.av-anim-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  background: var(--accent-soft, rgba(180, 83, 9, 0.08));
+  font-size: 10.5px;
+}
+.av-anim-field { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--text-muted, #64748b); }
+.av-anim-date { margin-left: auto; font-weight: 700; color: var(--text, #334155); }
+.av-anim-play.is-playing { background: #16a34a; color: #fff; border-color: #15803d; }
+
+.av-transit-wheel-wrap { display: flex; flex-direction: column; align-items: center; padding: 6px 0 8px; }
+.av-transit-wheel { width: 100%; max-width: 340px; height: auto; }
+.av-transit-wheel .atw-ring { fill: none; stroke: var(--border, #cbd5e1); stroke-width: 1; }
+.av-transit-wheel .atw-ring-faint { stroke-dasharray: 3 4; opacity: 0.6; }
+.av-transit-wheel .atw-sign { font-size: 10px; font-weight: 700; fill: var(--text-muted, #64748b); }
+.av-transit-wheel .atw-sign.is-lagna { fill: var(--accent, #b45309); }
+.av-transit-wheel .atw-label { font-size: 9px; font-weight: 700; fill: #fff; pointer-events: none; }
+.av-transit-wheel .atw-label-natal { fill: var(--text-muted, #64748b); font-size: 8px; }
+.av-transit-wheel .atw-center-title { font-size: 12px; font-weight: 700; fill: var(--text, #334155); }
+.av-transit-wheel .atw-center-date { font-size: 10px; fill: var(--text-muted, #64748b); }
+.av-transit-wheel .atw-planet { transition: transform 0.55s ease-in-out; }
+.av-transit-wheel-legend { display: flex; gap: 14px; font-size: 10px; color: var(--text-muted, #64748b); }
+.atw-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #b45309; margin-right: 3px; }
+.atw-dot-natal { background: transparent; border: 1.5px dashed #64748b; }
+@media (prefers-reduced-motion: reduce) { .av-transit-wheel .atw-planet { transition: none; } }
