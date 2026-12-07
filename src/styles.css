@@ -15765,3 +15765,7 @@ h1, h2, h3, h4, .serif-heading {
 .atw-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #b45309; margin-right: 3px; }
 .atw-dot-natal { background: transparent; border: 1.5px dashed #64748b; }
 @media (prefers-reduced-motion: reduce) { .av-transit-wheel .atw-planet { transition: none; } }
+
+/* ---- Sudarshana Chakra: smooth 3-ring rotation ---- */
+.av-sudarshana-ring { transition: transform 0.6s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .av-sudarshana-ring { transition: none; } }

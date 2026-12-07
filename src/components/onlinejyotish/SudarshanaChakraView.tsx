@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Compass, Sparkles, Clock, ChevronLeft, ChevronRight, Info } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Compass, Sparkles, Clock, ChevronLeft, ChevronRight, Info, Play, Pause } from 'lucide-react';
 import type { ChartData, CalcSettings } from '../../astro/types';
 import { computeSudarshanaChakra, type SudarshanaWheelResult } from '../../astro/advancedDashas';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -24,6 +24,15 @@ export const SudarshanaChakraView: React.FC<SudarshanaChakraViewProps> = ({
   const initialAge = Math.max(1, currentYear - birthYear + 1);
 
   const [selectedAge, setSelectedAge] = useState<number>(initialAge);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isPlaying) return undefined;
+    const id = window.setInterval(() => {
+      setSelectedAge((prev) => (prev >= 100 ? 1 : prev + 1));
+    }, 750);
+    return () => window.clearInterval(id);
+  }, [isPlaying]);
 
   const targetYear = birthYear + selectedAge - 1;
   const result: SudarshanaWheelResult = useMemo(() => {
@@ -103,6 +112,15 @@ export const SudarshanaChakraView: React.FC<SudarshanaChakraViewProps> = ({
           >
             {isHi ? 'अगला वर्ष' : 'Next Year'} <ChevronRight size={14} />
           </button>
+          <button
+            type="button"
+            className="oj-action-btn primary"
+            onClick={() => setIsPlaying((v) => !v)}
+            style={{ padding: '6px 12px' }}
+          >
+            {isPlaying ? <Pause size={14} /> : <Play size={14} />}
+            <span>{isPlaying ? (isHi ? 'रोकें' : 'Pause') : (isHi ? 'प्ले' : 'Play')}</span>
+          </button>
         </div>
 
         {/* Age Slider */}
@@ -136,32 +154,124 @@ export const SudarshanaChakraView: React.FC<SudarshanaChakraViewProps> = ({
 
           <div style={{ position: 'relative', maxWidth: '320px', width: '100%', margin: '0 auto', aspectRatio: '1/1' }}>
             <svg viewBox="0 0 320 320" style={{ width: '100%', height: '100%' }}>
-              {/* Outer Ring: Lagna */}
-              <circle cx="160" cy="160" r="145" fill="none" stroke="#b45309" strokeWidth="2.5" />
-              <circle cx="160" cy="160" r="105" fill="rgba(217, 119, 6, 0.04)" stroke="#d97706" strokeWidth="1.5" />
-              {/* Middle Ring: Moon */}
-              <circle cx="160" cy="160" r="70" fill="rgba(59, 130, 246, 0.04)" stroke="#2563eb" strokeWidth="1.5" />
-              {/* Center Ring: Sun / Soul */}
-              <circle cx="160" cy="160" r="35" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b" strokeWidth="1.5" />
+              {/* 12 o'clock Active Year Alignment Pointer */}
+              <polygon points="160,6 154,16 166,16" fill="#b45309" />
 
-              {/* Cross Spokes */}
-              <line x1="160" y1="15" x2="160" y2="305" stroke="rgba(217, 119, 6, 0.25)" strokeDasharray="3 3" />
-              <line x1="15" y1="160" x2="305" y2="160" stroke="rgba(217, 119, 6, 0.25)" strokeDasharray="3 3" />
+              {/* Outer Ring: Lagna (rotates smoothly by lagnaHouse) */}
+              <g
+                className="av-sudarshana-ring"
+                style={{
+                  transformOrigin: '160px 160px',
+                  transform: `rotate(${-((result.lagnaHouse - 1) * 30)}deg)`,
+                }}
+              >
+                <circle cx="160" cy="160" r="145" fill="none" stroke="#b45309" strokeWidth="2.5" />
+                <circle cx="160" cy="160" r="105" fill="rgba(217, 119, 6, 0.04)" stroke="#d97706" strokeWidth="1.5" />
+                {Array.from({ length: 12 }, (_, idx) => {
+                  const deg = idx * 30;
+                  const rad = ((deg - 90) * Math.PI) / 180;
+                  const x1 = 160 + 105 * Math.cos(rad);
+                  const y1 = 160 + 105 * Math.sin(rad);
+                  const x2 = 160 + 145 * Math.cos(rad);
+                  const y2 = 160 + 145 * Math.sin(rad);
+                  const tx = 160 + 125 * Math.cos(rad);
+                  const ty = 160 + 125 * Math.sin(rad);
+                  const isActive = idx + 1 === result.lagnaHouse;
+                  return (
+                    <g key={`l-${idx}`}>
+                      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(180, 83, 9, 0.28)" strokeWidth="1" />
+                      <text
+                        x={tx}
+                        y={ty}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fill={isActive ? '#b45309' : 'var(--text-muted, #64748b)'}
+                        fontSize={isActive ? '10.5' : '9'}
+                        fontWeight={isActive ? '800' : '600'}
+                        transform={`rotate(${deg}, ${tx}, ${ty})`}
+                      >
+                        L{idx + 1}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+
+              {/* Middle Ring: Moon (rotates smoothly by moonHouse) */}
+              <g
+                className="av-sudarshana-ring"
+                style={{
+                  transformOrigin: '160px 160px',
+                  transform: `rotate(${-((result.moonHouse - 1) * 30)}deg)`,
+                }}
+              >
+                <circle cx="160" cy="160" r="70" fill="rgba(59, 130, 246, 0.04)" stroke="#2563eb" strokeWidth="1.5" />
+                {Array.from({ length: 12 }, (_, idx) => {
+                  const deg = idx * 30;
+                  const rad = ((deg - 90) * Math.PI) / 180;
+                  const x1 = 160 + 70 * Math.cos(rad);
+                  const y1 = 160 + 70 * Math.sin(rad);
+                  const x2 = 160 + 105 * Math.cos(rad);
+                  const y2 = 160 + 105 * Math.sin(rad);
+                  const tx = 160 + 88 * Math.cos(rad);
+                  const ty = 160 + 88 * Math.sin(rad);
+                  const isActive = idx + 1 === result.moonHouse;
+                  return (
+                    <g key={`m-${idx}`}>
+                      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(37, 99, 235, 0.24)" strokeWidth="1" />
+                      <text
+                        x={tx}
+                        y={ty}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fill={isActive ? '#2563eb' : 'var(--text-muted, #64748b)'}
+                        fontSize={isActive ? '9.5' : '8'}
+                        fontWeight={isActive ? '800' : '600'}
+                        transform={`rotate(${deg}, ${tx}, ${ty})`}
+                      >
+                        M{idx + 1}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+
+              {/* Inner Ring: Sun / Soul (rotates smoothly by sunHouse) */}
+              <g
+                className="av-sudarshana-ring"
+                style={{
+                  transformOrigin: '160px 160px',
+                  transform: `rotate(${-((result.sunHouse - 1) * 30)}deg)`,
+                }}
+              >
+                <circle cx="160" cy="160" r="35" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b" strokeWidth="1.5" />
+                {Array.from({ length: 12 }, (_, idx) => {
+                  const deg = idx * 30;
+                  const rad = ((deg - 90) * Math.PI) / 180;
+                  const tx = 160 + 52 * Math.cos(rad);
+                  const ty = 160 + 52 * Math.sin(rad);
+                  const isActive = idx + 1 === result.sunHouse;
+                  return (
+                    <text
+                      key={`s-${idx}`}
+                      x={tx}
+                      y={ty}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fill={isActive ? '#d97706' : 'var(--text-muted, #64748b)'}
+                      fontSize={isActive ? '8.5' : '7.5'}
+                      fontWeight={isActive ? '800' : '600'}
+                      transform={`rotate(${deg}, ${tx}, ${ty})`}
+                    >
+                      S{idx + 1}
+                    </text>
+                  );
+                })}
+              </g>
 
               {/* Center Om Symbol & Age */}
               <text x="160" y="156" textAnchor="middle" fill="#b45309" fontSize="18" fontWeight="bold">ॐ</text>
               <text x="160" y="172" textAnchor="middle" fill="var(--text)" fontSize="11" fontWeight="bold">Age {selectedAge}</text>
-
-              {/* Labels for rings */}
-              <text x="160" y="32" textAnchor="middle" fill="#b45309" fontSize="11" fontWeight="700">
-                L: {result.lagnaSign} (H{result.lagnaHouse})
-              </text>
-              <text x="160" y="72" textAnchor="middle" fill="#2563eb" fontSize="10.5" fontWeight="700">
-                M: {result.moonSign} (H{result.moonHouse})
-              </text>
-              <text x="160" y="105" textAnchor="middle" fill="#d97706" fontSize="10" fontWeight="700">
-                S: {result.sunSign} (H{result.sunHouse})
-              </text>
             </svg>
           </div>
 
