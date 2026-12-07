@@ -60,22 +60,67 @@ describe('Roadmap Upgrades Suite', () => {
     expect(['high', 'moderate', 'stable']).toContain(report.severity);
   });
 
-  it('computes BaZi, Zi Wei Dou Shu, Ashtamangala Prashna, I Ching, and Flying Star', () => {
-    const bazi = computeBaZiChart(chart);
-    expect(bazi.pillars.length).toBe(4);
-    expect(bazi.dayMaster).toContain(bazi.dayMasterElement);
+  it('matches known BaZi reference chart (2000-01-01 12:00 UTC+0) and solar-term LiChun boundaries', () => {
+    // Reference: 2000-01-01 12:00 UTC at 0°E -> 己卯 丙子 戊午 戊午
+    const ref2000 = calculateChart(
+      {
+        id: 'bazi-ref-2000',
+        name: 'Ref 2000',
+        gender: 'male',
+        date: '2000-01-01',
+        time: '12:00:00',
+        city: 'Greenwich',
+        country: 'UK',
+        latitude: 51.48,
+        longitude: 0,
+        timezone: 'UTC',
+        utcOffsetMinutes: 0,
+      },
+      SETTINGS,
+    );
+    const bazi2000 = computeBaZiChart(ref2000);
+    const pillars2000 = bazi2000.pillars.map((p) => `${p.stemZh}${p.branchZh}`).join(' ');
+    expect(pillars2000).toBe('己卯 丙子 戊午 戊午');
+    expect(bazi2000.luckPillars.length).toBe(8);
+    expect(bazi2000.pillars[0].hiddenStems.length).toBeGreaterThan(0);
 
+    // 2024-02-04: LiChun occurs around 08:27 UTC (16:27 CST) -> before is Gui-Mao (癸卯), after is Jia-Chen (甲辰)
+    const beforeLiChun = calculateChart(
+      { ...SAMPLE_INPUT, date: '2024-02-04', time: '06:00:00', longitude: 120, timezone: 'UTC', utcOffsetMinutes: 480 },
+      SETTINGS,
+    );
+    const afterLiChun = calculateChart(
+      { ...SAMPLE_INPUT, date: '2024-02-04', time: '18:00:00', longitude: 120, timezone: 'UTC', utcOffsetMinutes: 480 },
+      SETTINGS,
+    );
+    expect(computeBaZiChart(beforeLiChun).pillars[0].stemZh + computeBaZiChart(beforeLiChun).pillars[0].branchZh).toBe('癸卯');
+    expect(computeBaZiChart(afterLiChun).pillars[0].stemZh + computeBaZiChart(afterLiChun).pillars[0].branchZh).toBe('甲辰');
+  });
+
+  it('computes Zi Wei Dou Shu with lunar calendar, NaYin bureau, and all 14 Major Stars', () => {
     const ziwei = computeZiWeiDouShu(chart);
     expect(ziwei.palaces.length).toBe(12);
-    expect(ziwei.palaces.some((p) => p.isLife)).toBe(true);
+    expect(ziwei.lunarMonth).toBeGreaterThanOrEqual(1);
+    expect(ziwei.lunarMonth).toBeLessThanOrEqual(12);
+    expect(ziwei.lunarDay).toBeGreaterThanOrEqual(1);
+    expect(ziwei.lunarDay).toBeLessThanOrEqual(30);
+    const totalMajorStars = ziwei.palaces.reduce((sum, p) => sum + p.majorStars.length, 0);
+    expect(totalMajorStars).toBe(14);
+  });
+
+  it('computes exact King Wen 64-hexagram I Ching lookup, Flying Star, and Ashtamangala Prashna', () => {
+    // 111/111 -> #1 Qian; 000/000 -> #2 Kun; Earth(000) over Heaven(111) -> #11 Tai; Water(010) over Fire(101) -> #63 Ji Ji
+    expect(computeIChingHexagram([7, 7, 7, 7, 7, 7]).hexagramNumber).toBe(1);
+    expect(computeIChingHexagram([8, 8, 8, 8, 8, 8]).hexagramNumber).toBe(2);
+    expect(computeIChingHexagram([7, 7, 7, 8, 8, 8]).hexagramNumber).toBe(11);
+    expect(computeIChingHexagram([7, 8, 7, 8, 7, 8]).hexagramNumber).toBe(63);
+
+    const changing = computeIChingHexagram([7, 8, 9, 6, 7, 8]);
+    expect(changing.changingLines).toEqual([3, 4]);
+    expect(changing.transformedHexagramNumber).not.toBeNull();
 
     const prashna = computeAshtamangalaPrashna([5, 8, 4]);
-    expect(prashna.arudhaSignIndex).toBeGreaterThanOrEqual(0);
-    expect(prashna.arudhaSignIndex).toBeLessThan(12);
-
-    const iching = computeIChingHexagram([7, 8, 9, 6, 7, 8]);
-    expect(iching.changingLines).toEqual([3, 4]);
-    expect(iching.hexagramNumber).toBeGreaterThan(0);
+    expect(prashna.arudhaSignIndex).toBe(4); // (17 - 1) % 12 = 4 (Leo)
 
     const fs = computeFengShuiFlyingStar('N', 9, 2026);
     expect(fs.grid.length).toBe(9);

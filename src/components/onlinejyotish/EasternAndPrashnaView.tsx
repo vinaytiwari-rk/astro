@@ -114,8 +114,20 @@ export const EasternAndPrashnaView: React.FC<EasternAndPrashnaViewProps> = ({
                 <div style={{ fontSize: '12px' }}>
                   {p.polarity} {p.stemElement} / {p.zodiacAnimal} ({p.branchElement})
                 </div>
+                <div className="muted" style={{ fontSize: '11px', marginTop: '4px' }}>
+                  {p.tenGodToDayMaster}
+                </div>
+                <div className="muted" style={{ fontSize: '11px', marginTop: '2px' }}>
+                  Hidden: {p.hiddenStems.join(', ')}
+                </div>
               </div>
             ))}
+          </div>
+          <div style={{ marginTop: '12px', fontSize: '12.5px' }}>
+            <strong>{isHi ? '10-वर्षीय महादशा (Luck Pillars / DaYun):' : '10-Year Luck Pillars (DaYun):'}</strong>{' '}
+            <span className="mono">
+              {bazi.luckPillars.map((lp) => `${lp.ageStart}y:${lp.stemZh}${lp.branchZh}`).join(' · ')}
+            </span>
           </div>
           <div style={{ marginTop: '12px', fontSize: '13px' }}>
             <strong>{isHi ? 'पंच तत्व संतुलन:' : 'Five Elements:'}</strong>{' '}
@@ -151,6 +163,11 @@ export const EasternAndPrashnaView: React.FC<EasternAndPrashnaViewProps> = ({
                     .filter(Boolean)
                     .join(' · ') || '—'}
                 </div>
+                {pal.majorStars.length > 0 && (
+                  <div style={{ fontSize: '11px', marginTop: '4px', fontWeight: 600 }}>
+                    {pal.majorStars.join(', ')}
+                  </div>
+                )}
               </div>
             ))}
           </div>
