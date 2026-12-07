@@ -15806,3 +15806,31 @@ h1, h2, h3, h4, .serif-heading {
   .av-dasha-progress-fill { transition: none; }
   .av-dasha-col-anim { animation: none; }
 }
+
+/* ---- I Ching, Ashtamangala & Tarot: cast & 3D card reveal ---- */
+@keyframes avHexLineIn {
+  from { opacity: 0; transform: scaleX(0.45); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+@keyframes avHexChangingGlow {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(197, 155, 39, 0)); }
+  50% { filter: drop-shadow(0 0 4px rgba(197, 155, 39, 0.75)); }
+}
+.av-hex-line { animation: avHexLineIn 0.25s ease-out both; transform-origin: left center; }
+.av-hex-line.is-changing { animation: avHexLineIn 0.25s ease-out both, avHexChangingGlow 2s ease-in-out infinite 0.4s; }
+
+@keyframes avOracleSettle {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.av-oracle-settle { animation: avOracleSettle 0.3s ease-out both; }
+
+@keyframes avTarotFlip {
+  from { opacity: 0; transform: perspective(700px) rotateY(75deg) scale(0.97); }
+  to { opacity: 1; transform: perspective(700px) rotateY(0deg) scale(1); }
+}
+.av-tarot-card-flip { animation: avTarotFlip 0.42s ease-out both; transform-style: preserve-3d; }
+
+@media (prefers-reduced-motion: reduce) {
+  .av-hex-line, .av-hex-line.is-changing, .av-oracle-settle, .av-tarot-card-flip { animation: none; }
+}

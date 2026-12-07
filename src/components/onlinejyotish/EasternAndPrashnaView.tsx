@@ -25,7 +25,9 @@ export const EasternAndPrashnaView: React.FC<EasternAndPrashnaViewProps> = ({
   const isHi = lang === 'hi';
   const [tab, setTab] = useState<EasternTabId>(initialTab);
   const [shells, setShells] = useState<[number, number, number]>([5, 8, 3]);
+  const [prashnaNonce, setPrashnaNonce] = useState<number>(0);
   const [ichingLines, setIchingLines] = useState<number[]>([7, 8, 7, 9, 8, 7]);
+  const [ichingNonce, setIchingNonce] = useState<number>(0);
   const [facing, setFacing] = useState<string>('N');
   const [period, setPeriod] = useState<number>(9);
 
@@ -46,6 +48,7 @@ export const EasternAndPrashnaView: React.FC<EasternAndPrashnaViewProps> = ({
   const castCowries = () => {
     const r = () => Math.floor(Math.random() * 12) + 1;
     setShells([r(), r(), r()]);
+    setPrashnaNonce((n) => n + 1);
   };
 
   const castIChingCoins = () => {
@@ -57,6 +60,7 @@ export const EasternAndPrashnaView: React.FC<EasternAndPrashnaViewProps> = ({
       return sum; // 6,7,8,9
     };
     setIchingLines([toss(), toss(), toss(), toss(), toss(), toss()]);
+    setIchingNonce((n) => n + 1);
   };
 
   return (
@@ -203,7 +207,11 @@ export const EasternAndPrashnaView: React.FC<EasternAndPrashnaViewProps> = ({
               </label>
             ))}
           </div>
-          <div style={{ marginTop: '14px', padding: '12px', borderRadius: '10px', background: 'var(--bg-subtle, #f8fafc)', border: '1px solid var(--border, #e2e8f0)' }}>
+          <div
+            key={`prashna-res-${prashnaNonce}`}
+            className="av-oracle-settle"
+            style={{ marginTop: '14px', padding: '12px', borderRadius: '10px', background: 'var(--bg-subtle, #f8fafc)', border: '1px solid var(--border, #e2e8f0)' }}
+          >
             <div style={{ fontSize: '15px', fontWeight: 800, color: '#b45309' }}>
               {isHi ? prashna.verdictHi : prashna.verdict} · Arudha: {prashna.arudhaSignName}
             </div>
@@ -222,12 +230,16 @@ export const EasternAndPrashnaView: React.FC<EasternAndPrashnaViewProps> = ({
             </button>
           </div>
           <div style={{ marginTop: '12px', display: 'grid', gridTemplateColumns: 'minmax(160px, 220px) 1fr', gap: '16px', alignItems: 'center' }}>
-            <div style={{ display: 'flex', flexDirection: 'column-reverse', gap: '6px', padding: '12px', borderRadius: '8px', background: 'var(--bg-subtle, #f8fafc)' }}>
+            <div key={`iching-lines-${ichingNonce}`} style={{ display: 'flex', flexDirection: 'column-reverse', gap: '6px', padding: '12px', borderRadius: '8px', background: 'var(--bg-subtle, #f8fafc)' }}>
               {iching.lines.map((line, idx) => {
                 const isYang = line === 7 || line === 9;
                 const isChanging = line === 6 || line === 9;
                 return (
-                  <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px' }}>
+                  <div
+                    key={idx}
+                    className={`av-hex-line ${isChanging ? 'is-changing' : ''}`}
+                    style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', animationDelay: `${idx * 65}ms` }}
+                  >
                     <span className="mono" style={{ width: '16px' }}>{idx + 1}</span>
                     {isYang ? (
                       <div style={{ flex: 1, height: '8px', background: isChanging ? '#c59b27' : '#334155', borderRadius: '2px' }} />

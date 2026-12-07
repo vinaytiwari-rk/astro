@@ -157,8 +157,14 @@ export const TarotOracleView: React.FC<TarotOracleViewProps> = ({ chart, lang })
               return (
                 <article
                   key={`${d.positionIndex}-${d.card.id}`}
-                  className="av-medini-card"
-                  style={{ margin: 0, borderTop: `4px solid ${color}`, display: 'grid', gap: 6 }}
+                  className="av-medini-card av-tarot-card-flip"
+                  style={{
+                    margin: 0,
+                    borderTop: `4px solid ${color}`,
+                    display: 'grid',
+                    gap: 6,
+                    animationDelay: `${d.positionIndex * 75}ms`,
+                  }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
                     <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color }}>
