@@ -102,7 +102,7 @@ export const ModeRouter: React.FC = () => {
   }, []);
 
   const switchScreen = useCallback(
-    (target: DualModeScreenState, targetHash?: string) => {
+    (target: DualModeScreenState) => {
       try {
         const currentHash = window.location.hash || '';
         if (screenState === 'personal' || screenState === 'world') {
@@ -114,11 +114,11 @@ export const ModeRouter: React.FC = () => {
         } else {
           savePreferredMode(target);
           setSavedMode(target);
-          const restoredHash = targetHash || loadModeRouteHash(target);
+          const restoredHash = loadModeRouteHash(target);
           if (target === 'world') {
             window.location.hash = restoredHash || 'medini/world-dashboard';
           } else if (target === 'vastu') {
-            window.location.hash = targetHash || 'vastu';
+            window.location.hash = 'vastu';
           } else if (restoredHash && !restoredHash.startsWith('medini')) {
             window.location.hash = restoredHash;
           } else if (currentHash.startsWith('#medini') || currentHash.startsWith('#vastu') || currentHash === '#mode-selector') {

@@ -17,7 +17,7 @@ interface AstrologyModeSelectorProps {
   currentSavedMode: AstrologyMode | null;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
-  onSelectMode: (mode: AstrologyMode, targetHash?: string) => void;
+  onSelectMode: (mode: AstrologyMode) => void;
 }
 
 export const AstrologyModeSelector: React.FC<AstrologyModeSelectorProps> = ({
@@ -212,57 +212,6 @@ export const AstrologyModeSelector: React.FC<AstrologyModeSelectorProps> = ({
             </button>
           </section>
         </div>
-
-        {/* QUICK SYSTEM LAUNCHER GRID (OPTION A UNIFIED ENTRY) */}
-        <section
-          aria-label={isHi ? 'त्वरित प्रणाली लॉन्चर' : 'Quick System Launcher'}
-          style={{
-            marginTop: '20px',
-            padding: '16px',
-            borderRadius: '14px',
-            border: '1px solid rgba(197, 155, 39, 0.25)',
-            background: 'rgba(197, 155, 39, 0.04)',
-          }}
-        >
-          <div style={{ fontSize: '12px', fontWeight: 800, letterSpacing: '0.06em', marginBottom: '10px', color: '#c59b27' }}>
-            {isHi ? 'त्वरित प्रणाली लॉन्चर (DIRECT SYSTEM LAUNCHER)' : 'DIRECT SYSTEM LAUNCHER'}
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '8px' }}>
-            {[
-              { labelEn: 'Personal Vedic & Kundli', labelHi: 'वैदिक कुंडली व वर्कस्टेशन', mode: 'personal' as const, hash: 'workstation' },
-              { labelEn: 'KP & Nadi System', labelHi: 'के.पी. व नाड़ी प्रणाली', mode: 'personal' as const, hash: 'kp-enterprise' },
-              { labelEn: 'Lal Kitab & Remedies', labelHi: 'लाल किताब व उपाय', mode: 'personal' as const, hash: 'lal-kitab' },
-              { labelEn: 'Medical Astrology', labelHi: 'चिकित्सा ज्योतिष', mode: 'personal' as const, hash: 'medical-astrology' },
-              { labelEn: 'Numerology & Palmistry', labelHi: 'अंक ज्योतिष व हस्तरेखा', mode: 'personal' as const, hash: 'numerology' },
-              { labelEn: 'BaZi · Zi Wei · I Ching · Prashna', labelHi: 'बाज़ी · आई चिंग · अष्टमंगल प्रश्न', mode: 'personal' as const, hash: 'eastern-prashna' },
-              { labelEn: 'Astro Vastu & 78 Tarot', labelHi: 'एस्ट्रो-वास्तु व 78 टैरो', mode: 'vastu' as const, hash: 'vastu' },
-              { labelEn: 'AV Medini (Mundane)', labelHi: 'एवी मेदिनी (विश्व)', mode: 'world' as const, hash: 'medini/world-dashboard' },
-            ].map((tile) => (
-              <button
-                key={tile.hash}
-                type="button"
-                onClick={() => onSelectMode(tile.mode, tile.hash)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '10px 12px',
-                  borderRadius: '10px',
-                  border: '1px solid var(--border, rgba(148,163,184,0.3))',
-                  background: 'var(--bg-card, rgba(255,255,255,0.04))',
-                  color: 'inherit',
-                  cursor: 'pointer',
-                  fontSize: '12.5px',
-                  fontWeight: 700,
-                  textAlign: 'left',
-                }}
-              >
-                <span>{isHi ? tile.labelHi : tile.labelEn}</span>
-                <ArrowRight size={14} />
-              </button>
-            ))}
-          </div>
-        </section>
 
         <footer className="av-mode-selector-footer">
           <ShieldCheck size={15} />

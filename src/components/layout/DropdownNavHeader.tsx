@@ -737,6 +737,10 @@ export const DropdownNavHeader: React.FC<DropdownNavHeaderProps> = ({
                     <strong>{isHi ? 'ह्यूमन डिज़ाइन व ९ चक्र' : 'Human Design & 9 Centers'}</strong>
                     <span className="oj-dd-sub">{isHi ? '६४ आई-चिंग द्वार, आंतरिक सत्ता व बॉडीग्राफ़' : '64 I-Ching Gates & BodyGraph'}</span>
                   </button>
+                  <button type="button" onClick={() => handleLinkClick('eastern-prashna')}>
+                    <strong>{isHi ? 'बाज़ी · ज़ि वेई · आई चिंग · फ्लाइंग स्टार · अष्टमंगल प्रश्न' : 'BaZi · Zi Wei · I Ching · Flying Star · Prashna'}</strong>
+                    <span className="oj-dd-sub">{isHi ? 'चार स्तंभ, 64 हेक्साग्राम, फेंग शुई व कौड़ी प्रश्न' : 'Four Pillars, 12 Palaces, 64 Hexagrams & Cowrie Oracle'}</span>
+                  </button>
                   <button type="button" onClick={() => handleLinkClick('astrocartography')}>
                     <strong>{isHi ? 'एस्ट्रोकार्टोग्राफी (विश्व मानचित्र)' : 'Astrocartography (World Lines)'}</strong>
                     <span className="oj-dd-sub">{isHi ? '१२०+ वैश्विक महानगर, MC/IC/AC रेखाएं' : '120+ Global Cities & Power Lines'}</span>
