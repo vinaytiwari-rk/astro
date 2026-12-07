@@ -15847,3 +15847,17 @@ h1, h2, h3, h4, .serif-heading {
   .av-vastu-needle, .av-vastu-wedge { transition: none; }
   .av-vastu-wedge.is-selected { animation: none; }
 }
+
+/* ---- AV Medini World Map: event timeline beacon pulse ---- */
+@keyframes avMediniEventPulse {
+  0%, 100% { stroke-opacity: 0.95; transform: scale(1); }
+  50% { stroke-opacity: 0.25; transform: scale(1.25); }
+}
+.av-medini-event-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: avMediniEventPulse 1.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-medini-event-pulse { animation: none; }
+}

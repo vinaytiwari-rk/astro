@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Crosshair, Focus, Maximize2, Search, X, ZoomIn, ZoomOut } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Crosshair, Focus, Maximize2, Pause, Play, Search, X, ZoomIn, ZoomOut } from 'lucide-react';
 import {
   MEDINI_CONTINENTS,
   MEDINI_COUNTRIES,
@@ -42,6 +42,24 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
   const [geoSearchQuery, setGeoSearchQuery] = useState<string>('');
   const [searchPin, setSearchPin] = useState<MediniGeoSearchHit | null>(null);
   const [mapLayer, setMapLayer] = useState<'rashi' | 'nakshatra' | 'events' | 'koorma'>('rashi');
+  const [isTimelinePlaying, setIsTimelinePlaying] = useState<boolean>(false);
+  const [timelineIdx, setTimelineIdx] = useState<number>(0);
+
+  const geoEvents = useMemo(
+    () =>
+      CURATED_HISTORICAL_EVENT_SEEDS.filter(
+        (ev) => typeof ev.latitude === 'number' && typeof ev.longitude === 'number',
+      ).sort((a, b) => a.eventStartUtc.localeCompare(b.eventStartUtc)),
+    [],
+  );
+
+  useEffect(() => {
+    if (!isTimelinePlaying || mapLayer !== 'events' || geoEvents.length === 0) return undefined;
+    const id = window.setInterval(() => {
+      setTimelineIdx((prev) => (prev + 1) % geoEvents.length);
+    }, 850);
+    return () => window.clearInterval(id);
+  }, [isTimelinePlaying, mapLayer, geoEvents.length]);
 
   const RASHI_LAYER_COLORS = ['#991b1b', '#065f46', '#1e40af', '#0f766e', '#9a3412', '#166534', '#3730a3', '#831843', '#92400e', '#115e59', '#1d4ed8', '#0e7490'];
 
@@ -345,6 +363,48 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
         )}
       </div>
 
+      {mapLayer === 'events' && geoEvents.length > 0 && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '8px',
+            padding: '6px 10px',
+            marginBottom: '6px',
+            borderRadius: '8px',
+            background: 'rgba(15, 23, 42, 0.06)',
+            border: '1px solid rgba(249, 115, 22, 0.35)',
+            fontSize: '12px',
+          }}
+        >
+          <button
+            type="button"
+            className="av-medini-btn-secondary"
+            style={{ padding: '4px 10px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+            onClick={() => setIsTimelinePlaying((v) => !v)}
+          >
+            {isTimelinePlaying ? <Pause size={13} /> : <Play size={13} />}
+            <span>{isTimelinePlaying ? (isHi ? 'रोकें' : 'Pause') : (isHi ? 'प्ले' : 'Play')}</span>
+          </button>
+          <input
+            type="range"
+            min={0}
+            max={geoEvents.length - 1}
+            value={timelineIdx}
+            onChange={(e) => {
+              setIsTimelinePlaying(false);
+              setTimelineIdx(Number(e.target.value));
+            }}
+            style={{ flex: 1, minWidth: '140px', accentColor: '#f97316' }}
+            aria-label={isHi ? 'घटना समयरेखा' : 'Events Timeline'}
+          />
+          <span className="mono" style={{ fontWeight: 700, color: '#ea580c' }}>
+            {geoEvents[timelineIdx]?.eventStartUtc.slice(0, 10)} · {geoEvents[timelineIdx]?.title}
+          </span>
+        </div>
+      )}
+
       <svg
         viewBox={`${activeViewBox.x.toFixed(1)} ${activeViewBox.y.toFixed(1)} ${activeViewBox.w.toFixed(1)} ${activeViewBox.h.toFixed(1)}`}
         className="av-medini-world-svg"
@@ -459,26 +519,39 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
         </g>
 
         {/* Events Layer Markers */}
-        {mapLayer === 'events' && CURATED_HISTORICAL_EVENT_SEEDS
-          .filter((ev) => typeof ev.latitude === 'number' && typeof ev.longitude === 'number')
-          .map((ev, eIdx) => {
+        {mapLayer === 'events' && geoEvents.map((ev, eIdx) => {
             const pt = projectLonLatToSvg(ev.latitude!, ev.longitude!);
+            const isActiveEv = eIdx === timelineIdx;
             return (
-              <circle
-                key={`ev-dot-${eIdx}`}
-                cx={pt.x}
-                cy={pt.y}
-                r={3.2 * pinScale}
-                fill="#f97316"
-                stroke="#ffffff"
-                strokeWidth={0.7 * pinScale}
-                style={{ cursor: 'pointer' }}
-                onClick={() => {
-                  if (ev.countryId) onSelectCountry(ev.countryId);
-                }}
-              >
-                <title>{`${ev.eventStartUtc.slice(0, 10)}: ${ev.title} (${ev.countryId})`}</title>
-              </circle>
+              <g key={`ev-dot-${eIdx}`}>
+                {isActiveEv && (
+                  <circle
+                    className="av-medini-event-pulse"
+                    cx={pt.x}
+                    cy={pt.y}
+                    r={7.5 * pinScale}
+                    fill="none"
+                    stroke="#f97316"
+                    strokeWidth={1.2 * pinScale}
+                  />
+                )}
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r={(isActiveEv ? 4.8 : 3.0) * pinScale}
+                  fill={isActiveEv ? '#ea580c' : '#f97316'}
+                  stroke="#ffffff"
+                  strokeWidth={0.7 * pinScale}
+                  opacity={isActiveEv ? 1 : 0.72}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    setTimelineIdx(eIdx);
+                    if (ev.countryId) onSelectCountry(ev.countryId);
+                  }}
+                >
+                  <title>{`${ev.eventStartUtc.slice(0, 10)}: ${ev.title} (${ev.countryId})`}</title>
+                </circle>
+              </g>
             );
           })}
 
