@@ -1,14 +1,14 @@
 {
-  "version": "2.10.2",
-  "buildCode": 43,
+  "version": "2.10.3",
+  "buildCode": 44,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-07",
-  "title": "AV Astro Vibe v2.10.2",
+  "title": "AV Astro Vibe v2.10.3",
   "notes": [
-    "Fixed stale dynamic chunk import crash (error loading dynamically imported module) with automatic cache-busted reload via lazyWithRetry & ViewErrorBoundary recovery",
-    "Added strict Cache-Control: no-cache headers for index.html & app-version.json and excluded /assets/ from Vercel SPA fallback rewrites",
-    "Includes Astro-Tarot Cards (78) inside Astro Vastu Shastra, Mobile Political RSS fix & 16-Zone Vastu Suite"
+    "Security hardening: Removed client-side Vastu admin password & moved admin verification to server-side /api/vastu/admin with crypto.timingSafeEqual",
+    "Android security & privacy: Set allowBackup=false, scoped FileProvider to updates/, enforced HTTPS + allowlisted hosts on APK self-updater, and required release keystore in CI",
+    "Performance & API hardening: Isolated 27 MB celebrity chunk from startup bundle and added Edge Cache-Control + timingSafeEqual to Medini APIs"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.10.2/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.10.2"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.10.3/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.10.3"
 }

@@ -1,4 +1,5 @@
 import type { VastuZoneId } from './astroVastuEngine';
+import { resolveMediniApiUrl } from '../medini/mediniApiBase';
 
 export type VastuGalleryCategory = 'painting' | 'yantra' | 'crystal';
 
@@ -29,24 +30,32 @@ export const VASTU_STORE_CONTACT = {
 
 const GALLERY_STORAGE_KEY = 'av_vastu_paintings_gallery_v1';
 const ADMIN_SESSION_KEY = 'av_vastu_admin_session_v1';
+const ADMIN_SESSION_VALUE = 'authorized';
 
-// Admin credentials check (User ID: astroashu)
-const EXPECTED_USER_ID = 'astroashu';
-const EXPECTED_PASS_B64 = 'QXN0cm9hc2h1QDMwMDc=';
-
-export function verifyVastuAdminCredentials(userId: string, password: string): boolean {
+export async function verifyVastuAdminRemote(
+  userId: string,
+  password: string,
+): Promise<{ authorized: boolean; error?: string }> {
   const cleanUser = userId.trim().toLowerCase();
-  if (cleanUser !== EXPECTED_USER_ID) return false;
+  if (!cleanUser || !password) {
+    return { authorized: false, error: 'User ID and password are required.' };
+  }
   try {
-    return btoa(password) === EXPECTED_PASS_B64;
+    const res = await fetch(resolveMediniApiUrl('/api/vastu/admin'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ userId: cleanUser, password }),
+    });
+    const json = (await res.json()) as { authorized?: boolean; error?: string };
+    return { authorized: Boolean(res.ok && json?.authorized), error: json?.error };
   } catch {
-    return false;
+    return { authorized: false, error: 'Unable to reach admin verification server.' };
   }
 }
 
 export function isVastuAdminLoggedIn(): boolean {
   try {
-    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(ADMIN_SESSION_KEY) === EXPECTED_USER_ID;
+    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(ADMIN_SESSION_KEY) === ADMIN_SESSION_VALUE;
   } catch {
     return false;
   }
@@ -56,7 +65,7 @@ export function setVastuAdminSession(loggedIn: boolean): void {
   try {
     if (typeof sessionStorage === 'undefined') return;
     if (loggedIn) {
-      sessionStorage.setItem(ADMIN_SESSION_KEY, EXPECTED_USER_ID);
+      sessionStorage.setItem(ADMIN_SESSION_KEY, ADMIN_SESSION_VALUE);
     } else {
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
     }

@@ -26,9 +26,6 @@ export default defineConfig({
           if (id.includes('city-timezones') || id.includes('indianDistricts')) {
             return 'atlas-cities-data';
           }
-          if (id.includes('celebrityTwins')) {
-            return 'celebrity-twins-data';
-          }
           if (id.includes('node_modules/lucide-react')) {
             return 'vendor-icons';
           }

@@ -30,6 +30,10 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -66,12 +70,28 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private static final Set<String> ALLOWED_UPDATE_HOSTS = new HashSet<>(Arrays.asList(
+        "github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "astrovibeav.vercel.app"
+    ));
+
+    private static boolean isAllowedUpdateUrl(URL url) {
+        if (url == null || !"https".equalsIgnoreCase(url.getProtocol())) return false;
+        String host = url.getHost();
+        if (host == null) return false;
+        String lower = host.toLowerCase();
+        return ALLOWED_UPDATE_HOSTS.contains(lower) || lower.endsWith(".githubusercontent.com");
+    }
+
     private void dispatchProgressEvent(String status, int percent, String message) {
         new Handler(Looper.getMainLooper()).post(() -> {
             if (getBridge() == null || getBridge().getWebView() == null) return;
-            String safeMsg = message == null ? "" : message.replace("'", "\\'");
-            String js = "window.dispatchEvent(new CustomEvent('av-apk-progress',{detail:{status:'"
-                + status + "',percent:" + percent + ",message:'" + safeMsg + "'}}));";
+            String safeStatus = JSONObject.quote(status == null ? "error" : status);
+            String safeMsg = JSONObject.quote(message == null ? "" : message);
+            String js = "window.dispatchEvent(new CustomEvent('av-apk-progress',{detail:{status:"
+                + safeStatus + ",percent:" + percent + ",message:" + safeMsg + "}}));";
             getBridge().getWebView().evaluateJavascript(js, null);
         });
     }
@@ -163,6 +183,10 @@ public class MainActivity extends BridgeActivity {
                     int hops = 0;
                     while (hops < 6) {
                         URL url = new URL(currentUrl);
+                        if (!isAllowedUpdateUrl(url)) {
+                            dispatchProgressEvent("error", 0, "Blocked untrusted update host or non-HTTPS URL");
+                            return;
+                        }
                         conn = (HttpURLConnection) url.openConnection();
                         conn.setInstanceFollowRedirects(false);
                         conn.setConnectTimeout(15000);

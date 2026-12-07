@@ -1,4 +1,4 @@
-import { setMediniCorsHeaders } from './_db.js';
+import { setMediniCorsHeaders, setMediniEdgeCacheHeaders } from './_db.js';
 
 const HORIZONS_COMMAND_IDS = {
   Sun: '10',
@@ -14,6 +14,7 @@ export default async function handler(req, res) {
   setMediniCorsHeaders(res);
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+  setMediniEdgeCacheHeaders(res, 3600);
 
   const body = String(req.query?.body || 'Sun');
   const utc = String(req.query?.utc || new Date().toISOString());

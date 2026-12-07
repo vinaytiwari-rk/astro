@@ -10,7 +10,7 @@ import {
   upsertVastuPainting,
   VASTU_PAINTING_PURPOSES,
   VASTU_STORE_CONTACT,
-  verifyVastuAdminCredentials,
+  verifyVastuAdminRemote,
   type VastuGalleryCategory,
   type VastuPaintingRecord,
 } from './vastuGalleryStore';
@@ -49,16 +49,17 @@ export const VastuPaintingsGallery: React.FC<VastuPaintingsGalleryProps> = ({ is
     });
   }, [paintings, categoryFilter, purposeFilter]);
 
-  const handleAdminLogin = (e: React.FormEvent) => {
+  const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (verifyVastuAdminCredentials(loginUserId, loginPassword)) {
+    const result = await verifyVastuAdminRemote(loginUserId, loginPassword);
+    if (result.authorized) {
       setVastuAdminSession(true);
       setIsAdmin(true);
       setShowLogin(false);
       setLoginError('');
       setLoginPassword('');
     } else {
-      setLoginError(isHi ? 'अमान्य एडमिन यूज़र आईडी या पासवर्ड।' : 'Invalid Admin User ID or Password.');
+      setLoginError(result.error || (isHi ? 'अमान्य एडमिन यूज़र आईडी या पासवर्ड।' : 'Invalid Admin User ID or Password.'));
     }
   };
 

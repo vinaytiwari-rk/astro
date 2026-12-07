@@ -1,4 +1,4 @@
-import { setMediniCorsHeaders } from './_db.js';
+import { setMediniCorsHeaders, setMediniEdgeCacheHeaders } from './_db.js';
 
 const ALLOWLISTED_RSS_FEEDS = {
   usgs_atom: {
@@ -352,6 +352,7 @@ export default async function handler(req, res) {
   const provider = typeof req.query?.provider === 'string' ? req.query.provider.toLowerCase() : '';
 
   if (!provider) {
+    setMediniEdgeCacheHeaders(res, 300);
     res.status(200).json({
       checkedAtUtc: new Date().toISOString(),
       providers: {
@@ -464,6 +465,7 @@ export default async function handler(req, res) {
       provider === 'rss'
         ? { feedId: String(req.query?.feed || 'ndma_sachet').toLowerCase(), items: parseRssOrAtomXml(await upstream.text(), String(req.query?.feed || 'ndma_sachet').toLowerCase()) }
         : await upstream.json();
+    setMediniEdgeCacheHeaders(res, 300);
     res.status(200).json({
       availability: 'active_public_api',
       provider,

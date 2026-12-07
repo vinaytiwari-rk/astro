@@ -31,10 +31,13 @@ jobs:
       - name: Configure persistent Android signing keystore
         shell: bash
         run: |
-          if [ -n "${{ secrets.AV_KEYSTORE_BASE64 }}" ]; then
-            echo "${{ secrets.AV_KEYSTORE_BASE64 }}" | base64 --decode > android/app/av-release.jks
-            echo "AV_KEYSTORE_PATH=av-release.jks" >> $GITHUB_ENV
+          if [ -z "${{ secrets.AV_KEYSTORE_BASE64 }}" ]; then
+            echo "::error::AV_KEYSTORE_BASE64 secret is required for release signing."
+            exit 1
           fi
+          echo "${{ secrets.AV_KEYSTORE_BASE64 }}" | base64 --decode > android/app/av-release.jks
+          test -s android/app/av-release.jks
+          echo "AV_KEYSTORE_PATH=av-release.jks" >> $GITHUB_ENV
 
       - name: Build Android APK
         env:

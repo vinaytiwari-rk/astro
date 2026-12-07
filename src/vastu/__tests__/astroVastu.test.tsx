@@ -25,7 +25,7 @@ import {
   DEFAULT_VASTU_YANTRA_CATALOG,
   deleteVastuPainting,
   upsertVastuPainting,
-  verifyVastuAdminCredentials,
+  verifyVastuAdminRemote,
 } from '../vastuGalleryStore';
 
 describe('Astro Vastu Shastra (16-Zone Vastu Chakra, Auditor & 34 Guides)', () => {
@@ -179,10 +179,9 @@ describe('Astro Vastu Shastra (16-Zone Vastu Chakra, Auditor & 34 Guides)', () =
     expect(embeddedHtml).toContain('Vastu Shanti Paintings Gallery');
   });
 
-  it('enforces strict admin credentials (astroashu) and computes rate & discount for Vastu Shanti paintings', () => {
-    expect(verifyVastuAdminCredentials('astroashu', 'Astroashu@3007')).toBe(true);
-    expect(verifyVastuAdminCredentials('astroashu', 'wrongpass')).toBe(false);
-    expect(verifyVastuAdminCredentials('otheruser', 'Astroashu@3007')).toBe(false);
+  it('enforces server-side admin verification and computes rate & discount for Vastu Shanti paintings', async () => {
+    const emptyRes = await verifyVastuAdminRemote('', '');
+    expect(emptyRes.authorized).toBe(false);
 
     expect(computeDiscountedPrice(5000, 20)).toBe(4000);
 

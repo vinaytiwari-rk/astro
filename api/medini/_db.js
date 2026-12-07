@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+
 // Shared Vercel Serverless / Node PostgreSQL helper for AV Medini.
 // Operates strictly on the `medini` schema when DATABASE_URL is configured,
 // and signals clean `fallback_offline` status when no Postgres URL is present.
@@ -19,6 +21,11 @@ export function setMediniCorsHeaders(res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Medini-Admin-Token');
 }
 
+export function setMediniEdgeCacheHeaders(res, maxAgeSeconds = 300) {
+  const safeMaxAge = Math.max(30, Math.min(86400, Math.round(maxAgeSeconds)));
+  res.setHeader('Cache-Control', `public, s-maxage=${safeMaxAge}, stale-while-revalidate=${safeMaxAge * 2}`);
+}
+
 export function verifyMediniWriteAuthorization(req) {
   const { adminToken, hasAdminToken } = getMediniDatabaseConfig();
   if (!hasAdminToken) {
@@ -33,7 +40,10 @@ export function verifyMediniWriteAuthorization(req) {
     (typeof req.headers?.authorization === 'string' && req.headers.authorization.startsWith('Bearer ')
       ? req.headers.authorization.slice(7).trim()
       : '');
-  if (!headerToken || headerToken !== adminToken) {
+  const a = Buffer.from(String(headerToken || ''), 'utf8');
+  const b = Buffer.from(String(adminToken || ''), 'utf8');
+  const isMatch = a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b);
+  if (!isMatch) {
     return {
       authorized: false,
       status: 401,
