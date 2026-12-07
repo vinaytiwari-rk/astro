@@ -475,8 +475,6 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 ])}
 
                 {renderAccordionSection('tool_verify', isHi ? 'गणना सत्यापन, बैकअप व उपकरण' : 'Calculation Verification & Tools', [
-                  { label: isHi ? 'आज आपके लिए + .ics कैलेंडर + दैनिक अलर्ट' : 'Today for You + .ics Calendar + Daily Alerts', highlight: true, onClick: () => onNavigate('home') },
-                  { label: isHi ? 'बाज़ी · ज़ि वेई · आई चिंग · फ्लाइंग स्टार · अष्टमंगल प्रश्न' : 'BaZi · Zi Wei · I Ching · Flying Star · Prashna', highlight: true, onClick: () => onNavigate('eastern-prashna') },
                   { label: isHi ? 'खगोलीय व गणितीय गणना सत्यापन केंद्र' : 'Astro Calculation Audit Center', highlight: true, onClick: () => onNavigate('calculation-audit') },
                   { label: isHi ? 'दैनिक व साप्ताहिक लाइव राशिफल फ़ीड' : 'Live Daily & Weekly Horoscope Feed', onClick: () => onNavigate('rashifal') },
                   { label: isHi ? 'शिशु नामकरण व नामाक्षर' : 'Newborn Baby Names & Nakshatra', onClick: () => onNavigate('baby-names') },
