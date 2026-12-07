@@ -71,6 +71,7 @@ export const PortalMegaNav: React.FC<PortalMegaNavProps> = ({
         { labelEn: 'Zodiac Signs', labelHi: '12 राशियाँ', action: () => onNavigate('hub', 'reference', 'signs') },
         { labelEn: 'Love & Marriage Synastry', labelHi: 'दांपत्य एवं काम सुख', action: () => onNavigate('branches', 'intimacy') },
         { labelEn: 'Chinese Horoscope', labelHi: 'चाइनीज राशिफल', action: () => onNavigate('hub', 'chinese') },
+        { labelEn: 'BaZi · Zi Wei · I Ching · Flying Star', labelHi: 'बाज़ी · ज़ि वेई · आई चिंग · फ्लाइंग स्टार', action: () => onNavigate('tools', 'eastern-prashna') },
       ],
     },
     {

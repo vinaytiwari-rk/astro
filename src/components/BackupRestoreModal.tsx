@@ -12,6 +12,11 @@ import {
   type BackupConflictStrategy,
   type BackupPreviewSummary,
 } from '../utils/backupRestore';
+import {
+  exportProfilesToCsv,
+  parseCsvBirthProfiles,
+  parseJhdChart,
+} from '../utils/chartImporters';
 
 interface BackupRestoreModalProps {
   open: boolean;
@@ -61,6 +66,55 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
       isHi
         ? `स्थानीय बैकअप फ़ाइल निर्यात हो गई (${profiles.length} कुंडलियाँ सहेजी गईं)।`
         : `Local JSON backup exported (${profiles.length} saved profiles included).`
+    );
+  };
+
+  const handleExportCsv = () => {
+    const csv = exportProfilesToCsv(profiles);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `av-astro-profiles-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setStatusMessage(
+      isHi ? `CSV निर्यात पूर्ण (${profiles.length} कुंडलियाँ)।` : `CSV exported (${profiles.length} profiles).`,
+    );
+  };
+
+  const handleJhdOrCsvImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    const imported: BirthInput[] = [];
+    for (const file of files) {
+      const text = await file.text();
+      if (file.name.toLowerCase().endsWith('.jhd')) {
+        const parsed = parseJhdChart(text, file.name);
+        if (parsed) imported.push(parsed);
+      } else {
+        const { profiles: csvList } = parseCsvBirthProfiles(text);
+        imported.push(...csvList);
+      }
+    }
+    if (imported.length === 0) {
+      setStatusMessage(isHi ? 'कोई मान्य .jhd या .csv कुंडली नहीं मिली।' : 'No valid .jhd or .csv charts found.');
+      return;
+    }
+    const merged = [...profiles, ...imported];
+    onRestoreComplete({
+      profiles: merged,
+      activeId: imported[0].id,
+      settings,
+      theme,
+      language: lang,
+    });
+    setStatusMessage(
+      isHi
+        ? `${imported.length} JHora (.jhd) / CSV कुंडलियाँ सफलतापूर्वक आयात की गईं।`
+        : `Imported ${imported.length} JHora (.jhd) / CSV chart(s) and activated ${imported[0].name}.`,
     );
   };
 
@@ -147,10 +201,35 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
                   : `${profiles.length} saved Kundli profiles, preferences & research diaries`}
               </div>
             </div>
-            <button type="button" className="btn btn-primary btn-sm" onClick={handleExport}>
-              <Download size={14} />
-              <span>{isHi ? 'JSON बैकअप डाउनलोड' : 'Export JSON'}</span>
-            </button>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleExport}>
+                <Download size={14} />
+                <span>{isHi ? 'JSON बैकअप' : 'Export JSON'}</span>
+              </button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={handleExportCsv}>
+                <Download size={14} />
+                <span>{isHi ? 'CSV निर्यात' : 'Export CSV'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div
+            style={{
+              padding: '12px',
+              borderRadius: '10px',
+              border: '1px solid var(--border)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+            }}
+          >
+            <label className="field" style={{ margin: 0 }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}>
+                <Upload size={14} />
+                {isHi ? 'JHora (.jhd) या बल्क CSV आयात करें' : 'Import JHora (.jhd) or Bulk CSV Charts'}
+              </span>
+              <input type="file" accept=".jhd,.csv,text/csv,text/plain" multiple onChange={handleJhdOrCsvImport} />
+            </label>
           </div>
 
           <div

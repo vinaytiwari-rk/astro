@@ -9,7 +9,15 @@
 
 import type { ChartData, NineGrahaId } from './types';
 import { SIGNS } from './constants';
-import { EXTENDED_CELEBRITY_DATABASE } from './celebrityDatabase1000';
+
+/**
+ * Dynamically loads the 10,000+ extended celebrity databank on demand so the
+ * 27 MB dataset is never bundled into the main or workstation startup chunks.
+ */
+export async function loadExtendedCelebrityDatabase(): Promise<CelebrityProfile[]> {
+  const mod = await import('./celebrityDatabase1000');
+  return mod.EXTENDED_CELEBRITY_DATABASE;
+}
 
 export type CelebrityCategory =
   | 'spiritual'
@@ -2020,10 +2028,12 @@ export const CELEBRITY_DATABASE: CelebrityProfile[] = [
     quoteEn: 'The path from dreams to success does exist. May you have the vision to find it.',
     quoteHi: 'सपनों से सफलता तक जाने का मार्ग वास्तव में मौजूद है; बस उसे खोजने की दृष्टि चाहिए।',
   },
-  ...EXTENDED_CELEBRITY_DATABASE,
 ];
 
-export function findCelebrityTwins(chart: ChartData): CelebrityTwinMatch[] {
+export function findCelebrityTwins(
+  chart: ChartData,
+  extraProfiles: CelebrityProfile[] = []
+): CelebrityTwinMatch[] {
   const ascIdx = chart.ascendant.signIndex;
   const moon = chart.planets.find((p) => p.id === 'Moon');
   const sun = chart.planets.find((p) => p.id === 'Sun');
@@ -2088,8 +2098,9 @@ export function findCelebrityTwins(chart: ChartData): CelebrityTwinMatch[] {
   nativeYogas.push('Raja Yoga');
 
   const matches: CelebrityTwinMatch[] = [];
+  const pool = extraProfiles.length > 0 ? [...CELEBRITY_DATABASE, ...extraProfiles] : CELEBRITY_DATABASE;
 
-  for (const celeb of CELEBRITY_DATABASE) {
+  for (const celeb of pool) {
     let score = 25; // Base compatibility
 
     // 1. Lagna Match (Primary Ascendant Matrix)

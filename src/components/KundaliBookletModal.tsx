@@ -31,6 +31,7 @@ import { ParamayusLockBanner } from './ParamayusLockBanner';
 import { ParasharaBookletFolios } from './ParasharaBookletFolios';
 import { VedicChartSvg } from './VedicChartSvg';
 import { PatrikaBookFullPrintEdition } from './predictions/PatrikaBookContent';
+import { loadAstrologerBrand, saveAstrologerBrand } from '../utils/dailyAlertsAndCache';
 import { triggerAppPrint } from '../utils/printHelper';
 
 interface KundaliBookletModalProps {
@@ -68,6 +69,16 @@ export const KundaliBookletModal: React.FC<KundaliBookletModalProps> = ({
       return '';
     }
   });
+
+  const [studioBrand, setStudioBrand] = useState(() => loadAstrologerBrand());
+
+  const handleUpdateBrand = (field: 'studioName' | 'tagline', val: string) => {
+    setStudioBrand((prev) => {
+      const next = { ...prev, [field]: val };
+      saveAstrologerBrand(next);
+      return next;
+    });
+  };
 
   const handleSaveFooter = (val: string) => {
     setAstrologerFooter(val);
@@ -322,6 +333,22 @@ export const KundaliBookletModal: React.FC<KundaliBookletModalProps> = ({
           <input
             type="text"
             className="av-input-xs"
+            style={{ minWidth: '170px' }}
+            placeholder={isHi ? 'ब्रांड / स्टूडियो नाम...' : 'Studio / Brand Name...'}
+            value={studioBrand.studioName}
+            onChange={(e) => handleUpdateBrand('studioName', e.target.value)}
+          />
+          <input
+            type="text"
+            className="av-input-xs"
+            style={{ minWidth: '170px' }}
+            placeholder={isHi ? 'टैगलाइन...' : 'Studio Tagline...'}
+            value={studioBrand.tagline}
+            onChange={(e) => handleUpdateBrand('tagline', e.target.value)}
+          />
+          <input
+            type="text"
+            className="av-input-xs"
             style={{ minWidth: '210px' }}
             placeholder={isHi ? 'ज्योतिषी नाम / संपर्क (फ़ुटर के लिए)...' : 'Prepared by / Astrologer Studio footer...'}
             value={astrologerFooter}
@@ -334,10 +361,10 @@ export const KundaliBookletModal: React.FC<KundaliBookletModalProps> = ({
           {printSections.coverBasics && (
             <>
           <div className="booklet-cover">
-            <img src="/logo.png" alt="AV Astro Vibe" className="booklet-logo" />
+            <img src="/logo.png" alt={studioBrand.studioName || 'AV Astro Vibe'} className="booklet-logo" />
             <div className="booklet-letterhead">
-              <strong>AV Astro Vibe</strong>
-              <span> · LIVE IN PRESENT</span>
+              <strong>{studioBrand.studioName || 'AV Astro Vibe'}</strong>
+              <span> · {studioBrand.tagline || 'LIVE IN PRESENT'}</span>
               <div className="muted small-text">Prepared with Traditional Vedic, KP, Nadi &amp; Lal Kitab Siddhanta</div>
             </div>
             <div className="booklet-om">ॐ श्री गणेशाय नमः</div>

@@ -176,6 +176,15 @@ export const ParasharaClassicalInterpretationsPanel: React.FC<ParasharaClassical
                   <div style={{ fontSize: '13px', lineHeight: '1.6', color: 'var(--text-secondary, #334155)' }}>
                     {item.text}
                   </div>
+                  <details style={{ marginTop: '6px', fontSize: '11.5px', color: 'var(--text-muted, #64748b)' }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#b45309' }}>
+                      {isHi ? 'यह फलित क्यों? (Why this prediction?)' : 'Why this prediction? (Rule & Chart Trace)'}
+                    </summary>
+                    <div style={{ marginTop: '4px', padding: '6px 8px', borderRadius: '6px', background: 'rgba(180, 83, 9, 0.06)' }}>
+                      <strong>{isHi ? 'आधार:' : 'Basis:'}</strong> Classical (Brihat Parashara Hora Shastra) ·{' '}
+                      <strong>{isHi ? 'चार्ट कारक:' : 'Chart Factor:'}</strong> {trSign(chart.ascendant.signIndex, lang)} Lagna ({chart.ascendant.shortDms})
+                    </div>
+                  </details>
                 </div>
               ))}
             </div>
@@ -210,6 +219,15 @@ export const ParasharaClassicalInterpretationsPanel: React.FC<ParasharaClassical
                   <div style={{ fontSize: '12.5px', lineHeight: '1.55', color: 'var(--text-secondary, #334155)' }}>
                     {item.text}
                   </div>
+                  <details style={{ marginTop: '6px', fontSize: '11px', color: 'var(--text-muted, #64748b)' }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#b45309' }}>
+                      {isHi ? 'नियम व स्रोत देखें' : 'Why? (Classical Rule Trace)'}
+                    </summary>
+                    <div style={{ marginTop: '4px', padding: '5px 8px', borderRadius: '6px', background: 'rgba(180, 83, 9, 0.06)' }}>
+                      {isHi ? 'स्रोत: बृहत् पाराशर होरा शास्त्र (भावेश फल) · ' : 'Source: BPHS Bhavesha Phala · '}
+                      {item.title}
+                    </div>
+                  </details>
                 </div>
               ))}
             </div>
@@ -418,6 +436,15 @@ export const ParasharaClassicalInterpretationsPanel: React.FC<ParasharaClassical
                   <div style={{ fontSize: '12.5px', lineHeight: '1.55', color: 'var(--text-secondary, #334155)' }}>
                     {item.text}
                   </div>
+                  <details style={{ marginTop: '6px', fontSize: '11px', color: 'var(--text-muted, #64748b)' }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#b45309' }}>
+                      {isHi ? 'नियम व स्रोत देखें' : 'Why? (Classical Rule Trace)'}
+                    </summary>
+                    <div style={{ marginTop: '4px', padding: '5px 8px', borderRadius: '6px', background: 'rgba(180, 83, 9, 0.06)' }}>
+                      {isHi ? 'स्रोत: बृहत् पाराशर होरा शास्त्र (भावेश फल) · ' : 'Source: BPHS Bhavesha Phala · '}
+                      {item.title}
+                    </div>
+                  </details>
                 </div>
               ))}
             </div>
@@ -476,6 +503,15 @@ export const ParasharaClassicalInterpretationsPanel: React.FC<ParasharaClassical
                   <div style={{ fontSize: '12.5px', lineHeight: '1.55', color: 'var(--text-secondary, #334155)' }}>
                     {item.text}
                   </div>
+                  <details style={{ marginTop: '6px', fontSize: '11px', color: 'var(--text-muted, #64748b)' }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#b45309' }}>
+                      {isHi ? 'नियम व स्रोत देखें' : 'Why? (Classical Rule Trace)'}
+                    </summary>
+                    <div style={{ marginTop: '4px', padding: '5px 8px', borderRadius: '6px', background: 'rgba(180, 83, 9, 0.06)' }}>
+                      {isHi ? 'स्रोत: बृहत् पाराशर होरा शास्त्र (भावेश फल) · ' : 'Source: BPHS Bhavesha Phala · '}
+                      {item.title}
+                    </div>
+                  </details>
                 </div>
               ))}
             </div>
@@ -505,6 +541,15 @@ export const ParasharaClassicalInterpretationsPanel: React.FC<ParasharaClassical
                   <div style={{ fontSize: '12.5px', lineHeight: '1.55', color: 'var(--text-secondary, #334155)' }}>
                     {item.text}
                   </div>
+                  <details style={{ marginTop: '6px', fontSize: '11px', color: 'var(--text-muted, #64748b)' }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#b45309' }}>
+                      {isHi ? 'नियम व स्रोत देखें' : 'Why? (Classical Rule Trace)'}
+                    </summary>
+                    <div style={{ marginTop: '4px', padding: '5px 8px', borderRadius: '6px', background: 'rgba(180, 83, 9, 0.06)' }}>
+                      {isHi ? 'स्रोत: बृहत् पाराशर होरा शास्त्र (भावेश फल) · ' : 'Source: BPHS Bhavesha Phala · '}
+                      {item.title}
+                    </div>
+                  </details>
                 </div>
               ))}
             </div>

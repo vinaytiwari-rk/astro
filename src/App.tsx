@@ -58,6 +58,7 @@ const SamudrikaShastraView = lazyWithRetry(() => import('./components/onlinejyot
 const AstrocartographyView = lazyWithRetry(() => import('./components/onlinejyotish/AstrocartographyView').then(m => ({ default: m.AstrocartographyView })));
 const AstroVastuApp = lazyWithRetry(() => import('./vastu/AstroVastuApp').then(m => ({ default: m.AstroVastuApp })));
 const CelebrityTwinView = lazyWithRetry(() => import('./components/onlinejyotish/CelebrityTwinView').then(m => ({ default: m.CelebrityTwinView })));
+const EasternAndPrashnaView = lazyWithRetry(() => import('./components/onlinejyotish/EasternAndPrashnaView').then(m => ({ default: m.EasternAndPrashnaView })));
 const HumanDesignView = lazyWithRetry(() => import('./components/onlinejyotish/HumanDesignView').then(m => ({ default: m.HumanDesignView })));
 const VarshaphalaView = lazyWithRetry(() => import('./components/onlinejyotish/VarshaphalaView').then(m => ({ default: m.VarshaphalaView })));
 const WesternAstrologyView = lazyWithRetry(() => import('./components/WesternAstrologyView').then(m => ({ default: m.WesternAstrologyView })));
@@ -519,6 +520,8 @@ export function App({
       target = 'vedic-horoscope';
     } else if (view === 'calculations' || view === 'astrological-calculations') {
       target = 'calculations';
+    } else if (view === 'eastern-prashna' || view === 'bazi' || view === 'ziwei' || view === 'iching' || view === 'flying-star' || view === 'ashtamangala') {
+      target = view;
     } else if (view === 'beeja-kshetra') {
       target = 'beeja-kshetra';
     } else if (view === 'festivals' || view === 'festival-calendar') {
@@ -992,6 +995,23 @@ export function App({
             {currentView === 'medical-astrology' && (
               <MedicalAstrologyView
                 chart={chart}
+              />
+            )}
+
+            {(currentView === 'eastern-prashna' || currentView === 'bazi' || currentView === 'ziwei' || currentView === 'iching' || currentView === 'flying-star' || currentView === 'ashtamangala') && (
+              <EasternAndPrashnaView
+                chart={chart}
+                initialTab={
+                  currentView === 'ziwei'
+                    ? 'ziwei'
+                    : currentView === 'iching'
+                      ? 'iching'
+                      : currentView === 'flying-star'
+                        ? 'flying_star'
+                        : currentView === 'ashtamangala'
+                          ? 'prashna'
+                          : 'bazi'
+                }
               />
             )}
 

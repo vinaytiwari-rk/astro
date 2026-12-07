@@ -1,6 +1,6 @@
 import * as Astronomy from 'astronomy-engine';
 import { calculateChart } from './calculator';
-import { CELEBRITY_DATABASE } from './celebrityTwins';
+import type { CelebrityProfile } from './celebrityTwins';
 import { NAKSHATRAS, SIGNS, TITHI_NAMES, VARA_INFO } from './constants';
 import { computeAyanamsaDeg, getTropicalPosition, getTropicalSpeedDegPerDay } from './ephemeris';
 import { angularDiffDeg, formatDateDmy, formatLocalTimeFromUtc, normalizeDeg, resolveUtcFromBirth } from './time';
@@ -290,13 +290,15 @@ export function searchWorkstationCharts(
   }
 
   // Also include Celebrity Astro-Databank metadata matches when astro filters allow
+  const celebPool: CelebrityProfile[] = (criteria as { celebrityPool?: CelebrityProfile[] }).celebrityPool ?? [];
   if (
+    celebPool.length > 0 &&
     (src === 'all' || src === 'celebrity') &&
     (!criteria.exaltedPlanet || criteria.exaltedPlanet === 'any') &&
     (!criteria.debilitatedPlanet || criteria.debilitatedPlanet === 'any') &&
     (!criteria.retrogradePlanet || criteria.retrogradePlanet === 'any')
   ) {
-    for (const celeb of CELEBRITY_DATABASE) {
+    for (const celeb of celebPool) {
       if (results.length >= maxLimit) break;
       if (q && !`${celeb.nameEn} ${celeb.birthPlace} ${celeb.categoryTitleEn}`.toLowerCase().includes(q)) {
         continue;

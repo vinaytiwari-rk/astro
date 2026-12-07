@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   BookOpen,
@@ -28,6 +28,7 @@ import {
 import {
   CELEBRITY_DATABASE,
   findCelebrityTwins,
+  loadExtendedCelebrityDatabase,
   type CelebrityCategory,
   type CelebrityProfile,
   type CelebrityTwinMatch,
@@ -84,10 +85,29 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
   const [comparingMatch, setComparingMatch] = useState<CelebrityTwinMatch | null>(null);
   const [expandedMilestones, setExpandedMilestones] = useState<Record<string, boolean>>({});
   const [displayLimit, setDisplayLimit] = useState<number>(60);
+  const [extendedProfiles, setExtendedProfiles] = useState<CelebrityProfile[]>([]);
+  const [isLoadingExtended, setIsLoadingExtended] = useState<boolean>(true);
+
+  useEffect(() => {
+    let active = true;
+    loadExtendedCelebrityDatabase()
+      .then((list) => {
+        if (active) setExtendedProfiles(list);
+      })
+      .catch(() => {
+        // Keep core celebrity profiles if extended chunk fails
+      })
+      .finally(() => {
+        if (active) setIsLoadingExtended(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const matches: CelebrityTwinMatch[] = useMemo(() => {
-    return findCelebrityTwins(chart);
-  }, [chart]);
+    return findCelebrityTwins(chart, extendedProfiles);
+  }, [chart, extendedProfiles]);
 
   const nativeAscSign = chart.ascendant.signIndex;
   const nativeMoon = chart.planets.find((p) => p.id === 'Moon');
@@ -213,6 +233,11 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
               {isHi ? SIGNS_HI[nativeMoonSign] : SIGNS[nativeMoonSign].name} ({SIGNS[nativeMoonSign].sanskrit})
             </strong>
           </div>
+          {isLoadingExtended && (
+            <div style={{ color: '#b45309', fontWeight: 700 }}>
+              {isHi ? '10,000+ ऐतिहासिक डेटाबैंक लोड हो रहा है…' : 'Loading 10,000+ extended databank…'}
+            </div>
+          )}
           <div>
             <span style={{ color: '#64748b' }}>{isHi ? 'आपकी सूर्य राशि:' : 'Your Sun Sign:'} </span>
             <strong style={{ color: '#0f172a' }}>

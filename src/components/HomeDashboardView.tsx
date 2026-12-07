@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  Bell,
   BookOpen,
   Calendar,
   Clock,
   Compass,
+  Download,
   Edit3,
   FileText,
   Flame,
@@ -23,7 +25,14 @@ import {
   Trash2,
 } from 'lucide-react';
 import { calculateChart } from '../astro/calculator';
+import { computeBirthTimeSensitivity } from '../astro/birthTimeSensitivity';
 import { computeAnnualHinduCalendar, computeDailyChoghadiyaAndGowri } from '../astro/panchangExtra';
+import {
+  computeTodayForYouSummary,
+  downloadIcsFile,
+  generateAstroCalendarIcs,
+  scheduleDailyAstroNotifications,
+} from '../utils/dailyAlertsAndCache';
 import { computeDeepPanchangMuhurta } from '../astro/panchangMuhurtaDeep';
 import { evaluateParamayusStatus } from '../astro/predictions/paramayus';
 import { computeRashifalReport, type RashifalPeriod } from '../astro/rashifalBabyRudraksha';
@@ -86,6 +95,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
   const isHi = lang === 'hi';
   const paramayus = evaluateParamayusStatus(chart);
   const moonSignIndex = chart.planets.find((p) => p.id === 'Moon')?.signIndex ?? 0;
+
+  const [notifyStatusMsg, setNotifyStatusMsg] = useState<string | null>(null);
+  const todaySummary = useMemo(() => computeTodayForYouSummary(chart), [chart]);
+  const sensitivity = useMemo(() => computeBirthTimeSensitivity(chart, settings, 15), [chart, settings]);
 
   // --- Card 1: Quick Kundali Form State ---
   const [kundaliForm, setKundaliForm] = useState<BirthInput>(activeInput);
@@ -372,6 +385,145 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       </div>
 
       {paramayus.exceeded && <ParamayusLockBanner status={paramayus} />}
+
+      {/* BIRTH-TIME SENSITIVITY WARNING (when ±15m shifts Lagna, D9, or Antardasha) */}
+      {sensitivity.isSensitive && (
+        <section
+          className="portal-card"
+          style={{
+            borderColor: sensitivity.severity === 'high' ? '#dc2626' : '#d97706',
+            background: sensitivity.severity === 'high' ? 'rgba(220, 38, 38, 0.06)' : 'rgba(217, 119, 6, 0.06)',
+            padding: '12px 16px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+          }}
+          aria-label={isHi ? 'जन्म समय संवेदनशीलता चेतावनी' : 'Birth-Time Sensitivity Warning'}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: '240px' }}>
+            <ShieldAlert size={18} color={sensitivity.severity === 'high' ? '#dc2626' : '#d97706'} />
+            <div style={{ fontSize: '12px' }}>
+              <strong style={{ display: 'block', marginBottom: '2px' }}>
+                {isHi
+                  ? `जन्म समय संवेदनशीलता (±${sensitivity.windowMinutes} मिनट)`
+                  : `Birth-Time Sensitivity Alert (±${sensitivity.windowMinutes}m)`}
+              </strong>
+              <span className="muted">
+                {(isHi ? sensitivity.changesHi : sensitivity.changesEn).join(' · ')}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => onNavigate('tools', 'btr')}
+          >
+            <Clock size={13} />
+            <span>{isHi ? 'जन्म समय सुधार (BTR)' : 'Open BTR Tool'}</span>
+          </button>
+        </section>
+      )}
+
+      {/* TODAY FOR YOU DAILY CARD + .ICS EXPORT + LOCAL NOTIFICATIONS */}
+      <section
+        className="portal-card"
+        style={{
+          padding: '14px 16px',
+          borderColor: 'rgba(197, 155, 39, 0.45)',
+          background: 'linear-gradient(135deg, rgba(197, 155, 39, 0.08), rgba(217, 119, 6, 0.03))',
+        }}
+        aria-label={isHi ? 'आज का व्यक्तिगत फल' : 'Today for You'}
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Sparkles size={16} color="#c59b27" />
+              <strong style={{ fontSize: '14px' }}>
+                {isHi ? 'आज आपके लिए (Today for You)' : 'Today for You'}
+              </strong>
+              <span
+                className="mono"
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  padding: '2px 8px',
+                  borderRadius: '999px',
+                  background: todaySummary.dailyScore >= 75 ? 'rgba(22,163,74,0.14)' : 'rgba(217,119,6,0.14)',
+                  color: todaySummary.dailyScore >= 75 ? '#15803d' : '#b45309',
+                }}
+              >
+                {todaySummary.dailyScore}/100
+              </span>
+            </div>
+            <div className="muted" style={{ fontSize: '12px', marginTop: '3px' }}>
+              {isHi ? todaySummary.panchangLineHi : todaySummary.panchangLineEn}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={async () => {
+                const res = await scheduleDailyAstroNotifications(chart, isHi);
+                setNotifyStatusMsg(res.message);
+              }}
+            >
+              <Bell size={13} />
+              <span>{isHi ? 'दैनिक अलर्ट' : 'Daily Alerts'}</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                const ics = generateAstroCalendarIcs(chart, 14);
+                downloadIcsFile(`av-astro-${todaySummary.dateIso}.ics`, ics);
+              }}
+            >
+              <Download size={13} />
+              <span>{isHi ? '.ics कैलेंडर' : 'Export .ics'}</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+            gap: '8px',
+            marginTop: '10px',
+            fontSize: '12px',
+          }}
+        >
+          <div>
+            <span className="muted">{isHi ? 'चंद्र बल:' : 'Chandra Bala:'}</span>{' '}
+            <strong>{todaySummary.chandraHouse}H ({todaySummary.chandraFavorable ? (isHi ? 'शुभ' : 'Good') : (isHi ? 'सावधान' : 'Watch')})</strong>
+          </div>
+          <div>
+            <span className="muted">{isHi ? 'तारा बल:' : 'Tara Bala:'}</span>{' '}
+            <strong>{isHi ? todaySummary.taraNameHi : todaySummary.taraNameEn}</strong>
+          </div>
+          <div>
+            <span className="muted">{isHi ? 'सक्रिय दशा:' : 'Active Dasha:'}</span>{' '}
+            <strong>{todaySummary.activeMahadasha} - {todaySummary.activeAntardasha}</strong>
+          </div>
+          <div>
+            <span className="muted">{isHi ? 'राहु काल:' : 'Rahu Kalam:'}</span>{' '}
+            <strong className="mono">{todaySummary.rahuKalamApprox}</strong>
+          </div>
+        </div>
+
+        <div style={{ marginTop: '8px', fontSize: '12px', lineHeight: 1.45 }}>
+          {isHi ? todaySummary.guidanceHi : todaySummary.guidanceEn}
+        </div>
+        {notifyStatusMsg && (
+          <div style={{ marginTop: '6px', fontSize: '11px', color: '#15803d', fontWeight: 600 }}>
+            {notifyStatusMsg}
+          </div>
+        )}
+      </section>
 
       {/* ROW 1: 3-COLUMN PORTAL (KUNDALI | KUNDALI MATCHING | TODAY'S PANCHANG DETAILS) */}
       <section className="portal-triple-grid" aria-label={isHi ? 'मुख्य पोर्टल कार्ड' : 'Primary Vedic Tools'}>
