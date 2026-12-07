@@ -6,6 +6,7 @@ export interface VastuChakraSvgProps {
   onSelectZone: (id: VastuZoneId) => void;
   highlightedZones?: Set<VastuZoneId>;
   doshaZones?: Set<VastuZoneId>;
+  facingDegrees?: number;
   isHi?: boolean;
 }
 
@@ -14,6 +15,7 @@ export const VastuChakraSvg: React.FC<VastuChakraSvgProps> = ({
   onSelectZone,
   highlightedZones,
   doshaZones,
+  facingDegrees = 0,
   isHi = false,
 }) => {
   const size = 400;
@@ -48,6 +50,21 @@ export const VastuChakraSvg: React.FC<VastuChakraSvgProps> = ({
     >
       <circle cx={cx} cy={cy} r={outerR + 8} fill="none" stroke="rgba(148,163,184,0.3)" strokeWidth="1" />
 
+      {/* Rotating Compass Alignment Pointer */}
+      <g
+        className="av-vastu-needle"
+        style={{
+          transformOrigin: `${cx}px ${cy}px`,
+          transform: `rotate(${facingDegrees}deg)`,
+          pointerEvents: 'none',
+        }}
+      >
+        <polygon
+          points={`${cx},${cy - outerR - 14} ${cx - 5},${cy - outerR - 4} ${cx + 5},${cy - outerR - 4}`}
+          fill="#b45309"
+        />
+      </g>
+
       {VASTU_16_ZONES.map((z: VastuZoneSpec) => {
         const start = z.angleDeg - 11.25;
         const end = z.angleDeg + 11.25;
@@ -67,6 +84,7 @@ export const VastuChakraSvg: React.FC<VastuChakraSvgProps> = ({
             onClick={() => onSelectZone(z.id)}
           >
             <path
+              className={`av-vastu-wedge ${isSelected ? 'is-selected' : ''}`}
               d={wedgePath(innerR, outerR, start, end)}
               fill={isDosha ? '#ef4444' : z.colorHex}
               fillOpacity={fillOpacity}

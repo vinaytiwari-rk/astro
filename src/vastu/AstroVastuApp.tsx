@@ -328,6 +328,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                   onSelectZone={setSelectedZoneId}
                   highlightedZones={highlightedZones}
                   doshaZones={doshaZones}
+                  facingDegrees={facingDegrees}
                   isHi={isHi}
                 />
               </section>
