@@ -1,14 +1,15 @@
 {
-  "version": "2.10.3",
-  "buildCode": 44,
+  "version": "2.10.4",
+  "buildCode": 45,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-07",
-  "title": "AV Astro Vibe v2.10.3",
+  "title": "AV Astro Vibe v2.10.4",
   "notes": [
+    "Today for You + .ics/alerts, Birth-Time Sensitivity + Rule Trace, BaZi/Zi Wei/I Ching/Flying Star/Ashtamangala Prashna, JHora .jhd/CSV import, Studio Branding & Direct System Launcher",
     "Security hardening: Removed client-side Vastu admin password & moved admin verification to server-side /api/vastu/admin with crypto.timingSafeEqual",
     "Android security & privacy: Set allowBackup=false, scoped FileProvider to updates/, enforced HTTPS + allowlisted hosts on APK self-updater, and required release keystore in CI",
     "Performance & API hardening: Isolated 27 MB celebrity chunk from startup bundle and added Edge Cache-Control + timingSafeEqual to Medini APIs"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.10.3/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.10.3"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.10.4/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.10.4"
 }
