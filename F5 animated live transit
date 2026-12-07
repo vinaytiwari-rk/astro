@@ -1,0 +1,276 @@
+diff --git a/src/components/workstation/AnimatedTransitWheel.tsx b/src/components/workstation/AnimatedTransitWheel.tsx
+new file mode 100644
+index 0000000..9e96359
+--- /dev/null
++++ b/src/components/workstation/AnimatedTransitWheel.tsx
+@@ -0,0 +1,127 @@
++import React from 'react';
++import type { ChartData, NineGrahaId } from '../../astro/types';
++import { NINE_GRAHAS, SIGNS } from '../../astro/constants';
++import { trPlanetShort, type AppLanguage } from '../../i18n/translations';
++
++const PLANET_COLORS: Record<NineGrahaId, string> = {
++  Sun: '#f59e0b',
++  Moon: '#94a3b8',
++  Mars: '#dc2626',
++  Mercury: '#16a34a',
++  Jupiter: '#ca8a04',
++  Venus: '#ec4899',
++  Saturn: '#475569',
++  Rahu: '#7c3aed',
++  Ketu: '#9a3412',
++};
++
++const SIZE = 360;
++const C = SIZE / 2;
++const R_OUTER = 170;
++const R_SIGN_IN = 140;
++const R_TRANSIT = 118;
++const R_NATAL = 80;
++
++/** Zodiac wheel: Aries starts at the left (9 o'clock), signs run anticlockwise (classical chart wheel). */
++function polar(longitude: number, radius: number, ascLongitude: number) {
++  const angle = ((180 - (longitude - ascLongitude)) * Math.PI) / 180;
++  return { x: C + radius * Math.cos(angle), y: C - radius * Math.sin(angle) };
++}
++
++/** Spread planets that sit within a few degrees of each other so labels don't overlap. */
++function spread(items: Array<{ id: NineGrahaId; longitude: number }>) {
++  const sorted = [...items].sort((a, b) => a.longitude - b.longitude);
++  const out = new Map<NineGrahaId, number>();
++  let lastLon = -999;
++  let stack = 0;
++  for (const it of sorted) {
++    stack = it.longitude - lastLon < 7 ? stack + 1 : 0;
++    out.set(it.id, stack);
++    lastLon = it.longitude;
++  }
++  return out;
++}
++
++interface Props {
++  natalChart: ChartData;
++  transitChart: ChartData;
++  lang: AppLanguage;
++  dateLabel: string;
++}
++
++export const AnimatedTransitWheel: React.FC<Props> = ({ natalChart, transitChart, lang, dateLabel }) => {
++  // Fixed-lagna wheel: natal Lagna sits at the left, so transits visibly sweep around natal houses.
++  const asc = natalChart.ascendant.longitude;
++
++  const transit = NINE_GRAHAS.map((id) => {
++    const p = transitChart.planets.find((x) => x.id === id);
++    return p ? { id, longitude: p.longitude, retro: p.isRetrograde } : null;
++  }).filter((x): x is { id: NineGrahaId; longitude: number; retro: boolean } => x !== null);
++
++  const natal = NINE_GRAHAS.map((id) => {
++    const p = natalChart.planets.find((x) => x.id === id);
++    return p ? { id, longitude: p.longitude } : null;
++  }).filter((x): x is { id: NineGrahaId; longitude: number } => x !== null);
++
++  const tStack = spread(transit);
++  const nStack = spread(natal);
++
++  return (
++    <div className="av-transit-wheel-wrap">
++      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="av-transit-wheel" role="img" aria-label={`Transit wheel ${dateLabel}`}>
++        <circle cx={C} cy={C} r={R_OUTER} className="atw-ring" />
++        <circle cx={C} cy={C} r={R_SIGN_IN} className="atw-ring" />
++        <circle cx={C} cy={C} r={R_NATAL - 22} className="atw-ring atw-ring-faint" />
++
++        {SIGNS.map((s) => {
++          const a = polar(s.index * 30, R_OUTER, asc);
++          const b = polar(s.index * 30, R_SIGN_IN, asc);
++          const mid = polar(s.index * 30 + 15, (R_OUTER + R_SIGN_IN) / 2, asc);
++          const isLagna = s.index === natalChart.ascendant.signIndex;
++          return (
++            <g key={s.index}>
++              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="atw-ring" />
++              <text x={mid.x} y={mid.y} className={`atw-sign ${isLagna ? 'is-lagna' : ''}`} textAnchor="middle" dominantBaseline="central">
++                {s.short}
++              </text>
++            </g>
++          );
++        })}
++
++        {/* Natal planets (static inner ring) */}
++        {natal.map((p) => {
++          const pt = polar(p.longitude, R_NATAL - (nStack.get(p.id) ?? 0) * 11, asc);
++          return (
++            <g key={`n-${p.id}`}>
++              <circle cx={pt.x} cy={pt.y} r={8} fill="none" stroke={PLANET_COLORS[p.id]} strokeWidth={1.2} strokeDasharray="2 2" />
++              <text x={pt.x} y={pt.y} className="atw-label atw-label-natal" textAnchor="middle" dominantBaseline="central">
++                {trPlanetShort(p.id, lang).slice(0, 2)}
++              </text>
++            </g>
++          );
++        })}
++
++        {/* Transit planets — CSS-transitioned so they glide as the date advances */}
++        {transit.map((p) => {
++          const pt = polar(p.longitude, R_TRANSIT - (tStack.get(p.id) ?? 0) * 12, asc);
++          return (
++            <g key={`t-${p.id}`} className="atw-planet" style={{ transform: `translate(${pt.x}px, ${pt.y}px)` }}>
++              <circle r={10} fill={PLANET_COLORS[p.id]} fillOpacity={0.92} />
++              <text className="atw-label" textAnchor="middle" dominantBaseline="central">
++                {trPlanetShort(p.id, lang).slice(0, 2)}
++                {p.retro && p.id !== 'Rahu' && p.id !== 'Ketu' ? 'ʀ' : ''}
++              </text>
++            </g>
++          );
++        })}
++
++        <text x={C} y={C - 6} className="atw-center-title" textAnchor="middle">{lang === 'hi' ? 'गोचर' : 'Gochar'}</text>
++        <text x={C} y={C + 10} className="atw-center-date" textAnchor="middle">{dateLabel}</text>
++      </svg>
++      <div className="av-transit-wheel-legend">
++        <span><i className="atw-dot" /> {lang === 'hi' ? 'गोचर (बाहरी)' : 'Transit (outer, moving)'}</span>
++        <span><i className="atw-dot atw-dot-natal" /> {lang === 'hi' ? 'जन्म (आंतरिक)' : 'Natal (inner, fixed)'}</span>
++      </div>
++    </div>
++  );
++};
+diff --git a/src/components/workstation/AvWorksheetWidgets.tsx b/src/components/workstation/AvWorksheetWidgets.tsx
+index 920999a..b37c7c0 100644
+--- a/src/components/workstation/AvWorksheetWidgets.tsx
++++ b/src/components/workstation/AvWorksheetWidgets.tsx
+@@ -1,4 +1,4 @@
+-import React, { useMemo, useState } from 'react';
++import React, { useEffect, useMemo, useState } from 'react';
+ import { computeAvakahadaChakra, computeGhatakChakra } from '../../astro/avakahadaChalit';
+ import { computeBhavabalaReport } from '../../astro/bhavabalaEngine';
+ import { computeAvasthasAndUpagrahas } from '../../astro/avasthasUpagrahas';
+@@ -24,6 +24,7 @@ import { computeVarshaphala } from '../../astro/varshaphala';
+ import { computeTimeOfTransits, computeVarshaphala12MonthlyCharts } from '../../astro/workstationUtils';
+ import { trPlanet, trPlanetShort, trSign, trSignShort, type AppLanguage } from '../../i18n/translations';
+ import { VedicChartSvg } from '../VedicChartSvg';
++import { AnimatedTransitWheel } from './AnimatedTransitWheel';
+ import { AvRasiPane, AvVargaPane } from './AvChartPaneWidget';
+ import { NativeFullDetailsSheet } from './NativeFullDetailsSheet';
+ import type { ChartDisplayOptions, CustomWidgetId } from './workstationTypes';
+@@ -582,11 +583,26 @@ export const GocharLiveWidget: React.FC<{ chart: ChartData; lang: AppLanguage }>
+   const [targetDate, setTargetDate] = useState<string>(() => getLocalTodayIso(chart.input.timezone));
+   const [tab, setTab] = useState<'live' | 'upcoming'>('live');
+   const [transitFilterPlanet, setTransitFilterPlanet] = useState<NineGrahaId | 'ALL'>('ALL');
++  const [isPlaying, setIsPlaying] = useState(false);
++  const [animStepDays, setAnimStepDays] = useState(1);
++  const [animTickMs, setAnimTickMs] = useState(600);
++  const [animDirection, setAnimDirection] = useState<1 | -1>(1);
+ 
+   const stepDays = (days: number) => {
+     setTargetDate((prev) => addDaysToIsoDate(prev, days));
+   };
+ 
++  // Animation loop: advance the transit date every tick while playing on the Live tab.
++  useEffect(() => {
++    if (!isPlaying || tab !== 'live') return undefined;
++    const id = window.setInterval(() => {
++      setTargetDate((prev) => addDaysToIsoDate(prev, animStepDays * animDirection));
++    }, animTickMs);
++    return () => window.clearInterval(id);
++  }, [isPlaying, tab, animStepDays, animTickMs, animDirection]);
++
++  const goToday = () => setTargetDate(getLocalTodayIso(chart.input.timezone));
++
+   const report = useMemo(() => computeDeepGochar(chart, targetDate), [chart, targetDate]);
+   const sade = useMemo(() => {
+     const ms = Date.parse(`${targetDate}T12:00:00Z`);
+@@ -633,9 +649,58 @@ export const GocharLiveWidget: React.FC<{ chart: ChartData; lang: AppLanguage }>
+         </div>
+       </div>
+ 
++      {tab === 'live' && (
++        <div className="av-anim-bar">
++          <button
++            type="button"
++            className={`av-step-btn av-anim-play ${isPlaying ? 'is-playing' : ''}`}
++            onClick={() => setIsPlaying((v) => !v)}
++            aria-pressed={isPlaying}
++          >
++            {isPlaying ? '⏸ Pause' : '▶ Play'}
++          </button>
++          <button
++            type="button"
++            className="av-step-btn"
++            onClick={() => setAnimDirection((d) => (d === 1 ? -1 : 1))}
++            title="Reverse direction"
++          >
++            {animDirection === 1 ? '⏩ Forward' : '⏪ Reverse'}
++          </button>
++          <label className="av-anim-field">
++            Step
++            <select className="av-select-xs" value={animStepDays} onChange={(e) => setAnimStepDays(Number(e.target.value))}>
++              <option value={1}>1 day</option>
++              <option value={3}>3 days</option>
++              <option value={7}>1 week</option>
++              <option value={30}>1 month</option>
++              <option value={91}>3 months</option>
++            </select>
++          </label>
++          <label className="av-anim-field">
++            Speed
++            <select className="av-select-xs" value={animTickMs} onChange={(e) => setAnimTickMs(Number(e.target.value))}>
++              <option value={1200}>Slow</option>
++              <option value={600}>Normal</option>
++              <option value={300}>Fast</option>
++            </select>
++          </label>
++          <button type="button" className="av-step-btn" onClick={() => { setIsPlaying(false); goToday(); }}>
++            Today
++          </button>
++          <span className="av-anim-date mono">{formatDateDmy(targetDate)}</span>
++        </div>
++      )}
++
+       <div className="av-pane-scroll">
+         {tab === 'live' ? (
+           <>
++            <AnimatedTransitWheel
++              natalChart={chart}
++              transitChart={report.transitChart}
++              lang={lang}
++              dateLabel={formatDateDmy(targetDate)}
++            />
+             <div className="av-mini-banner">
+               <strong>Sade Sati / Saturn:</strong> {lang === 'hi' ? sade.statusSummaryHi : sade.statusSummaryEn}
+             </div>
+diff --git a/src/styles.css b/src/styles.css
+index f58c9f3..5e5dcb1 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -15734,3 +15734,34 @@ h1, h2, h3, h4, .serif-heading {
+     border-color: #cbd5e1 !important;
+   }
+ }
++
++/* ---- F5 Live Gochar: animation controls + moving transit wheel ---- */
++.av-anim-bar {
++  display: flex;
++  align-items: center;
++  flex-wrap: wrap;
++  gap: 6px;
++  padding: 5px 8px;
++  border-bottom: 1px solid var(--border, #e2e8f0);
++  background: var(--accent-soft, rgba(180, 83, 9, 0.08));
++  font-size: 10.5px;
++}
++.av-anim-field { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--text-muted, #64748b); }
++.av-anim-date { margin-left: auto; font-weight: 700; color: var(--text, #334155); }
++.av-anim-play.is-playing { background: #16a34a; color: #fff; border-color: #15803d; }
++
++.av-transit-wheel-wrap { display: flex; flex-direction: column; align-items: center; padding: 6px 0 8px; }
++.av-transit-wheel { width: 100%; max-width: 340px; height: auto; }
++.av-transit-wheel .atw-ring { fill: none; stroke: var(--border, #cbd5e1); stroke-width: 1; }
++.av-transit-wheel .atw-ring-faint { stroke-dasharray: 3 4; opacity: 0.6; }
++.av-transit-wheel .atw-sign { font-size: 10px; font-weight: 700; fill: var(--text-muted, #64748b); }
++.av-transit-wheel .atw-sign.is-lagna { fill: var(--accent, #b45309); }
++.av-transit-wheel .atw-label { font-size: 9px; font-weight: 700; fill: #fff; pointer-events: none; }
++.av-transit-wheel .atw-label-natal { fill: var(--text-muted, #64748b); font-size: 8px; }
++.av-transit-wheel .atw-center-title { font-size: 12px; font-weight: 700; fill: var(--text, #334155); }
++.av-transit-wheel .atw-center-date { font-size: 10px; fill: var(--text-muted, #64748b); }
++.av-transit-wheel .atw-planet { transition: transform 0.55s ease-in-out; }
++.av-transit-wheel-legend { display: flex; gap: 14px; font-size: 10px; color: var(--text-muted, #64748b); }
++.atw-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #b45309; margin-right: 3px; }
++.atw-dot-natal { background: transparent; border: 1.5px dashed #64748b; }
++@media (prefers-reduced-motion: reduce) { .av-transit-wheel .atw-planet { transition: none; } }
