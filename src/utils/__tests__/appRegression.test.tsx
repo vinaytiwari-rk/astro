@@ -5,6 +5,7 @@ import { AppUpdateModal } from '../../components/common/AppUpdateModal';
 import { ViewErrorBoundary } from '../../components/common/ViewErrorBoundary';
 import { WORKSHEET_TABS } from '../../components/workstation/workstationTypes';
 import { LanguageProvider } from '../../i18n/LanguageContext';
+import { isChunkLoadError } from '../lazyWithRetry';
 
 describe('Application Regression Guards (Part F)', () => {
   it('routes every non-test source print action through triggerAppPrint() with zero direct window.print() calls', () => {
@@ -106,5 +107,9 @@ describe('Application Regression Guards (Part F)', () => {
     expect(updateHi).toContain('नया ऐप अपडेट उपलब्ध है');
     expect(updateHi).toContain('02-12-2026');
     expect(updateHi).toContain('अपडेट इंस्टॉल करें');
+
+    expect(isChunkLoadError(new Error('error loading dynamically imported module: https://astrovibeav.vercel.app/assets/AvAstroVibeWorkstation-DGdGE7rh.js'))).toBe(true);
+    expect(isChunkLoadError('Failed to fetch dynamically imported module')).toBe(true);
+    expect(isChunkLoadError('Generic render error')).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Bug, ChevronDown, ChevronUp, Home, RotateCcw } from 'lucide-react';
+import { AlertTriangle, Bug, ChevronDown, ChevronUp, Home, RefreshCw, RotateCcw } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { clearCachesAndReload, isChunkLoadError } from '../../utils/lazyWithRetry';
 
 export interface ErrorBoundaryDiagnostics {
   viewKey: string;
@@ -48,6 +49,7 @@ const ErrorFallbackCard: React.FC<{
   const { t } = useLanguage();
   const [showTech, setShowTech] = useState(false);
   const canRetry = retryCount < maxRetries;
+  const isChunkErr = isChunkLoadError(errorMessage);
   const eb = t.errorBoundary;
 
   return (
@@ -107,6 +109,12 @@ const ErrorFallbackCard: React.FC<{
       )}
 
       <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '12px' }}>
+        {isChunkErr && (
+          <button type="button" className="oj-action-btn primary" onClick={() => void clearCachesAndReload()}>
+            <RefreshCw size={14} />
+            <span>Refresh App (Load Latest Update)</span>
+          </button>
+        )}
         {canRetry && (
           <button type="button" className="oj-action-btn secondary" onClick={onRetry}>
             <RotateCcw size={14} />

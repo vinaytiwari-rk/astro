@@ -1,14 +1,14 @@
 {
-  "version": "2.10.1",
-  "buildCode": 42,
+  "version": "2.10.2",
+  "buildCode": 43,
   "minSupportedBuild": 1,
-  "releasedAt": "2026-12-05",
-  "title": "AV Astro Vibe v2.10.1",
+  "releasedAt": "2026-12-07",
+  "title": "AV Astro Vibe v2.10.2",
   "notes": [
-    "Moved Astro-Tarot Cards (78-Card Oracle, 5 Spreads & Kundli Resonance) directly inside Astro Vastu Shastra as a main tab (removed from Prediction/Personal Astrology menus)",
-    "Accessible directly from the Astro Vastu Shastra tab bar both in standalone Astro Vastu mode and inside Astro Vastu view",
-    "Includes Mobile Political RSS fix, 16-Zone Vastu Chakra, 34 Vastu Guides & Vastu Paintings/Crystals Gallery"
+    "Fixed stale dynamic chunk import crash (error loading dynamically imported module) with automatic cache-busted reload via lazyWithRetry & ViewErrorBoundary recovery",
+    "Added strict Cache-Control: no-cache headers for index.html & app-version.json and excluded /assets/ from Vercel SPA fallback rewrites",
+    "Includes Astro-Tarot Cards (78) inside Astro Vastu Shastra, Mobile Political RSS fix & 16-Zone Vastu Suite"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.10.1/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.10.1"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.10.2/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.10.2"
 }

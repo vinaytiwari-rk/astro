@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { LanguageProvider } from '../i18n/LanguageContext';
 import { type AppLanguage, LANGUAGE_LABELS } from '../i18n/translations';
 import { ParasharaThemeProvider } from '../theme/ParasharaThemeContext';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { AstrologyModeSelector } from './AstrologyModeSelector';
 import {
   loadModeRouteHash,
@@ -16,15 +17,15 @@ import {
 const STORAGE_THEME_KEY = 'jyotish_hora_theme_v1';
 const STORAGE_LANG_KEY = 'jyotish_hora_lang_v1';
 
-const PersonalApp = React.lazy(() =>
+const PersonalApp = lazyWithRetry(() =>
   import('../App').then((m) => ({ default: m.App }))
 );
 
-const MediniApp = React.lazy(() =>
+const MediniApp = lazyWithRetry(() =>
   import('../medini/MediniApp').then((m) => ({ default: m.MediniApp }))
 );
 
-const AstroVastuApp = React.lazy(() =>
+const AstroVastuApp = lazyWithRetry(() =>
   import('../vastu/AstroVastuApp').then((m) => ({ default: m.AstroVastuApp }))
 );
 
