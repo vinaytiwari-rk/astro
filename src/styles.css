@@ -15781,3 +15781,28 @@ h1, h2, h3, h4, .serif-heading {
   .av-transit-glide { transition: none; }
   .av-aspect-tight { animation: none; }
 }
+
+/* ---- Dasha Timeline: live progress bar + smooth drill-down ---- */
+.av-dasha-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(180, 83, 9, 0.14);
+  margin-top: 6px;
+  overflow: hidden;
+}
+.av-dasha-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d97706, #b45309);
+  transition: width 0.6s ease-out;
+}
+@keyframes avDashaSlideIn {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.av-dasha-col-anim { animation: avDashaSlideIn 0.25s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .av-dasha-progress-fill { transition: none; }
+  .av-dasha-col-anim { animation: none; }
+}

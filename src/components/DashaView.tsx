@@ -51,6 +51,11 @@ function formatDateOnly(ms: number, offsetMinutes: number): string {
   return formatDateDmy(formatLocalDateTimeFromUtc(ms, offsetMinutes).slice(0, 10));
 }
 
+function getDashaProgressPct(startMs: number, endMs: number, nowMs: number): number {
+  if (endMs <= startMs) return 0;
+  return Math.max(0, Math.min(100, ((nowMs - startMs) / (endMs - startMs)) * 100));
+}
+
 export const DashaView: React.FC<DashaViewProps> = ({ chart, requestedSystem }) => {
   const { lang, t } = useLanguage();
   const [system, setSystem] = useState<DashaSystemId>('vimshottari');
@@ -427,6 +432,14 @@ export const DashaView: React.FC<DashaViewProps> = ({ chart, requestedSystem }) 
                     {formatDateOnly(md.startMs, chart.offsetMinutesUsed)} →{' '}
                     {formatDateOnly(md.endMs, chart.offsetMinutesUsed)}
                   </div>
+                  {isCurrent && (
+                    <div className="av-dasha-progress-track" aria-label="Mahadasha Progress">
+                      <div
+                        className="av-dasha-progress-fill"
+                        style={{ width: `${getDashaProgressPct(md.startMs, md.endMs, queryMs).toFixed(1)}%` }}
+                      />
+                    </div>
+                  )}
                 </button>
               );
             })}
@@ -434,7 +447,7 @@ export const DashaView: React.FC<DashaViewProps> = ({ chart, requestedSystem }) 
         </section>
 
         {/* Level 2: Antardasha */}
-        <section className="panel dasha-col">
+        <section key={`ad-col-${selectedMdIdx}`} className="panel dasha-col av-dasha-col-anim">
           <div className="panel-header">
             <h3>{lang === 'hi' ? `अंतरदशा (${selectedMd ? fmtDashaLord(selectedMd.lord, system, lang) : ''})` : `Antardasha (${selectedMd?.lord})`}</h3>
           </div>
@@ -462,6 +475,14 @@ export const DashaView: React.FC<DashaViewProps> = ({ chart, requestedSystem }) 
                     {formatDateOnly(ad.startMs, chart.offsetMinutesUsed)} →{' '}
                     {formatDateOnly(ad.endMs, chart.offsetMinutesUsed)}
                   </div>
+                  {isCurrent && (
+                    <div className="av-dasha-progress-track" aria-label="Antardasha Progress">
+                      <div
+                        className="av-dasha-progress-fill"
+                        style={{ width: `${getDashaProgressPct(ad.startMs, ad.endMs, queryMs).toFixed(1)}%` }}
+                      />
+                    </div>
+                  )}
                 </button>
               );
             })}
@@ -471,7 +492,7 @@ export const DashaView: React.FC<DashaViewProps> = ({ chart, requestedSystem }) 
         {system === 'vimshottari' && (
           <>
             {/* Level 3: Pratyantardasha */}
-            <section className="panel dasha-col">
+            <section key={`pd-col-${selectedMdIdx}-${selectedAdIdx}`} className="panel dasha-col av-dasha-col-anim">
               <div className="panel-header">
                 <h3>{lang === 'hi' ? `प्रत्यंतरदशा (${selectedAd ? fmtDashaLord(selectedAd.lord, system, lang) : ''})` : `Pratyantardasha (${selectedAd?.lord})`}</h3>
               </div>
@@ -494,6 +515,14 @@ export const DashaView: React.FC<DashaViewProps> = ({ chart, requestedSystem }) 
                         {formatDateOnly(pd.startMs, chart.offsetMinutesUsed)} →{' '}
                         {formatDateOnly(pd.endMs, chart.offsetMinutesUsed)}
                       </div>
+                      {isCurrent && (
+                        <div className="av-dasha-progress-track" aria-label="Pratyantardasha Progress">
+                          <div
+                            className="av-dasha-progress-fill"
+                            style={{ width: `${getDashaProgressPct(pd.startMs, pd.endMs, queryMs).toFixed(1)}%` }}
+                          />
+                        </div>
+                      )}
                     </button>
                   );
                 })}
@@ -501,7 +530,7 @@ export const DashaView: React.FC<DashaViewProps> = ({ chart, requestedSystem }) 
             </section>
 
             {/* Level 4: Sookshma */}
-            <section className="panel dasha-col">
+            <section key={`sd-col-${selectedMdIdx}-${selectedAdIdx}-${selectedPdIdx}`} className="panel dasha-col av-dasha-col-anim">
               <div className="panel-header">
                 <h3>{lang === 'hi' ? `सूक्ष्म दशा (${selectedPd ? fmtDashaLord(selectedPd.lord, system, lang) : ''})` : `Sookshma (${selectedPd?.lord})`}</h3>
               </div>
