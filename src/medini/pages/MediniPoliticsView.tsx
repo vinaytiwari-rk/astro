@@ -50,12 +50,12 @@ const CATEGORY_LABELS: Record<PoliticalDecisionCategory, { en: string; hi: strin
 
 function stanceStyle(stance: PoliticalStance): React.CSSProperties {
   if (stance === 'Positive') {
-    return { background: 'rgba(34,197,94,0.18)', color: '#86efac', border: '1px solid rgba(34,197,94,0.35)' };
+    return { background: 'var(--good-soft, rgba(21,128,61,0.12))', color: 'var(--good, #15803d)', border: '1px solid var(--good, #15803d)' };
   }
   if (stance === 'Caution') {
-    return { background: 'rgba(239,68,68,0.18)', color: '#fca5a5', border: '1px solid rgba(239,68,68,0.35)' };
+    return { background: 'var(--bad-soft, rgba(185,28,28,0.11))', color: 'var(--bad, #b91c1c)', border: '1px solid var(--bad, #b91c1c)' };
   }
-  return { background: 'rgba(234,179,8,0.18)', color: '#fde047', border: '1px solid rgba(234,179,8,0.35)' };
+  return { background: 'var(--warn-soft, rgba(180,83,9,0.12))', color: 'var(--warn, #b45309)', border: '1px solid var(--warn, #b45309)' };
 }
 
 function stanceLabel(stance: PoliticalStance, isHi: boolean): string {
@@ -520,7 +520,7 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                 type="button"
                 onClick={() => handleDeleteParty(activeParty.partyId)}
                 className="av-medini-btn"
-                style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fca5a5' }}
+                style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--bad, #b91c1c)' }}
               >
                 <Trash2 size={13} />
                 {isHi ? 'हटाएँ' : 'Delete'}
@@ -529,7 +529,7 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
           </div>
 
           {showPartyForm && (
-            <form onSubmit={handleSaveParty} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 10, padding: 10, borderRadius: 8, background: 'rgba(15,23,42,0.35)' }}>
+            <form onSubmit={handleSaveParty} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 10, padding: 10, borderRadius: 8, background: 'var(--bg-subtle, #f9f4ec)', border: '1px solid var(--border, #eddcc7)' }}>
               <input placeholder={isHi ? 'दल का नाम' : 'Party Name'} value={partyName} onChange={(e) => setPartyName(e.target.value)} required style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
               <input placeholder={isHi ? 'संक्षिप्त कोड' : 'Short Code'} value={partyCode} onChange={(e) => setPartyCode(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
               <select value={partyScope} onChange={(e) => setPartyScope(e.target.value as PoliticalScope)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }}>
@@ -594,8 +594,9 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                       style={{
                         padding: '8px 10px',
                         borderRadius: 8,
-                        border: '1px solid rgba(148,163,184,0.2)',
-                        background: 'rgba(15,23,42,0.28)',
+                        border: '1px solid var(--border, #eddcc7)',
+                        background: 'var(--bg-subtle, #f9f4ec)',
+                        color: 'var(--text, #2a2521)',
                         fontSize: 12.5,
                         lineHeight: 1.5,
                       }}
@@ -603,13 +604,13 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 6 }}>
                         <div>
                           <strong>[{d.publishedDateDmy}]</strong> {d.title}{' '}
-                          <span style={{ opacity: 0.7 }}>({d.feedLabel})</span>
+                          <span style={{ color: 'var(--text-muted, #6b635b)' }}>({d.feedLabel})</span>
                         </div>
                         <span style={{ ...stanceStyle(astro.tone), padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>
                           {stanceLabel(astro.tone, isHi)} · H{astro.houseFromRefMoon} ({astro.moonSign})
                         </span>
                       </div>
-                      <div style={{ fontSize: 11.8, opacity: 0.88, marginTop: 4, color: '#cbd5e1' }}>
+                      <div style={{ fontSize: 11.8, marginTop: 4, color: 'var(--text, #2a2521)' }}>
                         <strong>{isHi ? 'मेदिनी ज्योतिष विश्लेषण:' : 'Medini Astrological Analysis:'}</strong>{' '}
                         {isHi ? astro.analysisHi : astro.analysisEn}
                       </div>
@@ -665,7 +666,7 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                 type="button"
                 onClick={() => handleDeletePerson(activePerson.personId)}
                 className="av-medini-btn"
-                style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5, color: '#fca5a5' }}
+                style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--bad, #b91c1c)' }}
               >
                 <Trash2 size={13} />
                 {isHi ? 'हटाएँ' : 'Delete'}
@@ -674,7 +675,7 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
           </div>
 
           {showPersonForm && (
-            <form onSubmit={handleSavePerson} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 10, padding: 10, borderRadius: 8, background: 'rgba(15,23,42,0.35)' }}>
+            <form onSubmit={handleSavePerson} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 10, padding: 10, borderRadius: 8, background: 'var(--bg-subtle, #f9f4ec)', border: '1px solid var(--border, #eddcc7)' }}>
               <input placeholder={isHi ? 'नेता का नाम' : 'Leader Name'} value={personName} onChange={(e) => setPersonName(e.target.value)} required style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
               <input placeholder={isHi ? 'पद / भूमिका' : 'Role / Position'} value={personRole} onChange={(e) => setPersonRole(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
               <select value={personPartyId} onChange={(e) => setPersonPartyId(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }}>
@@ -748,8 +749,9 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                       style={{
                         padding: '8px 10px',
                         borderRadius: 8,
-                        border: '1px solid rgba(148,163,184,0.2)',
-                        background: 'rgba(15,23,42,0.28)',
+                        border: '1px solid var(--border, #eddcc7)',
+                        background: 'var(--bg-subtle, #f9f4ec)',
+                        color: 'var(--text, #2a2521)',
                         fontSize: 12.5,
                         lineHeight: 1.5,
                       }}
@@ -757,13 +759,13 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 6 }}>
                         <div>
                           <strong>[{d.publishedDateDmy}]</strong> {d.title}{' '}
-                          <span style={{ opacity: 0.7 }}>({d.feedLabel})</span>
+                          <span style={{ color: 'var(--text-muted, #6b635b)' }}>({d.feedLabel})</span>
                         </div>
                         <span style={{ ...stanceStyle(astro.tone), padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>
                           {stanceLabel(astro.tone, isHi)} · H{astro.houseFromRefMoon} ({astro.moonSign})
                         </span>
                       </div>
-                      <div style={{ fontSize: 11.8, opacity: 0.88, marginTop: 4, color: '#cbd5e1' }}>
+                      <div style={{ fontSize: 11.8, marginTop: 4, color: 'var(--text, #2a2521)' }}>
                         <strong>{isHi ? 'मेदिनी ज्योतिष विश्लेषण:' : 'Medini Astrological Analysis:'}</strong>{' '}
                         {isHi ? astro.analysisHi : astro.analysisEn}
                       </div>
@@ -813,12 +815,13 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                     style={{
                       padding: 10,
                       borderRadius: 8,
-                      border: '1px solid rgba(148,163,184,0.2)',
-                      background: 'rgba(15,23,42,0.28)',
+                      border: '1px solid var(--border, #eddcc7)',
+                      background: 'var(--bg-subtle, #f9f4ec)',
+                      color: 'var(--text, #2a2521)',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-                      <span style={{ fontSize: 11, opacity: 0.78 }}>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted, #6b635b)' }}>
                         {d.publishedDateDmy} · {d.feedLabel} · {isHi ? CATEGORY_LABELS[d.decisionCategory].hi : CATEGORY_LABELS[d.decisionCategory].en}
                       </span>
                       <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -829,7 +832,7 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                           type="button"
                           title={isHi ? 'निर्णय हटाएँ' : 'Delete decision'}
                           onClick={() => setDecisions(deletePoliticalDecision(d.id))}
-                          style={{ background: 'transparent', border: 'none', color: '#fca5a5', cursor: 'pointer', padding: 2 }}
+                          style={{ background: 'transparent', border: 'none', color: 'var(--bad, #b91c1c)', cursor: 'pointer', padding: 2 }}
                         >
                           <Trash2 size={13} />
                         </button>
