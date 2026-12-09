@@ -1,5 +1,9 @@
 import { computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
 import type { AyanamsaId, NodeMode } from '../../astro/types';
+import { computeLiveSkyRadar } from '../classical/liveSkyRadarEngine';
+import { evaluateMundaneChartDiagnostics } from '../classical/mundaneChartDiagnostics';
+import { computeSarvatobhadraReport } from '../classical/sarvatobhadraEngine';
+import { computeDynamicDepartmentImpacts } from '../forecasts/mediniEventHorizonEngine';
 import {
   getDomainDefinition,
   type EventMentionRecord,
@@ -201,6 +205,9 @@ export function analyzeVerifiedEventAstrology(
   });
 
   const moon = snap.planets.find((p) => p.id === 'Moon');
+  const sun = snap.planets.find((p) => p.id === 'Sun');
+  const jupiter = snap.planets.find((p) => p.id === 'Jupiter');
+  const mercury = snap.planets.find((p) => p.id === 'Mercury');
   const SIGN_TATVA: Record<string, string> = {
     Aries: 'Agni (Fire)', Leo: 'Agni (Fire)', Sagittarius: 'Agni (Fire)',
     Taurus: 'Prithvi (Earth)', Virgo: 'Prithvi (Earth)', Capricorn: 'Prithvi (Earth)',
@@ -215,10 +222,36 @@ export function analyzeVerifiedEventAstrology(
   const dominantTatva = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Mixed Tatva';
   const def = getDomainDefinition(event.domain);
 
-  // Check Classical Panchanga & Transit Affliction Yogas (Roga / Visha / Yamaghanta + Koorma direction)
   const saturn = snap.planets.find((p) => p.id === 'Saturn');
   const mars = snap.planets.find((p) => p.id === 'Mars');
   const rahu = snap.planets.find((p) => p.id === 'Rahu');
+  const houseOf = (pl?: { signIndex: number }) =>
+    pl ? ((pl.signIndex - snap.ascendantSignIndex + 12) % 12) + 1 : 1;
+
+  const diagnostics = evaluateMundaneChartDiagnostics(snap, ms);
+  const radar = computeLiveSkyRadar({
+    utcMs: ms,
+    ayanamsha: options.ayanamsha,
+    nodeMode: options.nodeMode,
+  });
+  const sbc = computeSarvatobhadraReport({
+    utcMs: ms,
+    ayanamsha: options.ayanamsha,
+    nodeMode: options.nodeMode,
+  });
+  const sbcCountry = sbc.countryScores.find((c) => c.countryId === event.countryId);
+  const departments = computeDynamicDepartmentImpacts(snap, event.domain, event.countryId);
+
+  const h1Planets = snap.planets.filter((p) => houseOf(p) === 1).map((p) => p.id);
+  const h4Planets = snap.planets.filter((p) => houseOf(p) === 4).map((p) => p.id);
+  const h6Planets = snap.planets.filter((p) => houseOf(p) === 6).map((p) => p.id);
+  const h7Planets = snap.planets.filter((p) => houseOf(p) === 7).map((p) => p.id);
+  const h8Planets = snap.planets.filter((p) => houseOf(p) === 8).map((p) => p.id);
+  const h10Planets = snap.planets.filter((p) => houseOf(p) === 10).map((p) => p.id);
+
+  const retroList = snap.planets.filter((p) => p.isRetrograde).map((p) => `${p.id} (${p.signName})`);
+  const warList = snap.grahaYuddhaActive.map((g) => `${g.planetA} vs ${g.planetB}`);
+
   const weekdayUtc = new Date(ms).getUTCDay();
   const nakAlerts: string[] = [];
   if (weekdayUtc === 5 && moon?.nakshatraName === 'Krittika') {
@@ -230,6 +263,12 @@ export function analyzeVerifiedEventAstrology(
   if (mars?.nakshatraName === 'Shatabhisha') {
     nakAlerts.push('Mars transiting Shatabhisha (aggravated volatility indicator)');
   }
+  if (diagnostics.panchakam.isTravelRisk) {
+    nakAlerts.push(`${diagnostics.panchakam.nameEn} active`);
+  }
+  if (warList.length > 0) {
+    nakAlerts.push(`Graha Yuddha (Planetary War): ${warList.join(', ')}`);
+  }
   if (event.domain === 'air_accidents' || event.domain === 'land_accidents' || event.domain === 'water_accidents') {
     const tatvaHint =
       event.domain === 'air_accidents'
@@ -239,6 +278,32 @@ export function analyzeVerifiedEventAstrology(
           : 'Maritime telemetry paired with Jala-Tatva & Moon–Rahu/Saturn inspection';
     nakAlerts.push(tatvaHint);
   }
+
+  const keyHouseNote =
+    `Mundane Houses — 1st (Executive/Public): ${h1Planets.join(', ') || 'Unoccupied'} | ` +
+    `4th (Land/Food/Weather): ${h4Planets.join(', ') || 'Unoccupied'} | ` +
+    `6th (Labour/Health/Service): ${h6Planets.join(', ') || 'Unoccupied'} | ` +
+    `7th (Foreign/Opponents): ${h7Planets.join(', ') || 'Unoccupied'} | ` +
+    `8th (Crises/Hidden): ${h8Planets.join(', ') || 'Unoccupied'} | ` +
+    `10th (Govt/Authority): ${h10Planets.join(', ') || 'Unoccupied'}`;
+
+  const planetRolesNote =
+    `Graha Positions — Sun ${sun?.signName || '—'} (H${houseOf(sun)}), Moon ${moon?.signName || '—'} in ${moon?.nakshatraName || '—'} (H${houseOf(moon)}), ` +
+    `Mars ${mars?.signName || '—'} (H${houseOf(mars)}), Mercury ${mercury?.signName || '—'}${mercury?.isRetrograde ? ' [Retro]' : ''} (H${houseOf(mercury)}), ` +
+    `Jupiter ${jupiter?.signName || '—'} (H${houseOf(jupiter)}), Saturn ${saturn?.signName || '—'} (H${houseOf(saturn)}), Rahu in ${rahu?.nakshatraName || '—'} (H${houseOf(rahu)}).`;
+
+  const skyStrainNote =
+    `Medini Strain & Sarvatobhadra — Sky Strain ${radar.strainScore}/100 (Sun–Moon ${radar.sunMoonElongationDeg}°, Mars–Saturn ${radar.marsSaturnSeparationDeg}°)` +
+    (sbcCountry ? ` | SBC (${event.countryId}): ${sbcCountry.supportCount} supportive vs ${sbcCountry.stressCount} stress Vedhas` : '') +
+    (retroList.length > 0 ? ` | Retrograde: ${retroList.join(', ')}` : '');
+
+  const deptNote =
+    `Activated Ministries / Sectors — ${departments.slice(0, 3).map((d) => `${d.departmentEn} (${d.divisionEn})`).join('; ')}`;
+
+  const outlookNote =
+    radar.strainScore >= 50 || (sbcCountry && sbcCountry.stressCount > sbcCountry.supportCount)
+      ? 'Mundane Research Verdict: Elevated tension/friction cycle — expect rapid policy pivots, regulatory enforcement, or operational disruption.'
+      : 'Mundane Research Verdict: Constructive/administrative alignment — favors institutional deliberation, compliance drives, and steady execution.';
 
   return {
     ...event,
@@ -250,9 +315,14 @@ export function analyzeVerifiedEventAstrology(
       moonNakshatra: moon?.nakshatraName || 'Unknown',
       dominantTatva,
       ruleNotes: [
-        `Local Event Lagna: ${snap.ascendantSignName} (${snap.ascendantDms}) | Moon in ${moon?.nakshatraName || '—'} | Rahu in ${rahu?.nakshatraName || '—'}`,
+        `Local Event Lagna: ${snap.ascendantSignName} (${snap.ascendantDms}) | Moon: ${moon?.nakshatraName || '—'} | Panchakam: ${diagnostics.panchakam.nameEn}`,
+        planetRolesNote,
+        keyHouseNote,
+        skyStrainNote,
+        deptNote,
         `Samhita Domain Focus: ${def.classicalSamhitaFocusEn}`,
-        ...(nakAlerts.length > 0 ? [`Panchanga / Sector Audit: ${nakAlerts.join('; ')}`] : []),
+        ...(nakAlerts.length > 0 ? [`Special Yoga / Panchanga Audit: ${nakAlerts.join('; ')}`] : []),
+        outlookNote,
         'Strict separation notice: Astrological observations are research annotations only, not physical verification.',
       ],
     },

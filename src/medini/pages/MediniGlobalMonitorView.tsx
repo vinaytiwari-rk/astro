@@ -489,7 +489,15 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
                 </div>
                 <div style={{ marginTop: 6, fontSize: 11.5 }}>
                   <strong>{isHi ? 'लिंक्ड रिपोर्ट्स:' : 'Linked Mentions:'}</strong>{' '}
-                  {activeEvent.mentions.map((m) => m.sourceName).join(' · ')}
+                  {(() => {
+                    const counts = new Map<string, number>();
+                    for (const m of activeEvent.mentions) {
+                      counts.set(m.sourceName, (counts.get(m.sourceName) || 0) + 1);
+                    }
+                    return Array.from(counts.entries())
+                      .map(([name, cnt]) => (cnt > 1 ? `${name} (${cnt})` : name))
+                      .join(' · ');
+                  })()}
                 </div>
               </div>
 
