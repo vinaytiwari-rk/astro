@@ -188,10 +188,19 @@ describe('Mundane Chart Diagnostics, Dasha-Chiddra & Verified Presets', () => {
       nodeMode: 'true',
     });
 
-    expect(outlook.daily.sections.length).toBeGreaterThanOrEqual(3);
-    expect(outlook.weekly.sections.length).toBeGreaterThanOrEqual(2);
-    expect(outlook.monthly.sections.length).toBeGreaterThanOrEqual(3);
-    expect(outlook.annual.sections.length).toBeGreaterThanOrEqual(3);
+    expect(outlook.daily.sections.length).toBeGreaterThanOrEqual(5);
+    expect(outlook.weekly.sections.length).toBeGreaterThanOrEqual(5);
+    expect(outlook.monthly.sections.length).toBeGreaterThanOrEqual(5);
+    expect(outlook.annual.sections.length).toBeGreaterThanOrEqual(5);
+
+    const indiaStatesText = outlook.daily.sections[1].detailEn;
+    expect(indiaStatesText).toContain('36');
+    expect(indiaStatesText).toContain('Maharashtra');
+    expect(indiaStatesText).toContain('Ladakh');
+    expect(indiaStatesText).toContain('Delhi (NCT)');
+    expect(indiaStatesText).toContain('Tamil Nadu');
+    expect(outlook.daily.sections[2].detailEn).toContain('Friendly & Strategic Partners');
+    expect(outlook.daily.sections[2].detailEn).toContain('Enemy / Adversarial');
 
     const words = (s: string) => s.trim().split(/\s+/).length;
     expect(words(outlook.annual.sections[0].detailEn)).toBeGreaterThan(words(outlook.monthly.sections[0].detailEn));
