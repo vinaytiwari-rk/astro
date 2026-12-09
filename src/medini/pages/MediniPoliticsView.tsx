@@ -14,6 +14,7 @@ import {
   type PoliticalScope,
 } from '../politics/politicalCatalog';
 import {
+  evaluateDecisionForEntity,
   evaluateDecisionSnapshot,
   evaluatePartyMomentum,
   evaluatePersonDecisionWindow,
@@ -584,13 +585,38 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                 {isHi ? 'अभी कोई RSS निर्णय लोड नहीं है — ऊपर "लाइव राजनीतिक RSS लाएँ" दबाएँ।' : 'No RSS decisions loaded yet — click "Fetch Political RSS" above.'}
               </p>
             ) : (
-              <ul style={{ margin: '4px 0 0 16px', fontSize: 12.5, lineHeight: 1.5 }}>
-                {partyDecisions.slice(0, 8).map((d) => (
-                  <li key={d.id}>
-                    <strong>[{d.publishedDateDmy}]</strong> {d.title} <span style={{ opacity: 0.7 }}>({d.feedLabel})</span>
-                  </li>
-                ))}
-              </ul>
+              <div style={{ display: 'grid', gap: 8, marginTop: 6 }}>
+                {partyDecisions.slice(0, 8).map((d) => {
+                  const astro = evaluateDecisionForEntity(d, partyOutlook, activeParty.sbcNakshatraIndex, settings);
+                  return (
+                    <div
+                      key={d.id}
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: 8,
+                        border: '1px solid rgba(148,163,184,0.2)',
+                        background: 'rgba(15,23,42,0.28)',
+                        fontSize: 12.5,
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 6 }}>
+                        <div>
+                          <strong>[{d.publishedDateDmy}]</strong> {d.title}{' '}
+                          <span style={{ opacity: 0.7 }}>({d.feedLabel})</span>
+                        </div>
+                        <span style={{ ...stanceStyle(astro.tone), padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                          {stanceLabel(astro.tone, isHi)} · H{astro.houseFromRefMoon} ({astro.moonSign})
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 11.8, opacity: 0.88, marginTop: 4, color: '#cbd5e1' }}>
+                        <strong>{isHi ? 'मेदिनी ज्योतिष विश्लेषण:' : 'Medini Astrological Analysis:'}</strong>{' '}
+                        {isHi ? astro.analysisHi : astro.analysisEn}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         </section>
@@ -713,13 +739,38 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                 {isHi ? 'अभी कोई RSS निर्णय लोड नहीं है — ऊपर "लाइव राजनीतिक RSS लाएँ" दबाएँ।' : 'No RSS decisions loaded yet — click "Fetch Political RSS" above.'}
               </p>
             ) : (
-              <ul style={{ margin: '4px 0 0 16px', fontSize: 12.5, lineHeight: 1.5 }}>
-                {personDecisions.slice(0, 8).map((d) => (
-                  <li key={d.id}>
-                    <strong>[{d.publishedDateDmy}]</strong> {d.title} <span style={{ opacity: 0.7 }}>({d.feedLabel})</span>
-                  </li>
-                ))}
-              </ul>
+              <div style={{ display: 'grid', gap: 8, marginTop: 6 }}>
+                {personDecisions.slice(0, 8).map((d) => {
+                  const astro = evaluateDecisionForEntity(d, personOutlook, activePerson.sbcNakshatraIndex, settings);
+                  return (
+                    <div
+                      key={d.id}
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: 8,
+                        border: '1px solid rgba(148,163,184,0.2)',
+                        background: 'rgba(15,23,42,0.28)',
+                        fontSize: 12.5,
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 6 }}>
+                        <div>
+                          <strong>[{d.publishedDateDmy}]</strong> {d.title}{' '}
+                          <span style={{ opacity: 0.7 }}>({d.feedLabel})</span>
+                        </div>
+                        <span style={{ ...stanceStyle(astro.tone), padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                          {stanceLabel(astro.tone, isHi)} · H{astro.houseFromRefMoon} ({astro.moonSign})
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 11.8, opacity: 0.88, marginTop: 4, color: '#cbd5e1' }}>
+                        <strong>{isHi ? 'मेदिनी ज्योतिष विश्लेषण:' : 'Medini Astrological Analysis:'}</strong>{' '}
+                        {isHi ? astro.analysisHi : astro.analysisEn}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         </section>

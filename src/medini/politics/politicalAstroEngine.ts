@@ -10,6 +10,7 @@ export interface PoliticalEntityOutlook {
   entityId: string;
   stance: PoliticalStance;
   referenceMoonSign: string;
+  referenceMoonSignIndex: number;
   referenceSunSign: string;
   referenceAscendant: string | null; // null when timePrecision !== 'verified_time'
   sbcNakshatraName: string;
@@ -34,8 +35,38 @@ export interface DecisionTimingSnapshot {
   summaryHi: string;
 }
 
+export interface EntityDecisionAstroAnalysis {
+  decisionId: string;
+  tone: PoliticalStance;
+  moonSign: string;
+  moonNakshatra: string;
+  houseFromRefMoon: number;
+  domainHouseEn: string;
+  domainHouseHi: string;
+  analysisEn: string;
+  analysisHi: string;
+}
+
 const BENEFICS = new Set(['Jupiter', 'Venus', 'Mercury', 'Moon']);
 const MALEFICS = new Set(['Saturn', 'Mars', 'Rahu', 'Ketu']);
+
+function computeSbcVedhaHits(
+  planets: ReadonlyArray<{ id: string; siderealLongitude: number }>,
+  sbcNakshatraIndex: number,
+) {
+  const targetSbc = SBC_28_NAKSHATRAS[sbcNakshatraIndex] || SBC_28_NAKSHATRAS[0];
+  let sbcMaleficHits = 0;
+  let sbcBeneficHits = 0;
+  for (const tp of planets) {
+    const tNakIdx = siderealLonToSbc28Index(tp.siderealLongitude);
+    const tNak = SBC_28_NAKSHATRAS[tNakIdx];
+    const hitsTarget = tNakIdx === targetSbc.index || (tNak ? tNak.vedhaTargets.includes(targetSbc.index) : false);
+    if (!hitsTarget) continue;
+    if (MALEFICS.has(tp.id) || tp.id === 'Sun') sbcMaleficHits += 1;
+    else if (BENEFICS.has(tp.id)) sbcBeneficHits += 1;
+  }
+  return { targetSbc, sbcMaleficHits, sbcBeneficHits };
+}
 
 function houseFromMoon(moonSignIdx: number, transitSignIdx: number): number {
   return ((transitSignIdx - moonSignIdx + 12) % 12) + 1;
@@ -92,17 +123,10 @@ function evaluateTransitAndSbc(params: {
   const refSun = refSnap.planets.find((p) => p.id === 'Sun');
   const refMoonIdx = refMoon?.signIndex ?? 0;
 
-  const targetSbc = SBC_28_NAKSHATRAS[params.sbcNakshatraIndex] || SBC_28_NAKSHATRAS[0];
-  let sbcMaleficHits = 0;
-  let sbcBeneficHits = 0;
-  for (const tp of liveSnap.planets) {
-    const tNakIdx = siderealLonToSbc28Index(tp.siderealLongitude);
-    const tNak = SBC_28_NAKSHATRAS[tNakIdx];
-    const hitsTarget = tNakIdx === targetSbc.index || (tNak ? tNak.vedhaTargets.includes(targetSbc.index) : false);
-    if (!hitsTarget) continue;
-    if (MALEFICS.has(tp.id) || tp.id === 'Sun') sbcMaleficHits += 1;
-    else if (BENEFICS.has(tp.id)) sbcBeneficHits += 1;
-  }
+  const { targetSbc, sbcMaleficHits, sbcBeneficHits } = computeSbcVedhaHits(
+    liveSnap.planets,
+    params.sbcNakshatraIndex,
+  );
 
   let positivePts = 0;
   let cautionPts = 0;
@@ -201,6 +225,7 @@ function evaluateTransitAndSbc(params: {
     entityId: params.entityId,
     stance,
     referenceMoonSign: refMoon?.signName ?? 'Unknown',
+    referenceMoonSignIndex: refMoonIdx,
     referenceSunSign: refSun?.signName ?? 'Unknown',
     referenceAscendant: hasExactTime ? refSnap.ascendantSignName : null,
     sbcNakshatraName: targetSbc.nameEn,
@@ -303,5 +328,152 @@ export function evaluateDecisionSnapshot(
     tone,
     summaryEn: `Published under Moon in ${moon?.signName ?? 'Aries'} (${moonNak}), Sun in ${sun?.signName ?? 'Aries'}.`,
     summaryHi: `प्रकाशन समय: चंद्र ${moon?.signName ?? 'Aries'} (${moonNak}) में, सूर्य ${sun?.signName ?? 'Aries'} में।`,
+  };
+}
+
+function classifyDecisionHouse(decision: PoliticalRssDecision): { en: string; hi: string; riskBias: number } {
+  const txt = `${decision.title} ${decision.summary}`.toLowerCase();
+  if (/\b(riot|security|lapse|attack|arrest|convict|accuse|deface|hurl|clash|probe|scam|scandal)\b/.test(txt)) {
+    return {
+      en: '6th/8th/12th House (Conflict, Security & Controversy)',
+      hi: '6ठा/8वां/12वां भाव (विवाद, सुरक्षा व प्रतिद्वंद्वी संघर्ष)',
+      riskBias: 1,
+    };
+  }
+  if (decision.decisionCategory === 'judicial_ec_action' || /\b(court|stay|bail|verdict|judge|tribunal|ec)\b/.test(txt)) {
+    return {
+      en: '6th/9th House (Judiciary, Legal Relief & Dharma)',
+      hi: '6ठा/9वां भाव (न्यायालय, विधिक स्थिति व धर्म)',
+      riskBias: 0,
+    };
+  }
+  if (decision.decisionCategory === 'alliance_split' || /\b(coalition|ally|delimitation|seat|vote|mp|mla|cm|chief minister|pitch)\b/.test(txt)) {
+    return {
+      en: '7th/11th House (Alliances, Seat Equations & Gains)',
+      hi: '7वां/11वां भाव (गठबंधन, सीट समीकरण व लाभ)',
+      riskBias: 0,
+    };
+  }
+  if (decision.decisionCategory === 'election_campaign' || /\b(rally|campaign|manifesto|yatra|speech|turns \d+)\b/.test(txt)) {
+    return {
+      en: '3rd/4th/10th House (Mass Outreach, Public Mood & Authority)',
+      hi: '3रा/4था/10वां भाव (जनसंपर्क, जनभावना व नेतृत्व)',
+      riskBias: 0,
+    };
+  }
+  if (decision.decisionCategory === 'policy_bill' || decision.decisionCategory === 'appointment_resignation') {
+    return {
+      en: '1st/10th House (Governance, Policy & Executive Standing)',
+      hi: '1ला/10वां भाव (शासन, नीति व कार्यकारी प्रतिष्ठा)',
+      riskBias: 0,
+    };
+  }
+  return {
+    en: '10th/11th House (Public Standing & Political Discourse)',
+    hi: '10वां/11वां भाव (सार्वजनिक छवि व राजनीतिक विमर्श)',
+    riskBias: 0,
+  };
+}
+
+/**
+ * Evaluates an RSS decision's publication chart directly against a party or leader's
+ * reference Moon sign, SBC Nakshatra Vedha, and Medini house significations.
+ */
+export function evaluateDecisionForEntity(
+  decision: PoliticalRssDecision,
+  outlook: PoliticalEntityOutlook,
+  sbcNakshatraIndex: number,
+  settings: MediniSettings,
+): EntityDecisionAstroAnalysis {
+  const ms = Date.parse(decision.publishedAtUtc);
+  const snap = computeMediniSnapshot({
+    utcMs: Number.isFinite(ms) ? ms : Date.now(),
+    latitude: 28.6139,
+    longitude: 77.209,
+    timezone: 'Asia/Kolkata',
+    utcOffsetMinutes: 330,
+    ayanamsha: settings.ayanamsa,
+    nodeMode: settings.nodeMode,
+  });
+
+  const moon = snap.planets.find((p) => p.id === 'Moon');
+  const mars = snap.planets.find((p) => p.id === 'Mars');
+  const saturn = snap.planets.find((p) => p.id === 'Saturn');
+  const jupiter = snap.planets.find((p) => p.id === 'Jupiter');
+  const rahu = snap.planets.find((p) => p.id === 'Rahu');
+
+  const moonSign = moon?.signName ?? 'Aries';
+  const moonNak = moon?.nakshatraName ?? 'Ashwini';
+  const houseFromRefMoon = moon ? houseFromMoon(outlook.referenceMoonSignIndex, moon.signIndex) : 1;
+  const domain = classifyDecisionHouse(decision);
+  const { targetSbc, sbcMaleficHits, sbcBeneficHits } = computeSbcVedhaHits(snap.planets, sbcNakshatraIndex);
+
+  const favMoonHouses = [1, 3, 6, 10, 11];
+  const toughMoonHouses = [4, 8, 12];
+
+  let pos = favMoonHouses.includes(houseFromRefMoon) ? 1 : 0;
+  let neg = toughMoonHouses.includes(houseFromRefMoon) ? 1 : 0;
+  neg += domain.riskBias;
+  if (snap.grahaYuddhaActive.length > 0) neg += 1;
+  if (sbcMaleficHits > sbcBeneficHits) neg += 1;
+  else if (sbcBeneficHits > sbcMaleficHits) pos += 1;
+
+  const moonConjoinedMalefic =
+    (mars && moon && mars.signIndex === moon.signIndex) ||
+    (saturn && moon && saturn.signIndex === moon.signIndex) ||
+    (rahu && moon && rahu.signIndex === moon.signIndex);
+  if (moonConjoinedMalefic) neg += 1;
+
+  const tone: PoliticalStance = neg > pos ? 'Caution' : pos > neg ? 'Positive' : 'Mixed';
+
+  const moonHouseNoteEn = favMoonHouses.includes(houseFromRefMoon)
+    ? `Gochar Moon in ${ordinalEn(houseFromRefMoon)} from ref Moon (${outlook.referenceMoonSign}) favors momentum & visibility.`
+    : toughMoonHouses.includes(houseFromRefMoon)
+      ? `Gochar Moon in ${ordinalEn(houseFromRefMoon)} from ref Moon (${outlook.referenceMoonSign}) indicates friction, scrutiny or defensive handling.`
+      : `Gochar Moon in ${ordinalEn(houseFromRefMoon)} from ref Moon (${outlook.referenceMoonSign}) keeps focus on negotiation & messaging.`;
+
+  const moonHouseNoteHi = favMoonHouses.includes(houseFromRefMoon)
+    ? `गोचर चंद्र संदर्भ चंद्र (${outlook.referenceMoonSign}) से ${houseFromRefMoon}वें भाव में होने से गति व दृश्यता को बल।`
+    : toughMoonHouses.includes(houseFromRefMoon)
+      ? `गोचर चंद्र संदर्भ चंद्र (${outlook.referenceMoonSign}) से ${houseFromRefMoon}वें भाव में होने से दबाव, जांच या सतर्कता का संकेत।`
+      : `गोचर चंद्र संदर्भ चंद्र (${outlook.referenceMoonSign}) से ${houseFromRefMoon}वें भाव में संवाद व संतुलन पर केंद्रित।`;
+
+  const sbcNoteEn =
+    sbcMaleficHits > 0 || sbcBeneficHits > 0
+      ? ` SBC Vedha on ${targetSbc.nameEn}: ${sbcBeneficHits} benefic / ${sbcMaleficHits} malefic.`
+      : '';
+  const sbcNoteHi =
+    sbcMaleficHits > 0 || sbcBeneficHits > 0
+      ? ` सर्वतोभद्र वेध (${targetSbc.nameEn}): ${sbcBeneficHits} शुभ / ${sbcMaleficHits} क्रूर।`
+      : '';
+
+  const extraEn: string[] = [];
+  const extraHi: string[] = [];
+  if (jupiter) {
+    const jh = houseFromMoon(outlook.referenceMoonSignIndex, jupiter.signIndex);
+    if ([2, 5, 7, 9, 11].includes(jh)) {
+      extraEn.push(`Jupiter (${ordinalEn(jh)}) cushions fallout`);
+      extraHi.push(`गुरु (${jh}वां) संभाल दे रहे हैं`);
+    }
+  }
+  if (mars && moon && mars.signIndex === moon.signIndex) {
+    extraEn.push('Mars-Moon conjunction sharpens rhetoric');
+    extraHi.push('मंगल-चंद्र युति से तीखी प्रतिक्रिया');
+  }
+  if (snap.grahaYuddhaActive.length > 0) {
+    extraEn.push(`Graha Yuddha (${snap.grahaYuddhaActive.length}) heightens rivalry`);
+    extraHi.push(`ग्रह युद्ध (${snap.grahaYuddhaActive.length}) से प्रतिस्पर्धा तीव्र`);
+  }
+
+  return {
+    decisionId: decision.id,
+    tone,
+    moonSign,
+    moonNakshatra: moonNak,
+    houseFromRefMoon,
+    domainHouseEn: domain.en,
+    domainHouseHi: domain.hi,
+    analysisEn: `${domain.en} · Event Moon ${moonSign} (${moonNak}). ${moonHouseNoteEn}${sbcNoteEn}${extraEn.length ? ` ${extraEn.join('; ')}.` : ''}`,
+    analysisHi: `${domain.hi} · घटना चंद्र ${moonSign} (${moonNak})। ${moonHouseNoteHi}${sbcNoteHi}${extraHi.length ? ` ${extraHi.join('; ')}।` : ''}`,
   };
 }
