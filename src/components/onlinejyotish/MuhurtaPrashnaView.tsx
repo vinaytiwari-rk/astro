@@ -115,6 +115,8 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
                 <option value="property">{isHi ? 'भूमि क्रय व शिलान्यास' : 'Property / Land Acquisition'}</option>
                 <option value="surgery">{isHi ? 'शल्य क्रिया (सर्जरी)' : 'Surgery / Medical Procedure'}</option>
                 <option value="travel">{isHi ? 'यात्रा मुहूर्त' : 'Travel / Journey'}</option>
+                <option value="namkaran">{isHi ? 'नामकरण मुहूर्त' : 'Namkaran (Naming Ceremony)'}</option>
+                <option value="mundan">{isHi ? 'मुंडन / चूड़ाकर्म मुहूर्त' : 'Mundan (Chudakarma)'}</option>
               </select>
             </div>
 

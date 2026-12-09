@@ -24,6 +24,10 @@ import {
   type ChoghadiyaSlot,
   type HinduCalendarEvent,
 } from '../../astro/panchangExtra';
+import {
+  computeDailySpecials,
+  getRegionalCalendarsSnapshot,
+} from '../../astro/panchangSpecialsEngine';
 import { formatDateDmy, formatLocalTimeFromUtc } from '../../astro/time';
 import type { BirthInput, CalcSettings } from '../../astro/types';
 import type { CityEntry } from '../../data/cities';
@@ -215,6 +219,25 @@ export const OnlineJyotishPanchangView: React.FC<OnlineJyotishPanchangViewProps>
   const p = chart.panchang;
   const sunriseStr = p.sunriseLocal || '06:15:00';
   const sunsetStr = p.sunsetLocal || '18:25:00';
+
+  const dailySpecials = useMemo(
+    () =>
+      computeDailySpecials({
+        dateIso: selectedDate,
+        latitude: selectedCity.lat,
+        longitude: selectedCity.lng,
+        timezone: selectedCity.timezone,
+        settings,
+      }),
+    [selectedDate, selectedCity.lat, selectedCity.lng, selectedCity.timezone, settings],
+  );
+
+  const regionalCalendars = useMemo(() => {
+    const sunPlanet = chart.planets.find((pl) => pl.id === 'Sun');
+    const solarIdx = sunPlanet?.signIndex ?? 0;
+    const lunarMonthIdx = (solarIdx + 1) % 12;
+    return getRegionalCalendarsSnapshot(selectedDate, solarIdx, dailySpecials.pravishteDay, lunarMonthIdx);
+  }, [chart.planets, selectedDate, dailySpecials.pravishteDay]);
 
   const isToday = selectedDate === todayIso;
   const nowMinutes = useMemo(() => {
@@ -656,6 +679,157 @@ export const OnlineJyotishPanchangView: React.FC<OnlineJyotishPanchangViewProps>
               </tbody>
             </table>
           </div>
+        </div>
+      </div>
+
+      {/* Special Muhurta Yogas, Brahma Muhurat, Pravishte/Gate & Today Fast */}
+      <div className="oj-card">
+        <div className="oj-card-header">
+          <h3 className="oj-card-title">
+            {isHi
+              ? 'विशेष मुहूर्त योग, ब्रह्म मुहूर्त, प्रविष्टे एवं आज का व्रत'
+              : 'Special Muhurta Yogas, Brahma Muhurat, Pravishte/Gate & Today Fast'}
+          </h3>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 12 }}>
+          <div className="oj-info-box" style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-subtle)' }}>
+            <strong>{isHi ? 'ब्रह्म मुहूर्त (Brahma Muhurat)' : 'Brahma Muhurat'}</strong>
+            <div style={{ fontSize: 13, fontWeight: 700, marginTop: 4 }}>
+              {dailySpecials.brahmaMuhurat.start} – {dailySpecials.brahmaMuhurat.end}
+            </div>
+          </div>
+          <div className="oj-info-box" style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-subtle)' }}>
+            <strong>{isHi ? 'प्रविष्टे / गते (Pravishte / Gate)' : 'Pravishte / Gate (Solar Day)'}</strong>
+            <div style={{ fontSize: 13, fontWeight: 700, marginTop: 4 }}>
+              {dailySpecials.solarSignEn} · {isHi ? `गते ${dailySpecials.pravishteDay}` : `Day ${dailySpecials.pravishteDay}`}
+            </div>
+          </div>
+          <div className="oj-info-box" style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-subtle)' }}>
+            <strong>{isHi ? 'आज का व्रत / पर्व (Today Fast)' : 'Today Fast / Vrat'}</strong>
+            <div style={{ fontSize: 12.5, marginTop: 4 }}>
+              {dailySpecials.todayFasts.length > 0
+                ? dailySpecials.todayFasts.map((f) => (isHi ? f.nameHi : f.nameEn)).join(' · ')
+                : isHi ? 'आज कोई प्रमुख एकादशी/प्रदोष/संकष्टी नहीं' : 'No major Vrat/Fast listed for today'}
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 10 }}>
+          {dailySpecials.yogas.map((yg) => (
+            <div
+              key={yg.id}
+              style={{
+                padding: 10,
+                borderRadius: 8,
+                border: `1px solid ${yg.tone === 'auspicious' ? 'var(--good, #15803d)' : yg.tone === 'caution' ? 'var(--bad, #b91c1c)' : 'var(--border)'}`,
+                background: yg.tone === 'auspicious' ? 'var(--good-soft, rgba(21,128,61,0.1))' : yg.tone === 'caution' ? 'var(--bad-soft, rgba(185,28,28,0.09))' : 'var(--bg-subtle)',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                <strong>{isHi ? yg.nameHi : yg.nameEn}</strong>
+                <span style={{ fontSize: 10.5, fontWeight: 700 }}>
+                  {yg.active ? (yg.tone === 'caution' ? (isHi ? 'सावधान' : 'ACTIVE') : (isHi ? 'शुभ सक्रिय' : 'ACTIVE')) : (isHi ? 'नहीं' : 'Inactive')}
+                </span>
+              </div>
+              <p style={{ margin: '4px 0 0', fontSize: 12 }}>{isHi ? yg.detailHi : yg.detailEn}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Do Ghati Muhurat & Tomorrow's Nalla Neram */}
+      <div className="oj-card">
+        <div className="oj-card-header">
+          <h3 className="oj-card-title">
+            {isHi ? 'दो घटी मुहूर्त (15 दैनिक मुहूर्त) एवं कल का नल्ला नेरम' : 'Do Ghati Muhurat (15 Daytime Slots) & Tomorrow’s Nalla Neram'}
+          </h3>
+        </div>
+        <div className="oj-two-col-grid">
+          <div style={{ overflowX: 'auto' }}>
+            <h4 className="oj-sub-heading">{isHi ? 'दो घटी मुहूर्त सारणी' : 'Do Ghati Muhurat Table'}</h4>
+            <table className="oj-table">
+              <thead>
+                <tr>
+                  <th>{isHi ? 'मुहूर्त' : 'Muhurat'}</th>
+                  <th>{isHi ? 'समय' : 'Time'}</th>
+                  <th>{isHi ? 'प्रकृति' : 'Nature'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dailySpecials.doGhatiSlots.map((slot) => (
+                  <tr key={slot.index} className={slot.isAuspicious ? 'oj-row-good' : ''}>
+                    <td><strong>{slot.index}. {isHi ? slot.nameHi : slot.nameEn}</strong></td>
+                    <td>{slot.startTime} &ndash; {slot.endTime}</td>
+                    <td>{slot.isAuspicious ? (isHi ? 'शुभ' : 'Auspicious') : (isHi ? 'त्याज्य' : 'Avoid')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <h4 className="oj-sub-heading">{isHi ? 'कल का नल्ला नेरम (गौरी पंचांगम)' : 'Nalla Neram Tomorrow (Gowri Panchangam)'}</h4>
+            <table className="oj-table" style={{ marginBottom: 14 }}>
+              <thead>
+                <tr>
+                  <th>{isHi ? 'स्लॉट' : 'Slot'}</th>
+                  <th>{isHi ? 'समय' : 'Time'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dailySpecials.tomorrowNallaNeram.map((n, idx) => (
+                  <tr key={idx} className="oj-row-good">
+                    <td><strong>{isHi ? n.labelHi : n.labelEn}</strong></td>
+                    <td>{n.startTime} &ndash; {n.endTime}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <h4 className="oj-sub-heading">{isHi ? 'दैनिक लग्न सारणी (Lagna Table)' : 'Daily Lagna Table (Sunrise-to-Sunrise)'}</h4>
+            <table className="oj-table">
+              <thead>
+                <tr>
+                  <th>{isHi ? 'लग्न (राशि)' : 'Lagna'}</th>
+                  <th>{isHi ? 'प्रारंभ – अंत' : 'Start – End'}</th>
+                  <th>{isHi ? 'स्वामी' : 'Lord'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dailySpecials.lagnaTable.map((lg, idx) => (
+                  <tr key={idx}>
+                    <td><strong>{trSign(lg.signIndex, lang)}</strong></td>
+                    <td>{lg.startTime} &ndash; {lg.endTime}</td>
+                    <td>{trPlanet(lg.lord as any, lang)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Regional Hindu Calendars (Hindi, Tamil, Telugu, Bengali, Kannada, Malayalam, Gujarati, Marathi) */}
+      <div className="oj-card">
+        <div className="oj-card-header">
+          <h3 className="oj-card-title">
+            {isHi
+              ? 'क्षेत्रीय भारतीय पंचांग एवं कैलेंडर (हिंदी, तमिल, तेलुगु, बंगाली, कन्नड़, मलयालम, गुजराती, मराठी)'
+              : 'Regional Indian Calendars (Hindi, Tamil, Telugu, Bengali, Kannada, Malayalam, Gujarati & Marathi)'}
+          </h3>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10 }}>
+          {regionalCalendars.map((rc) => (
+            <div key={rc.traditionId} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-subtle)' }}>
+              <strong>{isHi ? rc.labelHi : rc.labelEn}</strong>
+              <div style={{ fontSize: 13, fontWeight: 700, marginTop: 4, color: 'var(--accent)' }}>
+                {rc.currentMonthEn} · {isHi ? `दिन ${rc.pravishteDay}` : `Day ${rc.pravishteDay}`}
+              </div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
+                {isHi ? rc.systemNoteHi : rc.systemNoteEn} ({rc.solarSignEn})
+              </div>
+            </div>
+          ))}
         </div>
       </div>
       </>

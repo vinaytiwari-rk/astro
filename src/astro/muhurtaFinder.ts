@@ -10,7 +10,9 @@ export type MuhurtaPurpose =
   | 'business'
   | 'surgery'
   | 'property'
-  | 'travel';
+  | 'travel'
+  | 'namkaran'
+  | 'mundan';
 
 export interface MuhurtaQuery {
   purpose: MuhurtaPurpose;
@@ -123,6 +125,22 @@ const PURPOSE_META: Record<MuhurtaPurpose, {
     favTithis: [2, 3, 5, 7, 10, 11, 13],
     avoidTithis: [4, 9, 14, 30],
     favNakshatras: [0, 3, 4, 7, 12, 14, 16, 26],
+    favVaras: [1, 3, 4, 5],
+  },
+  namkaran: {
+    labelEn: 'Namkaran (Naming Ceremony)',
+    labelHi: 'नामकरण मुहूर्त',
+    favTithis: [1, 2, 3, 5, 7, 10, 11, 12, 13],
+    avoidTithis: [4, 8, 9, 14, 30],
+    favNakshatras: [0, 3, 4, 6, 7, 11, 12, 14, 16, 20, 21, 25, 26],
+    favVaras: [1, 3, 4, 5],
+  },
+  mundan: {
+    labelEn: 'Mundan (Chudakarma)',
+    labelHi: 'मुंडन / चूड़ाकर्म मुहूर्त',
+    favTithis: [2, 3, 5, 7, 10, 11, 13],
+    avoidTithis: [4, 6, 8, 9, 14, 30],
+    favNakshatras: [0, 4, 6, 7, 12, 13, 14, 21, 22, 26],
     favVaras: [1, 3, 4, 5],
   },
 };

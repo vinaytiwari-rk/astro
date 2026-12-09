@@ -5,6 +5,7 @@ import {
   type ProblemFocusArea,
   type LifestyleMode,
 } from '../../astro/holisticRemedies';
+import { evaluateHolisticTherapies } from '../../astro/holisticTherapiesCatalog';
 import { triggerAppPrint } from '../../utils/printHelper';
 
 interface HolisticRemediesViewProps {
@@ -19,7 +20,7 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({
   onNavigate,
 }) => {
   const [activeTab, setActiveTab] = useState<
-    'all' | 'roots' | 'colors' | 'yoga' | 'totke' | 'stotras' | 'ishta' | 'bath' | 'prescription'
+    'all' | 'roots' | 'colors' | 'yoga' | 'totke' | 'stotras' | 'ishta' | 'bath' | 'therapies' | 'prescription'
   >('all');
   const [problemFilter, setProblemFilter] = useState<ProblemFocusArea>('all');
   const [lifestyleFilter, setLifestyleFilter] = useState<LifestyleMode>('all');
@@ -178,6 +179,7 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({
             { id: 'stotras', label: 'शास्त्रीय स्तोत्र व पाठ' },
             { id: 'ishta', label: 'इष्ट देव साधना' },
             { id: 'bath', label: 'औषधि स्नान' },
+            { id: 'therapies', label: 'रेकी, एक्यूप्रेशर व अरोमा' },
             { id: 'prescription', label: 'परामर्श पर्ची' },
           ].map((t) => (
             <button
@@ -718,6 +720,41 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({
           <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid var(--border)', fontSize: '12px', fontStyle: 'italic', color: 'var(--text-muted)', background: 'rgba(217, 119, 6, 0.04)', padding: '12px 16px', borderRadius: '10px' }}>
             <span style={{ fontWeight: 'bold', color: '#b45309', fontStyle: 'normal', display: 'block', marginBottom: '3px' }}>ज्योतिषीय परामर्श व मार्गदर्शन:</span>
             {report.prescriptionSlip.astrologerCounselHi}
+          </div>
+        </section>
+      )}
+
+      {/* Reiki, Acupressure, Aromatherapy, Crystal & Feng Shui */}
+      {(activeTab === 'all' || activeTab === 'therapies') && (
+        <section className="oj-card" style={{ marginTop: '20px' }}>
+          <div className="oj-card-header">
+            <h3 className="oj-card-title">
+              रेकी, एक्यूप्रेशर, अरोमाथेरेपी, क्रिस्टल एवं फेंग शुई (Holistic Modalities)
+            </h3>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+            {evaluateHolisticTherapies(chart).map((card) => (
+              <div
+                key={card.id}
+                style={{
+                  padding: '12px',
+                  borderRadius: '10px',
+                  border: '1px solid var(--border)',
+                  background: 'var(--bg-subtle)',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                  <strong>{card.titleHi}</strong>
+                  <span style={{ fontSize: '11px', padding: '2px 7px', borderRadius: '999px', background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+                    {card.planetFocus}
+                  </span>
+                </div>
+                <p style={{ margin: '0 0 6px', fontSize: '12.5px', lineHeight: 1.5 }}>{card.guidanceHi}</p>
+                <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                  <strong>अभ्यास:</strong> {card.practiceHi}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
       )}

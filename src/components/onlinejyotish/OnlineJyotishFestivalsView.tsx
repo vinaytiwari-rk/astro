@@ -24,8 +24,9 @@ export const OnlineJyotishFestivalsView: React.FC<OnlineJyotishFestivalsViewProp
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
-  const [selectedFilter, setSelectedFilter] = useState<'all' | 'ekadashi' | 'pradosham' | 'sankashti' | 'major'>('all');
+  const [selectedFilter, setSelectedFilter] = useState<'all' | 'ekadashi' | 'pradosham' | 'sankashti' | 'purnima' | 'amavasya' | 'shivratri' | 'navratri' | 'major'>('all');
   const [selectedYear, setSelectedYear] = useState<number>(2026);
+  const [regionCode, setRegionCode] = useState<'IN' | 'US' | 'UK' | 'AU' | 'CA'>('IN');
 
   const annualEvents = useMemo(() => {
     return computeAnnualHinduCalendar(selectedYear, 'lahiri');
@@ -42,6 +43,18 @@ export const OnlineJyotishFestivalsView: React.FC<OnlineJyotishFestivalsViewProp
       }
       if (selectedFilter === 'sankashti') {
         return f.nameEn.toLowerCase().includes('chaturthi') || f.nameHi.includes('चतुर्थी');
+      }
+      if (selectedFilter === 'purnima') {
+        return f.nameEn.toLowerCase().includes('purnima') || f.nameHi.includes('पूर्णिमा');
+      }
+      if (selectedFilter === 'amavasya') {
+        return f.nameEn.toLowerCase().includes('amavasya') || f.nameHi.includes('अमावस्या');
+      }
+      if (selectedFilter === 'shivratri') {
+        return f.nameEn.toLowerCase().includes('shivratri') || f.nameHi.includes('शिवरात्रि');
+      }
+      if (selectedFilter === 'navratri') {
+        return f.nameEn.toLowerCase().includes('navaratri') || f.nameEn.toLowerCase().includes('navratri') || f.nameEn.toLowerCase().includes('durga') || f.nameHi.includes('नवरात्रि') || f.nameHi.includes('दुर्गा');
       }
       if (selectedFilter === 'major') {
         return f.category === 'festival' || f.category === 'sankranti';
@@ -127,11 +140,59 @@ export const OnlineJyotishFestivalsView: React.FC<OnlineJyotishFestivalsViewProp
             </button>
             <button
               type="button"
+              className={`oj-varga-btn ${selectedFilter === 'purnima' ? 'is-active' : ''}`}
+              onClick={() => setSelectedFilter('purnima')}
+            >
+              {isHi ? 'पूर्णिमा व्रत' : 'Purnima'}
+            </button>
+            <button
+              type="button"
+              className={`oj-varga-btn ${selectedFilter === 'amavasya' ? 'is-active' : ''}`}
+              onClick={() => setSelectedFilter('amavasya')}
+            >
+              {isHi ? 'अमावस्या' : 'Amavasya'}
+            </button>
+            <button
+              type="button"
+              className={`oj-varga-btn ${selectedFilter === 'shivratri' ? 'is-active' : ''}`}
+              onClick={() => setSelectedFilter('shivratri')}
+            >
+              {isHi ? 'मासिक शिवरात्रि' : 'Shivratri'}
+            </button>
+            <button
+              type="button"
+              className={`oj-varga-btn ${selectedFilter === 'navratri' ? 'is-active' : ''}`}
+              onClick={() => setSelectedFilter('navratri')}
+            >
+              {isHi ? 'नवरात्रि / दुर्गा पूजा' : 'Navratri / Durga Puja'}
+            </button>
+            <button
+              type="button"
               className={`oj-varga-btn ${selectedFilter === 'major' ? 'is-active' : ''}`}
               onClick={() => setSelectedFilter('major')}
             >
-              {isHi ? 'प्रमुख त्योहार' : 'Major Festivals'}
+              {isHi ? 'प्रमुख त्योहार / संक्रांति' : 'Diwali & Major'}
             </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, flexWrap: 'wrap', fontSize: 12 }}>
+            <strong>{isHi ? 'कैलेंडर क्षेत्र (Calendar Region):' : 'Calendar Region:'}</strong>
+            {([
+              ['IN', 'India (IST)'],
+              ['US', 'US (EST/PST)'],
+              ['UK', 'UK (GMT/BST)'],
+              ['AU', 'Australia (AEST)'],
+              ['CA', 'Canada (EST)'],
+            ] as const).map(([code, label]) => (
+              <button
+                key={code}
+                type="button"
+                className={`oj-varga-btn ${regionCode === code ? 'is-active' : ''}`}
+                onClick={() => setRegionCode(code)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
       </div>
