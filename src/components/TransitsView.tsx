@@ -11,6 +11,10 @@ import {
   type GocharaBookRecord,
 } from '../astro/predictions/classicalBookData';
 import { evaluateParamayusStatus } from '../astro/predictions/paramayus';
+import {
+  evaluateSlowPlanetMoonGochar,
+  evaluateTwelfthHouseAndKarakamsa,
+} from '../astro/vyayaAndSadeSatiEngine';
 import { formatDateDmy } from '../astro/time';
 import type { BirthInput, CalcSettings, ChartData, ChartStyle } from '../astro/types';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -616,6 +620,124 @@ export const TransitsView: React.FC<TransitsViewProps> = ({
           </div>
         </section>
       </div>
+
+      {/* 12th House (Vyaya Bhava), Karakamsa Ishta Devata & Saturn/Nodal Moon-Sign Gochar */}
+      {(() => {
+        const vyaya = evaluateTwelfthHouseAndKarakamsa(natalChart);
+        const slowGochar = evaluateSlowPlanetMoonGochar(natalMoon.signIndex);
+        return (
+          <div className="two-col" style={{ marginTop: 14 }}>
+            <section className="panel">
+              <div className="panel-header">
+                <h3>
+                  {lang === 'hi'
+                    ? '12वाँ भाव (व्यय/मोक्ष) एवं जैमिनी कारकांश इष्टदेव'
+                    : '12th House (Vyaya Bhāva) & Jaimini Kārakāṃśa Iṣṭa Devatā'}
+                </h3>
+              </div>
+              <div className="pad-14" style={{ display: 'grid', gap: 10 }}>
+                <div className="yoga-card tone-mixed">
+                  <div className="yoga-head">
+                    <strong>
+                      {lang === 'hi' ? '12वाँ भाव व द्वादशेश' : '12th House & 12th Lord'} ({vyaya.twelfthSign} · {trPlanet(vyaya.twelfthLord, lang)})
+                    </strong>
+                    {vyaya.isVimalaYoga && (
+                      <span className="tag tag-benefic">
+                        {lang === 'hi' ? 'विमला विपरीत राजयोग' : 'Vimala Viparīta Rāja Yoga'}
+                      </span>
+                    )}
+                  </div>
+                  <p className="yoga-desc">{lang === 'hi' ? vyaya.twelfthLordNoteHi : vyaya.twelfthLordNoteEn}</p>
+                </div>
+
+                <div className="yoga-card tone-benefic">
+                  <div className="yoga-head">
+                    <strong>
+                      {lang === 'hi' ? 'जैमिनी कारकांश इष्टदेव' : 'Jaimini Kārakāṃśa Iṣṭa Devatā'}
+                    </strong>
+                    <span className="tag tag-karaka">
+                      AK: {trPlanet(vyaya.atmakaraka, lang)} → {vyaya.karakamsaSign}
+                    </span>
+                  </div>
+                  <p className="yoga-desc">
+                    <strong>{lang === 'hi' ? vyaya.ishtaDevataHi : vyaya.ishtaDevataEn}</strong>
+                    {' · '}
+                    {lang === 'hi'
+                      ? `कारकांश से 12वाँ भाव: ${vyaya.twelfthFromKarakamsaSign}`
+                      : `12th from Kārakāṃśa: ${vyaya.twelfthFromKarakamsaSign}`}
+                  </p>
+                  <div className="muted small-text">{lang === 'hi' ? vyaya.mokshaNoteHi : vyaya.mokshaNoteEn}</div>
+                </div>
+
+                {vyaya.planetsIn12th.length > 0 ? (
+                  vyaya.planetsIn12th.map((gp) => (
+                    <div key={gp.planet} className="yoga-card">
+                      <div className="yoga-head">
+                        <strong>
+                          {trPlanet(gp.planet, lang)} {lang === 'hi' ? '12वें भाव में' : 'in 12th House'}
+                        </strong>
+                      </div>
+                      <p className="yoga-desc">
+                        <strong>{lang === 'hi' ? 'लौकिक:' : 'Worldly:'}</strong> {lang === 'hi' ? gp.worldlyHi : gp.worldlyEn}
+                        <br />
+                        <strong>{lang === 'hi' ? 'आध्यात्मिक:' : 'Spiritual:'}</strong> {lang === 'hi' ? gp.spiritualHi : gp.spiritualEn}
+                      </p>
+                      <div className="muted small-text">
+                        <strong>{lang === 'hi' ? 'उपयुक्त साधना:' : 'Sādhana:'}</strong> {lang === 'hi' ? gp.sadhanaHi : gp.sadhanaEn}
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="muted small-text">
+                    {lang === 'hi'
+                      ? '12वें भाव में कोई ग्रह स्थित नहीं है; द्वादशेश व कारकांश इष्टदेव की साधना प्रमुख मार्गदर्शन देती है।'
+                      : 'No planets occupy the 12th house; the 12th lord and Kārakāṃśa Iṣṭa Devatā guide expenditure, rest & sādhana.'}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <section className="panel">
+              <div className="panel-header">
+                <h3>
+                  {lang === 'hi'
+                    ? `शनि (मीन/मेष) व राहु–केतु गोचर (${slowGochar.natalMoonSign} चंद्र)`
+                    : `Saturn (Pisces/Aries) & Nodal Transit (${slowGochar.natalMoonSign} Moon)`}
+                </h3>
+              </div>
+              <div className="pad-14" style={{ display: 'grid', gap: 10 }}>
+                <div className="yoga-card">
+                  <div className="yoga-head">
+                    <strong>
+                      {lang === 'hi' ? 'मीन में शनि (29 मार्च 2025 – 23 फरवरी 2028)' : 'Śani in Mīna (29 Mar 2025 – 23 Feb 2028)'}
+                    </strong>
+                    <span className="tag tag-karaka">
+                      H{slowGochar.saturnPiscesHouse} · {lang === 'hi' ? slowGochar.saturnPiscesPhaseHi : slowGochar.saturnPiscesPhaseEn}
+                    </span>
+                  </div>
+                  <p className="yoga-desc">{lang === 'hi' ? slowGochar.saturnPiscesThemeHi : slowGochar.saturnPiscesThemeEn}</p>
+                </div>
+
+                <div className="yoga-card tone-mixed">
+                  <div className="yoga-head">
+                    <strong>{lang === 'hi' ? 'आगामी मेष शनि (2027–2030)' : 'Next Shift: Śani in Meṣa (2027–2030)'}</strong>
+                    <span className="tag">H{slowGochar.saturnAriesHouse}</span>
+                  </div>
+                  <p className="yoga-desc">{lang === 'hi' ? slowGochar.saturnAriesNoteHi : slowGochar.saturnAriesNoteEn}</p>
+                </div>
+
+                <div className="yoga-card">
+                  <div className="yoga-head">
+                    <strong>{lang === 'hi' ? 'वर्तमान राहु-केतु अक्ष (मकर–कर्क)' : 'Active Nodal Axis (Makara–Karka)'}</strong>
+                    <span className="tag">Rahu H{slowGochar.rahuMakaraHouse} · Ketu H{slowGochar.ketuKarkaHouse}</span>
+                  </div>
+                  <p className="yoga-desc">{lang === 'hi' ? slowGochar.nodalNoteHi : slowGochar.nodalNoteEn}</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        );
+      })()}
         </>
       )}
     </div>

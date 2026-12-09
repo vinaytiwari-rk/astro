@@ -20,6 +20,7 @@ import { LANGUAGE_LABELS, type AppLanguage } from '../i18n/translations';
 import {
   auditPropertyVastu,
   computeAyadiShadVarga,
+  evaluateBirthChartPropertyVastu,
   evaluateBhumiPariksha,
   evaluateDwaraPada32,
   evaluateDwaraVedha,
@@ -27,6 +28,7 @@ import {
   evaluateHouseFacing,
   evaluateRashiVastuAlignment,
   evaluateVastuMuhurtaAndKhat,
+  GRIHA_PRAVESHA_MUHURTA_RULES,
   recommendVastuArtAndRemedies,
   ROOM_DIRECTION_CHEAT_SHEET,
   VASTU_16_ZONES,
@@ -598,6 +600,113 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                   <p style={{ margin: '4px 0 0', fontSize: 12 }}>{isHi ? activeRow.remedyTipHi : activeRow.remedyTipEn}</p>
                 </div>
               </section>
+
+              {/* Birth-Chart Property Diagnostic, Planet-to-Zone Floor-Plan Table & 2027 Timing */}
+              {(() => {
+                const propReport = evaluateBirthChartPropertyVastu(activeChart);
+                return (
+                  <section className="av-medini-card">
+                    <h2 style={{ marginTop: 0 }}>
+                      {isHi
+                        ? 'जन्मकुंडली से संपत्ति, ग्रह-दिशा फ्लोर-प्लान एवं 2027 गृह निर्माण/प्रवेश समय'
+                        : 'Birth-Chart Property Diagnostic, Planet-to-Zone Floor Plan & 2027 Timing'}
+                    </h2>
+                    <div className="av-medini-status-grid">
+                      <div className="av-medini-info-box">
+                        <strong>{isHi ? 'चतुर्थ भाव (4th House) व दिशा' : '4th House, Lord & Direction'}</strong>
+                        <p style={{ margin: '4px 0 2px', fontSize: 12 }}>
+                          <strong>{isHi ? 'लग्न:' : 'Lagna:'}</strong> {propReport.lagnaSign} ·{' '}
+                          <strong>{isHi ? '4था भाव:' : '4th:'}</strong> {propReport.fourthSign} ({isHi ? propReport.fourthSignDirectionHi : propReport.fourthSignDirectionEn})
+                        </p>
+                        <p style={{ margin: '2px 0', fontSize: 12 }}>
+                          <strong>{isHi ? 'चतुर्थेश:' : '4th Lord:'}</strong> {propReport.fourthLord} ({isHi ? `भाव ${propReport.fourthLordHouse}` : `House ${propReport.fourthLordHouse}`})
+                          {propReport.fourthHousePlanets.length > 0 && ` · ${isHi ? '4थे में ग्रह:' : 'In 4th:'} ${propReport.fourthHousePlanets.join(', ')}`}
+                        </p>
+                        <p style={{ margin: '2px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
+                          {isHi ? propReport.d4SummaryHi : propReport.d4SummaryEn}
+                        </p>
+                      </div>
+
+                      <div className="av-medini-info-box">
+                        <strong>{isHi ? 'भूमि कारक मंगल (Mars) व 2027 गुरु-शनि योग' : 'Mars (Bhumi Karaka) & 2027 Guru–Śani Property Window'}</strong>
+                        <p style={{ margin: '4px 0 4px', fontSize: 12 }}>{isHi ? propReport.marsNoteHi : propReport.marsNoteEn}</p>
+                        <p style={{ margin: 0, fontSize: 12, color: 'var(--accent, #74461f)', fontWeight: 600 }}>
+                          <strong>2027:</strong> {isHi ? propReport.timing2027Hi : propReport.timing2027En}
+                        </p>
+                      </div>
+                    </div>
+
+                    <strong style={{ display: 'block', margin: '12px 0 6px', fontSize: 13 }}>
+                      {isHi ? 'जन्मकुंडली से फ्लोर-प्लान ज़ोन जांच (8 ग्रह → 8 दिशाएँ)' : 'From Chart to Floor Plan (Weak / Active Planet → Priority Vastu Zone Check)'}
+                    </strong>
+                    <div style={{ overflowX: 'auto', borderRadius: 8, border: '1px solid var(--border)' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, minWidth: 560 }}>
+                        <thead>
+                          <tr style={{ background: 'var(--bg-subtle)', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
+                            <th style={{ padding: '7px 9px' }}>{isHi ? 'ग्रह' : 'Planet'}</th>
+                            <th style={{ padding: '7px 9px' }}>{isHi ? 'कुंडली स्थिति' : 'Chart Placement'}</th>
+                            <th style={{ padding: '7px 9px' }}>{isHi ? 'प्रथम जांच दिशा' : 'Check Zone First'}</th>
+                            <th style={{ padding: '7px 9px' }}>{isHi ? 'स्थिति' : 'Status'}</th>
+                            <th style={{ padding: '7px 9px' }}>{isHi ? 'सामान्य वास्तु दोष' : 'Typical House-Side Finding'}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {propReport.planetZoneDiagnostics.map((pz) => (
+                            <tr key={pz.planet} style={{ borderBottom: '1px solid var(--border)' }}>
+                              <td style={{ padding: '6px 9px', fontWeight: 700 }}>{isHi ? pz.planetHi : pz.planet}</td>
+                              <td style={{ padding: '6px 9px' }}>{isHi ? pz.chartNoteHi : pz.chartNoteEn}</td>
+                              <td style={{ padding: '6px 9px', fontWeight: 700 }}>{isHi ? pz.zoneHi : pz.zoneEn}</td>
+                              <td style={{ padding: '6px 9px' }}>
+                                <span
+                                  style={{
+                                    padding: '2px 7px',
+                                    borderRadius: 999,
+                                    fontSize: 10.5,
+                                    fontWeight: 700,
+                                    background: pz.status === 'priority_check' ? 'var(--bad-soft, rgba(185,28,28,0.11))' : pz.status === 'watch' ? 'var(--warn-soft, rgba(180,83,9,0.12))' : 'var(--good-soft, rgba(21,128,61,0.12))',
+                                    color: pz.status === 'priority_check' ? 'var(--bad, #b91c1c)' : pz.status === 'watch' ? 'var(--warn, #b45309)' : 'var(--good, #15803d)',
+                                  }}
+                                >
+                                  {pz.status === 'priority_check'
+                                    ? isHi ? 'प्राथमिक जांच' : 'Priority Check'
+                                    : pz.status === 'watch'
+                                      ? isHi ? 'निगरानी' : 'Watch'
+                                      : isHi ? 'सहायक' : 'Supportive'}
+                                </span>
+                              </td>
+                              <td style={{ padding: '6px 9px' }}>{isHi ? pz.findingHi : pz.findingEn}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <strong style={{ display: 'block', margin: '12px 0 6px', fontSize: 13 }}>
+                      {isHi ? 'गृह प्रवेश मुहूर्त शास्त्रीय नियम' : 'Classical Gṛha Praveśa Muhūrta Rules'}
+                    </strong>
+                    <div style={{ overflowX: 'auto', borderRadius: 8, border: '1px solid var(--border)' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, minWidth: 540 }}>
+                        <thead>
+                          <tr style={{ background: 'var(--bg-subtle)', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
+                            <th style={{ padding: '6px 9px' }}>{isHi ? 'तत्व' : 'Factor'}</th>
+                            <th style={{ padding: '6px 9px' }}>{isHi ? 'शास्त्रीय शुभ' : 'Traditionally Preferred'}</th>
+                            <th style={{ padding: '6px 9px' }}>{isHi ? 'वर्जित' : 'Traditionally Avoided'}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {GRIHA_PRAVESHA_MUHURTA_RULES.map((r) => (
+                            <tr key={r.factorEn} style={{ borderBottom: '1px solid var(--border)' }}>
+                              <td style={{ padding: '6px 9px', fontWeight: 700 }}>{isHi ? r.factorHi : r.factorEn}</td>
+                              <td style={{ padding: '6px 9px' }}>{isHi ? r.preferredHi : r.preferredEn}</td>
+                              <td style={{ padding: '6px 9px', color: 'var(--text-muted)' }}>{isHi ? r.avoidedHi : r.avoidedEn}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                );
+              })()}
 
               {/* Classical Pada Vinyasa Mandalas & Sanskrit Treatises */}
               <section className="av-medini-card">

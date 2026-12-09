@@ -1354,3 +1354,196 @@ export function recommendVastuArtAndRemedies(
 
   return recs.slice(0, 4);
 }
+
+export interface PlanetZoneDiagnostic {
+  planet: string;
+  planetHi: string;
+  zoneEn: string;
+  zoneHi: string;
+  status: 'priority_check' | 'watch' | 'supportive';
+  chartNoteEn: string;
+  chartNoteHi: string;
+  findingEn: string;
+  findingHi: string;
+}
+
+export interface BirthChartPropertyReport {
+  lagnaSign: string;
+  fourthSign: string;
+  fourthLord: string;
+  fourthLordHouse: number;
+  fourthSignDirectionEn: string;
+  fourthSignDirectionHi: string;
+  fourthHousePlanets: string[];
+  marsHouse: number;
+  marsNoteEn: string;
+  marsNoteHi: string;
+  d4SummaryEn: string;
+  d4SummaryHi: string;
+  timing2027En: string;
+  timing2027Hi: string;
+  planetZoneDiagnostics: PlanetZoneDiagnostic[];
+}
+
+export interface GrihaPraveshaRuleRow {
+  factorEn: string;
+  factorHi: string;
+  preferredEn: string;
+  preferredHi: string;
+  avoidedEn: string;
+  avoidedHi: string;
+}
+
+export const GRIHA_PRAVESHA_MUHURTA_RULES: GrihaPraveshaRuleRow[] = [
+  {
+    factorEn: 'Lunar Month',
+    factorHi: 'चंद्र मास',
+    preferredEn: 'Magha, Phalguna, Vaishakha, Jyeshtha',
+    preferredHi: 'माघ, फाल्गुन, वैशाख, ज्येष्ठ',
+    avoidedEn: 'Chaturmasa (Ashadha–Kartika) & Adhika Masa',
+    avoidedHi: 'चातुर्मास व अधिक मास',
+  },
+  {
+    factorEn: 'Tithi',
+    factorHi: 'तिथि',
+    preferredEn: 'Shukla 2, 3, 5, 7, 10, 11, 13',
+    preferredHi: 'शुक्ल द्वितीया, तृतीया, पंचमी, सप्तमी, दशमी, एकादशी, त्रयोदशी',
+    avoidedEn: 'Rikta Tithis (4, 9, 14) & Amavasya',
+    avoidedHi: 'रिक्ता तिथि (4, 9, 14) व अमावस्या',
+  },
+  {
+    factorEn: 'Weekday',
+    factorHi: 'वार',
+    preferredEn: 'Monday, Wednesday, Thursday, Friday',
+    preferredHi: 'सोमवार, बुधवार, गुरुवार, शुक्रवार',
+    avoidedEn: 'Tuesday; Sunday & Saturday in most traditions',
+    avoidedHi: 'मंगलवार; अधिकांश परंपराओं में रविवार व शनिवार',
+  },
+  {
+    factorEn: 'Nakshatra',
+    factorHi: 'नक्षत्र',
+    preferredEn: 'Rohini, Mrigashira, Uttara Phalguni, Chitra, Anuradha, Uttara Ashadha, Uttara Bhadrapada, Revati',
+    preferredHi: 'रोहिणी, मृगशिरा, उत्तरा फाल्गुनी, चित्रा, अनुराधा, उत्तराषाढ़ा, उत्तरा भाद्रपद, रेवती',
+    avoidedEn: 'Owner’s 3rd (Vipat), 5th (Pratyak) & 7th (Naidhana) Tara from Janma Nakshatra',
+    avoidedHi: 'जन्म नक्षत्र से 3री (विपत), 5वीं (प्रत्यक) व 7वीं (नैधन) तारा',
+  },
+  {
+    factorEn: 'Lagna & Grahas',
+    factorHi: 'लग्न व ग्रह',
+    preferredEn: 'Fixed sign rising (Taurus/Leo/Scorpio/Aquarius) with benefics in Kendras; Guru & Shukra visible and direct',
+    preferredHi: 'स्थिर लग्न (वृषभ/सिंह/वृश्चिक/कुंभ), केंद्र में शुभ ग्रह; गुरु व शुक्र उदित व मार्गी',
+    avoidedEn: 'Malefics in Lagna or 8th house; Guru or Shukra combust',
+    avoidedHi: 'लग्न या 8वें भाव में क्रूर ग्रह; गुरु या शुक्र अस्त',
+  },
+];
+
+const SIGN_ELEMENT_DIR: Array<{ en: string; hi: string }> = [
+  { en: 'East (Fire sign)', hi: 'पूर्व (अग्नि राशि)' },
+  { en: 'South (Earth sign)', hi: 'दक्षिण (पृथ्वी राशि)' },
+  { en: 'West (Air sign)', hi: 'पश्चिम (वायु राशि)' },
+  { en: 'North (Water sign)', hi: 'उत्तर (जल राशि)' },
+];
+
+const LAGNA_2027_TIMING: Array<{ en: string; hi: string }> = [
+  { en: 'Guru transits 4th house (Cancer) in exaltation from 25 Jan to 26 Jun 2027 — prime window for home purchase or upgrade.', hi: 'गुरु 25 जनवरी से 26 जून 2027 तक 4थे भाव (कर्क) में उच्च के होकर गोचर करेंगे — गृह क्रय/सुधार का श्रेष्ठ समय।' },
+  { en: 'Guru transits 4th house (Leo) until 25 Jan and again from 26 Jun 2027 — active focus on home & domestic stability.', hi: 'गुरु 25 जनवरी तक व पुनः 26 जून 2027 से 4थे भाव (सिंह) में रहेंगे — घर व पारिवारिक स्थिरता पर विशेष ध्यान।' },
+  { en: 'Śani casts 7th aspect on 4th house (Virgo) until 3 Jun 2027 — calls for structured repairs, clear deeds & patience.', hi: 'शनि की 7वीं दृष्टि 3 जून 2027 तक 4थे भाव (कन्या) पर रहेगी — मरम्मत, दस्तावेज़ जांच व धैर्य आवश्यक।' },
+  { en: 'Neither Guru nor Śani activates the 4th house directly in H1 2027 — quieter maintenance phase for property.', hi: '2027 के पूर्वार्ध में गुरु/शनि का 4थे भाव पर सीधा गोचर नहीं — संपत्ति के लिए शांत रखरखाव का समय।' },
+  { en: 'Guru casts 5th aspect on 4th house (Scorpio) from 25 Jan to 26 Jun 2027 — supportive for domestic harmony & land.', hi: 'गुरु की 5वीं दृष्टि 25 जनवरी से 26 जून 2027 तक 4थे भाव (वृश्चिक) पर — घरेलू सुख व भूमि के लिए शुभ।' },
+  { en: 'Śani’s 10th aspect until 3 Jun + Guru’s 5th aspect until 25 Jan 2027 activate 4th house (Sagittarius) — structural decisions.', hi: '3 जून तक शनि की 10वीं दृष्टि व 25 जनवरी तक गुरु की 5वीं दृष्टि 4थे भाव (धनु) पर — संरचनात्मक निर्णय।' },
+  { en: 'Guru’s 7th aspect from 25 Jan to 26 Jun 2027 joins Rahu in 4th house (Capricorn) — verify titles & modernise carefully.', hi: '25 जनवरी से 26 जून 2027 तक 4थे भाव (मकर) में स्थित राहु पर गुरु की 7वीं दृष्टि — कागजात जांचकर ही कदम बढ़ाएँ।' },
+  { en: 'Guru’s 7th aspect on 4th house (Aquarius) until 25 Jan and from 26 Jun 2027 — favourable for home comfort.', hi: '25 जनवरी तक व 26 जून 2027 से गुरु की 7वीं दृष्टि 4थे भाव (कुंभ) पर — गृह सुख में वृद्धि।' },
+  { en: 'Both Śani in 4th (Pisces) and Guru’s 9th aspect on it from 25 Jan to 3 Jun 2027 — major property/renovation activation.', hi: '25 जनवरी से 3 जून 2027 तक 4थे भाव (मीन) में शनि व गुरु की 9वीं दृष्टि दोनों सक्रिय — संपत्ति/नवीनीकरण का प्रबल योग।' },
+  { en: 'Guru’s 9th aspect until 25 Jan; Śani enters 4th (Aries) on 3 Jun joined by Guru’s aspect from 26 Jun — check builder & boundaries.', hi: '25 जनवरी तक गुरु की 9वीं दृष्टि; 3 जून को शनि 4थे भाव (मेष) में प्रवेश करेंगे व 26 जून से गुरु दृष्टि — सीमा व बिल्डर की जांच करें।' },
+  { en: 'Śani casts 3rd aspect on 4th house (Taurus) until 3 Jun 2027 — steady effort on home foundations & upkeep.', hi: '3 जून 2027 तक शनि की 3री दृष्टि 4थे भाव (वृषभ) पर — घर की नींव व रखरखाव पर निरंतर प्रयास।' },
+  { en: 'Quieter until 3 Jun 2027; afterwards Śani’s 3rd aspect from Aries touches 4th house (Gemini) — focus on repairs.', hi: '3 जून 2027 तक शांत; उसके बाद मेष से शनि की 3री दृष्टि 4थे भाव (मिथुन) पर — मरम्मत पर ध्यान।' },
+];
+
+const PLANET_ZONE_MAP: Array<{
+  id: string;
+  hi: string;
+  zoneEn: string;
+  zoneHi: string;
+  findingEn: string;
+  findingHi: string;
+}> = [
+  { id: 'Sun', hi: 'सूर्य', zoneEn: 'East', zoneHi: 'पूर्व', findingEn: 'Blocked east windows, high wall or tall building to the east.', findingHi: 'पूर्व की खिड़कियाँ बंद होना या पूर्व में ऊँची दीवार/इमारत।' },
+  { id: 'Moon', hi: 'चंद्र', zoneEn: 'North-West', zoneHi: 'वायव्य (NW)', findingEn: 'Damp, clutter or long-term stagnant storage in the north-west.', findingHi: 'वायव्य कोण में सीलन, अव्यवस्था या पुराना कबाड़।' },
+  { id: 'Mars', hi: 'मंगल', zoneEn: 'South', zoneHi: 'दक्षिण', findingEn: 'Large openings, a pit or water body to the south.', findingHi: 'दक्षिण में बड़े खुले द्वार, गड्ढा या जल स्रोत।' },
+  { id: 'Mercury', hi: 'बुध', zoneEn: 'North', zoneHi: 'उत्तर', findingEn: 'Heavy storage or a closed, dark north zone.', findingHi: 'उत्तर दिशा में भारी सामान या अंधेरा/बंद स्थान।' },
+  { id: 'Jupiter', hi: 'गुरु', zoneEn: 'North-East', zoneHi: 'ईशान (NE)', findingEn: 'Toilet, store, staircase or cut in the north-east.', findingHi: 'ईशान कोण में शौचालय, स्टोर, सीढ़ियाँ या कटाव।' },
+  { id: 'Venus', hi: 'शुक्र', zoneEn: 'South-East', zoneHi: 'आग्नेय (SE)', findingEn: 'Water tank or sump in the south-east; neglected kitchen.', findingHi: 'आग्नेय कोण में पानी की टंकी/बोरिंग या अव्यवस्थित रसोई।' },
+  { id: 'Saturn', hi: 'शनि', zoneEn: 'West', zoneHi: 'पश्चिम', findingEn: 'Disorder, broken fittings or unused rooms in the west.', findingHi: 'पश्चिम में टूटा-फूटा सामान, अव्यवस्था या बंद कमरे।' },
+  { id: 'Rahu', hi: 'राहु', zoneEn: 'South-West', zoneHi: 'नैऋत्य (SW)', findingEn: 'Open, low or extended south-west; main exit in that corner.', findingHi: 'नैऋत्य कोण में खुलापन, ढलान, बढ़ाव या मुख्य निकास।' },
+];
+
+export function evaluateBirthChartPropertyVastu(chart: ChartData): BirthChartPropertyReport {
+  const ascIdx = chart.ascendant.signIndex;
+  const h4Idx = (ascIdx + 3) % 12;
+  const h4Sign = SIGNS[h4Idx];
+  const h4LordId = h4Sign.lord;
+  const h4LordPlanet = chart.planets.find((p) => p.id === h4LordId);
+  const h4Planets = chart.planets.filter((p) => p.houseNumber === 4).map((p) => p.id);
+  const dir = SIGN_ELEMENT_DIR[h4Idx % 4];
+
+  const mars = chart.planets.find((p) => p.id === 'Mars');
+  const marsHouse = mars?.houseNumber ?? 1;
+  const marsDebilitated = mars?.signIndex === 3;
+  const marsExaltedOrOwn = mars ? [0, 7, 9].includes(mars.signIndex) : false;
+  const marsNoteEn = marsDebilitated
+    ? `Mars (Bhumi Karaka) is debilitated in Cancer (House ${marsHouse}) — verify land titles, boundaries & builder record with extra care.`
+    : marsExaltedOrOwn
+      ? `Mars (Bhumi Karaka) is strong in ${mars?.signName} (House ${marsHouse}) — supports land acquisition and solid construction.`
+      : `Mars (Bhumi Karaka) is in ${mars?.signName ?? 'chart'} (House ${marsHouse}) — balanced; inspect south zone before major land commitments.`;
+  const marsNoteHi = marsDebilitated
+    ? `भूमि कारक मंगल कर्क राशि (भाव ${marsHouse}) में नीच हैं — भूमि के कागजात, सीमा और बिल्डर की विशेष जांच करें।`
+    : marsExaltedOrOwn
+      ? `भूमि कारक मंगल ${mars?.signName} (भाव ${marsHouse}) में बलवान हैं — भूमि क्रय व निर्माण के लिए सहायक।`
+      : `भूमि कारक मंगल ${mars?.signName ?? ''} (भाव ${marsHouse}) में सामान्य हैं — दक्षिण दिशा की जांच कर निर्णय लें।`;
+
+  const d4SignIdx = (lon: number, signIndex: number) => (signIndex + Math.floor((lon % 30) / 7.5) * 3) % 12;
+  const h4LordD4 = h4LordPlanet ? SIGNS[d4SignIdx(h4LordPlanet.longitude, h4LordPlanet.signIndex)].name : '—';
+  const marsD4 = mars ? SIGNS[d4SignIdx(mars.longitude, mars.signIndex)].name : '—';
+
+  const h4LordHouse = h4LordPlanet?.houseNumber ?? 4;
+  const timing = LAGNA_2027_TIMING[ascIdx % 12];
+
+  const planetZoneDiagnostics: PlanetZoneDiagnostic[] = PLANET_ZONE_MAP.map((pz) => {
+    const p = chart.planets.find((x) => x.id === pz.id);
+    const h = p?.houseNumber ?? 1;
+    const isDusthana = [6, 8, 12].includes(h);
+    const isKendraTrikona = [1, 4, 5, 7, 9, 10, 11].includes(h);
+    const status: PlanetZoneDiagnostic['status'] =
+      isDusthana || p?.isRetrograde ? 'priority_check' : isKendraTrikona ? 'supportive' : 'watch';
+
+    return {
+      planet: pz.id,
+      planetHi: pz.hi,
+      zoneEn: pz.zoneEn,
+      zoneHi: pz.zoneHi,
+      status,
+      chartNoteEn: p ? `House ${h} (${p.signName}${p.isRetrograde ? ', R' : ''})` : 'Not placed',
+      chartNoteHi: p ? `भाव ${h} (${p.signName}${p.isRetrograde ? ', वक्री' : ''})` : 'अज्ञात',
+      findingEn: pz.findingEn,
+      findingHi: pz.findingHi,
+    };
+  });
+
+  return {
+    lagnaSign: chart.ascendant.signName,
+    fourthSign: h4Sign.name,
+    fourthLord: h4LordId,
+    fourthLordHouse: h4LordHouse,
+    fourthSignDirectionEn: dir.en,
+    fourthSignDirectionHi: dir.hi,
+    fourthHousePlanets: h4Planets,
+    marsHouse,
+    marsNoteEn,
+    marsNoteHi,
+    d4SummaryEn: `Chaturthamsha (D-4): 4th lord ${h4LordId} in ${h4LordD4}, Mars in ${marsD4}.`,
+    d4SummaryHi: `चतुर्थांश (D-4): चतुर्थेश ${h4LordId} ${h4LordD4} में, मंगल ${marsD4} में।`,
+    timing2027En: timing.en,
+    timing2027Hi: timing.hi,
+    planetZoneDiagnostics,
+  };
+}

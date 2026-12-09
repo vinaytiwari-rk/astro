@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, Globe, Plus, Shield } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { AlertTriangle, CheckCircle2, Compass, Globe, Plus, Shield } from 'lucide-react';
 import { formatDateDmy } from '../../astro/time';
+import { computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
+import { INDIA_1947_TRANSIT_CONTACTS } from '../classical/slowPlanetCyclesCatalog';
 import { getCountryChartCandidates } from '../geography/countryChartsCatalog';
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
 import type {
@@ -51,6 +53,32 @@ export const MediniCountryChartsView: React.FC<MediniCountryChartsViewProps> = (
   const [localTimeHms, setLocalTimeHms] = useState('12:00:00');
   const [reliability, setReliability] = useState<TimeReliabilityLevel>('approximate_historical');
   const [historicalSource, setHistoricalSource] = useState('');
+
+  // Live sidereal slow-planet positions relative to India's 1947 Independence chart (Vrishabha Lagna, Karka Moon)
+  const indiaLiveTransits = useMemo(() => {
+    if (activeCountry.countryId !== 'IN') return null;
+    const snap = computeMediniSnapshot({
+      utcMs: Date.now(),
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'Asia/Kolkata',
+      utcOffsetMinutes: 330,
+      ayanamsha: 'lahiri',
+      nodeMode: 'mean',
+    });
+    const lagnaIdx = 1; // Vrishabha
+    const moonIdx = 3; // Karka
+    return ['Saturn', 'Jupiter', 'Rahu', 'Ketu']
+      .map((id) => snap.planets.find((p) => p.id === id))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p))
+      .map((p) => ({
+        id: p.id,
+        signName: p.signName,
+        nakshatraName: p.nakshatraName,
+        houseFromLagna: ((p.signIndex - lagnaIdx + 12) % 12) + 1,
+        houseFromMoon: ((p.signIndex - moonIdx + 12) % 12) + 1,
+      }));
+  }, [activeCountry.countryId]);
 
   const handleSaveCandidate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -270,6 +298,70 @@ export const MediniCountryChartsView: React.FC<MediniCountryChartsViewProps> = (
           )}
         </div>
       </div>
+
+      {activeCountry.countryId === 'IN' && (
+        <div className="av-medini-card">
+          <div className="av-medini-card-head">
+            <div>
+              <div className="av-medini-workspace-badge" style={{ marginBottom: '6px' }}>
+                <Compass size={13} />
+                <span>{isHi ? 'भारत 1947 स्वतंत्रता कुंडली गोचर' : 'INDIA 1947 CHART TRANSIT CONTACTS'}</span>
+              </div>
+              <h2 style={{ margin: 0, fontSize: '16px' }}>
+                {isHi
+                  ? 'भारत (15 अगस्त 1947 · वृषभ लग्न 7°43′ · कर्क चंद्र 3°59′) — मंद-ग्रह व राहु-केतु गोचर'
+                  : 'India 1947 Chart (Vrishabha Lagna 7°43′ · Karka Moon 3°59′) — Slow-Planet & Nodal Transits'}
+              </h2>
+            </div>
+          </div>
+
+          {indiaLiveTransits && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', margin: '10px 0' }}>
+              {indiaLiveTransits.map((t) => (
+                <div
+                  key={t.id}
+                  style={{
+                    padding: '6px 10px',
+                    borderRadius: '8px',
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border)',
+                    fontSize: '12px',
+                  }}
+                >
+                  <strong>{t.id}:</strong> {t.signName} ({t.nakshatraName}) ·{' '}
+                  <span style={{ color: 'var(--text-muted)' }}>
+                    {isHi ? `लग्न से H${t.houseFromLagna} · चंद्र से H${t.houseFromMoon}` : `H${t.houseFromLagna} Lagna · H${t.houseFromMoon} Moon`}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="av-medini-status-grid">
+            {INDIA_1947_TRANSIT_CONTACTS.map((c, idx) => {
+              const badgeColor = c.tone === 'Positive' ? 'var(--good, #15803d)' : c.tone === 'Caution' ? 'var(--bad, #b91c1c)' : 'var(--warn, #b45309)';
+              const badgeBg = c.tone === 'Positive' ? 'var(--good-soft, rgba(21,128,61,0.12))' : c.tone === 'Caution' ? 'var(--bad-soft, rgba(185,28,28,0.11))' : 'var(--warn-soft, rgba(180,83,9,0.12))';
+              return (
+                <div key={idx} className="av-medini-info-box" style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                    <strong>{isHi ? c.titleHi : c.titleEn}</strong>
+                    <span style={{ fontSize: '10.5px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: badgeBg, color: badgeColor, border: `1px solid ${badgeColor}` }}>
+                      {c.tone}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)' }}>
+                    {isHi ? c.windowHi : c.windowEn}
+                  </div>
+                  <div style={{ fontSize: '11.5px' }}>
+                    <strong>{isHi ? 'भाव:' : 'Houses:'}</strong> {c.houseFromLagna} · {c.houseFromMoon}
+                  </div>
+                  <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.5 }}>{isHi ? c.detailHi : c.detailEn}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
