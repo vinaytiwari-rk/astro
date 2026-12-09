@@ -22,6 +22,14 @@ import {
   evaluateAllIndianStatesAndUts,
   evaluateForeignRelations,
 } from './indiaStatesAndDiplomacy';
+import {
+  evaluateCrimeAndLawOrder,
+  evaluateDiseaseAndHealthSector,
+  evaluateFarmersForestsAndAnimals,
+  evaluatePoliticsAndFuturePossibilities,
+  evaluateSeasonalWeatherAndHazards,
+  type DetailedPredictionItem,
+} from './mediniSectorForecasts';
 
 export type PredictionPolarity = 'positive' | 'mixed' | 'negative';
 
@@ -33,6 +41,7 @@ export interface DetailedDomainPrediction {
   polarityLabelHi: string;
   detailEn: string;
   detailHi: string;
+  items?: DetailedPredictionItem[];
 }
 
 export interface MainCountryMeta {
@@ -282,6 +291,72 @@ export function computeCountrySimpleOutlook(params: {
   const diploMonthly = evaluateForeignRelations(c.countryId, c.nameEn, c.nameHi, dailySnap, sbc, radar, 'Monthly');
   const diploAnnual = evaluateForeignRelations(c.countryId, c.nameEn, c.nameHi, dailySnap, sbc, radar, 'Annual');
 
+  const weatherDaily = evaluateSeasonalWeatherAndHazards(c.countryId, utcMs, dailySnap, radar, 'Daily');
+  const weatherWeekly = evaluateSeasonalWeatherAndHazards(c.countryId, utcMs, dailySnap, radar, 'Weekly');
+  const weatherMonthly = evaluateSeasonalWeatherAndHazards(c.countryId, utcMs, dailySnap, radar, 'Monthly');
+  const weatherAnnual = evaluateSeasonalWeatherAndHazards(c.countryId, utcMs, dailySnap, radar, 'Annual');
+
+  const healthBundle = evaluateDiseaseAndHealthSector(utcMs, dailySnap, radar);
+  const agriForestBundle = evaluateFarmersForestsAndAnimals(utcMs, dailySnap);
+  const crimeBundle = evaluateCrimeAndLawOrder(dailySnap, radar);
+  const politicsDaily = evaluatePoliticsAndFuturePossibilities(c.nameEn, c.nameHi, dailySnap, sbc, radar, samForHorizon.rajaLord, samForHorizon.mantriLord, 'Daily');
+  const politicsWeekly = evaluatePoliticsAndFuturePossibilities(c.nameEn, c.nameHi, dailySnap, sbc, radar, samForHorizon.rajaLord, samForHorizon.mantriLord, 'Weekly');
+  const politicsMonthly = evaluatePoliticsAndFuturePossibilities(c.nameEn, c.nameHi, dailySnap, sbc, radar, samForHorizon.rajaLord, samForHorizon.mantriLord, 'Monthly');
+  const politicsAnnual = evaluatePoliticsAndFuturePossibilities(c.nameEn, c.nameHi, dailySnap, sbc, radar, samForHorizon.rajaLord, samForHorizon.mantriLord, 'Annual');
+
+  const buildRegionItems = (reg: ReturnType<typeof evaluateAllIndianStatesAndUts> | null): DetailedPredictionItem[] | undefined => {
+    if (!reg) return undefined;
+    const pos = reg.regions.filter((r) => r.polarity === 'positive');
+    const mix = reg.regions.filter((r) => r.polarity === 'mixed');
+    const neg = reg.regions.filter((r) => r.polarity === 'negative');
+    return [
+      {
+        labelEn: `Favorable / Growth States & UTs (${pos.length})`,
+        labelHi: `सकारात्मक / उन्नति वाले राज्य व केंद्र शासित प्रदेश (${pos.length})`,
+        polarity: 'positive',
+        textEn: pos.map((r) => `${r.spec.nameEn} (${r.spec.citiesEn})`).join('; ') || 'None',
+        textHi: pos.map((r) => `${r.spec.nameHi} (${r.spec.citiesHi})`).join('; ') || 'कोई नहीं',
+      },
+      {
+        labelEn: `Balanced / Watchful States & UTs (${mix.length})`,
+        labelHi: `संतुलित / मध्यम राज्य व केंद्र शासित प्रदेश (${mix.length})`,
+        polarity: 'mixed',
+        textEn: mix.map((r) => `${r.spec.nameEn} (${r.spec.citiesEn})`).join('; ') || 'None',
+        textHi: mix.map((r) => `${r.spec.nameHi} (${r.spec.citiesHi})`).join('; ') || 'कोई नहीं',
+      },
+      {
+        labelEn: `High-Vigilance / Caution States & UTs (${neg.length})`,
+        labelHi: `सतर्कता / दबाव वाले राज्य व केंद्र शासित प्रदेश (${neg.length})`,
+        polarity: 'negative',
+        textEn: neg.map((r) => `${r.spec.nameEn} (${r.spec.citiesEn})`).join('; ') || 'None',
+        textHi: neg.map((r) => `${r.spec.nameHi} (${r.spec.citiesHi})`).join('; ') || 'कोई नहीं',
+      },
+    ];
+  };
+
+  const buildDiploItems = (d: ReturnType<typeof evaluateForeignRelations>): DetailedPredictionItem[] => {
+    if (c.countryId !== 'IN') {
+      return [{ labelEn: 'Diplomatic & Border Posture', labelHi: 'कूटनीति व सीमा स्थिति', polarity: d.polarity, textEn: d.detailEn, textHi: d.detailHi }];
+    }
+    const splitSection = (txt: string, key1: string, key2: string, key3: string) => {
+      const i1 = txt.indexOf(key1);
+      const i2 = txt.indexOf(key2);
+      const i3 = txt.indexOf(key3);
+      return {
+        p1: i1 >= 0 && i2 > i1 ? txt.slice(i1 + key1.length, i2).trim() : txt,
+        p2: i2 >= 0 && i3 > i2 ? txt.slice(i2 + key2.length, i3).trim() : '',
+        p3: i3 >= 0 ? txt.slice(i3 + key3.length).trim() : '',
+      };
+    };
+    const enParts = splitSection(d.detailEn, 'Friendly & Strategic Partners:', 'Neutral & Balancing Nations:', 'Enemy / Adversarial & High-Friction Nations:');
+    const hiParts = splitSection(d.detailHi, 'मित्र व रणनीतिक साझेदार देश:', 'तटस्थ व संतुलित देश:', 'शत्रु / प्रतिद्वंद्वी व तनाव वाले देश:');
+    return [
+      { labelEn: 'Friendly & Strategic Partner Countries', labelHi: 'मित्र व रणनीतिक साझेदार देश', polarity: 'positive', textEn: enParts.p1, textHi: hiParts.p1 },
+      { labelEn: 'Neutral & Balancing Countries', labelHi: 'तटस्थ व संतुलित देश', polarity: 'mixed', textEn: enParts.p2, textHi: hiParts.p2 },
+      { labelEn: 'Enemy / Adversarial & High-Friction Countries', labelHi: 'शत्रु / प्रतिद्वंद्वी व तनाव वाले देश', polarity: 'negative', textEn: enParts.p3, textHi: hiParts.p3 },
+    ];
+  };
+
   const planetaryDigestEn =
     `Sun in ${sun?.signName || '—'}, Moon in ${moon?.signName || '—'} (${moon?.nakshatraName || '—'}), Mars in ${mars?.signName || '—'} (H${marsHouse}), Mercury in ${mercury?.signName || '—'}${mercury?.isRetrograde ? ' (Retrograde)' : ''}, Jupiter in ${jupiter?.signName || '—'}, Saturn in ${saturn?.signName || '—'} (H${saturnHouse}).` +
     (retroPlanets.length > 0 ? ` Retrograde: ${retroPlanets.join(', ')}.` : '') +
@@ -300,78 +375,102 @@ export function computeCountrySimpleOutlook(params: {
 
   const dailySections: DetailedDomainPrediction[] = [
     {
-      titleEn: '1. Daily Governance, Panchakam & Planetary Synthesis',
-      titleHi: '1. दैनिक शासन, पंचकम व ग्रह संश्लेषण',
-      polarity: polPol,
-      polarityLabelEn: polarityLabels(polPol).en,
-      polarityLabelHi: polarityLabels(polPol).hi,
-      detailEn: `${horizonTexts.dailyEn} Sky Configuration: ${planetaryDigestEn} Medini Diagnostics: ${panchakLabelEn}; Sarvatobhadra Chakra (SBC) shows ${support} supportive vs ${stress} stress Vedhas; Samvatsara Raja is ${samForHorizon.rajaLord} and Mantri is ${samForHorizon.mantriLord}. Key administrative focus: ${deptListEn}.`,
-      detailHi: `${horizonTexts.dailyHi} ग्रहीय स्थिति: ${planetaryDigestHi} मेदिनी सूत्र: ${panchakLabelHi}; सर्वतोभद्र चक्र (SBC) में ${support} शुभ एवं ${stress} वेध दबाव; संवत्सर राजा ${samForHorizon.rajaLord} व मंत्री ${samForHorizon.mantriLord} हैं। प्रमुख प्रशासनिक विभाग: ${deptListHi}।`,
+      titleEn: '1. Daily Politics, Governance & Future Possibilities',
+      titleHi: '1. दैनिक राजनीति, शासन व भावी संभावनाएँ',
+      polarity: politicsDaily.polarity,
+      polarityLabelEn: polarityLabels(politicsDaily.polarity).en,
+      polarityLabelHi: polarityLabels(politicsDaily.polarity).hi,
+      detailEn: `${horizonTexts.dailyEn} Sky Configuration: ${planetaryDigestEn} Medini Diagnostics: ${panchakLabelEn}.`,
+      detailHi: `${horizonTexts.dailyHi} ग्रहीय स्थिति: ${planetaryDigestHi} मेदिनी सूत्र: ${panchakLabelHi}।`,
+      items: [
+        { labelEn: 'Planetary & Panchakam Sky', labelHi: 'ग्रह व पंचकम स्थिति', polarity: polPol, textEn: `${planetaryDigestEn} ${panchakLabelEn}; SBC ${support} support / ${stress} stress.`, textHi: `${planetaryDigestHi} ${panchakLabelHi}; SBC ${support} शुभ / ${stress} दबाव।` },
+        ...politicsDaily.items,
+      ],
     },
     {
-      titleEn: isIndia ? '2. All 28 Indian States, 8 UTs & Key Cities (Daily)' : '2. Regional States & Key Cities (Daily)',
-      titleHi: isIndia ? '2. संपूर्ण भारत: 28 राज्य, 8 केंद्र शासित प्रदेश व प्रमुख नगर (दैनिक)' : '2. क्षेत्रीय राज्य व प्रमुख नगर (दैनिक)',
+      titleEn: '2. Weather, Seasons, Rainfall, Fog, Snowfall & Heatwaves',
+      titleHi: '2. मौसम, ऋतुएँ, वर्षा, कोहरा, हिमपात व लू/गर्मी',
+      polarity: weatherDaily.polarity,
+      polarityLabelEn: polarityLabels(weatherDaily.polarity).en,
+      polarityLabelHi: polarityLabels(weatherDaily.polarity).hi,
+      detailEn: weatherDaily.summaryEn,
+      detailHi: weatherDaily.summaryHi,
+      items: weatherDaily.items,
+    },
+    {
+      titleEn: isIndia ? '3. All 28 Indian States, 8 UTs & Key Cities (Daily)' : '3. Regional States & Key Cities (Daily)',
+      titleHi: isIndia ? '3. संपूर्ण भारत: 28 राज्य, 8 केंद्र शासित प्रदेश व प्रमुख नगर' : '3. क्षेत्रीय राज्य व प्रमुख नगर (दैनिक)',
       polarity: indiaDaily ? indiaDaily.polarity : polPol,
       polarityLabelEn: polarityLabels(indiaDaily ? indiaDaily.polarity : polPol).en,
       polarityLabelHi: polarityLabels(indiaDaily ? indiaDaily.polarity : polPol).hi,
-      detailEn: indiaDaily
-        ? indiaDaily.summaryEn
-        : `Daily regional momentum in ${c.nameEn} centers on ${statesListEn}, with ${c.capital} responding to Moon in ${moon?.nakshatraName || '—'} and ${support >= stress ? 'balanced SBC support' : 'elevated SBC Vedha vigilance'}.`,
-      detailHi: indiaDaily
-        ? indiaDaily.summaryHi
-        : `${c.nameHi} में आज का क्षेत्रीय प्रभाव ${statesListHi} तथा राजधानी ${c.capital} पर केंद्रित है, जहाँ चंद्र (${moon?.nakshatraName || '—'}) और SBC (${support}/${stress}) के अनुसार गतिशीलता रहेगी।`,
+      detailEn: indiaDaily ? indiaDaily.summaryEn : `Regional focus: ${statesListEn} (${c.capital}).`,
+      detailHi: indiaDaily ? indiaDaily.summaryHi : `क्षेत्रीय केंद्र: ${statesListHi} (${c.capital})।`,
+      items: buildRegionItems(indiaDaily),
     },
     {
-      titleEn: '3. Foreign Relations: Friendly, Neutral & Enemy/Adversarial Nations',
-      titleHi: '3. विदेश संबंध: मित्र, तटस्थ व शत्रु/प्रतिद्वंद्वी देश',
+      titleEn: '4. Foreign Relations: Friendly, Neutral & Enemy Countries',
+      titleHi: '4. विदेश संबंध: मित्र, तटस्थ व शत्रु/प्रतिद्वंद्वी देश',
       polarity: diploDaily.polarity,
       polarityLabelEn: polarityLabels(diploDaily.polarity).en,
       polarityLabelHi: polarityLabels(diploDaily.polarity).hi,
       detailEn: diploDaily.detailEn,
       detailHi: diploDaily.detailHi,
+      items: buildDiploItems(diploDaily),
     },
     {
-      titleEn: '4. Economy, Stock Market (Teji-Mandi) & Commodities',
-      titleHi: '4. अर्थव्यवस्था, शेयर बाज़ार (तेजी-मंदी) व वस्तु व्यापार',
+      titleEn: '5. Disease, Public Health & Medical Sector',
+      titleHi: '5. रोग, जन-स्वास्थ्य व चिकित्सा क्षेत्र',
+      polarity: healthBundle.polarity,
+      polarityLabelEn: polarityLabels(healthBundle.polarity).en,
+      polarityLabelHi: polarityLabels(healthBundle.polarity).hi,
+      detailEn: healthBundle.summaryEn,
+      detailHi: healthBundle.summaryHi,
+      items: healthBundle.items,
+    },
+    {
+      titleEn: '6. Farmers, Agriculture, Forests & Animals',
+      titleHi: '6. किसान, कृषि, वन व पशु-पक्षी',
+      polarity: agriForestBundle.polarity,
+      polarityLabelEn: polarityLabels(agriForestBundle.polarity).en,
+      polarityLabelHi: polarityLabels(agriForestBundle.polarity).hi,
+      detailEn: agriForestBundle.summaryEn,
+      detailHi: agriForestBundle.summaryHi,
+      items: agriForestBundle.items,
+    },
+    {
+      titleEn: '7. Crime, Cyber Fraud, Law & Order',
+      titleHi: '7. अपराध, साइबर ठगी व कानून-व्यवस्था',
+      polarity: crimeBundle.polarity,
+      polarityLabelEn: polarityLabels(crimeBundle.polarity).en,
+      polarityLabelHi: polarityLabels(crimeBundle.polarity).hi,
+      detailEn: crimeBundle.summaryEn,
+      detailHi: crimeBundle.summaryHi,
+      items: crimeBundle.items,
+    },
+    {
+      titleEn: '8. Economy, Stock Market (Teji-Mandi) & Commodities',
+      titleHi: '8. अर्थव्यवस्था, शेयर बाज़ार (तेजी-मंदी) व कमोडिटी',
       polarity: econPol,
       polarityLabelEn: polarityLabels(econPol).en,
       polarityLabelHi: polarityLabels(econPol).hi,
-      detailEn:
-        (mercury?.isRetrograde
-          ? `Mercury retrograde in ${mercury.signName} signals sharp intraday swings in banking, IT, and currency desks across ${deptListEn}. `
-          : `Mercury direct in ${mercury?.signName || '—'} with Jupiter in ${jupiter?.signName || '—'} supports steady trade turnover and institutional liquidity. `) +
-        `Argha-Kanda & Graha Char highlight bullish (Teji) momentum in ${bullishPlanets.join(', ') || 'energy & bullion'} and softer/Mandi tone in ${bearishPlanets.join(', ') || 'consumer staples'}.`,
-      detailHi:
-        (mercury?.isRetrograde
-          ? `बुध के ${mercury.signName} में वक्री होने से बैंकिंग, आईटी और मुद्रा बाज़ार (${deptListHi}) में तीव्र उतार-चढ़ाव संभव है। `
-          : `बुध (${mercury?.signName || '—'}) व गुरु (${jupiter?.signName || '—'}) की स्थिति से व्यापारिक तरलता व संस्थागत कारोबार स्थिर रहेगा। `) +
-        `अर्घ-कांड व ग्रह-चार के अनुसार ${bullishPlanets.join(', ') || 'ऊर्जा व धातु'} में तेजी (Teji) तथा ${bearishPlanets.join(', ') || 'दैनिक उपभोग'} में नरमी (Mandi) के संकेत हैं।`,
-    },
-    {
-      titleEn: '5. Weather, Rainfall & Public Safety (Prashna & Elongation)',
-      titleHi: '5. मौसम, वर्षा व जन-सुरक्षा (प्रश्न व कोणीय विश्लेषण)',
-      polarity: weatherPol,
-      polarityLabelEn: polarityLabels(weatherPol).en,
-      polarityLabelHi: polarityLabels(weatherPol).hi,
-      detailEn:
-        (weatherPol === 'negative'
-          ? `Atmospheric & coastal sensitivity (Sun–Moon elongation ${radar.sunMoonElongationDeg}°, Moon in H${moonHouse}, Mars in H${marsHouse}) indicates gusty winds, localized rain, or transit delays across ${statesListEn}. `
-          : `Weather, rail/air corridors, and civic utilities across ${c.nameEn} (${statesListEn}) remain broadly stable. `) +
-        `Nakshatra Sankhya Bodhak verdict: ${bookRb.nakshatraSankhyaBodhak.resultEn}.`,
-      detailHi:
-        (weatherPol === 'negative'
-          ? `सूर्य–चंद्र कोणीय अंतर (${radar.sunMoonElongationDeg}°), चंद्र ${moonHouse}वें व मंगल ${marsHouse}वें भाव से ${statesListHi} में तेज़ हवा, वर्षा या यातायात विलंब की संभावना है। `
-          : `${c.nameHi} (${statesListHi}) में मौसम, परिवहन व जन-सुरक्षा सामान्यतः अनुकूल रहेंगे। `) +
-        `नक्षत्र संख्या बोधक संकेत: ${bookRb.nakshatraSankhyaBodhak.resultHi}।`,
-    },
-    {
-      titleEn: '6. Technology, Infrastructure, Society & Public Health',
-      titleHi: '6. तकनीक, अवसंरचना, समाज व जन-स्वास्थ्य',
-      polarity: secPol === 'negative' ? 'mixed' : 'positive',
-      polarityLabelEn: polarityLabels(secPol === 'negative' ? 'mixed' : 'positive').en,
-      polarityLabelHi: polarityLabels(secPol === 'negative' ? 'mixed' : 'positive').hi,
-      detailEn: `Saturn in ${saturn?.signName || '—'} (H${saturnHouse}) and Rahu/Ketu axis drive infrastructure, digital public systems, and medical/cyber vigilance. ${warPairs ? `Active Graha Yuddha (${warPairs}) warrants grid and telecom resilience checks.` : 'Grid, space, and digital services operate within normal bounds.'}`,
-      detailHi: `शनि (${saturn?.signName || '—'}, ${saturnHouse}वां भाव) व राहु-केतु अक्ष से अवसंरचना, डिजिटल प्रणाली और साइबर/स्वास्थ्य सतर्कता प्रमुख रहेगी। ${warPairs ? `सक्रिय ग्रह युद्ध (${warPairs}) के कारण ऊर्जा व संचार नेटवर्क की निगरानी आवश्यक है।` : 'ऊर्जा, अंतरिक्ष व डिजिटल सेवाएं सामान्य गति से चलेंगी।'}`,
+      detailEn: `Mercury (${mercury?.signName || '—'}${mercury?.isRetrograde ? ' Retrograde' : ''}) & Jupiter (${jupiter?.signName || '—'}): Bullish (Teji) in ${bullishPlanets.join(', ') || 'energy & bullion'}; Soft/Mandi in ${bearishPlanets.join(', ') || 'consumer staples'}.`,
+      detailHi: `बुध (${mercury?.signName || '—'}${mercury?.isRetrograde ? ' वक्री' : ''}) व गुरु (${jupiter?.signName || '—'}): ${bullishPlanets.join(', ') || 'ऊर्जा/धातु'} में तेजी व ${bearishPlanets.join(', ') || 'दैनिक उपभोग'} में नरमी।`,
+      items: [
+        {
+          labelEn: 'Banking, Currency & Market Sentiment',
+          labelHi: 'बैंकिंग, मुद्रा व बाज़ार की चाल',
+          polarity: econPol,
+          textEn: mercury?.isRetrograde ? `Mercury retrograde in ${mercury.signName} signals sharp intraday volatility across ${deptListEn}.` : `Mercury direct in ${mercury?.signName || '—'} supports steady institutional liquidity.`,
+          textHi: mercury?.isRetrograde ? `बुध के ${mercury.signName} में वक्री होने से ${deptListHi} में उतार-चढ़ाव संभव है।` : `बुध (${mercury?.signName || '—'}) के मार्गी होने से बाज़ार तरलता स्थिर रहेगी।`,
+        },
+        {
+          labelEn: 'Teji-Mandi Commodity Bias',
+          labelHi: 'तेजी-मंदी वस्तु संकेत',
+          polarity: bullishPlanets.length >= bearishPlanets.length ? 'positive' : 'mixed',
+          textEn: `Bullish (Teji): ${bullishPlanets.join(', ') || 'Energy & Metals'}. Bearish/Soft (Mandi): ${bearishPlanets.join(', ') || 'Consumer & Agri'}.`,
+          textHi: `तेजी (Teji): ${bullishPlanets.join(', ') || 'ऊर्जा व धातु'}। मंदी/नरमी (Mandi): ${bearishPlanets.join(', ') || 'उपभोक्ता व कृषि'}।`,
+        },
+      ],
     },
   ];
 
@@ -380,53 +479,54 @@ export function computeCountrySimpleOutlook(params: {
     polPol === 'negative' || secPol === 'negative' ? 'negative' : econPol === 'positive' ? 'positive' : 'mixed';
   const weeklySections: DetailedDomainPrediction[] = [
     {
-      titleEn: '1. Weekly Governance, Leadership & Samvatsara Progression',
-      titleHi: '1. साप्ताहिक शासन, नेतृत्व व संवत्सर प्रगति',
-      polarity: weeklyOverallPol,
-      polarityLabelEn: polarityLabels(weeklyOverallPol).en,
-      polarityLabelHi: polarityLabels(weeklyOverallPol).hi,
-      detailEn: `${horizonTexts.weeklyEn} Weekly Planetary Backdrop: ${planetaryDigestEn} With Raja ${samForHorizon.rajaLord} and Mantri ${samForHorizon.mantriLord}, legislative, regulatory, and cabinet priorities center on ${deptListEn}.`,
-      detailHi: `${horizonTexts.weeklyHi} साप्ताहिक ग्रहीय आधार: ${planetaryDigestHi} राजा ${samForHorizon.rajaLord} व मंत्री ${samForHorizon.mantriLord} के प्रभाव में विधायी व प्रशासनिक केंद्रबिंदु ${deptListHi} पर रहेगा।`,
+      titleEn: '1. Weekly Politics, Governance & Future Possibilities',
+      titleHi: '1. साप्ताहिक राजनीति, शासन व भावी संभावनाएँ',
+      polarity: politicsWeekly.polarity,
+      polarityLabelEn: polarityLabels(politicsWeekly.polarity).en,
+      polarityLabelHi: polarityLabels(politicsWeekly.polarity).hi,
+      detailEn: `${horizonTexts.weeklyEn} Weekly Planetary Backdrop: ${planetaryDigestEn}`,
+      detailHi: `${horizonTexts.weeklyHi} साप्ताहिक ग्रहीय आधार: ${planetaryDigestHi}`,
+      items: politicsWeekly.items,
     },
     {
-      titleEn: isIndia ? '2. All 28 Indian States, 8 UTs & Key Cities (Weekly)' : '2. Regional States & Key Cities (Weekly)',
-      titleHi: isIndia ? '2. संपूर्ण भारत: 28 राज्य, 8 केंद्र शासित प्रदेश व प्रमुख नगर (साप्ताहिक)' : '2. क्षेत्रीय राज्य व प्रमुख नगर (साप्ताहिक)',
+      titleEn: '2. Weekly Weather, Seasons, Rainfall, Fog, Snow & Heatwaves',
+      titleHi: '2. साप्ताहिक मौसम, ऋतु, वर्षा, कोहरा, हिमपात व गर्मी',
+      polarity: weatherWeekly.polarity,
+      polarityLabelEn: polarityLabels(weatherWeekly.polarity).en,
+      polarityLabelHi: polarityLabels(weatherWeekly.polarity).hi,
+      detailEn: weatherWeekly.summaryEn,
+      detailHi: weatherWeekly.summaryHi,
+      items: weatherWeekly.items,
+    },
+    {
+      titleEn: isIndia ? '3. All 28 Indian States, 8 UTs & Key Cities (Weekly)' : '3. Regional States & Key Cities (Weekly)',
+      titleHi: isIndia ? '3. संपूर्ण भारत: 28 राज्य, 8 केंद्र शासित प्रदेश व प्रमुख नगर (साप्ताहिक)' : '3. क्षेत्रीय राज्य व प्रमुख नगर (साप्ताहिक)',
       polarity: indiaWeekly ? indiaWeekly.polarity : weeklyOverallPol,
       polarityLabelEn: polarityLabels(indiaWeekly ? indiaWeekly.polarity : weeklyOverallPol).en,
       polarityLabelHi: polarityLabels(indiaWeekly ? indiaWeekly.polarity : weeklyOverallPol).hi,
-      detailEn: indiaWeekly
-        ? indiaWeekly.summaryEn
-        : `Weekly regional activity focuses on ${statesListEn} (${c.capital}), shaped by Moon's 7-day transit across 3–4 signs and SBC Vedha count (${support} support vs ${stress} stress).`,
-      detailHi: indiaWeekly
-        ? indiaWeekly.summaryHi
-        : `इस सप्ताह ${statesListHi} (${c.capital}) क्षेत्रों में चंद्र के 7-दिवसीय गोचर व SBC (${support} शुभ / ${stress} दबाव) के अनुसार प्रशासनिक सक्रियता रहेगी।`,
+      detailEn: indiaWeekly ? indiaWeekly.summaryEn : `Weekly regional activity focuses on ${statesListEn} (${c.capital}).`,
+      detailHi: indiaWeekly ? indiaWeekly.summaryHi : `इस सप्ताह ${statesListHi} (${c.capital}) क्षेत्रों में सक्रियता रहेगी।`,
+      items: buildRegionItems(indiaWeekly),
     },
     {
-      titleEn: '3. Weekly Foreign Relations: Friendly, Neutral & Enemy Countries',
-      titleHi: '3. साप्ताहिक विदेश संबंध: मित्र, तटस्थ व शत्रु/प्रतिद्वंद्वी देश',
+      titleEn: '4. Weekly Foreign Relations: Friendly, Neutral & Enemy Countries',
+      titleHi: '4. साप्ताहिक विदेश संबंध: मित्र, तटस्थ व शत्रु/प्रतिद्वंद्वी देश',
       polarity: diploWeekly.polarity,
       polarityLabelEn: polarityLabels(diploWeekly.polarity).en,
       polarityLabelHi: polarityLabels(diploWeekly.polarity).hi,
       detailEn: diploWeekly.detailEn,
       detailHi: diploWeekly.detailHi,
+      items: buildDiploItems(diploWeekly),
     },
     {
-      titleEn: '4. Weekly Economy, Banking, Markets & Commodities',
-      titleHi: '4. साप्ताहिक अर्थव्यवस्था, बैंकिंग, शेयर बाज़ार व कमोडिटी',
-      polarity: econPol,
-      polarityLabelEn: polarityLabels(econPol).en,
-      polarityLabelHi: polarityLabels(econPol).hi,
-      detailEn: `Mid-week Moon and Mars transits test execution speed, RBI/central bank liquidity, and equity rotation across ${deptListEn}. Bullish sectors: ${bullishPlanets.join(', ') || 'Metals & Energy'}; defensive/soft sectors: ${bearishPlanets.join(', ') || 'FMCG & Agri'}.`,
-      detailHi: `सप्ताह के मध्य में चंद्र व मंगल का गोचर ${deptListHi}, बैंकिंग तरलता और शेयर बाज़ार की दिशा की परीक्षा लेगा। तेजी वाले क्षेत्र: ${bullishPlanets.join(', ') || 'धातु व ऊर्जा'}; नरमी वाले क्षेत्र: ${bearishPlanets.join(', ') || 'कृषि व उपभोक्ता'}।`,
-    },
-    {
-      titleEn: '5. Weekly Weather, Agriculture & Disaster Vigilance',
-      titleHi: '5. साप्ताहिक मौसम, कृषि व आपदा सतर्कता',
-      polarity: weatherPol,
-      polarityLabelEn: polarityLabels(weatherPol).en,
-      polarityLabelHi: polarityLabels(weatherPol).hi,
-      detailEn: `Weekly meteorological watch (${panchakLabelEn}) highlights ${bookRb.prashnaRainfall.length > 0 ? 'active rain/storm triggers in coastal and river belts' : 'seasonal weather progression with localized cloudburst/wind alerts in vulnerable zones'}.`,
-      detailHi: `साप्ताहिक मौसम निगरानी (${panchakLabelHi}) के अनुसार ${bookRb.prashnaRainfall.length > 0 ? 'तटीय व नदी पट्टियों में वर्षा/आंधी के सक्रिय संकेत हैं' : 'मौसमी चक्र सामान्यतः आगे बढ़ेगा, संवेदनशील क्षेत्रों में सतर्कता अपेक्षित है'}।`,
+      titleEn: '5. Weekly Health, Farmers, Forests, Animals & Crime Watch',
+      titleHi: '5. साप्ताहिक स्वास्थ्य, किसान, वन, पशु व अपराध सतर्कता',
+      polarity: healthBundle.polarity,
+      polarityLabelEn: polarityLabels(healthBundle.polarity).en,
+      polarityLabelHi: polarityLabels(healthBundle.polarity).hi,
+      detailEn: `${healthBundle.summaryEn} ${agriForestBundle.summaryEn} ${crimeBundle.summaryEn}`,
+      detailHi: `${healthBundle.summaryHi} ${agriForestBundle.summaryHi} ${crimeBundle.summaryHi}`,
+      items: [...healthBundle.items.slice(0, 1), ...agriForestBundle.items.slice(0, 2), ...crimeBundle.items],
     },
   ];
 
@@ -455,53 +555,69 @@ export function computeCountrySimpleOutlook(params: {
 
   const monthlySections: DetailedDomainPrediction[] = [
     {
-      titleEn: '1. Monthly Surya Sankranti, Lunation & Governance',
-      titleHi: '1. मासिक सूर्य संक्रांति, अमावस्या/पूर्णिमा व शासन',
+      titleEn: '1. Monthly Surya Sankranti, Lunation, Politics & Possibilities',
+      titleHi: '1. मासिक सूर्य संक्रांति, अमावस्या/पूर्णिमा, राजनीति व संभावनाएँ',
       polarity: monPolPos,
       polarityLabelEn: polarityLabels(monPolPos).en,
       polarityLabelHi: polarityLabels(monPolPos).hi,
       detailEn: `${horizonTexts.monthlyEn} New Moon (${lunation.newMoonUtcIso.slice(0, 10)} in ${lunation.newMoonSign}) activates House ${lunHouse} of the ${ingress.ascendantSign} Aries Ingress chart, while Full Moon (${lunation.fullMoonUtcIso.slice(0, 10)}) brings public policy, legislative debates, and executive accountability to a peak. Monthly Sky Configuration: ${planetaryDigestEn} Sarvatobhadra Chakra shows ${support} supportive vs ${stress} stress Vedhas.`,
       detailHi: `${horizonTexts.monthlyHi} मेष संक्रांति (${ingress.ascendantSign}) कुंडली में अमावस्या (${lunation.newMoonUtcIso.slice(0, 10)}, ${lunation.newMoonSign}) ${lunHouse}वें भाव को सक्रिय कर रही है तथा पूर्णिमा (${lunation.fullMoonUtcIso.slice(0, 10)}) जन-नीति व प्रशासनिक निर्णयों को चरम पर लाएगी। मासिक ग्रहीय स्थिति: ${planetaryDigestHi} SBC में ${support} शुभ व ${stress} वेध दबाव हैं।`,
+      items: [
+        { labelEn: 'Lunation & Sankranti Window', labelHi: 'अमावस्या/पूर्णिमा व संक्रांति', polarity: monPolPos, textEn: `New Moon (${lunation.newMoonUtcIso.slice(0, 10)}, ${lunation.newMoonSign}) activates House ${lunHouse}; Full Moon (${lunation.fullMoonUtcIso.slice(0, 10)}) peaks public matters.`, textHi: `अमावस्या (${lunation.newMoonUtcIso.slice(0, 10)}, ${lunation.newMoonSign}) ${lunHouse}वें भाव को सक्रिय कर रही है; पूर्णिमा (${lunation.fullMoonUtcIso.slice(0, 10)}) जन-प्रभाव चरम पर लाएगी।` },
+        ...politicsMonthly.items,
+      ],
     },
     {
-      titleEn: isIndia ? '2. All 28 Indian States, 8 UTs & Key Cities (Monthly)' : '2. Regional States & Key Cities (Monthly)',
-      titleHi: isIndia ? '2. संपूर्ण भारत: 28 राज्य, 8 केंद्र शासित प्रदेश व प्रमुख नगर (मासिक)' : '2. क्षेत्रीय राज्य व प्रमुख नगर (मासिक)',
+      titleEn: '2. Monthly Weather, Seasons, Rainfall, Fog, Snow & Heatwaves',
+      titleHi: '2. मासिक मौसम, ऋतु, वर्षा, कोहरा, हिमपात व गर्मी',
+      polarity: weatherMonthly.polarity,
+      polarityLabelEn: polarityLabels(weatherMonthly.polarity).en,
+      polarityLabelHi: polarityLabels(weatherMonthly.polarity).hi,
+      detailEn: weatherMonthly.summaryEn,
+      detailHi: weatherMonthly.summaryHi,
+      items: weatherMonthly.items,
+    },
+    {
+      titleEn: isIndia ? '3. All 28 Indian States, 8 UTs & Key Cities (Monthly)' : '3. Regional States & Key Cities (Monthly)',
+      titleHi: isIndia ? '3. संपूर्ण भारत: 28 राज्य, 8 केंद्र शासित प्रदेश व प्रमुख नगर (मासिक)' : '3. क्षेत्रीय राज्य व प्रमुख नगर (मासिक)',
       polarity: indiaMonthly ? indiaMonthly.polarity : monPolPos,
       polarityLabelEn: polarityLabels(indiaMonthly ? indiaMonthly.polarity : monPolPos).en,
       polarityLabelHi: polarityLabels(indiaMonthly ? indiaMonthly.polarity : monPolPos).hi,
-      detailEn: indiaMonthly
-        ? indiaMonthly.summaryEn
-        : `Monthly regional dynamics across ${statesListEn} and ${c.capital} are governed by House ${lunHouse} lunation and ${acg.length > 0 ? `${acg.map((a) => a.planetId).join(', ')} angular lines` : 'steady regional astrocartography'}.`,
-      detailHi: indiaMonthly
-        ? indiaMonthly.summaryHi
-        : `इस माह ${statesListHi} व ${c.capital} में ${lunHouse}वें भाव की अमावस्या/पूर्णिमा तथा ${acg.length > 0 ? `${acg.map((a) => a.planetId).join(', ')} ग्रह रेखाओं` : 'संतुलित ग्रह स्थिति'} का प्रभाव रहेगा।`,
+      detailEn: indiaMonthly ? indiaMonthly.summaryEn : `Monthly regional dynamics across ${statesListEn} and ${c.capital}.`,
+      detailHi: indiaMonthly ? indiaMonthly.summaryHi : `इस माह ${statesListHi} व ${c.capital} में क्षेत्रीय गतिशीलता रहेगी।`,
+      items: buildRegionItems(indiaMonthly),
     },
     {
-      titleEn: '3. Monthly Foreign Relations: Friendly, Neutral & Enemy Countries',
-      titleHi: '3. मासिक विदेश संबंध: मित्र, तटस्थ व शत्रु/प्रतिद्वंद्वी देश',
+      titleEn: '4. Monthly Foreign Relations: Friendly, Neutral & Enemy Countries',
+      titleHi: '4. मासिक विदेश संबंध: मित्र, तटस्थ व शत्रु/प्रतिद्वंद्वी देश',
       polarity: diploMonthly.polarity,
       polarityLabelEn: polarityLabels(diploMonthly.polarity).en,
       polarityLabelHi: polarityLabels(diploMonthly.polarity).hi,
-      detailEn: `${diploMonthly.detailEn} ${acg.length > 0 ? `Astrocartography Alert near ${c.capital}: ${acg.map((a) => `${a.planetId} (${a.lineType})`).join(', ')} — ${acg[0].meaningEn}` : `No harsh planetary angular line directly crosses ${c.capital} this month.`}`,
-      detailHi: `${diploMonthly.detailHi} ${acg.length > 0 ? `${c.capital} के निकट ग्रह रेखा (${acg.map((a) => `${a.planetId} ${a.lineType}`).join(', ')}): ${acg[0].meaningHi}` : `इस माह ${c.capital} पर कोई तीव्र टकराव वाली ग्रह रेखा नहीं है।`}`,
+      detailEn: diploMonthly.detailEn,
+      detailHi: diploMonthly.detailHi,
+      items: buildDiploItems(diploMonthly),
     },
     {
-      titleEn: '4. Monthly Market, Currency & Commodity Outlook (Teji-Mandi)',
-      titleHi: '4. मासिक व्यापार, मुद्रा व वस्तु बाज़ार (तेजी-मंदी)',
+      titleEn: '5. Monthly Health, Farmers, Forests, Animals & Crime',
+      titleHi: '5. मासिक स्वास्थ्य, किसान, वन, पशु व अपराध सतर्कता',
+      polarity: healthBundle.polarity,
+      polarityLabelEn: polarityLabels(healthBundle.polarity).en,
+      polarityLabelHi: polarityLabels(healthBundle.polarity).hi,
+      detailEn: `${healthBundle.summaryEn} ${agriForestBundle.summaryEn} ${crimeBundle.summaryEn}`,
+      detailHi: `${healthBundle.summaryHi} ${agriForestBundle.summaryHi} ${crimeBundle.summaryHi}`,
+      items: [...healthBundle.items, ...agriForestBundle.items, ...crimeBundle.items],
+    },
+    {
+      titleEn: '6. Monthly Market, Currency & Commodity Outlook (Teji-Mandi)',
+      titleHi: '6. मासिक व्यापार, मुद्रा व वस्तु बाज़ार (तेजी-मंदी)',
       polarity: monEconPos,
       polarityLabelEn: polarityLabels(monEconPos).en,
       polarityLabelHi: polarityLabels(monEconPos).hi,
-      detailEn: `Across this month's planetary transits (${bookRb.conflictingTrendsCount} opposing sector signals; Mercury in ${mercury?.signName || '—'}${mercury?.isRetrograde ? ' Retrograde' : ''}), bullish (Teji) tendencies appear in ${bullishPlanets.join(', ') || 'metals/energy'}, whereas ${bearishPlanets.join(', ') || 'consumer/agri'} sectors show softer or range-bound movement. Watch mid-month Surya Sankranti and Full Moon transitions for trend reversals across ${deptListEn}.`,
-      detailHi: `इस महीने ग्रहों के गोचर में ${bookRb.conflictingTrendsCount} विरोधाभासी संकेत दिख रहे हैं (बुध ${mercury?.signName || '—'}${mercury?.isRetrograde ? ' वक्री' : ''})। ${bullishPlanets.join(', ') || 'धातु व ऊर्जा'} में तेजी (Teji) तथा ${bearishPlanets.join(', ') || 'कृषि व उपभोक्ता'} वर्ग में मंदी या स्थिरता रह सकती है। सूर्य संक्रांति व पूर्णिमा के आसपास ${deptListHi} में बदलाव संभावित है।`,
-    },
-    {
-      titleEn: '5. Monthly Weather, Rainfall & Civic Infrastructure',
-      titleHi: '5. मासिक मौसम, वर्षा व नागरिक अवसंरचना',
-      polarity: weatherPol,
-      polarityLabelEn: polarityLabels(weatherPol).en,
-      polarityLabelHi: polarityLabels(weatherPol).hi,
-      detailEn: `Monthly atmospheric assessment (Sun–Moon ${radar.sunMoonElongationDeg}°, ${bookRb.nakshatraSankhyaBodhak.resultEn}): ${bookRb.prashnaRainfall.length > 0 ? 'Elevated monsoon/storm triggers around New Moon and Full Moon syzygies.' : 'Seasonal rainfall and transport corridors maintain normal flow with routine vigilance.'}`,
-      detailHi: `मासिक मौसम आकलन (सूर्य-चंद्र ${radar.sunMoonElongationDeg}°, ${bookRb.nakshatraSankhyaBodhak.resultHi}): ${bookRb.prashnaRainfall.length > 0 ? 'अमावस्या व पूर्णिमा के आसपास वर्षा/आंधी के तीव्र संकेत हैं।' : 'मौसमी वर्षा व परिवहन मार्ग सामान्य गति से चलते रहेंगे।'}`,
+      detailEn: `Bullish (Teji): ${bullishPlanets.join(', ') || 'metals/energy'}; Softer (Mandi): ${bearishPlanets.join(', ') || 'consumer/agri'}.`,
+      detailHi: `तेजी: ${bullishPlanets.join(', ') || 'धातु/ऊर्जा'}; नरमी: ${bearishPlanets.join(', ') || 'कृषि/उपभोक्ता'}।`,
+      items: [
+        { labelEn: 'Sectoral Trends & Mid-Month Reversal', labelHi: 'क्षेत्रीय चाल व मध्य-माह मोड़', polarity: monEconPos, textEn: `${bookRb.conflictingTrendsCount} opposing signals; Bullish: ${bullishPlanets.join(', ') || 'Metals/Energy'}, Soft: ${bearishPlanets.join(', ') || 'Consumer/Agri'}.`, textHi: `${bookRb.conflictingTrendsCount} विरोधाभासी संकेत; तेजी: ${bullishPlanets.join(', ') || 'धातु/ऊर्जा'}, नरमी: ${bearishPlanets.join(', ') || 'कृषि/उपभोक्ता'}।` },
+      ],
     },
   ];
 
@@ -543,53 +659,73 @@ export function computeCountrySimpleOutlook(params: {
 
   const annualSections: DetailedDomainPrediction[] = [
     {
-      titleEn: `1. Annual Governance, Samvatsara Cabinet & Leadership (${year})`,
-      titleHi: `1. वार्षिक शासन, संवत्सर मंत्रिमंडल व नेतृत्व (${year})`,
+      titleEn: `1. Annual Politics, Samvatsara Cabinet & Future Possibilities (${year})`,
+      titleHi: `1. वार्षिक राजनीति, संवत्सर मंत्रिमंडल व भावी संभावनाएँ (${year})`,
       polarity: annPolPol,
       polarityLabelEn: polarityLabels(annPolPol).en,
       polarityLabelHi: polarityLabels(annPolPol).hi,
       detailEn: `${horizonTexts.yearlyEn} Annual Aries Ingress Ascendant rises in ${ingress.ascendantSign} (${ingress.ascendantModality}): ${ingress.modalityMeaningEn} Nav-Varsh Cabinet: Raja ${sam.rajaLord}, Mantri ${sam.mantriLord}. Planetary Backdrop: ${planetaryDigestEn} ${bookRb.angaAfflictions.length > 0 ? `Watchful Brihat Samhita Anga note: ${bookRb.angaAfflictions.map((a) => a.indicationEn).join('; ')}.` : 'Core Samvatsara cabinet indicators remain structurally resilient across the year.'}`,
       detailHi: `${horizonTexts.yearlyHi} वार्षिक मेष संक्रांति लग्न ${ingress.ascendantSign} (${ingress.ascendantModality}) होने से ${ingress.modalityMeaningHi} नव-वर्ष मंत्रिमंडल: राजा ${sam.rajaLord}, मंत्री ${sam.mantriLord}। ग्रहीय आधार: ${planetaryDigestHi} ${bookRb.angaAfflictions.length > 0 ? `विशेष बृहत् संहिता सावधानी: ${bookRb.angaAfflictions.map((a) => a.indicationHi).join('; ')}।` : 'पूरे वर्ष मुख्य संवत्सर मंत्रिमंडल के संकेत सुदृढ़ बने रहेंगे।'}`,
+      items: [
+        { labelEn: 'Aries Ingress & Samvatsara Cabinet', labelHi: 'मेष संक्रांति व संवत्सर मंत्रिमंडल', polarity: annPolPol, textEn: `${ingress.ascendantSign} (${ingress.ascendantModality}) Ingress · Raja ${sam.rajaLord}, Mantri ${sam.mantriLord}. ${ingress.modalityMeaningEn}`, textHi: `${ingress.ascendantSign} संक्रांति · राजा ${sam.rajaLord}, मंत्री ${sam.mantriLord}। ${ingress.modalityMeaningHi}` },
+        ...politicsAnnual.items,
+      ],
     },
     {
-      titleEn: isIndia ? `2. All 28 Indian States, 8 UTs & Key Cities (${year} Annual)` : `2. Regional States & Key Cities (${year} Annual)`,
-      titleHi: isIndia ? `2. संपूर्ण भारत: 28 राज्य, 8 केंद्र शासित प्रदेश व प्रमुख नगर (${year} वार्षिक)` : `2. क्षेत्रीय राज्य व प्रमुख नगर (${year} वार्षिक)`,
-      polarity: indiaAnnual ? indiaAnnual.polarity : annPolPol,
-      polarityLabelEn: polarityLabels(indiaAnnual ? indiaAnnual.polarity : annPolPol).en,
-      polarityLabelHi: polarityLabels(indiaAnnual ? indiaAnnual.polarity : annPolPol).hi,
-      detailEn: indiaAnnual
-        ? indiaAnnual.summaryEn
-        : `Annual regional trajectory for ${c.nameEn} highlights ${statesListEn} and ${c.capital} under ${ingress.ascendantSign} Ingress and ${cycles[0]?.cycleEraEn || 'outer planetary cycles'}.`,
-      detailHi: indiaAnnual
-        ? indiaAnnual.summaryHi
-        : `${year} में ${c.nameHi} के ${statesListHi} व ${c.capital} क्षेत्रों पर ${ingress.ascendantSign} संक्रांति तथा ${cycles[0]?.cycleEraHi || 'दीर्घकालिक ग्रह चक्र'} का प्रभाव रहेगा।`,
-    },
-    {
-      titleEn: `3. Annual Foreign Relations: Friendly, Neutral & Enemy Nations (${year})`,
-      titleHi: `3. वार्षिक विदेश संबंध: मित्र, तटस्थ व शत्रु/प्रतिद्वंद्वी देश (${year})`,
-      polarity: diploAnnual.polarity,
-      polarityLabelEn: polarityLabels(diploAnnual.polarity).en,
-      polarityLabelHi: polarityLabels(diploAnnual.polarity).hi,
-      detailEn: `${diploAnnual.detailEn} Annual Diwali/Ingress Geopolitical Note: ${diwali.saturnMarsRelationEn}`,
-      detailHi: `${diploAnnual.detailHi} वार्षिक दीपावली व संक्रांति भू-राजनीतिक संकेत: ${diwali.saturnMarsRelationHi}`,
-    },
-    {
-      titleEn: '4. Annual Economy, Trade, Inflation & Diwali New Moon Chart',
-      titleHi: '4. वार्षिक अर्थव्यवस्था, व्यापार, महंगाई व दीपावली अमावस्या कुंडली',
-      polarity: annEconPol,
-      polarityLabelEn: polarityLabels(annEconPol).en,
-      polarityLabelHi: polarityLabels(annEconPol).hi,
-      detailEn: `${diwali.outlookEn} ${diwali.saturnMarsRelationEn} Argha-Kanda & Teji-Mandi Outlook: ${argha.sharadSasya.cropSupplyOutlookEn}; ${argha.grishmaSasya.cropSupplyOutlookEn}. Long-term global macro cycle: ${cycles[0]?.cycleEraEn || ''}`,
-      detailHi: `${diwali.outlookHi} ${diwali.saturnMarsRelationHi} अर्घ-कांड व तेजी-मंदी संकेत: ${argha.sharadSasya.cropSupplyOutlookHi}; ${argha.grishmaSasya.cropSupplyOutlookHi}। दीर्घकालिक वैश्विक प्रभाव: ${cycles[0]?.cycleEraHi || ''}`,
-    },
-    {
-      titleEn: '5. Annual Monsoon, Megha/Naga, Rohini Vasa & Agriculture',
-      titleHi: '5. वार्षिक वर्षा, मानसून, मेघ/नाग, रोहिणी वास व कृषि उत्पादन',
+      titleEn: `2. Annual Weather, Seasons, Monsoon, Fog, Snow & Heatwaves (${year})`,
+      titleHi: `2. वार्षिक मौसम, ऋतु, मानसून, कोहरा, हिमपात व गर्मी (${year})`,
       polarity: annWeatherPol,
       polarityLabelEn: polarityLabels(annWeatherPol).en,
       polarityLabelHi: polarityLabels(annWeatherPol).hi,
-      detailEn: `Annual rainfall indicators show ${meteorology.megha.nameEn} Megha, ${meteorology.naga.nameEn} Naga, ${meteorology.activeStambhaCount}/4 supportive weather pillars, and Rohini placement in ${meteorology.rohiniVasa.vasaLocation}. Crop outlook: Autumn/Kharif (${argha.sharadSasya.cropSupplyOutlookEn}) and Summer/Rabi (${argha.grishmaSasya.cropSupplyOutlookEn}).`,
-      detailHi: `वार्षिक वर्षा संकेतों के अनुसार ${meteorology.megha.nameHi} मेघ, ${meteorology.naga.nameHi} नाग, ${meteorology.activeStambhaCount}/4 संवत् स्तम्भ सक्रिय हैं तथा रोहिणी वास ${meteorology.rohiniVasa.vasaLocationHi} में है। कृषि उपज परिदृश्य: खरीफ/शरद फसल (${argha.sharadSasya.cropSupplyOutlookHi}) एवं रबी/ग्रीष्म फसल (${argha.grishmaSasya.cropSupplyOutlookHi})।`,
+      detailEn: `${weatherAnnual.summaryEn} Megha: ${meteorology.megha.nameEn}, Naga: ${meteorology.naga.nameEn}, Stambha: ${meteorology.activeStambhaCount}/4, Rohini Vasa: ${meteorology.rohiniVasa.vasaLocation}.`,
+      detailHi: `${weatherAnnual.summaryHi} मेघ: ${meteorology.megha.nameHi}, नाग: ${meteorology.naga.nameHi}, स्तम्भ: ${meteorology.activeStambhaCount}/4, रोहिणी वास: ${meteorology.rohiniVasa.vasaLocationHi}।`,
+      items: [
+        ...weatherAnnual.items,
+        { labelEn: 'Classical Samvatsara Meteorology (Megha/Naga/Rohini)', labelHi: 'शास्त्रीय संवत्सर वर्षा विज्ञान (मेघ/नाग/रोहिणी)', polarity: annWeatherPol, textEn: `${meteorology.megha.nameEn} Megha, ${meteorology.naga.nameEn} Naga, ${meteorology.activeStambhaCount}/4 pillars, Rohini Vasa in ${meteorology.rohiniVasa.vasaLocation}.`, textHi: `${meteorology.megha.nameHi} मेघ, ${meteorology.naga.nameHi} नाग, ${meteorology.activeStambhaCount}/4 स्तम्भ, रोहिणी वास ${meteorology.rohiniVasa.vasaLocationHi}।` },
+      ],
+    },
+    {
+      titleEn: isIndia ? `3. All 28 Indian States, 8 UTs & Key Cities (${year} Annual)` : `3. Regional States & Key Cities (${year} Annual)`,
+      titleHi: isIndia ? `3. संपूर्ण भारत: 28 राज्य, 8 केंद्र शासित प्रदेश व प्रमुख नगर (${year} वार्षिक)` : `3. क्षेत्रीय राज्य व प्रमुख नगर (${year} वार्षिक)`,
+      polarity: indiaAnnual ? indiaAnnual.polarity : annPolPol,
+      polarityLabelEn: polarityLabels(indiaAnnual ? indiaAnnual.polarity : annPolPol).en,
+      polarityLabelHi: polarityLabels(indiaAnnual ? indiaAnnual.polarity : annPolPol).hi,
+      detailEn: indiaAnnual ? indiaAnnual.summaryEn : `Annual regional trajectory for ${c.nameEn}: ${statesListEn} (${c.capital}).`,
+      detailHi: indiaAnnual ? indiaAnnual.summaryHi : `${year} में ${c.nameHi} के ${statesListHi} (${c.capital}) का वार्षिक परिदृश्य।`,
+      items: buildRegionItems(indiaAnnual),
+    },
+    {
+      titleEn: `4. Annual Foreign Relations: Friendly, Neutral & Enemy Nations (${year})`,
+      titleHi: `4. वार्षिक विदेश संबंध: मित्र, तटस्थ व शत्रु/प्रतिद्वंद्वी देश (${year})`,
+      polarity: diploAnnual.polarity,
+      polarityLabelEn: polarityLabels(diploAnnual.polarity).en,
+      polarityLabelHi: polarityLabels(diploAnnual.polarity).hi,
+      detailEn: diploAnnual.detailEn,
+      detailHi: diploAnnual.detailHi,
+      items: buildDiploItems(diploAnnual),
+    },
+    {
+      titleEn: `5. Annual Disease, Public Health, Farmers, Forests, Animals & Crime (${year})`,
+      titleHi: `5. वार्षिक स्वास्थ्य, किसान, वन, पशु व अपराध सतर्कता (${year})`,
+      polarity: healthBundle.polarity,
+      polarityLabelEn: polarityLabels(healthBundle.polarity).en,
+      polarityLabelHi: polarityLabels(healthBundle.polarity).hi,
+      detailEn: `${healthBundle.summaryEn} ${agriForestBundle.summaryEn} ${crimeBundle.summaryEn}`,
+      detailHi: `${healthBundle.summaryHi} ${agriForestBundle.summaryHi} ${crimeBundle.summaryHi}`,
+      items: [...healthBundle.items, ...agriForestBundle.items, ...crimeBundle.items],
+    },
+    {
+      titleEn: '6. Annual Economy, Trade, Inflation & Diwali New Moon Chart',
+      titleHi: '6. वार्षिक अर्थव्यवस्था, व्यापार, महंगाई व दीपावली अमावस्या कुंडली',
+      polarity: annEconPol,
+      polarityLabelEn: polarityLabels(annEconPol).en,
+      polarityLabelHi: polarityLabels(annEconPol).hi,
+      detailEn: `${diwali.outlookEn} ${diwali.saturnMarsRelationEn}`,
+      detailHi: `${diwali.outlookHi} ${diwali.saturnMarsRelationHi}`,
+      items: [
+        { labelEn: 'Diwali New Moon & Inflation Outlook', labelHi: 'दीपावली अमावस्या व मुद्रास्फीति', polarity: annEconPol, textEn: `${diwali.outlookEn} ${diwali.saturnMarsRelationEn}`, textHi: `${diwali.outlookHi} ${diwali.saturnMarsRelationHi}` },
+        { labelEn: 'Argha-Kanda Kharif & Rabi Crop Supply', labelHi: 'अर्घ-कांड खरीफ व रबी उपज', polarity: annWeatherPol, textEn: `Kharif: ${argha.sharadSasya.cropSupplyOutlookEn}; Rabi: ${argha.grishmaSasya.cropSupplyOutlookEn}. ${cycles[0]?.cycleEraEn || ''}`, textHi: `खरीफ: ${argha.sharadSasya.cropSupplyOutlookHi}; रबी: ${argha.grishmaSasya.cropSupplyOutlookHi}। ${cycles[0]?.cycleEraHi || ''}` },
+      ],
     },
   ];
 

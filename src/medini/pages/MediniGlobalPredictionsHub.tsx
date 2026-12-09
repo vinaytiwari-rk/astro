@@ -293,9 +293,37 @@ export const MediniGlobalPredictionsHub: React.FC<MediniGlobalPredictionsHubProp
                     <span>{isHi ? sec.polarityLabelHi : sec.polarityLabelEn}</span>
                   </span>
                 </div>
-                <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.65 }}>
-                  {isHi ? sec.detailHi : sec.detailEn}
-                </p>
+                {sec.items && sec.items.length > 0 ? (
+                  <div style={{ display: 'grid', gap: 8 }}>
+                    {sec.items.map((item, iIdx) => {
+                      const ist = item.polarity ? getPolarityStyle(item.polarity) : null;
+                      return (
+                        <div
+                          key={iIdx}
+                          style={{
+                            padding: '10px 12px',
+                            borderRadius: 9,
+                            background: 'var(--bg-card, #ffffff)',
+                            border: `1px solid ${ist ? ist.border : 'var(--border, #e2e8f0)'}`,
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
+                            <strong style={{ fontSize: 13, color: ist ? ist.fg : 'var(--text, #0f172a)' }}>
+                              {isHi ? item.labelHi : item.labelEn}
+                            </strong>
+                          </div>
+                          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55 }}>
+                            {isHi ? item.textHi : item.textEn}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.65 }}>
+                    {isHi ? sec.detailHi : sec.detailEn}
+                  </p>
+                )}
               </div>
             );
           })}

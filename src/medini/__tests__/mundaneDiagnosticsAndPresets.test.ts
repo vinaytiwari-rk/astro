@@ -193,14 +193,29 @@ describe('Mundane Chart Diagnostics, Dasha-Chiddra & Verified Presets', () => {
     expect(outlook.monthly.sections.length).toBeGreaterThanOrEqual(5);
     expect(outlook.annual.sections.length).toBeGreaterThanOrEqual(5);
 
-    const indiaStatesText = outlook.daily.sections[1].detailEn;
+    const indiaStatesText = outlook.daily.sections[2].detailEn;
     expect(indiaStatesText).toContain('36');
     expect(indiaStatesText).toContain('Maharashtra');
     expect(indiaStatesText).toContain('Ladakh');
     expect(indiaStatesText).toContain('Delhi (NCT)');
     expect(indiaStatesText).toContain('Tamil Nadu');
-    expect(outlook.daily.sections[2].detailEn).toContain('Friendly & Strategic Partners');
-    expect(outlook.daily.sections[2].detailEn).toContain('Enemy / Adversarial');
+    expect(outlook.daily.sections[3].detailEn).toContain('Friendly & Strategic Partners');
+    expect(outlook.daily.sections[3].detailEn).toContain('Enemy / Adversarial');
+    expect(outlook.daily.sections[1].detailEn).toContain('Snowfall');
+    expect(outlook.daily.sections[4].detailEn).toContain('Epidemic');
+    expect(outlook.daily.sections[5].detailEn).toContain('Farmers');
+    expect(outlook.daily.sections[5].detailEn).toContain('Forests');
+    expect(outlook.daily.sections[5].detailEn).toContain('Animals');
+    expect(outlook.daily.sections[6].detailEn).toContain('Crime');
+
+    const summerOutlook = computeCountrySimpleOutlook({
+      country: india,
+      utcMs: Date.UTC(2026, 4, 20, 10, 30),
+      ayanamsha: 'lahiri',
+      nodeMode: 'true',
+    });
+    expect(summerOutlook.daily.sections[1].detailEn).toContain('Heat Wave');
+    expect(summerOutlook.daily.sections[1].detailEn).not.toBe(outlook.daily.sections[1].detailEn);
 
     const words = (s: string) => s.trim().split(/\s+/).length;
     expect(words(outlook.annual.sections[0].detailEn)).toBeGreaterThan(words(outlook.monthly.sections[0].detailEn));
