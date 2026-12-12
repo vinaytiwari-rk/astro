@@ -16,6 +16,7 @@ import {
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { ResearchNavTabs } from './ResearchNavTabs';
+import { TaramandalaAtlasView } from './TaramandalaAtlasView';
 
 interface ClassicalTextLibraryViewProps {
   chart: ChartData;
@@ -31,6 +32,7 @@ export const ClassicalTextLibraryView: React.FC<ClassicalTextLibraryViewProps> =
 
   const evaluated = useMemo(() => evaluateClassicalTextRules(chart), [chart]);
 
+  const [librarySection, setLibrarySection] = useState<'treatises' | 'star_atlas'>('treatises');
   const [selectedTreatise, setSelectedTreatise] = useState<'all' | ClassicalTreatiseId>('all');
   const [selectedStatus, setSelectedStatus] = useState<'all' | ClassicalRuleStatus>('all');
   const [query, setQuery] = useState('');
@@ -80,8 +82,31 @@ export const ClassicalTextLibraryView: React.FC<ClassicalTextLibraryViewProps> =
           onNavigate={onNavigate}
           printTitle="AV Astro Vibe - Classical Text Library"
         />
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+          <button
+            type="button"
+            className={`oj-action-btn ${librarySection === 'treatises' ? 'primary' : 'secondary'}`}
+            onClick={() => setLibrarySection('treatises')}
+          >
+            {isHi ? '7 शास्त्रीय ग्रंथ एवं नियम' : '7 Classical Treatises & Rules'}
+          </button>
+          <button
+            type="button"
+            className={`oj-action-btn ${librarySection === 'star_atlas' ? 'primary' : 'secondary'}`}
+            onClick={() => setLibrarySection('star_atlas')}
+          >
+            {isHi
+              ? '12-वीथि तारामंडल एवं नक्षत्र एटलस'
+              : '12-Vīthi Tāramāṇḍala & Nakṣatra Star-Atlas'}
+          </button>
+        </div>
       </div>
 
+      {librarySection === 'star_atlas' ? (
+        <TaramandalaAtlasView />
+      ) : (
+      <>
       {/* Filters & Stats Bar */}
       <div className="oj-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
@@ -264,6 +289,8 @@ export const ClassicalTextLibraryView: React.FC<ClassicalTextLibraryViewProps> =
           );
         })}
       </div>
+      </>
+      )}
     </div>
   );
 };
