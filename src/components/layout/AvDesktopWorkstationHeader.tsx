@@ -506,6 +506,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 ])}
 
                 {renderAccordionSection('class_yogas', isHi ? 'योग कोश व शास्त्रीय नियम' : 'Yogas & Classical Rules', [
+                  { label: isHi ? '12-वीथि तारामंडल एवं नक्षत्र एटलस' : '12-Vīthi Tāramāṇḍala & Nakṣatra Star-Atlas', badge: '12 Vīthis', badgeColor: '#0f766e', highlight: true, onClick: () => onNavigate('taramandala-atlas') },
                   { label: isHi ? '7-ग्रंथ शास्त्रीय नियम पुस्तकालय' : '7-Treatise Classical Rule Library', highlight: true, onClick: () => onNavigate('classical-library') },
                   { label: isHi ? 'नियम सत्यापन व योग तुलना' : 'Rule Testing & Yoga Verification', onClick: () => onNavigate('rule-testing-centre') },
                   { label: '1,001 Classical Parashara Yogas', badge: '1001 Yogas', badgeColor: '#10b981', onClick: () => openClassicalReader('yogas') },

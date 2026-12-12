@@ -80,6 +80,7 @@ const PlanetaryRelationshipExplorerView = lazyWithRetry(() => import('./componen
 const CombinedEventPredictionView = lazyWithRetry(() => import('./components/research/CombinedEventPredictionView').then(m => ({ default: m.CombinedEventPredictionView })));
 const LifeEventsResearchLabView = lazyWithRetry(() => import('./components/research/LifeEventsResearchLabView').then(m => ({ default: m.LifeEventsResearchLabView })));
 const ClassicalTextLibraryView = lazyWithRetry(() => import('./components/research/ClassicalTextLibraryView').then(m => ({ default: m.ClassicalTextLibraryView })));
+const TaramandalaAtlasView = lazyWithRetry(() => import('./components/research/TaramandalaAtlasView').then(m => ({ default: m.TaramandalaAtlasView })));
 const RuleTestingCentreView = lazyWithRetry(() => import('./components/research/RuleTestingCentreView').then(m => ({ default: m.RuleTestingCentreView })));
 const DashaTransitLabView = lazyWithRetry(() => import('./components/research/DashaTransitLabView').then(m => ({ default: m.DashaTransitLabView })));
 const MuhurtaResearchCentreView = lazyWithRetry(() => import('./components/research/MuhurtaResearchCentreView').then(m => ({ default: m.MuhurtaResearchCentreView })));
@@ -561,7 +562,7 @@ export function App({
       'western-astrology', 'life-event-timing', 'classical-doshas', 'dasha-matrix-81',
       'kota-ayurdaya', 'fortune-calculators', 'interactive-palmistry', 'numerology',
       'rashifal', 'astro_tools', 'parashara-workstation', 'software-suite', 'workstation',
-      'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
+      'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'taramandala-atlas', 'rule-testing-centre',
       'dasha-transit-lab', 'muhurta-research-centre', 'matching-research-lab',
       'kundli-comparison', 'calculation-audit',
       'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala',
@@ -1255,6 +1256,10 @@ export function App({
                 chart={chart}
                 onNavigate={navigateTo}
               />
+            )}
+
+            {currentView === 'taramandala-atlas' && (
+              <TaramandalaAtlasView />
             )}
 
             {currentView === 'rule-testing-centre' && (
