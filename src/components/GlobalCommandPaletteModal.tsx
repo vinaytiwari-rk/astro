@@ -70,9 +70,9 @@ export const COMMAND_REGISTRY: CommandPaletteItem[] = [
   {
     id: 'taramandala-atlas',
     titleHi: '12-वीथि तारामंडल एवं नक्षत्र एटलस',
-    titleEn: '12-Vīthi Tāramāṇḍala & Nakṣatra Star-Atlas',
+    titleEn: '12-Vithi Taramandala & Nakshatra Star-Atlas',
     descriptionHi: 'कालिनाथ मुखर्जी के "Popular Hindu Astronomy" पर आधारित संस्कृत मंडल ↔ IAU तारामंडल, 27 नक्षत्र + अभिजित व योगतारा',
-    descriptionEn: 'Kalinath Mukherji’s Popular Hindu Astronomy: Sanskrit Maṇḍalas ↔ IAU constellations, 27 Nakṣatras + Abhijit & Yogatārās',
+    descriptionEn: 'Kalinath Mukherji’s Popular Hindu Astronomy: Sanskrit Mandalas ↔ IAU constellations, 27 Nakshatras + Abhijit & Yogataras',
     categoryHi: 'शास्त्रीय संदर्भ',
     categoryEn: 'Classical References',
     keywords: ['taramandala', 'taramandal', 'star atlas', 'nakshatra', 'constellation', 'iau', 'abhijit', 'yogatara', 'popular hindu astronomy', 'kalinath mukherji', 'vithi'],

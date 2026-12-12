@@ -212,7 +212,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       titleHi: '६. शास्त्रीय ग्रंथ व उपचार',
       icon: <BookOpen size={16} />,
       items: [
-        { view: 'taramandala-atlas', labelEn: '12-Vīthi Tāramāṇḍala & Nakṣatra Star-Atlas', labelHi: '12-वीथि तारामंडल एवं नक्षत्र एटलस', icon: <Compass size={15} /> },
+        { view: 'taramandala-atlas', labelEn: '12-Vithi Taramandala & Nakshatra Star-Atlas', labelHi: '12-वीथि तारामंडल एवं नक्षत्र एटलस', icon: <Compass size={15} /> },
         { view: 'classical-library', labelEn: '7-Treatise Classical Rule Library', labelHi: '७-शास्त्रीय ग्रंथ व नियम पुस्तकालय', icon: <BookOpen size={15} /> },
         { view: 'rule-testing-centre', labelEn: 'Rule Testing & 1001 Yoga Verification', labelHi: 'नियम परीक्षण व योग सत्यापन', icon: <Sparkles size={15} /> },
         { view: 'workstation', sub: 'classical_texts', labelEn: 'Original Scriptures Reader (BPHS, Saravali)', labelHi: 'मूल शास्त्रीय ग्रंथ वाचक (बृहतपाराशर)', icon: <BookOpen size={15} /> },

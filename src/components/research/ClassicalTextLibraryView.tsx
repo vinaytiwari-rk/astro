@@ -98,7 +98,7 @@ export const ClassicalTextLibraryView: React.FC<ClassicalTextLibraryViewProps> =
           >
             {isHi
               ? '12-वीथि तारामंडल एवं नक्षत्र एटलस'
-              : '12-Vīthi Tāramāṇḍala & Nakṣatra Star-Atlas'}
+              : '12-Vithi Taramandala & Nakshatra Star-Atlas'}
           </button>
         </div>
       </div>
