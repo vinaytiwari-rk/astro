@@ -1259,7 +1259,7 @@ export function App({
             )}
 
             {currentView === 'taramandala-atlas' && (
-              <TaramandalaAtlasView />
+              <TaramandalaAtlasView chart={chart} />
             )}
 
             {currentView === 'rule-testing-centre' && (

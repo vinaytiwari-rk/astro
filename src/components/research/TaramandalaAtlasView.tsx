@@ -1,14 +1,24 @@
 import React, { useMemo, useState } from 'react';
-import { Compass, Search, Sparkles, Star } from 'lucide-react';
+import { Compass, Info, Search, Sparkles, Star } from 'lucide-react';
 import {
   TARAMANDALA_12_VITHIS,
   VEDIC_MYTH_SKY_EXAMPLES,
 } from '../../astro/taramandalaAtlas';
+import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 
-export const TaramandalaAtlasView: React.FC = () => {
+interface TaramandalaAtlasViewProps {
+  chart?: ChartData;
+}
+
+export const TaramandalaAtlasView: React.FC<TaramandalaAtlasViewProps> = ({ chart }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
+
+  const moonPlanet = chart?.planets.find((p) => p.id === 'Moon');
+  const moonVithiNum = moonPlanet ? moonPlanet.signIndex + 1 : null;
+  const lagnaVithiNum = chart ? chart.ascendant.signIndex + 1 : null;
+  const moonNakName = moonPlanet?.nakshatraName ?? null;
 
   const [selectedVithi, setSelectedVithi] = useState<'all' | number>('all');
   const [query, setQuery] = useState('');
@@ -84,6 +94,72 @@ export const TaramandalaAtlasView: React.FC = () => {
           </div>
         </div>
 
+        {/* Plain-Language Guide Box */}
+        <div
+          style={{
+            padding: '12px 14px',
+            borderRadius: 10,
+            border: '1px solid var(--accent)',
+            background: 'var(--accent-soft)',
+            color: 'var(--text)',
+            fontSize: 12.5,
+            lineHeight: 1.55,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, marginBottom: 6, color: 'var(--accent)' }}>
+            <Info size={14} />
+            <span>
+              {isHi
+                ? 'यह क्या है और इसे कैसे पढ़ें? (सरल भाषा में)'
+                : 'What Is This & What Does It Mean? (Simple Guide)'}
+            </span>
+          </div>
+          {isHi ? (
+            <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 4 }}>
+              <li><strong>यह भविष्यवाणी नहीं, एक आकाश-मानचित्र है:</strong> यह दिखाता है कि आपकी राशि और नक्षत्र असली रात के आकाश में किन तारों व नक्षत्र-समूहों (Constellations) से जुड़े हैं।</li>
+              <li><strong>वीथि (Vīthi — 12 पट्टियाँ):</strong> पूरे आकाश को 12 राशियों (मेष से मीन) के अनुसार 12 खंडों में बाँटा गया है।</li>
+              <li><strong>मंडल (Maṇḍala):</strong> प्राचीन संस्कृत तारा-समूह का नाम — जिसके साथ आधुनिक खगोलशास्त्रीय (IAU) नाम दिया है (जैसे <em>Kāla-Puruṣa</em> = <em>Orion</em>)।</li>
+              <li><strong>योगतारा (Yogatārā):</strong> वह सबसे चमकदार तारा जिससे उस नक्षत्र की वास्तविक डिग्री मापी जाती है (जैसे चित्रा = <em>Spica</em>, रोहिणी = <em>Aldebaran</em>, स्वाति = <em>Arcturus</em>)।</li>
+            </ul>
+          ) : (
+            <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 4 }}>
+              <li><strong>Not a prediction tool — it’s a night-sky reference atlas:</strong> It bridges ancient Vedic star names with modern astronomy constellations so you can locate your signs and Nakṣatras in the real sky.</li>
+              <li><strong>Vīthi (12 Sky Slices):</strong> The sky is divided into 12 bands — one for each zodiac sign (Aries/Meṣa to Pisces/Mīna).</li>
+              <li><strong>Maṇḍala (Constellation):</strong> A Sanskrit star-group paired with its modern IAU name (e.g., <em>Kāla-Puruṣa</em> = <em>Orion</em>, <em>Saptarṣi</em> = <em>Ursa Major / Big Dipper</em>).</li>
+              <li><strong>Yogatārā (Anchor Star):</strong> The bright real star used to measure a Nakṣatra’s exact position (e.g., Citrā = <em>Spica</em>, Rohiṇī = <em>Aldebaran</em>, Svātī = <em>Arcturus</em>, Abhijit = <em>Vega</em>).</li>
+            </ul>
+          )}
+
+          {chart && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+              {moonVithiNum && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedVithi(moonVithiNum)}
+                  className="oj-varga-btn is-active"
+                  style={{ fontSize: 11.5 }}
+                >
+                  {isHi
+                    ? `मेरा चंद्र नक्षत्र (${moonNakName}) — वीथि ${moonVithiNum} देखें`
+                    : `My Moon Sign & Nakṣatra (${moonNakName}) → Vīthi ${moonVithiNum}`}
+                </button>
+              )}
+              {lagnaVithiNum && lagnaVithiNum !== moonVithiNum && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedVithi(lagnaVithiNum)}
+                  className="oj-varga-btn"
+                  style={{ fontSize: 11.5 }}
+                >
+                  {isHi
+                    ? `मेरा लग्न (${chart.ascendant.signName}) — वीथि ${lagnaVithiNum} देखें`
+                    : `My Lagna (${chart.ascendant.signName}) → Vīthi ${lagnaVithiNum}`}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
         {/* 12 Vithi Filter Pills */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           <button
@@ -110,13 +186,25 @@ export const TaramandalaAtlasView: React.FC = () => {
       {filteredVithis.map((v) => (
         <section key={v.number} className="oj-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
-            <h3 style={{ margin: 0, fontSize: 16, color: 'var(--text)' }}>
-              {isHi
-                ? `वीथि ${v.roman} — ${v.rasiHi} (${v.rasiSanskrit} / ${v.rasiEn})`
-                : `Vīthi ${v.roman} — ${v.rasiSanskrit} (${v.rasiEn})`}
-            </h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <h3 style={{ margin: 0, fontSize: 16, color: 'var(--text)' }}>
+                {isHi
+                  ? `वीथि ${v.roman} — ${v.rasiHi} (${v.rasiSanskrit} / ${v.rasiEn})`
+                  : `Vīthi ${v.roman} — ${v.rasiSanskrit} (${v.rasiEn})`}
+              </h3>
+              {moonVithiNum === v.number && (
+                <span style={{ fontSize: 10.5, fontWeight: 700, padding: '2px 7px', borderRadius: 999, background: 'var(--good-soft, rgba(21,128,61,0.12))', color: 'var(--good, #15803d)', border: '1px solid var(--good, #15803d)' }}>
+                  {isHi ? 'आपकी चंद्र राशि' : 'Your Moon Sign'}
+                </span>
+              )}
+              {lagnaVithiNum === v.number && (
+                <span style={{ fontSize: 10.5, fontWeight: 700, padding: '2px 7px', borderRadius: 999, background: 'var(--warn-soft, rgba(180,83,9,0.12))', color: 'var(--warn, #b45309)', border: '1px solid var(--warn, #b45309)' }}>
+                  {isHi ? 'आपका लग्न' : 'Your Lagna'}
+                </span>
+              )}
+            </div>
             <span style={{ fontSize: 11.5, color: 'var(--text-muted)', fontWeight: 600 }}>
-              {v.mandalas.length} {isHi ? 'मंडल' : 'Maṇḍalas'} · {v.pagesRef}
+              {v.mandalas.length} {isHi ? 'तारा-समूह' : 'Constellations'} · {v.pagesRef}
             </span>
           </div>
 
@@ -134,7 +222,9 @@ export const TaramandalaAtlasView: React.FC = () => {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 }}>
                   <strong style={{ fontSize: 13.5 }}>{m.sanskritName}</strong>
-                  <span style={{ fontSize: 10.5, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{m.pagesRef}</span>
+                  <span style={{ fontSize: 10.5, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                    {m.isZodiacRasi ? (isHi ? 'राशि मंडल' : 'Zodiac Sign') : (isHi ? 'समीपवर्ती मंडल' : 'Nearby Sky')}
+                  </span>
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
                   IAU: <strong style={{ color: 'var(--text)' }}>{m.iauConstellation}</strong>
