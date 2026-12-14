@@ -24,6 +24,8 @@ import { computeDegreePredictions } from './degreeWise';
 import { computeFamilyAndChildhood, computeKundaliDoshas } from './familyDoshas';
 import { computeDeepGochar } from './gocharDeep';
 import { computeHouseWisePredictions } from './houseWise';
+import { evaluateBhangaAndD9Gate } from './classicalVerificationGate';
+import { computeUnifiedDomainScore } from './domainStrengthCore';
 import { ATMAKARAKA_THEMES, LAGNA_KB, NAKSHATRA_KB, REMEDY_KB } from './lagnaNakshatraKb';
 import { computePlanetInNakshatraPredictions } from './planetInNakshatra';
 import { computePlanetInSignPredictions } from './planetInSign';
@@ -168,90 +170,37 @@ function buildLifeDomains(chart: ChartData): LifeDomainPrediction[] {
   const l11 = getHouseLordPlanet(chart, 11);
   const l12 = getHouseLordPlanet(chart, 12);
 
-  // 1. Personality & Vitality
-  const pScore = clampScore(
-    60 +
-      dignityBonus(l1.dignity) +
-      (getShadbalaRatio(chart, l1.id) - 1) * 18 +
-      (savAtHouse(1) - 28) * 1.2 +
-      (chart.ascendant.isVargottama ? 8 : 0) +
-      ([1, 4, 5, 7, 9, 10].includes(l1.rasiHouseNumber) ? 8 : -4)
-  );
+  // 1. Personality & Vitality (canonical unified domain score)
+  const pScore = computeUnifiedDomainScore(chart, [1], ['Sun', 'Moon'], 'D9').score;
   const pOcc = planetsInHouse(1).map((p) => p.id);
 
   // 2. Wealth & Family
-  const wScore = clampScore(
-    58 +
-      dignityBonus(l2.dignity) * 0.7 +
-      dignityBonus(l11.dignity) * 0.6 +
-      dignityBonus(jupiter.dignity) * 0.4 +
-      (savAtHouse(2) + savAtHouse(11) - 56) * 0.9 +
-      (yogaNames.some((n) => n.includes('Dhana') || n.includes('Chandra-Mangala')) ? 6 : 0)
-  );
+  const wScore = computeUnifiedDomainScore(chart, [2, 11], ['Jupiter'], 'D2').score;
   const d2Jupiter = getVargaDignity(chart, 'D2', 'Jupiter');
 
   // 3. Career & Public Standing
-  const cScore = clampScore(
-    60 +
-      dignityBonus(l10.dignity) * 0.8 +
-      (getShadbalaRatio(chart, l10.id) - 1) * 15 +
-      (savAtHouse(10) - 28) * 1.3 +
-      (yogaNames.some((n) => n.includes('Dharma-Karmadhipati') || n.includes('Raja') || n.includes('Hamsa') || n.includes('Sasa') || n.includes('Ruchaka') || n.includes('Bhadra') || n.includes('Malavya')) ? 9 : 0)
-  );
+  const cScore = computeUnifiedDomainScore(chart, [10], ['Sun', 'Saturn', 'Mercury'], 'D10').score;
   const d10L10 = getVargaDignity(chart, 'D10', l10.id);
   const strongestShadbala = [...chart.shadbala].sort((a, b) => b.ratio - a.ratio)[0];
 
   // 4. Marriage & Partnerships
-  const mScore = clampScore(
-    59 +
-      dignityBonus(l7.dignity) * 0.7 +
-      dignityBonus(venus.dignity) * 0.5 +
-      dignityBonus(getVargaDignity(chart, 'D9', l7.id)) * 0.5 +
-      (savAtHouse(7) - 28) * 1.1 +
-      (yogaNames.some((n) => n.includes('Kuja / Manglik Dosha')) ? -7 : 0)
-  );
+  const mScore = computeUnifiedDomainScore(chart, [7], ['Venus', 'Jupiter'], 'D9').score;
   const upapada = chart.specialPoints.find((s) => s.id === 'UL');
   const darakaraka = chart.planets.find((p) => p.charaKaraka === 'DK');
 
   // 5. Education, Intelligence & Children
-  const eScore = clampScore(
-    60 +
-      dignityBonus(l4.dignity) * 0.5 +
-      dignityBonus(l5.dignity) * 0.6 +
-      dignityBonus(mercury.dignity) * 0.4 +
-      dignityBonus(jupiter.dignity) * 0.4 +
-      (savAtHouse(4) + savAtHouse(5) - 56) * 0.8
-  );
+  const eScore = computeUnifiedDomainScore(chart, [4, 5], ['Mercury', 'Jupiter'], 'D24').score;
   const d24Merc = getVargaDignity(chart, 'D24', 'Mercury');
   const d7Jup = getVargaDignity(chart, 'D7', 'Jupiter');
 
   // 6. Health & Longevity
-  const hScore = clampScore(
-    60 +
-      (getShadbalaRatio(chart, l1.id) - 1) * 16 +
-      dignityBonus(sun.dignity) * 0.4 +
-      dignityBonus(moon.dignity) * 0.4 +
-      (savAtHouse(6) > savAtHouse(8) ? 5 : -2) +
-      ([6, 8, 12].includes(l8.rasiHouseNumber) ? 4 : 0) // Saturn/8th lord longevity note
-  );
+  const hScore = computeUnifiedDomainScore(chart, [1, 6, 8], ['Sun', 'Moon'], 'D9').score;
 
   // 7. Fortune, Dharma & Mentors
-  const fScore = clampScore(
-    60 +
-      dignityBonus(l9.dignity) * 0.8 +
-      dignityBonus(jupiter.dignity) * 0.5 +
-      (savAtHouse(9) - 28) * 1.2 +
-      (yogaNames.some((n) => n.includes('Gaja Kesari') || n.includes('Dharma-Karmadhipati')) ? 8 : 0)
-  );
+  const fScore = computeUnifiedDomainScore(chart, [9], ['Jupiter', 'Sun'], 'D9').score;
 
   // 8. Foreign Horizons & Spiritual Liberation
-  const sScore = clampScore(
-    58 +
-      dignityBonus(l12.dignity) * 0.5 +
-      dignityBonus(saturn.dignity) * 0.3 +
-      (planetsInHouse(12).length > 0 ? 5 : 0) +
-      (savAtHouse(12) >= 28 ? 5 : 0)
-  );
+  const sScore = computeUnifiedDomainScore(chart, [12, 9], ['Ketu', 'Jupiter'], 'D20').score;
   const d20Jup = getVargaDignity(chart, 'D20', 'Jupiter');
 
   return [
@@ -1047,6 +996,10 @@ export function generatePredictionReport(
   const akPlanet = chart.planets.find((p) => p.charaKaraka === 'AK') ?? chart.planets[0];
   const akTheme = ATMAKARAKA_THEMES[akPlanet.id as NineGrahaId] ?? ATMAKARAKA_THEMES.Sun;
 
+  const bhangaItems = want('planetInHouse', 'twelve_planets', 'deep_life')
+    ? evaluateBhangaAndD9Gate(chart)
+    : [];
+
   const planetPlacements: PlanetHousePrediction[] = want('planetInHouse', 'twelve_planets', 'deep_life')
     ? NINE_GRAHAS.map((g) => {
         const body = chart.planets.find((p) => p.id === g)!;
@@ -1054,6 +1007,8 @@ export function generatePredictionReport(
           ? housesRuledBy(g as SevenPlanetId, ascSign)
           : [];
         const kb = PLANET_IN_HOUSE_KB[g][body.rasiHouseNumber - 1];
+        const bhangaNotes = bhangaItems.filter((b) => b.planet === g).map((b) => b.noteEn);
+        const baseMod = buildDignityModifierText(body, ruled);
         return {
           planet: g,
           house: body.rasiHouseNumber,
@@ -1062,7 +1017,7 @@ export function generatePredictionReport(
           lordOfHouses: ruled,
           headline: kb.headline,
           classicalReading: kb.reading,
-          dignityModifier: buildDignityModifierText(body, ruled),
+          dignityModifier: bhangaNotes.length > 0 ? `${baseMod} · ${bhangaNotes.join(' · ')}` : baseMod,
           sources: kb.sources,
         };
       })

@@ -12,7 +12,10 @@ android {
                 keyAlias System.getenv("AV_KEY_ALIAS") ?: (project.findProperty("AV_KEY_ALIAS") ?: "")
                 keyPassword System.getenv("AV_KEY_PASS") ?: (project.findProperty("AV_KEY_PASS") ?: "")
             } else {
-                initWith signingConfigs.debug
+                def isReleaseTask = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+                if (isReleaseTask) {
+                    throw new GradleException("Release build aborted: AV_KEYSTORE_PATH is missing or does not exist. Debug signing fallback is disabled for release builds.")
+                }
             }
         }
     }

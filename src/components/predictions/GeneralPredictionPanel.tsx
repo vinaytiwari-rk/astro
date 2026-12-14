@@ -27,6 +27,7 @@ import {
   SnapshotPillarGroup,
 } from '../../astro/predictions/lifeSnapshotDossierEngine';
 import type { ChartData } from '../../astro/types';
+import { computeUnifiedDomainScore } from '../../astro/predictions/domainStrengthCore';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 interface GeneralPredictionPanelProps {
@@ -54,6 +55,15 @@ export const GeneralPredictionPanel: React.FC<GeneralPredictionPanelProps> = ({ 
 
   // Compute reports
   const snapshotReport = useMemo(() => computeLifeSnapshotDossierReport(chart), [chart]);
+  const unifiedDomains = useMemo(
+    () => [
+      { id: 'career', labelEn: 'Career (H10/D10)', labelHi: 'करियर (H10/D10)', ...computeUnifiedDomainScore(chart, [10], ['Sun', 'Saturn', 'Mercury'], 'D10') },
+      { id: 'marriage', labelEn: 'Marriage (H7/D9)', labelHi: 'विवाह (H7/D9)', ...computeUnifiedDomainScore(chart, [7], ['Venus', 'Jupiter'], 'D9') },
+      { id: 'wealth', labelEn: 'Wealth (H2/H11/D2)', labelHi: 'धन (H2/H11/D2)', ...computeUnifiedDomainScore(chart, [2, 11], ['Jupiter'], 'D2') },
+      { id: 'health', labelEn: 'Health (H1/H6/H8)', labelHi: 'स्वास्थ्य (H1/H6/H8)', ...computeUnifiedDomainScore(chart, [1, 6, 8], ['Sun', 'Moon'], 'D9') },
+    ],
+    [chart]
+  );
 
   const { birthSummary, pillars } = snapshotReport;
 
@@ -235,6 +245,41 @@ export const GeneralPredictionPanel: React.FC<GeneralPredictionPanelProps> = ({ 
               {birthSummary.kpLagnaSubLord}
             </strong>
           </div>
+        </div>
+
+        {/* Canonical Unified Domain Scores Strip */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+            gap: '8px',
+            marginTop: '10px',
+          }}
+        >
+          {unifiedDomains.map((d) => (
+            <div
+              key={d.id}
+              style={{
+                padding: '8px 10px',
+                borderRadius: '8px',
+                border: '1px solid var(--border)',
+                background: 'var(--bg-card)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '12px',
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: 700, color: 'var(--text)' }}>{isHi ? d.labelHi : d.labelEn}</div>
+                <div className="muted" style={{ fontSize: '11px' }}>{isHi ? d.verdictHi : d.verdictEn}</div>
+              </div>
+              <span className="badge badge-accent mono" style={{ fontWeight: 800, fontSize: '12px' }}>
+                {d.score}/100
+              </span>
+            </div>
+          ))}
         </div>
 
         {/* 6-Tile Executive At-a-Glance Life Summary */}

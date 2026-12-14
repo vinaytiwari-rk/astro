@@ -34,6 +34,23 @@ export interface BirthTimeSensitivityReport {
   warningHi: string;
 }
 
+export interface BirthTimeRectificationCandidate {
+  offsetMin: number;
+  date: string;
+  time: string;
+  d1Lagna: string;
+  d9Lagna: string;
+  d10Lagna: string;
+  score: number;
+  reasonEn: string;
+  reasonHi: string;
+}
+
+export interface BirthTimeRectificationResult {
+  originalTime: string;
+  candidates: BirthTimeRectificationCandidate[];
+}
+
 export interface ClassicalVerificationReport {
   bhangaItems: BhangaD9Item[];
   convergence: MultiDashaConvergenceReport;
@@ -267,5 +284,105 @@ export function computeClassicalVerificationReport(chart: ChartData, targetDate?
     bhangaItems: evaluateBhangaAndD9Gate(chart),
     convergence: evaluateMultiDashaConvergence(chart, targetDate),
     sensitivity: evaluateBirthTimeSensitivity(chart),
+  };
+}
+
+function shiftDateAndTime(dateStr: string, timeStr: string, offsetMin: number): { date: string; time: string } {
+  const [y, m, d] = dateStr.split('-').map((n) => parseInt(n, 10) || 0);
+  const [hh, mm, ss] = timeStr.split(':').map((n) => parseInt(n, 10) || 0);
+  const dt = new Date(Date.UTC(y, m - 1, d, hh, mm, ss) + offsetMin * 60_000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return {
+    date: `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`,
+    time: `${pad(dt.getUTCHours())}:${pad(dt.getUTCMinutes())}:${pad(dt.getUTCSeconds())}`,
+  };
+}
+
+export interface RectificationEventInput {
+  dateIso: string;
+  type: 'marriage' | 'career' | 'property' | 'education';
+}
+
+const EVENT_HOUSES: Record<RectificationEventInput['type'], number[]> = {
+  marriage: [7, 2, 11],
+  career: [10, 6, 11],
+  property: [4, 11],
+  education: [4, 5, 9],
+};
+
+export function rectifyBirthTimeFromEvents(
+  chart: ChartData,
+  events: RectificationEventInput[] = [],
+): BirthTimeRectificationResult {
+  const todayIso = getLocalTodayIso(chart.input.timezone);
+  const candidates: BirthTimeRectificationCandidate[] = [];
+
+  for (let offsetMin = -15; offsetMin <= 15; offsetMin += 1) {
+    const shifted = shiftDateAndTime(chart.input.date, chart.input.time, offsetMin);
+    const candChart = offsetMin === 0
+      ? chart
+      : calculateChart({ ...chart.input, date: shifted.date, time: shifted.time }, chart.settings);
+
+    const d9AscSign = SIGNS[candChart.divisionalCharts.D9.lagnaSignIndex]?.name ?? '—';
+    const d10AscSign = SIGNS[candChart.divisionalCharts.D10.lagnaSignIndex]?.name ?? '—';
+
+    let score = 50;
+    const matchedReasons: string[] = [];
+
+    if (candChart.ascendant.isVargottama) {
+      score += 8;
+      matchedReasons.push('Vargottama Lagna');
+    }
+
+    const d1LordSign = SIGNS[candChart.ascendant.signIndex].lord;
+    const d1Lord = candChart.planets.find((p) => p.id === d1LordSign);
+    if (d1Lord && [1, 4, 5, 7, 9, 10].includes(d1Lord.rasiHouseNumber)) {
+      score += 6;
+    }
+
+    const d9LordSign = SIGNS[candChart.divisionalCharts.D9.lagnaSignIndex].lord;
+    const d9LordPlacement = candChart.divisionalCharts.D9.placements.find((p) => p.id === d9LordSign);
+    if (d9LordPlacement && ['Exalted', 'Own Sign', 'Moolatrikona', 'Great Friend'].includes(d9LordPlacement.dignity)) {
+      score += 7;
+      matchedReasons.push(`Strong D-9 Lord (${d9LordPlacement.dignity})`);
+    }
+
+    const activeEvents = events.length > 0 ? events : [{ dateIso: todayIso, type: 'career' as const }];
+    for (const ev of activeEvents) {
+      const conv = evaluateMultiDashaConvergence(candChart, ev.dateIso);
+      const targetHouses = EVENT_HOUSES[ev.type];
+      const hitHigh = targetHouses.filter((h) => conv.highConfidenceHouses.includes(h));
+      const hitDouble = targetHouses.filter((h) => conv.doubleTransitHouses.includes(h));
+      if (hitHigh.length > 0) {
+        score += 14;
+        matchedReasons.push(`${ev.type}: H${hitHigh.join('/')} convergence`);
+      }
+      if (hitDouble.length > 0) {
+        score += 8;
+      }
+    }
+
+    // Mild proximity tie-breaker toward reported birth time
+    score += Math.max(0, 6 - Math.abs(offsetMin) * 0.3);
+
+    const signPrefix = offsetMin > 0 ? `+${offsetMin}` : `${offsetMin}`;
+    candidates.push({
+      offsetMin,
+      date: shifted.date,
+      time: shifted.time,
+      d1Lagna: candChart.ascendant.signName,
+      d9Lagna: d9AscSign,
+      d10Lagna: d10AscSign,
+      score: Math.round(score),
+      reasonEn: matchedReasons.length > 0 ? matchedReasons.join(' · ') : `Offset ${signPrefix}m (${candChart.ascendant.signName} / D9 ${d9AscSign})`,
+      reasonHi: matchedReasons.length > 0 ? `${signPrefix}m: ${matchedReasons.join(' · ')}` : `अंतर ${signPrefix}m (${candChart.ascendant.signName} / D9 ${d9AscSign})`,
+    });
+  }
+
+  candidates.sort((a, b) => b.score - a.score || Math.abs(a.offsetMin) - Math.abs(b.offsetMin));
+
+  return {
+    originalTime: chart.input.time,
+    candidates: candidates.slice(0, 3),
   };
 }

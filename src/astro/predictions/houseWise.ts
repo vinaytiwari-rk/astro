@@ -8,6 +8,7 @@ import { buildHouseLordReading } from './bhavaKb';
 import { getFunctionalLordship } from './functionalLordship';
 import { evaluatePvrArgalaOnHouse, type PvrArgalaItem } from './pvrNarasimhaRaoKb';
 import { buildAuthenticHousePrediction } from './authenticHousePredictor';
+import { evaluateBhangaAndD9Gate } from './classicalVerificationGate';
 
 export interface HouseWisePrediction {
   houseNumber: number; // 1..12
@@ -207,6 +208,7 @@ export function computeHouseWisePredictions(chart: ChartData): HouseWisePredicti
   const chalit = computeBhavaChalitPlacements(chart);
   const bhavaBalaReport = typeof computeBhavabalaReport === 'function' ? computeBhavabalaReport(chart) : null;
   const moonSignIndex = byId.get('Moon')?.signIndex ?? ascSign;
+  const bhangaItems = evaluateBhangaAndD9Gate(chart);
 
   // Precompute Parashari aspects per house with aspect details
   const aspectMap = new Map<number, Array<{ planet: NineGrahaId; type: string }>>();
@@ -379,6 +381,18 @@ export function computeHouseWisePredictions(chart: ChartData): HouseWisePredicti
     else if (savBindus >= 28) score += 2;
     else if (savBindus <= 22) score -= 5;
 
+    // Inline Bhanga & D-9 Adjustment for house lord and occupants
+    const relevantBhanga = bhangaItems.filter(
+      (b) => b.planet === lordPlanet || occupants.includes(b.planet)
+    );
+    for (const b of relevantBhanga) {
+      if (b.status === 'neechabhanga' || b.status === 'jupiter_relief' || b.status === 'd9_confirmed') {
+        score += 4;
+      } else if (b.status === 'd9_weakened' || b.status === 'combust_caution') {
+        score -= 4;
+      }
+    }
+
     const finalScore = Math.max(25, Math.min(96, Math.round(score)));
 
     // Generate authentic, human-centric, shastric predictive narrative
@@ -472,7 +486,7 @@ ${kartariYoga === 'Papakartari' ? `- ${kartariHi}\n` : kartariYoga === 'Subhakar
 - ${secondarySavHi}
 
 वास्तविक फलादेश निष्कर्ष (${meta.areaHi}):
-${decisiveVerdictHi}`;
+${decisiveVerdictHi}${relevantBhanga.length ? `\n\nभंग / नवांश (D-9) संशोधन:\n${relevantBhanga.map((b) => `- ${b.noteHi}`).join('\n')}` : ''}`;
 
     const synthesisEn = `${authenticPred.headlineEn}
 
@@ -489,7 +503,7 @@ Secondary Corroborative Capacity:
 - ${secondarySavEn}.
 
 Decisive Predictive Outcome (${meta.areaEn}):
-${decisiveVerdictEn}`;
+${decisiveVerdictEn}${relevantBhanga.length ? `\n\nBhanga / D-9 Verification Adjustments:\n${relevantBhanga.map((b) => `- ${b.noteEn}`).join('\n')}` : ''}`;
 
     const shiftsInHouse = chalit.shiftedBodies.filter(
       (s) => s.rasiHouse === h || s.chalitHouse === h

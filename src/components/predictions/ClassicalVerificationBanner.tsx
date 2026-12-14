@@ -1,6 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react';
-import { computeClassicalVerificationReport } from '../../astro/predictions/classicalVerificationGate';
+import { ChevronDown, ChevronUp, Clock, ShieldCheck } from 'lucide-react';
+import {
+  computeClassicalVerificationReport,
+  rectifyBirthTimeFromEvents,
+  type BirthTimeRectificationResult,
+} from '../../astro/predictions/classicalVerificationGate';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 
@@ -16,6 +20,7 @@ export const ClassicalVerificationBanner: React.FC<ClassicalVerificationBannerPr
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
   const [expanded, setExpanded] = useState(false);
+  const [btrResult, setBtrResult] = useState<BirthTimeRectificationResult | null>(null);
 
   const report = useMemo(
     () => computeClassicalVerificationReport(chart, targetDate),
@@ -90,26 +95,52 @@ export const ClassicalVerificationBanner: React.FC<ClassicalVerificationBannerPr
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '4px',
-            padding: '4px 9px',
-            borderRadius: '6px',
-            border: '1px solid var(--border)',
-            background: 'var(--bg-card)',
-            color: 'var(--text)',
-            fontSize: '11.5px',
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          {expanded ? (isHi ? 'कम देखें' : 'Hide Details') : (isHi ? 'विवरण देखें' : 'Inspect Rules')}
-          {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={() => {
+              setBtrResult(rectifyBirthTimeFromEvents(chart));
+              setExpanded(true);
+            }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '4px 9px',
+              borderRadius: '6px',
+              border: '1px solid var(--accent)',
+              background: 'var(--accent-soft)',
+              color: 'var(--accent)',
+              fontSize: '11.5px',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            <Clock size={12} />
+            {isHi ? 'समय सुधार (±15m)' : 'Rectify Birth Time (±15m)'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '4px 9px',
+              borderRadius: '6px',
+              border: '1px solid var(--border)',
+              background: 'var(--bg-card)',
+              color: 'var(--text)',
+              fontSize: '11.5px',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {expanded ? (isHi ? 'कम देखें' : 'Hide Details') : (isHi ? 'विवरण देखें' : 'Inspect Rules')}
+            {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+          </button>
+        </div>
       </div>
 
       {expanded && (
@@ -142,6 +173,24 @@ export const ClassicalVerificationBanner: React.FC<ClassicalVerificationBannerPr
               </span>
             )}
           </div>
+
+          {btrResult && (
+            <div style={{ padding: '8px 10px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--accent)' }}>
+              <strong style={{ display: 'block', marginBottom: '5px', color: 'var(--accent)' }}>
+                {isHi ? `4. ±15 मिनट जन्म-समय सुधार परिणाम (मूल: ${btrResult.originalTime}):` : `4. ±15m Birth-Time Rectification Candidates (Base: ${btrResult.originalTime}):`}
+              </strong>
+              <div style={{ display: 'grid', gap: '4px' }}>
+                {btrResult.candidates.map((c, idx) => (
+                  <div key={`${c.offsetMin}-${idx}`} style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', fontSize: '12px' }}>
+                    <span>
+                      <strong>#{idx + 1} {c.time}</strong> ({c.offsetMin >= 0 ? `+${c.offsetMin}` : c.offsetMin}m) · D1: {c.d1Lagna} · D9: {c.d9Lagna} · D10: {c.d10Lagna}
+                    </span>
+                    <span className="muted">{isHi ? c.reasonHi : c.reasonEn} · <strong>{c.score} pts</strong></span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
