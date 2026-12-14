@@ -6,6 +6,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { GeneralPredictionPanel } from './predictions/GeneralPredictionPanel';
 import { TwelvePlanetsPanel } from './predictions/TwelvePlanetsPanel';
 import { HouseWisePanel } from './predictions/HouseAndDegreePanels';
+import { ClassicalVerificationBanner } from './predictions/ClassicalVerificationBanner';
 
 export type SimplePredictionMode = 'general' | 'planets' | 'houses';
 
@@ -60,6 +61,7 @@ export const SimplePredictionsView: React.FC<SimplePredictionsViewProps> = ({ ch
           {isHi ? dashaTransitOverlay.summaryHi : dashaTransitOverlay.summaryEn}
         </div>
       </header>
+      <ClassicalVerificationBanner chart={chart} />
       {isGeneral && <GeneralPredictionPanel chart={chart} />}
       {isPlanets && <TwelvePlanetsPanel chart={chart} />}
       {!isGeneral && !isPlanets && (

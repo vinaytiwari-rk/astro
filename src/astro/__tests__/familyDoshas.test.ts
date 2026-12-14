@@ -3,6 +3,7 @@ import { calculateChart } from '../calculator';
 import { DEFAULT_SETTINGS } from '../../data/cities';
 import { computeFamilyAndChildhood, computeKundaliDoshas } from '../predictions/familyDoshas';
 import { computeActiveDashaTransitOverlay, computeUnifiedDomainScore } from '../predictions/domainStrengthCore';
+import { computeClassicalVerificationReport } from '../predictions/classicalVerificationGate';
 
 const SAMPLE_BIRTH = {
   id: 'test-family-1',
@@ -47,5 +48,14 @@ describe('familyDoshas & Unified Domain Strength Core', () => {
     expect(overlay.activatedHouses.length).toBeGreaterThan(0);
     expect(overlay.summaryEn).toContain('Dasha:');
     expect(overlay.summaryHi).toContain('सक्रिय दशा:');
+  });
+
+  it('computes Classical Verification (Bhanga/D9, Multi-Dasha Convergence & Birth-Time Sensitivity)', () => {
+    const cv = computeClassicalVerificationReport(chart, '2026-12-14');
+    expect(['High', 'Moderate', 'Stable']).toContain(cv.sensitivity.level);
+    expect(cv.convergence.vimshottariLabel.length).toBeGreaterThan(3);
+    expect(cv.convergence.yoginiLabel.length).toBeGreaterThan(3);
+    expect(cv.convergence.charaDashaLabel.length).toBeGreaterThan(3);
+    expect(Array.isArray(cv.bhangaItems)).toBe(true);
   });
 });

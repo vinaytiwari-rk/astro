@@ -45,6 +45,7 @@ import { ParasharaKalaWorkstationPanel } from './predictions/ParasharaKalaWorkst
 import { SpecializedVedicPanel } from './predictions/SpecializedVedicPanel';
 import { PrasnaMargaWorkstationPanel } from './predictions/PrasnaMargaWorkstationPanel';
 import { ParamayusLockBanner } from './ParamayusLockBanner';
+import { ClassicalVerificationBanner } from './predictions/ClassicalVerificationBanner';
 
 interface PredictionsViewProps {
   chart: ChartData;
@@ -318,19 +319,22 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
 
       {/* Unified Active Dasha + Transit Overlay Strip */}
       {!report.paramayus.exceeded && (
-        <div
-          className="card"
-          style={{
-            padding: '8px 14px',
-            background: 'var(--bg-subtle)',
-            borderLeft: '3px solid var(--accent)',
-            fontSize: '12.5px',
-            lineHeight: 1.5,
-          }}
-        >
-          <strong>{isHi ? 'लाइव दशा + गोचर सक्रियता:' : 'Active Dasha + Transit Overlay:'}</strong>{' '}
-          {isHi ? dashaTransitOverlay.summaryHi : dashaTransitOverlay.summaryEn}
-        </div>
+        <>
+          <div
+            className="card"
+            style={{
+              padding: '8px 14px',
+              background: 'var(--bg-subtle)',
+              borderLeft: '3px solid var(--accent)',
+              fontSize: '12.5px',
+              lineHeight: 1.5,
+            }}
+          >
+            <strong>{isHi ? 'लाइव दशा + गोचर सक्रियता:' : 'Active Dasha + Transit Overlay:'}</strong>{' '}
+            {isHi ? dashaTransitOverlay.summaryHi : dashaTransitOverlay.summaryEn}
+          </div>
+          <ClassicalVerificationBanner chart={chart} targetDate={targetDate} />
+        </>
       )}
 
       {/* Direct Content Render (NO PATRIKA BOOK HIJACK! DIRECT PREDICTION DISPLAY) */}
