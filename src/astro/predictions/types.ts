@@ -71,7 +71,9 @@ export interface HouseLordPrediction {
   placedHouse: number;
   placedSign: string;
   headline: string;
+  headlineHi?: string;
   reading: string;
+  readingHi?: string;
   source: string;
 }
 

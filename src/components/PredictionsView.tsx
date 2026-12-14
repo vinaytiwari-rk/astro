@@ -4,6 +4,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { generatePredictionReport } from '../astro/predictions/engine';
+import { computeActiveDashaTransitOverlay } from '../astro/predictions/domainStrengthCore';
 import { formatDateDmy, getLocalTodayIso } from '../astro/time';
 import type { ChartData, ChartStyle } from '../astro/types';
 import { localizePredictionReportHi } from '../i18n/hindiPredictions';
@@ -214,12 +215,17 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
   };
 
   const rawReport = useMemo(
-    () => generatePredictionReport(chart, targetDate),
-    [chart, targetDate]
+    () => generatePredictionReport(chart, targetDate, { activeTab: currentTab }),
+    [chart, targetDate, currentTab]
   );
   const report = useMemo(
     () => (lang === 'hi' ? localizePredictionReportHi(rawReport, chart) : rawReport),
     [rawReport, lang, chart]
+  );
+
+  const dashaTransitOverlay = useMemo(
+    () => computeActiveDashaTransitOverlay(chart, targetDate),
+    [chart, targetDate],
   );
 
   // Pure prediction systems. Calculations and specialized horary modules reside in their dedicated workstations.
@@ -309,6 +315,23 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
           </div>
         )}
       </div>
+
+      {/* Unified Active Dasha + Transit Overlay Strip */}
+      {!report.paramayus.exceeded && (
+        <div
+          className="card"
+          style={{
+            padding: '8px 14px',
+            background: 'var(--bg-subtle)',
+            borderLeft: '3px solid var(--accent)',
+            fontSize: '12.5px',
+            lineHeight: 1.5,
+          }}
+        >
+          <strong>{isHi ? 'लाइव दशा + गोचर सक्रियता:' : 'Active Dasha + Transit Overlay:'}</strong>{' '}
+          {isHi ? dashaTransitOverlay.summaryHi : dashaTransitOverlay.summaryEn}
+        </div>
+      )}
 
       {/* Direct Content Render (NO PATRIKA BOOK HIJACK! DIRECT PREDICTION DISPLAY) */}
       {report.paramayus.exceeded ? (

@@ -229,15 +229,38 @@ export function auditPropertyVastu(
   const grade: VastuAuditReport['grade'] =
     score >= 80 ? 'Excellent' : score >= 55 ? 'Balanced' : 'Needs Remedies';
 
-  // Astro-Vastu Birth Chart Overlay
+  // Astro-Vastu Birth Chart Overlay (accurate affliction check + chart-matched dosha weighting)
   const astroVastuLinks: AstroVastuChartLink[] = [];
   if (chart) {
+    const shadbalaMap = new Map((chart.shadbala || []).map((s): [string, number] => [s.planet, s.ratio]));
+    const isPlanetAfflicted = (p: ChartData['planets'][number]) =>
+      [6, 8, 12].includes(p.houseNumber) ||
+      p.dignity === 'Debilitated' ||
+      p.isCombust ||
+      ((shadbalaMap.get(p.id) ?? 1) < 0.85);
+
+    const doshaZones = new Set<VastuZoneId>();
+    if (['SW', 'SSW', 'SSE'].includes(input.entranceZone)) doshaZones.add(input.entranceZone);
+    if (['NE', 'N', 'NNE', 'SW'].includes(input.kitchenZone)) doshaZones.add(input.kitchenZone);
+    if (['NE', 'N', 'NNE', 'SW', 'SE'].includes(input.toiletZone)) doshaZones.add(input.toiletZone);
+
     for (const z of VASTU_16_ZONES) {
       const matchingPlanets = chart.planets.filter(
         (p) => z.houseFocus.includes(p.houseNumber) || z.astroSignIndices.includes(p.signIndex),
       );
       if (matchingPlanets.length > 0) {
-        const afflicted = matchingPlanets.filter((p) => [6, 8, 12].includes(p.houseNumber) || p.isRetrograde);
+        const afflicted = matchingPlanets.filter(isPlanetAfflicted);
+        if (afflicted.length > 0 && doshaZones.has(z.id)) {
+          score = Math.max(20, score - 5);
+          findings.push({
+            id: `chart-match-${z.id}`,
+            severity: 'dosha',
+            titleEn: `Chart-Matched Priority Dosha in ${z.id} (${afflicted.map((a) => a.id).join(', ')})`,
+            titleHi: `कुंडली-संबद्ध प्रमुख दोष (${z.id} · ${afflicted.map((a) => a.id).join(', ')})`,
+            remedyEn: `Double sensitivity: both your chart (${afflicted.map((a) => `${a.id} H${a.houseNumber}`).join(', ')}) and floor plan stress ${z.id}. Prioritize ${z.remedyMetalOrColor}.`,
+            remedyHi: `दोहरा प्रभाव: आपकी कुंडली व घर का वास्तु दोनों ${z.id} पर दबाव दे रहे हैं — ${z.remedyMetalOrColor} से तुरंत संतुलन करें।`,
+          });
+        }
         astroVastuLinks.push({
           zoneId: z.id,
           zoneNameEn: z.nameEn,
@@ -1382,6 +1405,8 @@ export interface BirthChartPropertyReport {
   d4SummaryHi: string;
   timing2027En: string;
   timing2027Hi: string;
+  activeDashaZoneEn: string;
+  activeDashaZoneHi: string;
   planetZoneDiagnostics: PlanetZoneDiagnostic[];
 }
 
@@ -1508,13 +1533,19 @@ export function evaluateBirthChartPropertyVastu(chart: ChartData): BirthChartPro
   const h4LordHouse = h4LordPlanet?.houseNumber ?? 4;
   const timing = LAGNA_2027_TIMING[ascIdx % 12];
 
+  const shadbalaMap = new Map((chart.shadbala || []).map((s): [string, number] => [s.planet, s.ratio]));
   const planetZoneDiagnostics: PlanetZoneDiagnostic[] = PLANET_ZONE_MAP.map((pz) => {
     const p = chart.planets.find((x) => x.id === pz.id);
     const h = p?.houseNumber ?? 1;
     const isDusthana = [6, 8, 12].includes(h);
+    const isWeakOrAfflicted =
+      isDusthana ||
+      p?.dignity === 'Debilitated' ||
+      p?.isCombust ||
+      ((shadbalaMap.get(pz.id) ?? 1) < 0.85);
     const isKendraTrikona = [1, 4, 5, 7, 9, 10, 11].includes(h);
     const status: PlanetZoneDiagnostic['status'] =
-      isDusthana || p?.isRetrograde ? 'priority_check' : isKendraTrikona ? 'supportive' : 'watch';
+      isWeakOrAfflicted ? 'priority_check' : isKendraTrikona ? 'supportive' : 'watch';
 
     return {
       planet: pz.id,
@@ -1528,6 +1559,29 @@ export function evaluateBirthChartPropertyVastu(chart: ChartData): BirthChartPro
       findingHi: pz.findingHi,
     };
   });
+
+  const nowMs = Date.now();
+  const md = chart.vimshottari?.find((d) => nowMs >= d.startMs && nowMs <= d.endMs) ?? chart.vimshottari?.[0];
+  const ad = md?.children?.find((c) => nowMs >= c.startMs && nowMs <= c.endMs) ?? md?.children?.[0];
+  const dashaZoneLookup: Record<string, { en: string; hi: string }> = {
+    Sun: { en: 'East', hi: 'पूर्व (East)' },
+    Moon: { en: 'North-West', hi: 'वायव्य (NW)' },
+    Mars: { en: 'South', hi: 'दक्षिण (South)' },
+    Mercury: { en: 'North', hi: 'उत्तर (North)' },
+    Jupiter: { en: 'North-East', hi: 'ईशान (NE)' },
+    Venus: { en: 'South-East', hi: 'आग्नेय (SE)' },
+    Saturn: { en: 'West', hi: 'पश्चिम (West)' },
+    Rahu: { en: 'South-West', hi: 'नैऋत्य (SW)' },
+    Ketu: { en: 'North-East / Roof', hi: 'ईशान / छत (NE)' },
+  };
+  const mdZ = md ? dashaZoneLookup[md.lord] : null;
+  const adZ = ad ? dashaZoneLookup[ad.lord] : null;
+  const activeDashaZoneEn = md
+    ? `Active Dasha (${md.lord}${ad ? ` / ${ad.lord}` : ''}) activates ${mdZ?.en ?? 'East'}${adZ && adZ.en !== mdZ?.en ? ` & ${adZ.en}` : ''} — keep these zones clean, balanced & active.`
+    : 'Check your active Mahadasha planet’s direction in the table below.';
+  const activeDashaZoneHi = md
+    ? `सक्रिय दशा (${md.lord}${ad ? ` / ${ad.lord}` : ''}) के अनुसार ${mdZ?.hi ?? 'पूर्व'}${adZ && adZ.hi !== mdZ?.hi ? ` व ${adZ.hi}` : ''} दिशा सर्वाधिक सक्रिय है — इसे स्वच्छ व संतुलित रखें।`
+    : 'नीचे दी गई तालिका में अपनी सक्रिय दशा की दिशा देखें।';
 
   return {
     lagnaSign: chart.ascendant.signName,
@@ -1544,6 +1598,8 @@ export function evaluateBirthChartPropertyVastu(chart: ChartData): BirthChartPro
     d4SummaryHi: `चतुर्थांश (D-4): चतुर्थेश ${h4LordId} ${h4LordD4} में, मंगल ${marsD4} में।`,
     timing2027En: timing.en,
     timing2027Hi: timing.hi,
+    activeDashaZoneEn,
+    activeDashaZoneHi,
     planetZoneDiagnostics,
   };
 }

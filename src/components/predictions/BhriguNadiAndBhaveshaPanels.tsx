@@ -476,7 +476,7 @@ export const Bhavesha144Panel: React.FC<{ houseLordships: HouseLordPrediction[] 
             <article key={hl.lordHouse} className="placement-card">
               <div className="placement-card-top">
                 <div>
-                  <strong>{hl.headline}</strong>
+                  <strong>{isHi && hl.headlineHi ? hl.headlineHi : hl.headline}</strong>
                   <div className="muted small-text">
                     {isHi ? 'स्वामी:' : 'Lord:'} {trPlanet(hl.planet, lang)} ·{' '}
                     {isHi ? 'राशि:' : 'Sign:'} {hl.placedSign}
@@ -486,7 +486,7 @@ export const Bhavesha144Panel: React.FC<{ houseLordships: HouseLordPrediction[] 
                   {t.common.house}{hl.lordHouse} → {t.common.house}{hl.placedHouse}
                 </span>
               </div>
-              <p className="yoga-desc">{hl.reading}</p>
+              <p className="yoga-desc">{isHi && hl.readingHi ? hl.readingHi : hl.reading}</p>
             </article>
           ))}
         </div>

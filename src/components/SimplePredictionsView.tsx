@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import type { ChartData } from '../astro/types';
 import { computeHouseWisePredictions } from '../astro/predictions/houseWise';
+import { computeActiveDashaTransitOverlay } from '../astro/predictions/domainStrengthCore';
 import { useLanguage } from '../i18n/LanguageContext';
 import { GeneralPredictionPanel } from './predictions/GeneralPredictionPanel';
 import { TwelvePlanetsPanel } from './predictions/TwelvePlanetsPanel';
@@ -19,6 +20,7 @@ export const SimplePredictionsView: React.FC<SimplePredictionsViewProps> = ({ ch
   const isGeneral = mode === 'general';
   const isPlanets = mode === 'planets';
   const housePredictions = useMemo(() => computeHouseWisePredictions(chart), [chart]);
+  const dashaTransitOverlay = useMemo(() => computeActiveDashaTransitOverlay(chart), [chart]);
 
   const title = isGeneral
     ? (isHi ? 'सामान्य फलादेश' : 'General Prediction')
@@ -43,6 +45,20 @@ export const SimplePredictionsView: React.FC<SimplePredictionsViewProps> = ({ ch
       <header className="card" style={{ borderLeft: '4px solid var(--accent)' }}>
         <h1 style={{ margin: 0, fontSize: '20px' }}>{title}</h1>
         <p className="muted" style={{ margin: '6px 0 0', fontSize: '13px', lineHeight: 1.5 }}>{description}</p>
+        <div
+          style={{
+            marginTop: '10px',
+            padding: '8px 10px',
+            borderRadius: '8px',
+            background: 'var(--bg-subtle)',
+            border: '1px solid var(--border)',
+            fontSize: '12.5px',
+            lineHeight: 1.5,
+          }}
+        >
+          <strong>{isHi ? 'लाइव दशा + गोचर सक्रियता:' : 'Active Dasha + Transit Overlay:'}</strong>{' '}
+          {isHi ? dashaTransitOverlay.summaryHi : dashaTransitOverlay.summaryEn}
+        </div>
       </header>
       {isGeneral && <GeneralPredictionPanel chart={chart} />}
       {isPlanets && <TwelvePlanetsPanel chart={chart} />}

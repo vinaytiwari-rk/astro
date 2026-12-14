@@ -630,8 +630,11 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                       <div className="av-medini-info-box">
                         <strong>{isHi ? 'भूमि कारक मंगल (Mars) व 2027 गुरु-शनि योग' : 'Mars (Bhumi Karaka) & 2027 Guru–Śani Property Window'}</strong>
                         <p style={{ margin: '4px 0 4px', fontSize: 12 }}>{isHi ? propReport.marsNoteHi : propReport.marsNoteEn}</p>
-                        <p style={{ margin: 0, fontSize: 12, color: 'var(--accent, #74461f)', fontWeight: 600 }}>
+                        <p style={{ margin: '0 0 4px', fontSize: 12, color: 'var(--accent, #74461f)', fontWeight: 600 }}>
                           <strong>2027:</strong> {isHi ? propReport.timing2027Hi : propReport.timing2027En}
+                        </p>
+                        <p style={{ margin: 0, fontSize: 12, color: 'var(--good, #15803d)', fontWeight: 600 }}>
+                          <strong>{isHi ? 'सक्रिय दशा दिशा:' : 'Active Dasha Zone:'}</strong> {isHi ? propReport.activeDashaZoneHi : propReport.activeDashaZoneEn}
                         </p>
                       </div>
                     </div>

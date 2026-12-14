@@ -72,16 +72,20 @@ export const INDIA_ALL_STATES_AND_UTS: ReadonlyArray<IndianRegionSpec> = [
   { id: 'IN-PY', kind: 'UT', nameEn: 'Puducherry', nameHi: 'पुडुचेरी', citiesEn: 'Puducherry, Karaikal', citiesHi: 'पुडुचेरी, कराईकल', koormaDir: 'South', rulingSignIndex: 5 },
 ];
 
-const KOORMA_SIGN_MAP: Record<KoormaDirection, number[]> = {
-  Center: [0, 4, 8],
-  East: [1, 5, 9],
-  'South-East': [2, 6, 10],
-  South: [3, 7, 11],
-  'South-West': [0, 4, 8],
-  West: [1, 5, 9],
-  'North-West': [2, 6, 10],
-  North: [3, 7, 11],
-  'North-East': [0, 4, 8],
+/**
+ * Classical Brihat Samhita Kurma Vibhaga: 27 Nakshatras (0=Ashwini..26=Revati)
+ * divided into 9 directional triads (3 Nakshatras per direction).
+ */
+const KOORMA_NAKSHATRA_MAP: Record<KoormaDirection, number[]> = {
+  Center: [2, 3, 4], // Krittika, Rohini, Mrigashira
+  East: [5, 6, 7], // Ardra, Punarvasu, Pushya
+  'South-East': [8, 9, 10], // Ashlesha, Magha, Purva Phalguni
+  South: [11, 12, 13], // Uttara Phalguni, Hasta, Chitra
+  'South-West': [14, 15, 16], // Swati, Vishakha, Anuradha
+  West: [17, 18, 19], // Jyeshtha, Mula, Purva Ashadha
+  'North-West': [20, 21, 22], // Uttara Ashadha, Shravana, Dhanishta
+  North: [23, 24, 25], // Shatabhisha, Purva Bhadrapada, Uttara Bhadrapada
+  'North-East': [26, 0, 1], // Revati, Ashwini, Bharani
 };
 
 export interface EvaluatedIndianRegion {
@@ -115,22 +119,22 @@ export function evaluateAllIndianStatesAndUts(
 
   const regions: EvaluatedIndianRegion[] = INDIA_ALL_STATES_AND_UTS.map((spec) => {
     let score = sbcDelta;
-    const koormaSigns = KOORMA_SIGN_MAP[spec.koormaDir];
+    const koormaNaks = KOORMA_NAKSHATRA_MAP[spec.koormaDir];
     const triggersEn: string[] = [];
     const triggersHi: string[] = [];
 
     for (const b of benefics) {
-      if (b.signIndex === spec.rulingSignIndex || koormaSigns.includes(b.signIndex)) {
+      if (b.signIndex === spec.rulingSignIndex || koormaNaks.includes(b.nakshatraIndex)) {
         score += 2;
-        triggersEn.push(`${b.id} (${b.signName}) supports ${spec.koormaDir}`);
-        triggersHi.push(`${b.id} (${b.signName}) ${spec.koormaDir} को बल दे रहा है`);
+        triggersEn.push(`${b.id} (${b.signName} · ${b.nakshatraName}) supports ${spec.koormaDir}`);
+        triggersHi.push(`${b.id} (${b.signName} · ${b.nakshatraName}) ${spec.koormaDir} को बल दे रहा है`);
       }
     }
     for (const m of malefics) {
-      if (m.signIndex === spec.rulingSignIndex || koormaSigns.includes(m.signIndex)) {
+      if (m.signIndex === spec.rulingSignIndex || koormaNaks.includes(m.nakshatraIndex)) {
         score -= 2;
-        triggersEn.push(`${m.id} (${m.signName}) tests ${spec.koormaDir}`);
-        triggersHi.push(`${m.id} (${m.signName}) ${spec.koormaDir} में परीक्षा दे रहा है`);
+        triggersEn.push(`${m.id} (${m.signName} · ${m.nakshatraName}) tests ${spec.koormaDir}`);
+        triggersHi.push(`${m.id} (${m.signName} · ${m.nakshatraName}) ${spec.koormaDir} में परीक्षा दे रहा है`);
       }
     }
     if (moon && moon.signIndex === spec.rulingSignIndex) {

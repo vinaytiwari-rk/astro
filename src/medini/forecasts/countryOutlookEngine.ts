@@ -280,29 +280,45 @@ export function computeCountrySimpleOutlook(params: {
     ? `${diagnostics.panchakam.nameHi} सक्रिय (यात्रा व प्रशासनिक निर्णय में सावधानी)`
     : `${diagnostics.panchakam.nameHi} (सामान्य)`;
 
+  const weeklyUtcMs = utcMs + 3.5 * 86_400_000;
+  const monthlyUtcMs = utcMs + 15 * 86_400_000;
+  const annualUtcMs = utcMs + 180 * 86_400_000;
+
+  const weeklySnap = computeMediniSnapshot({ utcMs: weeklyUtcMs, latitude: c.lat, longitude: c.lon, timezone: c.timezone, utcOffsetMinutes: c.offsetMinutes, ayanamsha, nodeMode });
+  const monthlySnap = computeMediniSnapshot({ utcMs: monthlyUtcMs, latitude: c.lat, longitude: c.lon, timezone: c.timezone, utcOffsetMinutes: c.offsetMinutes, ayanamsha, nodeMode });
+  const annualSnap = computeMediniSnapshot({ utcMs: annualUtcMs, latitude: c.lat, longitude: c.lon, timezone: c.timezone, utcOffsetMinutes: c.offsetMinutes, ayanamsha, nodeMode });
+
+  const sbcWeekly = computeSarvatobhadraReport({ utcMs: weeklyUtcMs, ayanamsha, nodeMode });
+  const sbcMonthly = computeSarvatobhadraReport({ utcMs: monthlyUtcMs, ayanamsha, nodeMode });
+  const sbcAnnual = computeSarvatobhadraReport({ utcMs: annualUtcMs, ayanamsha, nodeMode });
+
+  const radarWeekly = computeLiveSkyRadar({ utcMs: weeklyUtcMs, ayanamsha, nodeMode });
+  const radarMonthly = computeLiveSkyRadar({ utcMs: monthlyUtcMs, ayanamsha, nodeMode });
+  const radarAnnual = computeLiveSkyRadar({ utcMs: annualUtcMs, ayanamsha, nodeMode });
+
   const isIndia = c.countryId === 'IN';
   const indiaDaily = isIndia ? evaluateAllIndianStatesAndUts(dailySnap, sbc, radar, 'Daily') : null;
-  const indiaWeekly = isIndia ? evaluateAllIndianStatesAndUts(dailySnap, sbc, radar, 'Weekly') : null;
-  const indiaMonthly = isIndia ? evaluateAllIndianStatesAndUts(dailySnap, sbc, radar, 'Monthly') : null;
-  const indiaAnnual = isIndia ? evaluateAllIndianStatesAndUts(dailySnap, sbc, radar, 'Annual') : null;
+  const indiaWeekly = isIndia ? evaluateAllIndianStatesAndUts(weeklySnap, sbcWeekly, radarWeekly, 'Weekly') : null;
+  const indiaMonthly = isIndia ? evaluateAllIndianStatesAndUts(monthlySnap, sbcMonthly, radarMonthly, 'Monthly') : null;
+  const indiaAnnual = isIndia ? evaluateAllIndianStatesAndUts(annualSnap, sbcAnnual, radarAnnual, 'Annual') : null;
 
   const diploDaily = evaluateForeignRelations(c.countryId, c.nameEn, c.nameHi, dailySnap, sbc, radar, 'Daily');
-  const diploWeekly = evaluateForeignRelations(c.countryId, c.nameEn, c.nameHi, dailySnap, sbc, radar, 'Weekly');
-  const diploMonthly = evaluateForeignRelations(c.countryId, c.nameEn, c.nameHi, dailySnap, sbc, radar, 'Monthly');
-  const diploAnnual = evaluateForeignRelations(c.countryId, c.nameEn, c.nameHi, dailySnap, sbc, radar, 'Annual');
+  const diploWeekly = evaluateForeignRelations(c.countryId, c.nameEn, c.nameHi, weeklySnap, sbcWeekly, radarWeekly, 'Weekly');
+  const diploMonthly = evaluateForeignRelations(c.countryId, c.nameEn, c.nameHi, monthlySnap, sbcMonthly, radarMonthly, 'Monthly');
+  const diploAnnual = evaluateForeignRelations(c.countryId, c.nameEn, c.nameHi, annualSnap, sbcAnnual, radarAnnual, 'Annual');
 
   const weatherDaily = evaluateSeasonalWeatherAndHazards(c.countryId, utcMs, dailySnap, radar, 'Daily');
-  const weatherWeekly = evaluateSeasonalWeatherAndHazards(c.countryId, utcMs, dailySnap, radar, 'Weekly');
-  const weatherMonthly = evaluateSeasonalWeatherAndHazards(c.countryId, utcMs, dailySnap, radar, 'Monthly');
-  const weatherAnnual = evaluateSeasonalWeatherAndHazards(c.countryId, utcMs, dailySnap, radar, 'Annual');
+  const weatherWeekly = evaluateSeasonalWeatherAndHazards(c.countryId, weeklyUtcMs, weeklySnap, radarWeekly, 'Weekly');
+  const weatherMonthly = evaluateSeasonalWeatherAndHazards(c.countryId, monthlyUtcMs, monthlySnap, radarMonthly, 'Monthly');
+  const weatherAnnual = evaluateSeasonalWeatherAndHazards(c.countryId, annualUtcMs, annualSnap, radarAnnual, 'Annual');
 
   const healthBundle = evaluateDiseaseAndHealthSector(utcMs, dailySnap, radar);
   const agriForestBundle = evaluateFarmersForestsAndAnimals(utcMs, dailySnap);
   const crimeBundle = evaluateCrimeAndLawOrder(dailySnap, radar);
   const politicsDaily = evaluatePoliticsAndFuturePossibilities(c.nameEn, c.nameHi, dailySnap, sbc, radar, samForHorizon.rajaLord, samForHorizon.mantriLord, 'Daily');
-  const politicsWeekly = evaluatePoliticsAndFuturePossibilities(c.nameEn, c.nameHi, dailySnap, sbc, radar, samForHorizon.rajaLord, samForHorizon.mantriLord, 'Weekly');
-  const politicsMonthly = evaluatePoliticsAndFuturePossibilities(c.nameEn, c.nameHi, dailySnap, sbc, radar, samForHorizon.rajaLord, samForHorizon.mantriLord, 'Monthly');
-  const politicsAnnual = evaluatePoliticsAndFuturePossibilities(c.nameEn, c.nameHi, dailySnap, sbc, radar, samForHorizon.rajaLord, samForHorizon.mantriLord, 'Annual');
+  const politicsWeekly = evaluatePoliticsAndFuturePossibilities(c.nameEn, c.nameHi, weeklySnap, sbcWeekly, radarWeekly, samForHorizon.rajaLord, samForHorizon.mantriLord, 'Weekly');
+  const politicsMonthly = evaluatePoliticsAndFuturePossibilities(c.nameEn, c.nameHi, monthlySnap, sbcMonthly, radarMonthly, samForHorizon.rajaLord, samForHorizon.mantriLord, 'Monthly');
+  const politicsAnnual = evaluatePoliticsAndFuturePossibilities(c.nameEn, c.nameHi, annualSnap, sbcAnnual, radarAnnual, samForHorizon.rajaLord, samForHorizon.mantriLord, 'Annual');
 
   const buildRegionItems = (reg: ReturnType<typeof evaluateAllIndianStatesAndUts> | null): DetailedPredictionItem[] | undefined => {
     if (!reg) return undefined;

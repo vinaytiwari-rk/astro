@@ -246,7 +246,21 @@ export function computeComprehensiveMarriageReport(chart: ChartData): Comprehens
   if (h7Occupants.some((p) => ['Rahu', 'Ketu', 'Saturn', 'Mars'].includes(p.id))) negationScore += 14;
   if (h6Occupants.some((p) => p.id === h7LordId)) negationScore += 16;
   if (h7Occupants.some((p) => p.id === h6LordId)) negationScore += 16;
-  if (saturn && (saturn.rasiHouseNumber === 7 || (saturn.rasiHouseNumber + 6) % 12 + 1 === 7)) negationScore += 12;
+  if (saturn) {
+    const satAspect7th = [2, 6, 9].some((off) => ((saturn.rasiHouseNumber - 1 + off) % 12) + 1 === 7);
+    if (saturn.rasiHouseNumber === 7 || satAspect7th) negationScore += 12;
+  }
+  const jup = chart.planets.find((p) => p.id === 'Jupiter');
+  if (jup) {
+    const jupAspect7th = [4, 6, 8].some((off) => ((jup.rasiHouseNumber - 1 + off) % 12) + 1 === 7);
+    if (jup.rasiHouseNumber === 7 || jupAspect7th) {
+      marriageScore += 8;
+      negationScore = Math.max(0, negationScore - 6);
+    }
+  }
+  marriageScore = Math.max(0, Math.min(100, marriageScore));
+  loveScore = Math.max(0, Math.min(100, loveScore));
+  negationScore = Math.max(0, Math.min(100, negationScore));
 
   const synthCtx = buildClassicalSynthesisContext(chart);
   const marriageWeighted = evaluateWeightedMarriageAxis(synthCtx, ascSign);

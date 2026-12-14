@@ -1019,8 +1019,15 @@ function buildParamayusLockedReport(
   };
 }
 
-export function generatePredictionReport(chart: ChartData, targetDate?: string): PredictionReport {
+export function generatePredictionReport(
+  chart: ChartData,
+  targetDate?: string,
+  options?: { activeTab?: string },
+): PredictionReport {
   const dateStr = targetDate || getLocalTodayIso(chart.input.timezone);
+  const tab = options?.activeTab;
+  const needAll = !tab;
+  const want = (...tabs: string[]) => needAll || tabs.includes(tab!);
   // Interpret the selected calendar date at local noon in the chart's recorded
   // timezone, then convert it to UTC for dasha interval comparisons.
   const targetAtMs = Date.parse(`${dateStr}T12:00:00.000Z`) - chart.offsetMinutesUsed * 60_000;
@@ -1040,74 +1047,80 @@ export function generatePredictionReport(chart: ChartData, targetDate?: string):
   const akPlanet = chart.planets.find((p) => p.charaKaraka === 'AK') ?? chart.planets[0];
   const akTheme = ATMAKARAKA_THEMES[akPlanet.id as NineGrahaId] ?? ATMAKARAKA_THEMES.Sun;
 
-  const planetPlacements: PlanetHousePrediction[] = NINE_GRAHAS.map((g) => {
-    const body = chart.planets.find((p) => p.id === g)!;
-    const ruled = SEVEN_PLANETS.includes(g as SevenPlanetId)
-      ? housesRuledBy(g as SevenPlanetId, ascSign)
-      : [];
-    const kb = PLANET_IN_HOUSE_KB[g][body.rasiHouseNumber - 1];
-    return {
-      planet: g,
-      house: body.rasiHouseNumber,
-      signName: body.signName,
-      dignity: body.dignity,
-      lordOfHouses: ruled,
-      headline: kb.headline,
-      classicalReading: kb.reading,
-      dignityModifier: buildDignityModifierText(body, ruled),
-      sources: kb.sources,
-    };
-  });
+  const planetPlacements: PlanetHousePrediction[] = want('planetInHouse', 'twelve_planets', 'deep_life')
+    ? NINE_GRAHAS.map((g) => {
+        const body = chart.planets.find((p) => p.id === g)!;
+        const ruled = SEVEN_PLANETS.includes(g as SevenPlanetId)
+          ? housesRuledBy(g as SevenPlanetId, ascSign)
+          : [];
+        const kb = PLANET_IN_HOUSE_KB[g][body.rasiHouseNumber - 1];
+        return {
+          planet: g,
+          house: body.rasiHouseNumber,
+          signName: body.signName,
+          dignity: body.dignity,
+          lordOfHouses: ruled,
+          headline: kb.headline,
+          classicalReading: kb.reading,
+          dignityModifier: buildDignityModifierText(body, ruled),
+          sources: kb.sources,
+        };
+      })
+    : [];
 
-  const houseLordships: HouseLordPrediction[] = Array.from({ length: 12 }, (_, idx) => {
-    const lordHouse = idx + 1;
-    const lordBody = getHouseLordPlanet(chart, lordHouse);
-    const b144 = getBhavesha144Entry(lordHouse, lordBody.rasiHouseNumber);
-    const { reading: bphsNote } = buildHouseLordReading(
-      lordHouse,
-      lordBody.rasiHouseNumber,
-      lordBody.id,
-      lordBody.dignity
-    );
-    return {
-      lordHouse,
-      planet: lordBody.id as SevenPlanetId,
-      placedHouse: lordBody.rasiHouseNumber,
-      placedSign: lordBody.signName,
-      headline: `${b144.headlineEn} (${lordBody.id} in ${lordBody.signName}, ${lordBody.dignity})`,
-      reading: `${b144.readingEn} Likely events: ${b144.eventEn} (${bphsNote})`,
-      source: 'Classical Parashari Bhavesha Phala',
-    };
-  });
+  const houseLordships: HouseLordPrediction[] = want('bhavesha144', 'houseWise', 'deep_life')
+    ? Array.from({ length: 12 }, (_, idx) => {
+        const lordHouse = idx + 1;
+        const lordBody = getHouseLordPlanet(chart, lordHouse);
+        const b144 = getBhavesha144Entry(lordHouse, lordBody.rasiHouseNumber);
+        const { reading: bphsNote } = buildHouseLordReading(
+          lordHouse,
+          lordBody.rasiHouseNumber,
+          lordBody.id,
+          lordBody.dignity
+        );
+        return {
+          lordHouse,
+          planet: lordBody.id as SevenPlanetId,
+          placedHouse: lordBody.rasiHouseNumber,
+          placedSign: lordBody.signName,
+          headline: `${b144.headlineEn} (${lordBody.id} in ${lordBody.signName}, ${lordBody.dignity})`,
+          headlineHi: `${b144.headlineHi} (${lordBody.id} · ${lordBody.signName})`,
+          reading: `${b144.readingEn} Likely events: ${b144.eventEn} (${bphsNote})`,
+          readingHi: `${b144.readingHi} संभावित फल: ${b144.eventHi}`,
+          source: 'Classical Parashari Bhavesha Phala',
+        };
+      })
+    : [];
 
   const dashaForecast = buildDashaPrediction(chart, dateStr);
-  const transitForecast = buildTransitForecast(chart, dateStr);
-  const deepGochar = computeDeepGochar(chart, dateStr);
-  const divisionalPredictions = buildDivisionalPredictions(chart);
-  const lifeDomains = buildLifeDomains(chart);
+  const transitForecast = want('gocharWise', 'deep_life') ? buildTransitForecast(chart, dateStr) : ({ targetDate: dateStr, summary: '', items: [], vedhaSummary: '' } as unknown as TransitForecast);
+  const deepGochar = want('gocharWise') ? computeDeepGochar(chart, dateStr) : ({ targetDate: dateStr, items: [], savOverview: [], summaryEn: '', summaryHi: '' } as unknown as ReturnType<typeof computeDeepGochar>);
+  const divisionalPredictions = want('divisional', 'deep_life') ? buildDivisionalPredictions(chart) : [];
+  const lifeDomains = want('deep_life') ? buildLifeDomains(chart) : [];
   const kpReport = computeKpReport(chart);
   const varshaphala = computeVarshaphala(chart, targetYear);
   const jaiminiReport = computeJaiminiReport(chart);
   const lalKitabReport = computeLalKitabReport(chart);
   const familyReport = computeFamilyAndChildhood(chart);
   const kundaliDoshas = computeKundaliDoshas(chart);
-  const remedies = buildRemedies(chart, dashaForecast);
-  const planetInSigns = computePlanetInSignPredictions(chart);
-  const planetInNakshatras = computePlanetInNakshatraPredictions(chart);
-  const houseWisePredictions = computeHouseWisePredictions(chart);
-  const degreePredictions = computeDegreePredictions(chart);
-  const yutiReport = computeChartYutiReport(chart);
-  const lifeEventsLedger = computeLifeEventsAndLedger(chart);
-  const bhavatBhavamReport = computeBhavatBhavamReport(chart);
-  const drishtiReport = computeDrishtiPredictions(chart);
-  const bhriguNandiNadi = computeBhriguNandiNadi(chart);
-  const pastFutureLife = computePastFutureLifeReading(chart);
-  const advancedTechniques = computeAdvancedPredictiveTechniques(chart, dateStr);
-  const classicalYogas = detectClassicalYogas(chart);
-  const bhriguSaralPaddhati = computeBhriguSaralPaddhati(chart);
-  const kpFourStepReport = computeKpFourStepReport(chart);
-  const lalKitabSystemReport = computeLalKitabSystemReport(chart);
-  const bhavarthaRatnakaraReport = computeBhavarthaRatnakaraReport(chart);
+  const remedies = want('deep_life') ? buildRemedies(chart, dashaForecast) : [];
+  const planetInSigns = want('planetInSign') ? computePlanetInSignPredictions(chart) : [];
+  const planetInNakshatras = want('planetInNakshatra') ? computePlanetInNakshatraPredictions(chart) : [];
+  const houseWisePredictions = want('houseWise') ? computeHouseWisePredictions(chart) : [];
+  const degreePredictions = want('degreeWise') ? computeDegreePredictions(chart) : [];
+  const yutiReport = want('yutiWise', 'active_yogas_yuti') ? computeChartYutiReport(chart) : ({ conjunctions: [], summaryEn: '', summaryHi: '' } as unknown as ReturnType<typeof computeChartYutiReport>);
+  const lifeEventsLedger = want('eventsLedger') ? computeLifeEventsAndLedger(chart) : ({} as ReturnType<typeof computeLifeEventsAndLedger>);
+  const bhavatBhavamReport = want('bhavatBhavam') ? computeBhavatBhavamReport(chart) : ({} as ReturnType<typeof computeBhavatBhavamReport>);
+  const drishtiReport = want('drishtiWise') ? computeDrishtiPredictions(chart) : ({} as ReturnType<typeof computeDrishtiPredictions>);
+  const bhriguNandiNadi = want('bhriguNadi') ? computeBhriguNandiNadi(chart) : ({} as ReturnType<typeof computeBhriguNandiNadi>);
+  const pastFutureLife = want('pastFuture') ? computePastFutureLifeReading(chart) : ({} as ReturnType<typeof computePastFutureLifeReading>);
+  const advancedTechniques = want('advancedTechniques') ? computeAdvancedPredictiveTechniques(chart, dateStr) : ({} as ReturnType<typeof computeAdvancedPredictiveTechniques>);
+  const classicalYogas = want('yogaWise', 'active_yogas_yuti', 'parashara_interpretations') ? detectClassicalYogas(chart) : [];
+  const bhriguSaralPaddhati = want('bhriguNadi') ? computeBhriguSaralPaddhati(chart) : undefined;
+  const kpFourStepReport = want('branchesNumerology') ? computeKpFourStepReport(chart) : ({} as ReturnType<typeof computeKpFourStepReport>);
+  const lalKitabSystemReport = want('branchesNumerology') ? computeLalKitabSystemReport(chart) : ({} as ReturnType<typeof computeLalKitabSystemReport>);
+  const bhavarthaRatnakaraReport = want('branchesNumerology') ? computeBhavarthaRatnakaraReport(chart) : ({} as ReturnType<typeof computeBhavarthaRatnakaraReport>);
 
   return {
     paramayus,
