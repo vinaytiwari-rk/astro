@@ -42,6 +42,7 @@ const JaiminiView = lazyWithRetry(() => import('./components/onlinejyotish/Jaimi
 const KPEnterpriseView = lazyWithRetry(() => import('./components/onlinejyotish/KPEnterpriseView').then(m => ({ default: m.KPEnterpriseView })));
 const ProJyotishEnterpriseView = lazyWithRetry(() => import('./components/onlinejyotish/ProJyotishEnterpriseView').then(m => ({ default: m.ProJyotishEnterpriseView })));
 const PremiumPredictiveSuiteView = lazyWithRetry(() => import('./components/predictions/PremiumPredictiveSuiteView').then(m => ({ default: m.PremiumPredictiveSuiteView })));
+const ProgenyMuhurtaView = lazyWithRetry(() => import('./components/onlinejyotish/ProgenyMuhurtaView').then(m => ({ default: m.ProgenyMuhurtaView })));
 const MedicalAstrologyView = lazyWithRetry(() => import('./components/onlinejyotish/MedicalAstrologyView').then(m => ({ default: m.MedicalAstrologyView })));
 const SynastryBTRView = lazyWithRetry(() => import('./components/onlinejyotish/SynastryBTRView').then(m => ({ default: m.SynastryBTRView })));
 const MuhurtaPrashnaView = lazyWithRetry(() => import('./components/onlinejyotish/MuhurtaPrashnaView').then(m => ({ default: m.MuhurtaPrashnaView })));
@@ -566,7 +567,7 @@ export function App({
       'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
       'dasha-transit-lab', 'muhurta-research-centre', 'matching-research-lab',
       'kundli-comparison', 'calculation-audit',
-      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise', 'premium-predictive',
+      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise', 'premium-predictive', 'progeny-muhurta',
     ]);
     if (!validRenderedViews.has(target)) {
       target = 'home';
@@ -1004,6 +1005,14 @@ export function App({
             {currentView === 'premium-predictive' && (
               <PremiumPredictiveSuiteView
                 chart={chart}
+              />
+            )}
+
+            {currentView === 'progeny-muhurta' && (
+              <ProgenyMuhurtaView
+                chart={chart}
+                profiles={profiles}
+                settings={settings}
               />
             )}
 

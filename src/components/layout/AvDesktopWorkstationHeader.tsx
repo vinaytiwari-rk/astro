@@ -467,6 +467,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: isHi ? 'चौघड़िया मुहूर्त (दिन व रात)' : 'Choghadiya Timings (Day & Night)', onClick: () => onNavigate('choghadiya') },
                   { label: isHi ? 'होरा समय (24 ग्रह होरा चक्र)' : 'Hora Timings (24 Planetary Hours)', onClick: () => onNavigate('daily-panchanga') },
                   { label: isHi ? 'शुभ मुहूर्त व तिथि चयन' : 'Shubh Muhurta & Tithi Finder', onClick: () => onNavigate('muhurta') },
+                  { label: isHi ? 'गर्भाधान (पुत्र/कन्या) व प्रसव मुहूर्त' : 'Conception & Baby Delivery Muhurta', highlight: true, onClick: () => onNavigate('progeny-muhurta') },
                 ])}
 
                 {renderAccordionSection('tool_compat', isHi ? 'कुंडली मिलान व संबंध तुलना' : 'Compatibility & Chart Comparison', [

@@ -276,6 +276,14 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       glow: 'rgba(15, 118, 110, 0.28)',
     },
     {
+      id: 'progeny-muhurta',
+      view: 'progeny-muhurta',
+      label: isHi ? 'गर्भाधान/प्रसव' : 'Baby Muhurat',
+      icon: <Heart size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #be185d 0%, #831843 100%)',
+      glow: 'rgba(190, 24, 93, 0.28)',
+    },
+    {
       id: 'remedies',
       view: 'holistic-remedies',
       label: mh.tools.remedies,
