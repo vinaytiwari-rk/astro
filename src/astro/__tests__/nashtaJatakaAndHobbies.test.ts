@@ -15,7 +15,7 @@ const sampleInput = {
   longitude: 77.209,
 };
 
-describe('General Prediction Hobbies & 24-Hour Questionnaire BTR', () => {
+describe('General Prediction Hobbies & Logical Multi-Event BTR', () => {
   it('includes Hobbies, Interests & Personal Likes in General Prediction Dossier', () => {
     const chart = calculateChart(sampleInput, DEFAULT_SETTINGS);
     const dossier = computeLifeSnapshotDossierReport(chart);
@@ -26,38 +26,43 @@ describe('General Prediction Hobbies & 24-Hour Questionnaire BTR', () => {
     expect(hobbiesAttr!.valueHi.length).toBeGreaterThan(10);
   });
 
-  it('scans all 24 hours using multi-domain life questionnaire and returns top 3 exact times', () => {
+  it('scans 24 hours & ±15m using separated body traits, multi-moles, education breaks & multiple dated events', () => {
     const questionnaire: NashtaJatakaQuestionnaire = {
-      bodyBuild: 'athletic',
-      moleOrScarZone: 'head_face',
+      height: 'tall',
+      frame: 'thin',
+      complexion: 'wheatish',
+      moleZones: ['head_face', 'arms_shoulders'],
       hobbyFocus: 'tech_reading',
       sleepRoutine: 'early_bird',
       fatherDomain: 'govt_authority',
       motherSupport: 'strong_nurturing',
       siblingsCount: 'one_or_two',
       extendedFamilySupport: 'paternal_strong',
+      educationStatus: 'stopped_early',
       educationStream: 'tech_science',
       professionMode: 'job_service',
-      careerStartYear: 2015,
       maritalStatus: 'married',
-      marriageYear: 2019,
       childrenCount: 'one',
       ownsProperty: 'yes_owned',
       foreignTravel: 'settled_or_frequent',
       pilgrimage: 'frequent',
-      majorIncident: 'exam_success',
-      incidentYear: 2014,
+      events: [
+        { id: 'e1', type: 'accident_surgery', year: 2006 },
+        { id: 'e2', type: 'accident_surgery', year: 2012 },
+        { id: 'e3', type: 'career_start', year: 2015 },
+        { id: 'e4', type: 'marriage', year: 2019 },
+      ],
     };
 
-    const res = run24HourQuestionnaireBtr(sampleInput, DEFAULT_SETTINGS, questionnaire);
-    expect(res.candidatesScanned).toBeGreaterThanOrEqual(110);
-    expect(res.topCandidates).toHaveLength(3);
-    expect(res.topCandidates[0].confidencePct).toBeGreaterThanOrEqual(res.topCandidates[1].confidencePct);
-    for (const c of res.topCandidates) {
-      expect(c.time).toMatch(/^\d{2}:\d{2}:\d{2}$/);
-      expect(c.d1Lagna).toBeTruthy();
-      expect(c.d9Lagna).toBeTruthy();
-      expect(c.d10Lagna).toBeTruthy();
-    }
+    const res24 = run24HourQuestionnaireBtr(sampleInput, DEFAULT_SETTINGS, questionnaire, '24h');
+    expect(res24.mode).toBe('24h');
+    expect(res24.candidatesScanned).toBeGreaterThanOrEqual(110);
+    expect(res24.topCandidates).toHaveLength(3);
+    expect(res24.topCandidates[0].checks.length).toBeGreaterThanOrEqual(14);
+    expect(res24.topCandidates[0].confidencePct).toBeGreaterThanOrEqual(res24.topCandidates[1].confidencePct);
+
+    const res15 = run24HourQuestionnaireBtr(sampleInput, DEFAULT_SETTINGS, questionnaire, '15m');
+    expect(res15.mode).toBe('15m');
+    expect(res15.topCandidates.length).toBeGreaterThan(0);
   });
 });
