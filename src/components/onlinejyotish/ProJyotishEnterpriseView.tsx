@@ -26,6 +26,7 @@ import { computeTithiPravesha, type TithiPraveshaMode } from '../../astro/tithiP
 import type { ChartData, NineGrahaId } from '../../astro/types';
 import { computeVimshopakaAndVaisheshika } from '../../astro/vimshopakaVaisheshika';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { ProResearchLabPanel } from './ProResearchLabPanel';
 
 export type ProEnterpriseTab =
   | 'tithi-pravesha'
@@ -47,6 +48,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
 }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
+  const [suiteGroup, setSuiteGroup] = useState<'core' | 'research'>('core');
   const [activeTab, setActiveTab] = useState<ProEnterpriseTab>(initialTab);
 
   // Tab 1: Tithi Pravesha state
@@ -126,24 +128,45 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
           <span className="badge badge-accent mono">{chart.input.name} · {chart.ascendant.signName}</span>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '14px' }}>
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setActiveTab(t.id)}
-              className={`btn btn-sm ${activeTab === t.id ? 'btn-primary' : 'btn-outline'}`}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 700 }}
-            >
-              {t.icon}
-              <span>{isHi ? t.labelHi : t.labelEn}</span>
-            </button>
-          ))}
+        <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className={`btn btn-sm ${suiteGroup === 'core' ? 'btn-primary' : 'btn-outline'}`}
+            onClick={() => setSuiteGroup('core')}
+          >
+            {isHi ? 'कोर एंटरप्राइज़ (1–7)' : 'Core Enterprise (1–7)'}
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${suiteGroup === 'research' ? 'btn-primary' : 'btn-outline'}`}
+            onClick={() => setSuiteGroup('research')}
+          >
+            {isHi ? 'अल्ट्रा-प्रो रिसर्च लैब (8–17)' : 'Ultra-Pro Research Lab (8–17)'}
+          </button>
         </div>
+
+        {suiteGroup === 'core' && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' }}>
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveTab(t.id)}
+                className={`btn btn-sm ${activeTab === t.id ? 'btn-primary' : 'btn-outline'}`}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 700 }}
+              >
+                {t.icon}
+                <span>{isHi ? t.labelHi : t.labelEn}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
+      {suiteGroup === 'research' && <ProResearchLabPanel chart={chart} />}
+
       {/* TAB 1: TITHI PRAVESHA */}
-      {activeTab === 'tithi-pravesha' && (
+      {suiteGroup === 'core' && activeTab === 'tithi-pravesha' && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
             <h3 style={{ margin: 0 }}>{isHi ? 'तिथि प्रवेश (चंद्र-सूर्य कोणीय वापसी)' : 'Tithi Pravesha (Lunar-Solar Return)'}</h3>
@@ -228,7 +251,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
       )}
 
       {/* TAB 2: 8 CONDITIONAL PARASHARI DASHAS */}
-      {activeTab === 'conditional-dashas' && (
+      {suiteGroup === 'core' && activeTab === 'conditional-dashas' && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <h3 style={{ margin: 0 }}>{isHi ? '8 शास्त्रीय सशर्त पाराशरी नक्षत्र दशाएं' : '8 Conditional Parashari Nakshatra Dashas (BPHS)'}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '10px' }}>
@@ -263,7 +286,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
       )}
 
       {/* TAB 3: JAIMINI PRO SUITE */}
-      {activeTab === 'jaimini-pro' && (
+      {suiteGroup === 'core' && activeTab === 'jaimini-pro' && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <h3 style={{ margin: 0 }}>{isHi ? 'जैमिनी आयुर्दाय, मूल दशा, सुदशा एवं अर्गला मैट्रिक्स' : 'Jaimini Pro: Brahma/Rudra/Maheshwara, Moola/Sudasa/Shoola & Argala'}</h3>
           <div style={{ padding: '10px', borderRadius: '8px', background: 'var(--bg-subtle)', fontSize: '13px' }}>
@@ -360,7 +383,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
       )}
 
       {/* TAB 4: VIMSHOPAKA, VAISHESHIKAMSA & ISHTA/KASHTA */}
-      {activeTab === 'vimshopaka' && (
+      {suiteGroup === 'core' && activeTab === 'vimshopaka' && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <h3 style={{ margin: 0 }}>{isHi ? 'विंशोपक बल, वैशेषिकांश एवं इष्ट/कष्ट फल' : 'Vimshopaka Bala (out of 20), Vaisheshikamsa & Ishta/Kashta Phala'}</h3>
           <div style={{ overflowX: 'auto' }}>
@@ -399,7 +422,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
       )}
 
       {/* TAB 5: 10,646+ CHART PATTERN QUERY */}
-      {activeTab === 'chart-query' && (
+      {suiteGroup === 'core' && activeTab === 'chart-query' && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
             <h3 style={{ margin: 0 }}>{isHi ? '10,646+ कुंडली पैटर्न व सांख्यिकीय शोध इंजन' : '10,646+ Chart Pattern & Statistical Lift Query Engine'}</h3>
@@ -510,7 +533,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
       )}
 
       {/* TAB 6: KP RULING PLANETS HOUR-BY-HOUR TRIGGER FINDER */}
-      {activeTab === 'kp-rp-trigger' && (
+      {suiteGroup === 'core' && activeTab === 'kp-rp-trigger' && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
             <h3 style={{ margin: 0 }}>{isHi ? 'KP रूलिंग ग्रह (RP) घंटा-दर-घंटा समय खोजक' : 'KP Ruling Planets (RP) Hour-by-Hour Trigger Finder'}</h3>
@@ -561,7 +584,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
       )}
 
       {/* TAB 7: ADVANCED CHAKRAS & GRAHA YUDDHA */}
-      {activeTab === 'chakras-yuddha' && (
+      {suiteGroup === 'core' && activeTab === 'chakras-yuddha' && (
         <section className="card" style={{ display: 'grid', gap: '14px' }}>
           <h3 style={{ margin: 0 }}>{isHi ? 'त्रिपताकी, कालानल चक्र, त्रिस्फुट व ग्रह युद्ध' : 'Tripataki, Chandra/Surya Kalanala Chakras, Sphutas & Graha Yuddha'}</h3>
 
