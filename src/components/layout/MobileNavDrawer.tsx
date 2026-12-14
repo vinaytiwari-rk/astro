@@ -184,6 +184,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         { view: 'beeja-kshetra', labelEn: 'Beeja & Kshetra Sphutas (Progeny)', labelHi: 'बीज व क्षेत्र स्फुट (संतान योग)', icon: <Sparkles size={15} /> },
         { view: 'lal-kitab', labelEn: 'Lal Kitab System & Varshphal', labelHi: 'लाल किताब एवं वर्षफल', icon: <BookOpen size={15} /> },
         { view: 'varshaphala', labelEn: 'Tajika Varshaphala (Solar Return)', labelHi: 'ताजिक वर्षफल व सौर प्रवेश', icon: <Calendar size={15} /> },
+        { view: 'pro-enterprise', labelEn: 'Pro Enterprise Suite (7 Systems)', labelHi: 'प्रो एंटरप्राइज़ सूट (7 प्रणालियाँ)', icon: <Sparkles size={15} /> },
         { view: 'numerology', labelEn: 'Vedic Numerology (Mulank/Bhagyank)', labelHi: 'अंकज्योतिष (मूलांक व लो-शू चक्र)', icon: <Compass size={15} /> },
       ],
     },

@@ -565,7 +565,7 @@ export function App({
       'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
       'dasha-transit-lab', 'muhurta-research-centre', 'matching-research-lab',
       'kundli-comparison', 'calculation-audit',
-      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala',
+      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise',
     ]);
     if (!validRenderedViews.has(target)) {
       target = 'home';

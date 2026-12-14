@@ -233,6 +233,7 @@ export const DropdownNavHeader: React.FC<DropdownNavHeaderProps> = ({
     'astro-vastu',
     'parashara-workstation',
     'software-suite',
+    'pro-enterprise',
   ].includes(currentView);
   const isToolsActive = [
     'fortune-calculators',
@@ -720,6 +721,10 @@ export const DropdownNavHeader: React.FC<DropdownNavHeaderProps> = ({
                   <button type="button" onClick={() => handleLinkClick('varshaphala')}>
                     <strong>{isHi ? 'ताजिक वर्षफल (Annual Solar Return)' : 'Tajika Varshaphala'}</strong>
                     <span className="oj-dd-sub">{isHi ? 'मुन्था, वर्षेश, 16 योग एवं सहम' : 'Muntha, Varsheshwar & 50 Sahams'}</span>
+                  </button>
+                  <button type="button" onClick={() => handleLinkClick('pro-enterprise')}>
+                    <strong>{isHi ? 'प्रो एंटरप्राइज़ सूट (7 प्रणालियाँ)' : 'Pro Enterprise Jyotish Suite (7 Systems)'}</strong>
+                    <span className="oj-dd-sub">{isHi ? 'तिथि प्रवेश, 8 सशर्त दशाएं, विंशोपक, 10k+ शोध, KP RP' : 'Tithi Pravesha, Conditional Dashas, Vimshopaka, 10k Query & KP RP'}</span>
                   </button>
                   <button type="button" onClick={() => handleLinkClick('nadi')}>
                     <strong>{isHi ? 'नाड़ी ज्योतिष (Agastya Kandams)' : 'Nadi Palm Leaf Shastra'}</strong>
