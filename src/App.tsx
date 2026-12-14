@@ -1043,6 +1043,9 @@ export function App({
                 profiles={profiles}
                 settings={settings}
                 initialTab={currentView === 'btr' ? 'btr' : 'synastry'}
+                onApplyBirthTime={(newTime) => {
+                  setProfiles((prev) => prev.map((p) => (p.id === activeInput.id ? { ...p, time: newTime } : p)));
+                }}
                 onOpenEditor={() => setEditorOpen(true)}
                 onNewKundli={() => {
                   const newChart = createNewNativeDraft();

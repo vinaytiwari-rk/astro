@@ -223,7 +223,7 @@ describe('Generalized Classical Synthesis & 10,646-Kundali Integrity Audit', () 
       const report = computeLifeSnapshotDossierReport(chart);
       expect(report.pillars.length).toBe(16);
       const attrs = report.pillars.flatMap((p) => p.attributes);
-      expect(attrs.length).toBe(74);
+      expect(attrs.length).toBe(75);
 
       const serialized = JSON.stringify(report);
       expect(serialized).not.toMatch(/\b(bisexual|gay|lesbian|queer)\b/i);

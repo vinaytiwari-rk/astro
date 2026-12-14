@@ -665,6 +665,40 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
       tempHi = 'बौद्धिक-तार्किक: गहन विश्लेषणात्मक, निष्पक्ष, वस्तुनिष्ठ व निरंतर ज्ञान पिपासु';
     }
 
+    // Hobbies, Creative Interests & Personal Likes (H3, H5, H11 + Venus/Mercury/Mars/Jupiter/Moon)
+    const hobbiesListEn: string[] = [];
+    const hobbiesListHi: string[] = [];
+    if (venus && ([1, 3, 4, 5, 11].includes(venus.placedHouse) || ['Exalted', 'Own Sign', 'Moolatrikona'].includes(venus.dignity))) {
+      hobbiesListEn.push('Music, cinema, fine aesthetics, interior beauty, and refined cuisine');
+      hobbiesListHi.push('संगीत, सिनेमा, कलात्मक सज्जा, सौंदर्य व स्वादिष्ट भोजन का शौक');
+    }
+    if (mercury && ([1, 3, 5, 10, 11].includes(mercury.placedHouse) || ['Exalted', 'Own Sign', 'Moolatrikona'].includes(mercury.dignity))) {
+      hobbiesListEn.push('Reading, writing, puzzles/strategy games, technology, and witty conversations');
+      hobbiesListHi.push('पठन-पाठन, लेखन, पहेलियाँ/शतरंज, तकनीक एवं बौद्धिक संवाद');
+    }
+    if (mars && ([1, 3, 5, 6, 10].includes(mars.placedHouse) || ['Exalted', 'Own Sign'].includes(mars.dignity))) {
+      hobbiesListEn.push('Fitness, outdoor sports, trekking, martial arts, or hands-on mechanical/DIY projects');
+      hobbiesListHi.push('खेलकूद, फिटनेस, ट्रैकिंग, साहसिक गतिविधियाँ या तकनीकी/हस्त-कौशल');
+    }
+    if (jupiter && ([1, 5, 9, 11].includes(jupiter.placedHouse) || ['Exalted', 'Own Sign'].includes(jupiter.dignity))) {
+      hobbiesListEn.push('Philosophy, spiritual texts, mentoring others, and heritage/pilgrimage travel');
+      hobbiesListHi.push('दर्शन, आध्यात्मिक ग्रंथ, मार्गदर्शन एवं तीर्थ/सांस्कृतिक यात्राएं');
+    }
+    if (hobbiesListEn.length === 0) {
+      hobbiesListEn.push(
+        ascSign.element === 'Fire' || ascSign.element === 'Air'
+          ? 'Social networking, travel exploration, current affairs, and active creative hobbies'
+          : 'Nature walks, peaceful home-making, gardening, culinary arts, and classic music',
+      );
+      hobbiesListHi.push(
+        ascSign.element === 'Fire' || ascSign.element === 'Air'
+          ? 'सामाजिक मेलजोल, नई जगहों की यात्रा, समसामयिक ज्ञान व सक्रिय रचनात्मक शौक'
+          : 'प्रकृति भ्रमण, बागवानी, गृह-सज्जा, पाक-कला व शांत शास्त्रीय संगीत',
+      );
+    }
+    const hobbiesEn = hobbiesListEn.join('; ');
+    const hobbiesHi = hobbiesListHi.join('; ');
+
     pillars.push({
       id: 'physical_persona',
       pillarNumber: 1,
@@ -785,6 +819,20 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
           pacBasisHi: `लग्न स्फुट: ${birthSummary.lagnaDegStr}; नाड़ी विस्तार: ${nadiAmsha.span}; केपी स्वामी श्रृंखला: ${ascSign.lord} -> ${kpLords.starLord} -> ${kpLords.subLord} -> ${kpLords.subSubLord}।`,
           shastricRef: 'Deva Keralam (Chandra Kala Nadi, Vol. 1), Krishnamurti Padhdhati (KP Readers)',
           vargaRef: 'D150 Nadi & KP System',
+        },
+        {
+          id: 'attr_hobbies_likes',
+          category: 'temperament',
+          titleEn: 'Hobbies, Interests & Personal Likes',
+          titleHi: 'रुचियाँ, शौक एवं व्यक्तिगत पसंद',
+          valueEn: hobbiesEn,
+          valueHi: hobbiesHi,
+          explanationEn: `3rd house (hands-on skills/expression), 5th house (creative joy), and planetary dominance of ${venus?.id}/${mercury?.id}/${mars?.id} shape what naturally energizes and delights the native.`,
+          explanationHi: `तृतीय भाव (कौशल व अभिव्यक्ति), पंचम भाव (रचनात्मक आनंद) तथा शुक्र-बुध-मंगल की स्थिति जातक की स्वाभाविक रुचियों, खान-पान, संगीत व अवकाश की पसंद को निर्धारित करती है।`,
+          pacBasisEn: `H3 (${h3Prof.signName}), H5 (${h5Prof.signName}); Venus in H${venus?.placedHouse}, Mercury in H${mercury?.placedHouse}, Mars in H${mars?.placedHouse}.`,
+          pacBasisHi: `तृतीय भाव (${SIGN_HI[h3Prof.signIdx]}), पंचम भाव (${SIGN_HI[h5Prof.signIdx]}); शुक्र भाव ${venus?.placedHouse}, बुध भाव ${mercury?.placedHouse}, मंगल भाव ${mars?.placedHouse}।`,
+          shastricRef: 'Brihat Parashara Hora Shastra (Ch. 14 & 16), Phaladeepika (Ch. 15)',
+          vargaRef: 'D1 (H3/H5/H11) & D9',
         },
       ],
     });

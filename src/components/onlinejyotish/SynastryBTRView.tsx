@@ -8,6 +8,7 @@ import { DateDmyInput } from '../DateDmyInput';
 import type { BirthInput, CalcSettings, ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { Plus } from 'lucide-react';
+import { NashtaJatakaBtrPanel } from './NashtaJatakaBtrPanel';
 
 interface SynastryBTRViewProps {
   chart: ChartData;
@@ -17,6 +18,7 @@ interface SynastryBTRViewProps {
   onOpenEditor?: () => void;
   onNewKundli?: () => void;
   onSelectProfile?: (id: string) => void;
+  onApplyBirthTime?: (newTime: string) => void;
 }
 
 export const SynastryBTRView: React.FC<SynastryBTRViewProps> = ({
@@ -27,6 +29,7 @@ export const SynastryBTRView: React.FC<SynastryBTRViewProps> = ({
   onOpenEditor,
   onNewKundli,
   onSelectProfile,
+  onApplyBirthTime,
 }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
@@ -263,6 +266,11 @@ export const SynastryBTRView: React.FC<SynastryBTRViewProps> = ({
       {/* Tab 2: Birth Time Rectification */}
       {activeTab === 'btr' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <NashtaJatakaBtrPanel
+            chart={chart}
+            settings={settings}
+            onApplyBirthTime={onApplyBirthTime}
+          />
           {/* Best Recommendation Hero */}
           <div style={{ padding: '20px', borderRadius: '10px', background: 'rgba(180, 83, 9, 0.08)', border: '1.5px solid var(--accent)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
