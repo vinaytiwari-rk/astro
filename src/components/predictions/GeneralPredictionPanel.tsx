@@ -295,7 +295,7 @@ export const GeneralPredictionPanel: React.FC<GeneralPredictionPanelProps> = ({ 
             const pObj = pillars.find((p) => p.id === tile.pid);
             const aObj = pObj?.attributes.find((a) => a.id === tile.attrId) || pObj?.attributes[0];
             if (!aObj) return null;
-            const rawVal = isHi ? aObj.valueHi : aObj.valueEn;
+            const rawVal = (isHi ? aObj.valueHi : aObj.valueEn) ?? '';
             let shortVal = rawVal.split(';')[0].split('|')[0].trim();
             if ((shortVal.match(/\(/g)?.length ?? 0) > (shortVal.match(/\)/g)?.length ?? 0)) {
               shortVal += ')';

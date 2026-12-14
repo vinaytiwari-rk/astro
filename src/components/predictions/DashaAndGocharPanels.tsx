@@ -103,7 +103,7 @@ export const DashaWisePanel: React.FC<{
   const yoginiMahaCards = useMemo(() => {
     if (!chart.yogini || chart.yogini.length === 0) return [];
     return chart.yogini.slice(0, 8).map((md) => {
-      const cleanName = md.lord.trim().split(' ')[0];
+      const cleanName = (md.lord ?? '').trim().split(' ')[0];
       const mahaProfile = getAifasYoginiMaha(cleanName);
       const startStr = formatDateDmy(formatLocalDateTimeFromUtc(md.startMs, chart.offsetMinutesUsed).slice(0, 10));
       const endStr = formatDateDmy(formatLocalDateTimeFromUtc(md.endMs, chart.offsetMinutesUsed).slice(0, 10));
@@ -122,8 +122,8 @@ export const DashaWisePanel: React.FC<{
 
   const isSankataCrisis = useMemo(() => {
     if (!activeYoginiMd || !activeYoginiAd) return false;
-    const cMd = activeYoginiMd.lord.trim().split(' ')[0];
-    const cAd = activeYoginiAd.lord.trim().split(' ')[0];
+    const cMd = (activeYoginiMd.lord ?? '').trim().split(' ')[0];
+    const cAd = (activeYoginiAd.lord ?? '').trim().split(' ')[0];
     const subProf = getAifasYoginiSub(cMd, cAd);
     return subProf?.isSpecialCrisisAlert ?? false;
   }, [activeYoginiMd, activeYoginiAd]);

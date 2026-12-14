@@ -610,7 +610,7 @@ export const ParasharaKalaWorkstationPanel: React.FC<ParasharaKalaWorkstationPan
                               ? 'sw-badge-danger'
                               : 'sw-badge-warning'
                         }`}>
-                          {p.verdict.split('(')[0].trim()}
+                          {(p.verdict ?? '').split('(')[0].trim()}
                         </span>
                       </div>
 
@@ -826,7 +826,7 @@ export const ParasharaKalaWorkstationPanel: React.FC<ParasharaKalaWorkstationPan
                         </td>
                         <td style={{ maxWidth: '300px', lineHeight: 1.4 }}>
                           <span className={`sw-badge ${h.potencyVerdict.startsWith('High') ? 'sw-badge-success' : 'sw-badge-warning'}`} style={{ marginBottom: '4px' }}>
-                            {h.potencyVerdict.split('(')[0].trim()}
+                            {(h.potencyVerdict ?? '').split('(')[0].trim()}
                           </span>
                           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
                             {isHi ? h.interpretationHi : h.interpretationEn}

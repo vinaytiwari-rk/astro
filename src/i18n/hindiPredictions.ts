@@ -108,9 +108,10 @@ const SIGN_NAME_TO_INDEX: Record<string, number> = {
   Capricorn: 9, Makara: 9, Aquarius: 10, Kumbha: 10, Pisces: 11, Meena: 11,
 };
 
-export function signToHi(nameOrIdx: string | number): string {
+export function signToHi(nameOrIdx: string | number | undefined | null): string {
+  if (nameOrIdx === undefined || nameOrIdx === null) return '';
   if (typeof nameOrIdx === 'number') return trSign(nameOrIdx, 'hi');
-  const trimmed = nameOrIdx.trim();
+  const trimmed = String(nameOrIdx).trim();
   if (SIGN_NAME_TO_INDEX[trimmed] !== undefined) return trSign(SIGN_NAME_TO_INDEX[trimmed], 'hi');
   for (const [k, idx] of Object.entries(SIGN_NAME_TO_INDEX)) {
     if (trimmed.startsWith(k) || trimmed.includes(`(${k})`)) return trSign(idx, 'hi');
@@ -406,7 +407,7 @@ function localizeDoshaReportHi(doshaRep: KundaliDoshaReport): KundaliDoshaReport
       const found = nameMap.find(([prefix]) => d.name.includes(prefix));
       const cleanName = found
         ? d.name.includes('—')
-          ? `${found[1]} — ${replaceEnTermsWithHi(d.name.split('—')[1].trim())}`
+          ? `${found[1]} — ${replaceEnTermsWithHi((d.name.split('—')[1] ?? '').trim())}`
           : found[1]
         : replaceEnTermsWithHi(d.name);
 
@@ -1009,7 +1010,7 @@ export function localizeDashaDetailHi(
   }
 
   if (levelLabel === 'yogini') {
-    const cleanMd = detail.mdLord.trim().split(' ')[0];
+    const cleanMd = (detail.mdLord ?? '').trim().split(' ')[0];
     const cleanAd = detail.adLord ? detail.adLord.trim().split(' ')[0] : undefined;
     const aifasMaha = getAifasYoginiMaha(cleanMd);
     const aifasSub = cleanAd ? getAifasYoginiSub(cleanMd, cleanAd) : undefined;
