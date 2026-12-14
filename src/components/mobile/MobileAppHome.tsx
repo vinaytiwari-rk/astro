@@ -262,10 +262,18 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
     {
       id: 'pro-enterprise',
       view: 'pro-enterprise',
-      label: isHi ? 'प्रो सूट (7)' : 'Pro Suite',
+      label: isHi ? 'प्रो सूट (17)' : 'Pro Suite',
       icon: <Sparkles size={22} strokeWidth={1.9} />,
       gradient: 'linear-gradient(135deg, #b45309 0%, #78350f 100%)',
       glow: 'rgba(180, 83, 9, 0.28)',
+    },
+    {
+      id: 'premium-predictive',
+      view: 'premium-predictive',
+      label: isHi ? 'VIP फलित (8)' : 'VIP Forecast',
+      icon: <Sparkles size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #0f766e 0%, #134e4a 100%)',
+      glow: 'rgba(15, 118, 110, 0.28)',
     },
     {
       id: 'remedies',

@@ -41,6 +41,7 @@ const SadeSatiView = lazyWithRetry(() => import('./components/onlinejyotish/Sade
 const JaiminiView = lazyWithRetry(() => import('./components/onlinejyotish/JaiminiView').then(m => ({ default: m.JaiminiView })));
 const KPEnterpriseView = lazyWithRetry(() => import('./components/onlinejyotish/KPEnterpriseView').then(m => ({ default: m.KPEnterpriseView })));
 const ProJyotishEnterpriseView = lazyWithRetry(() => import('./components/onlinejyotish/ProJyotishEnterpriseView').then(m => ({ default: m.ProJyotishEnterpriseView })));
+const PremiumPredictiveSuiteView = lazyWithRetry(() => import('./components/predictions/PremiumPredictiveSuiteView').then(m => ({ default: m.PremiumPredictiveSuiteView })));
 const MedicalAstrologyView = lazyWithRetry(() => import('./components/onlinejyotish/MedicalAstrologyView').then(m => ({ default: m.MedicalAstrologyView })));
 const SynastryBTRView = lazyWithRetry(() => import('./components/onlinejyotish/SynastryBTRView').then(m => ({ default: m.SynastryBTRView })));
 const MuhurtaPrashnaView = lazyWithRetry(() => import('./components/onlinejyotish/MuhurtaPrashnaView').then(m => ({ default: m.MuhurtaPrashnaView })));
@@ -565,7 +566,7 @@ export function App({
       'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
       'dasha-transit-lab', 'muhurta-research-centre', 'matching-research-lab',
       'kundli-comparison', 'calculation-audit',
-      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise',
+      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise', 'premium-predictive',
     ]);
     if (!validRenderedViews.has(target)) {
       target = 'home';
@@ -996,6 +997,12 @@ export function App({
 
             {currentView === 'pro-enterprise' && (
               <ProJyotishEnterpriseView
+                chart={chart}
+              />
+            )}
+
+            {currentView === 'premium-predictive' && (
+              <PremiumPredictiveSuiteView
                 chart={chart}
               />
             )}
