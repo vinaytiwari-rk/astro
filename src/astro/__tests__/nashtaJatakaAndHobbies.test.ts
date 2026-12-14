@@ -47,18 +47,19 @@ describe('General Prediction Hobbies & Logical Multi-Event BTR', () => {
       foreignTravel: 'settled_or_frequent',
       pilgrimage: 'frequent',
       events: [
-        { id: 'e1', type: 'accident_surgery', year: 2006 },
+        { id: 'e1', type: 'accident_surgery', year: 2006, month: 4 },
         { id: 'e2', type: 'accident_surgery', year: 2012 },
-        { id: 'e3', type: 'career_start', year: 2015 },
-        { id: 'e4', type: 'marriage', year: 2019 },
+        { id: 'e3', type: 'career_start', year: 2015, month: 8 },
+        { id: 'e4', type: 'marriage', year: 2019, month: 11 },
       ],
     };
 
     const res24 = run24HourQuestionnaireBtr(sampleInput, DEFAULT_SETTINGS, questionnaire, '24h');
     expect(res24.mode).toBe('24h');
-    expect(res24.candidatesScanned).toBeGreaterThanOrEqual(110);
-    expect(res24.topCandidates).toHaveLength(3);
-    expect(res24.topCandidates[0].checks.length).toBeGreaterThanOrEqual(14);
+    expect(res24.candidatesScanned).toBeGreaterThanOrEqual(160);
+    expect(res24.topCandidates.length).toBeGreaterThanOrEqual(3);
+    expect(res24.topCandidates[0].kpSubLord).toBeTruthy();
+    expect(res24.topCandidates[0].checks.length).toBeGreaterThanOrEqual(17);
     expect(res24.topCandidates[0].confidencePct).toBeGreaterThanOrEqual(res24.topCandidates[1].confidencePct);
 
     const res15 = run24HourQuestionnaireBtr(sampleInput, DEFAULT_SETTINGS, questionnaire, '15m');

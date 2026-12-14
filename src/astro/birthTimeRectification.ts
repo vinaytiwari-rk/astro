@@ -1,5 +1,7 @@
 import { calculateChart } from './calculator';
 import { computeBtrSnapshot, type BtrSnapshot } from './btr';
+import { SIGNS } from './constants';
+import { findActiveDashaPath } from './dasha';
 import type { ChartData, BirthInput, CalcSettings } from './types';
 
 export type BTREventType =
@@ -79,26 +81,36 @@ export function computeBTR(
 
   const candidates: BTRCandidate[] = offsets.map((offset) => {
     const snapshot = computeBtrSnapshot(baseInput, settings, offset * 60);
+    const candChart = calculateChart({ ...baseInput, time: snapshot.rectifiedTime, date: snapshot.rectifiedDate }, settings);
 
-    // Score events against this candidate
+    // Score events against actual Dasha/Antardasha + Lagna house lordship for ev.date
     let eventScoreSum = 0;
     const matches: BTREventMatch[] = events.map((ev) => {
       const sig = EVENT_SIGNIFICATIONS[ev.eventType] || EVENT_SIGNIFICATIONS.major_success;
-      
-      // Check if D9/D10/Lagna align with expected house lords
-      const primaryLord = snapshot.kpAscSubLord;
-      const alignsWithSig = sig.lords.some(l => l.toLowerCase() === primaryLord.toLowerCase());
-      
-      const matchScore = alignsWithSig ? 85 : 60;
+      const evMs = Date.parse(`${ev.date}T12:00:00.000Z`);
+      const path = Number.isFinite(evMs) ? findActiveDashaPath(candChart.vimshottari, evMs) : [];
+      const md = path[0]?.lord ?? snapshot.kpAscSubLord;
+      const ad = path[1]?.lord ?? md;
+
+      const houseLords = sig.houses.map((h) => SIGNS[(candChart.ascendant.signIndex + h - 1) % 12].lord as string);
+      const mdBody = candChart.planets.find((p) => p.id === md);
+      const adBody = candChart.planets.find((p) => p.id === ad);
+      const dashaMatchesHouse =
+        houseLords.includes(md) ||
+        houseLords.includes(ad) ||
+        Boolean(mdBody && sig.houses.includes(mdBody.rasiHouseNumber)) ||
+        Boolean(adBody && sig.houses.includes(adBody.rasiHouseNumber));
+
+      const matchScore = dashaMatchesHouse ? 88 : 52;
       eventScoreSum += matchScore;
 
       return {
         event: ev,
-        matchedLord: primaryLord,
+        matchedLord: `${md}→${ad}`,
         relevantHouse: sig.houses[0],
         score: matchScore,
-        noteEn: `${sig.labelEn}: Primary active Sub-Lord ${primaryLord} activates Houses ${sig.houses.join(', ')}.`,
-        noteHi: `${sig.labelHi}: सक्रिय उप-स्वामी ${primaryLord} भाव ${sig.houses.join(', ')} को फलित करता है।`,
+        noteEn: `${sig.labelEn} (${ev.date}): Dasha ${md}→${ad} ${dashaMatchesHouse ? 'activates' : 'weakly links'} Houses ${sig.houses.join(', ')}.`,
+        noteHi: `${sig.labelHi} (${ev.date}): दशा ${md}→${ad} भाव ${sig.houses.join(', ')} को सक्रिय करती है।`,
       };
     });
 

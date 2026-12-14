@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   run24HourQuestionnaireBtr,
   type BtrDatedEvent,
@@ -50,6 +50,35 @@ const DEFAULT_Q: NashtaJatakaQuestionnaire = {
   events: [],
 };
 
+function loadDiaryEventsForProfile(profileId: string): BtrDatedEvent[] {
+  try {
+    const raw = localStorage.getItem('av_actual_life_events_v1');
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Array<{ id?: string; profileId?: string; date?: string; category?: string; title?: string }>;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((e) => (!e.profileId || e.profileId === profileId) && typeof e.date === 'string' && /^\d{4}/.test(e.date))
+      .slice(0, 10)
+      .map((e, i) => {
+        const year = parseInt(e.date!.slice(0, 4), 10);
+        const month = parseInt(e.date!.slice(5, 7), 10) || undefined;
+        const cat = (e.category ?? '').toLowerCase();
+        const type: BtrDatedEventType = cat.includes('marri')
+          ? 'marriage'
+          : cat.includes('health') || cat.includes('accid')
+            ? 'accident_surgery'
+            : cat.includes('travel') || cat.includes('foreign')
+              ? 'foreign_travel'
+              : cat.includes('prop') || cat.includes('home')
+                ? 'property_purchase'
+                : 'job_change_or_promotion';
+        return { id: e.id || `diary-${i}`, type, year, month, note: e.title };
+      });
+  } catch {
+    return [];
+  }
+}
+
 export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
   chart,
   settings,
@@ -61,9 +90,20 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
   const [q, setQ] = useState<NashtaJatakaQuestionnaire>(DEFAULT_Q);
   const [newEvType, setNewEvType] = useState<BtrDatedEventType>('career_start');
   const [newEvYear, setNewEvYear] = useState<string>('2016');
+  const [newEvMonth, setNewEvMonth] = useState<string>('');
   const [result, setResult] = useState<NashtaJatakaResult | null>(null);
   const [appliedTime, setAppliedTime] = useState<string | null>(null);
   const [expandedIdx, setExpandedIdx] = useState<number | null>(0);
+
+  // Reset stale results when user switches chart profile, and auto-import diary events if present
+  useEffect(() => {
+    setResult(null);
+    setAppliedTime(null);
+    const diary = loadDiaryEventsForProfile(chart.input.id);
+    if (diary.length > 0) {
+      setQ((prev) => ({ ...prev, events: diary }));
+    }
+  }, [chart.input.id]);
 
   const toggleMole = (zone: MoleZone) => {
     setQ((prev) => ({
@@ -77,7 +117,8 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
   const addDatedEvent = () => {
     const yr = parseInt(newEvYear, 10);
     if (!yr || yr < 1920 || yr > 2100) return;
-    const ev: BtrDatedEvent = { id: `ev-${Date.now()}-${Math.random()}`, type: newEvType, year: yr };
+    const mo = newEvMonth ? Math.min(12, Math.max(1, parseInt(newEvMonth, 10) || 1)) : undefined;
+    const ev: BtrDatedEvent = { id: `ev-${Date.now()}-${Math.random()}`, type: newEvType, year: yr, month: mo };
     setQ((prev) => ({ ...prev, events: [...prev.events, ev] }));
   };
 
@@ -97,12 +138,12 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px' }}>
         <div>
           <h4 style={{ margin: 0, fontSize: '17px', color: 'var(--text)' }}>
-            {isHi ? 'तार्किक जन्म-समय शोधन (BTR — अज्ञात या संदिग्ध समय)' : 'Logical Birth-Time Rectification (Unknown or Approximate Time)'}
+            {isHi ? 'तार्किक जन्म-समय शोधन (BTR — अज्ञात या अनुमानित समय)' : 'Unified Logical Birth-Time Rectification (Unknown or Approximate Time)'}
           </h4>
           <p className="muted" style={{ margin: '4px 0 0', fontSize: '12.5px' }}>
             {isHi
-              ? 'कद, वजन, रंग, अनेक तिल/निशान, शिक्षा में रुकावट/असफलता, परिवार व जीवन की अनेक घटनाओं (दुर्घटना, अस्पताल, विवाह, नौकरी, मुकदमा) के आधार पर D-1, D-9, D-10, दशा व गोचर से सही समय निकालें।'
-              : 'Separated physical traits, multi-part moles/scars, education breaks/failures, family background, and unlimited dated life events scored against D-1, D-9, D-10, Vimshottari Dasha & Double Transit.'}
+              ? 'कद, वजन, रंग, अनेक तिल (भाव अनुसार), शिक्षा, संतान, तीर्थ, परिवार व अनेक तिथियुक्त घटनाओं के आधार पर D-1, D-3, D-7, D-9, D-10, D-24, विंशोत्तरी/चर दशा व गोचर से सटीक समय निकालें।'
+              : 'Evaluates height, frame, complexion, house-based moles/scars, education breaks, children, pilgrimage, family & unlimited dated events across D-1/D-3/D-7/D-9/D-10/D-24, Vimshottari + Chara Dasha & Double Transit.'}
           </p>
         </div>
 
@@ -144,18 +185,21 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
               <option value="dark">{isHi ? 'सांवला / गहरा (Dusky/Dark)' : 'Dusky / Dark'}</option>
             </select>
           </label>
+          <label style={{ display: 'grid', gap: '4px' }}>
+            <span>{isHi ? 'दिनचर्या (Daily Routine)' : 'Daily Routine'}</span>
+            <select className="input" value={q.sleepRoutine} onChange={(e) => setQ({ ...q, sleepRoutine: e.target.value as NashtaJatakaQuestionnaire['sleepRoutine'] })}>
+              <option value="balanced">Balanced</option>
+              <option value="early_bird">Early Riser</option>
+              <option value="night_owl">Night Owl</option>
+            </select>
+          </label>
         </div>
 
         <div style={{ fontSize: '12.5px' }}>
           <span style={{ display: 'block', marginBottom: '6px' }}>{isHi ? 'शरीर पर तिल / निशान / चोट के स्थान (एक से अधिक चुन सकते हैं):' : 'Moles, Scars or Birthmarks (select all that apply):'}</span>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
             {MOLE_OPTIONS.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                className={`btn btn-sm ${q.moleZones.includes(m.id) ? 'btn-primary' : 'btn-outline'}`}
-                onClick={() => toggleMole(m.id)}
-              >
+              <button key={m.id} type="button" className={`btn btn-sm ${q.moleZones.includes(m.id) ? 'btn-primary' : 'btn-outline'}`} onClick={() => toggleMole(m.id)}>
                 {isHi ? m.labelHi : m.labelEn}
               </button>
             ))}
@@ -165,19 +209,28 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
 
       {/* SECTION B: EDUCATION, HOBBIES & FAMILY */}
       <div className="card" style={{ padding: '14px', background: 'var(--bg-subtle)', display: 'grid', gap: '10px' }}>
-        <strong style={{ fontSize: '13.5px' }}>{isHi ? 'भाग 2: शिक्षा (रुकावट/असफलता सहित), रुचि, परिवार व जीवन स्थिति' : 'Part 2: Education (incl. Breaks/Failures), Hobbies, Family & Lifestyle'}</strong>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px', fontSize: '12.5px' }}>
+        <strong style={{ fontSize: '13.5px' }}>{isHi ? 'भाग 2: शिक्षा, रुचि, परिवार, संतान व जीवन स्थिति' : 'Part 2: Education, Hobbies, Family, Children & Lifestyle'}</strong>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '10px', fontSize: '12.5px' }}>
           <label style={{ display: 'grid', gap: '4px' }}>
-            <span>{isHi ? 'शिक्षा की स्थिति (Education Status)' : 'Education Outcome'}</span>
+            <span>{isHi ? 'शिक्षा की स्थिति' : 'Education Outcome'}</span>
             <select className="input" value={q.educationStatus} onChange={(e) => setQ({ ...q, educationStatus: e.target.value as NashtaJatakaQuestionnaire['educationStatus'] })}>
-              <option value="bachelor_completed">{isHi ? 'स्नातक पूर्ण (Completed)' : 'Bachelor / Degree Completed'}</option>
-              <option value="higher_completed">{isHi ? 'उच्च शिक्षा (Master/PhD)' : 'Higher Degree (Master/PhD)'}</option>
-              <option value="stopped_early">{isHi ? 'पढ़ाई बीच में छूटी (Stopped)' : 'Stopped / Discontinued Studies'}</option>
-              <option value="failed_or_restarted">{isHi ? 'असफलता / ब्रेक के बाद पुनः आरंभ' : 'Failed / Break & Restarted'}</option>
+              <option value="bachelor_completed">Bachelor / Degree Completed</option>
+              <option value="higher_completed">Higher Degree (Master/PhD)</option>
+              <option value="stopped_early">Stopped / Discontinued Studies</option>
+              <option value="failed_or_restarted">Failed / Break & Restarted</option>
             </select>
           </label>
           <label style={{ display: 'grid', gap: '4px' }}>
-            <span>{isHi ? 'व्यवसाय / नौकरी' : 'Profession Mode'}</span>
+            <span>{isHi ? 'शिक्षा विषय (D-24)' : 'Education Stream (D-24)'}</span>
+            <select className="input" value={q.educationStream} onChange={(e) => setQ({ ...q, educationStream: e.target.value as NashtaJatakaQuestionnaire['educationStream'] })}>
+              <option value="tech_science">Engineering / IT / Science</option>
+              <option value="commerce_finance">Commerce / Finance / MBA</option>
+              <option value="medical_bio">Medical / Biology / Pharma</option>
+              <option value="arts_law_humanities">Arts / Law / Humanities</option>
+            </select>
+          </label>
+          <label style={{ display: 'grid', gap: '4px' }}>
+            <span>{isHi ? 'व्यवसाय / नौकरी (D-10)' : 'Profession Mode (D-10)'}</span>
             <select className="input" value={q.professionMode} onChange={(e) => setQ({ ...q, professionMode: e.target.value as NashtaJatakaQuestionnaire['professionMode'] })}>
               <option value="job_service">Private / Corporate Job</option>
               <option value="business_self">Business / Self-Employed</option>
@@ -186,7 +239,7 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
             </select>
           </label>
           <label style={{ display: 'grid', gap: '4px' }}>
-            <span>{isHi ? 'रुचियाँ व शौक (Hobbies)' : 'Primary Hobbies & Likes'}</span>
+            <span>{isHi ? 'रुचियाँ व शौक' : 'Primary Hobbies & Likes'}</span>
             <select className="input" value={q.hobbyFocus} onChange={(e) => setQ({ ...q, hobbyFocus: e.target.value as NashtaJatakaQuestionnaire['hobbyFocus'] })}>
               <option value="tech_reading">Reading, Tech & Strategy</option>
               <option value="music_art">Music, Art, Cinema & Food</option>
@@ -214,7 +267,15 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
             </select>
           </label>
           <label style={{ display: 'grid', gap: '4px' }}>
-            <span>{isHi ? 'भाई-बहन' : 'Siblings'}</span>
+            <span>{isHi ? 'पैतृक बनाम मातृ पक्ष' : 'Paternal vs Maternal Support'}</span>
+            <select className="input" value={q.extendedFamilySupport} onChange={(e) => setQ({ ...q, extendedFamilySupport: e.target.value as NashtaJatakaQuestionnaire['extendedFamilySupport'] })}>
+              <option value="self_made">Self-Made</option>
+              <option value="paternal_strong">Strong Paternal Support</option>
+              <option value="maternal_strong">Strong Maternal Support</option>
+            </select>
+          </label>
+          <label style={{ display: 'grid', gap: '4px' }}>
+            <span>{isHi ? 'भाई-बहन (D-3)' : 'Siblings (D-3)'}</span>
             <select className="input" value={q.siblingsCount} onChange={(e) => setQ({ ...q, siblingsCount: e.target.value as NashtaJatakaQuestionnaire['siblingsCount'] })}>
               <option value="one_or_two">1–2 Siblings</option>
               <option value="three_plus">3+ Siblings</option>
@@ -222,11 +283,19 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
             </select>
           </label>
           <label style={{ display: 'grid', gap: '4px' }}>
-            <span>{isHi ? 'वैवाहिक स्थिति' : 'Marital Status'}</span>
+            <span>{isHi ? 'वैवाहिक स्थिति (D-9)' : 'Marital Status (D-9)'}</span>
             <select className="input" value={q.maritalStatus} onChange={(e) => setQ({ ...q, maritalStatus: e.target.value as NashtaJatakaQuestionnaire['maritalStatus'] })}>
               <option value="married">Married</option>
               <option value="unmarried">Unmarried</option>
               <option value="delayed_or_separated">Delayed / Friction</option>
+            </select>
+          </label>
+          <label style={{ display: 'grid', gap: '4px' }}>
+            <span>{isHi ? 'संतान (D-7)' : 'Children (D-7)'}</span>
+            <select className="input" value={q.childrenCount} onChange={(e) => setQ({ ...q, childrenCount: e.target.value as NashtaJatakaQuestionnaire['childrenCount'] })}>
+              <option value="one">1 Child</option>
+              <option value="two_plus">2+ Children</option>
+              <option value="none">None Yet</option>
             </select>
           </label>
           <label style={{ display: 'grid', gap: '4px' }}>
@@ -237,11 +306,18 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
             </select>
           </label>
           <label style={{ display: 'grid', gap: '4px' }}>
-            <span>{isHi ? 'विदेश यात्रा' : 'Foreign Travel'}</span>
+            <span>{isHi ? 'विदेश यात्रा व तीर्थ' : 'Foreign Travel'}</span>
             <select className="input" value={q.foreignTravel} onChange={(e) => setQ({ ...q, foreignTravel: e.target.value as NashtaJatakaQuestionnaire['foreignTravel'] })}>
               <option value="short_trips">Short Trips</option>
               <option value="settled_or_frequent">Settled / Frequent</option>
               <option value="none">None</option>
+            </select>
+          </label>
+          <label style={{ display: 'grid', gap: '4px' }}>
+            <span>{isHi ? 'तीर्थ यात्रा' : 'Pilgrimage'}</span>
+            <select className="input" value={q.pilgrimage} onChange={(e) => setQ({ ...q, pilgrimage: e.target.value as NashtaJatakaQuestionnaire['pilgrimage'] })}>
+              <option value="rare">Occasional / Rare</option>
+              <option value="frequent">Frequent / Deeply Drawn</option>
             </select>
           </label>
         </div>
@@ -250,7 +326,7 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
       {/* SECTION C: UNLIMITED DATED LIFE EVENTS */}
       <div className="card" style={{ padding: '14px', background: 'var(--bg-subtle)', display: 'grid', gap: '10px' }}>
         <strong style={{ fontSize: '13.5px' }}>
-          {isHi ? 'भाग 3: जीवन की प्रमुख तिथियाँ / घटनाएं जोड़ें (जितनी चाहें उतनी जोड़ें — दुर्घटना, विवाह, नौकरी, अस्पताल आदि)' : 'Part 3: Add Multiple Dated Life Events (Accidents, Jobs, Marriage, Hospital, Litigation, etc.)'}
+          {isHi ? 'भाग 3: जीवन की अनेक तिथियाँ / घटनाएं जोड़ें (वर्ष + माह वैकल्पिक)' : 'Part 3: Add Multiple Dated Life Events (Year + Optional Month)'}
         </strong>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
           <select className="input" style={{ width: 'auto' }} value={newEvType} onChange={(e) => setNewEvType(e.target.value as BtrDatedEventType)}>
@@ -268,7 +344,8 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
             <option value="litigation_court">Litigation / Court Case</option>
             <option value="parent_crisis">Parental Loss / Crisis</option>
           </select>
-          <input type="number" className="input" style={{ width: '100px' }} value={newEvYear} onChange={(e) => setNewEvYear(e.target.value)} placeholder="Year" />
+          <input type="number" className="input" style={{ width: '90px' }} value={newEvYear} onChange={(e) => setNewEvYear(e.target.value)} placeholder="Year" />
+          <input type="number" min={1} max={12} className="input" style={{ width: '90px' }} value={newEvMonth} onChange={(e) => setNewEvMonth(e.target.value)} placeholder="Mo (1-12)" />
           <button type="button" className="btn btn-outline btn-sm" onClick={addDatedEvent}>
             + {isHi ? 'घटना जोड़ें' : 'Add Event'}
           </button>
@@ -278,7 +355,7 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
             {q.events.map((ev) => (
               <span key={ev.id} className="badge badge-neutral" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 10px' }}>
-                <strong>{ev.type.replace(/_/g, ' ')} ({ev.year})</strong>
+                <strong>{ev.type.replace(/_/g, ' ')} ({ev.year}{ev.month ? `-${String(ev.month).padStart(2, '0')}` : ''})</strong>
                 <button type="button" onClick={() => removeDatedEvent(ev.id)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#dc2626', fontWeight: 700 }}>✕</button>
               </span>
             ))}
@@ -297,14 +374,14 @@ export const NashtaJatakaBtrPanel: React.FC<NashtaJatakaBtrPanelProps> = ({
       {result && (
         <div style={{ display: 'grid', gap: '10px' }}>
           <div className="muted" style={{ fontSize: '12.5px' }}>
-            {isHi ? `कुल ${result.candidatesScanned} कुंडलियां (D-1, D-9, D-10, दशा व गोचर) जांची गईं:` : `Scanned ${result.candidatesScanned} candidate charts (D-1, D-9, D-10, Dasha & Double Transit):`}
+            {isHi ? `कुल ${result.candidatesScanned} कुंडलियां (D-1 से D-24, विंशोत्तरी/चर दशा व गोचर) जांची गईं:` : `Scanned ${result.candidatesScanned} candidate charts (D-1 to D-24, Vimshottari + Chara Dasha & Transit):`}
           </div>
           {result.topCandidates.map((cand, idx) => (
             <div key={`${cand.time}-${idx}`} className="card" style={{ padding: '12px', border: idx === 0 ? '1.5px solid var(--accent)' : '1px solid var(--border)', display: 'grid', gap: '8px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                 <div>
                   <div style={{ fontSize: '15px', fontWeight: 800 }}>
-                    #{idx + 1} <span className="mono">{cand.time}</span> · {cand.d1Lagna} (D-9: {cand.d9Lagna}, D-10: {cand.d10Lagna})
+                    #{idx + 1} <span className="mono">{cand.time}</span> · {cand.d1Lagna} (D-9: {cand.d9Lagna}, D-10: {cand.d10Lagna}, KP Sub: {cand.kpSubLord})
                   </div>
                   <div className="muted" style={{ fontSize: '12px' }}>
                     {cand.pranapadaAligned ? 'Pranapada ✓ · ' : ''}{cand.kundaAligned ? 'Kunda ✓ · ' : ''}
