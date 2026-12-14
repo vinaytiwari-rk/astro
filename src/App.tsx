@@ -40,6 +40,7 @@ const OnlineJyotishToolsView = lazyWithRetry(() => import('./components/onlinejy
 const SadeSatiView = lazyWithRetry(() => import('./components/onlinejyotish/SadeSatiView'));
 const JaiminiView = lazyWithRetry(() => import('./components/onlinejyotish/JaiminiView').then(m => ({ default: m.JaiminiView })));
 const KPEnterpriseView = lazyWithRetry(() => import('./components/onlinejyotish/KPEnterpriseView').then(m => ({ default: m.KPEnterpriseView })));
+const ProJyotishEnterpriseView = lazyWithRetry(() => import('./components/onlinejyotish/ProJyotishEnterpriseView').then(m => ({ default: m.ProJyotishEnterpriseView })));
 const MedicalAstrologyView = lazyWithRetry(() => import('./components/onlinejyotish/MedicalAstrologyView').then(m => ({ default: m.MedicalAstrologyView })));
 const SynastryBTRView = lazyWithRetry(() => import('./components/onlinejyotish/SynastryBTRView').then(m => ({ default: m.SynastryBTRView })));
 const MuhurtaPrashnaView = lazyWithRetry(() => import('./components/onlinejyotish/MuhurtaPrashnaView').then(m => ({ default: m.MuhurtaPrashnaView })));
@@ -990,6 +991,12 @@ export function App({
               <KPEnterpriseView
                 chart={chart}
                 initialTab="fourfold"
+              />
+            )}
+
+            {currentView === 'pro-enterprise' && (
+              <ProJyotishEnterpriseView
+                chart={chart}
               />
             )}
 

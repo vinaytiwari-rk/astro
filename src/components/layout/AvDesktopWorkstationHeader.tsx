@@ -371,6 +371,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 {renderAccordionSection('calc_special', isHi ? 'जैमिनी व ताजिक प्रणालियाँ' : 'Jaimini & Tajika Systems', [
                   { label: isHi ? 'जैमिनी चर कारक व आरूढ़ पद' : 'Jaimini Chara Karakas & Arudha Padas', onClick: () => onNavigate('jaimini') },
                   { label: isHi ? 'वर्षफल एवं 50 ताजिक सहम' : 'Varshaphala & 50 Tajika Sahams', onClick: () => onNavigate('varshaphala') },
+                  { label: isHi ? 'प्रो एंटरप्राइज़ सूट (तिथि प्रवेश, विंशोपक, 10k+ शोध, RP)' : 'Pro Enterprise Suite (Tithi Pravesha, Vimshopaka, 10k Query, KP RP)', onClick: () => onNavigate('pro-enterprise') },
                 ])}
               </div>
             )}
@@ -393,6 +394,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: isHi ? 'विंशोत्तरी दशा (5-स्तरीय पदानुक्रम)' : 'Vimshottari Dasha 5-Tier Hierarchy', shortcut: 'F4', onClick: () => { onNavigate('workstation'); onSelectWorksheet('dashas'); } },
                   { label: isHi ? 'बृहत् दशा मैट्रिक्स (योगिनी, अष्टोत्तरी, चर, कालचक्र)' : 'Multi-Dasha Matrix (Yogini, Ashtottari, Chara, Kalachakra)', onClick: () => onNavigate('dashas') },
                   { label: isHi ? '81 महादशा-अंतर्दशा संयोजन' : '81 Condensed Dasha Matrix', onClick: () => onNavigate('dasha-matrix-81') },
+                  { label: isHi ? '8 सशर्त पाराशरी दशाएं व जैमिनी मूल दशा' : '8 Conditional Dashas & Jaimini Moola/Sudasa', onClick: () => onNavigate('pro-enterprise') },
                 ])}
 
                 {renderAccordionSection('dashas_rashi', isHi ? 'काल-निर्णय, दशा-गोचर व संक्रांति' : 'Timing & Transit Cycles', [
