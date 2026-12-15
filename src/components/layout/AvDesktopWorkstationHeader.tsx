@@ -423,6 +423,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 {renderAccordionSection('pred_oracle', isHi ? 'समेकित फलादेश व शोध' : 'Integrated Prediction & Research', [
                   { label: isHi ? 'समेकित जन्म कुंडली ओरेकल (23 क्षेत्र)' : 'Natal Chart Integrated Oracle (23 Domains)', shortcut: 'F9', highlight: true, onClick: () => { onNavigate('workstation'); onSelectWorksheet('oracle'); } },
                   { label: isHi ? 'प्रीमियम भविष्यवाणी सूट (8 VIP मॉड्यूल)' : 'Premium Predictive Suite (8 VIP Modules)', highlight: true, onClick: () => onNavigate('premium-predictive') },
+                  { label: isHi ? 'एंटरप्राइज़ 22-मॉड्यूल भविष्यवाणी केंद्र' : 'Enterprise 22-Module Predictors', highlight: true, onClick: () => onNavigate('pro-22-predictors') },
                   { label: isHi ? 'ग्रह संबंध व क्रॉस-वर्ग अन्वेषक' : 'Planetary Relationship & Cross-Varga Explorer', onClick: () => onNavigate('relationship-explorer') },
                   { label: isHi ? 'संयुक्त जीवन घटना फलादेश (कारण सहित)' : 'Combined Life Event Forecast (+ Why)', onClick: () => onNavigate('event-intelligence') },
                   { label: isHi ? 'जीवन घटना बनाम दशा-गोचर विश्लेषण' : 'Life Events & Historical Timing Review', onClick: () => onNavigate('timing-research-lab') },

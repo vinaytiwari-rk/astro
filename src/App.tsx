@@ -43,6 +43,7 @@ const KPEnterpriseView = lazyWithRetry(() => import('./components/onlinejyotish/
 const ProJyotishEnterpriseView = lazyWithRetry(() => import('./components/onlinejyotish/ProJyotishEnterpriseView').then(m => ({ default: m.ProJyotishEnterpriseView })));
 const PremiumPredictiveSuiteView = lazyWithRetry(() => import('./components/predictions/PremiumPredictiveSuiteView').then(m => ({ default: m.PremiumPredictiveSuiteView })));
 const ProgenyMuhurtaView = lazyWithRetry(() => import('./components/onlinejyotish/ProgenyMuhurtaView').then(m => ({ default: m.ProgenyMuhurtaView })));
+const Enterprise22PredictorsView = lazyWithRetry(() => import('./components/predictions/Enterprise22PredictorsView').then(m => ({ default: m.Enterprise22PredictorsView })));
 const MedicalAstrologyView = lazyWithRetry(() => import('./components/onlinejyotish/MedicalAstrologyView').then(m => ({ default: m.MedicalAstrologyView })));
 const SynastryBTRView = lazyWithRetry(() => import('./components/onlinejyotish/SynastryBTRView').then(m => ({ default: m.SynastryBTRView })));
 const MuhurtaPrashnaView = lazyWithRetry(() => import('./components/onlinejyotish/MuhurtaPrashnaView').then(m => ({ default: m.MuhurtaPrashnaView })));
@@ -567,7 +568,7 @@ export function App({
       'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
       'dasha-transit-lab', 'muhurta-research-centre', 'matching-research-lab',
       'kundli-comparison', 'calculation-audit',
-      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise', 'premium-predictive', 'progeny-muhurta',
+      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise', 'premium-predictive', 'progeny-muhurta', 'pro-22-predictors',
     ]);
     if (!validRenderedViews.has(target)) {
       target = 'home';
@@ -1010,6 +1011,14 @@ export function App({
 
             {currentView === 'progeny-muhurta' && (
               <ProgenyMuhurtaView
+                chart={chart}
+                profiles={profiles}
+                settings={settings}
+              />
+            )}
+
+            {currentView === 'pro-22-predictors' && (
+              <Enterprise22PredictorsView
                 chart={chart}
                 profiles={profiles}
                 settings={settings}

@@ -1,14 +1,15 @@
 {
-  "version": "2.10.5",
-  "buildCode": 46,
+  "version": "2.11.0",
+  "buildCode": 47,
   "minSupportedBuild": 1,
-  "releasedAt": "2026-12-14",
-  "title": "AV Astro Vibe v2.10.5",
+  "releasedAt": "2026-12-15",
+  "title": "AV Astro Vibe v2.11.0",
   "notes": [
+    "Enterprise 22 Predictors, Mobile Compatibility, Conception/Delivery Muhurta & Logical BTR",
     "Android release version updated and synchronized across web metadata and Gradle build configuration.",
     "APK release is being rebuilt from the latest main branch source.",
     "Existing features and user data are intended to be preserved; installation compatibility depends on the configured release signing key."
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.10.5/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.10.5"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.11.0/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.11.0"
 }

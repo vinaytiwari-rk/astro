@@ -284,6 +284,14 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       glow: 'rgba(190, 24, 93, 0.28)',
     },
     {
+      id: 'pro-22-predictors',
+      view: 'pro-22-predictors',
+      label: isHi ? '22 प्रो फलित' : '22 Pro Predictors',
+      icon: <Sparkles size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%)',
+      glow: 'rgba(29, 78, 216, 0.28)',
+    },
+    {
       id: 'remedies',
       view: 'holistic-remedies',
       label: mh.tools.remedies,
