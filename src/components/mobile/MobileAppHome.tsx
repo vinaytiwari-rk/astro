@@ -292,6 +292,14 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       glow: 'rgba(29, 78, 216, 0.28)',
     },
     {
+      id: 'premium-pro-suite-2',
+      view: 'premium-pro-suite-2',
+      label: isHi ? 'भृगु व प्रो सूट' : 'Bhrigu & Pro Suite',
+      icon: <Sparkles size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #047857 0%, #065f46 100%)',
+      glow: 'rgba(4, 120, 87, 0.28)',
+    },
+    {
       id: 'remedies',
       view: 'holistic-remedies',
       label: mh.tools.remedies,

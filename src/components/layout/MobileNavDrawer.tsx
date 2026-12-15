@@ -188,6 +188,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         { view: 'premium-predictive', labelEn: 'Premium Predictive Suite (8 VIP)', labelHi: 'प्रीमियम भविष्यवाणी सूट (8 VIP)', icon: <Sparkles size={15} /> },
         { view: 'progeny-muhurta', labelEn: 'Conception & Delivery Muhurta', labelHi: 'गर्भाधान व प्रसव मुहूर्त', icon: <Heart size={15} /> },
         { view: 'pro-22-predictors', labelEn: 'Enterprise 22 Predictors', labelHi: 'एंटरप्राइज़ 22 भविष्यवाणी', icon: <Sparkles size={15} /> },
+        { view: 'premium-pro-suite-2', labelEn: 'Bhrigu, Ephemeris, Western & .JHD', labelHi: 'भृगु, प्रस्तर, पाश्चात्य व .JHD', icon: <Sparkles size={15} /> },
         { view: 'numerology', labelEn: 'Vedic Numerology (Mulank/Bhagyank)', labelHi: 'अंकज्योतिष (मूलांक व लो-शू चक्र)', icon: <Compass size={15} /> },
       ],
     },
