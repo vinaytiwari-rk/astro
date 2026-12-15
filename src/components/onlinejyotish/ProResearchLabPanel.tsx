@@ -11,6 +11,7 @@ import { computeSkyDomeData } from '../../astro/skyDomeVisualizerEngine';
 import { computeTajika16YogasAndMudda } from '../../astro/tajika16YogasAndMudda';
 import type { ChartData, NineGrahaId } from '../../astro/types';
 import { computeUnifiedPrashnaWorkbench } from '../../astro/unifiedPrashnaWorkbench';
+import { formatDateDmy } from '../../astro/time';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 export type UltraProTab =
@@ -220,7 +221,7 @@ export const ProResearchLabPanel: React.FC<{ chart: ChartData }> = ({ chart }) =
               <tbody>
                 {savHeatmap.cells.slice(0, 48).map((c, idx) => (
                   <tr key={`${c.dateIso}-${c.planet}-${idx}`}>
-                    <td className="mono">{c.dateIso}</td>
+                    <td className="mono">{formatDateDmy(c.dateIso)}</td>
                     <td><strong>{c.planet}</strong></td>
                     <td>{c.signName}</td>
                     <td className="mono">{c.bavBindus}/8</td>
@@ -343,7 +344,7 @@ export const ProResearchLabPanel: React.FC<{ chart: ChartData }> = ({ chart }) =
               <tbody>
                 {muhurtaWindows.map((w, i) => (
                   <tr key={`${w.dateIso}-${w.startTimeLocal}-${i}`}>
-                    <td className="mono">{w.dateIso}</td>
+                    <td className="mono">{formatDateDmy(w.dateIso)}</td>
                     <td className="mono">{w.startTimeLocal}–{w.endTimeLocal}</td>
                     <td><strong>{w.score}/100</strong></td>
                     <td>{w.nakshatra}</td>

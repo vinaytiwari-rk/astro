@@ -11,6 +11,7 @@ import {
 } from '../../astro/workstationUtils';
 import { trPlanet, trPlanetShort, trSign, trSignShort, trVarga, type AppLanguage } from '../../i18n/translations';
 import { VedicChartSvg } from '../VedicChartSvg';
+import { DateDmyInput } from '../DateDmyInput';
 import { buildVargaBadges } from './AvChartPaneWidget';
 import {
   DossierSummaryWidget,
@@ -399,12 +400,12 @@ export const EphemerisWorksheet: React.FC<{
           {lang === 'hi' ? 'मासिक ग्रह पंचांग व ग्रह स्पष्ट सारणी (05:30 AM)' : 'Monthly Sidereal Ephemeris & Daily Panchanga (05:30 Local)'}
         </div>
         <div className="av-pane-actions">
-          <input
-            type="date"
-            aria-label="Ephemeris Start Date"
-            className="av-input-xs"
+          <DateDmyInput
+            ariaLabel="Ephemeris Start Date"
+            className="av-input-xs mono"
+            compact
             value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
+            onChange={setStartDate}
           />
           <select
             aria-label="Ephemeris Days"

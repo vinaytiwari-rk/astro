@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Award, Clock, Edit3, Layers, Plus, ShieldAlert, Trash2 } from 'lucide-react';
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
+import { DateDmyInput } from '../../components/DateDmyInput';
 import { COUNTRY_CHARTS_CATALOG } from '../geography/countryChartsCatalog';
 import {
   computeNationalVimshottariTimeline,
@@ -237,11 +238,11 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
 
           <label className="av-medini-field-inline">
             <span>{isHi ? 'दिनांक:' : 'Date:'}</span>
-            <input
-              type="date"
+            <DateDmyInput
               value={dateIso}
-              onChange={(e) => setDateIso(e.target.value)}
-              style={{ padding: '6px 8px', borderRadius: 8, border: '1px solid var(--border, #cbd5e1)' }}
+              onChange={setDateIso}
+              className="av-medini-input mono"
+              compact
             />
           </label>
 
@@ -261,7 +262,7 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
           <form onSubmit={handleSaveOath} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginTop: 10, padding: 10, borderRadius: 8, background: 'rgba(15,23,42,0.3)' }}>
             <input className="av-medini-input" required placeholder={isHi ? 'शीर्षक (जैसे संसद / शपथ)' : 'Title (Oath / Institution)'} value={formTitle} onChange={(e) => setFormTitle(e.target.value)} />
             <input className="av-medini-input" placeholder={isHi ? 'स्थान' : 'Location Name'} value={formLocation} onChange={(e) => setFormLocation(e.target.value)} />
-            <input className="av-medini-input" type="date" value={formDate} onChange={(e) => setFormDate(e.target.value)} />
+            <DateDmyInput className="av-medini-input mono" compact value={formDate} onChange={setFormDate} />
             <input className="av-medini-input" type="time" step="1" value={formTime} onChange={(e) => setFormTime(e.target.value)} />
             <input className="av-medini-input" placeholder="Lat (e.g. 28.61)" value={formLat} onChange={(e) => setFormLat(e.target.value)} />
             <input className="av-medini-input" placeholder="Lon (e.g. 77.21)" value={formLon} onChange={(e) => setFormLon(e.target.value)} />
@@ -467,20 +468,20 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
             </p>
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-            <input
-              type="date"
-              className="av-medini-input"
+            <DateDmyInput
+              className="av-medini-input mono"
+              compact
               value={transitDateIso}
-              onChange={(e) => setTransitDateIso(e.target.value)}
+              onChange={setTransitDateIso}
             />
             <button type="button" className="av-medini-pill" onClick={() => setTransitDateIso(new Date().toISOString().slice(0, 10))}>
               {isHi ? 'आज' : 'Today'}
             </button>
             <button type="button" className="av-medini-pill" onClick={() => setTransitDateIso('2026-12-05')}>
-              2026-12-05
+              05-12-2026
             </button>
             <button type="button" className="av-medini-pill" onClick={() => setTransitDateIso('2026-12-11')}>
-              2026-12-11
+              11-12-2026
             </button>
           </div>
         </div>

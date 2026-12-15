@@ -9,6 +9,8 @@ import {
 import type { BirthInput, CalcSettings, ChartData } from '../../astro/types';
 import { DEFAULT_SETTINGS } from '../../data/cities';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { formatDateDmy } from '../../astro/time';
+import { DateDmyInput } from '../DateDmyInput';
 
 interface ProgenyMuhurtaViewProps {
   chart: ChartData;
@@ -89,7 +91,7 @@ export const ProgenyMuhurtaView: React.FC<ProgenyMuhurtaViewProps> = ({
             <select className="input" value={motherId} onChange={(e) => setMotherId(e.target.value)}>
               <option value="none">{isHi ? '— शामिल न करें (Optional) —' : '— Not Selected —'}</option>
               {allProfiles.map((p) => (
-                <option key={p.id} value={p.id}>{p.name} ({p.date})</option>
+                <option key={p.id} value={p.id}>{p.name} ({formatDateDmy(p.date)})</option>
               ))}
             </select>
           </label>
@@ -98,13 +100,13 @@ export const ProgenyMuhurtaView: React.FC<ProgenyMuhurtaViewProps> = ({
             <select className="input" value={fatherId} onChange={(e) => setFatherId(e.target.value)}>
               <option value="none">{isHi ? '— शामिल न करें (Optional) —' : '— Not Selected —'}</option>
               {allProfiles.map((p) => (
-                <option key={p.id} value={p.id}>{p.name} ({p.date})</option>
+                <option key={p.id} value={p.id}>{p.name} ({formatDateDmy(p.date)})</option>
               ))}
             </select>
           </label>
           <label style={{ display: 'grid', gap: '4px' }}>
             <span>{isHi ? 'प्रारंभ तिथि (Start Date)' : 'Scan From Date'}</span>
-            <input type="date" className="input" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            <DateDmyInput className="input mono" value={startDate} onChange={setStartDate} />
           </label>
         </div>
 
@@ -165,7 +167,7 @@ export const ProgenyMuhurtaView: React.FC<ProgenyMuhurtaViewProps> = ({
               <tbody>
                 {conceptionReport.windows.map((w, idx) => (
                   <tr key={`${w.dateIso}-${w.startTimeLocal}-${idx}`}>
-                    <td className="mono"><strong>{w.dateIso}</strong> ({w.weekday.slice(0, 3)})</td>
+                    <td className="mono"><strong>{formatDateDmy(w.dateIso)}</strong> ({w.weekday.slice(0, 3)})</td>
                     <td className="mono">{w.startTimeLocal}–{w.endTimeLocal}</td>
                     <td>{w.nakshatra} · {w.tithiPaksha} T{w.tithiNumber}</td>
                     <td>{w.lagnaSign} / {w.d9Sign}</td>
@@ -215,7 +217,7 @@ export const ProgenyMuhurtaView: React.FC<ProgenyMuhurtaViewProps> = ({
               <tbody>
                 {deliveryReport.windows.map((w, idx) => (
                   <tr key={`${w.dateIso}-${w.startTimeLocal}-${idx}`}>
-                    <td className="mono"><strong>{w.dateIso}</strong> ({w.weekday.slice(0, 3)})</td>
+                    <td className="mono"><strong>{formatDateDmy(w.dateIso)}</strong> ({w.weekday.slice(0, 3)})</td>
                     <td className="mono">{w.startTimeLocal}–{w.endTimeLocal}</td>
                     <td><strong>{w.infantLagna}</strong></td>
                     <td>{w.infantMoonSign} · {w.infantNakshatra}</td>

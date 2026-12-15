@@ -16,6 +16,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { computeMediniEclipsesForYear, computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
+import { DateDmyInput } from '../../components/DateDmyInput';
 import { runMediniHistoricalBacktest } from '../events/mediniBacktestEngine';
 import {
   MEDINI_EVENT_CATEGORIES,
@@ -414,23 +415,21 @@ export const MediniHistoricalEventsView: React.FC<MediniHistoricalEventsViewProp
 
                 <label style={{ fontSize: '12px', fontWeight: 600 }}>
                   {isHi ? 'तिथि से (UTC)' : 'From Date (UTC)'}
-                  <input
-                    type="date"
-                    className="av-medini-input"
-                    style={{ width: '100%', marginTop: '4px' }}
+                  <DateDmyInput
+                    className="av-medini-input mono"
+                    compact
                     value={fromDate}
-                    onChange={(e) => setFromDate(e.target.value)}
+                    onChange={setFromDate}
                   />
                 </label>
 
                 <label style={{ fontSize: '12px', fontWeight: 600 }}>
                   {isHi ? 'तिथि तक (UTC)' : 'To Date (UTC)'}
-                  <input
-                    type="date"
-                    className="av-medini-input"
-                    style={{ width: '100%', marginTop: '4px' }}
+                  <DateDmyInput
+                    className="av-medini-input mono"
+                    compact
                     value={toDate}
-                    onChange={(e) => setToDate(e.target.value)}
+                    onChange={setToDate}
                   />
                 </label>
 

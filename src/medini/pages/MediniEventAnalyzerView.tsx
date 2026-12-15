@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Compass, Play, Sparkles } from 'lucide-react';
 import { VedicChartSvg, type ChartBadgeItem } from '../../components/VedicChartSvg';
+import { DateDmyInput } from '../../components/DateDmyInput';
 import { trPlanetShort } from '../../i18n/translations';
 import { MEDINI_COUNTRIES } from '../geography/globalGeographyCatalog';
 import {
@@ -173,13 +174,11 @@ export const MediniEventAnalyzerView: React.FC<MediniEventAnalyzerViewProps> = (
 
             <label style={{ fontSize: 12 }}>
               {isHi ? 'तिथि:' : 'Event Date:'}
-              <input
-                type="date"
-                className="av-medini-input"
-                style={{ width: '100%', marginTop: 4 }}
+              <DateDmyInput
+                className="av-medini-input mono"
+                compact
                 value={dateIso}
-                onChange={(e) => setDateIso(e.target.value)}
-                required
+                onChange={setDateIso}
               />
             </label>
 

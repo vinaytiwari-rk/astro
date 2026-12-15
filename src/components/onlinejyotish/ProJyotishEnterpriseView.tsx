@@ -23,6 +23,7 @@ import { NINE_GRAHAS, SIGNS } from '../../astro/constants';
 import { computeJaiminiProSuite } from '../../astro/jaiminiProSuite';
 import { computeKpRulingPlanetsTrigger } from '../../astro/kpRulingPlanetsTrigger';
 import { computeTithiPravesha, type TithiPraveshaMode } from '../../astro/tithiPravesha';
+import { formatDateDmy } from '../../astro/time';
 import type { ChartData, NineGrahaId } from '../../astro/types';
 import { computeVimshopakaAndVaisheshika } from '../../astro/vimshopakaVaisheshika';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -237,8 +238,8 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
                 {tpReport.tithiAshtottariDasha.map((d, i) => (
                   <tr key={`${d.lord}-${i}`}>
                     <td><strong>{d.lord}</strong></td>
-                    <td className="mono">{d.startIso}</td>
-                    <td className="mono">{d.endIso}</td>
+                    <td className="mono">{formatDateDmy(d.startIso)}</td>
+                    <td className="mono">{formatDateDmy(d.endIso)}</td>
                     <td className="mono">{d.days}</td>
                     <td>H{d.houseFromTpLagna}</td>
                     <td>{d.dignity}</td>
@@ -276,7 +277,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
                 </p>
                 {sys.currentMahadasha && (
                   <div style={{ fontSize: '12.5px', fontWeight: 700 }}>
-                    {isHi ? 'वर्तमान महादशा:' : 'Active Mahadasha:'} {sys.currentMahadasha.lord} ({sys.currentMahadasha.startIso} → {sys.currentMahadasha.endIso})
+                    {isHi ? 'वर्तमान महादशा:' : 'Active Mahadasha:'} {sys.currentMahadasha.lord} ({formatDateDmy(sys.currentMahadasha.startIso)} → {formatDateDmy(sys.currentMahadasha.endIso)})
                   </div>
                 )}
               </div>
@@ -329,8 +330,8 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
                       <tr key={`${m.lord}-${i}`}>
                         <td><strong>{m.lord}</strong></td>
                         <td className="mono">{m.years}</td>
-                        <td className="mono">{m.startIso}</td>
-                        <td className="mono">{m.endIso}</td>
+                        <td className="mono">{formatDateDmy(m.startIso)}</td>
+                        <td className="mono">{formatDateDmy(m.endIso)}</td>
                         <td>H{m.house}</td>
                       </tr>
                     ))
@@ -345,8 +346,8 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
                       <tr key={`${r.signName}-${i}`}>
                         <td><strong>{r.signName}</strong></td>
                         <td className="mono">{r.years}</td>
-                        <td className="mono">{r.startIso}</td>
-                        <td className="mono">{r.endIso}</td>
+                        <td className="mono">{formatDateDmy(r.startIso)}</td>
+                        <td className="mono">{formatDateDmy(r.endIso)}</td>
                         <td>{r.note}</td>
                       </tr>
                     ))}

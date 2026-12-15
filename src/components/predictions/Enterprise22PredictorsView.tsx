@@ -32,6 +32,7 @@ import {
 } from '../../astro/predictions/lifeDomainProPredictors';
 import type { BirthInput, CalcSettings, ChartData } from '../../astro/types';
 import { DEFAULT_SETTINGS } from '../../data/cities';
+import { formatDateDmy } from '../../astro/time';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 interface Enterprise22PredictorsViewProps {
@@ -157,7 +158,7 @@ export const Enterprise22PredictorsView: React.FC<Enterprise22PredictorsViewProp
                 <tbody>
                   {microTiming.map((m) => (
                     <tr key={m.dateIso}>
-                      <td className="mono">{m.dateIso}</td>
+                      <td className="mono">{formatDateDmy(m.dateIso)}</td>
                       <td>{m.sookshmaLord} / {m.pranaLord}</td>
                       <td>{m.kakshyaLord}</td>
                       <td><strong>{m.tier}</strong></td>
@@ -174,13 +175,13 @@ export const Enterprise22PredictorsView: React.FC<Enterprise22PredictorsViewProp
               <div>
                 <strong>Nadi Transit Hits:</strong>
                 <ul style={{ margin: '6px 0 0', paddingLeft: '18px' }}>
-                  {nadiHits.slice(0, 6).map((h, i) => <li key={i}>{h.dateIso}: {isHi ? h.eventHi : h.eventEn}</li>)}
+                  {nadiHits.slice(0, 6).map((h, i) => <li key={i}>{formatDateDmy(h.dateIso)}: {isHi ? h.eventHi : h.eventEn}</li>)}
                 </ul>
               </div>
               <div>
                 <strong>Eclipse Sensitive Hits:</strong>
                 <ul style={{ margin: '6px 0 0', paddingLeft: '18px' }}>
-                  {eclipseHits.slice(0, 6).map((e, i) => <li key={i}>{e.dateIso}: {isHi ? e.impactHi : e.impactEn}</li>)}
+                  {eclipseHits.slice(0, 6).map((e, i) => <li key={i}>{formatDateDmy(e.dateIso)}: {isHi ? e.impactHi : e.impactEn}</li>)}
                 </ul>
               </div>
             </div>
@@ -307,7 +308,7 @@ export const Enterprise22PredictorsView: React.FC<Enterprise22PredictorsViewProp
             <div><strong>20. Year-Ahead Solar+Lunar:</strong> {isHi ? solarLunar.executiveSummaryHi : solarLunar.executiveSummaryEn}</div>
             <div><strong>21. Relocation ({relocation.targetCity}):</strong> {isHi ? relocation.verdictHi : relocation.verdictEn}</div>
             <div><strong>22. Burnout Early Warning ({isHi ? burnout.riskLevelHi : burnout.riskLevel}):</strong> {isHi ? burnout.groundingRoutineHi : burnout.groundingRoutineEn}</div>
-            <div><strong>19. Top Exam/Visa Dates:</strong> {examWindows.slice(0, 5).map((e) => `${e.dateIso} (${e.score}%)`).join(' · ')}</div>
+            <div><strong>19. Top Exam/Visa Dates:</strong> {examWindows.slice(0, 5).map((e) => `${formatDateDmy(e.dateIso)} (${e.score}%)`).join(' · ')}</div>
           </section>
         </div>
       )}

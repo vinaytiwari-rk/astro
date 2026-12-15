@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Crown, Compass, Globe, Moon } from 'lucide-react';
 import { SIGNS } from '../../astro/constants';
 import { resolveUtcFromBirth } from '../../astro/time';
+import { DateDmyInput } from '../../components/DateDmyInput';
 import { computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
 import {
   COUNTRY_CLASSICAL_RULING_SIGNS,
@@ -267,8 +268,8 @@ export const MediniMundaneSynthesisPanel: React.FC<MediniMundaneSynthesisPanelPr
                 <input className="av-medini-input" style={{ display: 'block' }} value={rulerLabel} onChange={(e) => setRulerLabel(e.target.value)} />
               </label>
               <label style={{ fontSize: '12px' }}>
-                Birth Date (YYYY-MM-DD)
-                <input type="date" className="av-medini-input" style={{ display: 'block' }} value={rulerDate} onChange={(e) => setRulerDate(e.target.value)} />
+                Birth Date (DD-MM-YYYY)
+                <DateDmyInput className="av-medini-input mono" compact value={rulerDate} onChange={setRulerDate} />
               </label>
               <label style={{ fontSize: '12px' }}>
                 Birth Time (HH:MM:SS)

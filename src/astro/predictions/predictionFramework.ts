@@ -1,5 +1,6 @@
 import type { ChartData, DashaPeriod, NineGrahaId, SevenPlanetId } from '../types';
 import { SIGNS } from '../constants';
+import { formatDateDmy } from '../time';
 
 export type PredictionDomainId =
   | 'career' | 'marriage' | 'wealth' | 'education'
@@ -160,14 +161,14 @@ export function computePredictionFramework(chart: ChartData, atMs = Date.now()):
     const toneHi = tone === 'supportive' ? 'सहयोगी संकेत अपेक्षाकृत अधिक' : tone === 'strained' ? 'चुनौतीपूर्ण संकेत अपेक्षाकृत अधिक' : tone === 'mixed' ? 'मिले-जुले संकेत' : 'पर्याप्त संकेत उपलब्ध नहीं';
     const toneEn = tone === 'supportive' ? 'relatively more supportive indications' : tone === 'strained' ? 'relatively more challenging indications' : tone === 'mixed' ? 'mixed indications' : 'insufficient evidence';
     const timingHi = activePeriods.length
-      ? activePeriods.map((p) => `${p.lord} की ${periodLabel(p.level, true)} ${new Date(p.endMs).toLocaleDateString('hi-IN')} तक सक्रिय है`).join('; ') + '। यह पारंपरिक सक्रियता-संकेत है, घटना की गारंटी नहीं।'
+      ? activePeriods.map((p) => `${p.lord} की ${periodLabel(p.level, true)} ${formatDateDmy(p.endMs)} तक सक्रिय है`).join('; ') + '। यह पारंपरिक सक्रियता-संकेत है, घटना की गारंटी नहीं।'
       : nextPeriod
-        ? `अगली संबंधित अवधि ${nextPeriod.lord} की ${periodLabel(nextPeriod.level, true)} ${new Date(nextPeriod.startMs).toLocaleDateString('hi-IN')} से शुरू होती है। यह संभावित सक्रियता-संकेत है, निश्चित घटना का समय नहीं।`
+        ? `अगली संबंधित अवधि ${nextPeriod.lord} की ${periodLabel(nextPeriod.level, true)} ${formatDateDmy(nextPeriod.startMs)} से शुरू होती है। यह संभावित सक्रियता-संकेत है, निश्चित घटना का समय नहीं।`
         : 'उपलब्ध दशा डेटा में निकट अवधि का स्पष्ट संबंध नहीं मिला; इसलिए समय-सीमा नहीं दी जा रही है।';
     const timingEn = activePeriods.length
-      ? activePeriods.map((p) => `${p.lord} ${periodLabel(p.level, false)} is active until ${new Date(p.endMs).toLocaleDateString('en-IN')}`).join('; ') + '. This is a traditional activation indicator, not a guaranteed event.'
+      ? activePeriods.map((p) => `${p.lord} ${periodLabel(p.level, false)} is active until ${formatDateDmy(p.endMs)}`).join('; ') + '. This is a traditional activation indicator, not a guaranteed event.'
       : nextPeriod
-        ? `The next related period is ${nextPeriod.lord} ${periodLabel(nextPeriod.level, false)}, beginning ${new Date(nextPeriod.startMs).toLocaleDateString('en-IN')}. This is an activation indicator, not a promised event date.`
+        ? `The next related period is ${nextPeriod.lord} ${periodLabel(nextPeriod.level, false)}, beginning ${formatDateDmy(nextPeriod.startMs)}. This is an activation indicator, not a promised event date.`
         : 'The available dasha data does not show a clear near-term link, so no timing window is stated.';
     return {
       id, titleHi: config.titleHi, titleEn: config.titleEn,

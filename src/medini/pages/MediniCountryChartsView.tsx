@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Compass, Globe, Plus, Shield } from 'lucide-react';
 import { formatDateDmy } from '../../astro/time';
+import { DateDmyInput } from '../../components/DateDmyInput';
 import { computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
 import { INDIA_1947_TRANSIT_CONTACTS } from '../classical/slowPlanetCyclesCatalog';
 import { getCountryChartCandidates } from '../geography/countryChartsCatalog';
@@ -207,12 +208,11 @@ export const MediniCountryChartsView: React.FC<MediniCountryChartsViewProps> = (
               <option value="federation">Federation</option>
               <option value="reunification">Reunification</option>
             </select>
-            <input
-              type="date"
+            <DateDmyInput
               value={eventDateIso}
-              onChange={(e) => setEventDateIso(e.target.value)}
-              className="av-medini-input"
-              required
+              onChange={setEventDateIso}
+              className="av-medini-input mono"
+              compact
             />
             <input
               type="text"

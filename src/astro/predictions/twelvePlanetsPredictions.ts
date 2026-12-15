@@ -10,7 +10,7 @@ import {
   getTropicalSpeedDegPerDay,
 } from '../ephemeris';
 import { evaluateDignity, getDivisionalSignIndex } from '../vargas';
-import { normalizeDeg } from '../time';
+import { formatDateDmy, normalizeDeg } from '../time';
 import { trPlanet, trSign, trTerm, type AppLanguage } from '../../i18n/translations';
 import { getPropheticPlanetReading } from './propheticPlanetPredictor';
 
@@ -167,8 +167,8 @@ function dashaLevelName(level: number, hi: boolean): string {
   return hi ? 'उप-दशा' : 'sub-period';
 }
 
-function dashaDate(ms: number, hi: boolean): string {
-  return new Date(ms).toLocaleDateString(hi ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+function dashaDate(ms: number, _hi: boolean): string {
+  return formatDateDmy(ms);
 }
 
 export function computeTwelvePlanetsPredictions(chart: ChartData, atMs = Date.now()): TwelvePlanetsPredictionsReport {

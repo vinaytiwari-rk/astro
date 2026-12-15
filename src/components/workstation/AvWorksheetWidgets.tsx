@@ -24,6 +24,7 @@ import { computeVarshaphala } from '../../astro/varshaphala';
 import { computeTimeOfTransits, computeVarshaphala12MonthlyCharts } from '../../astro/workstationUtils';
 import { trPlanet, trPlanetShort, trSign, trSignShort, type AppLanguage } from '../../i18n/translations';
 import { VedicChartSvg } from '../VedicChartSvg';
+import { DateDmyInput } from '../DateDmyInput';
 import { AnimatedTransitWheel } from './AnimatedTransitWheel';
 import { AvRasiPane, AvVargaPane } from './AvChartPaneWidget';
 import { NativeFullDetailsSheet } from './NativeFullDetailsSheet';
@@ -637,12 +638,12 @@ export const GocharLiveWidget: React.FC<{ chart: ChartData; lang: AppLanguage }>
           </div>
           <button type="button" className="av-step-btn" onClick={() => stepDays(-30)}>-1M</button>
           <button type="button" className="av-step-btn" onClick={() => stepDays(-1)}>-1D</button>
-          <input
-            type="date"
-            aria-label="Transit Target Date"
-            className="av-input-xs"
+          <DateDmyInput
+            ariaLabel="Transit Target Date"
+            className="av-input-xs mono"
+            compact
             value={targetDate}
-            onChange={(e) => setTargetDate(e.target.value)}
+            onChange={setTargetDate}
           />
           <button type="button" className="av-step-btn" onClick={() => stepDays(1)}>+1D</button>
           <button type="button" className="av-step-btn" onClick={() => stepDays(30)}>+1M</button>

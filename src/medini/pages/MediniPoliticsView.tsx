@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Edit3, ExternalLink, Landmark, Plus, RefreshCw, Rss, Trash2, Users } from 'lucide-react';
 import { formatDateDmy } from '../../astro/time';
+import { DateDmyInput } from '../../components/DateDmyInput';
 import {
   BUILTIN_STATE_ASSEMBLY_CHARTS,
   deletePoliticalParty,
@@ -537,7 +538,7 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                 <option value="national">{isHi ? 'राष्ट्रीय' : 'National'}</option>
               </select>
               <input placeholder={isHi ? 'राज्य / क्षेत्र' : 'State / Region'} value={partyRegion} onChange={(e) => setPartyRegion(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
-              <input type="date" value={partyDate} onChange={(e) => setPartyDate(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <DateDmyInput value={partyDate} onChange={setPartyDate} className="av-medini-input mono" compact ariaLabel={isHi ? 'स्थापना तिथि' : 'Party Date'} />
               <div style={{ display: 'flex', gap: 6 }}>
                 <button type="submit" className="av-medini-btn" style={{ fontSize: 12 }}>{editingPartyId ? (isHi ? 'अपडेट करें' : 'Update') : (isHi ? 'सहेजें' : 'Save')}</button>
                 <button type="button" onClick={() => setShowPartyForm(false)} className="av-medini-btn" style={{ fontSize: 12 }}>{isHi ? 'रद्द' : 'Cancel'}</button>
@@ -683,10 +684,10 @@ export const MediniPoliticsView: React.FC<MediniPoliticsViewProps> = ({ settings
                   <option key={p.partyId} value={p.partyId}>{p.shortCode}</option>
                 ))}
               </select>
-              <input type="date" title={isHi ? 'जन्म तिथि' : 'Birth Date'} value={personBirthDate} onChange={(e) => setPersonBirthDate(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <DateDmyInput value={personBirthDate} onChange={setPersonBirthDate} className="av-medini-input mono" compact ariaLabel={isHi ? 'जन्म तिथि' : 'Birth Date'} />
               <input type="time" title={isHi ? 'जन्म समय (वैकल्पिक)' : 'Birth Time (Optional)'} value={personBirthTime} onChange={(e) => setPersonBirthTime(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
               <input placeholder={isHi ? 'जन्म स्थान' : 'Birth Place'} value={personBirthPlace} onChange={(e) => setPersonBirthPlace(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
-              <input type="date" title={isHi ? 'शपथ तिथि (वैकल्पिक)' : 'Oath Date (Optional)'} value={personOathDate} onChange={(e) => setPersonOathDate(e.target.value)} style={{ padding: 6, borderRadius: 6, fontSize: 12 }} />
+              <DateDmyInput value={personOathDate} onChange={setPersonOathDate} className="av-medini-input mono" compact ariaLabel={isHi ? 'शपथ तिथि (वैकल्पिक)' : 'Oath Date (Optional)'} />
               <div style={{ display: 'flex', gap: 6 }}>
                 <button type="submit" className="av-medini-btn" style={{ fontSize: 12 }}>{editingPersonId ? (isHi ? 'अपडेट करें' : 'Update') : (isHi ? 'सहेजें' : 'Save')}</button>
                 <button type="button" onClick={() => setShowPersonForm(false)} className="av-medini-btn" style={{ fontSize: 12 }}>{isHi ? 'रद्द' : 'Cancel'}</button>

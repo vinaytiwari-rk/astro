@@ -20,6 +20,8 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
+import { formatDateDmy } from '../../astro/time';
+import { DateDmyInput } from '../DateDmyInput';
 import {
   computeAuthenticCalculatorsSuite,
   computeBirthDateMatch,
@@ -295,7 +297,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                   </option>
                   {profiles.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} ({p.date})
+                      {p.name} ({formatDateDmy(p.date)})
                     </option>
                   ))}
                 </select>
@@ -317,11 +319,11 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 <label style={{ display: 'block', fontSize: '11px', color: '#475569', marginBottom: '3px' }}>
                   {isHi ? 'जन्म तिथि:' : 'Date of Birth:'}
                 </label>
-                <input
-                  type="date"
+                <DateDmyInput
                   value={p1Dob}
-                  onChange={(e) => setP1Dob(e.target.value)}
-                  style={{ width: '100%', padding: '6px 10px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                  onChange={setP1Dob}
+                  className="text-input mono"
+                  compact
                 />
               </div>
             </div>
@@ -351,7 +353,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                   </option>
                   {profiles.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} ({p.date})
+                      {p.name} ({formatDateDmy(p.date)})
                     </option>
                   ))}
                 </select>
@@ -373,11 +375,11 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 <label style={{ display: 'block', fontSize: '11px', color: '#475569', marginBottom: '3px' }}>
                   {isHi ? 'जन्म तिथि:' : 'Date of Birth:'}
                 </label>
-                <input
-                  type="date"
+                <DateDmyInput
                   value={p2Dob}
-                  onChange={(e) => setP2Dob(e.target.value)}
-                  style={{ width: '100%', padding: '6px 10px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                  onChange={setP2Dob}
+                  className="text-input mono"
+                  compact
                 />
               </div>
             </div>

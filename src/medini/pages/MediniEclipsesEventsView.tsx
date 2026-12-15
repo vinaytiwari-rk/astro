@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Compass, Sun } from 'lucide-react';
 import { formatDateDmy, getLocalTodayIso, resolveUtcFromBirth } from '../../astro/time';
+import { DateDmyInput } from '../../components/DateDmyInput';
 import {
   computeConjunctionsAndWarsForYear,
   computeMediniEclipsesForYear,
@@ -151,11 +152,11 @@ export const MediniEclipsesEventsView: React.FC<MediniEclipsesEventsViewProps> =
                 ? `ग्रह उदय व अस्त समय (${formatDateDmy(riseDateIso)} · ${country.capitalCity})`
                 : `Planetary Rise & Set Times (${formatDateDmy(riseDateIso)} · ${country.capitalCity})`}
             </strong>
-            <input
-              type="date"
+            <DateDmyInput
               value={riseDateIso}
-              onChange={(e) => setRiseDateIso(e.target.value)}
-              className="av-medini-input"
+              onChange={setRiseDateIso}
+              className="av-medini-input mono"
+              compact
             />
           </div>
           <div className="av-medini-status-grid">

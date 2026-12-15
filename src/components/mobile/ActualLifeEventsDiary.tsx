@@ -3,6 +3,7 @@ import { CalendarDays, Plus, Search, Pencil, Trash2, X, BookOpen, BriefcaseBusin
 import type { BirthInput } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import { DateDmyInput } from '../DateDmyInput';
 
 type EventCategory = 'career' | 'marriage' | 'family' | 'education' | 'finance' | 'property' | 'health' | 'travel' | 'spiritual' | 'other';
 type EventOutcome = 'positive' | 'neutral' | 'challenging';
@@ -147,7 +148,7 @@ export const ActualLifeEventsDiary: React.FC<Props> = ({ activeInput }) => {
           <button type="button" onClick={() => { setFormOpen(false); setEditingId(null); }} aria-label="Close" style={{ border: 0, background: 'transparent', color: 'var(--text-muted)' }}><X size={19} /></button>
         </div>
         <label style={{ display: 'grid', gap: 5, fontSize: 12, fontWeight: 650 }}>{isHi ? 'घटना की तारीख' : 'Event date'}
-          <input required type="date" max={localToday()} value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} style={fieldStyle} />
+          <DateDmyInput value={draft.date} onChange={(iso) => setDraft({ ...draft, date: iso })} ariaLabel={isHi ? 'घटना की तारीख (DD-MM-YYYY)' : 'Event date (DD-MM-YYYY)'} />
         </label>
         <label style={{ display: 'grid', gap: 5, fontSize: 12, fontWeight: 650 }}>{isHi ? 'घटना की श्रेणी' : 'Event category'}
           <select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value as EventCategory })} style={fieldStyle}>

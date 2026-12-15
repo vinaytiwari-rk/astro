@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { CloudRain, RefreshCw, ShieldAlert, Sprout, Upload } from 'lucide-react';
 import { evaluateWeatherAndAgricultureComparison } from '../comparison/mediniComparisonEngine';
+import { formatDateDmy } from '../../astro/time';
+import { DateDmyInput } from '../../components/DateDmyInput';
 import { MediniYearControl } from '../components/MediniYearControl';
 import {
   computeMediniMeteorologyReport,
@@ -254,15 +256,15 @@ export const MediniWeatherAgriComparisonView: React.FC<MediniWeatherAgriComparis
               <div className="av-medini-filter-row" style={{ marginTop: 6 }}>
                 <label className="av-medini-field-inline">
                   <span>{isHi ? 'शीत वर्षा तिथि:' : 'Winter Rain Date (Dec 12–Apr 30):'}</span>
-                  <input
-                    type="date"
+                  <DateDmyInput
                     value={winterDateIso}
-                    onChange={(e) => setWinterDateIso(e.target.value)}
-                    style={{ padding: '4px 8px', borderRadius: 6, border: '1px solid var(--border, #cbd5e1)' }}
+                    onChange={setWinterDateIso}
+                    className="av-medini-input mono"
+                    compact
                   />
                 </label>
                 <span style={{ fontSize: 12, fontWeight: 700, color: '#0f766e' }}>
-                  → Monsoon Echo: {winterMirror.monsoonEchoDateIso || '—'}
+                  → Monsoon Echo: {winterMirror.monsoonEchoDateIso ? formatDateDmy(winterMirror.monsoonEchoDateIso) : '—'}
                 </span>
               </div>
               <div style={{ fontSize: 11.5, marginTop: 6 }}>
