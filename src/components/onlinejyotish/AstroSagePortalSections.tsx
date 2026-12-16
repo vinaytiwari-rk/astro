@@ -16,7 +16,10 @@ import {
   Sun,
 } from 'lucide-react';
 import { getRollingAstroYearContext } from '../../astro/autoYearRollover';
+import { SIGNS } from '../../astro/constants';
 import { useLanguage } from '../../i18n/LanguageContext';
+
+const ZODIAC_GLYPHS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 
 interface AstroSagePortalSectionsProps {
   onNavigate: (view: string, sub?: string) => void;
@@ -92,6 +95,32 @@ export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = (
           </button>
         ))}
       </nav>
+
+      {/* 1.5 12-Zodiac Horoscope Grid (AstroSage Style, Auto-Rolling Year) */}
+      <section className="card av-as-directory">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+          <h3 className="av-as-dir-title" style={{ margin: 0, borderBottom: 0, paddingBottom: 0 }}>
+            {isHi ? `दैनिक व वार्षिक राशिफल (${yrLabel})` : `Horoscope & Rashifal (${yrLabel})`}
+          </h3>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => onNavigate('daily-rashifal')}>
+            {isHi ? 'सभी 12 राशियाँ देखें →' : 'View All 12 Signs →'}
+          </button>
+        </div>
+        <div className="av-as-rashi-grid">
+          {SIGNS.map((s, idx) => (
+            <button
+              key={s.index}
+              type="button"
+              className="av-as-rashi-card"
+              onClick={() => onNavigate('daily-rashifal')}
+            >
+              <span className="av-as-rashi-glyph" aria-hidden="true">{ZODIAC_GLYPHS[idx]}</span>
+              <strong>{isHi ? s.sanskrit : s.name}</strong>
+              <span className="muted" style={{ fontSize: '11px' }}>{isHi ? s.name : s.sanskrit}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* 2. Auto-Rolling Near-Year & Astronomical Transition Engine Card */}
       <section className="card av-rolling-year-card">

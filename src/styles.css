@@ -16755,3 +16755,46 @@ body,
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 14px;
 }
+.av-as-directory {
+  border-top: 3px solid #ea580c !important;
+}
+.av-as-rashi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  .av-as-rashi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .av-as-rashi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.av-as-rashi-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+.av-as-rashi-card:hover {
+  border-color: #ea580c;
+  background: var(--bg-card);
+  transform: translateY(-2px);
+}
+.av-as-rashi-glyph {
+  font-size: 22px;
+  line-height: 1.1;
+  color: #ea580c;
+}

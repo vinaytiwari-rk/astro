@@ -224,22 +224,8 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
 
   return (
     <div className="oj-portal-root">
-      {/* 1. Flagship Bento Command Center */}
+      {/* 1. AstroSage-Style Clean Category Bar, 12-Rashi Grid, Rolling Year & Directories */}
       <div className="oj-container" style={{ paddingTop: '14px' }}>
-        <FlagshipHomeDashboard
-          chart={chart}
-          activeInput={activeInput}
-          settings={settings}
-          onNavigate={onNavigate}
-          onOpenEditor={onOpenEditor}
-          onNewKundli={onNewKundli ?? onOpenEditor}
-          onOpenBooklet={onOpenBooklet}
-          onOpenCommandPalette={onOpenCommandPalette}
-        />
-      </div>
-
-      {/* 1.5 AstroSage-Style Clean Category Bar, Auto-Rolling Near-Year & Service Directories */}
-      <div className="oj-container" style={{ marginTop: '14px' }}>
         <AstroSagePortalSections onNavigate={onNavigate} />
       </div>
 
@@ -793,6 +779,18 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
         </div>
       </section>
 
-          </div>
+      <div className="oj-container" style={{ marginTop: '14px', paddingBottom: '20px' }}>
+        <FlagshipHomeDashboard
+          chart={chart}
+          activeInput={activeInput}
+          settings={settings}
+          onNavigate={onNavigate}
+          onOpenEditor={onOpenEditor}
+          onNewKundli={onNewKundli ?? onOpenEditor}
+          onOpenBooklet={onOpenBooklet}
+          onOpenCommandPalette={onOpenCommandPalette}
+        />
+      </div>
+    </div>
   );
 };
