@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, Home, Menu, Sparkles, TrendingUp } from 'lucide-react';
+import { Compass, Heart, Home, Menu, Sun } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 interface MobileBottomNavProps {
@@ -22,8 +22,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   const tabs = [
     { id: 'home', label: isHi ? 'होम' : 'Home', icon: <Home size={19} />, onClick: () => onNavigate('home') },
     { id: 'vedic-horoscope', label: isHi ? 'कुंडली' : 'Kundli', icon: <Compass size={19} />, onClick: () => onNavigate('vedic-horoscope') },
-    { id: 'predictions', label: isHi ? 'फलादेश' : 'Forecast', icon: <TrendingUp size={19} />, onClick: () => onNavigate('predictions') },
-    { id: 'pro-studio', label: isHi ? 'प्रो स्टूडियो' : 'Pro Studio', icon: <Sparkles size={19} />, onClick: () => onNavigate('pro-studio') },
+    { id: 'marriage-matching', label: isHi ? 'मिलान' : 'Match', icon: <Heart size={19} />, onClick: () => onNavigate('marriage-matching') },
+    { id: 'daily-panchanga', label: isHi ? 'पंचांग' : 'Panchang', icon: <Sun size={19} />, onClick: () => onNavigate('daily-panchanga') },
     { id: 'drawer', label: isHi ? 'मेनू' : 'Menu', icon: <Menu size={19} />, onClick: onOpenDrawer },
   ];
 

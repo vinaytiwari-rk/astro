@@ -1,15 +1,15 @@
 {
-  "version": "2.17.0",
-  "buildCode": 54,
+  "version": "2.17.1",
+  "buildCode": 55,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-16",
-  "title": "AV Astro Vibe v2.17.0",
+  "title": "AV Astro Vibe v2.17.1",
   "notes": [
+    "MobileBottomNav aligned to Home/Kundli/Match/Panchang/Menu",
     "AstroSage-Style Saffron Portal Top + 12-Rashi Grid + Auto-Rolling Year + Flagship Live Chart",
     "AstroSage-Style Clean Web/Mobile Portal & Auto-Rolling Near-Year Astronomical Engine",
-    "Full Flagship Rebuild: Pro Sidebar Rail, Mobile Bottom Nav, Bento Command Center & Luxury Theme",
-    "Fix black screen/theme key mismatch, Royal Midnight-Indigo & Alabaster Gold theme"
+    "Full Flagship Rebuild: Pro Sidebar Rail, Mobile Bottom Nav, Bento Command Center & Luxury Theme"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.17.0/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.17.0"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.17.1/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.17.1"
 }
