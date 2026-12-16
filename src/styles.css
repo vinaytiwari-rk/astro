@@ -1,71 +1,71 @@
 :root {
-  --bg: #fffdf8;
+  --bg: #f6f4ef;
   --bg-elevated: #ffffff;
   --bg-card: #ffffff;
-  --bg-subtle: #f9f4ec;
-  --bg-hover: #f1e6d4;
-  --border: #eddcc7;
-  --border-strong: #d8c3ad;
-  --text: #2a2521;
-  --text-muted: #6b635b;
-  --accent: #74461f;
-  --accent-soft: rgba(116, 70, 31, 0.1);
+  --bg-subtle: #eee9de;
+  --bg-hover: #e6dfd1;
+  --border: #e2dacb;
+  --border-strong: #c9bda6;
+  --text: #18181b;
+  --text-muted: #52525b;
+  --accent: #b45309;
+  --accent-soft: rgba(180, 83, 9, 0.11);
   --accent-ink: #ffffff;
-  --primary-maroon: #6e1c24;
-  --primary-maroon-hover: #52141a;
+  --primary-maroon: #7f1d1d;
+  --primary-maroon-hover: #5c1414;
   --good: #15803d;
   --good-soft: rgba(21, 128, 61, 0.12);
   --warn: #b45309;
   --warn-soft: rgba(180, 83, 9, 0.12);
   --bad: #b91c1c;
   --bad-soft: rgba(185, 28, 28, 0.11);
-  --indigo: #74461f;
-  --indigo-soft: rgba(116, 70, 31, 0.11);
-  --chart-line: #8e1b1b;
-  --chart-bg: #fffdf8;
-  --shadow: 0 2px 10px rgba(116, 70, 31, 0.08);
-  --radius: 8px;
+  --indigo: #4338ca;
+  --indigo-soft: rgba(67, 56, 202, 0.11);
+  --chart-line: #991b1b;
+  --chart-bg: #fffdf9;
+  --shadow: 0 4px 18px rgba(24, 24, 27, 0.06);
+  --radius: 10px;
 
-  /* Parashara Light Authentic Classical Parchment (Golden Sand) Defaults */
-  --pl-header-bg: linear-gradient(90deg, #3e1f0e 0%, #5c2e12 50%, #7c4018 100%);
+  /* Royal Midnight-Indigo & Imperial Gold Header */
+  --pl-header-bg: linear-gradient(135deg, #121629 0%, #1e2547 55%, #2b1d42 100%);
   --pl-header-text: #fef3c7;
-  --pl-accent-gold: #c59b27;
-  --pl-menu-bg: #fffdf9;
-  --pl-menu-border: #dfceb0;
-  --pl-menu-hover: rgba(197, 155, 39, 0.12);
-  --pl-menu-text: #2c1810;
-  --pl-chart-line: #8e1b1b;
-  --pl-chart-bg: #fcf8ef;
+  --pl-accent-gold: #eab308;
+  --pl-menu-bg: rgba(255, 255, 255, 0.96);
+  --pl-menu-border: rgba(201, 189, 166, 0.9);
+  --pl-menu-hover: rgba(180, 83, 9, 0.1);
+  --pl-menu-text: #18181b;
+  --pl-chart-line: #991b1b;
+  --pl-chart-bg: #fffdf9;
   --pl-card-bg: #ffffff;
-  --pl-border: #eddcc7;
-  --pl-bg: #fffdf8;
+  --pl-border: #e2dacb;
+  --pl-bg: #f6f4ef;
 }
 
-/* Parashara Palette 1: Golden Sand / Royal Parchment (Default Classical) */
+/* Parashara Palette 1: Royal Alabaster & Imperial Gold (Default) */
 [data-pl-palette='parchment'] {
-  --bg: #fbf7ee;
-  --bg-elevated: #fffefb;
-  --bg-card: #fffdfa;
-  --bg-subtle: #f4ecd9;
-  --bg-hover: #ede2c9;
-  --border: #dfd0b5;
-  --border-strong: #c8b390;
-  --text: #2c1b10;
-  --text-muted: #735943;
-  --accent: #874614;
-  --accent-soft: rgba(135, 70, 20, 0.12);
-  --primary-maroon: #7c1d1d;
-  --chart-line: #8e1b1b;
-  --chart-bg: #fcf8ef;
-  --pl-header-bg: linear-gradient(90deg, #3e1f0e 0%, #5c2e12 52%, #7c4018 100%);
+  --bg: #f6f4ef;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-subtle: #eee9de;
+  --bg-hover: #e6dfd1;
+  --border: #e2dacb;
+  --border-strong: #c9bda6;
+  --text: #18181b;
+  --text-muted: #52525b;
+  --accent: #b45309;
+  --accent-soft: rgba(180, 83, 9, 0.11);
+  --primary-maroon: #7f1d1d;
+  --chart-line: #991b1b;
+  --chart-bg: #fffdf9;
+  --pl-header-bg: linear-gradient(135deg, #121629 0%, #1e2547 55%, #2b1d42 100%);
   --pl-header-text: #fef3c7;
-  --pl-accent-gold: #c59b27;
-  --pl-menu-bg: #fffefb;
-  --pl-menu-border: #c59b27;
-  --pl-menu-hover: rgba(197, 155, 39, 0.14);
-  --pl-menu-text: #2c1b10;
-  --pl-chart-line: #8e1b1b;
-  --pl-chart-bg: #fcf8ef;
+  --pl-accent-gold: #eab308;
+  --pl-menu-bg: rgba(255, 255, 255, 0.96);
+  --pl-menu-border: #eab308;
+  --pl-menu-hover: rgba(180, 83, 9, 0.1);
+  --pl-menu-text: #18181b;
+  --pl-chart-line: #991b1b;
+  --pl-chart-bg: #fffdf9;
 }
 
 /* Parashara Palette 2: Royal Indigo & Gold */

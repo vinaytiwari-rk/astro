@@ -1,15 +1,15 @@
 {
-  "version": "2.14.0",
-  "buildCode": 50,
+  "version": "2.14.1",
+  "buildCode": 51,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-16",
-  "title": "AV Astro Vibe v2.14.0",
+  "title": "AV Astro Vibe v2.14.1",
   "notes": [
+    "Fix black screen/theme key mismatch, Royal Midnight-Indigo & Alabaster Gold theme",
     "Anti-Flash Theme Fix, Global Visual Polish, Desktop Simple/Pro Toggle & Home Hero Summary Card",
     "Premium UI Primitives, Dark-Theme Token Cleanup, Unified Pro Studio, Simple/Pro Mode & 44px Mobile Touch Targets",
-    "Bhrigu BCP/BSP, Prastara & Pinda, Graphic Ephemeris, Western/Hellenistic Pro, Ayanamsa Lab, Ayurvedic Prakriti & JHD/ICS/PDF Studio",
-    "Enterprise 22 Predictors, Mobile Compatibility, Conception/Delivery Muhurta & Logical BTR"
+    "Bhrigu BCP/BSP, Prastara & Pinda, Graphic Ephemeris, Western/Hellenistic Pro, Ayanamsa Lab, Ayurvedic Prakriti & JHD/ICS/PDF Studio"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.14.0/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.14.0"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.14.1/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.14.1"
 }

@@ -65,13 +65,26 @@ export const ParasharaThemeProvider: React.FC<{
     try {
       const saved = localStorage.getItem('av_parashara_palette') as ParasharaPaletteId | null;
       if (saved && PARASHARA_PALETTES.some((p) => p.id === saved)) {
-        return saved;
+        const meta = PARASHARA_PALETTES.find((p) => p.id === saved);
+        if (meta && meta.isDark === (theme === 'dark')) {
+          return saved;
+        }
       }
     } catch {
       // ignore
     }
-    return theme === 'dark' ? 'obsidian' : 'parchment';
+    return theme === 'dark' ? 'indigo' : 'parchment';
   });
+
+  useEffect(() => {
+    if (parentCtx) return;
+    const meta = PARASHARA_PALETTES.find((p) => p.id === palette);
+    if (theme === 'dark' && !meta?.isDark) {
+      setPaletteState('indigo');
+    } else if (theme === 'light' && meta?.isDark) {
+      setPaletteState('parchment');
+    }
+  }, [theme, palette, parentCtx]);
 
   const setPalette = (p: ParasharaPaletteId) => {
     setPaletteState(p);
