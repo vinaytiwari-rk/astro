@@ -163,16 +163,18 @@ export const MEDINI_MENUS: MediniNavItem[] = [
 ];
 
 export interface MediniAppProps {
+  embedded?: boolean;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onSwitchMode: (target: 'personal' | 'vastu' | 'selector') => void;
 }
 
 /**
- * Independent AV Medini – World Astrology Application (Phase 3 Foundation).
- * Completely isolated from Personal Astrology menus, state, and profiles.
+ * Unified AV Medini – World Astrology Module.
+ * Renders standalone header in tests/isolated mode, or slim embedded bar inside the unified shell.
  */
 export const MediniApp: React.FC<MediniAppProps> = ({
+  embedded = false,
   theme,
   onToggleTheme,
   onSwitchMode,
@@ -267,119 +269,167 @@ export const MediniApp: React.FC<MediniAppProps> = ({
   const currentItem = MEDINI_MENUS.find((m) => m.id === activeMenu) || MEDINI_MENUS[0];
 
   return (
-    <div className="av-medini-shell">
-      {/* Independent AV Medini Header */}
-      <header className="av-medini-header">
-        <div className="av-medini-brand-block">
-          <button
-            type="button"
-            className="av-medini-mobile-menu-btn"
-            onClick={() => setMobileNavOpen((prev) => !prev)}
-            aria-label={isHi ? 'मेदिनी मेनू खोलें' : 'Toggle Medini Menu'}
-            aria-expanded={mobileNavOpen}
-          >
-            {mobileNavOpen ? <X size={16} /> : <Menu size={16} />}
-            <span>{isHi ? 'मेनू' : 'Menu'}</span>
-          </button>
-          <button
-            type="button"
-            className="av-medini-logo"
-            onClick={() => {
-              setActiveMenu('world-dashboard');
-              setMobileNavOpen(false);
-            }}
-            title={isHi ? 'मेदिनी होम (वर्ल्ड डैशबोर्ड)' : 'Medini Home (World Dashboard)'}
-            aria-label={isHi ? 'मेदिनी होम' : 'Medini Home'}
-            style={{ border: 'none', color: 'inherit', cursor: 'pointer' }}
-          >
-            <Globe size={20} />
-          </button>
-          <div>
-            <div className="av-medini-title">AV MEDINI – WORLD ASTROLOGY</div>
-            <div className="av-medini-subtitle">
+    <div className={`av-medini-shell ${embedded ? 'is-embedded' : ''}`}>
+      {embedded ? (
+        <div className="av-medini-embedded-bar">
+          <div className="av-medini-brand-block">
+            <button
+              type="button"
+              className="av-medini-mobile-menu-btn"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-label={isHi ? 'मेदिनी मेनू खोलें' : 'Toggle Medini Menu'}
+              aria-expanded={mobileNavOpen}
+            >
+              {mobileNavOpen ? <X size={16} /> : <Menu size={16} />}
+              <span>{isHi ? 'विभाग' : 'Depts'}</span>
+            </button>
+            <span className="av-medini-emb-badge"><Globe size={15} /> AV MEDINI</span>
+            <span className="av-medini-emb-desc">
               {isHi
-                ? 'मेदिनी ज्योतिष · भारत व विश्व का समग्र अध्ययन'
-                : 'Mundane Astrology · India & World · Classical + Historical + Scientific Comparison'}
-            </div>
+                ? 'विश्व व भारत मेदिनी ज्योतिष · संहिता, संक्रांति व लाइव घटना विश्लेषण'
+                : 'World & India Mundane Astrology · Classical Samhita, Ingress Charts & Live Events'}
+            </span>
+          </div>
+          <div className="av-medini-header-actions">
+            <button
+              type="button"
+              className="av-medini-emb-btn"
+              onClick={() => setActiveMenu('world-dashboard')}
+            >
+              <Home size={13} />
+              <span>{isHi ? 'वर्ल्ड डैशबोर्ड' : 'World Radar'}</span>
+            </button>
+            <button
+              type="button"
+              className="av-medini-emb-btn"
+              onClick={() => void printMediniPublicationReport(`AV Medini — ${currentItem.labelEn}`)}
+            >
+              <Printer size={13} />
+              <span>{isHi ? 'प्रिंट / PDF' : 'Print / PDF'}</span>
+            </button>
+            <button
+              type="button"
+              className="av-medini-emb-btn"
+              onClick={() => runUpdateCheck(true)}
+            >
+              <Download size={13} />
+              <span>{isHi ? 'अपडेट' : 'Update'}</span>
+            </button>
           </div>
         </div>
+      ) : (
+        <header className="av-medini-header">
+          <div className="av-medini-brand-block">
+            <button
+              type="button"
+              className="av-medini-mobile-menu-btn"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-label={isHi ? 'मेदिनी मेनू खोलें' : 'Toggle Medini Menu'}
+              aria-expanded={mobileNavOpen}
+            >
+              {mobileNavOpen ? <X size={16} /> : <Menu size={16} />}
+              <span>{isHi ? 'मेनू' : 'Menu'}</span>
+            </button>
+            <button
+              type="button"
+              className="av-medini-logo"
+              onClick={() => {
+                setActiveMenu('world-dashboard');
+                setMobileNavOpen(false);
+              }}
+              title={isHi ? 'मेदिनी होम (वर्ल्ड डैशबोर्ड)' : 'Medini Home (World Dashboard)'}
+              aria-label={isHi ? 'मेदिनी होम' : 'Medini Home'}
+              style={{ border: 'none', color: 'inherit', cursor: 'pointer' }}
+            >
+              <Globe size={20} />
+            </button>
+            <div>
+              <div className="av-medini-title">AV MEDINI – WORLD ASTROLOGY</div>
+              <div className="av-medini-subtitle">
+                {isHi
+                  ? 'मेदिनी ज्योतिष · भारत व विश्व का समग्र अध्ययन'
+                  : 'Mundane Astrology · India & World · Classical + Historical + Scientific Comparison'}
+              </div>
+            </div>
+          </div>
 
-        <div className="av-medini-header-actions">
-          <button
-            type="button"
-            className={`av-medini-btn-secondary av-medini-home-btn ${activeMenu === 'world-dashboard' ? 'is-active' : ''}`}
-            onClick={() => {
-              setActiveMenu('world-dashboard');
-              setMobileNavOpen(false);
-            }}
-            title={isHi ? 'मेदिनी होम स्क्रीन (वर्ल्ड डैशबोर्ड)' : 'Medini Home Screen (World Dashboard)'}
-          >
-            <Home size={15} />
-            <span>{isHi ? 'होम' : 'Home'}</span>
-          </button>
+          <div className="av-medini-header-actions">
+            <button
+              type="button"
+              className={`av-medini-btn-secondary av-medini-home-btn ${activeMenu === 'world-dashboard' ? 'is-active' : ''}`}
+              onClick={() => {
+                setActiveMenu('world-dashboard');
+                setMobileNavOpen(false);
+              }}
+              title={isHi ? 'मेदिनी होम स्क्रीन (वर्ल्ड डैशबोर्ड)' : 'Medini Home Screen (World Dashboard)'}
+            >
+              <Home size={15} />
+              <span>{isHi ? 'होम' : 'Home'}</span>
+            </button>
 
-          <button
-            type="button"
-            className="av-medini-btn-secondary"
-            onClick={() => onSwitchMode('personal')}
-          >
-            <Home size={14} />
-            <span>{isHi ? 'व्यक्तिगत कुंडली' : 'Personal Kundli'}</span>
-          </button>
+            <button
+              type="button"
+              className="av-medini-btn-secondary"
+              onClick={() => onSwitchMode('personal')}
+            >
+              <Home size={14} />
+              <span>{isHi ? 'व्यक्तिगत कुंडली' : 'Personal Kundli'}</span>
+            </button>
 
-          <button
-            type="button"
-            className="av-medini-btn-secondary"
-            onClick={() => onSwitchMode('vastu')}
-            title={isHi ? 'वास्तु शास्त्र खोलें' : 'Open Vastu Shastra'}
-          >
-            <Compass size={14} />
-            <span>{isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra'}</span>
-          </button>
+            <button
+              type="button"
+              className="av-medini-btn-secondary"
+              onClick={() => onSwitchMode('vastu')}
+              title={isHi ? 'वास्तु शास्त्र खोलें' : 'Open Vastu Shastra'}
+            >
+              <Compass size={14} />
+              <span>{isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra'}</span>
+            </button>
 
-          <button
-            type="button"
-            className="av-medini-btn-secondary"
-            onClick={() => void printMediniPublicationReport(`AV Medini — ${currentItem.labelEn}`)}
-            title={isHi ? 'वर्तमान अनुभाग प्रिंट / PDF सहेजें' : 'Print / Save PDF of Active View'}
-          >
-            <Printer size={14} />
-            <span>{isHi ? 'प्रिंट / PDF' : 'Print / PDF'}</span>
-          </button>
+            <button
+              type="button"
+              className="av-medini-btn-secondary"
+              onClick={() => void printMediniPublicationReport(`AV Medini — ${currentItem.labelEn}`)}
+              title={isHi ? 'वर्तमान अनुभाग प्रिंट / PDF सहेजें' : 'Print / Save PDF of Active View'}
+            >
+              <Printer size={14} />
+              <span>{isHi ? 'प्रिंट / PDF' : 'Print / PDF'}</span>
+            </button>
 
-          <button
-            type="button"
-            className="av-medini-btn-secondary"
-            onClick={() => runUpdateCheck(true)}
-            title={isHi ? 'ऐप अपडेट जांचें' : 'Check for App Updates'}
-          >
-            <Download size={14} />
-            <span>{isHi ? 'अपडेट' : 'Update'}</span>
-          </button>
+            <button
+              type="button"
+              className="av-medini-btn-secondary"
+              onClick={() => runUpdateCheck(true)}
+              title={isHi ? 'ऐप अपडेट जांचें' : 'Check for App Updates'}
+            >
+              <Download size={14} />
+              <span>{isHi ? 'अपडेट' : 'Update'}</span>
+            </button>
 
-          <select
-            aria-label="Medini Language"
-            className="av-medini-select"
-            value={lang}
-            onChange={(e) => setLang(e.target.value as AppLanguage)}
-          >
-            {Object.entries(LANGUAGE_LABELS).map(([code, label]) => (
-              <option key={code} value={code}>
-                {label}
-              </option>
-            ))}
-          </select>
+            <select
+              aria-label="Medini Language"
+              className="av-medini-select"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as AppLanguage)}
+            >
+              {Object.entries(LANGUAGE_LABELS).map(([code, label]) => (
+                <option key={code} value={code}>
+                  {label}
+                </option>
+              ))}
+            </select>
 
-          <button
-            type="button"
-            className="av-medini-icon-btn"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-          >
-            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-          </button>
-        </div>
-      </header>
+            <button
+              type="button"
+              className="av-medini-icon-btn"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            >
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+          </div>
+        </header>
+      )}
 
       {/* Body Layout: 7-Department Intelligence & Astrology Navigation + Active Canvas */}
       <div className="av-medini-body">
@@ -436,7 +486,7 @@ export const MediniApp: React.FC<MediniAppProps> = ({
           </div>
         </nav>
 
-        <main className="av-medini-main" role="main">
+        <section className="av-medini-main" aria-label="AV Medini Workspace">
           {/* AstroFusion-style 5-Tab Core Navigation Bar */}
           <div
             style={{
@@ -676,7 +726,7 @@ export const MediniApp: React.FC<MediniAppProps> = ({
               isHi={isHi}
             />
           )}
-        </main>
+        </section>
       </div>
 
       <AppUpdateModal

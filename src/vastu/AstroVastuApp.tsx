@@ -209,9 +209,37 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
   };
 
   return (
-    <div className="av-medini-shell" data-theme={theme}>
-      {/* Top Bar */}
-      {!embedded && (
+    <div className="av-vastu-studio" data-theme={theme}>
+      {/* Top Bar (Standalone Mode) vs Embedded Studio Banner */}
+      {embedded ? (
+        <div className="av-vastu-hero-strip">
+          <div className="av-vastu-hero-inner">
+            <div className="av-vastu-hero-left">
+              <div className="av-vastu-hero-icon"><Compass size={22} /></div>
+              <div>
+                <h1 className="av-vastu-hero-title">
+                  {isHi ? 'एस्ट्रो वास्तु शास्त्र स्टूडियो' : 'Astro Vastu Shastra Studio'}
+                </h1>
+                <p className="av-vastu-hero-sub">
+                  {isHi
+                    ? '16-ज़ोन वास्तु चक्र · कुंडली समन्वित गृह व व्यवसाय परीक्षण · 78 टैरो व 34 वास्तु संहिताएँ'
+                    : '16-Zone Vastu Chakra · Birth-Chart Linked Property & Vedha Audit · 78 Tarot & 34 Guides'}
+                </p>
+              </div>
+            </div>
+            <div className="av-vastu-hero-badges">
+              <span className="av-vastu-stat-pill">
+                <strong>{isHi ? 'सक्रिय कुंडली:' : 'Linked Chart:'}</strong>{' '}
+                {activeChart.input?.name || 'Native'} ({activeChart.ascendant.signName})
+              </span>
+              <span className="av-vastu-stat-pill is-score">
+                <strong>{isHi ? 'वास्तु स्कोर:' : 'Harmony Score:'}</strong>{' '}
+                {audit.score}/100 ({audit.grade})
+              </span>
+            </div>
+          </div>
+        </div>
+      ) : (
         <header className="av-medini-topbar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <Compass size={20} />
@@ -248,64 +276,64 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
         </header>
       )}
 
-      <div style={{ padding: '12px 16px', maxWidth: 1280, margin: '0 auto' }}>
-        {/* Navigation Tabs */}
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+      <div className="av-vastu-container">
+        {/* Clean Segmented Studio Tabs */}
+        <div className="av-vastu-tabbar" role="tablist" aria-label="Vastu Studio Tabs">
           <button
             type="button"
-            className={activeTab === 'chakra' ? 'av-medini-btn-primary' : 'av-medini-pill'}
+            className={`av-vastu-tab ${activeTab === 'chakra' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('chakra')}
           >
-            <Compass size={14} />
-            <span>{isHi ? 'वास्तु चक्र व कुंडली ऑडिट' : 'Vastu Chakra & Astro-Vastu Audit'}</span>
+            <Compass size={15} />
+            <span>{isHi ? 'वास्तु चक्र व कुंडली ऑडिट' : 'Vastu Chakra & Audit'}</span>
           </button>
           <button
             type="button"
-            className={activeTab === 'reference' ? 'av-medini-btn-primary' : 'av-medini-pill'}
+            className={`av-vastu-tab ${activeTab === 'reference' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('reference')}
           >
-            <Grid size={14} />
-            <span>{isHi ? 'दिशा कम्पास, रूम चार्ट व मंडल' : 'Facing Compass, Cheat Sheet & Mandalas'}</span>
+            <Grid size={15} />
+            <span>{isHi ? 'दिशा कम्पास व मंडल' : 'Compass & Mandalas'}</span>
           </button>
           <button
             type="button"
-            className={activeTab === 'tarot' ? 'av-medini-btn-primary' : 'av-medini-pill'}
+            className={`av-vastu-tab ${activeTab === 'tarot' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('tarot')}
           >
-            <Sparkles size={14} />
-            <span>{isHi ? 'एस्ट्रो-टैरो कार्ड्स (78)' : 'Astro-Tarot Cards (78)'}</span>
+            <Sparkles size={15} />
+            <span>{isHi ? 'एस्ट्रो-टैरो (78)' : 'Astro-Tarot (78)'}</span>
           </button>
           <button
             type="button"
-            className={activeTab === 'residential' ? 'av-medini-btn-primary' : 'av-medini-pill'}
+            className={`av-vastu-tab ${activeTab === 'residential' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('residential')}
           >
-            <Home size={14} />
-            <span>{isHi ? 'आवासीय वास्तु (8)' : 'Vastu for Residential (8)'}</span>
+            <Home size={15} />
+            <span>{isHi ? 'आवासीय (8)' : 'Residential (8)'}</span>
           </button>
           <button
             type="button"
-            className={activeTab === 'commercial' ? 'av-medini-btn-primary' : 'av-medini-pill'}
+            className={`av-vastu-tab ${activeTab === 'commercial' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('commercial')}
           >
-            <Building2 size={14} />
-            <span>{isHi ? 'व्यावसायिक वास्तु (13)' : 'Vastu for Commercial (13)'}</span>
+            <Building2 size={15} />
+            <span>{isHi ? 'व्यावसायिक (13)' : 'Commercial (13)'}</span>
           </button>
           <button
             type="button"
-            className={activeTab === 'daily_life' ? 'av-medini-btn-primary' : 'av-medini-pill'}
+            className={`av-vastu-tab ${activeTab === 'daily_life' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('daily_life')}
           >
-            <Sparkles size={14} />
-            <span>{isHi ? 'दैनिक जीवन वास्तु (13)' : 'Vastu in Daily Life (13)'}</span>
+            <Sparkles size={15} />
+            <span>{isHi ? 'दैनिक जीवन (13)' : 'Daily Life (13)'}</span>
           </button>
           <button
             type="button"
-            className={activeTab === 'gallery' ? 'av-medini-btn-primary' : 'av-medini-pill'}
+            className={`av-vastu-tab ${activeTab === 'gallery' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('gallery')}
           >
-            <ImageIcon size={14} />
-            <span>{isHi ? 'वास्तु शांति पेंटिंग्स गैलरी' : 'Vastu Shanti Paintings Gallery'}</span>
+            <ImageIcon size={15} />
+            <span>{isHi ? 'वास्तु पेंटिंग्स गैलरी' : 'Vastu Shanti Paintings Gallery'}</span>
           </button>
         </div>
 

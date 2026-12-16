@@ -66,7 +66,7 @@ export const ProSidebarRail: React.FC<ProSidebarRailProps> = ({
       items: [
         { id: 'home', labelEn: 'Command Center', labelHi: 'होम डैशबोर्ड', icon: <Home size={16} />, onClick: () => onNavigate('home') },
         { id: 'vedic-horoscope', labelEn: 'Janam Kundli (D-1)', labelHi: 'जन्म कुंडली (D-1)', icon: <Compass size={16} />, onClick: () => onNavigate('vedic-horoscope') },
-        { id: 'workstation', labelEn: 'Pro Workstation', labelHi: 'प्रो कार्यशाला', icon: <LayoutDashboard size={16} />, onClick: () => onNavigate('workstation'), badge: 'F1–F9' },
+        { id: 'workstation', labelEn: 'Pro Workstation', labelHi: 'प्रो कार्यशाला', icon: <LayoutDashboard size={16} />, onClick: () => onNavigate('workstation'), badge: 'F1–F8' },
       ],
     },
     {
@@ -75,7 +75,7 @@ export const ProSidebarRail: React.FC<ProSidebarRailProps> = ({
       items: [
         { id: 'predictions', labelEn: 'Life Predictions', labelHi: 'संपूर्ण फलादेश', icon: <TrendingUp size={16} />, onClick: () => onNavigate('predictions') },
         { id: 'dasha-transit-lab', labelEn: 'Dashas & Transits', labelHi: 'दशा व गोचर लैब', icon: <Clock size={16} />, onClick: () => onNavigate('dasha-transit-lab') },
-        { id: 'pro-studio', labelEn: 'Pro Astrologer Studio', labelHi: 'प्रो ज्योतिषी स्टूडियो', icon: <Sparkles size={16} />, onClick: () => onNavigate('pro-studio'), badge: 'VIP' },
+        { id: 'pro-studio', labelEn: 'Pro Studio', labelHi: 'प्रो स्टूडियो', icon: <Sparkles size={16} />, onClick: () => onNavigate('pro-studio'), badge: 'VIP' },
       ],
     },
     {

@@ -5,20 +5,15 @@ import {
   Calendar,
   Check,
   ChevronDown,
-  ChevronRight,
   Clock,
   Compass,
   Download,
   Edit3,
-  ExternalLink,
-  Eye,
   FileSpreadsheet,
-  FileText,
   Globe,
   Heart,
   Home,
-  Layers,
-  Library,
+  LayoutDashboard,
   Moon,
   Palette,
   Plus,
@@ -27,11 +22,10 @@ import {
   Search,
   Settings,
   Sparkles,
-  Star,
   Sun,
   Upload,
   User,
-  Zap,
+  Wrench,
 } from 'lucide-react';
 import { expandPranaDasha, expandSookshmaDasha, findActiveDashaPath } from '../../astro/dasha';
 import { parseGeovisionChartXml, serializeChartToGeovisionXml } from '../../astro/geovisionXml';
@@ -98,8 +92,6 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
   onOpenSettings,
   onCheckUpdates,
   onOpenCommandPalette,
-  onOpenExplorer,
-  onOpenKpQuickBox,
   settings,
   onUpdateSettings,
   onChangeChartStyle,
@@ -112,95 +104,14 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
   onResetRectify,
   onCommitRectify,
   onImportXmlChart,
-  onSwitchMode,
 }) => {
   const { lang, setLang } = useLanguage();
   const isHi = lang === 'hi';
   const { palette, setPalette, palettes, currentPaletteMeta } = useParasharaTheme();
 
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
   const [palettePickerOpen, setPalettePickerOpen] = useState(false);
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
-  const [uiMode, setUiMode] = useState<'simple' | 'pro'>(() => {
-    try {
-      return localStorage.getItem('av_ui_mode') === 'simple' ? 'simple' : 'pro';
-    } catch {
-      return 'pro';
-    }
-  });
-  const toggleUiMode = () => {
-    const next = uiMode === 'pro' ? 'simple' : 'pro';
-    setUiMode(next);
-    try { localStorage.setItem('av_ui_mode', next); } catch { /* ignore */ }
-  };
-
-  const toggleSection = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setCollapsedSections((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const renderAccordionSection = (
-    id: string,
-    title: string,
-    items: Array<{
-      label: string;
-      shortcut?: string;
-      badge?: string;
-      badgeColor?: string;
-      highlight?: boolean;
-      onClick: () => void;
-    }>
-  ) => {
-    const isExpanded = !collapsedSections[id];
-    return (
-      <div className="av-submenu-accordion" key={id}>
-        <button
-          type="button"
-          className="av-submenu-toggle"
-          onClick={(e) => toggleSection(id, e)}
-        >
-          <span className="av-submenu-toggle-left">{title}</span>
-          <ChevronDown size={12} className={`av-chevron ${isExpanded ? 'is-open' : ''}`} />
-        </button>
-        {isExpanded && (
-          <div className="av-submenu-items">
-            {items.map((item, idx) => (
-              <button
-                key={idx}
-                type="button"
-                className="av-submenu-subitem"
-                onClick={() => handleAction(item.onClick)}
-              >
-                <span
-                  className="av-submenu-subitem-title"
-                  style={item.highlight ? { fontWeight: 700, color: 'var(--accent, #b45309)' } : undefined}
-                >
-                  {item.label}
-                </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  {item.badge && (
-                    <span
-                      style={{
-                        fontSize: '9.5px',
-                        fontWeight: 700,
-                        color: item.badgeColor || 'var(--pl-accent, #b45309)',
-                      }}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                  {item.shortcut && <kbd className="av-kbd">{item.shortcut}</kbd>}
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  // Classical references modal state
   const [classicalModalOpen, setClassicalModalOpen] = useState(false);
   const [nativeSheetOpen, setNativeSheetOpen] = useState(false);
   const [classicalModalTab, setClassicalModalTab] = useState<
@@ -211,12 +122,10 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
   const menuContainerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Close menus on outside click
   useEffect(() => {
     const handlePointerOutside = (e: MouseEvent) => {
       if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
         setOpenMenu(null);
-        setActiveSubmenu(null);
         setPalettePickerOpen(false);
       }
     };
@@ -226,14 +135,17 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
 
   const toggleMenu = (key: string) => {
     setPalettePickerOpen(false);
-    setActiveSubmenu(null);
     setOpenMenu((prev) => (prev === key ? null : key));
   };
 
   const handleAction = (cb: () => void) => {
     setOpenMenu(null);
-    setActiveSubmenu(null);
     cb();
+  };
+
+  const toggleSection = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setCollapsedSections((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const openClassicalReader = (
@@ -244,10 +156,8 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
     setClassicalModalCat(category);
     setClassicalModalOpen(true);
     setOpenMenu(null);
-    setActiveSubmenu(null);
   };
 
-  // Active 5-tier Dasha calculation
   const activePath = useMemo(() => {
     const now = Date.now();
     const path3 = findActiveDashaPath(chart.vimshottari, now);
@@ -299,406 +209,202 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
     URL.revokeObjectURL(url);
   };
 
-  return (
-    <div className="av-desktop-chrome no-print" ref={menuContainerRef}>
-      {/* ============================================================== */}
-      {/* ROW 1: Authentic Parashara Title Bar & 10-Item Menubar Strip    */}
-      {/* ============================================================== */}
-      <div className="av-title-menubar">
-        {/* Brand Identity: AV ASTRO VIBE */}
-        <div
-          className="av-brand-strip"
-          onClick={() => onNavigate('workstation', 'main')}
-          style={{ cursor: 'pointer' }}
-          title={isHi ? 'मुख्य कार्यशाला (F1–F9)' : 'Main Workstation'}
+  const renderAccordionSection = (
+    id: string,
+    title: string,
+    items: Array<{
+      label: string;
+      shortcut?: string;
+      badge?: string;
+      badgeColor?: string;
+      highlight?: boolean;
+      onClick: () => void;
+    }>
+  ) => {
+    const isExpanded = !collapsedSections[id];
+    return (
+      <div className="av-submenu-accordion" key={id}>
+        <button
+          type="button"
+          className="av-submenu-toggle"
+          onClick={(e) => toggleSection(id, e)}
         >
-          <img src="/logo.png" alt="AV Astro Vibe" className="av-logo-sm" />
-          <span className="av-brand-name">AV ASTRO VIBE</span>
-        </div>
-
-        {/* The Exact 6 Menus (Windows, Help, File, and Edit removed per specifications) */}
-        <nav className="av-menubar" aria-label="Desktop Workstation Menu">
-          {/* 1. Charts */}
-          <div className="av-menu-wrap">
-            <button
-              type="button"
-              className={`av-menu-trigger ${openMenu === 'charts' ? 'is-open' : ''}`}
-              onClick={() => toggleMenu('charts')}
-            >
-              <BarChart3 size={13} className="text-amber-400" />
-              <span>{isHi ? 'कुंडलियां (Charts)' : 'Charts'}</span>
-              <ChevronDown size={11} style={{ opacity: 0.6 }} />
-            </button>
-            {openMenu === 'charts' && (
-              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
-                {renderAccordionSection('charts_natal', isHi ? 'लग्न व षोडशवर्ग कुंडलियां' : 'Natal & Divisional Charts', [
-                  { label: isHi ? 'लग्न कुंडली (Lagna D1)' : 'Birth Chart (Lagna D1)', shortcut: 'F1', onClick: () => { onNavigate('workstation'); onSelectWorksheet('main'); } },
-                  { label: isHi ? 'सम्पूर्ण ज्योतिषीय डेटा शीट' : 'Native Astrological Data Sheet', shortcut: 'Ctrl+B', highlight: true, onClick: () => setNativeSheetOpen(true) },
-                  { label: isHi ? 'षोडशवर्ग कुंडलियां (D1–D60)' : 'Shodashvarga Charts (D1 to D60)', shortcut: 'F2', onClick: () => { onNavigate('workstation'); onSelectWorksheet('vargas'); } },
-                  { label: isHi ? 'सुदर्शन चक्र (त्रि-लग्न चक्र)' : 'Sudarshan Chakra', onClick: () => onNavigate('sudarshana') },
-                  { label: isHi ? 'भाव चलित व कस्प चक्र' : 'Bhava Chalit & Cuspal Chart', onClick: () => onNavigate('calculations') },
-                ])}
-
-                {renderAccordionSection('charts_transits', isHi ? 'गोचर व विशिष्ट चक्र' : 'Transits & Wheels', [
-                  { label: isHi ? 'सजीव गोचर चक्र (Animated Transits)' : 'Real-Time Animated Gochara', shortcut: 'F5', onClick: () => { onNavigate('workstation'); onSelectWorksheet('transits'); } },
-                  { label: isHi ? 'दोहरा गोचर चक्र (जन्म + गोचर)' : 'Dual Transit Wheel (Natal + Gochar)', onClick: () => onNavigate('dual-transit') },
-                  { label: isHi ? 'सर्वतोभद्र चक्र (SBC)' : 'Sarvatobhadra Chakra (SBC)', onClick: () => onNavigate('sarvatobhadra') },
-                  { label: isHi ? 'कोटा चक्र व दुर्ग पथ' : 'Kota Chakra (Fortress Chart)', onClick: () => onNavigate('kota-ayurdaya') },
-                ])}
-
-                {renderAccordionSection('charts_annual', isHi ? 'वार्षिक एवं युगल चक्र' : 'Annual & Composite Charts', [
-                  { label: isHi ? 'वर्षफल (ताजिक वार्षिक कुंडली)' : 'Varshaphala (Tajika Solar Return)', onClick: () => onNavigate('varshaphala') },
-                  { label: isHi ? 'युगल मिलान व संयुक्त चक्र' : 'Couple Compatibility Composite', shortcut: 'F7', onClick: () => { onNavigate('workstation'); onSelectWorksheet('matchmaking'); } },
-                  { label: isHi ? '4-स्क्रीन ज्योतिषी स्प्लिट स्टूडियो' : '4-Screen Astrologer Split Studio', onClick: () => onNavigate('split-studio') },
-                ])}
-              </div>
-            )}
+          <span className="av-submenu-toggle-left">{title}</span>
+          <ChevronDown size={12} className={`av-chevron ${isExpanded ? 'is-open' : ''}`} />
+        </button>
+        {isExpanded && (
+          <div className="av-submenu-items">
+            {items.map((item, idx) => (
+              <button
+                key={idx}
+                type="button"
+                className="av-submenu-subitem"
+                onClick={() => handleAction(item.onClick)}
+              >
+                <span
+                  className="av-submenu-subitem-title"
+                  style={item.highlight ? { fontWeight: 700, color: 'var(--accent, #ea580c)' } : undefined}
+                >
+                  {item.label}
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  {item.badge && (
+                    <span
+                      style={{
+                        fontSize: '9.5px',
+                        fontWeight: 700,
+                        color: item.badgeColor || 'var(--accent, #ea580c)',
+                      }}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                  {item.shortcut && <kbd className="av-kbd">{item.shortcut}</kbd>}
+                </div>
+              </button>
+            ))}
           </div>
+        )}
+      </div>
+    );
+  };
 
-          {/* 2. Calculations (Pro Mode) */}
-          {uiMode === 'pro' && (
-          <div className="av-menu-wrap">
-            <button
-              type="button"
-              className={`av-menu-trigger ${openMenu === 'calculations' ? 'is-open' : ''}`}
-              onClick={() => toggleMenu('calculations')}
-            >
-              <Sparkles size={13} className="text-amber-400" />
-              <span>{isHi ? 'गणनाएं (Calculations)' : 'Calculations'}</span>
-              <ChevronDown size={11} style={{ opacity: 0.6 }} />
-            </button>
-            {openMenu === 'calculations' && (
-              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
-                {renderAccordionSection('calc_strengths', isHi ? 'षड्बल व ग्रह-भाव बल' : 'Planetary & House Strengths', [
-                  { label: isHi ? 'षड्बल व भावबल सम्पूर्ण विश्लेषण' : 'Shadbala & Bhavabala Complete', shortcut: 'F3', onClick: () => { onNavigate('workstation'); onSelectWorksheet('strengths'); } },
-                  { label: isHi ? 'विंशोपक व सप्तवर्गीय बल' : 'Vimsopaka & Saptavargiya Bala', onClick: () => onNavigate('shadbala') },
-                  { label: isHi ? 'सम्पूर्ण गणना (अवस्था, उपग्रह, विशेष लग्न, भाव चलित)' : 'Complete Calculations (Avasthas, Upagrahas, Chalit)', onClick: () => onNavigate('calculations') },
-                ])}
+  const isKundliActive = ['vedic-horoscope', 'calculations', 'kp-horoscope', 'kp-enterprise', 'sudarshana', 'varshaphala', 'split-studio', 'pro-enterprise', 'pro-studio', 'ashtakavarga', 'shadbala', 'jaimini'].includes(currentView);
+  const isPredActive = ['predictions', 'life-dossier', 'rashifal', 'sade-sati', 'classical-doshas', 'lal-kitab', 'gemstones', 'holistic-remedies', 'premium-predictive', 'pro-22-predictors', 'premium-pro-suite-2', 'relationship-explorer', 'event-intelligence'].includes(currentView);
+  const isDashaActive = ['multi-dasha', 'dasha', 'dashas', 'dasha-matrix-81', 'dasha-transit-lab', 'life-event-timing', 'dual-transit', 'transit-wheel', 'transit-today', 'transit-calendar', 'sarvatobhadra', 'kota-ayurdaya'].includes(currentView);
+  const isMatchActive = ['marriage-matching', 'synastry', 'matching-research-lab', 'kundli-comparison', 'progeny-muhurta', 'beeja-kshetra', 'baby-names'].includes(currentView);
+  const isPanchangActive = ['daily-panchanga', 'festivals', 'choghadiya', 'muhurta', 'muhurta-research-centre'].includes(currentView);
 
-                {renderAccordionSection('calc_ashtakavarga', isHi ? 'अष्टकवर्ग व केपी गणित' : 'Ashtakavarga & KP System', [
-                  { label: isHi ? 'अष्टकवर्ग मैट्रिक्स (SAV 337, BAV 8 व कक्षा)' : 'Ashtakavarga Matrix (SAV 337, BAV & Kakshya)', onClick: () => onNavigate('ashtakavarga') },
-                  { label: isHi ? 'केपी कुंडली व उप-स्वामी (KP Sub-Lords)' : 'KP Horoscope & Sub-Lords', onClick: () => onNavigate('kp-horoscope') },
-                  { label: isHi ? 'केपी एंटरप्राइज़ 4-स्टेप प्रणाली' : 'KP Enterprise 4-Step Workstation', onClick: () => onNavigate('kp-enterprise') },
-                ])}
-
-                {renderAccordionSection('calc_special', isHi ? 'जैमिनी व ताजिक प्रणालियाँ' : 'Jaimini & Tajika Systems', [
-                  { label: isHi ? 'जैमिनी चर कारक व आरूढ़ पद' : 'Jaimini Chara Karakas & Arudha Padas', onClick: () => onNavigate('jaimini') },
-                  { label: isHi ? 'वर्षफल एवं 50 ताजिक सहम' : 'Varshaphala & 50 Tajika Sahams', onClick: () => onNavigate('varshaphala') },
-                  { label: isHi ? 'प्रो एंटरप्राइज़ सूट (तिथि प्रवेश, विंशोपक, 10k+ शोध, RP)' : 'Pro Enterprise Suite (Tithi Pravesha, Vimshopaka, 10k Query, KP RP)', onClick: () => onNavigate('pro-enterprise') },
-                ])}
-              </div>
-            )}
-          </div>
-          )}
-
-          {/* 3. Dashas */}
-          <div className="av-menu-wrap">
-            <button
-              type="button"
-              className={`av-menu-trigger ${openMenu === 'dashas' ? 'is-open' : ''}`}
-              onClick={() => toggleMenu('dashas')}
-            >
-              <Clock size={13} className="text-amber-400" />
-              <span>{isHi ? 'दशाएं (Dashas)' : 'Dashas'}</span>
-              <ChevronDown size={11} style={{ opacity: 0.6 }} />
-            </button>
-            {openMenu === 'dashas' && (
-              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
-                {renderAccordionSection('dashas_nakshatra', isHi ? 'दशा प्रणालियाँ' : 'Dasha Systems', [
-                  { label: isHi ? 'विंशोत्तरी दशा (5-स्तरीय पदानुक्रम)' : 'Vimshottari Dasha 5-Tier Hierarchy', shortcut: 'F4', onClick: () => { onNavigate('workstation'); onSelectWorksheet('dashas'); } },
-                  { label: isHi ? 'बृहत् दशा मैट्रिक्स (योगिनी, अष्टोत्तरी, चर, कालचक्र)' : 'Multi-Dasha Matrix (Yogini, Ashtottari, Chara, Kalachakra)', onClick: () => onNavigate('dashas') },
-                  { label: isHi ? '81 महादशा-अंतर्दशा संयोजन' : '81 Condensed Dasha Matrix', onClick: () => onNavigate('dasha-matrix-81') },
-                  { label: isHi ? '8 सशर्त पाराशरी दशाएं व जैमिनी मूल दशा' : '8 Conditional Dashas & Jaimini Moola/Sudasa', onClick: () => onNavigate('pro-enterprise') },
-                ])}
-
-                {renderAccordionSection('dashas_rashi', isHi ? 'काल-निर्णय, दशा-गोचर व संक्रांति' : 'Timing & Transit Cycles', [
-                  { label: isHi ? 'उन्नत दशा एवं गोचर विश्लेषण' : 'Advanced Dasha & Transit Analysis', highlight: true, onClick: () => onNavigate('dasha-transit-lab') },
-                  { label: isHi ? 'सटीक घटना-काल ("कब क्या होगा?")' : 'Life Event Timing ("When will it happen?")', onClick: () => onNavigate('life-event-timing') },
-                  { label: isHi ? 'साढ़े साती व ढैय्या गहन विश्लेषण' : 'Sade Sati & Dhaiya Deep Analysis', onClick: () => onNavigate('sade-sati') },
-                  { label: isHi ? 'मुद्दा दशा (वार्षिक वर्षफल)' : 'Mudda Dasha (Annual Varshaphala)', onClick: () => onNavigate('varshaphala') },
-                ])}
-              </div>
-            )}
-          </div>
-
-          {/* 4. Predictions & Oracle */}
-          <div className="av-menu-wrap">
-            <button
-              type="button"
-              className={`av-menu-trigger ${openMenu === 'predictions' ? 'is-open' : ''}`}
-              onClick={() => toggleMenu('predictions')}
-            >
-              <Sparkles size={13} className="text-amber-400" />
-              <span>{isHi ? 'फलादेश व ओरेकल (Predictions)' : 'Predictions & Oracle'}</span>
-              <ChevronDown size={11} style={{ opacity: 0.6 }} />
-            </button>
-            {openMenu === 'predictions' && (
-              <div className="av-menu-dropdown has-scroll" style={{ width: '320px' }}>
-                {renderAccordionSection('pred_oracle', isHi ? 'समेकित फलादेश व शोध' : 'Integrated Prediction & Research', [
-                  { label: isHi ? 'समेकित जन्म कुंडली ओरेकल (23 क्षेत्र)' : 'Natal Chart Integrated Oracle (23 Domains)', shortcut: 'F9', highlight: true, onClick: () => { onNavigate('workstation'); onSelectWorksheet('oracle'); } },
-                  { label: isHi ? 'एकीकृत प्रो ज्योतिषी स्टूडियो (सभी 4 सूट)' : 'Unified Pro Astrologer Studio (All 4 Suites)', highlight: true, onClick: () => onNavigate('pro-studio') },
-                  { label: isHi ? 'प्रीमियम भविष्यवाणी सूट (8 VIP मॉड्यूल)' : 'Premium Predictive Suite (8 VIP Modules)', highlight: true, onClick: () => onNavigate('premium-predictive') },
-                  { label: isHi ? 'एंटरप्राइज़ 22-मॉड्यूल भविष्यवाणी केंद्र' : 'Enterprise 22-Module Predictors', highlight: true, onClick: () => onNavigate('pro-22-predictors') },
-                  { label: isHi ? 'प्रीमियम प्रो सूट (भृगु, प्रस्तर, पाश्चात्य, आयुर्वेद, .JHD)' : 'Premium Pro Suite (Bhrigu, Ephemeris, Western, .JHD/PDF)', highlight: true, onClick: () => onNavigate('premium-pro-suite-2') },
-                  { label: isHi ? 'ग्रह संबंध व क्रॉस-वर्ग अन्वेषक' : 'Planetary Relationship & Cross-Varga Explorer', onClick: () => onNavigate('relationship-explorer') },
-                  { label: isHi ? 'संयुक्त जीवन घटना फलादेश (कारण सहित)' : 'Combined Life Event Forecast (+ Why)', onClick: () => onNavigate('event-intelligence') },
-                  { label: isHi ? 'जीवन घटना बनाम दशा-गोचर विश्लेषण' : 'Life Events & Historical Timing Review', onClick: () => onNavigate('timing-research-lab') },
-                  { label: isHi ? 'शास्त्रीय व 1001 योग फलादेश' : 'Classical Yogas & Interpretations', onClick: () => onNavigate('predictions', 'parashara_interpretations') },
-                  { label: isHi ? '360° जीवन मैट्रिक्स डॉसियर (16 आयाम)' : '360° Life Matrix Snapshot Dossier (16 Pillars)', onClick: () => onNavigate('predictions', 'deep_life') },
-                ])}
-
-                {renderAccordionSection('pred_bhava', isHi ? 'भाव, राशि व ग्रह फल' : 'Bhava, Rashi & Graha Analysis', [
-                  { label: isHi ? '12 भावों में 9 ग्रहों का फल' : '12 Planets in Houses Analysis', onClick: () => onNavigate('predictions', 'twelve_planets') },
-                  { label: isHi ? '12 राशियों में ग्रहों का फल' : '12 Planets in Signs Analysis', onClick: () => onNavigate('predictions', 'planetInSign') },
-                  { label: isHi ? '144 भावेश संयोजन फल (Bhavesha)' : '144 Bhava Lord Combinations (Bhavesha)', onClick: () => onNavigate('predictions', 'bhavesha144') },
-                  { label: isHi ? '27 नक्षत्र व पाद फलादेश' : '27 Nakshatras & Pada Phala', onClick: () => onNavigate('predictions', 'planetInNakshatra') },
-                  { label: isHi ? 'द्वादश भाववार फलादेश' : '12 Houses (Bhava-wise) Prediction', onClick: () => onNavigate('predictions', 'houseWise') },
-                  { label: isHi ? 'दशा एवं गोचर फलादेश' : 'Dasha & Transit Predictions', onClick: () => onNavigate('predictions', 'dashaWise') },
-                ])}
-
-                {renderAccordionSection('pred_yogas', isHi ? 'दोष, लाल किताब व उपाय' : 'Doshas, Lal Kitab & Remedies', [
-                  { label: isHi ? 'शास्त्रीय दोष व भंग (मांगलिक, कालसर्प, पितृ)' : 'Classical Doshas & Bhanga (Manglik, Kalsarpa)', onClick: () => onNavigate('classical-doshas') },
-                  { label: isHi ? 'लाल किताब एवं वर्षफल उपाय' : 'Lal Kitab System & Remedies', onClick: () => onNavigate('lal-kitab') },
-                  { label: isHi ? 'वैदिक रत्न व रुद्राक्ष परामर्श' : 'Astrological Remedies & Gemstones', onClick: () => onNavigate('gemstones') },
-                  { label: isHi ? 'वैदिक समग्र उपचार व मंत्र' : 'Holistic Remedies & Vedic Mantras', onClick: () => onNavigate('holistic-remedies') },
-                ])}
-              </div>
-            )}
-          </div>
-
-          {/* 5. Muhurta & Tools */}
-          <div className="av-menu-wrap">
-            <button
-              type="button"
-              className={`av-menu-trigger ${openMenu === 'muhurta' ? 'is-open' : ''}`}
-              onClick={() => toggleMenu('muhurta')}
-            >
-              <Calendar size={13} className="text-amber-400" />
-              <span>{isHi ? 'मुहूर्त व टूल्स (Muhurta & Tools)' : 'Muhurta & Tools'}</span>
-              <ChevronDown size={11} style={{ opacity: 0.6 }} />
-            </button>
-            {openMenu === 'muhurta' && (
-              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
-                {renderAccordionSection('tool_panchang', isHi ? 'पंचांग व शुभ मुहूर्त' : 'Panchang & Muhurta', [
-                  { label: isHi ? 'उन्नत पंचांग व मुहूर्त केंद्र' : 'Advanced Panchang & Muhurta Centre', highlight: true, onClick: () => onNavigate('muhurta-research-centre') },
-                  { label: isHi ? 'चौघड़िया मुहूर्त (दिन व रात)' : 'Choghadiya Timings (Day & Night)', onClick: () => onNavigate('choghadiya') },
-                  { label: isHi ? 'होरा समय (24 ग्रह होरा चक्र)' : 'Hora Timings (24 Planetary Hours)', onClick: () => onNavigate('daily-panchanga') },
-                  { label: isHi ? 'शुभ मुहूर्त व तिथि चयन' : 'Shubh Muhurta & Tithi Finder', onClick: () => onNavigate('muhurta') },
-                  { label: isHi ? 'गर्भाधान (पुत्र/कन्या) व प्रसव मुहूर्त' : 'Conception & Baby Delivery Muhurta', highlight: true, onClick: () => onNavigate('progeny-muhurta') },
-                ])}
-
-                {renderAccordionSection('tool_compat', isHi ? 'कुंडली मिलान व संबंध तुलना' : 'Compatibility & Chart Comparison', [
-                  { label: isHi ? 'गहन कुंडली मिलान व दशा सामंजस्य' : 'Deep Kundali Matching & Dasha Sync', highlight: true, onClick: () => onNavigate('matching-research-lab') },
-                  { label: isHi ? 'द्वि-कुंडली तुलना स्टूडियो (2 चार्ट)' : 'Kundli Comparison Studio (Any 2 Charts)', onClick: () => onNavigate('kundli-comparison') },
-                  { label: isHi ? 'अष्टकूट गुण मिलान (36 गुण)' : '36-Guna Milan (Ashtakoota Matching)', onClick: () => onNavigate('marriage-matching', 'ashtakoota') },
-                  { label: isHi ? 'दश कूट मिलान (10 Poruthams)' : '10-Porutham South Indian Matching', onClick: () => onNavigate('marriage-matching', 'dashakoota') },
-                  { label: isHi ? 'युगल गोचर व संयुक्त कुंडली' : 'Partner Transits & Composite Chart', onClick: () => onNavigate('synastry') },
-                ])}
-
-                {renderAccordionSection('tool_verify', isHi ? 'गणना सत्यापन, बैकअप व उपकरण' : 'Calculation Verification & Tools', [
-                  { label: isHi ? 'खगोलीय व गणितीय गणना सत्यापन केंद्र' : 'Astro Calculation Audit Center', highlight: true, onClick: () => onNavigate('calculation-audit') },
-                  { label: isHi ? 'दैनिक व साप्ताहिक लाइव राशिफल फ़ीड' : 'Live Daily & Weekly Horoscope Feed', onClick: () => onNavigate('rashifal') },
-                  { label: isHi ? 'शिशु नामकरण व नामाक्षर' : 'Newborn Baby Names & Nakshatra', onClick: () => onNavigate('baby-names') },
-                  { label: isHi ? 'जन्म समय संशोधन (BTR)' : 'Birth Time Rectification (BTR)', onClick: () => onNavigate('btr') },
-                  { label: isHi ? 'परामर्श डायरी व क्लाइंट नोट्स' : 'Client Consultation Diary', onClick: () => onNavigate('client-diary') },
-                ])}
-              </div>
-            )}
-          </div>
-
-          {/* 6. Classical References (Pro Mode) */}
-          {uiMode === 'pro' && (
-          <div className="av-menu-wrap">
-            <button
-              type="button"
-              className={`av-menu-trigger ${openMenu === 'classical' ? 'is-open' : ''}`}
-              onClick={() => toggleMenu('classical')}
-            >
-              <BookOpen size={13} className="text-amber-400" />
-              <span>{isHi ? 'शास्त्रीय ग्रंथ (Classical References)' : 'Classical References'}</span>
-              <ChevronDown size={11} style={{ opacity: 0.6 }} />
-            </button>
-            {openMenu === 'classical' && (
-              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
-                {renderAccordionSection('class_texts', isHi ? 'प्रामाणिक ज्योतिष ग्रंथ' : 'Canonical Scriptures', [
-                  { label: 'Brihat Parashara Hora Shastra', badge: '101 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('bphs') },
-                  { label: 'Saravali by Kalyana Varma', badge: '56 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('saravali') },
-                  { label: 'Hora Sara by Prithuyasas', badge: '32 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('horasara') },
-                  { label: 'Garga Hora by Sage Gargacharya', badge: '6 Ch', badgeColor: '#d97706', onClick: () => openClassicalReader('gargahora') },
-                ])}
-
-                {renderAccordionSection('class_yogas', isHi ? 'योग कोश व शास्त्रीय नियम' : 'Yogas & Classical Rules', [
-                  { label: isHi ? '7-ग्रंथ शास्त्रीय नियम पुस्तकालय' : '7-Treatise Classical Rule Library', highlight: true, onClick: () => onNavigate('classical-library') },
-                  { label: isHi ? 'नियम सत्यापन व योग तुलना' : 'Rule Testing & Yoga Verification', onClick: () => onNavigate('rule-testing-centre') },
-                  { label: '1,001 Classical Parashara Yogas', badge: '1001 Yogas', badgeColor: '#10b981', onClick: () => openClassicalReader('yogas') },
-                  { label: isHi ? 'ग्रह कारकत्व व नैसर्गिक गुण' : 'Planetary Significations (Graha Karakas)', onClick: () => openClassicalReader('significations', 'Graha') },
-                  { label: isHi ? 'द्वादश भाव कारकत्व' : 'House Significations (Bhava Karakas)', onClick: () => openClassicalReader('significations', 'Bhava') },
-                  { label: isHi ? 'लग्न फल व स्वरूप' : 'Ascendant Effects (Lagna Karakatva)', onClick: () => openClassicalReader('significations', 'Lagna') },
-                ])}
-              </div>
-            )}
-          </div>
-          )}
-
-          {/* 7. Options & Print */}
-          <div className="av-menu-wrap">
-            <button
-              type="button"
-              className={`av-menu-trigger ${openMenu === 'options' ? 'is-open' : ''}`}
-              onClick={() => toggleMenu('options')}
-            >
-              <Printer size={13} className="text-amber-400" />
-              <span>{isHi ? 'विकल्प व प्रिंट (Options & Print)' : 'Options & Print'}</span>
-              <ChevronDown size={11} style={{ opacity: 0.6 }} />
-            </button>
-            {openMenu === 'options' && (
-              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
-                {renderAccordionSection('opt_display', isHi ? 'दृश्य व गणना विकल्प' : 'Display & Calculations', [
-                  { label: isHi ? 'कुंडली शैली: उत्तर भारतीय' : 'Chart Style: North Indian', onClick: () => onChangeChartStyle('north') },
-                  { label: isHi ? 'कुंडली शैली: दक्षिण भारतीय' : 'Chart Style: South Indian', onClick: () => onChangeChartStyle('south') },
-                  { label: isHi ? 'कुंडली शैली: पूर्व भारतीय' : 'Chart Style: East Indian', onClick: () => onChangeChartStyle('east') },
-                  { label: isHi ? 'वैदिक रंग पैलेट चयनकर्ता' : 'Authentic Vedic Color Palette', onClick: () => setPalettePickerOpen(true) },
-                  { label: isHi ? 'अयनांश व गणना सेटिंग्स' : 'Calculation & Ayanamsha Settings', onClick: onOpenSettings },
-                ])}
-
-                {renderAccordionSection('opt_print', isHi ? 'प्रिंटिंग व PDF रिपोर्ट' : 'Printing & PDF Export', [
-                  { label: isHi ? 'स्क्रीन प्रिंट करें (Print Screen)' : 'Print Screen (Quick Print)', shortcut: 'Ctrl+P', onClick: () => triggerAppPrint(`${activeInput.name || 'AV Astro Vibe'} - Screen Print`) },
-                  { label: isHi ? 'बृहत् जन्म पत्रिका PDF बुकलेट' : 'Complete Janam Patrika PDF Booklet', highlight: true, onClick: onOpenBooklet },
-                ])}
-
-                {renderAccordionSection('opt_quick', isHi ? 'त्वरित उपकरण व अपडेट' : 'Quick Tools & Updates', [
-                  { label: isHi ? 'स्थान व अक्षांश बदलें' : 'Change Location / City', onClick: onOpenEditor },
-                  { label: isHi ? 'समय सुधार स्टेपर टूल (+/-)' : 'Time Stepper Tool (+/-)', onClick: () => onStepBirthSeconds(60) },
-                  ...(onCheckUpdates
-                    ? [{ label: isHi ? 'ऐप अपडेट जांचें (Check Update)' : 'Check for App Updates', highlight: true, onClick: onCheckUpdates }]
-                    : []),
-                  { label: isHi ? 'एवी मेदिनी (विश्व ज्योतिष)' : 'AV Medini (World Astrology)', highlight: true, onClick: () => onNavigate('medini') },
-                  { label: isHi ? 'वास्तु शास्त्र (16-ज़ोन चक्र)' : 'Vastu Shastra (16-Zone Chakra)', highlight: true, onClick: () => onNavigate('astro-vastu') },
-                  { label: isHi ? 'समय सुधार रीसेट करें' : 'Reset Rectification Offset', onClick: onResetRectify },
-                ])}
-              </div>
-            )}
-          </div>
-        </nav>
-
-        {/* Global Toolbar & Utility Icons */}
-        <div className="av-toolbar-quick" style={{ flexShrink: 0 }}>
+  return (
+    <header className="av-desktop-chrome av-unified-shell no-print" ref={menuContainerRef}>
+      {/* ================================================================== */}
+      {/* TIER 1: Clean Brand, Active Native Context & Global Utilities     */}
+      {/* ================================================================== */}
+      <div className="av-top-brandbar">
+        <div className="av-top-brandbar-inner">
+          {/* Brand Logo */}
           <button
             type="button"
-            className="av-portal-btn"
-            onClick={() => onNavigate('medini')}
-            title={isHi ? 'एवी मेदिनी (विश्व ज्योतिष)' : 'AV Medini (World Astrology)'}
-          >
-            <Globe size={12} />
-            <span>{isHi ? 'मेदिनी' : 'Medini'}</span>
-          </button>
-          <button
-            type="button"
-            className="av-portal-btn"
-            onClick={() => onNavigate('astro-vastu')}
-            title={isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra'}
-          >
-            <Compass size={12} />
-            <span>{isHi ? 'वास्तु' : 'Vastu'}</span>
-          </button>
-
-          {/* Quick Search */}
-          {onOpenCommandPalette && (
-            <button
-              type="button"
-              className="av-quick-search-btn"
-              onClick={onOpenCommandPalette}
-              title={isHi ? 'त्वरित खोज (Ctrl+K)' : 'Quick Search (Ctrl+K)'}
-            >
-              <Search size={12} />
-              <span>{isHi ? 'खोजें (Ctrl+K)' : 'Search (Ctrl+K)'}</span>
-            </button>
-          )}
-
-          {/* Home View */}
-          <button
-            type="button"
-            className="av-portal-btn"
+            className="av-brand-logo-btn"
             onClick={() => onNavigate('home')}
-            title={isHi ? 'होम पेज पर लौटें' : 'Home'}
+            title={isHi ? 'होम पोर्टल' : 'AV Astro Vibe Home'}
           >
-            <Home size={12} />
-            <span>{isHi ? 'होम' : 'Home'}</span>
+            <img src="/logo.png" alt="AV Astro Vibe" className="av-logo-md" />
+            <div className="av-brand-text-col">
+              <span className="av-brand-wordmark">AV ASTRO VIBE</span>
+              <span className="av-brand-tagline">
+                {isHi ? 'ज्योतिष · वास्तु · मेदिनी सूट' : 'Jyotish · Vastu · Medini Suite'}
+              </span>
+            </div>
           </button>
 
-          {/* Simple vs Pro Workspace Mode Toggle */}
-          <button
-            type="button"
-            className={`av-mode-pill ${uiMode === 'simple' ? 'is-simple' : ''}`}
-            onClick={toggleUiMode}
-            title={isHi ? 'सरल या प्रो मोड बदलें' : 'Switch Simple vs Pro Workspace Mode'}
-          >
-            {uiMode === 'simple' ? (isHi ? 'सरल मोड' : 'Simple') : (isHi ? 'प्रो स्टूडियो' : 'Pro')}
-          </button>
-
-          {/* Palette Picker Pill */}
-          <div className="av-palette-picker-wrap">
-            <button
-              type="button"
-              className={`av-palette-pill ${palettePickerOpen ? 'is-active' : ''}`}
-              onClick={() => setPalettePickerOpen((p) => !p)}
-              title={isHi ? 'रंग शैली (Color Coding)' : 'Authentic Vedic Palette'}
-            >
-              <span
-                className="av-palette-dot"
-                style={{
-                  background: currentPaletteMeta.previewBg,
-                  borderColor: currentPaletteMeta.previewAccent,
-                }}
-              />
-              <span className="av-palette-lbl">{isHi ? currentPaletteMeta.nameHi : currentPaletteMeta.nameEn}</span>
-              <Palette size={11} className="av-palette-icon" />
+          {/* Active Native Pill & Quick Actions */}
+          <div className="av-active-native-capsule">
+            <div className="av-native-pill-select">
+              <User size={13} className="av-native-pill-ico" />
+              <select
+                aria-label="Active Profile"
+                className="av-select-clean"
+                value={activeInput.id || ''}
+                onChange={(e) => onSelectProfile(e.target.value)}
+              >
+                {profiles.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({formatDateDmy(p.date)} · {p.city})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <span className="av-native-lagna-chip" title={isHi ? 'लग्न व चंद्र राशि' : 'Ascendant & Moon Sign'}>
+              {trSign(chart.ascendant.signIndex, lang)} · {moon ? trSign(moon.signIndex, lang) : '—'}
+            </span>
+            <button type="button" className="av-pill-action-btn" onClick={onNewKundli} title={isHi ? 'नई कुंडली बनाएं' : 'Create New Chart'}>
+              <Plus size={13} />
+              <span>{isHi ? 'नया' : 'New'}</span>
             </button>
-
-            {palettePickerOpen && (
-              <div className="av-palette-dropdown">
-                <div className="av-palette-dropdown-title">
-                  {isHi ? 'वैदिक शास्त्रीय रंग शैलियां' : 'Authentic Vedic Palettes'}
-                </div>
-                <div className="av-palette-options">
-                  {palettes.map((p) => {
-                    const isCur = p.id === palette;
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        className={`av-palette-opt ${isCur ? 'is-selected' : ''}`}
-                        onClick={() => {
-                          setPalette(p.id);
-                          setPalettePickerOpen(false);
-                        }}
-                      >
-                        <span
-                          className="av-palette-opt-swatch"
-                          style={{
-                            background: p.previewBg,
-                            borderColor: p.previewAccent,
-                          }}
-                        />
-                        <div className="av-palette-opt-text">
-                          <span className="av-palette-opt-name">{isHi ? p.nameHi : p.nameEn}</span>
-                          <span className="av-palette-opt-desc">{p.id}</span>
-                        </div>
-                        {isCur && <Check size={13} className="av-palette-opt-check" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            <button type="button" className="av-pill-action-btn" onClick={onOpenEditor} title={isHi ? 'जन्म विवरण बदलें' : 'Edit Birth Details'}>
+              <Edit3 size={13} />
+              <span>{isHi ? 'संपादित' : 'Edit'}</span>
+            </button>
+            <button type="button" className="av-pill-action-btn" onClick={() => setNativeSheetOpen(true)} title={isHi ? 'संपूर्ण डेटा शीट' : 'Full Native Data Sheet'}>
+              <FileSpreadsheet size={13} />
+              <span>{isHi ? 'डेटा शीट' : 'Data Sheet'}</span>
+            </button>
           </div>
 
-          {/* Language Selector */}
-          <div className="av-lang-select-wrap">
-            <Globe size={11} className="av-lang-globe" />
+          {/* Search & Global Controls */}
+          <div className="av-top-right-controls">
+            {onOpenCommandPalette && (
+              <button
+                type="button"
+                className="av-cmd-search-pill"
+                onClick={onOpenCommandPalette}
+                title={isHi ? 'खोजें (Ctrl+K)' : 'Quick Search (Ctrl+K)'}
+              >
+                <Search size={13} />
+                <span>{isHi ? 'खोजें...' : 'Search tools & charts'}</span>
+                <kbd>Ctrl+K</kbd>
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="av-utility-btn is-accent"
+              onClick={onOpenBooklet}
+              title={isHi ? 'प्रिंट / PDF बुकलेट' : 'Print & PDF Report'}
+            >
+              <Printer size={13} />
+              <span>{isHi ? 'PDF' : 'PDF Report'}</span>
+            </button>
+
+            <div className="av-palette-picker-wrap">
+              <button
+                type="button"
+                className={`av-utility-icon-btn ${palettePickerOpen ? 'is-active' : ''}`}
+                onClick={() => setPalettePickerOpen((p) => !p)}
+                title={isHi ? 'रंग शैली चुनें' : 'Color Theme Palette'}
+                aria-label="Color Palette"
+              >
+                <Palette size={14} />
+              </button>
+              {palettePickerOpen && (
+                <div className="av-palette-dropdown">
+                  <div className="av-palette-dropdown-title">
+                    {isHi ? 'रंग शैली (Palettes)' : 'Color Palettes'}
+                  </div>
+                  <div className="av-palette-options">
+                    {palettes.map((p) => {
+                      const isCur = p.id === palette;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className={`av-palette-opt ${isCur ? 'is-selected' : ''}`}
+                          onClick={() => {
+                            setPalette(p.id);
+                            setPalettePickerOpen(false);
+                          }}
+                        >
+                          <span
+                            className="av-palette-opt-swatch"
+                            style={{ background: p.previewBg, borderColor: p.previewAccent }}
+                          />
+                          <div className="av-palette-opt-text">
+                            <span className="av-palette-opt-name">{isHi ? p.nameHi : p.nameEn}</span>
+                            <span className="av-palette-opt-desc">{currentPaletteMeta.id === p.id ? 'Active' : p.id}</span>
+                          </div>
+                          {isCur && <Check size={13} className="av-palette-opt-check" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <select
               aria-label="Application Language"
-              className="av-select-xs av-lang-select"
+              className="av-lang-dropdown"
               value={lang}
               onChange={(e) => setLang(e.target.value as AppLanguage)}
             >
@@ -708,247 +414,370 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 </option>
               ))}
             </select>
+
+            <button
+              type="button"
+              className="av-utility-icon-btn"
+              onClick={onToggleTheme}
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label="Toggle Light or Dark Mode"
+            >
+              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+            </button>
+
+            <button
+              type="button"
+              className="av-utility-icon-btn"
+              onClick={onOpenSettings}
+              title={isHi ? 'गणना सेटिंग्स' : 'Calculation Settings'}
+              aria-label="Settings"
+            >
+              <Settings size={14} />
+            </button>
           </div>
-
-          {/* Theme Toggle */}
-          <button
-            type="button"
-            className="av-icon-btn"
-            onClick={onToggleTheme}
-            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-          >
-            {theme === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
-          </button>
-
-          {/* Settings */}
-          <button
-            type="button"
-            className="av-icon-btn"
-            onClick={onOpenSettings}
-            title={isHi ? 'सेटिंग्स' : 'Settings'}
-          >
-            <Settings size={13} />
-          </button>
         </div>
       </div>
 
-      {/* ============================================================== */}
-      {/* ROW 2: Control Strip (Native, Time Stepper, Style, Ayanamsa)    */}
-      {/* ============================================================== */}
-      <div className="av-control-strip">
-        <div className="av-strip-native-group">
-          {/* Profile Switcher */}
-          <div className="av-profile-select-wrap">
-            <User size={13} className="av-profile-icon" />
-            <select
-              aria-label="Active Profile"
-              className="av-select-sm"
-              value={activeInput.id || ''}
-              onChange={(e) => onSelectProfile(e.target.value)}
+      {/* ================================================================== */}
+      {/* TIER 2: Single-Line Clean Domain & Mega-Menu Navigation Bar       */}
+      {/* ================================================================== */}
+      <nav className="av-primary-nav-strip" aria-label="Primary Platform Navigation">
+        <div className="av-primary-nav-inner">
+          {/* 1. Home */}
+          <button
+            type="button"
+            className={`av-nav-pill ${currentView === 'home' ? 'is-active' : ''}`}
+            onClick={() => handleAction(() => onNavigate('home'))}
+          >
+            <Home size={14} />
+            <span>{isHi ? 'होम' : 'Home'}</span>
+          </button>
+
+          {/* 2. Kundli & Charts */}
+          <div className="av-menu-wrap">
+            <button
+              type="button"
+              className={`av-nav-pill ${isKundliActive || openMenu === 'kundli' ? 'is-active' : ''}`}
+              onClick={() => toggleMenu('kundli')}
             >
-              {profiles.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({formatDateDmy(p.date)}, {p.time} · {p.city})
-                </option>
-              ))}
-            </select>
+              <BarChart3 size={14} />
+              <span>{isHi ? 'कुंडली व वर्ग' : 'Kundli & Vargas'}</span>
+              <ChevronDown size={12} />
+            </button>
+            {openMenu === 'kundli' && (
+              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
+                {renderAccordionSection('k_core', isHi ? 'मुख्य व षोडशवर्ग कुंडली' : 'Core & Divisional Charts', [
+                  { label: isHi ? 'मुफ्त जन्म कुंडली (D1–D60)' : 'Free Janam Kundli & Shodashvarga', highlight: true, onClick: () => onNavigate('vedic-horoscope') },
+                  { label: isHi ? 'संपूर्ण गणना व षड्बल डोज़ियर' : 'Calculations, Shadbala & Bhava Chalit', onClick: () => onNavigate('calculations') },
+                  { label: isHi ? 'अष्टकवर्ग मैट्रिक्स (SAV 337 / BAV)' : 'Ashtakavarga Matrix (SAV 337 & BAV)', onClick: () => onNavigate('ashtakavarga') },
+                  { label: isHi ? 'षड्बल व विंशोपक बल' : 'Shadbala & Vimsopaka Strength', onClick: () => onNavigate('shadbala') },
+                  { label: isHi ? 'सुदर्शन चक्र (त्रि-लग्न)' : 'Sudarshan Chakra (3-Lagna Wheel)', onClick: () => onNavigate('sudarshana') },
+                ])}
+                {renderAccordionSection('k_pro', isHi ? 'केपी, जैमिनी व प्रो स्टूडियो' : 'KP, Jaimini & Pro Suites', [
+                  { label: isHi ? 'केपी कुंडली व उप-स्वामी (Sub-Lords)' : 'KP Horoscope & Sub-Lords', onClick: () => onNavigate('kp-horoscope') },
+                  { label: isHi ? 'केपी एंटरप्राइज़ 4-स्टेप सिस्टम' : 'KP Enterprise 4-Step Ruling Planets', onClick: () => onNavigate('kp-enterprise') },
+                  { label: isHi ? 'जैमिनी सूत्र, चर कारक व आरूढ़' : 'Jaimini Karakas & Arudha Padas', onClick: () => onNavigate('jaimini') },
+                  { label: isHi ? 'वर्षफल (ताजिक वार्षिक कुंडली)' : 'Varshaphala & 50 Tajika Sahams', onClick: () => onNavigate('varshaphala') },
+                  { label: isHi ? 'प्रो एंटरप्राइज़ सूट (तिथि प्रवेश, 10k+ शोध)' : 'Pro Enterprise Suite (Tithi Pravesha, 10k Query)', highlight: true, onClick: () => onNavigate('pro-enterprise') },
+                  { label: isHi ? 'प्रो ज्योतिषी स्टूडियो (All-in-One)' : 'Unified Pro Astrologer Studio', highlight: true, onClick: () => onNavigate('pro-studio') },
+                ])}
+              </div>
+            )}
           </div>
 
-          {/* Quick Actions */}
+          {/* 3. Predictions & Remedies */}
+          <div className="av-menu-wrap">
+            <button
+              type="button"
+              className={`av-nav-pill ${isPredActive || openMenu === 'predictions' ? 'is-active' : ''}`}
+              onClick={() => toggleMenu('predictions')}
+            >
+              <Sparkles size={14} />
+              <span>{isHi ? 'फलादेश व उपाय' : 'Predictions'}</span>
+              <ChevronDown size={12} />
+            </button>
+            {openMenu === 'predictions' && (
+              <div className="av-menu-dropdown has-scroll" style={{ width: '320px' }}>
+                {renderAccordionSection('p_main', isHi ? 'समेकित जीवन फलादेश' : 'Comprehensive Life Forecasts', [
+                  { label: isHi ? '360° संपूर्ण जीवन फलादेश' : '360° Life Predictions & Insights', highlight: true, onClick: () => onNavigate('predictions', 'deep_life') },
+                  { label: isHi ? 'शास्त्रीय व 1001 योग फल' : 'Classical Yogas & Interpretations', onClick: () => onNavigate('predictions', 'parashara_interpretations') },
+                  { label: isHi ? 'दैनिक व साप्ताहिक राशिफल' : 'Daily & Weekly Rashifal', onClick: () => onNavigate('rashifal') },
+                  { label: isHi ? '16-आयाम जीवन डॉसियर' : '16-Pillar Life Dossier Report', onClick: () => onNavigate('life-dossier') },
+                  { label: isHi ? 'प्रीमियम भविष्यवाणी सूट (8 VIP)' : 'Premium Predictive Suite (Career, Wealth, Life Curve)', highlight: true, onClick: () => onNavigate('premium-predictive') },
+                  { label: isHi ? 'एंटरप्राइज़ 22-मॉड्यूल प्रेडिक्टर' : 'Enterprise 22-Module Predictors', onClick: () => onNavigate('pro-22-predictors') },
+                ])}
+                {renderAccordionSection('p_remedies', isHi ? 'साढ़े साती, दोष व उपाय' : 'Sade Sati, Doshas & Remedies', [
+                  { label: isHi ? 'साढ़े साती व ढैय्या विश्लेषण' : 'Sade Sati & Saturn Dhaiya', onClick: () => onNavigate('sade-sati') },
+                  { label: isHi ? 'शास्त्रीय दोष व भंग (मांगलिक, कालसर्प)' : 'Classical Doshas & Bhanga Check', onClick: () => onNavigate('classical-doshas') },
+                  { label: isHi ? 'लाल किताब कुंडली व वर्षफल उपाय' : 'Lal Kitab System & Remedies', onClick: () => onNavigate('lal-kitab') },
+                  { label: isHi ? 'रत्न, रुद्राक्ष व वैदिक मंत्र' : 'Gemstones, Mantras & Holistic Remedies', onClick: () => onNavigate('gemstones') },
+                ])}
+              </div>
+            )}
+          </div>
+
+          {/* 4. Dashas & Transits */}
+          <div className="av-menu-wrap">
+            <button
+              type="button"
+              className={`av-nav-pill ${isDashaActive || openMenu === 'dashas' ? 'is-active' : ''}`}
+              onClick={() => toggleMenu('dashas')}
+            >
+              <Clock size={14} />
+              <span>{isHi ? 'दशा व गोचर' : 'Dashas & Transits'}</span>
+              <ChevronDown size={12} />
+            </button>
+            {openMenu === 'dashas' && (
+              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
+                {renderAccordionSection('d_systems', isHi ? 'दशा प्रणालियाँ' : 'Dasha Timing Systems', [
+                  { label: isHi ? 'बृहत् दशा मैट्रिक्स (विंशोत्तरी, योगिनी, चर)' : 'Multi-Dasha Matrix (Vimshottari, Yogini, Chara)', highlight: true, onClick: () => onNavigate('multi-dasha') },
+                  { label: isHi ? 'दशा व गोचर समन्वय लैब' : 'Dasha & Transit Convergence Lab', onClick: () => onNavigate('dasha-transit-lab') },
+                  { label: isHi ? '81 महादशा-अंतर्दशा मैट्रिक्स' : '81 Mahadasha–Antardasha Matrix', onClick: () => onNavigate('dasha-matrix-81') },
+                  { label: isHi ? 'सटीक घटना-काल ("कब क्या होगा?")' : 'Life Event Timing ("When will it happen?")', onClick: () => onNavigate('life-event-timing') },
+                ])}
+                {renderAccordionSection('d_transits', isHi ? 'लाइव गोचर व विशेष चक्र' : 'Live Gochar & Special Wheels', [
+                  { label: isHi ? 'सजीव दोहरा गोचर चक्र (जन्म + गोचर)' : 'Live Animated Dual Transit Wheel', highlight: true, onClick: () => onNavigate('dual-transit') },
+                  { label: isHi ? '365-दिवसीय अष्टकवर्ग गोचर कैलेंडर' : '365-Day Ashtakavarga Transit Calendar', onClick: () => onNavigate('transit-calendar') },
+                  { label: isHi ? 'सर्वतोभद्र चक्र (SBC वेद विश्लेषण)' : 'Sarvatobhadra Chakra (SBC Vedha)', onClick: () => onNavigate('sarvatobhadra') },
+                  { label: isHi ? 'कोटा चक्र व आयुर्दाय विश्लेषण' : 'Kota Chakra & Ayurdaya Strength', onClick: () => onNavigate('kota-ayurdaya') },
+                ])}
+              </div>
+            )}
+          </div>
+
+          {/* 5. Matchmaking & Family */}
+          <div className="av-menu-wrap">
+            <button
+              type="button"
+              className={`av-nav-pill ${isMatchActive || openMenu === 'matching' ? 'is-active' : ''}`}
+              onClick={() => toggleMenu('matching')}
+            >
+              <Heart size={14} />
+              <span>{isHi ? 'मिलान व परिवार' : 'Matchmaking'}</span>
+              <ChevronDown size={12} />
+            </button>
+            {openMenu === 'matching' && (
+              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
+                {renderAccordionSection('m_compat', isHi ? 'विवाह व कुंडली मिलान' : 'Marriage & Compatibility', [
+                  { label: isHi ? '36 गुण अष्टकूट व मांगलिक मिलान' : '36-Guna Ashtakoota & Manglik Matching', highlight: true, onClick: () => onNavigate('marriage-matching', 'ashtakoota') },
+                  { label: isHi ? 'दश कूट (10 Porutham) मिलान' : '10-Porutham South Indian Matching', onClick: () => onNavigate('marriage-matching', 'dashakoota') },
+                  { label: isHi ? 'युगल सिनैस्ट्री व संयुक्त चक्र' : 'Couple Synastry & Composite Chart', onClick: () => onNavigate('synastry') },
+                  { label: isHi ? 'द्वि-कुंडली तुलना स्टूडियो (Any 2)' : '2-Chart Side-by-Side Comparison Studio', onClick: () => onNavigate('kundli-comparison') },
+                ])}
+                {renderAccordionSection('m_family', isHi ? 'संतान व शिशु नामकरण' : 'Progeny & Baby Tools', [
+                  { label: isHi ? 'गर्भाधान (पुत्र/कन्या) व प्रसव मुहूर्त' : 'Conception & Baby Delivery Muhurta', highlight: true, onClick: () => onNavigate('progeny-muhurta') },
+                  { label: isHi ? 'शिशु नामकरण व नक्षत्र अक्षर' : 'Baby Names & Nakshatra Syllables', onClick: () => onNavigate('baby-names') },
+                ])}
+              </div>
+            )}
+          </div>
+
+          {/* 6. Panchang & Muhurta */}
+          <div className="av-menu-wrap">
+            <button
+              type="button"
+              className={`av-nav-pill ${isPanchangActive || openMenu === 'panchang' ? 'is-active' : ''}`}
+              onClick={() => toggleMenu('panchang')}
+            >
+              <Calendar size={14} />
+              <span>{isHi ? 'पंचांग व मुहूर्त' : 'Panchang'}</span>
+              <ChevronDown size={12} />
+            </button>
+            {openMenu === 'panchang' && (
+              <div className="av-menu-dropdown has-scroll" style={{ width: '295px' }}>
+                {renderAccordionSection('pan_daily', isHi ? 'दैनिक व वार्षिक पंचांग' : 'Daily & Rolling Calendars', [
+                  { label: isHi ? 'आज का संपूर्ण पंचांग व होरा' : "Today's Full Panchang & Hora", highlight: true, onClick: () => onNavigate('daily-panchanga') },
+                  { label: isHi ? 'त्योहार, एकादशी व व्रत कैलेंडर' : 'Festivals, Ekadashi & Vrat Calendar', onClick: () => onNavigate('festivals') },
+                  { label: isHi ? 'चौघड़िया मुहूर्त (दिन व रात)' : 'Choghadiya Timings (Day & Night)', onClick: () => onNavigate('choghadiya') },
+                  { label: isHi ? 'उन्नत पंचांग व 45-दिवसीय मुहूर्त खोजक' : 'Advanced 45-Day Muhurta Research Centre', onClick: () => onNavigate('muhurta-research-centre') },
+                  { label: isHi ? 'शुभ मुहूर्त व तिथि चयन' : 'Shubh Muhurta & Tithi Finder', onClick: () => onNavigate('muhurta') },
+                ])}
+              </div>
+            )}
+          </div>
+
+          {/* 7. Vastu Shastra (Direct Primary Tab) */}
           <button
             type="button"
-            className="av-btn-compact"
-            onClick={onNewKundli}
-            title={isHi ? 'नई कुंडली' : 'New Chart (Ctrl+N)'}
+            className={`av-nav-pill is-vastu ${currentView === 'astro-vastu' ? 'is-active' : ''}`}
+            onClick={() => handleAction(() => onNavigate('astro-vastu'))}
           >
-            <Plus size={12} />
-            <span>{isHi ? 'नया' : 'New'}</span>
-          </button>
-          <button
-            type="button"
-            className="av-btn-compact"
-            onClick={onOpenEditor}
-            title={isHi ? 'जन्म विवरण संपादित करें' : 'Edit Birth Data'}
-          >
-            <Edit3 size={12} />
-            <span>{isHi ? 'संपादित' : 'Edit'}</span>
-          </button>
-          <button
-            type="button"
-            className="av-btn-compact"
-            onClick={() => setNativeSheetOpen(true)}
-            title={isHi ? 'सम्पूर्ण ज्योतिषीय डेटा शीट' : 'Native Full Astrological Data Sheet'}
-          >
-            <FileSpreadsheet size={12} />
-            <span>{isHi ? 'डेटा शीट' : 'Data Sheet'}</span>
-          </button>
-          <button
-            type="button"
-            className="av-btn-compact is-primary"
-            onClick={onOpenBooklet}
-            title={isHi ? 'बृहत् कुंडली PDF बुकलेट' : 'Print PDF Booklet'}
-          >
-            <FileText size={12} />
-            <span>{isHi ? 'प्रिंट / PDF' : 'Print / PDF'}</span>
+            <Compass size={14} />
+            <span>{isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra'}</span>
           </button>
 
-          {/* Time Stepper Tool (BTR F9) */}
-          <div className="av-stepper-wrap">
-            <span className="av-stepper-label">
-              <Clock size={11} />
-              <span>{isHi ? 'समय सुधार:' : 'Time tool:'}</span>
-            </span>
-            {[
-              { lbl: '-1h', sec: -3600 },
-              { lbl: '-10m', sec: -600 },
-              { lbl: '-1m', sec: -60 },
-              { lbl: '-10s', sec: -10 },
-              { lbl: '+10s', sec: 10 },
-              { lbl: '+1m', sec: 60 },
-              { lbl: '+10m', sec: 600 },
-              { lbl: '+1h', sec: 3600 },
-            ].map((b) => (
-              <button
-                key={b.lbl}
-                type="button"
-                className="av-step-btn"
-                onClick={() => onStepBirthSeconds(b.sec)}
-              >
-                {b.lbl}
-              </button>
-            ))}
-            {rectifySeconds !== 0 && (
-              <>
-                <span className="av-delta-badge">{formatDelta(rectifySeconds)}</span>
-                <button type="button" className="av-step-btn is-commit" onClick={onCommitRectify}>
-                  <Check size={11} /> Save
-                </button>
-                <button type="button" className="av-step-btn" onClick={onResetRectify} title="Reset">
-                  <RotateCcw size={11} />
-                </button>
-              </>
+          {/* 8. AV Medini (Direct Primary Tab) */}
+          <button
+            type="button"
+            className={`av-nav-pill is-medini ${currentView === 'medini' ? 'is-active' : ''}`}
+            onClick={() => handleAction(() => onNavigate('medini'))}
+          >
+            <Globe size={14} />
+            <span>{isHi ? 'एवी मेदिनी' : 'AV Medini'}</span>
+          </button>
+
+          {/* 9. Pro Workstation F1-F8 */}
+          <button
+            type="button"
+            className={`av-nav-pill is-workstation ${currentView === 'workstation' ? 'is-active' : ''}`}
+            onClick={() => handleAction(() => onNavigate('workstation', activeWorksheet))}
+          >
+            <LayoutDashboard size={14} />
+            <span>{isHi ? 'प्रो कार्यशाला' : 'Workstation'}</span>
+            <span className="av-nav-badge">F1–F8</span>
+          </button>
+
+          {/* 10. More Tools & Scriptures */}
+          <div className="av-menu-wrap">
+            <button
+              type="button"
+              className={`av-nav-pill ${openMenu === 'tools' ? 'is-active' : ''}`}
+              onClick={() => toggleMenu('tools')}
+            >
+              <Wrench size={14} />
+              <span>{isHi ? 'उपकरण व ग्रंथ' : 'More Tools'}</span>
+              <ChevronDown size={12} />
+            </button>
+            {openMenu === 'tools' && (
+              <div className="av-menu-dropdown av-menu-dropdown-right has-scroll" style={{ width: '310px' }}>
+                {renderAccordionSection('tools_spec', isHi ? 'विशिष्ट ज्योतिष व शोध' : 'Calculators & Specialized Systems', [
+                  { label: isHi ? 'अंक ज्योतिष (Numerology & Lo Shu)' : 'Numerology & Lo Shu Grid', highlight: true, onClick: () => onNavigate('numerology') },
+                  { label: isHi ? 'संवादात्मक हस्तरेखा व सामुद्रिक शास्त्र' : 'Interactive Palmistry & Samudrika', onClick: () => onNavigate('interactive-palmistry') },
+                  { label: isHi ? 'जन्म समय संशोधन (24h BTR)' : 'Birth Time Rectification (24h BTR)', onClick: () => onNavigate('btr') },
+                  { label: isHi ? 'बाज़ी, ज़ि वेई, आई चिंग व अष्टमंगल प्रश्न' : 'BaZi, Zi Wei, I Ching & Prashna', onClick: () => onNavigate('eastern-prashna') },
+                  { label: isHi ? 'वित्तीय, चिकित्सा व एस्ट्रोकार्टोग्राफी' : 'Financial, Medical & Astrocartography', onClick: () => onNavigate('financial-astrology') },
+                  { label: isHi ? 'क्लाइंट परामर्श व घटना डायरी' : 'Client Diary & Saved Notes', onClick: () => onNavigate('client-diary') },
+                  { label: isHi ? 'गणना सटीकता ऑडिट केंद्र' : 'Calculation Accuracy Audit Center', onClick: () => onNavigate('calculation-audit') },
+                ])}
+                {renderAccordionSection('tools_books', isHi ? 'प्रामाणिक शास्त्रीय ग्रंथ' : 'Canonical Vedic Scriptures', [
+                  { label: 'Brihat Parashara Hora Shastra', badge: '101 Ch', onClick: () => openClassicalReader('bphs') },
+                  { label: '1,001 Classical Parashara Yogas', badge: '1001', badgeColor: '#10b981', onClick: () => openClassicalReader('yogas') },
+                  { label: isHi ? '7-ग्रंथ शास्त्रीय नियम पुस्तकालय' : '7-Treatise Rule Testing Library', onClick: () => onNavigate('classical-library') },
+                  ...(onCheckUpdates
+                    ? [{ label: isHi ? 'ऐप अपडेट जांचें' : 'Check for App Updates', highlight: true, onClick: onCheckUpdates }]
+                    : []),
+                ])}
+              </div>
             )}
           </div>
         </div>
+      </nav>
 
-        {/* Chart Style, Ayanamsa, Nodes, XML I/O */}
-        <div className="av-tool-group">
-          {/* Chart Style */}
-          <select
-            aria-label="Chart Style"
-            className="av-select-xs"
-            value={settings.chartStyle}
-            onChange={(e) => onChangeChartStyle(e.target.value as ChartStyle)}
-          >
-            <option value="north">{isHi ? 'उत्तर (North)' : 'North Indian'}</option>
-            <option value="south">{isHi ? 'दक्षिण (South)' : 'South Indian'}</option>
-            <option value="east">{isHi ? 'पूर्व (East)' : 'East Indian'}</option>
-          </select>
+      {/* ================================================================== */}
+      {/* TIER 3: Power-User Workstation Strip (ONLY on currentView === 'workstation') */}
+      {/* ================================================================== */}
+      {currentView === 'workstation' && (
+        <div className="av-workstation-power-dock">
+          <div className="av-worksheet-tabs" role="tablist" aria-label="Unified Worksheets">
+            {WORKSHEET_TABS.map((ws) => {
+              const isActive = activeWorksheet === ws.id;
+              return (
+                <button
+                  key={ws.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`av-ws-tab ${isActive ? 'is-active' : ''}`}
+                  onClick={() => {
+                    onNavigate('workstation');
+                    onSelectWorksheet(ws.id);
+                  }}
+                >
+                  <span>{isHi ? ws.labelHi : ws.labelEn}</span>
+                  <span className="av-ws-fkey">{ws.shortcut}</span>
+                </button>
+              );
+            })}
+          </div>
 
-          {/* Ayanamsa */}
-          <select
-            aria-label="Ayanamsa"
-            className="av-select-xs"
-            value={settings.ayanamsa}
-            onChange={(e) => onUpdateSettings({ ...settings, ayanamsa: e.target.value as AyanamsaId })}
-          >
-            {AYANAMSA_LABELS.map((a) => (
-              <option key={a.id} value={a.id}>{a.label}</option>
-            ))}
-          </select>
+          <div className="av-control-strip">
+            <div className="av-strip-metrics">
+              <span>
+                <strong>Asc:</strong> {trSign(chart.ascendant.signIndex, lang)} {chart.ascendant.shortDms}
+              </span>
+              <span>
+                <strong>Moon:</strong> {moon ? `${trSign(moon.signIndex, lang)} · ${moon.nakshatraName}-${moon.pada}` : '-'}
+              </span>
+              <span className="av-dasha-path-pill">
+                <Clock size={11} />
+                <strong>Dasha:</strong> {activePath.map((p) => trPlanet(p.lord as string, lang)).join(' → ') || 'N/A'}
+              </span>
+            </div>
 
-          {/* Mean / True Nodes */}
-          <button
-            type="button"
-            className={`av-toggle-pill ${settings.nodeMode === 'true' ? 'is-on' : ''}`}
-            onClick={() =>
-              onUpdateSettings({
-                ...settings,
-                nodeMode: settings.nodeMode === 'mean' ? 'true' : 'mean',
-              })
-            }
-          >
-            {settings.nodeMode === 'true' ? 'True Nodes' : 'Mean Nodes'}
-          </button>
+            <div className="av-tool-group">
+              <div className="av-time-stepper">
+                {[
+                  { lbl: '-1h', sec: -3600 },
+                  { lbl: '-10m', sec: -600 },
+                  { lbl: '-1m', sec: -60 },
+                  { lbl: '+1m', sec: 60 },
+                  { lbl: '+10m', sec: 600 },
+                  { lbl: '+1h', sec: 3600 },
+                ].map((b) => (
+                  <button key={b.lbl} type="button" className="av-step-btn" onClick={() => onStepBirthSeconds(b.sec)}>
+                    {b.lbl}
+                  </button>
+                ))}
+                {rectifySeconds !== 0 && (
+                  <>
+                    <span className="av-delta-badge">{formatDelta(rectifySeconds)}</span>
+                    <button type="button" className="av-step-btn is-commit" onClick={onCommitRectify}>
+                      <Check size={11} /> Save
+                    </button>
+                    <button type="button" className="av-step-btn" onClick={onResetRectify} title="Reset">
+                      <RotateCcw size={11} />
+                    </button>
+                  </>
+                )}
+              </div>
 
-          {/* XML I/O */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".xml"
-            style={{ display: 'none' }}
-            onChange={handleXmlUpload}
-          />
-          <button
-            type="button"
-            className="av-tool-btn"
-            onClick={() => fileInputRef.current?.click()}
-            title="Import GeoVision .xml Chart"
-          >
-            <Upload size={11} />
-          </button>
-          <button
-            type="button"
-            className="av-tool-btn"
-            onClick={handleXmlExport}
-            title="Export Active Chart to .xml"
-          >
-            <Download size={11} />
-          </button>
+              <select
+                aria-label="Chart Style"
+                className="av-select-xs"
+                value={settings.chartStyle}
+                onChange={(e) => onChangeChartStyle(e.target.value as ChartStyle)}
+              >
+                <option value="north">{isHi ? 'उत्तर (North)' : 'North Indian'}</option>
+                <option value="south">{isHi ? 'दक्षिण (South)' : 'South Indian'}</option>
+                <option value="east">{isHi ? 'पूर्व (East)' : 'East Indian'}</option>
+              </select>
+
+              <select
+                aria-label="Ayanamsa"
+                className="av-select-xs"
+                value={settings.ayanamsa}
+                onChange={(e) => onUpdateSettings({ ...settings, ayanamsa: e.target.value as AyanamsaId })}
+              >
+                {AYANAMSA_LABELS.map((a) => (
+                  <option key={a.id} value={a.id}>{a.label}</option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                className={`av-toggle-pill ${settings.nodeMode === 'true' ? 'is-on' : ''}`}
+                onClick={() =>
+                  onUpdateSettings({
+                    ...settings,
+                    nodeMode: settings.nodeMode === 'mean' ? 'true' : 'mean',
+                  })
+                }
+              >
+                {settings.nodeMode === 'true' ? 'True Nodes' : 'Mean Nodes'}
+              </button>
+
+              <input ref={fileInputRef} type="file" accept=".xml" style={{ display: 'none' }} onChange={handleXmlUpload} />
+              <button type="button" className="av-tool-btn" onClick={() => fileInputRef.current?.click()} title="Import .xml Chart">
+                <Upload size={11} />
+              </button>
+              <button type="button" className="av-tool-btn" onClick={handleXmlExport} title="Export .xml Chart">
+                <Download size={11} />
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* ============================================================== */}
-      {/* ROW 3: Unified Interactive Worksheets Tabs (F1–F9)              */}
-      {/* ============================================================== */}
-      <div className="av-worksheet-tabs" role="tablist" aria-label="Unified Worksheets">
-        {WORKSHEET_TABS.map((ws) => {
-          const isActive = currentView === 'workstation' && activeWorksheet === ws.id;
-          return (
-            <button
-              key={ws.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              className={`av-ws-tab ${isActive ? 'is-active' : ''}`}
-              onClick={() => {
-                onNavigate('workstation');
-                onSelectWorksheet(ws.id);
-              }}
-            >
-              <span>{isHi ? ws.labelHi : ws.labelEn}</span>
-              <span className="av-ws-fkey">{ws.shortcut}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ============================================================== */}
-      {/* ROW 4: Global Live Metrics Bar                                  */}
-      {/* ============================================================== */}
-      <div className="av-strip-row" style={{ padding: '3px 10px', fontSize: '11px', background: 'var(--bg-subtle)' }}>
-        <div className="av-strip-metrics">
-          <span>
-            <strong>{activeInput.name}</strong> · {formatDateDmy(activeInput.date)} · {activeInput.time} · {activeInput.city}
-          </span>
-          <span>
-            <strong>Asc:</strong> {trSign(chart.ascendant.signIndex, lang)} {chart.ascendant.shortDms}
-          </span>
-          <span>
-            <strong>Moon:</strong> {moon ? `${trSign(moon.signIndex, lang)} · ${moon.nakshatraName}-${moon.pada}` : '-'}
-          </span>
-          <span>
-            <strong>Ayanamsa:</strong> {chart.ayanamsaDms || '23°42\'52"'}
-          </span>
-          <span className="av-dasha-path-pill">
-            <Clock size={11} />
-            <strong>Dasha:</strong>{' '}
-            {activePath.map((p) => trPlanet(p.lord as string, lang)).join(' → ') || 'N/A'}
-          </span>
-        </div>
-      </div>
-
-      {/* Parashara Classical References & 1001 Yogas Library Modal */}
       <ParasharaClassicalTextsModal
         isOpen={classicalModalOpen}
         onClose={() => setClassicalModalOpen(false)}
@@ -957,13 +786,12 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
         chart={chart}
       />
 
-      {/* Native's Complete Astrological Data Sheet Modal */}
       <NativeFullDetailsSheet
         chart={chart}
         activeInput={activeInput}
         isOpen={nativeSheetOpen}
         onClose={() => setNativeSheetOpen(false)}
       />
-    </div>
+    </header>
   );
 };

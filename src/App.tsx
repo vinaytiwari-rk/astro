@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { calculateChart } from './astro/calculator';
-import { computePersonalTransitAlertBanner } from './utils/dailyAlertsAndCache';
 import type { BirthInput, CalcSettings, ChartStyle } from './astro/types';
 import { shiftBirthInputTime } from './astro/workstationUtils';
 import { OnlineJyotishHomePortal } from './components/OnlineJyotishHomePortal';
@@ -8,7 +7,6 @@ import { GlobalCommandPaletteModal } from './components/GlobalCommandPaletteModa
 import type { MarriageSubTab } from './components/marriage/AdvanceMarriageMatchingView';
 import type { AstroToolCategory } from './components/onlinejyotish/OnlineJyotishToolsView';
 import type { SpecificCalculatorId } from './components/onlinejyotish/FortuneCalculatorsView';
-import { AvProControlStrip } from './components/workstation/AvProControlStrip';
 import type { WorksheetId } from './components/workstation/workstationTypes';
 import { AvDesktopWorkstationHeader } from './components/layout/AvDesktopWorkstationHeader';
 import { AvMobileAppShell } from './components/layout/AvMobileAppShell';
@@ -95,8 +93,6 @@ const MatchingResearchLabView = lazyWithRetry(() => import('./components/researc
 const KundliComparisonView = lazyWithRetry(() => import('./components/research/KundliComparisonView').then(m => ({ default: m.KundliComparisonView })));
 const CalculationAuditView = lazyWithRetry(() => import('./components/research/CalculationAuditView').then(m => ({ default: m.CalculationAuditView })));
 const BackupRestoreModal = lazyWithRetry(() => import('./components/BackupRestoreModal').then(m => ({ default: m.BackupRestoreModal })));
-import { DropdownNavHeader } from './components/layout/DropdownNavHeader';
-import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { MobileNavDrawer } from './components/layout/MobileNavDrawer';
 import {
   createNewNativeDraft,
@@ -249,13 +245,8 @@ export function App({
 
   const isMobile = useIsMobile();
 
-  // Current Active View in AV Astro Vibe (mobile starts on dedicated mobile home, desktop on workstation unless hash specifies)
-  const [currentView, setCurrentView] = useState<string>(() => {
-    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 1023px)').matches) {
-      return 'home';
-    }
-    return 'workstation';
-  });
+  // Unified entry: both desktop and mobile start cleanly on the flagship Home portal unless hash overrides
+  const [currentView, setCurrentView] = useState<string>('home');
   const [activeWorksheet, setActiveWorksheet] = useState<WorksheetId>('main');
   const [rectifySeconds, setRectifySeconds] = useState<number>(0);
   const [workstationSubTab, setWorkstationSubTab] = useState<string>('1');
@@ -452,6 +443,15 @@ export function App({
           setActiveWorksheet(sub as WorksheetId);
         }
       }
+      try {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        const nextHash = sub ? `workstation/${sub}` : 'workstation';
+        if (window.location.hash !== `#${nextHash}`) {
+          window.location.hash = nextHash;
+        }
+      } catch {
+        // ignore
+      }
       return;
     }
 
@@ -536,6 +536,10 @@ export function App({
       target = 'beeja-kshetra';
     } else if (view === 'festivals' || view === 'festival-calendar') {
       target = 'festivals';
+    } else if (view === 'vastu' || view === 'vaastu' || view === 'vastu-shastra' || view === 'vastu-chakra' || view === 'astro-vastu') {
+      target = 'astro-vastu';
+    } else if (view === 'world' || view === 'mundane' || view === 'medini') {
+      target = 'medini';
     } else if (view === 'love-calculator' || view === 'love-percentage') {
       target = 'fortune-calculators';
       setFortuneCalcSubTab('love_calculator');
@@ -574,7 +578,7 @@ export function App({
       'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
       'dasha-transit-lab', 'muhurta-research-centre', 'matching-research-lab',
       'kundli-comparison', 'calculation-audit',
-      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise', 'premium-predictive', 'progeny-muhurta', 'pro-22-predictors', 'premium-pro-suite-2', 'pro-studio', 'medini',
+      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise', 'premium-predictive', 'progeny-muhurta', 'pro-22-predictors', 'premium-pro-suite-2', 'pro-studio', 'astro-vastu', 'medini',
     ]);
     if (!validRenderedViews.has(target)) {
       target = 'home';
@@ -597,7 +601,15 @@ export function App({
     const applyHash = () => {
       const raw = window.location.hash.replace(/^#\/?/, '').trim();
       const low = raw.toLowerCase();
-      if (!raw || low === 'mode-selector' || low === 'select-mode' || low === 'medini' || low.startsWith('medini/')) {
+      if (!raw || low === 'mode-selector' || low === 'select-mode') {
+        return;
+      }
+      if (low === 'medini' || low.startsWith('medini/')) {
+        navigateTo('medini');
+        return;
+      }
+      if (low === 'vastu' || low.startsWith('vastu/') || low === 'astro-vastu') {
+        navigateTo('astro-vastu');
         return;
       }
       const [viewPart, subPart] = raw.split(/[?/]/);
@@ -756,7 +768,7 @@ export function App({
 
         {/* View Router Shell */}
         <div className="av-pro-workspace-frame">
-          {currentView !== 'home' && (
+          {!['home', 'astro-vastu', 'medini'].includes(currentView) && (
             <ProSidebarRail
               currentView={currentView}
               onNavigate={navigateTo}
@@ -765,7 +777,7 @@ export function App({
               onSwitchMode={onSwitchMode}
             />
           )}
-          <div className="workspace-shell">
+          <div className={`workspace-shell ${['home', 'astro-vastu', 'medini'].includes(currentView) ? 'is-full-bleed-view' : ''}`}>
           {updateState?.hasUpdate && !updateModalOpen && (
             <div
               role="status"
@@ -806,40 +818,13 @@ export function App({
               </button>
             </div>
           )}
-          {(() => {
-            const pAlert = computePersonalTransitAlertBanner(chart);
-            return (
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '8px',
-                  padding: '6px 14px',
-                  fontSize: '12px',
-                  background:
-                    pAlert.overallTone === 'Caution'
-                      ? 'rgba(239, 68, 68, 0.08)'
-                      : pAlert.overallTone === 'Watch'
-                        ? 'rgba(217, 119, 6, 0.08)'
-                        : 'rgba(15, 118, 110, 0.07)',
-                  borderBottom: '1px solid var(--border, rgba(148, 163, 184, 0.25))',
-                }}
-              >
-                <span>
-                  <strong>{language !== 'en' ? 'आज का पंचांग:' : 'Today:'}</strong>{' '}
-                  {language !== 'en' ? pAlert.panchangLineHi : pAlert.panchangLineEn}
-                </span>
-                {pAlert.alertsEn.length > 0 && (
-                  <span style={{ fontWeight: 600 }}>
-                    {(language !== 'en' ? pAlert.alertsHi : pAlert.alertsEn).slice(0, 2).join(' · ')}
-                  </span>
-                )}
-              </div>
-            );
-          })()}
-          <main className={currentView === 'workstation' ? 'main-content is-av-desktop' : 'main-content'}>
+          <main className={
+            currentView === 'workstation'
+              ? 'main-content is-av-desktop'
+              : currentView === 'medini' || currentView === 'astro-vastu' || currentView === 'home'
+                ? 'main-content is-edge-to-edge'
+                : 'main-content'
+          }>
             <ViewErrorBoundary
               viewKey={currentView}
               onResetHome={() => navigateTo('home')}
@@ -1425,6 +1410,7 @@ export function App({
 
             {currentView === 'medini' && (
               <MediniApp
+                embedded
                 theme={theme}
                 onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
                 onSwitchMode={(target) => {
@@ -1438,12 +1424,6 @@ export function App({
           </main>
         </div>
         </div>
-
-        <MobileBottomNav
-          currentView={currentView}
-          onNavigate={navigateTo}
-          onOpenDrawer={() => setDrawerOpen(true)}
-        />
 
         {/* Modals */}
         <React.Suspense fallback={null}>

@@ -341,19 +341,6 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             </div>
           </div>
 
-          {/* Simple vs Pro Workspace Mode Toggle */}
-          <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', background: 'var(--bg-elevated)', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>
-              {isHi ? 'इंटरफ़ेस मोड:' : 'Workspace Mode:'}
-            </span>
-            <button
-              type="button"
-              className={`av-mode-pill ${uiMode === 'simple' ? 'is-simple' : ''}`}
-              onClick={toggleUiMode}
-            >
-              {uiMode === 'simple' ? (isHi ? 'सरल (Simple)' : 'Simple Mode') : (isHi ? 'प्रो (All Tools)' : 'Pro Mode')}
-            </button>
-          </div>
         </div>
 
         {/* Navigation Items */}

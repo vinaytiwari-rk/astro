@@ -85,18 +85,16 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
   };
 
   // Determine active bottom navigation item
-  const getActiveTab = (): 'home' | 'kundli' | 'dasha' | 'predictions' | 'milan' => {
-    if (currentView === 'home') return 'home';
+  const getActiveTab = (): 'home' | 'kundli' | 'vastu' | 'medini' => {
+    if (currentView === 'astro-vastu') return 'vastu';
+    if (currentView === 'medini') return 'medini';
     if (currentView === 'vedic-horoscope' || currentView === 'workstation' || currentView === 'calculations') return 'kundli';
-    if (currentView === 'dasha' || currentView === 'multi-dasha' || currentView === 'dashas' || currentView === 'dasha-matrix-81' || currentView === 'sudarshana') return 'dasha';
-    if (currentView === 'predictions' || currentView === 'life-dossier' || currentView === 'jaimini' || currentView === 'lal-kitab' || currentView === 'nadi') return 'predictions';
-    if (currentView === 'marriage-matching' || currentView === 'kundali-milan' || currentView === 'fortune-calculators') return 'milan';
     return 'home';
   };
 
   const activeTab = getActiveTab();
 
-  const handleTabClick = (tab: 'home' | 'kundli' | 'dasha' | 'predictions' | 'milan') => {
+  const handleTabClick = (tab: 'home' | 'kundli' | 'vastu' | 'medini') => {
     switch (tab) {
       case 'home':
         onNavigate('home');
@@ -104,14 +102,11 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
       case 'kundli':
         onNavigate('vedic-horoscope');
         break;
-      case 'dasha':
-        onNavigate('multi-dasha');
+      case 'vastu':
+        onNavigate('astro-vastu');
         break;
-      case 'predictions':
-        onNavigate('predictions', 'parashara_interpretations');
-        break;
-      case 'milan':
-        onNavigate('marriage-matching', 'ashtakoota');
+      case 'medini':
+        onNavigate('medini');
         break;
     }
   };
@@ -159,6 +154,10 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
         return isHi ? 'कुंडली तुलना स्टूडियो' : 'Kundli Comparison';
       case 'calculation-audit':
         return isHi ? 'गणना ऑडिट केंद्र' : 'Calculation Audit';
+      case 'astro-vastu':
+        return isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra';
+      case 'medini':
+        return isHi ? 'एवी मेदिनी' : 'AV Medini';
       default:
         return 'AV Astro Vibe';
     }
@@ -238,18 +237,16 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
             <Search size={16} />
           </button>
 
-          {/* Switch to AV Medini (World Astrology) */}
-          {onSwitchMode && (
-            <button
-              type="button"
-              className="av-mobile-icon-btn"
-              onClick={() => onSwitchMode('world')}
-              title={isHi ? 'विश्व ज्योतिष (AV Medini)' : 'SWITCH TO WORLD ASTROLOGY'}
-              aria-label="Switch to World Astrology"
-            >
-              <Globe size={16} />
-            </button>
-          )}
+          {/* AV Medini (World Astrology) */}
+          <button
+            type="button"
+            className="av-mobile-icon-btn"
+            onClick={() => onNavigate('medini')}
+            title={isHi ? 'विश्व ज्योतिष (AV Medini)' : 'AV Medini (World Astrology)'}
+            aria-label="Open AV Medini World Astrology"
+          >
+            <Globe size={16} />
+          </button>
         </div>
       </header>
 
@@ -274,31 +271,31 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           className={`av-mobile-nav-tab ${activeTab === 'kundli' ? 'is-active' : ''}`}
           onClick={() => handleTabClick('kundli')}
         >
-          <Compass size={18} />
+          <Sparkles size={18} />
           <span>{isHi ? 'कुंडली' : 'Kundli'}</span>
           {activeTab === 'kundli' && <div className="av-mobile-tab-indicator" />}
         </button>
 
-        {/* 3. Dasha */}
+        {/* 3. Vastu */}
         <button
           type="button"
-          className={`av-mobile-nav-tab ${activeTab === 'dasha' ? 'is-active' : ''}`}
-          onClick={() => handleTabClick('dasha')}
+          className={`av-mobile-nav-tab ${activeTab === 'vastu' ? 'is-active' : ''}`}
+          onClick={() => handleTabClick('vastu')}
         >
-          <Clock size={18} />
-          <span>{isHi ? 'दशा' : 'Dasha'}</span>
-          {activeTab === 'dasha' && <div className="av-mobile-tab-indicator" />}
+          <Compass size={18} />
+          <span>{isHi ? 'वास्तु' : 'Vastu'}</span>
+          {activeTab === 'vastu' && <div className="av-mobile-tab-indicator" />}
         </button>
 
-        {/* 4. Predictions */}
+        {/* 4. Medini */}
         <button
           type="button"
-          className={`av-mobile-nav-tab ${activeTab === 'predictions' ? 'is-active' : ''}`}
-          onClick={() => handleTabClick('predictions')}
+          className={`av-mobile-nav-tab ${activeTab === 'medini' ? 'is-active' : ''}`}
+          onClick={() => handleTabClick('medini')}
         >
-          <Sparkles size={18} />
-          <span>{isHi ? 'फलादेश' : 'Predictions'}</span>
-          {activeTab === 'predictions' && <div className="av-mobile-tab-indicator" />}
+          <Globe size={18} />
+          <span>{isHi ? 'मेदिनी' : 'Medini'}</span>
+          {activeTab === 'medini' && <div className="av-mobile-tab-indicator" />}
         </button>
 
         {/* 5. Menu Drawer */}
@@ -306,7 +303,7 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           type="button"
           className="av-mobile-nav-tab"
           onClick={onOpenDrawer}
-          title={isHi ? 'मुख्य मेनू' : 'Main Menu'}
+          title={isHi ? 'मुख्य मेनू' : 'All Menus'}
         >
           <Menu size={18} />
           <span>{isHi ? 'मेनू' : 'Menu'}</span>

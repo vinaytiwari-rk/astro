@@ -17009,3 +17009,600 @@ body,
 .av-as-sidebox-list li:hover {
   background: var(--bg-hover);
 }
+
+/* ==========================================================================
+   v2.20.0 UNIFIED FLAGSHIP SAAS + ASTROSAGE ARCHITECTURE
+   ========================================================================== */
+[data-theme='dark'] h1,
+[data-theme='dark'] h2,
+[data-theme='dark'] h3,
+[data-theme='dark'] h4,
+[data-theme='dark'] .serif-heading {
+  color: var(--text);
+}
+
+/* Tier 1: Clean White / Frosted Brand, Active Native & Utilities Bar */
+.av-desktop-chrome.av-unified-shell {
+  position: sticky;
+  top: 0;
+  z-index: 350;
+  background: var(--bg-elevated, #ffffff);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.06);
+}
+.av-top-brandbar {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated, #ffffff);
+}
+.av-top-brandbar-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+.av-brand-logo-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  flex-shrink: 0;
+}
+.av-logo-md {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  object-fit: cover;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.22);
+}
+.av-brand-text-col {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.av-brand-wordmark {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+.av-brand-tagline {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #ea580c;
+  letter-spacing: 0.02em;
+}
+
+.av-active-native-capsule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  padding: 4px 6px;
+  border-radius: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 560px;
+}
+.av-native-pill-select {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding-left: 4px;
+}
+.av-native-pill-ico {
+  color: #ea580c;
+  flex-shrink: 0;
+}
+.av-select-clean {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  outline: none;
+  text-overflow: ellipsis;
+}
+.av-native-lagna-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(234, 88, 12, 0.12);
+  color: #c2410c;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+[data-theme='dark'] .av-native-lagna-chip {
+  color: #fdba74;
+}
+.av-pill-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.av-pill-action-btn:hover {
+  border-color: #ea580c;
+  color: #ea580c;
+}
+
+.av-top-right-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.av-cmd-search-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.av-cmd-search-pill:hover {
+  border-color: #ea580c;
+  color: var(--text);
+}
+.av-cmd-search-pill kbd {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.av-utility-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.av-utility-btn.is-accent {
+  background: rgba(234, 88, 12, 0.12);
+  color: #c2410c;
+  border: 1px solid rgba(234, 88, 12, 0.25);
+}
+[data-theme='dark'] .av-utility-btn.is-accent {
+  color: #fdba74;
+}
+.av-utility-btn.is-accent:hover {
+  background: #ea580c;
+  color: #ffffff;
+}
+.av-utility-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
+.av-utility-icon-btn:hover,
+.av-utility-icon-btn.is-active {
+  border-color: #ea580c;
+  color: #ea580c;
+}
+.av-lang-dropdown {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* Tier 2: Single-Row Signature Domain Navigation Strip */
+.av-primary-nav-strip {
+  background: linear-gradient(90deg, #b93807 0%, #ea580c 52%, #d97706 100%);
+  color: #ffffff;
+}
+.av-primary-nav-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 5px 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow: visible;
+}
+.av-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+}
+.av-nav-pill:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.av-nav-pill.is-active {
+  background: #ffffff;
+  color: #c2410c;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+.av-nav-pill.is-vastu.is-active {
+  color: #047857;
+}
+.av-nav-pill.is-medini.is-active {
+  color: #0f766e;
+}
+.av-nav-pill.is-workstation {
+  margin-left: auto;
+  background: rgba(15, 23, 42, 0.22);
+}
+.av-nav-pill.is-workstation.is-active {
+  background: #ffffff;
+  color: #4338ca;
+}
+.av-nav-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.av-nav-pill.is-active .av-nav-badge {
+  background: rgba(67, 56, 202, 0.12);
+  color: #4338ca;
+}
+.av-menu-dropdown-right {
+  left: auto !important;
+  right: 0 !important;
+}
+
+@media (max-width: 1240px) {
+  .av-primary-nav-inner {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .av-primary-nav-inner::-webkit-scrollbar {
+    display: none;
+  }
+  .av-cmd-search-pill span {
+    display: none;
+  }
+}
+
+/* Tier 3: Contextual Workstation Dock */
+.av-workstation-power-dock {
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+}
+.av-workstation-power-dock .av-control-strip {
+  padding: 5px 14px;
+  box-shadow: none;
+}
+.av-strip-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.av-strip-metrics strong {
+  color: var(--text);
+}
+.av-dasha-path-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(234, 88, 12, 0.1);
+  color: #c2410c;
+  font-weight: 700;
+}
+[data-theme='dark'] .av-dasha-path-pill {
+  color: #fdba74;
+}
+
+/* Full-Bleed Edge-to-Edge Container Overrides (Zero Blank Left Gaps) */
+.workspace-shell.is-full-bleed-view {
+  grid-template-columns: minmax(0, 1fr);
+}
+.main-content.is-edge-to-edge {
+  padding: 0 !important;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+/* Clean Porcelain Portal Backdrop (Replacing heavy pattern) */
+[data-theme='light'] .oj-portal-root {
+  background-color: #f8f6f2 !important;
+  background-image: radial-gradient(circle at 20% 0%, rgba(234, 88, 12, 0.05), transparent 50%) !important;
+  padding-bottom: 28px;
+}
+.oj-portal-root > .oj-container {
+  max-width: 1220px;
+  margin-left: auto;
+  margin-right: auto;
+  background: var(--bg-card);
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+/* Semantic Icon Tones in 16-Service Grid */
+.av-as-service-card.is-tone-vastu {
+  border-color: rgba(5, 150, 105, 0.28);
+  background: rgba(5, 150, 105, 0.05);
+}
+.av-as-service-card.is-tone-vastu .av-as-service-ico {
+  background: rgba(5, 150, 105, 0.16);
+  color: #059669;
+}
+.av-as-service-card.is-tone-medini {
+  border-color: rgba(13, 148, 136, 0.28);
+  background: rgba(13, 148, 136, 0.05);
+}
+.av-as-service-card.is-tone-medini .av-as-service-ico {
+  background: rgba(13, 148, 136, 0.16);
+  color: #0f766e;
+}
+.av-as-service-card.is-tone-pro {
+  border-color: rgba(79, 70, 229, 0.25);
+  background: rgba(79, 70, 229, 0.04);
+}
+.av-as-service-card.is-tone-pro .av-as-service-ico {
+  background: rgba(79, 70, 229, 0.14);
+  color: #4f46e5;
+}
+.av-as-service-card.is-tone-match .av-as-service-ico {
+  background: rgba(225, 29, 72, 0.13);
+  color: #e11d48;
+}
+
+/* Compact Active Native Snapshot on Home */
+.av-home-compact-snapshot {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+@media (max-width: 820px) {
+  .av-home-compact-snapshot {
+    grid-template-columns: 1fr;
+  }
+}
+.av-snapshot-chart-col {
+  max-width: 260px;
+  width: 100%;
+  margin: 0 auto;
+}
+.av-snapshot-info-col {
+  display: grid;
+  gap: 12px;
+}
+.av-snapshot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Embedded AV Medini Clean Bar */
+.av-medini-shell.is-embedded {
+  min-height: calc(100vh - 102px);
+}
+.av-medini-embedded-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 9px 18px;
+  background: linear-gradient(90deg, #064e3b 0%, #0f766e 100%);
+  color: #ecfdf5;
+  border-bottom: 1px solid rgba(52, 211, 153, 0.3);
+}
+.av-medini-emb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.av-medini-emb-desc {
+  font-size: 12px;
+  color: #a7f3d0;
+  font-weight: 500;
+}
+.av-medini-emb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.av-medini-emb-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+/* Flagship Astro Vastu Studio */
+.av-vastu-studio {
+  min-height: calc(100vh - 102px);
+  background: var(--bg);
+  color: var(--text);
+}
+.av-vastu-hero-strip {
+  background: linear-gradient(120deg, #065f46 0%, #047857 55%, #0f766e 100%);
+  color: #ecfdf5;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(52, 211, 153, 0.3);
+}
+.av-vastu-hero-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.av-vastu-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.av-vastu-hero-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.av-vastu-hero-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff !important;
+  font-family: 'Cinzel', Georgia, serif;
+}
+.av-vastu-hero-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #a7f3d0;
+}
+.av-vastu-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.av-vastu-stat-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 12px;
+  color: #ffffff;
+}
+.av-vastu-stat-pill.is-score {
+  background: #ecfdf5;
+  color: #065f46;
+}
+.av-vastu-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 14px 18px 28px;
+}
+.av-vastu-tabbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+.av-vastu-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.av-vastu-tab:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+.av-vastu-tab.is-active {
+  background: #047857;
+  color: #ffffff;
+}
+
+/* Balanced 3x2 Rashifal Domains Grid */
+.av-rashifal-domain-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 960px) {
+  .av-rashifal-domain-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 580px) {
+  .av-rashifal-domain-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Fit all F1-F8 tabs comfortably on 1440px desktop + crisp single-line Active Native select */
+.av-workstation-power-dock .av-ws-tab {
+  padding: 4px 8px;
+  font-size: 11px;
+  gap: 5px;
+}
+.av-select-clean {
+  height: 28px;
+  line-height: 28px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+

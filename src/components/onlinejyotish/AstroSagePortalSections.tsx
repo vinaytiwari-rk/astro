@@ -62,23 +62,28 @@ export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = (
     { label: isHi ? 'प्रो स्टूडियो' : 'Pro Studio', onClick: () => onNavigate('pro-studio') },
   ];
 
-  const coreServices = [
+  const coreServices: Array<{
+    label: string;
+    icon: React.ReactNode;
+    onClick: () => void;
+    tone?: 'vastu' | 'medini' | 'pro' | 'match';
+  }> = [
     { label: isHi ? 'जन्म कुंडली' : 'Janam Kundli', icon: <Compass size={18} />, onClick: () => onNavigate('vedic-horoscope') },
-    { label: isHi ? 'कुंडली मिलान' : 'Kundli Matching', icon: <Heart size={18} />, onClick: () => onNavigate('marriage-matching') },
+    { label: isHi ? 'कुंडली मिलान' : 'Kundli Matching', icon: <Heart size={18} />, tone: 'match', onClick: () => onNavigate('marriage-matching') },
     { label: isHi ? 'दैनिक पंचांग' : 'Daily Panchang', icon: <Sun size={18} />, onClick: () => onNavigate('daily-panchanga') },
     { label: isHi ? `त्यौहार ${nextYr}` : `Festivals ${nextYr}`, icon: <Sparkles size={18} />, onClick: () => onNavigate('festivals') },
-    { label: isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra', icon: <Home size={18} />, onClick: () => onNavigate('astro-vastu') },
-    { label: isHi ? 'एवी मेदिनी' : 'AV Medini World', icon: <Globe size={18} />, onClick: () => onNavigate('medini') },
+    { label: isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra', icon: <Home size={18} />, tone: 'vastu', onClick: () => onNavigate('astro-vastu') },
+    { label: isHi ? 'एवी मेदिनी' : 'AV Medini World', icon: <Globe size={18} />, tone: 'medini', onClick: () => onNavigate('medini') },
     { label: isHi ? 'जीवन फलादेश' : 'Life Predictions', icon: <TrendingUp size={18} />, onClick: () => onNavigate('predictions') },
-    { label: isHi ? 'प्रो स्टूडियो' : 'Pro Studio', icon: <Star size={18} />, onClick: () => onNavigate('pro-studio') },
+    { label: isHi ? 'प्रो कार्यशाला' : 'Pro Workstation', icon: <Star size={18} />, tone: 'pro', onClick: () => onNavigate('workstation') },
     { label: isHi ? 'अंकज्योतिष' : 'Numerology', icon: <Sparkles size={18} />, onClick: () => onNavigate('numerology') },
     { label: isHi ? 'शनि साढ़े साती' : 'Sade Sati', icon: <Moon size={18} />, onClick: () => onNavigate('sade-sati') },
-    { label: isHi ? 'मांगलिक / कालसर्प' : 'Manglik & Kalsarpa', icon: <Shield size={18} />, onClick: () => onNavigate('classical-doshas') },
+    { label: isHi ? 'मांगलिक / कालसर्प' : 'Manglik & Kalsarpa', icon: <Shield size={18} />, tone: 'match', onClick: () => onNavigate('classical-doshas') },
     { label: isHi ? 'लाल किताब' : 'Lal Kitab', icon: <BookOpen size={18} />, onClick: () => onNavigate('lal-kitab') },
-    { label: isHi ? 'केपी पद्धति' : 'KP System', icon: <Compass size={18} />, onClick: () => onNavigate('kp-horoscope') },
-    { label: isHi ? 'संतान मुहूर्त' : 'Baby Muhurta', icon: <Baby size={18} />, onClick: () => onNavigate('progeny-muhurta') },
+    { label: isHi ? 'केपी पद्धति' : 'KP System', icon: <Compass size={18} />, tone: 'pro', onClick: () => onNavigate('kp-horoscope') },
+    { label: isHi ? 'संतान मुहूर्त' : 'Baby Muhurta', icon: <Baby size={18} />, tone: 'match', onClick: () => onNavigate('progeny-muhurta') },
     { label: isHi ? 'रत्न व उपाय' : 'Gemstones', icon: <Gem size={18} />, onClick: () => onNavigate('gemstones') },
-    { label: isHi ? 'जन्म समय सुधार' : 'Rectification (BTR)', icon: <Clock size={18} />, onClick: () => onNavigate('btr') },
+    { label: isHi ? 'जन्म समय सुधार' : 'Rectification (BTR)', icon: <Clock size={18} />, tone: 'pro', onClick: () => onNavigate('btr') },
   ];
 
   const muhurtaTiles = [
@@ -127,7 +132,12 @@ export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = (
           </div>
           <div className="av-as-service-grid">
             {coreServices.map((s) => (
-              <button key={s.label} type="button" className="av-as-service-card" onClick={s.onClick}>
+              <button
+                key={s.label}
+                type="button"
+                className={`av-as-service-card ${s.tone ? `is-tone-${s.tone}` : ''}`}
+                onClick={s.onClick}
+              >
                 <span className="av-as-service-ico">{s.icon}</span>
                 <span className="av-as-service-lbl">{s.label}</span>
               </button>

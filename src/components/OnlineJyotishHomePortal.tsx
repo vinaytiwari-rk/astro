@@ -25,9 +25,9 @@ import { getRollingAstroYearContext } from '../astro/autoYearRollover';
 import type { BirthInput, CalcSettings, ChartData } from '../astro/types';
 import type { CityEntry } from '../data/cities';
 import { useLanguage } from '../i18n/LanguageContext';
-import { trPlanet, trSign, trPortal, trTerm, trNav } from '../i18n/translations';
+import { trPlanet, trSign } from '../i18n/translations';
 import { DateDmyInput } from './DateDmyInput';
-import { FlagshipHomeDashboard } from './FlagshipHomeDashboard';
+import { VedicChartSvg } from './VedicChartSvg';
 import { AstroSagePortalSections } from './onlinejyotish/AstroSagePortalSections';
 import { InlineCityAutocomplete } from './InlineCityAutocomplete';
 
@@ -71,19 +71,10 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
   onOpenEditor,
   onNewKundli,
   onOpenBooklet,
-  onOpenCommandPalette,
   onApplyBirthInput,
 }) => {
-  const { lang, setLang } = useLanguage();
+  const { lang } = useLanguage();
   const isHi = lang === 'hi';
-
-  const trP = (key: string, hiText: string, enText: string): string => {
-    if (lang === 'en') return enText;
-    if (lang === 'hi') return hiText;
-    const mapped = trPortal(key, lang);
-    if (mapped && mapped !== key) return mapped;
-    return enText;
-  };
 
   // --- Quick Kundli Generator Form ---
   const [quickForm, setQuickForm] = useState<BirthInput>(activeInput);
@@ -204,37 +195,19 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
 
   const activePortalFeedItem = portalFeedItems[selectedRashiIdx] ?? portalFeedItems[0];
 
-  const yearCtx = useMemo(() => getRollingAstroYearContext(new Date()), []);
-  const yrLabel = yearCtx.activeHeadlineYearsLabel;
-  const nextYr = yearCtx.nextYear;
-
-  const topNavStrip = [
-    { label: isHi ? 'होम' : 'Home', onClick: () => onNavigate('home') },
-    { label: isHi ? 'मुफ्त कुंडली' : 'Free Kundli', onClick: () => onNavigate('vedic-horoscope') },
-    { label: isHi ? 'कुंडली मिलान' : 'Matching', onClick: () => onNavigate('marriage-matching') },
-    { label: isHi ? `राशिफल ${yrLabel}` : `Horoscope ${yrLabel}`, onClick: () => onNavigate('daily-rashifal') },
-    { label: isHi ? 'पंचांग' : 'Panchang', onClick: () => onNavigate('daily-panchanga') },
-    { label: isHi ? `त्यौहार ${nextYr}` : `Festivals ${nextYr}`, onClick: () => onNavigate('festivals') },
-    { label: isHi ? 'कैलकुलेटर' : 'Calculators', onClick: () => onNavigate('calculators') },
-    { label: isHi ? 'केपी / लाल किताब' : 'KP / Lal Kitab', onClick: () => onNavigate('kp-horoscope') },
-    { label: isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra', onClick: () => onNavigate('astro-vastu') },
-    { label: isHi ? 'मेदिनी (विश्व)' : 'AV Medini', onClick: () => onNavigate('medini') },
-    { label: isHi ? 'प्रो स्टूडियो' : 'Pro Studio', onClick: () => onNavigate('pro-studio') },
-  ];
+  const nowMs = Date.now();
+  const activeMd = chart.vimshottari.find((m) => nowMs >= m.startMs && nowMs < m.endMs) ?? chart.vimshottari[0];
+  const activeAd = activeMd?.children?.find((a) => nowMs >= a.startMs && nowMs < a.endMs);
+  const activePd = activeAd?.children?.find((p) => nowMs >= p.startMs && nowMs < p.endMs);
+  const mdPct = activeMd
+    ? Math.max(0, Math.min(100, Math.round(((nowMs - activeMd.startMs) / Math.max(1, activeMd.endMs - activeMd.startMs)) * 100)))
+    : 0;
+  const moonPlanet = chart.planets.find((p) => p.id === 'Moon');
 
   return (
     <div className="oj-portal-root">
-      {/* 0. Top Saffron Category Bar (Exact AstroSage-Style Single-Row Navigation) */}
-      <div className="oj-container" style={{ paddingTop: '12px' }}>
-        <nav className="av-as-strip" aria-label="Primary Category Strip" style={{ marginBottom: '12px' }}>
-          {topNavStrip.map((n) => (
-            <button key={n.label} type="button" className="av-as-strip-btn" onClick={n.onClick}>
-              {n.label}
-            </button>
-          ))}
-        </nav>
-
-        {/* 1. AstroSage-Style 3-Column Hero Row: Kundli / Birth Chart | Kundli Matching | Today's Panchang */}
+      {/* 1. Clean 3-Column Action Hero: Kundli / Birth Chart | Kundli Matching | Today's Panchang */}
+      <div className="oj-container" style={{ paddingTop: '14px' }}>
         <div className="av-as-3col-hero">
           {/* Col 1: Kundli / Birth Chart */}
           <div className="av-as-hero-box">
@@ -325,6 +298,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
                 <div><span>{isHi ? 'तिथि:' : 'Tithi:'}</span> <strong>{livePanchangChart.panchang.tithi.paksha} {livePanchangChart.panchang.tithi.name}</strong></div>
                 <div><span>{isHi ? 'नक्षत्र:' : 'Nakshatra:'}</span> <strong>{livePanchangChart.panchang.nakshatra.name}</strong></div>
                 <div><span>{isHi ? 'योग:' : 'Yoga:'}</span> <strong>{livePanchangChart.panchang.yoga.name}</strong></div>
+                <div><span>{isHi ? 'चौघड़िया:' : 'Choghadiya:'}</span> <strong>{activeChoghadiya ? activeChoghadiya.nameEn : '—'}</strong></div>
                 <div><span>{isHi ? 'सूर्योदय / सूर्यास्त:' : 'Sun:'}</span> <strong className="mono">{choghadiyaToday.sunrise} / {choghadiyaToday.sunset}</strong></div>
               </div>
               <button type="button" className="av-as-orange-btn" onClick={() => onNavigate('daily-panchanga')}>
@@ -349,8 +323,8 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
             </h2>
             <p className="oj-section-desc">
               {isHi
-                ? 'अपनी चंद्र राशि का चयन कर आज का फलादेश, ५ प्रमुख जीवन क्षेत्र एवं दैनिक व साप्ताहिक गोचर फलादेश देखें।'
-                : 'Select an available Moon-sign forecast below for 5 core life domains and live planetary gochar syndication.'}
+                ? 'अपनी चंद्र राशि का चयन कर आज का फलादेश, ६ प्रमुख जीवन एवं स्वास्थ्य क्षेत्र तथा गोचर विश्लेषण देखें।'
+                : 'Select an available Moon-sign forecast below for 6 core life, health & remedy domains and live gochar updates.'}
             </p>
           </div>
 
@@ -463,18 +437,12 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
                     </button>
                   </div>
 
-                  {/* 5 Core Thematic Domains Breakdown */}
+                  {/* 6 Balanced Life Domains Grid (3 x 2) */}
                   <div style={{ marginTop: '14px', marginBottom: '16px' }}>
                     <h4 style={{ margin: '0 0 10px', fontSize: '14px', color: 'var(--text)' }}>
-                      {isHi ? '५ प्रमुख जीवन क्षेत्र विस्तृत विश्लेषण' : '5 Core Thematic Domains Breakdown'}
+                      {isHi ? '६ प्रमुख जीवन व स्वास्थ्य विश्लेषण' : '6 Core Life, Health & Remedy Domains'}
                     </h4>
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                        gap: '12px',
-                      }}
-                    >
+                    <div className="av-rashifal-domain-grid">
                       {activeRashiItem.thematicDomains && activeRashiItem.thematicDomains.map((dom) => {
                         const iconMap = {
                           mental_state: Smile,
@@ -522,6 +490,37 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
                           </div>
                         );
                       })}
+
+                      {/* 6th Balanced Card: Health & Auspicious Colour/Number */}
+                      <div
+                        style={{
+                          padding: '12px 14px',
+                          borderRadius: '10px',
+                          background: 'var(--bg-subtle, #f8fafc)',
+                          border: '1px solid var(--border-color, rgba(0,0,0,0.08))',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '6px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <Sparkles size={15} style={{ color: '#059669' }} />
+                            <strong style={{ fontSize: '13px' }}>
+                              {isHi ? 'स्वास्थ्य व शुभ अंक/रंग' : 'Health & Lucky Pulse'}
+                            </strong>
+                          </div>
+                          <span style={{ fontSize: '12px', fontWeight: 700, color: '#059669' }}>
+                            #{activeRashiItem.luckyNumber}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-muted)' }}>
+                          {isHi ? `शुभ रंग: ${activeRashiItem.luckyColorHi}` : `Lucky Color: ${activeRashiItem.luckyColorEn}`}
+                        </div>
+                        <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.5, color: 'var(--text)' }}>
+                          {isHi ? activeRashiItem.healthHi : activeRashiItem.healthEn}
+                        </p>
+                      </div>
                     </div>
                   </div>
 
@@ -713,17 +712,74 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
         </div>
       </section>
 
-      <div className="oj-container" style={{ marginTop: '14px', paddingBottom: '20px' }}>
-        <FlagshipHomeDashboard
-          chart={chart}
-          activeInput={activeInput}
-          settings={settings}
-          onNavigate={onNavigate}
-          onOpenEditor={onOpenEditor}
-          onNewKundli={onNewKundli ?? onOpenEditor}
-          onOpenBooklet={onOpenBooklet}
-          onOpenCommandPalette={onOpenCommandPalette}
-        />
+      {/* 3. Compact Active Native Snapshot Strip (Zero Redundant Tiles) */}
+      <div className="oj-container" style={{ marginTop: '14px', paddingBottom: '22px' }}>
+        <section className="av-home-compact-snapshot" aria-label="Active Chart Summary">
+          <div className="av-snapshot-chart-col">
+            <VedicChartSvg
+              title={isHi ? 'लग्न (D-1)' : 'Lagna (D-1)'}
+              style={settings.chartStyle}
+              lagnaSignIndex={chart.ascendant.signIndex}
+              compact
+              items={chart.planets.map((p) => ({
+                id: p.id,
+                label: p.shortLabel,
+                signIndex: p.signIndex,
+                houseNumber: p.houseNumber,
+                isRetrograde: p.isRetrograde,
+                isCombust: p.isCombust,
+                isVargottama: p.isVargottama,
+                dignity: p.dignity,
+              }))}
+            />
+          </div>
+
+          <div className="av-snapshot-info-col">
+            <div className="av-snapshot-head">
+              <div>
+                <span className="badge badge-accent">{isHi ? 'सक्रिय जन्म कुंडली' : 'ACTIVE NATIVE CHART'}</span>
+                <h3 style={{ margin: '6px 0 2px', fontSize: '19px', fontWeight: 800 }}>
+                  {activeInput.name} · <span className="mono" style={{ fontSize: '14px', color: 'var(--text-muted)' }}>{formatDateDmy(activeInput.date)} · {activeInput.time}</span>
+                </h3>
+                <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+                  {activeInput.city} · {chart.ascendant.signName} {isHi ? 'लग्न' : 'Lagna'} · {moonPlanet?.signName ?? '—'} {isHi ? 'राशि' : 'Rashi'} · {chart.panchang.nakshatra.name}
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button type="button" className="btn btn-outline btn-sm" onClick={onOpenEditor}>
+                  {isHi ? 'संपादित करें' : 'Edit Birth'}
+                </button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={onNewKundli ?? onOpenEditor}>
+                  {isHi ? '+ नई कुंडली' : '+ New Chart'}
+                </button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => onNavigate('vedic-horoscope')}>
+                  {isHi ? 'पूर्ण कुंडली →' : 'Full Chart →'}
+                </button>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => onNavigate('workstation')}>
+                  {isHi ? 'प्रो कार्यशाला (F1–F8) →' : 'Open Workstation (F1–F8) →'}
+                </button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={onOpenBooklet}>
+                  {isHi ? 'PDF रिपोर्ट' : 'PDF Report'}
+                </button>
+              </div>
+            </div>
+
+            <div className="av-bento-dasha-card">
+              <div className="av-bento-card-head">
+                <strong>{isHi ? 'सक्रिय विंशोत्तरी दशा श्रृंखला' : 'Active Vimshottari Dasha'}</strong>
+                <span className="mono badge">{mdPct}% {isHi ? 'पूर्ण' : 'elapsed'}</span>
+              </div>
+              <div className="av-bento-dasha-chain">
+                <span><strong>MD:</strong> {activeMd?.lord ?? '—'} ({formatDateDmy(activeMd?.endMs)})</span>
+                <span><strong>AD:</strong> {activeAd?.lord ?? '—'} ({formatDateDmy(activeAd?.endMs)})</span>
+                {activePd && <span><strong>PD:</strong> {activePd.lord} ({formatDateDmy(activePd.endMs)})</span>}
+              </div>
+              <div className="av-dasha-progress-track">
+                <div className="av-dasha-progress-fill" style={{ width: `${mdPct}%` }} />
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );
