@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Baby,
   BookOpen,
@@ -7,6 +7,7 @@ import {
   Compass,
   Flame,
   Gem,
+  Globe,
   Heart,
   Home,
   Moon,
@@ -14,26 +15,38 @@ import {
   Sparkles,
   Star,
   Sun,
+  TrendingUp,
 } from 'lucide-react';
 import { getRollingAstroYearContext } from '../../astro/autoYearRollover';
-import { SIGNS } from '../../astro/constants';
+import { computeAnnualHinduCalendar } from '../../astro/panchangExtra';
+import { formatDateDmy } from '../../astro/time';
 import { useLanguage } from '../../i18n/LanguageContext';
-
-const ZODIAC_GLYPHS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 
 interface AstroSagePortalSectionsProps {
   onNavigate: (view: string, sub?: string) => void;
+  hideNavStrip?: boolean;
 }
 
 export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = ({
   onNavigate,
+  hideNavStrip = false,
 }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
+  const [rightTab, setRightTab] = useState<'festivals' | 'transits' | 'eclipses'>('festivals');
 
   const yearCtx = useMemo(() => getRollingAstroYearContext(new Date()), []);
   const yrLabel = yearCtx.activeHeadlineYearsLabel;
   const nextYr = yearCtx.nextYear;
+
+  const upcomingFestivals = useMemo(() => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const list = [
+      ...computeAnnualHinduCalendar(yearCtx.currentYear, 'lahiri'),
+      ...computeAnnualHinduCalendar(yearCtx.nextYear, 'lahiri'),
+    ].filter((f) => f.date >= todayIso);
+    return list.slice(0, 8);
+  }, [yearCtx.currentYear, yearCtx.nextYear]);
 
   const navStrip = [
     { label: isHi ? 'होम' : 'Home', onClick: () => onNavigate('home') },
@@ -49,134 +62,147 @@ export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = (
     { label: isHi ? 'प्रो स्टूडियो' : 'Pro Studio', onClick: () => onNavigate('pro-studio') },
   ];
 
+  const coreServices = [
+    { label: isHi ? 'जन्म कुंडली' : 'Janam Kundli', icon: <Compass size={18} />, onClick: () => onNavigate('vedic-horoscope') },
+    { label: isHi ? 'कुंडली मिलान' : 'Kundli Matching', icon: <Heart size={18} />, onClick: () => onNavigate('marriage-matching') },
+    { label: isHi ? 'दैनिक पंचांग' : 'Daily Panchang', icon: <Sun size={18} />, onClick: () => onNavigate('daily-panchanga') },
+    { label: isHi ? `त्यौहार ${nextYr}` : `Festivals ${nextYr}`, icon: <Sparkles size={18} />, onClick: () => onNavigate('festivals') },
+    { label: isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra', icon: <Home size={18} />, onClick: () => onNavigate('astro-vastu') },
+    { label: isHi ? 'एवी मेदिनी' : 'AV Medini World', icon: <Globe size={18} />, onClick: () => onNavigate('medini') },
+    { label: isHi ? 'जीवन फलादेश' : 'Life Predictions', icon: <TrendingUp size={18} />, onClick: () => onNavigate('predictions') },
+    { label: isHi ? 'प्रो स्टूडियो' : 'Pro Studio', icon: <Star size={18} />, onClick: () => onNavigate('pro-studio') },
+    { label: isHi ? 'अंकज्योतिष' : 'Numerology', icon: <Sparkles size={18} />, onClick: () => onNavigate('numerology') },
+    { label: isHi ? 'शनि साढ़े साती' : 'Sade Sati', icon: <Moon size={18} />, onClick: () => onNavigate('sade-sati') },
+    { label: isHi ? 'मांगलिक / कालसर्प' : 'Manglik & Kalsarpa', icon: <Shield size={18} />, onClick: () => onNavigate('classical-doshas') },
+    { label: isHi ? 'लाल किताब' : 'Lal Kitab', icon: <BookOpen size={18} />, onClick: () => onNavigate('lal-kitab') },
+    { label: isHi ? 'केपी पद्धति' : 'KP System', icon: <Compass size={18} />, onClick: () => onNavigate('kp-horoscope') },
+    { label: isHi ? 'संतान मुहूर्त' : 'Baby Muhurta', icon: <Baby size={18} />, onClick: () => onNavigate('progeny-muhurta') },
+    { label: isHi ? 'रत्न व उपाय' : 'Gemstones', icon: <Gem size={18} />, onClick: () => onNavigate('gemstones') },
+    { label: isHi ? 'जन्म समय सुधार' : 'Rectification (BTR)', icon: <Clock size={18} />, onClick: () => onNavigate('btr') },
+  ];
+
   const muhurtaTiles = [
-    { label: isHi ? 'अभिजित मुहूर्त' : 'Abhijit Muhurat', icon: <Clock size={16} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
-    { label: isHi ? 'दो घटी मुहूर्त' : 'Do Ghati Muhurat', icon: <Compass size={16} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
-    { label: isHi ? 'गौरी पंचांगम' : 'Gowri Panchangam', icon: <Sun size={16} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
-    { label: isHi ? 'गुरु/रवि पुष्य योग' : 'Guru/Ravi Pushya', icon: <Star size={16} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
-    { label: isHi ? 'अमृत/सर्वार्थ सिद्धि' : 'Amrit / Sarvartha Siddhi', icon: <Sparkles size={16} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
-    { label: isHi ? 'वाहन/संपत्ति मुहूर्त' : 'Vehicle & Property', icon: <Home size={16} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
-    { label: isHi ? 'गृह प्रवेश / नामकरण' : 'Griha Pravesh / Namkaran', icon: <Baby size={16} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
-    { label: isHi ? 'गर्भाधान व प्रसव मुहूर्त' : 'Conception & Delivery', icon: <Heart size={16} />, onClick: () => onNavigate('progeny-muhurta') },
-    { label: isHi ? 'चौघड़िया / राहु काल' : 'Choghadiya & Rahu Kaal', icon: <Clock size={16} />, onClick: () => onNavigate('daily-panchanga') },
-    { label: isHi ? 'पंचक व भद्रा (विष्टि)' : 'Panchak & Bhadra', icon: <Shield size={16} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
-    { label: isHi ? 'होरा कैलकुलेटर' : 'Hora Calculator', icon: <Sun size={16} />, onClick: () => onNavigate('daily-panchanga') },
-    { label: isHi ? 'लग्न सारणी' : 'Lagna Table', icon: <Compass size={16} />, onClick: () => onNavigate('calculations') },
+    { label: isHi ? 'अभिजित मुहूर्त' : 'Abhijit Muhurat', icon: <Clock size={15} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
+    { label: isHi ? 'दो घटी मुहूर्त' : 'Do Ghati Muhurat', icon: <Compass size={15} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
+    { label: isHi ? 'गौरी पंचांगम' : 'Gowri Panchangam', icon: <Sun size={15} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
+    { label: isHi ? 'गुरु/रवि पुष्य' : 'Guru/Ravi Pushya', icon: <Star size={15} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
+    { label: isHi ? 'अमृत/सर्वार्थ सिद्धि' : 'Amrit / Sarvartha', icon: <Sparkles size={15} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
+    { label: isHi ? 'वाहन/संपत्ति' : 'Vehicle & Property', icon: <Home size={15} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
+    { label: isHi ? 'गृह प्रवेश / मुंडन' : 'Griha Pravesh', icon: <Baby size={15} />, onClick: () => onNavigate('astrosage-tools', 'muhurta') },
+    { label: isHi ? 'चौघड़िया / राहु काल' : 'Choghadiya / Rahu', icon: <Clock size={15} />, onClick: () => onNavigate('daily-panchanga') },
   ];
 
-  const vratCalendarTiles = [
-    { label: isHi ? `एकादशी व्रत ${yrLabel}` : `Ekadashi ${yrLabel}`, icon: <Moon size={16} />, onClick: () => onNavigate('festivals') },
-    { label: isHi ? `पूर्णिमा / अमावस्या ${nextYr}` : `Purnima / Amavasya ${nextYr}`, icon: <Moon size={16} />, onClick: () => onNavigate('festivals') },
-    { label: isHi ? 'प्रदोष / शिवरात्रि' : 'Pradosh & Shivratri', icon: <Flame size={16} />, onClick: () => onNavigate('festivals') },
-    { label: isHi ? 'संकष्टी चतुर्थी' : 'Sankashti Chaturthi', icon: <Star size={16} />, onClick: () => onNavigate('festivals') },
-    { label: isHi ? `नवरात्रि ${nextYr}` : `Navratri ${nextYr}`, icon: <Sparkles size={16} />, onClick: () => onNavigate('festivals') },
-    { label: isHi ? `पंचांग ${yearCtx.currentYear}–${nextYr}` : `Panchangam ${yrLabel}`, icon: <Calendar size={16} />, onClick: () => onNavigate('daily-panchanga') },
-    { label: isHi ? 'हिंदी / तमिल / तेलुगु' : 'Regional Calendars', icon: <Calendar size={16} />, onClick: () => onNavigate('astrosage-tools', 'calendars') },
-    { label: isHi ? `संक्रांति / दिवाली ${nextYr}` : `Sankranti & Diwali ${nextYr}`, icon: <Sun size={16} />, onClick: () => onNavigate('festivals') },
-  ];
-
-  const esotericTiles = [
-    { label: isHi ? 'अंकज्योतिष (Numerology)' : 'Numerology', icon: <Sparkles size={16} />, onClick: () => onNavigate('numerology') },
-    { label: isHi ? 'मांगलिक व कालसर्प' : 'Manglik & Kalsarpa', icon: <Shield size={16} />, onClick: () => onNavigate('classical-doshas') },
-    { label: isHi ? 'शनि साढ़े साती' : 'Saturn Sade Sati', icon: <Moon size={16} />, onClick: () => onNavigate('sade-sati') },
-    { label: isHi ? 'रत्न व रुद्राक्ष' : 'Gemstones & Rudraksha', icon: <Gem size={16} />, onClick: () => onNavigate('gemstones') },
-    { label: isHi ? 'लाल किताब व उपाय' : 'Lal Kitab & Remedies', icon: <BookOpen size={16} />, onClick: () => onNavigate('lal-kitab') },
-    { label: isHi ? 'सामुद्रिक / हस्तरेखा' : 'Palmistry & Samudrika', icon: <Sparkles size={16} />, onClick: () => onNavigate('samudrika-shastra') },
-    { label: isHi ? '78 टैरो व वास्तु' : 'Tarot & Astro-Vastu', icon: <Compass size={16} />, onClick: () => onNavigate('astro-vastu') },
-    { label: isHi ? 'शिशु नामकरण' : 'Baby Names', icon: <Baby size={16} />, onClick: () => onNavigate('baby-names') },
+  const calendarTiles = [
+    { label: isHi ? `एकादशी व्रत ${yrLabel}` : `Ekadashi ${yrLabel}`, icon: <Moon size={15} />, onClick: () => onNavigate('festivals') },
+    { label: isHi ? `पूर्णिमा / अमावस्या ${nextYr}` : `Purnima / Amavasya`, icon: <Moon size={15} />, onClick: () => onNavigate('festivals') },
+    { label: isHi ? 'प्रदोष / शिवरात्रि' : 'Pradosh & Shivratri', icon: <Flame size={15} />, onClick: () => onNavigate('festivals') },
+    { label: isHi ? `नवरात्रि ${nextYr}` : `Navratri ${nextYr}`, icon: <Sparkles size={15} />, onClick: () => onNavigate('festivals') },
+    { label: isHi ? `पंचांग ${yrLabel}` : `Panchangam ${yrLabel}`, icon: <Calendar size={15} />, onClick: () => onNavigate('daily-panchanga') },
+    { label: isHi ? 'क्षेत्रीय कैलेंडर' : 'Regional Calendars', icon: <Calendar size={15} />, onClick: () => onNavigate('astrosage-tools', 'calendars') },
+    { label: isHi ? 'हस्तरेखा शास्त्र' : 'Palmistry', icon: <Sparkles size={15} />, onClick: () => onNavigate('samudrika-shastra') },
+    { label: isHi ? 'शिशु नामकरण' : 'Baby Names', icon: <Baby size={15} />, onClick: () => onNavigate('baby-names') },
   ];
 
   return (
     <div className="av-astrosage-portal">
-      {/* 1. AstroSage-Style Clean Category Navigation Strip (Zero Ads / Zero Login / Zero AI) */}
-      <nav className="av-as-strip" aria-label="AstroSage-style Category Bar">
-        {navStrip.map((n) => (
-          <button key={n.label} type="button" className="av-as-strip-btn" onClick={n.onClick}>
-            {n.label}
-          </button>
-        ))}
-      </nav>
-
-      {/* 1.5 12-Zodiac Horoscope Grid (AstroSage Style, Auto-Rolling Year) */}
-      <section className="card av-as-directory">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
-          <h3 className="av-as-dir-title" style={{ margin: 0, borderBottom: 0, paddingBottom: 0 }}>
-            {isHi ? `दैनिक व वार्षिक राशिफल (${yrLabel})` : `Horoscope & Rashifal (${yrLabel})`}
-          </h3>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => onNavigate('daily-rashifal')}>
-            {isHi ? 'सभी 12 राशियाँ देखें →' : 'View All 12 Signs →'}
-          </button>
-        </div>
-        <div className="av-as-rashi-grid">
-          {SIGNS.map((s, idx) => (
-            <button
-              key={s.index}
-              type="button"
-              className="av-as-rashi-card"
-              onClick={() => onNavigate('daily-rashifal')}
-            >
-              <span className="av-as-rashi-glyph" aria-hidden="true">{ZODIAC_GLYPHS[idx]}</span>
-              <strong>{isHi ? s.sanskrit : s.name}</strong>
-              <span className="muted" style={{ fontSize: '11px' }}>{isHi ? s.name : s.sanskrit}</span>
+      {!hideNavStrip && (
+        <nav className="av-as-strip" aria-label="AstroSage-style Category Bar">
+          {navStrip.map((n) => (
+            <button key={n.label} type="button" className="av-as-strip-btn" onClick={n.onClick}>
+              {n.label}
             </button>
           ))}
-        </div>
-      </section>
+        </nav>
+      )}
 
-      {/* 2. Auto-Rolling Near-Year & Astronomical Transition Engine Card */}
-      <section className="card av-rolling-year-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-          <div>
-            <span className="badge badge-accent">
-              {yearCtx.isNearYearTransition
-                ? (isHi ? `नया वर्ष ${nextYr} आगमन (${yearCtx.daysUntilNextYear} दिन शेष)` : `Auto-Rolling Year: ${yrLabel} (${yearCtx.daysUntilNextYear}d to ${nextYr})`)
-                : (isHi ? `वार्षिक खगोलीय पंचांग ${yrLabel}` : `Rolling Astro Year ${yrLabel}`)}
-            </span>
-            <h3 style={{ margin: '6px 0 2px', fontSize: '16px', fontWeight: 800 }}>
-              {isHi
-                ? `${yearCtx.currentYear}–${nextYr} प्रमुख ग्रह गोचर, संक्रांति व ग्रहण कैलेंडर`
-                : `${yearCtx.currentYear}–${nextYr} Automatic Planetary Ingresses, Sankrantis & Eclipses`}
+      {/* AstroSage 65% Services Grid + 35% Festivals & Auto-Rolling Year Panel */}
+      <div className="av-as-main-split">
+        {/* Left 65%: Free Horoscope & Astrology Services Icon Grid */}
+        <section className="card av-as-directory">
+          <div className="av-as-dir-header">
+            <h3 className="av-as-dir-title">
+              {isHi ? 'निःशुल्क ज्योतिष, वास्तु एवं मेदिनी सेवाएँ' : 'Free Astrology, Vastu & Medini Services'}
             </h3>
+            <span className="badge badge-accent">{yrLabel}</span>
           </div>
-          <div style={{ fontSize: '12px', fontWeight: 600 }} className="mono">
-            Makar Sankranti {nextYr}: <strong>{yearCtx.makarSankrantiNextYearDmy}</strong> · Mesha Sankranti {nextYr}: <strong>{yearCtx.meshaSankrantiNextYearDmy}</strong>
+          <div className="av-as-service-grid">
+            {coreServices.map((s) => (
+              <button key={s.label} type="button" className="av-as-service-card" onClick={s.onClick}>
+                <span className="av-as-service-ico">{s.icon}</span>
+                <span className="av-as-service-lbl">{s.label}</span>
+              </button>
+            ))}
           </div>
-        </div>
+        </section>
 
-        <div className="av-rolling-events-grid">
-          {yearCtx.upcomingYearEvents.slice(0, 4).map((ev, i) => (
-            <div key={i} className="av-rolling-pill">
-              <strong className="mono">{ev.dateDmy}</strong>
-              <span>{isHi ? ev.eventHi : ev.eventEn}</span>
-            </div>
-          ))}
-          {yearCtx.upcomingEclipses.slice(0, 2).map((ec, i) => (
-            <div key={`ec-${i}`} className="av-rolling-pill is-eclipse">
-              <strong className="mono">{ec.dateDmy}</strong>
-              <span>{ec.kind} ({ec.signName})</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 3. AstroSage-Style Categorized Tile Directories */}
-      <section className="card av-as-directory">
-        <h3 className="av-as-dir-title">{isHi ? `मुहूर्त एवं शुभ समय (${yrLabel})` : `Muhurat & Shubh Timings (${yrLabel})`}</h3>
-        <div className="av-as-tile-grid">
-          {muhurtaTiles.map((t) => (
-            <button key={t.label} type="button" className="av-as-tile" onClick={t.onClick}>
-              <span className="av-as-tile-ico">{t.icon}</span>
-              <span>{t.label}</span>
+        {/* Right 35%: Tabbed Festivals / Transits / Eclipses (Auto-Rolling Year) */}
+        <aside className="card av-as-directory av-as-sidebox">
+          <div className="av-as-sidebox-tabs">
+            <button
+              type="button"
+              className={rightTab === 'festivals' ? 'is-on' : ''}
+              onClick={() => setRightTab('festivals')}
+            >
+              {isHi ? `त्यौहार ${yrLabel}` : `Festivals`}
             </button>
-          ))}
-        </div>
-      </section>
+            <button
+              type="button"
+              className={rightTab === 'transits' ? 'is-on' : ''}
+              onClick={() => setRightTab('transits')}
+            >
+              {isHi ? `गोचर ${nextYr}` : `Transits ${nextYr}`}
+            </button>
+            <button
+              type="button"
+              className={rightTab === 'eclipses' ? 'is-on' : ''}
+              onClick={() => setRightTab('eclipses')}
+            >
+              {isHi ? 'ग्रहण' : 'Eclipses'}
+            </button>
+          </div>
 
+          <div className="av-as-sidebox-meta">
+            <span>
+              {yearCtx.isNearYearTransition
+                ? (isHi ? `नया वर्ष ${nextYr} (${yearCtx.daysUntilNextYear} दिन शेष)` : `Rolling to ${nextYr} (${yearCtx.daysUntilNextYear}d left)`)
+                : `Year ${yrLabel}`}
+            </span>
+            <span className="mono">Makar: {yearCtx.makarSankrantiNextYearDmy}</span>
+          </div>
+
+          <ul className="av-as-sidebox-list">
+            {rightTab === 'festivals' && upcomingFestivals.map((f, i) => (
+              <li key={i} onClick={() => onNavigate('festivals')}>
+                <strong>{isHi ? f.nameHi : f.nameEn}</strong>
+                <span className="mono">{formatDateDmy(f.date)}</span>
+              </li>
+            ))}
+            {rightTab === 'transits' && yearCtx.upcomingYearEvents.slice(0, 8).map((ev, i) => (
+              <li key={i} onClick={() => onNavigate('transit-calendar')}>
+                <strong>{isHi ? ev.eventHi : ev.eventEn}</strong>
+                <span className="mono">{ev.dateDmy}</span>
+              </li>
+            ))}
+            {rightTab === 'eclipses' && yearCtx.upcomingEclipses.slice(0, 8).map((ec, i) => (
+              <li key={i} onClick={() => onNavigate('medini')}>
+                <strong>{ec.kind} ({ec.signName})</strong>
+                <span className="mono">{ec.dateDmy}</span>
+              </li>
+            ))}
+          </ul>
+
+          <button type="button" className="av-as-orange-btn" onClick={() => onNavigate('festivals')}>
+            {isHi ? `सभी त्यौहार व पंचांग ${nextYr} →` : `View Full ${nextYr} Calendar →`}
+          </button>
+        </aside>
+      </div>
+
+      {/* Bottom 2-Col Compact Directories: Muhurta | Calendars & Remedies */}
       <div className="av-as-two-col">
         <section className="card av-as-directory">
-          <h3 className="av-as-dir-title">{isHi ? `व्रत, त्यौहार एवं पंचांग (${yrLabel})` : `Vrat, Festivals & Calendars (${yrLabel})`}</h3>
+          <h3 className="av-as-dir-title">{isHi ? `मुहूर्त एवं शुभ समय (${yrLabel})` : `Muhurat & Shubh Timings (${yrLabel})`}</h3>
           <div className="av-as-tile-grid is-compact">
-            {vratCalendarTiles.map((t) => (
+            {muhurtaTiles.map((t) => (
               <button key={t.label} type="button" className="av-as-tile" onClick={t.onClick}>
                 <span className="av-as-tile-ico">{t.icon}</span>
                 <span>{t.label}</span>
@@ -186,9 +212,9 @@ export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = (
         </section>
 
         <section className="card av-as-directory">
-          <h3 className="av-as-dir-title">{isHi ? 'ज्योतिष कैलकुलेटर, रत्न, हस्तरेखा व वास्तु' : 'Calculators, Remedies, Palmistry & Vastu'}</h3>
+          <h3 className="av-as-dir-title">{isHi ? `व्रत, कैलेंडर एवं सामुद्रिक (${yrLabel})` : `Vrat, Calendars & Holistic (${yrLabel})`}</h3>
           <div className="av-as-tile-grid is-compact">
-            {esotericTiles.map((t) => (
+            {calendarTiles.map((t) => (
               <button key={t.label} type="button" className="av-as-tile" onClick={t.onClick}>
                 <span className="av-as-tile-ico">{t.icon}</span>
                 <span>{t.label}</span>

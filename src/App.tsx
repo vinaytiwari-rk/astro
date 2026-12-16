@@ -756,13 +756,15 @@ export function App({
 
         {/* View Router Shell */}
         <div className="av-pro-workspace-frame">
-          <ProSidebarRail
-            currentView={currentView}
-            onNavigate={navigateTo}
-            onOpenBooklet={() => setBookletOpen(true)}
-            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-            onSwitchMode={onSwitchMode}
-          />
+          {currentView !== 'home' && (
+            <ProSidebarRail
+              currentView={currentView}
+              onNavigate={navigateTo}
+              onOpenBooklet={() => setBookletOpen(true)}
+              onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+              onSwitchMode={onSwitchMode}
+            />
+          )}
           <div className="workspace-shell">
           {updateState?.hasUpdate && !updateModalOpen && (
             <div

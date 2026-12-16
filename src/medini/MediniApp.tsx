@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Activity,
   AlertOctagon,
-  ArrowLeftRight,
   Award,
   BarChart3,
   BookOpen,
@@ -321,31 +320,21 @@ export const MediniApp: React.FC<MediniAppProps> = ({
 
           <button
             type="button"
-            className="av-mode-switch-btn is-to-personal"
+            className="av-medini-btn-secondary"
             onClick={() => onSwitchMode('personal')}
           >
-            <ArrowLeftRight size={14} />
-            <span>SWITCH TO PERSONAL ASTROLOGY</span>
+            <Home size={14} />
+            <span>{isHi ? 'व्यक्तिगत कुंडली' : 'Personal Kundli'}</span>
           </button>
 
           <button
             type="button"
             className="av-medini-btn-secondary"
             onClick={() => onSwitchMode('vastu')}
-            title={isHi ? 'एस्ट्रो वास्तु शास्त्र खोलें' : 'Open Astro Vastu Shastra'}
+            title={isHi ? 'वास्तु शास्त्र खोलें' : 'Open Vastu Shastra'}
           >
             <Compass size={14} />
-            <span>{isHi ? 'वास्तु शास्त्र' : 'Astro Vastu'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="av-medini-btn-secondary"
-            onClick={() => onSwitchMode('selector')}
-            title={isHi ? 'ज्योतिष चयन स्क्रीन पर लौटें' : 'Return to Astrology Selection Screen'}
-          >
-            <Compass size={14} />
-            <span>{isHi ? 'मोड चयन' : 'Mode Screen'}</span>
+            <span>{isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra'}</span>
           </button>
 
           <button

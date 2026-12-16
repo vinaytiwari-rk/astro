@@ -163,7 +163,7 @@ describe('AV Medini Phase 10 — End-to-End Platform & Dual-Mode Integration Sig
       </LanguageProvider>,
     );
     expect(shellHtml).toContain('AV MEDINI');
-    expect(shellHtml).toContain('SWITCH TO PERSONAL ASTROLOGY');
+    expect(shellHtml).toContain('Personal Kundli');
     expect(shellHtml).toContain('Print / PDF');
     expect(shellHtml).toContain('Natural Earth 110m Vector Atlas');
     expect(shellHtml).toContain('Search Country, State or City');

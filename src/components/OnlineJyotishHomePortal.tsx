@@ -1,31 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight,
   BookOpen,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Compass,
-  Edit3,
-  ExternalLink,
-  FileText,
-  Globe,
-  Grid3x3,
   Heart,
-  HelpCircle,
   Home,
-  Layers,
-  Moon,
   RefreshCw,
   Rss,
-  Search,
-  ShieldAlert,
   Smile,
   Sparkles,
-  Star,
-  Sun,
   TrendingUp,
-  User,
   Zap,
 } from 'lucide-react';
 import { calculateChart } from '../astro/calculator';
@@ -222,10 +204,37 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
 
   const activePortalFeedItem = portalFeedItems[selectedRashiIdx] ?? portalFeedItems[0];
 
+  const yearCtx = useMemo(() => getRollingAstroYearContext(new Date()), []);
+  const yrLabel = yearCtx.activeHeadlineYearsLabel;
+  const nextYr = yearCtx.nextYear;
+
+  const topNavStrip = [
+    { label: isHi ? 'होम' : 'Home', onClick: () => onNavigate('home') },
+    { label: isHi ? 'मुफ्त कुंडली' : 'Free Kundli', onClick: () => onNavigate('vedic-horoscope') },
+    { label: isHi ? 'कुंडली मिलान' : 'Matching', onClick: () => onNavigate('marriage-matching') },
+    { label: isHi ? `राशिफल ${yrLabel}` : `Horoscope ${yrLabel}`, onClick: () => onNavigate('daily-rashifal') },
+    { label: isHi ? 'पंचांग' : 'Panchang', onClick: () => onNavigate('daily-panchanga') },
+    { label: isHi ? `त्यौहार ${nextYr}` : `Festivals ${nextYr}`, onClick: () => onNavigate('festivals') },
+    { label: isHi ? 'कैलकुलेटर' : 'Calculators', onClick: () => onNavigate('calculators') },
+    { label: isHi ? 'केपी / लाल किताब' : 'KP / Lal Kitab', onClick: () => onNavigate('kp-horoscope') },
+    { label: isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra', onClick: () => onNavigate('astro-vastu') },
+    { label: isHi ? 'मेदिनी (विश्व)' : 'AV Medini', onClick: () => onNavigate('medini') },
+    { label: isHi ? 'प्रो स्टूडियो' : 'Pro Studio', onClick: () => onNavigate('pro-studio') },
+  ];
+
   return (
     <div className="oj-portal-root">
-      {/* 1. AstroSage-Style 3-Column Hero Row: Kundli / Birth Chart | Kundli Matching | Today's Panchang */}
-      <div className="oj-container" style={{ paddingTop: '14px' }}>
+      {/* 0. Top Saffron Category Bar (Exact AstroSage-Style Single-Row Navigation) */}
+      <div className="oj-container" style={{ paddingTop: '12px' }}>
+        <nav className="av-as-strip" aria-label="Primary Category Strip" style={{ marginBottom: '12px' }}>
+          {topNavStrip.map((n) => (
+            <button key={n.label} type="button" className="av-as-strip-btn" onClick={n.onClick}>
+              {n.label}
+            </button>
+          ))}
+        </nav>
+
+        {/* 1. AstroSage-Style 3-Column Hero Row: Kundli / Birth Chart | Kundli Matching | Today's Panchang */}
         <div className="av-as-3col-hero">
           {/* Col 1: Kundli / Birth Chart */}
           <div className="av-as-hero-box">
@@ -326,189 +335,12 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
         </div>
       </div>
 
-      {/* 1.5 AstroSage-Style Clean Category Bar, 12-Rashi Grid, Rolling Year & Directories */}
+      {/* 1.5 AstroSage-Style 65/35 Services + Auto-Rolling Year Panel & Directories */}
       <div className="oj-container" style={{ marginTop: '14px' }}>
-        <AstroSagePortalSections onNavigate={onNavigate} />
+        <AstroSagePortalSections hideNavStrip onNavigate={onNavigate} />
       </div>
 
-      {/* 2. Quick Birth Entry & Native Profile Card */}
-      <section className="oj-section oj-quick-entry-section">
-        <div className="oj-container">
-          <div className="oj-entry-card">
-            <div className="oj-entry-header">
-              <div>
-                <h3 className="oj-entry-title">
-                  <User size={18} />
-                  {trP('quickEntryTitle', 'त्वरित जन्म विवरण प्रविष्टि (Quick Birth Entry)', 'Quick Birth Details & Instant Horoscope')}
-                </h3>
-                <p className="oj-entry-sub">
-                  {trP('quickEntrySub', 'जातक का नाम, जन्म दिनांक, समय व स्थान दर्ज करें। तुरंत संपूर्ण कुंडली गणना व फलादेश प्राप्त करें।', 'Enter birth date, exact time, and location to generate comprehensive Vedic calculations.')}
-                </p>
-              </div>
-              <div className="oj-profile-switch-inline">
-                <span className="small-text muted">{isHi ? 'सहेजे गए जातक:' : 'Saved Native:'}</span>
-                <select
-                  aria-label="Select Saved Native Profile"
-                  value={activeInput.id}
-                  onChange={(e) => onSelectProfile(e.target.value)}
-                  className="oj-select-profile"
-                >
-                  {profiles.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({formatDateTimeDmyAmPm(p.date, p.time)} · {p.city})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <form onSubmit={handleGenerateKundli} className="oj-entry-form-grid">
-              <div className="oj-form-group">
-                <label>{isHi ? 'जातक का नाम' : 'Native Name'}</label>
-                <input
-                  type="text"
-                  required
-                  placeholder={isHi ? 'नाम दर्ज करें' : 'Enter full name'}
-                  value={quickForm.name}
-                  onChange={(e) => setQuickForm({ ...quickForm, name: e.target.value })}
-                  className="oj-input"
-                />
-              </div>
-
-              <div className="oj-form-group">
-                <label>{isHi ? 'लिंग' : 'Gender'}</label>
-                <select
-                  value={quickForm.gender}
-                  onChange={(e) => setQuickForm({ ...quickForm, gender: e.target.value as any })}
-                  className="oj-input"
-                >
-                  <option value="male">{trP('male', 'पुरुष (Male)', 'Male')}</option>
-                  <option value="female">{isHi ? 'स्त्री (Female)' : 'Female'}</option>
-                  <option value="other">{isHi ? 'अन्य (Other)' : 'Other'}</option>
-                </select>
-              </div>
-
-              <div className="oj-form-group">
-                <label>{isHi ? 'जन्म दिनांक (DD-MM-YYYY)' : 'Date of Birth (DD-MM-YYYY)'}</label>
-                <DateDmyInput
-                  value={quickForm.date}
-                  onChange={(d) => setQuickForm({ ...quickForm, date: d })}
-                  className="oj-input"
-                />
-              </div>
-
-              <div className="oj-form-group">
-                <label>{isHi ? 'जन्म समय (HH:MM:SS)' : 'Time of Birth (HH:MM:SS)'}</label>
-                <input
-                  type="time"
-                  step="1"
-                  required
-                  value={quickForm.time.slice(0, 8)}
-                  onChange={(e) => setQuickForm({ ...quickForm, time: e.target.value })}
-                  className="oj-input"
-                />
-              </div>
-
-              <div className="oj-form-group oj-form-group-full">
-                <label>{isHi ? 'जन्म स्थान (शहर/राज्य/देश)' : 'Birth Place (City, State, Country)'}</label>
-                <InlineCityAutocomplete
-                  value={quickForm.city}
-                  country={quickForm.country}
-                  lang={lang}
-                  placeholder={isHi ? 'शहर का नाम खोजें (उदा. Delhi, Mumbai, London)...' : 'Search city or birthplace...'}
-                  onChangeText={(txt) => setQuickForm((prev) => ({ ...prev, city: txt }))}
-                  onSelectCity={handleCitySelect}
-                />
-              </div>
-
-              <div className="oj-form-actions oj-form-group-full">
-                <button type="submit" className="oj-btn-primary">
-                  <FileText size={16} />
-                  <span>{trP('generateKundli', 'जन्म कुंडली बनाएं (Open Kundli) →', 'Generate Janam Kundli →')}</span>
-                </button>
-                <button
-                  type="button"
-                  className="oj-btn-outline"
-                  onClick={() => {
-                    onApplyBirthInput(quickForm);
-                    onOpenBooklet();
-                  }}
-                >
-                  <BookOpen size={16} />
-                  <span>{isHi ? 'संपूर्ण जन्म पत्रिका PDF खोलें' : 'Open Birth Report (जन्म पत्रिका)'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Live Today's Panchang & Transits Bar */}
-      <section className="oj-section oj-live-panchang-section">
-        <div className="oj-container">
-          <div className="oj-panchang-strip">
-            <div className="oj-strip-head">
-              <div className="oj-strip-title">
-                <Clock size={16} />
-                <strong>{trP('todayPanchang', 'आज का स्थानीय पंचांग एवं ग्रह गोचर', "Today's Live Panchang & Planetary Transits")}</strong>
-                <span className="oj-badge-city">{activeInput.city || 'New Delhi'} · {formatDateDmy(currentMoment.date)}</span>
-              </div>
-              <button
-                type="button"
-                className="oj-btn-text"
-                onClick={() => onNavigate('panchang')}
-              >
-                <span>{isHi ? 'विस्तृत पंचांग खोलें →' : 'View Full Panchang →'}</span>
-              </button>
-            </div>
-
-            <div className="oj-strip-grid">
-              <div className="oj-strip-item">
-                <span className="oj-label">{trP('tithi', 'तिथि:', 'Tithi:')}</span>
-                <span className="oj-val">
-                  {trTerm(livePanchangChart.panchang.tithi.name, lang)} ({trTerm(livePanchangChart.panchang.tithi.paksha, lang)})
-                </span>
-              </div>
-              <div className="oj-strip-item">
-                <span className="oj-label">{trP('nakshatra', 'नक्षत्र:', 'Nakshatra:')}</span>
-                <span className="oj-val">
-                  {trTerm(livePanchangChart.panchang.nakshatra.name, lang)} (P{livePanchangChart.panchang.nakshatra.pada})
-                </span>
-              </div>
-              <div className="oj-strip-item">
-                <span className="oj-label">{trP('yoga', 'योग / करण:', 'Yoga / Karana:')}</span>
-                <span className="oj-val">
-                  {trTerm(livePanchangChart.panchang.yoga.name, lang)} · {trTerm(livePanchangChart.panchang.karana.name, lang)}
-                </span>
-              </div>
-              <div className="oj-strip-item">
-                <span className="oj-label">{isHi ? 'सूर्योदय / सूर्यास्त:' : 'Sun Rise / Set:'}</span>
-                <span className="oj-val">{choghadiyaToday.sunrise} · {choghadiyaToday.sunset}</span>
-              </div>
-              <div className="oj-strip-item">
-                <span className="oj-label">{trP('rahuKalam', 'राहु काल:', 'Rahu Kalam:')}</span>
-                <span className="oj-val" style={{ color: 'var(--bad, #b91c1c)' }}>
-                  {livePanchangChart.panchang.rahuKalam || '--'}
-                </span>
-              </div>
-              <div className="oj-strip-item">
-                <span className="oj-label">{isHi ? 'वर्तमान चौघड़िया:' : 'Active Choghadiya:'}</span>
-                <span
-                  className="oj-val"
-                  style={{
-                    color: activeChoghadiya.quality === 'best' || activeChoghadiya.quality === 'good' ? 'var(--good, #15803d)' : 'var(--warn, #b45309)',
-                    fontWeight: 600,
-                  }}
-                >
-                  {isHi ? activeChoghadiya.nameHi : activeChoghadiya.nameEn} ({activeChoghadiya.startTime} - {activeChoghadiya.endTime})
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. 12 Zodiac Signs Rashifal Section */}
+      {/* 2. Unified 12 Zodiac Signs Rashifal Section */}
       <section className="oj-section oj-rashifal-preview-section">
         <div className="oj-container">
           <div className="oj-section-header">

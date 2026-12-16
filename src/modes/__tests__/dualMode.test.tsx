@@ -130,7 +130,8 @@ describe('Dual Astrology Platform (Phase 2 Foundation)', () => {
     );
 
     expect(html).toContain('AV MEDINI – WORLD ASTROLOGY');
-    expect(html).toContain('SWITCH TO PERSONAL ASTROLOGY');
+    expect(html).toContain('Personal Kundli');
+    expect(html).toContain('Vastu Shastra');
     expect(html).toContain('World Dashboard');
     expect(html).toContain('India Analysis');
     expect(html).toContain('Daily / Monthly / Annual Predictions');

@@ -225,10 +225,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                   {isHi ? 'व्यक्तिगत कुंडली' : 'Personal Astrology'}
                 </button>
                 <button type="button" className="av-medini-pill" onClick={() => onSwitchMode('world')}>
-                  {isHi ? 'मेदिनी (विश्व)' : 'Mundane Astrology'}
-                </button>
-                <button type="button" className="av-medini-pill" onClick={() => onSwitchMode('selector')}>
-                  {isHi ? 'मोड चुनें' : 'All Modes'}
+                  {isHi ? 'मेदिनी (विश्व)' : 'AV Medini'}
                 </button>
               </>
             )}
