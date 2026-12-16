@@ -31,6 +31,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign, trTerm } from '../../i18n/translations';
 import { DateDmyInput } from '../DateDmyInput';
 import { InlineCityAutocomplete } from '../InlineCityAutocomplete';
+import { AstroSagePortalSections } from '../onlinejyotish/AstroSagePortalSections';
 
 interface MobileAppHomeProps {
   chart: ChartData;
@@ -477,6 +478,8 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
         </div>
         <ChevronRight size={20} className="mob-oracle-arrow" />
       </button>
+
+      <AstroSagePortalSections onNavigate={onNavigate} />
 
       {/* 5. Active Running Dasha Strip */}
       {activeDasha.maha && (

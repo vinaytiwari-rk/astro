@@ -11,6 +11,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { computeAnnualHinduCalendar, type HinduCalendarEvent } from '../../astro/panchangExtra';
+import { getRollingAstroYearContext } from '../../astro/autoYearRollover';
 import { formatDateDmy } from '../../astro/time';
 import { useLanguage } from '../../i18n/LanguageContext';
 
@@ -24,8 +25,9 @@ export const OnlineJyotishFestivalsView: React.FC<OnlineJyotishFestivalsViewProp
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
+  const yearCtx = useMemo(() => getRollingAstroYearContext(new Date()), []);
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'ekadashi' | 'pradosham' | 'sankashti' | 'purnima' | 'amavasya' | 'shivratri' | 'navratri' | 'major'>('all');
-  const [selectedYear, setSelectedYear] = useState<number>(2026);
+  const [selectedYear, setSelectedYear] = useState<number>(() => yearCtx.featuredYear);
   const [regionCode, setRegionCode] = useState<'IN' | 'US' | 'UK' | 'AU' | 'CA'>('IN');
 
   const annualEvents = useMemo(() => {
@@ -93,20 +95,16 @@ export const OnlineJyotishFestivalsView: React.FC<OnlineJyotishFestivalsViewProp
         {/* Filter Pills */}
         <div className="oj-panchang-control-bar">
           <div className="oj-btn-group">
-            <button
-              type="button"
-              className={`oj-action-btn ${selectedYear === 2026 ? 'primary' : 'secondary'}`}
-              onClick={() => setSelectedYear(2026)}
-            >
-              2026
-            </button>
-            <button
-              type="button"
-              className={`oj-action-btn ${selectedYear === 2027 ? 'primary' : 'secondary'}`}
-              onClick={() => setSelectedYear(2027)}
-            >
-              2027
-            </button>
+            {[yearCtx.currentYear, yearCtx.nextYear, yearCtx.nextYear + 1].map((yr) => (
+              <button
+                key={yr}
+                type="button"
+                className={`oj-action-btn ${selectedYear === yr ? 'primary' : 'secondary'}`}
+                onClick={() => setSelectedYear(yr)}
+              >
+                {yr}
+              </button>
+            ))}
           </div>
 
           <div className="oj-filter-pill-bar">

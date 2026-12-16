@@ -1,15 +1,15 @@
 {
-  "version": "2.15.0",
-  "buildCode": 52,
+  "version": "2.16.0",
+  "buildCode": 53,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-16",
-  "title": "AV Astro Vibe v2.15.0",
+  "title": "AV Astro Vibe v2.16.0",
   "notes": [
+    "AstroSage-Style Clean Web/Mobile Portal & Auto-Rolling Near-Year Astronomical Engine",
     "Full Flagship Rebuild: Pro Sidebar Rail, Mobile Bottom Nav, Bento Command Center & Luxury Theme",
     "Fix black screen/theme key mismatch, Royal Midnight-Indigo & Alabaster Gold theme",
-    "Anti-Flash Theme Fix, Global Visual Polish, Desktop Simple/Pro Toggle & Home Hero Summary Card",
-    "Premium UI Primitives, Dark-Theme Token Cleanup, Unified Pro Studio, Simple/Pro Mode & 44px Mobile Touch Targets"
+    "Anti-Flash Theme Fix, Global Visual Polish, Desktop Simple/Pro Toggle & Home Hero Summary Card"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.15.0/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.15.0"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.16.0/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.16.0"
 }

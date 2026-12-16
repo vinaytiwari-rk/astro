@@ -16644,3 +16644,114 @@ body,
     border-radius: 999px;
   }
 }
+
+/* ==========================================================================
+   ASTROSAGE-STYLE PORTAL DIRECTORIES & AUTO-ROLLING YEAR ENGINE (v2.16.0)
+   ========================================================================== */
+.av-astrosage-portal {
+  display: grid;
+  gap: 14px;
+}
+.av-as-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #c2410c 0%, #ea580c 55%, #d97706 100%);
+  box-shadow: 0 4px 16px rgba(194, 65, 12, 0.24);
+}
+.av-as-strip-btn {
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.av-as-strip-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+.av-rolling-year-card {
+  padding: 14px 16px;
+  border-left: 4px solid #ea580c !important;
+  display: grid;
+  gap: 10px;
+}
+.av-rolling-events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 8px;
+}
+.av-rolling-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+.av-rolling-pill.is-eclipse {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+}
+.av-as-directory {
+  padding: 14px 16px;
+}
+.av-as-dir-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.av-as-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 8px;
+}
+.av-as-tile-grid.is-compact {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+}
+.av-as-tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.av-as-tile:hover {
+  border-color: #ea580c;
+  background: var(--bg-card);
+  transform: translateY(-1px);
+}
+.av-as-tile-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(234, 88, 12, 0.13);
+  color: #ea580c;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.av-as-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
+}

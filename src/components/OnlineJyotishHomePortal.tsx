@@ -39,12 +39,14 @@ import {
   type FeedSignHoroscope,
 } from '../astro/externalHoroscopeFeeds';
 import { formatDateDmy, formatDateTimeDmyAmPm } from '../astro/time';
+import { getRollingAstroYearContext } from '../astro/autoYearRollover';
 import type { BirthInput, CalcSettings, ChartData } from '../astro/types';
 import type { CityEntry } from '../data/cities';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trPlanet, trSign, trPortal, trTerm, trNav } from '../i18n/translations';
 import { DateDmyInput } from './DateDmyInput';
 import { FlagshipHomeDashboard } from './FlagshipHomeDashboard';
+import { AstroSagePortalSections } from './onlinejyotish/AstroSagePortalSections';
 import { InlineCityAutocomplete } from './InlineCityAutocomplete';
 
 interface OnlineJyotishHomePortalProps {
@@ -234,6 +236,11 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
           onOpenBooklet={onOpenBooklet}
           onOpenCommandPalette={onOpenCommandPalette}
         />
+      </div>
+
+      {/* 1.5 AstroSage-Style Clean Category Bar, Auto-Rolling Near-Year & Service Directories */}
+      <div className="oj-container" style={{ marginTop: '14px' }}>
+        <AstroSagePortalSections onNavigate={onNavigate} />
       </div>
 
       {/* 2. Quick Birth Entry & Native Profile Card */}
@@ -609,7 +616,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
                       <p>{isHi ? activeRashiItem.monthlyHi : activeRashiItem.monthlyEn}</p>
                     </div>
                     <div className="oj-rashi-box">
-                      <h4 className="oj-box-title">{isHi ? '2026 वार्षिक गोचर थीम (Yearly Theme)' : '2026 Yearly Transit Theme'}</h4>
+                      <h4 className="oj-box-title">{isHi ? `${getRollingAstroYearContext().featuredYear} वार्षिक गोचर थीम (Yearly Theme)` : `${getRollingAstroYearContext().featuredYear} Yearly Transit Theme`}</h4>
                       <p>{isHi ? activeRashiItem.yearlyHi : activeRashiItem.yearlyEn}</p>
                     </div>
                   </div>
