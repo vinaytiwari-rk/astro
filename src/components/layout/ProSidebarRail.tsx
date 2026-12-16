@@ -1,0 +1,177 @@
+import React, { useState } from 'react';
+import {
+  Baby,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Compass,
+  FileText,
+  Globe,
+  Heart,
+  Home,
+  LayoutDashboard,
+  Printer,
+  Search,
+  Sparkles,
+  TrendingUp,
+} from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
+
+interface ProSidebarRailProps {
+  currentView: string;
+  onNavigate: (view: string, sub?: string) => void;
+  onOpenBooklet: () => void;
+  onOpenCommandPalette: () => void;
+  onSwitchMode?: (target: 'world' | 'vastu' | 'selector') => void;
+}
+
+export const ProSidebarRail: React.FC<ProSidebarRailProps> = ({
+  currentView,
+  onNavigate,
+  onOpenBooklet,
+  onOpenCommandPalette,
+  onSwitchMode,
+}) => {
+  const { lang } = useLanguage();
+  const isHi = lang === 'hi';
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('av_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleCollapse = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    try { localStorage.setItem('av_sidebar_collapsed', next ? '1' : '0'); } catch { /* ignore */ }
+  };
+
+  const navGroups: Array<{
+    groupEn: string;
+    groupHi: string;
+    items: Array<{
+      id: string;
+      labelEn: string;
+      labelHi: string;
+      icon: React.ReactNode;
+      onClick: () => void;
+      badge?: string;
+    }>;
+  }> = [
+    {
+      groupEn: 'Workspace',
+      groupHi: 'कार्यक्षेत्र',
+      items: [
+        { id: 'home', labelEn: 'Command Center', labelHi: 'होम डैशबोर्ड', icon: <Home size={16} />, onClick: () => onNavigate('home') },
+        { id: 'vedic-horoscope', labelEn: 'Janam Kundli (D-1)', labelHi: 'जन्म कुंडली (D-1)', icon: <Compass size={16} />, onClick: () => onNavigate('vedic-horoscope') },
+        { id: 'workstation', labelEn: 'Pro Workstation', labelHi: 'प्रो कार्यशाला', icon: <LayoutDashboard size={16} />, onClick: () => onNavigate('workstation'), badge: 'F1–F9' },
+      ],
+    },
+    {
+      groupEn: 'Analysis & Timing',
+      groupHi: 'फलादेश व समय',
+      items: [
+        { id: 'predictions', labelEn: 'Life Predictions', labelHi: 'संपूर्ण फलादेश', icon: <TrendingUp size={16} />, onClick: () => onNavigate('predictions') },
+        { id: 'dasha-transit-lab', labelEn: 'Dashas & Transits', labelHi: 'दशा व गोचर लैब', icon: <Clock size={16} />, onClick: () => onNavigate('dasha-transit-lab') },
+        { id: 'pro-studio', labelEn: 'Pro Astrologer Studio', labelHi: 'प्रो ज्योतिषी स्टूडियो', icon: <Sparkles size={16} />, onClick: () => onNavigate('pro-studio'), badge: 'VIP' },
+      ],
+    },
+    {
+      groupEn: 'Consult & Tools',
+      groupHi: 'परामर्श व उपकरण',
+      items: [
+        { id: 'marriage-matching', labelEn: 'Marriage Matching', labelHi: 'विवाह मिलान', icon: <Heart size={16} />, onClick: () => onNavigate('marriage-matching') },
+        { id: 'progeny-muhurta', labelEn: 'Conception & Muhurta', labelHi: 'गर्भाधान व मुहूर्त', icon: <Baby size={16} />, onClick: () => onNavigate('progeny-muhurta') },
+        { id: 'btr', labelEn: 'Birth Rectification', labelHi: 'समय संशोधन (BTR)', icon: <FileText size={16} />, onClick: () => onNavigate('btr') },
+        { id: 'pdf', labelEn: 'Print / PDF Dossier', labelHi: 'PDF जन्म पत्रिका', icon: <Printer size={16} />, onClick: onOpenBooklet },
+      ],
+    },
+  ];
+
+  return (
+    <aside
+      className={`av-sidebar-rail ${collapsed ? 'is-collapsed' : ''}`}
+      aria-label="Primary Workstation Sidebar"
+    >
+      <div className="av-sidebar-top">
+        {!collapsed && (
+          <button
+            type="button"
+            className="av-sidebar-search-btn"
+            onClick={onOpenCommandPalette}
+          >
+            <Search size={13} />
+            <span>{isHi ? 'त्वरित खोज (Ctrl+K)' : 'Quick Jump (Ctrl+K)'}</span>
+          </button>
+        )}
+        <button
+          type="button"
+          className="av-sidebar-collapse-btn"
+          onClick={toggleCollapse}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+        </button>
+      </div>
+
+      <div className="av-sidebar-scroll">
+        {navGroups.map((g) => (
+          <div key={g.groupEn} className="av-sidebar-group">
+            {!collapsed && (
+              <div className="av-sidebar-group-title">{isHi ? g.groupHi : g.groupEn}</div>
+            )}
+            {g.items.map((item) => {
+              const active = currentView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`av-sidebar-item ${active ? 'is-active' : ''}`}
+                  onClick={item.onClick}
+                  title={isHi ? item.labelHi : item.labelEn}
+                >
+                  <span className="av-sidebar-icon">{item.icon}</span>
+                  {!collapsed && (
+                    <>
+                      <span className="av-sidebar-label">{isHi ? item.labelHi : item.labelEn}</span>
+                      {item.badge && <span className="av-sidebar-badge">{item.badge}</span>}
+                    </>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+
+        {onSwitchMode && (
+          <div className="av-sidebar-group">
+            {!collapsed && (
+              <div className="av-sidebar-group-title">{isHi ? 'अन्य क्षेत्र' : 'Worlds'}</div>
+            )}
+            <button
+              type="button"
+              className="av-sidebar-item"
+              onClick={() => onSwitchMode('vastu')}
+              title="Astro Vastu Shastra"
+            >
+              <span className="av-sidebar-icon"><Compass size={16} /></span>
+              {!collapsed && <span className="av-sidebar-label">{isHi ? 'एस्ट्रो वास्तु' : 'Astro Vastu'}</span>}
+            </button>
+            <button
+              type="button"
+              className="av-sidebar-item"
+              onClick={() => onSwitchMode('world')}
+              title="AV Medini (World)"
+            >
+              <span className="av-sidebar-icon"><Globe size={16} /></span>
+              {!collapsed && <span className="av-sidebar-label">{isHi ? 'एवी मेदिनी' : 'AV Medini'}</span>}
+            </button>
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+};

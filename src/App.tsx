@@ -17,6 +17,7 @@ import { MobileAppHome } from './components/mobile/MobileAppHome';
 import { MobileKundliScreen } from './components/mobile/MobileKundliScreen';
 import { MobileSplashOverlay } from './components/mobile/MobileSplashOverlay';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
+import { ProSidebarRail } from './components/layout/ProSidebarRail';
 import { ViewErrorBoundary, type ErrorBoundaryDiagnostics } from './components/common/ViewErrorBoundary';
 import { BugReportModal } from './components/common/BugReportModal';
 import { AppUpdateModal } from './components/common/AppUpdateModal';
@@ -753,7 +754,15 @@ export function App({
         />
 
         {/* View Router Shell */}
-        <div className="workspace-shell">
+        <div className="av-pro-workspace-frame">
+          <ProSidebarRail
+            currentView={currentView}
+            onNavigate={navigateTo}
+            onOpenBooklet={() => setBookletOpen(true)}
+            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+            onSwitchMode={onSwitchMode}
+          />
+          <div className="workspace-shell">
           {updateState?.hasUpdate && !updateModalOpen && (
             <div
               role="status"
@@ -1417,6 +1426,13 @@ export function App({
             </ViewErrorBoundary>
           </main>
         </div>
+        </div>
+
+        <MobileBottomNav
+          currentView={currentView}
+          onNavigate={navigateTo}
+          onOpenDrawer={() => setDrawerOpen(true)}
+        />
 
         {/* Modals */}
         <React.Suspense fallback={null}>

@@ -44,6 +44,7 @@ import type { CityEntry } from '../data/cities';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trPlanet, trSign, trPortal, trTerm, trNav } from '../i18n/translations';
 import { DateDmyInput } from './DateDmyInput';
+import { FlagshipHomeDashboard } from './FlagshipHomeDashboard';
 import { InlineCityAutocomplete } from './InlineCityAutocomplete';
 
 interface OnlineJyotishHomePortalProps {
@@ -54,7 +55,9 @@ interface OnlineJyotishHomePortalProps {
   onSelectProfile: (id: string) => void;
   onNavigate: (view: string, sub?: string) => void;
   onOpenEditor: () => void;
+  onNewKundli?: () => void;
   onOpenBooklet: () => void;
+  onOpenCommandPalette?: () => void;
   onApplyBirthInput: (input: BirthInput) => void;
 }
 
@@ -82,7 +85,9 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
   onSelectProfile,
   onNavigate,
   onOpenEditor,
+  onNewKundli,
   onOpenBooklet,
+  onOpenCommandPalette,
   onApplyBirthInput,
 }) => {
   const { lang, setLang } = useLanguage();
@@ -217,173 +222,19 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
 
   return (
     <div className="oj-portal-root">
-      {/* 1. Header Emblem & Hero Section */}
-      <section className="oj-hero-banner">
-        <div className="oj-hero-container">
-          <div className="oj-emblem-row">
-            <div className="oj-emblem-badge">
-              <span className="oj-om-symbol" aria-hidden="true">ॐ</span>
-              <div className="oj-emblem-text">
-                <span className="oj-site-title">AV Astro Vibe</span>
-                <span className="oj-site-org">{isHi ? 'वैदिक ज्योतिष एवं पंचांग' : 'Vedic Astrology & Panchang'}</span>
-              </div>
-            </div>
-            <div className="oj-hero-tag">
-              <span className="oj-pill-badge">{isHi ? 'वैदिक ज्योतिष सॉफ्टवेयर' : 'Vedic Astrology Software'}</span>
-            </div>
-          </div>
-
-          <h1 className="oj-hero-heading">
-            {trP('heroHeading', 'दैनिक जीवन के प्रश्नों हेतु प्रामाणिक वैदिक ज्योतिष', 'Vedic astrology for your everyday questions')}
-          </h1>
-          <p className="oj-hero-subtitle">
-            {isHi
-              ? 'जन्म कुंडली बनाएं, स्थानीय पंचांग देखें, कुंडली मिलान करें, दैनिक व वार्षिक राशिफल पढ़ें और विशिष्ट ज्योतिषीय कैलकुलेटरों का उपयोग करें। हमारे सॉफ्टवेयर में समस्त गणनाएं एवं संपूर्ण जन्म पत्रिका (Birth Report) उपलब्ध हैं।'
-              : 'Create a Janam Kundli, check your local Panchang, compare horoscopes, read Rashifal and use specialist astrology calculators. Complete calculations and comprehensive Birth Report PDF documents.'}
-          </p>
-
-          {/* 4 Hero Action Buttons */}
-          <div className="oj-hero-actions-grid">
-            <button
-              type="button"
-              className="oj-btn-hero-primary"
-              onClick={() => onNavigate('vedic-horoscope')}
-            >
-              <FileText size={17} />
-              <span>{trP('createKundli', 'निःशुल्क कुंडली बनाएं', 'Create free Kundli')}</span>
-            </button>
-
-            <button
-              type="button"
-              className="oj-btn-hero-secondary"
-              onClick={() => onNavigate('daily-panchanga')}
-            >
-              <Calendar size={17} />
-              <span>{trP('viewPanchang', 'पंचांग देखें', 'View Panchang')}</span>
-            </button>
-
-            <button
-              type="button"
-              className="oj-btn-hero-secondary"
-              onClick={() => onNavigate('marriage-matching')}
-            >
-              <Heart size={17} />
-              <span>{trP('checkMatching', 'कुंडली मिलान', 'Check matching')}</span>
-            </button>
-
-            <button
-              type="button"
-              className="oj-btn-hero-secondary"
-              onClick={() => onNavigate('workstation')}
-            >
-              <Sparkles size={17} />
-              <span>{isHi ? 'डेस्कटॉप कार्यशाला' : 'Desktop Workstation'}</span>
-            </button>
-          </div>
-
-          {/* Quick Feature Pills Bar */}
-          <div className="oj-quick-pills-row">
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('daily-rashifal')}>
-              {isHi ? 'दैनिक राशिफल (Rashifal)' : 'Daily Rashifal'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('vedic-horoscope')}>
-              {isHi ? 'जन्म कुंडली (Kundli)' : 'Birth chart (Kundli)'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('kp-horoscope')}>
-              {isHi ? 'KP कुंडली (KP System)' : 'KP horoscope'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('baby-names')}>
-              {isHi ? 'शिशु नामकरण (Newborn)' : 'Newborn horoscope'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('marriage-matching')}>
-              {isHi ? 'गुण मिलान व दोष भंग' : 'Guna Milan with Dosha Bhanga'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('marriage-matching')}>
-              {isHi ? 'नक्षत्र मिलान' : 'Nakshatra Matching'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('marriage-matching')}>
-              {isHi ? 'दश कूट मिलान' : 'Dasha Koota matching'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('dasha-predictions')}>
-              {isHi ? 'दशा फलादेश (Dasha)' : 'Dasha Prediction'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('transit-calendar')}>
-              {isHi ? '365-दिवसीय गोचर कैलेंडर' : '365-Day Transit Calendar'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('workstation')}>
-              {isHi ? 'AV Astro Vibe डेस्कटॉप कार्यशाला' : 'AV Astro Vibe Desktop Workstation'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('parashara-workstation')}>
-              {isHi ? 'कक्ष्य गोचर, सहम व CIL कार्यशाला' : 'Kakshya, 50 Sahams & CIL Desk'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('financial-astrology')}>
-              {isHi ? 'शेयर बाजार व इंदु लग्न' : 'Financial Astrology & Indu Lagna'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('samudrika-shastra')}>
-              {isHi ? 'सामुद्रिक शास्त्र व हस्तरेखा' : 'Samudrika Shastra & Palmistry'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={() => onNavigate('astro-vastu')}>
-              {isHi ? 'एस्ट्रो वास्तु शास्त्र (चक्र व गैलरी)' : 'Astro Vastu Shastra (Chakra & Gallery)'}
-            </button>
-            <button type="button" className="oj-link-pill" onClick={onOpenBooklet}>
-              {isHi ? 'जन्म पत्रिका PDF (निःशुल्क)' : 'Birth Report PDF (Free)'}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Modern At-a-Glance Active Chart Hero Card */}
-      <section className="oj-section" style={{ paddingBottom: 0 }}>
-        <div className="oj-container">
-          <div className="av-home-hero-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-              <div>
-                <span className="badge badge-accent">{isHi ? 'सक्रिय कुंडली सारांश' : 'Active Chart At-a-Glance'}</span>
-                <h2 style={{ margin: '6px 0 0', fontSize: '18px', fontWeight: 800 }}>
-                  {activeInput.name} · <span className="mono">{formatDateDmy(activeInput.date)}</span>
-                </h2>
-                <div className="muted" style={{ fontSize: '12.5px' }}>{activeInput.city} · {activeInput.time}</div>
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => onNavigate('vedic-horoscope')}>
-                  {isHi ? 'कुंडली खोलें' : 'Open Kundli'}
-                </button>
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => onNavigate('daily-rashifal')}>
-                  {isHi ? 'आज का राशिफल' : "Today's Forecast"}
-                </button>
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => onNavigate('pro-studio')}>
-                  {isHi ? 'प्रो स्टूडियो' : 'Pro Studio'}
-                </button>
-              </div>
-            </div>
-            <div className="av-home-hero-pills">
-              <div className="av-home-hero-stat">
-                <div className="av-home-hero-stat-label">{isHi ? 'लग्न (Ascendant)' : 'Lagna'}</div>
-                <div className="av-home-hero-stat-val">{chart.ascendant.signName}</div>
-              </div>
-              <div className="av-home-hero-stat">
-                <div className="av-home-hero-stat-label">{isHi ? 'चंद्र राशि (Moon)' : 'Moon Sign'}</div>
-                <div className="av-home-hero-stat-val">{chart.planets.find((p) => p.id === 'Moon')?.signName ?? '—'}</div>
-              </div>
-              <div className="av-home-hero-stat">
-                <div className="av-home-hero-stat-label">{isHi ? 'जन्म नक्षत्र' : 'Nakshatra'}</div>
-                <div className="av-home-hero-stat-val">{chart.panchang.nakshatra.name}</div>
-              </div>
-              <div className="av-home-hero-stat">
-                <div className="av-home-hero-stat-label">{isHi ? 'वर्तमान महादशा' : 'Active Dasha'}</div>
-                <div className="av-home-hero-stat-val">
-                  {(() => {
-                    const nowMs = Date.now();
-                    const md = chart.vimshottari.find((m) => nowMs >= m.startMs && nowMs < m.endMs);
-                    const ad = md?.children?.find((a) => nowMs >= a.startMs && nowMs < a.endMs);
-                    return md ? (ad ? `${md.lord} – ${ad.lord}` : md.lord) : '—';
-                  })()}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 1. Flagship Bento Command Center */}
+      <div className="oj-container" style={{ paddingTop: '14px' }}>
+        <FlagshipHomeDashboard
+          chart={chart}
+          activeInput={activeInput}
+          settings={settings}
+          onNavigate={onNavigate}
+          onOpenEditor={onOpenEditor}
+          onNewKundli={onNewKundli ?? onOpenEditor}
+          onOpenBooklet={onOpenBooklet}
+          onOpenCommandPalette={onOpenCommandPalette}
+        />
+      </div>
 
       {/* 2. Quick Birth Entry & Native Profile Card */}
       <section className="oj-section oj-quick-entry-section">
