@@ -340,8 +340,10 @@ export function App({
   }, [externalLanguage, language]);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem(STORAGE_THEME_KEY, theme);
+    if (document.documentElement.getAttribute('data-theme') !== theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+    try { localStorage.setItem(STORAGE_THEME_KEY, theme); } catch { /* ignore */ }
     onExternalThemeChange?.(theme);
   }, [theme, onExternalThemeChange]);
 

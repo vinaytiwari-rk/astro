@@ -332,6 +332,59 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
         </div>
       </section>
 
+      {/* Modern At-a-Glance Active Chart Hero Card */}
+      <section className="oj-section" style={{ paddingBottom: 0 }}>
+        <div className="oj-container">
+          <div className="av-home-hero-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+              <div>
+                <span className="badge badge-accent">{isHi ? 'सक्रिय कुंडली सारांश' : 'Active Chart At-a-Glance'}</span>
+                <h2 style={{ margin: '6px 0 0', fontSize: '18px', fontWeight: 800 }}>
+                  {activeInput.name} · <span className="mono">{formatDateDmy(activeInput.date)}</span>
+                </h2>
+                <div className="muted" style={{ fontSize: '12.5px' }}>{activeInput.city} · {activeInput.time}</div>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => onNavigate('vedic-horoscope')}>
+                  {isHi ? 'कुंडली खोलें' : 'Open Kundli'}
+                </button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => onNavigate('daily-rashifal')}>
+                  {isHi ? 'आज का राशिफल' : "Today's Forecast"}
+                </button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => onNavigate('pro-studio')}>
+                  {isHi ? 'प्रो स्टूडियो' : 'Pro Studio'}
+                </button>
+              </div>
+            </div>
+            <div className="av-home-hero-pills">
+              <div className="av-home-hero-stat">
+                <div className="av-home-hero-stat-label">{isHi ? 'लग्न (Ascendant)' : 'Lagna'}</div>
+                <div className="av-home-hero-stat-val">{chart.ascendant.signName}</div>
+              </div>
+              <div className="av-home-hero-stat">
+                <div className="av-home-hero-stat-label">{isHi ? 'चंद्र राशि (Moon)' : 'Moon Sign'}</div>
+                <div className="av-home-hero-stat-val">{chart.planets.find((p) => p.id === 'Moon')?.signName ?? '—'}</div>
+              </div>
+              <div className="av-home-hero-stat">
+                <div className="av-home-hero-stat-label">{isHi ? 'जन्म नक्षत्र' : 'Nakshatra'}</div>
+                <div className="av-home-hero-stat-val">{chart.panchang.nakshatra.name}</div>
+              </div>
+              <div className="av-home-hero-stat">
+                <div className="av-home-hero-stat-label">{isHi ? 'वर्तमान महादशा' : 'Active Dasha'}</div>
+                <div className="av-home-hero-stat-val">
+                  {(() => {
+                    const nowMs = Date.now();
+                    const md = chart.vimshottari.find((m) => nowMs >= m.startMs && nowMs < m.endMs);
+                    const ad = md?.children?.find((a) => nowMs >= a.startMs && nowMs < a.endMs);
+                    return md ? (ad ? `${md.lord} – ${ad.lord}` : md.lord) : '—';
+                  })()}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 2. Quick Birth Entry & Native Profile Card */}
       <section className="oj-section oj-quick-entry-section">
         <div className="oj-container">

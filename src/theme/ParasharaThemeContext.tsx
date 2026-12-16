@@ -60,18 +60,25 @@ export const ParasharaThemeProvider: React.FC<{
   theme: 'light' | 'dark';
   onThemeChange?: (next: 'light' | 'dark') => void;
 }> = ({ children, theme, onThemeChange }) => {
+  const parentCtx = useContext(ParasharaThemeContext);
   const [palette, setPaletteState] = useState<ParasharaPaletteId>(() => {
-    const saved = localStorage.getItem('av_parashara_palette') as ParasharaPaletteId | null;
-    if (saved && PARASHARA_PALETTES.some((p) => p.id === saved)) {
-      return saved;
+    try {
+      const saved = localStorage.getItem('av_parashara_palette') as ParasharaPaletteId | null;
+      if (saved && PARASHARA_PALETTES.some((p) => p.id === saved)) {
+        return saved;
+      }
+    } catch {
+      // ignore
     }
     return theme === 'dark' ? 'obsidian' : 'parchment';
   });
 
   const setPalette = (p: ParasharaPaletteId) => {
     setPaletteState(p);
-    localStorage.setItem('av_parashara_palette', p);
-    document.documentElement.setAttribute('data-pl-palette', p);
+    try { localStorage.setItem('av_parashara_palette', p); } catch { /* ignore */ }
+    if (document.documentElement.getAttribute('data-pl-palette') !== p) {
+      document.documentElement.setAttribute('data-pl-palette', p);
+    }
     const meta = PARASHARA_PALETTES.find((x) => x.id === p);
     if (meta && onThemeChange) {
       onThemeChange(meta.isDark ? 'dark' : 'light');
@@ -79,8 +86,16 @@ export const ParasharaThemeProvider: React.FC<{
   };
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-pl-palette', palette);
-  }, [palette]);
+    if (parentCtx) return;
+    if (document.documentElement.getAttribute('data-pl-palette') !== palette) {
+      document.documentElement.setAttribute('data-pl-palette', palette);
+    }
+  }, [palette, parentCtx]);
+
+  // If a parent ParasharaThemeProvider already exists (e.g. ModeRouter -> App), reuse it to prevent double-provider flicker.
+  if (parentCtx) {
+    return <>{children}</>;
+  }
 
   const currentPaletteMeta = PARASHARA_PALETTES.find((p) => p.id === palette) || PARASHARA_PALETTES[0];
 

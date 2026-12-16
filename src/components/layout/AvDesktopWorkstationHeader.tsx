@@ -122,6 +122,18 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
   const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
   const [palettePickerOpen, setPalettePickerOpen] = useState(false);
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+  const [uiMode, setUiMode] = useState<'simple' | 'pro'>(() => {
+    try {
+      return localStorage.getItem('av_ui_mode') === 'simple' ? 'simple' : 'pro';
+    } catch {
+      return 'pro';
+    }
+  });
+  const toggleUiMode = () => {
+    const next = uiMode === 'pro' ? 'simple' : 'pro';
+    setUiMode(next);
+    try { localStorage.setItem('av_ui_mode', next); } catch { /* ignore */ }
+  };
 
   const toggleSection = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -343,7 +355,8 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             )}
           </div>
 
-          {/* 2. Calculations */}
+          {/* 2. Calculations (Pro Mode) */}
+          {uiMode === 'pro' && (
           <div className="av-menu-wrap">
             <button
               type="button"
@@ -376,6 +389,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               </div>
             )}
           </div>
+          )}
 
           {/* 3. Dashas */}
           <div className="av-menu-wrap">
@@ -492,7 +506,8 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             )}
           </div>
 
-          {/* 6. Classical References */}
+          {/* 6. Classical References (Pro Mode) */}
+          {uiMode === 'pro' && (
           <div className="av-menu-wrap">
             <button
               type="button"
@@ -523,6 +538,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               </div>
             )}
           </div>
+          )}
 
           {/* 7. Options & Print */}
           <div className="av-menu-wrap">
@@ -607,6 +623,16 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
           >
             <Home size={12} />
             <span>{isHi ? 'होम' : 'Home'}</span>
+          </button>
+
+          {/* Simple vs Pro Workspace Mode Toggle */}
+          <button
+            type="button"
+            className={`av-mode-pill ${uiMode === 'simple' ? 'is-simple' : ''}`}
+            onClick={toggleUiMode}
+            title={isHi ? 'सरल या प्रो मोड बदलें' : 'Switch Simple vs Pro Workspace Mode'}
+          >
+            {uiMode === 'simple' ? (isHi ? 'सरल मोड' : 'Simple') : (isHi ? 'प्रो स्टूडियो' : 'Pro')}
           </button>
 
           {/* Palette Picker Pill */}
