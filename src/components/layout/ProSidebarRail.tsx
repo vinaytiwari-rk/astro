@@ -146,31 +146,29 @@ export const ProSidebarRail: React.FC<ProSidebarRailProps> = ({
           </div>
         ))}
 
-        {onSwitchMode && (
-          <div className="av-sidebar-group">
-            {!collapsed && (
-              <div className="av-sidebar-group-title">{isHi ? 'अन्य क्षेत्र' : 'Worlds'}</div>
-            )}
-            <button
-              type="button"
-              className="av-sidebar-item"
-              onClick={() => onSwitchMode('vastu')}
-              title="Astro Vastu Shastra"
-            >
-              <span className="av-sidebar-icon"><Compass size={16} /></span>
-              {!collapsed && <span className="av-sidebar-label">{isHi ? 'एस्ट्रो वास्तु' : 'Astro Vastu'}</span>}
-            </button>
-            <button
-              type="button"
-              className="av-sidebar-item"
-              onClick={() => onSwitchMode('world')}
-              title="AV Medini (World)"
-            >
-              <span className="av-sidebar-icon"><Globe size={16} /></span>
-              {!collapsed && <span className="av-sidebar-label">{isHi ? 'एवी मेदिनी' : 'AV Medini'}</span>}
-            </button>
-          </div>
-        )}
+        <div className="av-sidebar-group">
+          {!collapsed && (
+            <div className="av-sidebar-group-title">{isHi ? 'वास्तु व विश्व' : 'Vastu & World'}</div>
+          )}
+          <button
+            type="button"
+            className={`av-sidebar-item ${currentView === 'astro-vastu' ? 'is-active' : ''}`}
+            onClick={() => onNavigate('astro-vastu')}
+            title="Vastu Shastra"
+          >
+            <span className="av-sidebar-icon"><Compass size={16} /></span>
+            {!collapsed && <span className="av-sidebar-label">{isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra'}</span>}
+          </button>
+          <button
+            type="button"
+            className={`av-sidebar-item ${currentView === 'medini' ? 'is-active' : ''}`}
+            onClick={() => onNavigate('medini')}
+            title="AV Medini (World)"
+          >
+            <span className="av-sidebar-icon"><Globe size={16} /></span>
+            {!collapsed && <span className="av-sidebar-label">{isHi ? 'एवी मेदिनी (विश्व)' : 'AV Medini (World)'}</span>}
+          </button>
+        </div>
       </div>
     </aside>
   );

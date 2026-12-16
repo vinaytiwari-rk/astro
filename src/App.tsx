@@ -64,6 +64,7 @@ const FinancialAstrologyView = lazyWithRetry(() => import('./components/onlinejy
 const SamudrikaShastraView = lazyWithRetry(() => import('./components/onlinejyotish/SamudrikaShastraView').then(m => ({ default: m.SamudrikaShastraView })));
 const AstrocartographyView = lazyWithRetry(() => import('./components/onlinejyotish/AstrocartographyView').then(m => ({ default: m.AstrocartographyView })));
 const AstroVastuApp = lazyWithRetry(() => import('./vastu/AstroVastuApp').then(m => ({ default: m.AstroVastuApp })));
+const MediniApp = lazyWithRetry(() => import('./medini/MediniApp').then(m => ({ default: m.MediniApp })));
 const CelebrityTwinView = lazyWithRetry(() => import('./components/onlinejyotish/CelebrityTwinView').then(m => ({ default: m.CelebrityTwinView })));
 const EasternAndPrashnaView = lazyWithRetry(() => import('./components/onlinejyotish/EasternAndPrashnaView').then(m => ({ default: m.EasternAndPrashnaView })));
 const HumanDesignView = lazyWithRetry(() => import('./components/onlinejyotish/HumanDesignView').then(m => ({ default: m.HumanDesignView })));
@@ -573,7 +574,7 @@ export function App({
       'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
       'dasha-transit-lab', 'muhurta-research-centre', 'matching-research-lab',
       'kundli-comparison', 'calculation-audit',
-      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise', 'premium-predictive', 'progeny-muhurta', 'pro-22-predictors', 'premium-pro-suite-2', 'pro-studio',
+      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise', 'premium-predictive', 'progeny-muhurta', 'pro-22-predictors', 'premium-pro-suite-2', 'pro-studio', 'medini',
     ]);
     if (!validRenderedViews.has(target)) {
       target = 'home';
@@ -1414,11 +1415,19 @@ export function App({
                 theme={theme}
                 onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
                 onSwitchMode={(target) => {
-                  if (target === 'personal') {
-                    navigateTo('workstation');
-                  } else {
-                    onSwitchMode?.(target);
-                  }
+                  if (target === 'world') navigateTo('medini');
+                  else navigateTo('home');
+                }}
+              />
+            )}
+
+            {currentView === 'medini' && (
+              <MediniApp
+                theme={theme}
+                onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
+                onSwitchMode={(target) => {
+                  if (target === 'vastu') navigateTo('astro-vastu');
+                  else navigateTo('home');
                 }}
               />
             )}

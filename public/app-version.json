@@ -1,15 +1,15 @@
 {
-  "version": "2.17.1",
-  "buildCode": 55,
+  "version": "2.18.0",
+  "buildCode": 56,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-16",
-  "title": "AV Astro Vibe v2.17.1",
+  "title": "AV Astro Vibe v2.18.0",
   "notes": [
+    "Unified Single App (Vastu + Medini integrated, no switch screen) & AstroSage 3-Col Hero + Warm Saffron Frame",
     "MobileBottomNav aligned to Home/Kundli/Match/Panchang/Menu",
     "AstroSage-Style Saffron Portal Top + 12-Rashi Grid + Auto-Rolling Year + Flagship Live Chart",
-    "AstroSage-Style Clean Web/Mobile Portal & Auto-Rolling Near-Year Astronomical Engine",
-    "Full Flagship Rebuild: Pro Sidebar Rail, Mobile Bottom Nav, Bento Command Center & Luxury Theme"
+    "AstroSage-Style Clean Web/Mobile Portal & Auto-Rolling Near-Year Astronomical Engine"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.17.1/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.17.1"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.18.0/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.18.0"
 }

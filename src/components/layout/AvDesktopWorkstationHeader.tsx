@@ -572,13 +572,8 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   ...(onCheckUpdates
                     ? [{ label: isHi ? 'ऐप अपडेट जांचें (Check Update)' : 'Check for App Updates', highlight: true, onClick: onCheckUpdates }]
                     : []),
-                  ...(onSwitchMode
-                    ? [
-                        { label: isHi ? 'विश्व ज्योतिष (AV Medini) पर जाएं' : 'SWITCH TO WORLD ASTROLOGY (AV Medini)', highlight: true, onClick: () => onSwitchMode('world') },
-                        { label: isHi ? 'एस्ट्रो वास्तु शास्त्र (Astro Vastu) खोलें' : 'OPEN ASTRO VASTU SHASTRA', highlight: true, onClick: () => onNavigate('astro-vastu') },
-                        { label: isHi ? 'मोड चयन स्क्रीन खोलें' : 'Open Astrology Selection Screen', onClick: () => onSwitchMode('selector') },
-                      ]
-                    : []),
+                  { label: isHi ? 'एवी मेदिनी (विश्व ज्योतिष)' : 'AV Medini (World Astrology)', highlight: true, onClick: () => onNavigate('medini') },
+                  { label: isHi ? 'वास्तु शास्त्र (16-ज़ोन चक्र)' : 'Vastu Shastra (16-Zone Chakra)', highlight: true, onClick: () => onNavigate('astro-vastu') },
                   { label: isHi ? 'समय सुधार रीसेट करें' : 'Reset Rectification Offset', onClick: onResetRectify },
                 ])}
               </div>
@@ -588,18 +583,24 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
 
         {/* Global Toolbar & Utility Icons */}
         <div className="av-toolbar-quick" style={{ flexShrink: 0 }}>
-          {/* Permanent Mode Switch to World Astrology */}
-          {onSwitchMode && (
-            <button
-              type="button"
-              className="av-mode-switch-btn is-to-world"
-              onClick={() => onSwitchMode('world')}
-              title={isHi ? 'विश्व ज्योतिष (AV Medini) में स्विच करें' : 'Switch to World Astrology – AV Medini'}
-            >
-              <Globe size={12} />
-              <span>SWITCH TO WORLD ASTROLOGY</span>
-            </button>
-          )}
+          <button
+            type="button"
+            className="av-portal-btn"
+            onClick={() => onNavigate('medini')}
+            title={isHi ? 'एवी मेदिनी (विश्व ज्योतिष)' : 'AV Medini (World Astrology)'}
+          >
+            <Globe size={12} />
+            <span>{isHi ? 'मेदिनी' : 'Medini'}</span>
+          </button>
+          <button
+            type="button"
+            className="av-portal-btn"
+            onClick={() => onNavigate('astro-vastu')}
+            title={isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra'}
+          >
+            <Compass size={12} />
+            <span>{isHi ? 'वास्तु' : 'Vastu'}</span>
+          </button>
 
           {/* Quick Search */}
           {onOpenCommandPalette && (

@@ -224,8 +224,110 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
 
   return (
     <div className="oj-portal-root">
-      {/* 1. AstroSage-Style Clean Category Bar, 12-Rashi Grid, Rolling Year & Directories */}
+      {/* 1. AstroSage-Style 3-Column Hero Row: Kundli / Birth Chart | Kundli Matching | Today's Panchang */}
       <div className="oj-container" style={{ paddingTop: '14px' }}>
+        <div className="av-as-3col-hero">
+          {/* Col 1: Kundli / Birth Chart */}
+          <div className="av-as-hero-box">
+            <div className="av-as-hero-box-head">{isHi ? 'कुंडली / जन्म पत्री' : 'Kundli / Birth Chart'}</div>
+            <form onSubmit={handleGenerateKundli} className="av-as-mini-form">
+              <input
+                type="text"
+                required
+                placeholder={isHi ? 'नाम दर्ज करें' : 'Enter Name'}
+                value={quickForm.name}
+                onChange={(e) => setQuickForm({ ...quickForm, name: e.target.value })}
+                className="oj-input"
+              />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+                <select
+                  value={quickForm.gender}
+                  onChange={(e) => setQuickForm({ ...quickForm, gender: e.target.value as any })}
+                  className="oj-input"
+                >
+                  <option value="male">{isHi ? 'पुरुष' : 'Male'}</option>
+                  <option value="female">{isHi ? 'स्त्री' : 'Female'}</option>
+                  <option value="other">{isHi ? 'अन्य' : 'Other'}</option>
+                </select>
+                <input
+                  type="time"
+                  step="1"
+                  required
+                  value={quickForm.time.slice(0, 8)}
+                  onChange={(e) => setQuickForm({ ...quickForm, time: e.target.value })}
+                  className="oj-input"
+                />
+              </div>
+              <DateDmyInput
+                value={quickForm.date}
+                onChange={(d) => setQuickForm({ ...quickForm, date: d })}
+                className="oj-input"
+              />
+              <InlineCityAutocomplete
+                value={quickForm.city}
+                country={quickForm.country}
+                lang={lang}
+                placeholder={isHi ? 'जन्म स्थान' : 'Birth Place'}
+                onChangeText={(txt) => setQuickForm((prev) => ({ ...prev, city: txt }))}
+                onSelectCity={handleCitySelect}
+              />
+              <button type="submit" className="av-as-orange-btn">
+                {isHi ? 'कुंडली देखें (GET KUNDLI)' : 'GET KUNDLI'}
+              </button>
+            </form>
+          </div>
+
+          {/* Col 2: Kundli Matching */}
+          <div className="av-as-hero-box">
+            <div className="av-as-hero-box-head">{isHi ? 'कुंडली मिलान (Match)' : 'Kundli Matching'}</div>
+            <div className="av-as-mini-body">
+              <p className="muted" style={{ fontSize: '12.5px', margin: 0, lineHeight: 1.5 }}>
+                {isHi
+                  ? '36 गुण अष्टकूट मिलान, नाड़ी व भकूट दोष परिहार, मांगलिक मिलान तथा दशा सामंजस्य तुरंत जांचें।'
+                  : 'Instant 36-Guna Ashtakoota compatibility, Nadi & Bhakoot cancellation, Manglik dosha & Dashakoota matching.'}
+              </p>
+              <div className="av-as-match-quick">
+                <label style={{ fontSize: '11.5px', fontWeight: 700 }}>{isHi ? 'सहेजे गए जातक:' : 'Saved Profile:'}</label>
+                <select
+                  aria-label="Quick Match Profile"
+                  value={activeInput.id}
+                  onChange={(e) => onSelectProfile(e.target.value)}
+                  className="oj-input"
+                >
+                  {profiles.map((p) => (
+                    <option key={p.id} value={p.id}>{p.name} ({formatDateDmy(p.date)})</option>
+                  ))}
+                </select>
+              </div>
+              <button type="button" className="av-as-orange-btn" onClick={() => onNavigate('marriage-matching')}>
+                {isHi ? 'मिलान करें (MATCH)' : 'MATCH KUNDLI'}
+              </button>
+            </div>
+          </div>
+
+          {/* Col 3: Today's Panchang */}
+          <div className="av-as-hero-box">
+            <div className="av-as-hero-box-head">{isHi ? 'आज का पंचांग' : "Today's Panchang"}</div>
+            <div className="av-as-mini-body">
+              <div style={{ fontSize: '12px', fontWeight: 700, color: '#ea580c' }} className="mono">
+                {formatDateDmy(currentMoment.date)} · {activeInput.city}
+              </div>
+              <div className="av-as-panchang-rows">
+                <div><span>{isHi ? 'तिथि:' : 'Tithi:'}</span> <strong>{livePanchangChart.panchang.tithi.paksha} {livePanchangChart.panchang.tithi.name}</strong></div>
+                <div><span>{isHi ? 'नक्षत्र:' : 'Nakshatra:'}</span> <strong>{livePanchangChart.panchang.nakshatra.name}</strong></div>
+                <div><span>{isHi ? 'योग:' : 'Yoga:'}</span> <strong>{livePanchangChart.panchang.yoga.name}</strong></div>
+                <div><span>{isHi ? 'सूर्योदय / सूर्यास्त:' : 'Sun:'}</span> <strong className="mono">{choghadiyaToday.sunrise} / {choghadiyaToday.sunset}</strong></div>
+              </div>
+              <button type="button" className="av-as-orange-btn" onClick={() => onNavigate('daily-panchanga')}>
+                {isHi ? 'पूर्ण पंचांग देखें' : 'VIEW PANCHANG'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 1.5 AstroSage-Style Clean Category Bar, 12-Rashi Grid, Rolling Year & Directories */}
+      <div className="oj-container" style={{ marginTop: '14px' }}>
         <AstroSagePortalSections onNavigate={onNavigate} />
       </div>
 

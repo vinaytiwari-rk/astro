@@ -44,7 +44,8 @@ export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = (
     { label: isHi ? `त्यौहार ${nextYr}` : `Festivals ${nextYr}`, onClick: () => onNavigate('festivals') },
     { label: isHi ? 'कैलकुलेटर' : 'Calculators', onClick: () => onNavigate('calculators') },
     { label: isHi ? 'केपी / लाल किताब' : 'KP / Lal Kitab', onClick: () => onNavigate('kp-horoscope') },
-    { label: isHi ? 'एस्ट्रो वास्तु' : 'Astro Vastu', onClick: () => onNavigate('astro-vastu') },
+    { label: isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra', onClick: () => onNavigate('astro-vastu') },
+    { label: isHi ? 'मेदिनी (विश्व)' : 'AV Medini', onClick: () => onNavigate('medini') },
     { label: isHi ? 'प्रो स्टूडियो' : 'Pro Studio', onClick: () => onNavigate('pro-studio') },
   ];
 

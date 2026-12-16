@@ -157,40 +157,12 @@ export const ModeRouter: React.FC = () => {
     <LanguageProvider lang={language} setLang={setLanguage}>
       <ParasharaThemeProvider theme={theme} onThemeChange={setTheme}>
         <React.Suspense fallback={<ModeLoadingFallback />}>
-          {screenState === 'selector' && (
-            <AstrologyModeSelector
-              currentSavedMode={savedMode}
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
-              onSelectMode={(mode) => switchScreen(mode)}
-            />
-          )}
-
-          {screenState === 'personal' && (
-            <PersonalApp
-              onSwitchMode={(target) => switchScreen(target)}
-              externalTheme={theme}
-              onExternalThemeChange={setTheme}
-              externalLanguage={language}
-              onExternalLanguageChange={setLanguage}
-            />
-          )}
-
-          {screenState === 'world' && (
-            <MediniApp
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
-              onSwitchMode={(target) => switchScreen(target)}
-            />
-          )}
-
-          {screenState === 'vastu' && (
-            <AstroVastuApp
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
-              onSwitchMode={(target) => switchScreen(target)}
-            />
-          )}
+          <PersonalApp
+            externalTheme={theme}
+            onExternalThemeChange={setTheme}
+            externalLanguage={language}
+            onExternalLanguageChange={setLanguage}
+          />
         </React.Suspense>
       </ParasharaThemeProvider>
     </LanguageProvider>
