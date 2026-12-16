@@ -154,7 +154,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px' }}>
           {/* Mulank */}
           <div className="sw-card" style={{ textAlign: 'center', borderTop: '4px solid #f59e0b', background: 'var(--bg-card, #ffffff)' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: '#64748b' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               {isHi ? 'मूलांक (Driver / जन्मांक)' : 'Mulank (Driver / Root)'}
             </span>
             <div style={{ fontSize: '2.4rem', fontWeight: 900, color: '#d97706', fontFamily: 'monospace', margin: '4px 0' }}>
@@ -163,14 +163,14 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
             <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
               {isHi ? report.mulankRulerHi : report.mulankRulerEn}
             </div>
-            <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
               {isHi ? 'आत्मिक प्रेरणा व व्यक्तित्व' : 'Innate Soul Archetype'}
             </div>
           </div>
 
           {/* Bhagyank */}
           <div className="sw-card" style={{ textAlign: 'center', borderTop: '4px solid #3b82f6', background: 'var(--bg-card, #ffffff)' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: '#64748b' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               {isHi ? 'भाग्यांक (Conductor / जीवन पथ)' : 'Bhagyank (Conductor / Path)'}
             </span>
             <div style={{ fontSize: '2.4rem', fontWeight: 900, color: '#2563eb', fontFamily: 'monospace', margin: '4px 0' }}>
@@ -179,14 +179,14 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
             <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
               {isHi ? 'भाग्य व कर्म पथ' : 'Destiny & Karma'}
             </div>
-            <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
               {isHi ? 'जीवन लक्ष्य व कर्म पथ' : 'Destiny Path & Karma'}
             </div>
           </div>
 
           {/* Chaldean Namank */}
           <div className="sw-card" style={{ textAlign: 'center', borderTop: '4px solid #8b5cf6', background: 'var(--bg-card, #ffffff)' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: '#64748b' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               {isHi ? 'कीरो (Chaldean) नामांक' : 'Chaldean Name No.'}
             </span>
             <div style={{ fontSize: '2.4rem', fontWeight: 900, color: '#7c3aed', fontFamily: 'monospace', margin: '4px 0' }}>
@@ -196,14 +196,14 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
             <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
               {isHi ? 'प्राचीन कीरो पद्धति' : 'Ancient Cheiro Vibrations'}
             </div>
-            <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
               {isHi ? 'नाम का सामाजिक प्रभाव' : 'Social & Professional Impact'}
             </div>
           </div>
 
           {/* Pythagorean Namank */}
           <div className="sw-card" style={{ textAlign: 'center', borderTop: '4px solid #ec4899', background: 'var(--bg-card, #ffffff)' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: '#64748b' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               {isHi ? 'पाइथागोरस नामांक' : 'Pythagorean Name'}
             </span>
             <div style={{ fontSize: '2.4rem', fontWeight: 900, color: '#db2777', fontFamily: 'monospace', margin: '4px 0' }}>
@@ -212,14 +212,14 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
             <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
               {isHi ? 'पाश्चात्य अंक पद्धति' : 'Western Harmonic Order'}
             </div>
-            <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
               {isHi ? 'सार्वजनिक संवाद व विचार' : 'Public Expression & Thought'}
             </div>
           </div>
 
           {/* Kua Number */}
           <div className="sw-card" style={{ textAlign: 'center', borderTop: '4px solid #10b981', background: 'var(--bg-card, #ffffff)' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: '#64748b' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               {isHi ? 'कुआ अंक (Kua Number)' : 'Kua Direction No.'}
             </span>
             <div style={{ fontSize: '2.4rem', fontWeight: 900, color: '#059669', fontFamily: 'monospace', margin: '4px 0' }}>
@@ -228,14 +228,14 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
             <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
               {isHi ? 'फेंगशुई ऊर्जा दिशांक' : 'Cosmic Spatial Geometry'}
             </div>
-            <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
               {isHi ? 'शुभ दिशाओं का निर्धारण' : 'Optimal Cardinal Alignment'}
             </div>
           </div>
 
           {/* Personal Year */}
           <div className="sw-card" style={{ textAlign: 'center', borderTop: '4px solid #6366f1', background: 'var(--bg-card, #ffffff)' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: '#64748b' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               {isHi ? `पर्सनल ईयर (${activeTargetYear})` : `Personal Year (${activeTargetYear})`}
             </span>
             <div style={{ fontSize: '2.4rem', fontWeight: 900, color: '#4f46e5', fontFamily: 'monospace', margin: '4px 0' }}>
@@ -244,7 +244,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
             <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
               {isHi ? `वर्ष ${activeTargetYear} का चक्र` : `Annual Epoch Cycle`}
             </div>
-            <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
               {isHi ? 'वर्तमान वर्ष की मुख्य थीम' : 'Yearly Focus & Opportunities'}
             </div>
           </div>
@@ -264,7 +264,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
               </span>
             </div>
 
-            <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '0 0 16px 0', lineHeight: 1.5 }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0 0 16px 0', lineHeight: 1.5 }}>
               {isHi
                 ? `जातक ${chart.input.name} की जन्म तिथि (${formatDateDmy(chart.input.date)}) के अंकों का ३x३ चक्र। उपस्थित अंक आपकी जन्मजात शक्तियों को तथा अनुपस्थित अंक जीवन के कर्म पाठ को दर्शाते हैं:`
                 : `Authentic 3x3 Magic Square for DOB ${formatDateDmy(chart.input.date)}. Present digits manifest natural gifts; missing digits pinpoint karmic lessons:`}
@@ -333,7 +333,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
             </div>
 
             {/* Grid Coordinates Reference */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', textAlign: 'center', fontSize: '0.72rem', color: '#64748b', maxWidth: '360px', margin: '0 auto' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', textAlign: 'center', fontSize: '0.72rem', color: 'var(--text-muted)', maxWidth: '360px', margin: '0 auto' }}>
               <div>4-SE (धन/लकड़ी)</div>
               <div>9-S (ख्याति/अग्नि)</div>
               <div>2-SW (संबंध/पृथ्वी)</div>
@@ -358,7 +358,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
               </span>
             </div>
 
-            <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '0 0 12px 0', lineHeight: 1.4 }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0 0 12px 0', lineHeight: 1.4 }}>
               {isHi
                 ? '३ क्षैतिज, ३ ऊर्ध्वाधर एवं २ विकर्ण रेखाएं जीवन के आठ प्रमुख आयामों की क्षमता निर्धारित करती हैं:'
                 : '3 Horizontal planes, 3 Vertical planes & 2 Diagonal Rajayoga arrows map life potentials:'}
@@ -395,7 +395,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
                       {plane.strengthPercent}% ({plane.presentDigits.join(', ') || 'None'})
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: '#475569', lineHeight: 1.35 }}>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.35 }}>
                     {isHi ? plane.meaningHi : plane.meaningEn}
                   </div>
                 </div>
@@ -418,7 +418,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
             </span>
           </div>
 
-          <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '0 0 14px 0', lineHeight: 1.5 }}>
+          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0 0 14px 0', lineHeight: 1.5 }}>
             {isHi
               ? 'लो-शू चक्र में जो अंक नहीं होते, वे जीवन में किसी विशेष तत्व या ऊर्जा की कमी दर्शाते हैं। शास्त्रीय रत्नों, रंगों एवं अनुष्ठानों से इन्हें संतुलित किया जा सकता है:'
               : 'Missing digits represent elemental gaps in the natal energy matrix. They can be harmonized through gemstones, color therapy, and sacred disciplines:'}
@@ -441,10 +441,10 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
                 <span style={{ fontWeight: 700, fontSize: '0.84rem', color: '#b91c1c' }}>
                   {isHi ? `अंक ${rem.digit} (${rem.planetHi})` : `Digit #${rem.digit} (${rem.planetEn})`}
                 </span>
-                <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                   {isHi ? rem.impactHi : rem.impactEn}
                 </div>
-                <p style={{ margin: '4px 0 0 0', fontSize: '0.78rem', color: '#334155', lineHeight: 1.4 }}>
+                <p style={{ margin: '4px 0 0 0', fontSize: '0.78rem', color: 'var(--text)', lineHeight: 1.4 }}>
                   <strong>{isHi ? 'उपाय: ' : 'Remedy: '}</strong>
                   {isHi ? rem.remedyHi : rem.remedyEn}
                 </p>
@@ -462,15 +462,15 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.82rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
-                <span style={{ color: '#64748b' }}>{isHi ? 'अनुकूल अंक (Compatible):' : 'Compatible:'}</span>
+                <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'अनुकूल अंक (Compatible):' : 'Compatible:'}</span>
                 <strong style={{ color: '#059669', fontFamily: 'monospace' }}>{report.compatibleNumbers.join(', ')}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
-                <span style={{ color: '#64748b' }}>{isHi ? 'मूलांक स्वामी:' : 'Mulank Lord:'}</span>
+                <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'मूलांक स्वामी:' : 'Mulank Lord:'}</span>
                 <strong style={{ color: '#d97706' }}>{isHi ? report.mulankRulerHi : report.mulankRulerEn}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
-                <span style={{ color: '#64748b' }}>{isHi ? 'नामांक सामंजस्य:' : 'Name Harmony:'}</span>
+                <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'नामांक सामंजस्य:' : 'Name Harmony:'}</span>
                 <strong style={{ color: '#2563eb' }}>{isHi ? report.nameCompatibilityHi : report.nameCompatibilityEn}</strong>
               </div>
             </div>
@@ -483,16 +483,16 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.82rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
-                <span style={{ color: '#64748b' }}>{isHi ? 'शुभ वार:' : 'Lucky Days:'}</span>
+                <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'शुभ वार:' : 'Lucky Days:'}</span>
                 <strong>{isHi ? report.luckyDaysHi : report.luckyDaysEn}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
-                <span style={{ color: '#64748b' }}>{isHi ? 'शुभ रंग:' : 'Lucky Colors:'}</span>
+                <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'शुभ रंग:' : 'Lucky Colors:'}</span>
                 <strong style={{ color: '#d97706' }}>{isHi ? report.luckyColorsHi : report.luckyColorsEn}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
-                <span style={{ color: '#64748b' }}>{isHi ? 'कुआ दिशाएं:' : 'Kua Directions:'}</span>
-                <span style={{ fontSize: '0.76rem', color: '#334155', fontWeight: 600 }}>
+                <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'कुआ दिशाएं:' : 'Kua Directions:'}</span>
+                <span style={{ fontSize: '0.76rem', color: 'var(--text)', fontWeight: 600 }}>
                   {isHi ? report.kuaDirectionsHi : report.kuaDirectionsEn}
                 </span>
               </div>
@@ -515,7 +515,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
               <h5 style={{ margin: '0 0 6px 0', fontSize: '0.88rem', fontWeight: 700, color: '#d97706' }}>
                 {isHi ? '१. मूलांक व्यक्तित्व एवं आत्मिक प्रेरणा' : '1. Root Soul Archetype & Drive'}
               </h5>
-              <p style={{ margin: 0, fontSize: '0.82rem', color: '#334155', lineHeight: 1.45 }}>
+              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text)', lineHeight: 1.45 }}>
                 {isHi ? report.mulankProfileHi : report.mulankProfileEn}
               </p>
             </div>
@@ -525,7 +525,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
               <h5 style={{ margin: '0 0 6px 0', fontSize: '0.88rem', fontWeight: 700, color: '#2563eb' }}>
                 {isHi ? '२. भाग्यांक एवं जीवन लक्ष्य' : '2. Destiny Path & Karma Vocation'}
               </h5>
-              <p style={{ margin: 0, fontSize: '0.82rem', color: '#334155', lineHeight: 1.45 }}>
+              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text)', lineHeight: 1.45 }}>
                 {isHi ? report.bhagyankProfileHi : report.bhagyankProfileEn}
               </p>
             </div>
@@ -535,7 +535,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
               <h5 style={{ margin: '0 0 6px 0', fontSize: '0.88rem', fontWeight: 700, color: '#8b5cf6' }}>
                 {isHi ? '३. नामांक स्पंदन एवं सामाजिक ख्याति' : '3. Name Vibration & Social Resonance'}
               </h5>
-              <p style={{ margin: 0, fontSize: '0.82rem', color: '#334155', lineHeight: 1.45 }}>
+              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text)', lineHeight: 1.45 }}>
                 {isHi ? report.nameCompatibilityHi : report.nameCompatibilityEn}
               </p>
             </div>
@@ -545,7 +545,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
               <h5 style={{ margin: '0 0 6px 0', fontSize: '0.88rem', fontWeight: 700, color: '#059669' }}>
                 {isHi ? '४. कुआ दिशांक ऊर्जा एवं स्वास्थ्य' : '4. Kua Spatial Harmony & Vitality'}
               </h5>
-              <p style={{ margin: 0, fontSize: '0.82rem', color: '#334155', lineHeight: 1.45 }}>
+              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text)', lineHeight: 1.45 }}>
                 {isHi ? report.kuaDirectionsHi : report.kuaDirectionsEn}
               </p>
             </div>
@@ -580,14 +580,14 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
 
           {showWhatIf && (
             <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--border-color, #e2e8f0)' }}>
-              <p style={{ fontSize: '0.8rem', color: '#64748b', marginBottom: '12px' }}>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '12px' }}>
                 {isHi
                   ? 'यदि आप अपने नाम की स्पेलिंग बदलकर उसकी अंकशास्त्रीय ऊर्जा जांचना चाहते हैं, तो नीचे दर्ज करें:'
                   : 'To test an alternate spelling, business name, or different target year, edit below:'}
               </p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#64748b', marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
                     {isHi ? 'नाम (अंग्रेज़ी अक्षर)' : 'Name for Spelling Test'}
                   </label>
                   <input
@@ -604,7 +604,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#64748b', marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
                     {isHi ? 'जन्म तिथि (DD-MM-YYYY)' : 'Date of Birth (DD-MM-YYYY)'}
                   </label>
                   <DateDmyInput
@@ -614,7 +614,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#64748b', marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
                     {isHi ? 'लिंग' : 'Gender (Kua)'}
                   </label>
                   <select
@@ -634,7 +634,7 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({ chart, onNavigat
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#64748b', marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
                     {isHi ? 'वर्ष फल लक्ष्य वर्ष' : 'Target Year'}
                   </label>
                   <input

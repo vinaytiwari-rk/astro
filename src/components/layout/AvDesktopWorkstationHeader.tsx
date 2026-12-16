@@ -422,6 +422,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               <div className="av-menu-dropdown has-scroll" style={{ width: '320px' }}>
                 {renderAccordionSection('pred_oracle', isHi ? 'समेकित फलादेश व शोध' : 'Integrated Prediction & Research', [
                   { label: isHi ? 'समेकित जन्म कुंडली ओरेकल (23 क्षेत्र)' : 'Natal Chart Integrated Oracle (23 Domains)', shortcut: 'F9', highlight: true, onClick: () => { onNavigate('workstation'); onSelectWorksheet('oracle'); } },
+                  { label: isHi ? 'एकीकृत प्रो ज्योतिषी स्टूडियो (सभी 4 सूट)' : 'Unified Pro Astrologer Studio (All 4 Suites)', highlight: true, onClick: () => onNavigate('pro-studio') },
                   { label: isHi ? 'प्रीमियम भविष्यवाणी सूट (8 VIP मॉड्यूल)' : 'Premium Predictive Suite (8 VIP Modules)', highlight: true, onClick: () => onNavigate('premium-predictive') },
                   { label: isHi ? 'एंटरप्राइज़ 22-मॉड्यूल भविष्यवाणी केंद्र' : 'Enterprise 22-Module Predictors', highlight: true, onClick: () => onNavigate('pro-22-predictors') },
                   { label: isHi ? 'प्रीमियम प्रो सूट (भृगु, प्रस्तर, पाश्चात्य, आयुर्वेद, .JHD)' : 'Premium Pro Suite (Bhrigu, Ephemeris, Western, .JHD/PDF)', highlight: true, onClick: () => onNavigate('premium-pro-suite-2') },

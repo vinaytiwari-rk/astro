@@ -98,6 +98,18 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   const { lang, setLang } = useLanguage();
   const isHi = lang === 'hi';
   const { palette, setPalette, palettes } = useParasharaTheme();
+  const [uiMode, setUiMode] = useState<'simple' | 'pro'>(() => {
+    try {
+      return localStorage.getItem('av_ui_mode') === 'simple' ? 'simple' : 'pro';
+    } catch {
+      return 'pro';
+    }
+  });
+  const toggleUiMode = () => {
+    const next = uiMode === 'pro' ? 'simple' : 'pro';
+    setUiMode(next);
+    try { localStorage.setItem('av_ui_mode', next); } catch { /* ignore */ }
+  };
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     charts: true,
@@ -187,6 +199,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         { view: 'pro-enterprise', labelEn: 'Pro Enterprise Suite (17 Systems)', labelHi: 'प्रो एंटरप्राइज़ सूट (17 प्रणालियाँ)', icon: <Sparkles size={15} /> },
         { view: 'premium-predictive', labelEn: 'Premium Predictive Suite (8 VIP)', labelHi: 'प्रीमियम भविष्यवाणी सूट (8 VIP)', icon: <Sparkles size={15} /> },
         { view: 'progeny-muhurta', labelEn: 'Conception & Delivery Muhurta', labelHi: 'गर्भाधान व प्रसव मुहूर्त', icon: <Heart size={15} /> },
+        { view: 'pro-studio', labelEn: 'Unified Pro Astrologer Studio', labelHi: 'एकीकृत प्रो ज्योतिषी स्टूडियो', icon: <Sparkles size={15} /> },
         { view: 'pro-22-predictors', labelEn: 'Enterprise 22 Predictors', labelHi: 'एंटरप्राइज़ 22 भविष्यवाणी', icon: <Sparkles size={15} /> },
         { view: 'premium-pro-suite-2', labelEn: 'Bhrigu, Ephemeris, Western & .JHD', labelHi: 'भृगु, प्रस्तर, पाश्चात्य व .JHD', icon: <Sparkles size={15} /> },
         { view: 'numerology', labelEn: 'Vedic Numerology (Mulank/Bhagyank)', labelHi: 'अंकज्योतिष (मूलांक व लो-शू चक्र)', icon: <Compass size={15} /> },
@@ -269,6 +282,20 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Simple vs Pro Workspace Mode Toggle */}
+          <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', background: 'var(--bg-elevated)', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>
+              {isHi ? 'इंटरफ़ेस मोड:' : 'Workspace Mode:'}
+            </span>
+            <button
+              type="button"
+              className={`av-mode-pill ${uiMode === 'simple' ? 'is-simple' : ''}`}
+              onClick={toggleUiMode}
+            >
+              {uiMode === 'simple' ? (isHi ? 'सरल (Simple)' : 'Simple Mode') : (isHi ? 'प्रो (All Tools)' : 'Pro Mode')}
+            </button>
+          </div>
           <button
             type="button"
             className="pro-drawer-close-btn"
@@ -312,6 +339,20 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                 <Edit3 size={15} />
               </button>
             </div>
+          </div>
+
+          {/* Simple vs Pro Workspace Mode Toggle */}
+          <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', background: 'var(--bg-elevated)', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>
+              {isHi ? 'इंटरफ़ेस मोड:' : 'Workspace Mode:'}
+            </span>
+            <button
+              type="button"
+              className={`av-mode-pill ${uiMode === 'simple' ? 'is-simple' : ''}`}
+              onClick={toggleUiMode}
+            >
+              {uiMode === 'simple' ? (isHi ? 'सरल (Simple)' : 'Simple Mode') : (isHi ? 'प्रो (All Tools)' : 'Pro Mode')}
+            </button>
           </div>
         </div>
 
@@ -373,6 +414,20 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             </div>
           </div>
 
+          {/* Simple vs Pro Workspace Mode Toggle */}
+          <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', background: 'var(--bg-elevated)', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>
+              {isHi ? 'इंटरफ़ेस मोड:' : 'Workspace Mode:'}
+            </span>
+            <button
+              type="button"
+              className={`av-mode-pill ${uiMode === 'simple' ? 'is-simple' : ''}`}
+              onClick={toggleUiMode}
+            >
+              {uiMode === 'simple' ? (isHi ? 'सरल (Simple)' : 'Simple Mode') : (isHi ? 'प्रो (All Tools)' : 'Pro Mode')}
+            </button>
+          </div>
+
           {/* Theme Palette & Calculation Settings Strip */}
           <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: 'var(--bg-elevated)', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -427,7 +482,10 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
 
           {/* 7 Grouped Logical Categories */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {categories.map((cat) => {
+            {(uiMode === 'simple'
+              ? categories.filter((c) => ['charts', 'dashas', 'predictions', 'milan'].includes(c.id))
+              : categories
+            ).map((cat) => {
               const isExpanded = expandedSections[cat.id];
               return (
                 <div

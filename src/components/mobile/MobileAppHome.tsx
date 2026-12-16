@@ -284,6 +284,14 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       glow: 'rgba(190, 24, 93, 0.28)',
     },
     {
+      id: 'pro-studio',
+      view: 'pro-studio',
+      label: isHi ? 'प्रो स्टूडियो' : 'Pro Studio',
+      icon: <Sparkles size={22} strokeWidth={1.9} />,
+      gradient: 'linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%)',
+      glow: 'rgba(109, 40, 217, 0.28)',
+    },
+    {
       id: 'pro-22-predictors',
       view: 'pro-22-predictors',
       label: isHi ? '22 प्रो फलित' : '22 Pro Predictors',

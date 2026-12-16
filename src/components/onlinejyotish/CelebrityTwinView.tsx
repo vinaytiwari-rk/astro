@@ -214,7 +214,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
             background: 'rgba(255, 255, 255, 0.7)',
             padding: '10px 14px',
             borderRadius: '8px',
-            border: '1px solid #e2e8f0',
+            border: '1px solid var(--border)',
             display: 'flex',
             flexWrap: 'wrap',
             gap: '14px',
@@ -222,14 +222,14 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
           }}
         >
           <div>
-            <span style={{ color: '#64748b' }}>{isHi ? 'आपकी लग्न:' : 'Your Ascendant:'} </span>
-            <strong style={{ color: '#0f172a' }}>
+            <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'आपकी लग्न:' : 'Your Ascendant:'} </span>
+            <strong style={{ color: 'var(--text)' }}>
               {isHi ? SIGNS_HI[nativeAscSign] : SIGNS[nativeAscSign].name} ({SIGNS[nativeAscSign].sanskrit})
             </strong>
           </div>
           <div>
-            <span style={{ color: '#64748b' }}>{isHi ? 'आपकी चंद्र राशि:' : 'Your Moon Sign:'} </span>
-            <strong style={{ color: '#0f172a' }}>
+            <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'आपकी चंद्र राशि:' : 'Your Moon Sign:'} </span>
+            <strong style={{ color: 'var(--text)' }}>
               {isHi ? SIGNS_HI[nativeMoonSign] : SIGNS[nativeMoonSign].name} ({SIGNS[nativeMoonSign].sanskrit})
             </strong>
           </div>
@@ -239,8 +239,8 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
             </div>
           )}
           <div>
-            <span style={{ color: '#64748b' }}>{isHi ? 'आपकी सूर्य राशि:' : 'Your Sun Sign:'} </span>
-            <strong style={{ color: '#0f172a' }}>
+            <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'आपकी सूर्य राशि:' : 'Your Sun Sign:'} </span>
+            <strong style={{ color: 'var(--text)' }}>
               {isHi ? SIGNS_HI[nativeSunSign] : SIGNS[nativeSunSign].name} ({SIGNS[nativeSunSign].sanskrit})
             </strong>
           </div>
@@ -324,7 +324,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                   fontSize: '22px',
                   fontWeight: 'bold',
                   color: '#b45309',
-                  background: '#ffffff',
+                  background: 'var(--bg-card)',
                   padding: '6px 16px',
                   borderRadius: '10px',
                   border: '2px solid #fde68a',
@@ -361,7 +361,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
-              <div style={{ background: '#ffffff', padding: '12px', borderRadius: '8px', border: '1px solid #fef08a' }}>
+              <div style={{ background: 'var(--bg-card)', padding: '12px', borderRadius: '8px', border: '1px solid #fef08a' }}>
                 <div style={{ fontWeight: 700, fontSize: '12px', color: '#854d0e', marginBottom: '6px' }}>
                   {isHi ? 'ग्रहीय एकात्मता व शास्त्रीय सादृश्य' : 'Astrological Synergy & Resonance'}
                 </div>
@@ -370,7 +370,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                 </div>
               </div>
 
-              <div style={{ background: '#ffffff', padding: '12px', borderRadius: '8px', border: '1px solid #fef08a' }}>
+              <div style={{ background: 'var(--bg-card)', padding: '12px', borderRadius: '8px', border: '1px solid #fef08a' }}>
                 <div style={{ fontWeight: 700, fontSize: '12px', color: '#854d0e', marginBottom: '6px' }}>
                   {isHi ? 'जातक हेतु प्रेरणा व जीवन मार्गदर्शन' : 'Practical Life Guidance for Native'}
                 </div>
@@ -389,8 +389,8 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
         style={{
           marginBottom: '16px',
           padding: '14px',
-          background: '#ffffff',
-          border: '1px solid #e2e8f0',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border)',
         }}
       >
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px' }}>
@@ -409,7 +409,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                 width: '100%',
                 padding: '8px 10px 8px 32px',
                 borderRadius: '6px',
-                border: '1px solid #cbd5e1',
+                border: '1px solid var(--border)',
                 fontSize: '13px',
                 outline: 'none',
               }}
@@ -539,7 +539,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                 fontSize: '11px',
                 fontWeight: selectedLetter === ltr ? 700 : 500,
                 borderRadius: '4px',
-                border: selectedLetter === ltr ? '1px solid #b45309' : '1px solid #e2e8f0',
+                border: selectedLetter === ltr ? '1px solid #b45309' : '1px solid var(--border)',
                 background: selectedLetter === ltr ? '#fef3c7' : '#ffffff',
                 color: selectedLetter === ltr ? '#92400e' : '#475569',
                 cursor: 'pointer',
@@ -552,7 +552,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
       </div>
 
       {/* Results Count Banner */}
-      <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '14px', fontWeight: 500 }}>
+      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '14px', fontWeight: 500 }}>
         {isHi
           ? `कुल ${filteredMatches.length} प्रामाणिक व्यक्तित्व मेल खाते हैं (${visibleMatches.length} प्रदर्शित • डेटाबैंक: ${CELEBRITY_DATABASE.length})`
           : `Showing ${visibleMatches.length} of ${filteredMatches.length} verified benchmark charts (Databank: ${CELEBRITY_DATABASE.length})`}
@@ -574,9 +574,9 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 boxShadow: '0 2px 5px rgba(0,0,0,0.04)',
-                border: isLagnaMatch ? '2px solid #3b82f6' : '1px solid #e2e8f0',
+                border: isLagnaMatch ? '2px solid #3b82f6' : '1px solid var(--border)',
                 borderRadius: '10px',
-                background: '#ffffff',
+                background: 'var(--bg-card)',
                 padding: '16px',
               }}
             >
@@ -590,13 +590,13 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                             margin: 0,
                             fontSize: '16px',
                             fontWeight: 'bold',
-                            color: '#1e293b',
+                            color: 'var(--text)',
                             lineHeight: 1.2,
                           }}
                         >
                           {isHi ? m.celebrity.nameHi : m.celebrity.nameEn}
                         </h3>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
                           {isHi ? m.celebrity.categoryTitleHi : m.celebrity.categoryTitleEn}
                         </div>
                       </div>
@@ -620,12 +620,12 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px' }}>
                       <span
                         style={{
-                          background: '#f8fafc',
-                          border: '1px solid #e2e8f0',
+                          background: 'var(--bg-subtle)',
+                          border: '1px solid var(--border)',
                           fontSize: '10px',
                           padding: '2px 6px',
                           borderRadius: '4px',
-                          color: '#475569',
+                          color: 'var(--text-muted)',
                         }}
                       >
                         Rodden {m.celebrity.roddenRating}
@@ -633,7 +633,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                       <span
                         style={{
                           background: isLagnaMatch ? '#eff6ff' : '#f8fafc',
-                          border: isLagnaMatch ? '1px solid #bfdbfe' : '1px solid #e2e8f0',
+                          border: isLagnaMatch ? '1px solid #bfdbfe' : '1px solid var(--border)',
                           color: isLagnaMatch ? '#1d4ed8' : '#475569',
                           fontSize: '10px',
                           padding: '2px 6px',
@@ -646,7 +646,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                       <span
                         style={{
                           background: isMoonMatch ? '#eff6ff' : '#f8fafc',
-                          border: isMoonMatch ? '1px solid #bfdbfe' : '1px solid #e2e8f0',
+                          border: isMoonMatch ? '1px solid #bfdbfe' : '1px solid var(--border)',
                           color: isMoonMatch ? '#1d4ed8' : '#475569',
                           fontSize: '10px',
                           padding: '2px 6px',
@@ -660,14 +660,14 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                   </div>
 
                 {/* Quote */}
-                <div style={{ fontSize: '11px', color: '#475569', fontStyle: 'italic', marginBottom: '10px' }}>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic', marginBottom: '10px' }}>
                   &ldquo;{isHi ? m.celebrity.quoteHi : m.celebrity.quoteEn}&rdquo;
                 </div>
 
                 {/* Shared Yogas */}
                 {m.sharedYogas.length > 0 && (
                   <div style={{ marginBottom: '8px' }}>
-                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#0f172a', marginBottom: '3px' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text)', marginBottom: '3px' }}>
                       {isHi ? 'साझा राजयोग व विशिष्ट योग:' : 'Shared Classical Yogas:'}
                     </div>
                     <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
@@ -694,12 +694,12 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                 {/* Shared Placements */}
                 {m.sharedPlacements.length > 0 && (
                   <div style={{ marginBottom: '8px' }}>
-                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#0f172a', marginBottom: '3px' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text)', marginBottom: '3px' }}>
                       {isHi ? 'साझा ग्रह स्थिति:' : 'Shared Planetary Houses:'}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                       {m.sharedPlacements.slice(0, 2).map((p, idx) => (
-                        <div key={idx} style={{ fontSize: '11px', color: '#475569' }}>
+                        <div key={idx} style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                           • {isHi ? p.descriptionHi : p.descriptionEn}
                         </div>
                       ))}
@@ -710,11 +710,11 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                 {/* Astrological Synergy snippet */}
                 <div
                   style={{
-                    background: '#f8fafc',
+                    background: 'var(--bg-subtle)',
                     padding: '8px',
                     borderRadius: '6px',
                     fontSize: '11px',
-                    color: '#334155',
+                    color: 'var(--text)',
                     marginBottom: '8px',
                     lineHeight: 1.4,
                   }}
@@ -758,7 +758,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                         style={{
                           marginTop: '6px',
                           padding: '8px',
-                          background: '#f0f9ff',
+                          background: 'var(--accent-soft)',
                           borderRadius: '6px',
                           border: '1px solid #bae6fd',
                           display: 'flex',
@@ -792,9 +792,9 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                     width: '100%',
                     padding: '6px 10px',
                     fontSize: '11px',
-                    background: '#f8fafc',
-                    color: '#0f172a',
-                    border: '1px solid #cbd5e1',
+                    background: 'var(--bg-subtle)',
+                    color: 'var(--text)',
+                    border: '1px solid var(--border)',
                     borderRadius: '6px',
                     cursor: 'pointer',
                     display: 'flex',
@@ -831,7 +831,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
               padding: '8px 18px',
               fontSize: '13px',
               fontWeight: 600,
-              background: '#fffbeb',
+              background: 'var(--warn-soft)',
               color: '#92400e',
               border: '1px solid #f59e0b',
               borderRadius: '8px',
@@ -849,9 +849,9 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
               padding: '8px 16px',
               fontSize: '13px',
               fontWeight: 500,
-              background: '#f8fafc',
-              color: '#334155',
-              border: '1px solid #cbd5e1',
+              background: 'var(--bg-subtle)',
+              color: 'var(--text)',
+              border: '1px solid var(--border)',
               borderRadius: '8px',
               cursor: 'pointer',
             }}
@@ -896,16 +896,16 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                borderBottom: '1px solid #e2e8f0',
+                borderBottom: '1px solid var(--border)',
                 paddingBottom: '12px',
                 marginBottom: '16px',
               }}
             >
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#0f172a' }}>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: 'var(--text)' }}>
                   {isHi ? 'द्वैत कुंडली सादृश्य तुलना (Dual Kundli Synastry)' : 'Dual Kundli Synastry Comparison'}
                 </h3>
-                <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
                   {isHi ? 'आपकी जन्म कुंडली बनाम ' : 'Your Natal Chart vs '}
                   <strong>{isHi ? comparingMatch.celebrity.nameHi : comparingMatch.celebrity.nameEn}</strong> (
                   {comparingMatch.similarityScore}% {isHi ? 'सादृश्य' : 'Match'})
@@ -914,12 +914,12 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
               <button
                 onClick={() => setComparingMatch(null)}
                 style={{
-                  background: '#f1f5f9',
+                  background: 'var(--bg-subtle)',
                   border: 'none',
                   borderRadius: '6px',
                   padding: '6px',
                   cursor: 'pointer',
-                  color: '#64748b',
+                  color: 'var(--text-muted)',
                 }}
               >
                 <X size={18} />
@@ -938,36 +938,36 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
               {/* Native's Chart Card */}
               <div
                 style={{
-                  background: '#f8fafc',
-                  border: '1px solid #cbd5e1',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
                   borderRadius: '8px',
                   padding: '14px',
                 }}
               >
-                <h4 style={{ margin: '0 0 10px 0', fontSize: '14px', color: '#1e293b', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>
+                <h4 style={{ margin: '0 0 10px 0', fontSize: '14px', color: 'var(--text)', borderBottom: '1px solid var(--border)', paddingBottom: '6px' }}>
                   {isHi ? 'आपकी जन्म कुंडली (Native)' : 'Your Horoscope (Native)'}
                 </h4>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#64748b' }}>{isHi ? 'लग्न राशि:' : 'Ascendant (Lagna):'}</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'लग्न राशि:' : 'Ascendant (Lagna):'}</span>
                     <strong>{isHi ? SIGNS_HI[nativeAscSign] : SIGNS[nativeAscSign].name} ({SIGNS[nativeAscSign].sanskrit})</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#64748b' }}>{isHi ? 'चंद्र राशि:' : 'Moon Sign (Rashi):'}</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'चंद्र राशि:' : 'Moon Sign (Rashi):'}</span>
                     <strong>{isHi ? SIGNS_HI[nativeMoonSign] : SIGNS[nativeMoonSign].name} ({SIGNS[nativeMoonSign].sanskrit})</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#64748b' }}>{isHi ? 'सूर्य राशि:' : 'Sun Sign:'}</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'सूर्य राशि:' : 'Sun Sign:'}</span>
                     <strong>{isHi ? SIGNS_HI[nativeSunSign] : SIGNS[nativeSunSign].name} ({SIGNS[nativeSunSign].sanskrit})</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#64748b' }}>{isHi ? 'दशम भाव (कर्म):' : '10th House (Karma):'}</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{isHi ? 'दशम भाव (कर्म):' : '10th House (Karma):'}</span>
                     <strong>{isHi ? SIGNS_HI[(nativeAscSign + 9) % 12] : SIGNS[(nativeAscSign + 9) % 12].name}</strong>
                   </div>
                 </div>
 
-                <div style={{ marginTop: '12px', borderTop: '1px dashed #cbd5e1', paddingTop: '8px', fontSize: '11px', color: '#475569' }}>
+                <div style={{ marginTop: '12px', borderTop: '1px dashed #cbd5e1', paddingTop: '8px', fontSize: '11px', color: 'var(--text-muted)' }}>
                   <strong>{isHi ? 'सक्रिय राजयोग:' : 'Active Classical Yogas:'}</strong>
                   <div style={{ marginTop: '4px', display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
                     {(isHi ? comparingMatch.sharedYogasHi : comparingMatch.sharedYogas).map((y, idx) => (
@@ -982,7 +982,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
               {/* Celebrity's Chart Card */}
               <div
                 style={{
-                  background: '#fffbeb',
+                  background: 'var(--warn-soft)',
                   border: '1px solid #fde68a',
                   borderRadius: '8px',
                   padding: '14px',
@@ -1030,7 +1030,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
                   <strong>{isHi ? 'प्रमुख शास्त्रीय योग:' : 'Prominent Yogas:'}</strong>
                   <div style={{ marginTop: '4px', display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
                     {(isHi ? comparingMatch.celebrity.prominentYogasHi : comparingMatch.celebrity.prominentYogas).map((y, idx) => (
-                      <span key={idx} style={{ background: '#ffffff', border: '1px solid #fef08a', padding: '2px 6px', borderRadius: '4px', color: '#854d0e' }}>
+                      <span key={idx} style={{ background: 'var(--bg-card)', border: '1px solid #fef08a', padding: '2px 6px', borderRadius: '4px', color: '#854d0e' }}>
                         {y}
                       </span>
                     ))}
@@ -1041,13 +1041,13 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
 
             {/* Shared Planetary Houses in Detail */}
             {comparingMatch.sharedPlacements.length > 0 && (
-              <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', marginBottom: '14px', border: '1px solid #e2e8f0' }}>
-                <h5 style={{ margin: '0 0 6px 0', fontSize: '12px', color: '#0f172a' }}>
+              <div style={{ background: 'var(--bg-subtle)', padding: '12px', borderRadius: '8px', marginBottom: '14px', border: '1px solid var(--border)' }}>
+                <h5 style={{ margin: '0 0 6px 0', fontSize: '12px', color: 'var(--text)' }}>
                   {isHi ? 'सटीक साझा ग्रह स्थिति एवं भाव सामंजस्य:' : 'Exact Shared Planetary House Placements:'}
                 </h5>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   {comparingMatch.sharedPlacements.map((p, idx) => (
-                    <div key={idx} style={{ fontSize: '11px', color: '#334155' }}>
+                    <div key={idx} style={{ fontSize: '11px', color: 'var(--text)' }}>
                       • <strong>भाव {p.house} ({p.planet}):</strong> {isHi ? p.descriptionHi : p.descriptionEn}
                     </div>
                   ))}
@@ -1056,7 +1056,7 @@ export const CelebrityTwinView: React.FC<CelebrityTwinViewProps> = ({ chart, onN
             )}
 
             {/* Life Milestones Timeline */}
-            <div style={{ background: '#f0fdf4', padding: '12px', borderRadius: '8px', border: '1px solid #bbf7d0', marginBottom: '14px' }}>
+            <div style={{ background: 'var(--good-soft)', padding: '12px', borderRadius: '8px', border: '1px solid #bbf7d0', marginBottom: '14px' }}>
               <h5 style={{ margin: '0 0 6px 0', fontSize: '12px', color: '#166534' }}>
                 {isHi ? 'जीवन की प्रमुख उपलब्धियां एवं कालखंड (Life Milestone Timeline):' : 'Key Milestone Timeline & Manifestation:'}
               </h5>

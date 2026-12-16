@@ -1,15 +1,15 @@
 {
-  "version": "2.12.0",
-  "buildCode": 48,
+  "version": "2.13.0",
+  "buildCode": 49,
   "minSupportedBuild": 1,
-  "releasedAt": "2026-12-15",
-  "title": "AV Astro Vibe v2.12.0",
+  "releasedAt": "2026-12-16",
+  "title": "AV Astro Vibe v2.13.0",
   "notes": [
+    "Premium UI Primitives, Dark-Theme Token Cleanup, Unified Pro Studio, Simple/Pro Mode & 44px Mobile Touch Targets",
     "Bhrigu BCP/BSP, Prastara & Pinda, Graphic Ephemeris, Western/Hellenistic Pro, Ayanamsa Lab, Ayurvedic Prakriti & JHD/ICS/PDF Studio",
     "Enterprise 22 Predictors, Mobile Compatibility, Conception/Delivery Muhurta & Logical BTR",
-    "Android release version updated and synchronized across web metadata and Gradle build configuration.",
-    "APK release is being rebuilt from the latest main branch source."
+    "Android release version updated and synchronized across web metadata and Gradle build configuration."
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.12.0/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.12.0"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.13.0/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.13.0"
 }

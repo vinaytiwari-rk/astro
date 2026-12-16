@@ -499,7 +499,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
               type="button"
               onClick={handlePrint}
               style={{
-                background: '#ffffff',
+                background: 'var(--bg-card)',
                 border: '1px solid #d97706',
                 color: '#78350f',
                 padding: '8px 14px',
@@ -519,9 +519,9 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
               type="button"
               onClick={handleReset}
               style={{
-                background: '#ffffff',
-                border: '1px solid #cbd5e1',
-                color: '#475569',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border)',
+                color: 'var(--text-muted)',
                 padding: '8px 12px',
                 borderRadius: '8px',
                 fontSize: '12px',
@@ -547,8 +547,8 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
         {/* STEP 1: Hand Selection */}
         <section
           style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
             borderRadius: '10px',
             padding: '20px',
             boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
@@ -571,11 +571,11 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             >
               1
             </span>
-            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#1e293b' }}>
+            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: 'var(--text)' }}>
               {isHi ? 'सक्रिय हाथ का चयन करें (Select Hand to Read)' : 'Select the hand to read your palm'}
             </h2>
           </div>
-          <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '16px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
             {isHi
               ? 'दायां हाथ सक्रिय कर्म, वर्तमान दशा व उपार्जित भाग्य दर्शाता है। बायां हाथ जन्मजात क्षमता, अवचेतन मन व संचित प्रारब्ध दर्शाता है।'
               : 'Your right hand shows how you have lived and applied your willpower, whereas your left hand reveals inner feelings, desires, and innate blueprint.'}
@@ -623,8 +623,8 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
         {/* STEP 2: Hand Shape */}
         <section
           style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
             borderRadius: '10px',
             padding: '20px',
             boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
@@ -647,11 +647,11 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             >
               2
             </span>
-            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#1e293b' }}>
+            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: 'var(--text)' }}>
               {isHi ? 'हथेली का आकार व तत्व (Hand Element & Shape)' : 'Select the shape of your palm & fingers'}
             </h2>
           </div>
-          <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '16px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
             {isHi
               ? 'अपनी हथेली के चौकोर अथवा आयताकार आकार और अंगुलियों की लंबाई के आधार पर निकटतम चित्र चुनें:'
               : 'Compare the length of your fingers relative to your palm to identify your elemental temperament:'}
@@ -723,8 +723,8 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
         {/* STEP 3: Heart Line (लाल हृदय रेखा) */}
         <section
           style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
             borderRadius: '10px',
             padding: '20px',
             boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
@@ -747,11 +747,11 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             >
               3
             </span>
-            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#1e293b' }}>
+            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: 'var(--text)' }}>
               {isHi ? 'हृदय रेखा का अंत (Heart Line in Your Palm)' : 'Select the Heart Line in your palm'}
             </h2>
           </div>
-          <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '16px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
             {isHi
               ? 'हृदय रेखा (चित्र में लाल रंग से प्रदर्शित) कनिष्ठा के नीचे से प्रारंभ होकर हथेली के ऊपरी भाग में जाती है। देखें कि आपकी रेखा कहां समाप्त होती है:'
               : 'The Heart Line (shown in red) runs across the top of the palm below the fingers. Choose the diagram matching its terminal path:'}
@@ -831,8 +831,8 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
         {/* STEP 4: Head Line (लाल मस्तिष्क रेखा) */}
         <section
           style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
             borderRadius: '10px',
             padding: '20px',
             boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
@@ -855,11 +855,11 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             >
               4
             </span>
-            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#1e293b' }}>
+            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: 'var(--text)' }}>
               {isHi ? 'मस्तिष्क रेखा की बनावट (Head Line in Your Palm)' : 'Select the Head Line in your palm'}
             </h2>
           </div>
-          <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '16px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
             {isHi
               ? 'मस्तिष्क रेखा (चित्र में लाल रंग से प्रदर्शित) तर्जनी और अंगूठे के बीच से प्रारंभ होकर हथेली के बीच से गुजरती है:'
               : 'The Head Line (shown in red) governs mental processing, intellect, and creativity. Choose its curve:'}
@@ -931,8 +931,8 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
         {/* STEP 5: Life Line (लाल जीवन रेखा) */}
         <section
           style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
             borderRadius: '10px',
             padding: '20px',
             boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
@@ -955,11 +955,11 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             >
               5
             </span>
-            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#1e293b' }}>
+            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: 'var(--text)' }}>
               {isHi ? 'जीवन रेखा की स्थिति (Life Line in Your Palm)' : 'Select the Life Line in your palm'}
             </h2>
           </div>
-          <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '16px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
             {isHi
               ? 'जीवन रेखा (चित्र में लाल रंग से प्रदर्शित) अंगूठे के आधार (शुक्र पर्वत) को घेरती हुई नीचे कलाई की ओर जाती है:'
               : 'The Life Line (shown in red) curves around the base of the thumb, reflecting physical stamina and vitality:'}
@@ -1031,8 +1031,8 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
         {/* STEP 6: Fate Line (लाल भाग्य रेखा) */}
         <section
           style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
             borderRadius: '10px',
             padding: '20px',
             boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
@@ -1055,11 +1055,11 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             >
               6
             </span>
-            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#1e293b' }}>
+            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: 'var(--text)' }}>
               {isHi ? 'भाग्य रेखा का उद्गम (Fate Line / Destiny Path)' : 'Select the Fate Line in your palm'}
             </h2>
           </div>
-          <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '16px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
             {isHi
               ? 'भाग्य रेखा (चित्र में लाल रंग से प्रदर्शित) कलाई अथवा हथेली के निचले भाग से मध्यमा अंगुली (शनि पर्वत) की ओर जाती है:'
               : 'The Fate Line (shown in red) rises vertically to Mount of Saturn, revealing career momentum and prime rise age:'}
@@ -1139,8 +1139,8 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
         {/* STEP 7: Sun Line (लाल सूर्य रेखा) */}
         <section
           style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
             borderRadius: '10px',
             padding: '20px',
             boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
@@ -1163,11 +1163,11 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             >
               7
             </span>
-            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#1e293b' }}>
+            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: 'var(--text)' }}>
               {isHi ? 'सूर्य रेखा / कीर्ति रेखा (Sun Line in Your Palm)' : 'Select the Sun Line in your palm'}
             </h2>
           </div>
-          <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '16px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
             {isHi
               ? 'सूर्य रेखा (चित्र में लाल रंग से प्रदर्शित) अनामिका (Ring finger) के नीचे स्थित होती है, जो राज्य सम्मान व ख्याति दर्शाती है:'
               : 'The Sun Line (shown in red) under the ring finger signifies public fame, artistic brilliance, and state honor:'}
@@ -1231,8 +1231,8 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
         {/* STEP 8: Marriage Line (लाल विवाह रेखा) */}
         <section
           style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
             borderRadius: '10px',
             padding: '20px',
             boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
@@ -1255,11 +1255,11 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             >
               8
             </span>
-            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#1e293b' }}>
+            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: 'var(--text)' }}>
               {isHi ? 'विवाह रेखा (Marriage Line under Little Finger)' : 'Select the Marriage Line in your palm'}
             </h2>
           </div>
-          <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '16px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
             {isHi
               ? 'विवाह रेखा (चित्र में लाल रंग से प्रदर्शित) कनिष्ठिका के ठीक नीचे हथेली के बाहरी किनारे पर क्षैतिज रेखा के रूप में स्थित होती है:'
               : 'The Marriage Line (shown in red) lies on the outer edge under the Mercury (little) finger, revealing union dynamics:'}
@@ -1377,11 +1377,11 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
         </div>
 
         {/* 1. Classification & Temperament */}
-        <div style={{ marginBottom: '20px', background: '#ffffff', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
+        <div style={{ marginBottom: '20px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
           <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', fontWeight: 'bold', color: '#b45309' }}>
             {isHi ? report.handClassificationHi : report.handClassificationEn}
           </h3>
-          <p style={{ margin: 0, fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
+          <p style={{ margin: 0, fontSize: '13px', color: 'var(--text)', lineHeight: 1.6 }}>
             {isHi ? report.temperamentAndPersonalityHi : report.temperamentAndPersonalityEn}
           </p>
 
@@ -1414,7 +1414,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
 
         {/* 2. Auspicious Formations & Yogas */}
         {report.samudrikaYogasIdentifiedHi.length > 0 && (
-          <div style={{ marginBottom: '20px', background: '#ffffff', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
+          <div style={{ marginBottom: '20px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
               <Award size={16} className="text-amber-600" />
               <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 'bold', color: '#78350f' }}>
@@ -1448,45 +1448,45 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
 
         {/* 3. Three Pillars: Career, Love, Health */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div style={{ background: '#ffffff', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
+          <div style={{ background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
               <Zap size={15} className="text-amber-600" />
               <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 'bold', color: '#78350f' }}>
                 {isHi ? 'कॅरियर, आजीविका व धन' : 'Career & Wealth Trajectory'}
               </h4>
             </div>
-            <p style={{ margin: 0, fontSize: '12px', color: '#475569', lineHeight: 1.6 }}>
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
               {isHi ? report.careerAndDestinyHi : report.careerAndDestinyEn}
             </p>
           </div>
 
-          <div style={{ background: '#ffffff', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
+          <div style={{ background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
               <Heart size={15} className="text-rose-600" />
               <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 'bold', color: '#78350f' }}>
                 {isHi ? 'प्रेम व वैवाहिक जीवन' : 'Love & Marriage Destiny'}
               </h4>
             </div>
-            <p style={{ margin: 0, fontSize: '12px', color: '#475569', lineHeight: 1.6 }}>
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
               {isHi ? report.loveAndMaritalDestinyHi : report.loveAndMaritalDestinyEn}
             </p>
           </div>
 
-          <div style={{ background: '#ffffff', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
+          <div style={{ background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
               <Shield size={15} className="text-emerald-600" />
               <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 'bold', color: '#78350f' }}>
                 {isHi ? 'स्वास्थ्य व जीवनी शक्ति' : 'Health & Vitality Index'}
               </h4>
             </div>
-            <p style={{ margin: 0, fontSize: '12px', color: '#475569', lineHeight: 1.6 }}>
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
               {isHi ? report.healthAndVitalityIndexHi : report.healthAndVitalityIndexEn}
             </p>
           </div>
         </div>
 
         {/* 4. 4 Major Turning Points */}
-        <div style={{ marginBottom: '20px', background: '#ffffff', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
+        <div style={{ marginBottom: '20px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
             <Calendar size={15} className="text-amber-600" />
             <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 'bold', color: '#78350f' }}>
@@ -1521,7 +1521,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                 >
                   {tp.age} {isHi ? 'वर्ष' : 'Yrs'}
                 </span>
-                <p style={{ margin: 0, fontSize: '12px', color: '#334155', lineHeight: 1.5 }}>
+                <p style={{ margin: 0, fontSize: '12px', color: 'var(--text)', lineHeight: 1.5 }}>
                   {isHi ? tp.predictionHi : tp.predictionEn}
                 </p>
               </div>

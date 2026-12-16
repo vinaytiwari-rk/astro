@@ -256,7 +256,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         className="oj-card"
         style={{
           background: 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)',
-          border: '1px solid #cbd5e1',
+          border: '1px solid var(--border)',
           marginBottom: '20px',
           padding: '16px 20px',
           borderRadius: '10px',
@@ -264,17 +264,17 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
           <User size={16} color="#0284c7" />
-          <span style={{ fontWeight: 700, fontSize: '14px', color: '#0f172a' }}>
+          <span style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text)' }}>
             {isHi ? 'युगल / सहभागी विवरण (Interactive Profiles)' : 'Couple / Partner Profiles'}
           </span>
-          <span style={{ fontSize: '11px', color: '#64748b', marginLeft: 'auto' }}>
+          <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginLeft: 'auto' }}>
             {isHi ? 'बदलाव करने पर सभी गणनाएं तुरंत अपडेट होंगी' : 'Real-time offline calculation'}
           </span>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
           {/* Person 1 */}
-          <div style={{ background: '#eff6ff', padding: '12px 16px', borderRadius: '8px', border: '1px solid #bfdbfe' }}>
+          <div style={{ background: 'var(--accent-soft)', padding: '12px 16px', borderRadius: '8px', border: '1px solid #bfdbfe' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
               <span style={{ fontWeight: 700, fontSize: '13px', color: '#1e40af' }}>
                 {isHi ? 'प्रथम व्यक्ति (जातक / मुख्य कुंडली)' : 'Person 1 (Native)'}
@@ -282,7 +282,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               {profiles.length > 0 && (
                 <select
                   aria-label="Select Person 1 from Saved Profiles"
-                  style={{ fontSize: '11px', padding: '2px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}
+                  style={{ fontSize: '11px', padding: '2px 6px', borderRadius: '4px', border: '1px solid var(--border)' }}
                   onChange={(e) => {
                     const found = profiles.find((p) => p.id === e.target.value);
                     if (found) {
@@ -305,18 +305,18 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#475569', marginBottom: '3px' }}>
+                <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '3px' }}>
                   {isHi ? 'नाम:' : 'Name:'}
                 </label>
                 <input
                   type="text"
                   value={p1Name}
                   onChange={(e) => setP1Name(e.target.value)}
-                  style={{ width: '100%', padding: '6px 10px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                  style={{ width: '100%', padding: '6px 10px', borderRadius: '5px', border: '1px solid var(--border)', fontSize: '13px' }}
                 />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#475569', marginBottom: '3px' }}>
+                <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '3px' }}>
                   {isHi ? 'जन्म तिथि:' : 'Date of Birth:'}
                 </label>
                 <DateDmyInput
@@ -330,7 +330,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
           </div>
 
           {/* Person 2 */}
-          <div style={{ background: '#fdf2f8', padding: '12px 16px', borderRadius: '8px', border: '1px solid #fbcfe8' }}>
+          <div style={{ background: 'var(--bad-soft)', padding: '12px 16px', borderRadius: '8px', border: '1px solid #fbcfe8' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
               <span style={{ fontWeight: 700, fontSize: '13px', color: '#9d174d' }}>
                 {isHi ? 'द्वितीय व्यक्ति (जीवनसाथी / मित्र / प्रेमी)' : 'Person 2 (Partner / Friend)'}
@@ -338,7 +338,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               {profiles.length > 0 && (
                 <select
                   aria-label="Select Person 2 from Saved Profiles"
-                  style={{ fontSize: '11px', padding: '2px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}
+                  style={{ fontSize: '11px', padding: '2px 6px', borderRadius: '4px', border: '1px solid var(--border)' }}
                   onChange={(e) => {
                     const found = profiles.find((p) => p.id === e.target.value);
                     if (found) {
@@ -361,18 +361,18 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#475569', marginBottom: '3px' }}>
+                <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '3px' }}>
                   {isHi ? 'नाम:' : 'Name:'}
                 </label>
                 <input
                   type="text"
                   value={p2Name}
                   onChange={(e) => setP2Name(e.target.value)}
-                  style={{ width: '100%', padding: '6px 10px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                  style={{ width: '100%', padding: '6px 10px', borderRadius: '5px', border: '1px solid var(--border)', fontSize: '13px' }}
                 />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#475569', marginBottom: '3px' }}>
+                <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '3px' }}>
                   {isHi ? 'जन्म तिथि:' : 'Date of Birth:'}
                 </label>
                 <DateDmyInput
@@ -470,7 +470,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             gap: '6px',
             flexWrap: 'wrap',
             padding: '8px 12px',
-            background: '#fff1f2',
+            background: 'var(--bad-soft)',
             borderRadius: '8px',
             marginBottom: '20px',
             border: '1px solid #fecdd3',
@@ -514,7 +514,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             gap: '6px',
             flexWrap: 'wrap',
             padding: '8px 12px',
-            background: '#f0fdf4',
+            background: 'var(--good-soft)',
             borderRadius: '8px',
             marginBottom: '20px',
             border: '1px solid #bbf7d0',
@@ -553,7 +553,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             gap: '6px',
             flexWrap: 'wrap',
             padding: '8px 12px',
-            background: '#fefce8',
+            background: 'var(--warn-soft)',
             borderRadius: '8px',
             marginBottom: '20px',
             border: '1px solid #fef08a',
@@ -591,7 +591,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             gap: '6px',
             flexWrap: 'wrap',
             padding: '8px 12px',
-            background: '#faf5ff',
+            background: 'var(--indigo-soft)',
             borderRadius: '8px',
             marginBottom: '20px',
             border: '1px solid #e9d5ff',
@@ -684,7 +684,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
 
               <div
                 style={{
-                  background: '#ffffff',
+                  background: 'var(--bg-card)',
                   border: '2px solid #fb7185',
                   padding: '10px 22px',
                   borderRadius: '12px',
@@ -710,7 +710,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             {/* Card 0: Love Calculator (InstaAstro #1 Primary Tool) */}
             <div
               className="oj-card"
-              style={{ borderLeft: '4px solid #e11d48', cursor: 'pointer', background: '#fff1f2' }}
+              style={{ borderLeft: '4px solid #e11d48', cursor: 'pointer', background: 'var(--bad-soft)' }}
               onClick={() => setCategoryAndTab('vedic_relationship', 'love_calculator')}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
@@ -741,10 +741,10 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 </span>
                 <Sparkles size={14} color="#e11d48" />
               </div>
-              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: '#0f172a' }}>
+              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: 'var(--text)' }}>
                 {suite.loveVsArranged.verdictType}
               </h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#475569' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
                 {isHi
                   ? `प्रेम विवाह: ${suite.loveVsArranged.loveScore}% | पारंपरिक: ${suite.loveVsArranged.arrangedScore}%`
                   : `Love: ${suite.loveVsArranged.loveScore}% | Arranged: ${suite.loveVsArranged.arrangedScore}%`}
@@ -763,10 +763,10 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 </span>
                 <Clock size={14} color="#b45309" />
               </div>
-              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: '#0f172a' }}>
+              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: 'var(--text)' }}>
                 {isHi ? suite.marriageTiming.primeAgeWindowHi : suite.marriageTiming.primeAgeWindowEn}
               </h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#475569' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
                 {isHi ? suite.marriageTiming.transitStatusHi : suite.marriageTiming.transitStatusEn}
               </p>
             </div>
@@ -783,10 +783,10 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 </span>
                 <Star size={14} color="#0284c7" />
               </div>
-              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: '#0f172a' }}>
+              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: 'var(--text)' }}>
                 {suite.lifePartnerInitials.primaryInitials.slice(0, 3).map((p) => p.devanagari).join(', ')} ({suite.lifePartnerInitials.primaryInitials.slice(0, 3).map((p) => p.roman).join(', ')})
               </h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#475569' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
                 {suite.lifePartnerInitials.partnerNameMatch
                   ? `${p2Name}: ${suite.lifePartnerInitials.partnerNameMatch.matchScore}% (${suite.lifePartnerInitials.partnerNameMatch.matchGradeHi.split('(')[0].trim()})`
                   : isHi
@@ -807,10 +807,10 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 </span>
                 <Sparkles size={14} color="#7c3aed" />
               </div>
-              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: '#0f172a' }}>
+              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: 'var(--text)' }}>
                 {suite.karmicSoulBond.soulBondScore}% - {isHi ? suite.karmicSoulBond.bondTypeHi.split('(')[0] : suite.karmicSoulBond.bondTypeEn}
               </h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#475569' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
                 {isHi ? 'पंचम भाव व राहु-केतु अक्ष द्वारा सत्यापित' : 'Verified via 5th house & Rahu-Ketu axis'}
               </p>
             </div>
@@ -827,10 +827,10 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 </span>
                 <Users size={14} color="#059669" />
               </div>
-              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: '#0f172a' }}>
+              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: 'var(--text)' }}>
                 {suite.birthDateMatch.overallScore}% ({isHi ? suite.birthDateMatch.matchGradeHi.split('(')[0] : suite.birthDateMatch.matchGradeEn})
               </h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#475569' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
                 {p1Name} ({suite.birthDateMatch.mulank1}) + {p2Name} ({suite.birthDateMatch.mulank2})
               </p>
             </div>
@@ -847,10 +847,10 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 </span>
                 <Shield size={14} color="#047857" />
               </div>
-              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: '#0f172a' }}>
+              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: 'var(--text)' }}>
                 {isHi ? suite.ayurdayaClass.longevityClassHi : suite.ayurdayaClass.longevityClassEn}
               </h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#475569' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
                 {isHi ? 'महर्षि जैमिनी त्रिक सूत्र द्वारा प्रमाणित' : 'Certified via Maharishi Jaimini 3-Pair Rule'}
               </p>
             </div>
@@ -867,10 +867,10 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 </span>
                 <Zap size={14} color="#0891b2" />
               </div>
-              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: '#0f172a' }}>
+              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: 'var(--text)' }}>
                 {suite.nameVibrationMatch.vibrationalScore}% ({isHi ? suite.nameVibrationMatch.statusGradeHi.split('(')[0] : suite.nameVibrationMatch.statusGradeEn})
               </h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#475569' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
                 {p1Name} ({suite.nameVibrationMatch.p1Chaldean}) + {p2Name} ({suite.nameVibrationMatch.p2Chaldean})
               </p>
             </div>
@@ -887,10 +887,10 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 </span>
                 <Flame size={14} color="#ea580c" />
               </div>
-              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: '#0f172a' }}>
+              <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: 'var(--text)' }}>
                 {suite.zodiacElementMatch.overallResonanceScore}% ({suite.zodiacElementMatch.element1Hi} + {suite.zodiacElementMatch.element2Hi})
               </h3>
-              <p style={{ margin: 0, fontSize: '12px', color: '#475569' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
                 {suite.zodiacElementMatch.elementalSynergyVerdictHi.slice(0, 42)}...
               </p>
             </div>
@@ -905,12 +905,12 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Heart size={22} color="#e11d48" />
-            <h2 style={{ margin: 0, fontSize: '22px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '22px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'लव कैलकुलेटर (Love Percentage & Compatibility)' : 'Authentic Love Calculator'}
             </h2>
           </div>
 
-          <p style={{ fontSize: '13px', color: '#475569', marginBottom: '20px', lineHeight: 1.5 }}>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '20px', lineHeight: 1.5 }}>
             {isHi
               ? `यह कैलकुलेटर '${p1Name}' एवं '${p2Name}' के नामों की ध्वनि तरंगों (चालडियन नामांक), वैदिक नाम राशियों, उनके तत्वों (अग्नि, पृथ्वी, वायु, जल) और मूलांकों के वास्तविक ग्रहीय सामंजस्य का सटीक विश्लेषण करता है।`
               : `Evaluates romantic resonance between ${p1Name} and ${p2Name} using name sound phonetics, zodiac elements, and planetary friendship.`}
@@ -938,10 +938,10 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               {isHi ? suite.loveCalculator.verdictTitleHi : suite.loveCalculator.verdictTitleEn}
             </div>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginTop: '10px' }}>
-              <span style={{ background: '#ffffff', border: '1px solid #fecdd3', color: '#9f1239', padding: '4px 12px', borderRadius: '16px', fontSize: '12px', fontWeight: 700 }}>
+              <span style={{ background: 'var(--bg-card)', border: '1px solid #fecdd3', color: '#9f1239', padding: '4px 12px', borderRadius: '16px', fontSize: '12px', fontWeight: 700 }}>
                 {p1Name}: {suite.loveCalculator.p1SignHi} ({suite.loveCalculator.p1ElementHi}) | नामांक {suite.loveCalculator.p1Chaldean}
               </span>
-              <span style={{ background: '#ffffff', border: '1px solid #fecdd3', color: '#9f1239', padding: '4px 12px', borderRadius: '16px', fontSize: '12px', fontWeight: 700 }}>
+              <span style={{ background: 'var(--bg-card)', border: '1px solid #fecdd3', color: '#9f1239', padding: '4px 12px', borderRadius: '16px', fontSize: '12px', fontWeight: 700 }}>
                 {p2Name}: {suite.loveCalculator.p2SignHi} ({suite.loveCalculator.p2ElementHi}) | नामांक {suite.loveCalculator.p2Chaldean}
               </span>
             </div>
@@ -964,7 +964,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             </div>
 
             {/* 2. Emotional Bond */}
-            <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', padding: '14px', borderRadius: '10px' }}>
+            <div style={{ background: 'var(--accent-soft)', border: '1px solid #bfdbfe', padding: '14px', borderRadius: '10px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, color: '#1e40af', marginBottom: '6px' }}>
                 <span>{isHi ? 'भावनात्मक जुड़ाव' : 'Emotional Bond'}</span>
                 <span>{suite.loveCalculator.emotionalBondScore}%</span>
@@ -978,7 +978,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             </div>
 
             {/* 3. Communication */}
-            <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '14px', borderRadius: '10px' }}>
+            <div style={{ background: 'var(--good-soft)', border: '1px solid #bbf7d0', padding: '14px', borderRadius: '10px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, color: '#166534', marginBottom: '6px' }}>
                 <span>{isHi ? 'संचार व समझ' : 'Communication'}</span>
                 <span>{suite.loveCalculator.communicationScore}%</span>
@@ -992,7 +992,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             </div>
 
             {/* 4. Long Term Potential */}
-            <div style={{ background: '#faf5ff', border: '1px solid #e9d5ff', padding: '14px', borderRadius: '10px' }}>
+            <div style={{ background: 'var(--indigo-soft)', border: '1px solid #e9d5ff', padding: '14px', borderRadius: '10px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, color: '#6b21a8', marginBottom: '6px' }}>
                 <span>{isHi ? 'दीर्घकालिक स्थिरता' : 'Long-term Potential'}</span>
                 <span>{suite.loveCalculator.longTermPotentialScore}%</span>
@@ -1007,18 +1007,18 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
           </div>
 
           {/* Reading & Verdict */}
-          <div style={{ padding: '18px', background: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0', marginBottom: '20px' }}>
-            <div style={{ fontWeight: 800, fontSize: '15px', color: '#0f172a', marginBottom: '8px' }}>
+          <div style={{ padding: '18px', background: 'var(--bg-subtle)', borderRadius: '10px', border: '1px solid var(--border)', marginBottom: '20px' }}>
+            <div style={{ fontWeight: 800, fontSize: '15px', color: 'var(--text)', marginBottom: '8px' }}>
               {isHi ? 'विस्तृत प्रेम फलादेश (Astrological Love Reading):' : 'Detailed Astrological Reading:'}
             </div>
-            <p style={{ margin: 0, fontSize: '14px', color: '#334155', lineHeight: 1.7 }}>
+            <p style={{ margin: 0, fontSize: '14px', color: 'var(--text)', lineHeight: 1.7 }}>
               {isHi ? suite.loveCalculator.verdictDescriptionHi : suite.loveCalculator.verdictDescriptionEn}
             </p>
           </div>
 
           {/* Strengths & Remedies Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-            <div style={{ background: '#f0fdf4', padding: '16px', borderRadius: '10px', border: '1px solid #bbf7d0' }}>
+            <div style={{ background: 'var(--good-soft)', padding: '16px', borderRadius: '10px', border: '1px solid #bbf7d0' }}>
               <div style={{ fontWeight: 800, fontSize: '14px', color: '#166534', marginBottom: '10px' }}>
                 {isHi ? 'संबंध की प्रमुख शक्तियां:' : 'Key Relationship Strengths:'}
               </div>
@@ -1029,7 +1029,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               </ul>
             </div>
 
-            <div style={{ background: '#eff6ff', padding: '16px', borderRadius: '10px', border: '1px solid #bfdbfe' }}>
+            <div style={{ background: 'var(--accent-soft)', padding: '16px', borderRadius: '10px', border: '1px solid #bfdbfe' }}>
               <div style={{ fontWeight: 800, fontSize: '14px', color: '#1e40af', marginBottom: '10px' }}>
                 {isHi ? 'प्रेम प्रगाढ़ करने हेतु शास्त्रीय उपाय:' : 'Love Harmonization Upayas:'}
               </div>
@@ -1048,7 +1048,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Heart size={20} color="#e11d48" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'प्रेम बनाम पारंपरिक विवाह कैलकुलेटर' : 'Love vs Arranged Marriage Calculator'}
             </h2>
           </div>
@@ -1061,7 +1061,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               marginBottom: '20px',
             }}
           >
-            <div style={{ background: '#fff1f2', border: '1px solid #fecdd3', padding: '16px', borderRadius: '10px' }}>
+            <div style={{ background: 'var(--bad-soft)', border: '1px solid #fecdd3', padding: '16px', borderRadius: '10px' }}>
               <div style={{ fontSize: '12px', fontWeight: 700, color: '#9f1239', textTransform: 'uppercase' }}>
                 {isHi ? 'प्रेम विवाह संभावना' : 'Love Marriage Probability'}
               </div>
@@ -1073,7 +1073,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               </div>
             </div>
 
-            <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '16px', borderRadius: '10px' }}>
+            <div style={{ background: 'var(--good-soft)', border: '1px solid #bbf7d0', padding: '16px', borderRadius: '10px' }}>
               <div style={{ fontSize: '12px', fontWeight: 700, color: '#166534', textTransform: 'uppercase' }}>
                 {isHi ? 'पारंपरिक / पारिवारिक विवाह संभावना' : 'Arranged Marriage Probability'}
               </div>
@@ -1089,26 +1089,26 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
           <div
             style={{
               padding: '16px',
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
+              background: 'var(--bg-subtle)',
+              border: '1px solid var(--border)',
               borderRadius: '8px',
               marginBottom: '20px',
             }}
           >
-            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '6px' }}>
+            <div style={{ fontWeight: 700, color: 'var(--text)', fontSize: '14px', marginBottom: '6px' }}>
               {isHi ? 'शास्त्रीय निर्णय (Verdict):' : 'Classical Astrological Verdict:'}
             </div>
-            <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: '#334155' }}>
+            <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: 'var(--text)' }}>
               {isHi ? suite.loveVsArranged.verdictHi : suite.loveVsArranged.verdictEn}
             </p>
           </div>
 
-          <h3 style={{ fontSize: '15px', color: '#0f172a', fontWeight: 700, marginBottom: '10px' }}>
+          <h3 style={{ fontSize: '15px', color: 'var(--text)', fontWeight: 700, marginBottom: '10px' }}>
             {isHi ? 'कुंडली में उपस्थित प्रमुख शास्त्रीय योग:' : 'Key Supporting Classical Combinations:'}
           </h3>
           <ul style={{ paddingLeft: '20px', margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {suite.loveVsArranged.astrologicalFactors.map((f, idx) => (
-              <li key={idx} style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5 }}>
+              <li key={idx} style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 {isHi ? f.factorHi : f.factorEn}
               </li>
             ))}
@@ -1123,12 +1123,12 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Clock size={20} color="#b45309" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'सटीक विवाह समय एवं द्वि-गोचर कैलकुलेटर' : 'Marriage Timing & Double Transit Calculator'}
             </h2>
           </div>
 
-          <div style={{ background: '#fefce8', border: '1px solid #fef08a', padding: '16px', borderRadius: '10px', marginBottom: '20px' }}>
+          <div style={{ background: 'var(--warn-soft)', border: '1px solid #fef08a', padding: '16px', borderRadius: '10px', marginBottom: '20px' }}>
             <div style={{ fontSize: '13px', color: '#854d0e', fontWeight: 700, marginBottom: '4px' }}>
               {isHi ? 'सर्वोत्तम विवाह आयु वर्ग (Prime Marriage Age Window):' : 'Prime Marriage Window:'}
             </div>
@@ -1140,7 +1140,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             </p>
           </div>
 
-          <h3 style={{ fontSize: '15px', color: '#0f172a', fontWeight: 700, marginBottom: '12px' }}>
+          <h3 style={{ fontSize: '15px', color: 'var(--text)', fontWeight: 700, marginBottom: '12px' }}>
             {isHi ? 'आगामी वर्षों में गोचर सक्रियता (3-Year Transit Projection):' : 'Upcoming 3-Year Transit Timeline:'}
           </h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', marginBottom: '20px' }}>
@@ -1155,7 +1155,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontWeight: 800, fontSize: '16px', color: '#0f172a' }}>{w.year}</span>
+                  <span style={{ fontWeight: 800, fontSize: '16px', color: 'var(--text)' }}>{w.year}</span>
                   <span
                     style={{
                       background: w.score >= 80 ? '#059669' : '#64748b',
@@ -1169,14 +1169,14 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                     {w.score}%
                   </span>
                 </div>
-                <p style={{ margin: '8px 0 0 0', fontSize: '12px', color: '#334155', lineHeight: 1.4 }}>
+                <p style={{ margin: '8px 0 0 0', fontSize: '12px', color: 'var(--text)', lineHeight: 1.4 }}>
                   {isHi ? w.descriptionHi : w.descriptionEn}
                 </p>
               </div>
             ))}
           </div>
 
-          <div style={{ padding: '14px', background: '#eff6ff', borderRadius: '8px', border: '1px solid #bfdbfe' }}>
+          <div style={{ padding: '14px', background: 'var(--accent-soft)', borderRadius: '8px', border: '1px solid #bfdbfe' }}>
             <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e40af', marginBottom: '4px' }}>
               {isHi ? 'समय अनुकूलन हेतु शास्त्रीय उपाय:' : 'Auspicious Timing Remedial Action:'}
             </div>
@@ -1194,12 +1194,12 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Star size={20} color="#0284c7" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'जीवनसाथी का संभावित नामाक्षर कैलकुलेटर' : 'Life Partner Name Initial Finder'}
             </h2>
           </div>
 
-          <p style={{ fontSize: '13px', color: '#475569', marginBottom: '20px', lineHeight: 1.5 }}>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '20px', lineHeight: 1.5 }}>
             {suite.lifePartnerInitials.classicalExplanationHi}
           </p>
 
@@ -1217,7 +1217,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <CheckCircle2 size={18} color={suite.lifePartnerInitials.partnerNameMatch.isMatched ? '#16a34a' : '#0284c7'} />
-                  <span style={{ fontWeight: 800, fontSize: '15px', color: '#0f172a' }}>
+                  <span style={{ fontWeight: 800, fontSize: '15px', color: 'var(--text)' }}>
                     {isHi ? 'प्रविष्ट जीवनसाथी नाम सत्यापन:' : 'Entered Partner Name Verification:'}{' '}
                     <span style={{ color: '#0284c7', textDecoration: 'underline' }}>{suite.lifePartnerInitials.partnerNameMatch.partnerName}</span>
                   </span>
@@ -1235,7 +1235,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                   {isHi ? suite.lifePartnerInitials.partnerNameMatch.matchGradeHi : suite.lifePartnerInitials.partnerNameMatch.matchGradeEn}
                 </span>
               </div>
-              <p style={{ margin: 0, fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
+              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text)', lineHeight: 1.6 }}>
                 {isHi ? suite.lifePartnerInitials.partnerNameMatch.explanationHi : suite.lifePartnerInitials.partnerNameMatch.explanationEn}
               </p>
             </div>
@@ -1274,7 +1274,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
 
           {suite.lifePartnerInitials.secondaryInitials.length > 0 && (
             <div>
-              <div style={{ fontSize: '13px', fontWeight: 700, color: '#475569', marginBottom: '8px' }}>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '8px' }}>
                 {isHi ? 'द्वितीयक वैकल्पिक नामाक्षर (Secondary Syllables):' : 'Secondary Alternative Syllables:'}
               </div>
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -1282,17 +1282,17 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                   <div
                     key={idx}
                     style={{
-                      background: '#f1f5f9',
-                      border: '1px solid #cbd5e1',
+                      background: 'var(--bg-subtle)',
+                      border: '1px solid var(--border)',
                       padding: '8px 14px',
                       borderRadius: '8px',
                       textAlign: 'center',
                     }}
                   >
-                    <span style={{ fontSize: '18px', fontWeight: 800, color: '#334155' }}>
+                    <span style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text)' }}>
                       {init.devanagari} ({init.roman})
                     </span>
-                    <span style={{ fontSize: '11px', color: '#64748b', marginLeft: '6px' }}>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginLeft: '6px' }}>
                       - {init.nakshatraName}
                     </span>
                   </div>
@@ -1310,7 +1310,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Shield size={20} color="#059669" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'दांपत्य सामंजस्य व अलगाव संवेदनशीलता सूचकांक' : 'Marital Harmony & Divorce/Separation Risk'}
             </h2>
           </div>
@@ -1335,7 +1335,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               </div>
             </div>
 
-            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', padding: '16px', borderRadius: '10px' }}>
+            <div style={{ background: 'var(--warn-soft)', border: '1px solid #fde68a', padding: '16px', borderRadius: '10px' }}>
               <div style={{ fontSize: '12px', fontWeight: 700, color: '#92400e', textTransform: 'uppercase' }}>
                 {isHi ? 'अलगाव / मतभेद संवेदनशीलता' : 'Separation / Dispute Sensitivity'}
               </div>
@@ -1351,22 +1351,22 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', marginBottom: '20px' }}>
-            <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+            <div style={{ background: 'var(--bg-subtle)', padding: '14px', borderRadius: '8px', border: '1px solid var(--border)' }}>
               <div style={{ fontWeight: 700, fontSize: '13px', color: '#166534', marginBottom: '6px' }}>
                 {isHi ? 'सुरक्षात्मक शास्त्रीय कारक:' : 'Protective Classical Factors:'}
               </div>
-              <ul style={{ paddingLeft: '18px', margin: 0, fontSize: '12px', color: '#334155', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <ul style={{ paddingLeft: '18px', margin: 0, fontSize: '12px', color: 'var(--text)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 {suite.maritalHarmonyAndRisk.protectiveFactorsHi.map((p, idx) => (
                   <li key={idx}>{p}</li>
                 ))}
               </ul>
             </div>
 
-            <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+            <div style={{ background: 'var(--bg-subtle)', padding: '14px', borderRadius: '8px', border: '1px solid var(--border)' }}>
               <div style={{ fontWeight: 700, fontSize: '13px', color: '#991b1b', marginBottom: '6px' }}>
                 {isHi ? 'सतर्कता के बिंदु:' : 'Points of Vigilance:'}
               </div>
-              <ul style={{ paddingLeft: '18px', margin: 0, fontSize: '12px', color: '#334155', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <ul style={{ paddingLeft: '18px', margin: 0, fontSize: '12px', color: 'var(--text)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 {suite.maritalHarmonyAndRisk.vulnerabilityFactorsHi.map((v, idx) => (
                   <li key={idx}>{v}</li>
                 ))}
@@ -1374,7 +1374,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             </div>
           </div>
 
-          <div style={{ padding: '14px', background: '#eff6ff', borderRadius: '8px', border: '1px solid #bfdbfe' }}>
+          <div style={{ padding: '14px', background: 'var(--accent-soft)', borderRadius: '8px', border: '1px solid #bfdbfe' }}>
             <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e40af', marginBottom: '4px' }}>
               {isHi ? 'सामंजस्य वृद्धि हेतु शास्त्रीय शांति:' : 'Remedial Pacification:'}
             </div>
@@ -1394,12 +1394,12 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Sparkles size={20} color="#7c3aed" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'ऋणानुबंध एवं आत्मिक संबंध कैलकुलेटर (Karmic Soul Bond)' : 'Vedic Karmic Soul Bond'}
             </h2>
           </div>
 
-          <div style={{ background: '#faf5ff', border: '1px solid #e9d5ff', padding: '18px', borderRadius: '10px', marginBottom: '20px' }}>
+          <div style={{ background: 'var(--indigo-soft)', border: '1px solid #e9d5ff', padding: '18px', borderRadius: '10px', marginBottom: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
               <div>
                 <span style={{ fontSize: '11px', fontWeight: 700, color: '#6b21a8', textTransform: 'uppercase' }}>
@@ -1419,12 +1419,12 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
           </div>
 
           <div style={{ marginBottom: '20px' }}>
-            <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
+            <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text)', marginBottom: '8px' }}>
               {isHi ? 'पूर्व जन्म के शास्त्रीय संकेत (Past Life Signatures):' : 'Past-Life Astrological Signatures:'}
             </div>
             <ul style={{ paddingLeft: '20px', margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {suite.karmicSoulBond.pastLifeSignaturesHi.map((s, idx) => (
-                <li key={idx} style={{ fontSize: '13px', color: '#475569' }}>
+                <li key={idx} style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                   {s}
                 </li>
               ))}
@@ -1452,7 +1452,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <BookOpen size={20} color="#d97706" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'वराहमिहिर स्त्री जातक त्रिंशांश एवं सौभाग्य निर्णय' : 'Varahamihira Stree Jataka & Saubhagya'}
             </h2>
           </div>
@@ -1467,26 +1467,26 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', marginBottom: '20px' }}>
-            <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+            <div style={{ background: 'var(--bg-subtle)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border)' }}>
               <div style={{ fontWeight: 700, fontSize: '13px', color: '#0369a1', marginBottom: '6px' }}>
                 {isHi ? 'त्रिंशांश (D-30) स्वभाव व शील:' : 'Trimsamsha Temperament & Virtues:'}
               </div>
-              <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: '#334155' }}>
+              <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'var(--text)' }}>
                 {suite.streeJataka.characterAndVirtuesHi}
               </p>
             </div>
 
-            <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+            <div style={{ background: 'var(--bg-subtle)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border)' }}>
               <div style={{ fontWeight: 700, fontSize: '13px', color: '#7e22ce', marginBottom: '6px' }}>
                 {isHi ? 'जीवनसाथी का स्वरूप व स्थिति:' : 'Spouse Persona & Status:'}
               </div>
-              <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: '#334155' }}>
+              <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'var(--text)' }}>
                 {suite.streeJataka.spousePersonaAndStatusHi}
               </p>
             </div>
           </div>
 
-          <div style={{ fontSize: '11px', color: '#64748b' }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
             {isHi ? 'शास्त्रीय प्रमाण: ' : 'Classical Source: '}
             {suite.streeJataka.classicalReference}
           </div>
@@ -1500,7 +1500,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Flame size={20} color="#ea580c" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'द्वादश राशि एवं तत्व प्रेम अनुकूलता' : 'Zodiac Element & Planetary Resonance'}
             </h2>
           </div>
@@ -1530,26 +1530,26 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               </div>
             </div>
 
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '16px', borderRadius: '10px', textAlign: 'center' }}>
-              <div style={{ fontSize: '12px', color: '#475569', fontWeight: 700, textTransform: 'uppercase' }}>
+            <div style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', padding: '16px', borderRadius: '10px', textAlign: 'center' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
                 {isHi ? 'समग्र तत्व सामंजस्य' : 'Elemental Synergy'}
               </div>
-              <div style={{ fontSize: '32px', fontWeight: 900, color: '#0f172a', marginTop: '4px' }}>
+              <div style={{ fontSize: '32px', fontWeight: 900, color: 'var(--text)', marginTop: '4px' }}>
                 {suite.zodiacElementMatch.overallResonanceScore}%
               </div>
             </div>
           </div>
 
-          <div style={{ padding: '16px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
-            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '6px' }}>
+          <div style={{ padding: '16px', background: 'var(--bg-subtle)', borderRadius: '8px', border: '1px solid var(--border)', marginBottom: '16px' }}>
+            <div style={{ fontWeight: 700, color: 'var(--text)', fontSize: '14px', marginBottom: '6px' }}>
               {isHi ? 'तत्वीय विश्लेषण:' : 'Elemental Synergy Analysis:'}
             </div>
-            <p style={{ margin: 0, fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--text)', lineHeight: 1.6 }}>
               {suite.zodiacElementMatch.elementalSynergyVerdictHi}
             </p>
           </div>
 
-          <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
+          <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
             {suite.zodiacElementMatch.practicalCounselHi}
           </p>
         </div>
@@ -1562,12 +1562,12 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Award size={20} color="#b91c1c" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'संबंध शांति व वैदिक विवाह पूजा परामर्श' : 'Relationship Puja & Vedic Upayas Consultation'}
             </h2>
           </div>
 
-          <div style={{ background: '#fef2f2', border: '1px solid #fecaca', padding: '14px', borderRadius: '8px', marginBottom: '20px' }}>
+          <div style={{ background: 'var(--bad-soft)', border: '1px solid #fecaca', padding: '14px', borderRadius: '8px', marginBottom: '20px' }}>
             <div style={{ fontWeight: 700, fontSize: '13px', color: '#991b1b', marginBottom: '4px' }}>
               {isHi ? 'कुंडली विश्लेषण:' : 'Chart Assessment:'}
             </div>
@@ -1582,14 +1582,14 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 key={idx}
                 style={{
                   padding: '16px',
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border)',
                   borderRadius: '10px',
                   boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
-                  <h3 style={{ margin: 0, fontSize: '16px', color: '#0f172a', fontWeight: 700 }}>
+                  <h3 style={{ margin: 0, fontSize: '16px', color: 'var(--text)', fontWeight: 700 }}>
                     {puja.pujaTitleHi}
                   </h3>
                   <span style={{ fontSize: '11px', background: '#fee2e2', color: '#991b1b', padding: '2px 8px', borderRadius: '10px', fontWeight: 600 }}>
@@ -1597,13 +1597,13 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                   </span>
                 </div>
 
-                <p style={{ margin: '0 0 10px 0', fontSize: '12px', color: '#475569' }}>
+                <p style={{ margin: '0 0 10px 0', fontSize: '12px', color: 'var(--text-muted)' }}>
                   {puja.objectiveHi}
                 </p>
 
                 <div
                   style={{
-                    background: '#f8fafc',
+                    background: 'var(--bg-subtle)',
                     padding: '10px 14px',
                     borderRadius: '6px',
                     borderLeft: '3px solid #b91c1c',
@@ -1617,10 +1617,10 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                   {puja.prescribedMantra}
                 </div>
 
-                <div style={{ fontSize: '12px', color: '#334155', lineHeight: 1.5 }}>
+                <div style={{ fontSize: '12px', color: 'var(--text)', lineHeight: 1.5 }}>
                   <strong>{isHi ? 'विधि:' : 'Procedure:'}</strong> {puja.procedureHi}
                 </div>
-                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
                   <strong>{isHi ? 'शुभ मुहूर्त/दिन:' : 'Auspicious Muhurta:'}</strong> {puja.bestDayOrMuhurtaHi}
                 </div>
               </div>
@@ -1636,13 +1636,13 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Calendar size={20} color="#15803d" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'जन्म तिथि अनुकूलता कैलकुलेटर (मूलांक व भाग्यांक)' : 'Birth Date Mulank & Bhagyank Match'}
             </h2>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '20px' }}>
-            <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '16px', borderRadius: '10px' }}>
+            <div style={{ background: 'var(--good-soft)', border: '1px solid #bbf7d0', padding: '16px', borderRadius: '10px' }}>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#166534' }}>
                 {p1Name} (Person 1)
               </div>
@@ -1654,7 +1654,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               </div>
             </div>
 
-            <div style={{ background: '#fdf2f8', border: '1px solid #fbcfe8', padding: '16px', borderRadius: '10px' }}>
+            <div style={{ background: 'var(--bad-soft)', border: '1px solid #fbcfe8', padding: '16px', borderRadius: '10px' }}>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#9d174d' }}>
                 {p2Name} (Person 2)
               </div>
@@ -1666,26 +1666,26 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               </div>
             </div>
 
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '16px', borderRadius: '10px', textAlign: 'center' }}>
-              <div style={{ fontSize: '12px', color: '#475569', fontWeight: 700, textTransform: 'uppercase' }}>
+            <div style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', padding: '16px', borderRadius: '10px', textAlign: 'center' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
                 {isHi ? 'समग्र अंक अनुकूलता' : 'Overall Match'}
               </div>
-              <div style={{ fontSize: '36px', fontWeight: 900, color: '#0f172a', marginTop: '4px' }}>
+              <div style={{ fontSize: '36px', fontWeight: 900, color: 'var(--text)', marginTop: '4px' }}>
                 {suite.birthDateMatch.overallScore}%
               </div>
             </div>
           </div>
 
-          <div style={{ padding: '16px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
-            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '6px' }}>
+          <div style={{ padding: '16px', background: 'var(--bg-subtle)', borderRadius: '8px', border: '1px solid var(--border)', marginBottom: '16px' }}>
+            <div style={{ fontWeight: 700, color: 'var(--text)', fontSize: '14px', marginBottom: '6px' }}>
               {isHi ? 'अंक ज्योतिष विश्लेषण:' : 'Numerology Dynamics:'}
             </div>
-            <p style={{ margin: 0, fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--text)', lineHeight: 1.6 }}>
               {suite.birthDateMatch.dynamicAnalysisHi}
             </p>
           </div>
 
-          <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
+          <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
             {suite.birthDateMatch.harmonizingAdviceHi}
           </p>
         </div>
@@ -1698,13 +1698,13 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Zap size={20} color="#0284c7" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'चालडियन एवं पाइथागोरियन नामांक अनुकूलता' : 'Name Numerology Vibration Match'}
             </h2>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '20px' }}>
-            <div style={{ background: '#f0f9ff', border: '1px solid #bae6fd', padding: '16px', borderRadius: '10px' }}>
+            <div style={{ background: 'var(--accent-soft)', border: '1px solid #bae6fd', padding: '16px', borderRadius: '10px' }}>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#0369a1' }}>{p1Name}</div>
               <div style={{ fontSize: '14px', color: '#0284c7', marginTop: '6px' }}>
                 चालडियन नामांक: <strong>{suite.nameVibrationMatch.p1Chaldean}</strong>
@@ -1714,7 +1714,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               </div>
             </div>
 
-            <div style={{ background: '#fdf2f8', border: '1px solid #fbcfe8', padding: '16px', borderRadius: '10px' }}>
+            <div style={{ background: 'var(--bad-soft)', border: '1px solid #fbcfe8', padding: '16px', borderRadius: '10px' }}>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#9d174d' }}>{p2Name}</div>
               <div style={{ fontSize: '14px', color: '#be185d', marginTop: '6px' }}>
                 चालडियन नामांक: <strong>{suite.nameVibrationMatch.p2Chaldean}</strong>
@@ -1724,26 +1724,26 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               </div>
             </div>
 
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '16px', borderRadius: '10px', textAlign: 'center' }}>
-              <div style={{ fontSize: '12px', color: '#475569', fontWeight: 700, textTransform: 'uppercase' }}>
+            <div style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', padding: '16px', borderRadius: '10px', textAlign: 'center' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
                 {isHi ? 'ध्वनि कंपन स्कोर' : 'Vibrational Harmony'}
               </div>
-              <div style={{ fontSize: '36px', fontWeight: 900, color: '#0f172a', marginTop: '4px' }}>
+              <div style={{ fontSize: '36px', fontWeight: 900, color: 'var(--text)', marginTop: '4px' }}>
                 {suite.nameVibrationMatch.vibrationalScore}%
               </div>
             </div>
           </div>
 
-          <div style={{ padding: '16px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
-            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '6px' }}>
+          <div style={{ padding: '16px', background: 'var(--bg-subtle)', borderRadius: '8px', border: '1px solid var(--border)', marginBottom: '16px' }}>
+            <div style={{ fontWeight: 700, color: 'var(--text)', fontSize: '14px', marginBottom: '6px' }}>
               {isHi ? 'ध्वनि कंपन फलादेश:' : 'Vibrational Reading:'}
             </div>
-            <p style={{ margin: 0, fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--text)', lineHeight: 1.6 }}>
               {suite.nameVibrationMatch.vibrationVerdictHi}
             </p>
           </div>
 
-          <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
+          <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
             {suite.nameVibrationMatch.soundHarmonizationAdviceHi}
           </p>
         </div>
@@ -1756,12 +1756,12 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Calendar size={20} color="#059669" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'युगल शुभ तिथि एवं दिन कैलकुलेटर' : 'Couple Auspicious Dates Finder'}
             </h2>
           </div>
 
-          <p style={{ fontSize: '13px', color: '#475569', marginBottom: '20px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '20px' }}>
             {suite.coupleAuspiciousDates.practicalGuidelineHi}
           </p>
 
@@ -1794,22 +1794,22 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-            <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-              <div style={{ fontWeight: 700, fontSize: '13px', color: '#0f172a', marginBottom: '6px' }}>
+            <div style={{ background: 'var(--bg-subtle)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+              <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text)', marginBottom: '6px' }}>
                 {isHi ? 'सर्वोत्तम शुभ दिन (Weekdays):' : 'Auspicious Weekdays:'}
               </div>
-              <ul style={{ paddingLeft: '18px', margin: 0, fontSize: '13px', color: '#334155', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <ul style={{ paddingLeft: '18px', margin: 0, fontSize: '13px', color: 'var(--text)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 {suite.coupleAuspiciousDates.auspiciousWeekdaysHi.map((w, idx) => (
                   <li key={idx}>{w}</li>
                 ))}
               </ul>
             </div>
 
-            <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-              <div style={{ fontWeight: 700, fontSize: '13px', color: '#0f172a', marginBottom: '6px' }}>
+            <div style={{ background: 'var(--bg-subtle)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+              <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text)', marginBottom: '6px' }}>
                 {isHi ? 'इन तारीखों में अनुशंसित कार्य:' : 'Recommended Joint Activities:'}
               </div>
-              <ul style={{ paddingLeft: '18px', margin: 0, fontSize: '13px', color: '#334155', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <ul style={{ paddingLeft: '18px', margin: 0, fontSize: '13px', color: 'var(--text)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 {suite.coupleAuspiciousDates.recommendedActivitiesHi.map((a, idx) => (
                   <li key={idx}>{a}</li>
                 ))}
@@ -1826,7 +1826,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Users size={20} color="#0d9488" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'मित्रता एवं निष्ठा सूचकांक (Friendship & Loyalty)' : 'Friendship & Loyalty Quotient'}
             </h2>
           </div>
@@ -1859,26 +1859,26 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               </div>
             </div>
 
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '14px', borderRadius: '8px', textAlign: 'center' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: '#475569', textTransform: 'uppercase' }}>
+            <div style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', padding: '14px', borderRadius: '8px', textAlign: 'center' }}>
+              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                 {isHi ? 'समग्र मित्रता स्कोर' : 'Overall Score'}
               </div>
-              <div style={{ fontSize: '28px', fontWeight: 900, color: '#0f172a', marginTop: '2px' }}>
+              <div style={{ fontSize: '28px', fontWeight: 900, color: 'var(--text)', marginTop: '2px' }}>
                 {suite.friendshipAndLoyalty.overallFriendshipScore}%
               </div>
             </div>
           </div>
 
-          <div style={{ padding: '16px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '14px' }}>
-            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '4px' }}>
+          <div style={{ padding: '16px', background: 'var(--bg-subtle)', borderRadius: '8px', border: '1px solid var(--border)', marginBottom: '14px' }}>
+            <div style={{ fontWeight: 700, color: 'var(--text)', fontSize: '14px', marginBottom: '4px' }}>
               {isHi ? suite.friendshipAndLoyalty.friendshipTypeHi : suite.friendshipAndLoyalty.friendshipTypeEn}
             </div>
-            <p style={{ margin: 0, fontSize: '13px', color: '#334155' }}>
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--text)' }}>
               {suite.friendshipAndLoyalty.loyaltyVerdictHi}
             </p>
           </div>
 
-          <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
+          <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
             {suite.friendshipAndLoyalty.strengtheningRemedyHi}
           </p>
         </div>
@@ -1891,7 +1891,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Shield size={20} color="#059669" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'शास्त्रीय आयुर्दाय वर्ग निर्णय (Parashara & Jaimini Ayurdaya)' : 'Classical Ayurdaya Longevity Class'}
             </h2>
           </div>
@@ -1899,7 +1899,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
           <div
             style={{
               padding: '14px 18px',
-              background: '#fef2f2',
+              background: 'var(--bad-soft)',
               borderRadius: '8px',
               border: '1px solid #fecaca',
               marginBottom: '20px',
@@ -1926,7 +1926,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             </div>
           </div>
 
-          <h3 style={{ fontSize: '15px', color: '#0f172a', fontWeight: 700, marginBottom: '10px' }}>
+          <h3 style={{ fontSize: '15px', color: 'var(--text)', fontWeight: 700, marginBottom: '10px' }}>
             {isHi ? 'महर्षि जैमिनी त्रिक सूत्र परीक्षण:' : 'Jaimini 3-Pair Shastric Calculations:'}
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
@@ -1935,8 +1935,8 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 key={idx}
                 style={{
                   padding: '12px 16px',
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
                   borderRadius: '8px',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -1946,8 +1946,8 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 }}
               >
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '13px', color: '#0f172a' }}>{pair.pairNameHi}</div>
-                  <div style={{ fontSize: '11px', color: '#64748b' }}>
+                  <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text)' }}>{pair.pairNameHi}</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                     राशि प्रकार: {pair.sign1Type} + {pair.sign2Type}
                   </div>
                 </div>
@@ -1967,7 +1967,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             ))}
           </div>
 
-          <div style={{ fontSize: '11px', color: '#64748b' }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
             {isHi ? 'शास्त्रीय आधार: ' : 'Classical Authority: '}
             {suite.ayurdayaClass.classicalSource}
           </div>
@@ -1981,14 +1981,14 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <AlertTriangle size={20} color="#dc2626" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'मारक भाव, मारकेश एवं २२वां द्रेष्काण परीक्षण' : 'Maraka Sthana & Vulnerability Cycles'}
             </h2>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '20px' }}>
             {suite.marakaAndVulnerability.marakaLords.map((m, idx) => (
-              <div key={idx} style={{ background: '#fef2f2', border: '1px solid #fecaca', padding: '16px', borderRadius: '10px' }}>
+              <div key={idx} style={{ background: 'var(--bad-soft)', border: '1px solid #fecaca', padding: '16px', borderRadius: '10px' }}>
                 <div style={{ fontSize: '12px', fontWeight: 700, color: '#991b1b' }}>{m.roleHi}</div>
                 <div style={{ fontSize: '22px', fontWeight: 800, color: '#7f1d1d', marginTop: '4px' }}>
                   {m.planetHi} ({m.planetEn})
@@ -1996,7 +1996,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               </div>
             ))}
 
-            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', padding: '16px', borderRadius: '10px' }}>
+            <div style={{ background: 'var(--warn-soft)', border: '1px solid #fde68a', padding: '16px', borderRadius: '10px' }}>
               <div style={{ fontSize: '12px', fontWeight: 700, color: '#92400e' }}>
                 बाधकेश ({suite.marakaAndVulnerability.badhakaLord.house}वां भाव)
               </div>
@@ -2005,18 +2005,18 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
               </div>
             </div>
 
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '16px', borderRadius: '10px' }}>
-              <div style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+            <div style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', padding: '16px', borderRadius: '10px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)' }}>
                 २२वें द्रेष्काण का स्वामी (खरेश)
               </div>
-              <div style={{ fontSize: '22px', fontWeight: 800, color: '#0f172a', marginTop: '4px' }}>
+              <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text)', marginTop: '4px' }}>
                 {suite.marakaAndVulnerability.twentySecondDrekkanaLordHi}
               </div>
             </div>
           </div>
 
-          <div style={{ padding: '16px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
-            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '6px' }}>
+          <div style={{ padding: '16px', background: 'var(--bg-subtle)', borderRadius: '8px', border: '1px solid var(--border)', marginBottom: '16px' }}>
+            <div style={{ fontWeight: 700, color: 'var(--text)', fontSize: '14px', marginBottom: '6px' }}>
               {isHi ? 'स्वास्थ्य संवेदनशीलता के कालखंड (आयु वर्ष):' : 'Vulnerable Age Milestones:'}
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -2036,7 +2036,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
                 </span>
               ))}
             </div>
-            <p style={{ margin: '12px 0 0 0', fontSize: '13px', color: '#475569', lineHeight: 1.5 }}>
+            <p style={{ margin: '12px 0 0 0', fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
               {suite.marakaAndVulnerability.vulnerabilityPrecautionsHi}
             </p>
           </div>
@@ -2050,7 +2050,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Shield size={20} color="#059669" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'आयुष्य रक्षा एवं महामृत्युंजय विधान' : 'Longevity Protection & Maha Mrityunjaya Upayas'}
             </h2>
           </div>
@@ -2069,7 +2069,7 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
           <div
             style={{
               padding: '20px',
-              background: '#ffffff',
+              background: 'var(--bg-card)',
               border: '2px solid #059669',
               borderRadius: '12px',
               marginBottom: '20px',
@@ -2096,11 +2096,11 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             </p>
           </div>
 
-          <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-            <div style={{ fontWeight: 700, fontSize: '13px', color: '#0f172a', marginBottom: '6px' }}>
+          <div style={{ background: 'var(--bg-subtle)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+            <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text)', marginBottom: '6px' }}>
               {isHi ? 'दीर्घायु व आरोग्यता हेतु शास्त्रोक्त दान एवं सेवा:' : 'Protective Charities & Service:'}
             </div>
-            <ul style={{ paddingLeft: '18px', margin: 0, fontSize: '13px', color: '#334155', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <ul style={{ paddingLeft: '18px', margin: 0, fontSize: '13px', color: 'var(--text)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
               {suite.longevityProtection.protectiveCharitiesHi.map((c, idx) => (
                 <li key={idx}>{c}</li>
               ))}
@@ -2116,12 +2116,12 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <BookOpen size={20} color="#7e22ce" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'पूर्व जन्म संस्कार व प्रारब्ध ऋणानुबंध' : 'Past Life Karma & Samskaras'}
             </h2>
           </div>
 
-          <div style={{ background: '#faf5ff', border: '1px solid #e9d5ff', padding: '16px', borderRadius: '10px', marginBottom: '16px' }}>
+          <div style={{ background: 'var(--indigo-soft)', border: '1px solid #e9d5ff', padding: '16px', borderRadius: '10px', marginBottom: '16px' }}>
             <div style={{ fontSize: '12px', fontWeight: 700, color: '#6b21a8' }}>
               {isHi ? 'पूर्व जन्म का देश व परिवेश:' : 'Past Life Origin Realm:'}
             </div>
@@ -2136,11 +2136,11 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             </p>
           </div>
 
-          <div style={{ padding: '14px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-            <div style={{ fontWeight: 700, fontSize: '13px', color: '#0f172a', marginBottom: '4px' }}>
+          <div style={{ padding: '14px', background: 'var(--bg-subtle)', borderRadius: '8px', border: '1px solid var(--border)' }}>
+            <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text)', marginBottom: '4px' }}>
               {isHi ? 'इस जन्म का प्रमुख संचित कार्मिक ऋण:' : 'Key Sanchita Karmic Debt In Current Life:'}
             </div>
-            <p style={{ margin: 0, fontSize: '13px', color: '#334155' }}>
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--text)' }}>
               {isHi ? pastLifeReport.sanchitaKarmaDebtHi : pastLifeReport.sanchitaKarmaDebtEn}
             </p>
           </div>
@@ -2154,12 +2154,12 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
         <div className="oj-card" style={{ padding: '24px', borderRadius: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <Compass size={20} color="#0284c7" />
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '20px', color: 'var(--text)', fontWeight: 800 }}>
               {isHi ? 'आगामी जन्म व सद्गति प्रक्षेप' : 'Future Life & Rebirth Trajectory'}
             </h2>
           </div>
 
-          <div style={{ background: '#f0f9ff', border: '1px solid #bae6fd', padding: '16px', borderRadius: '10px', marginBottom: '16px' }}>
+          <div style={{ background: 'var(--accent-soft)', border: '1px solid #bae6fd', padding: '16px', borderRadius: '10px', marginBottom: '16px' }}>
             <div style={{ fontSize: '12px', fontWeight: 700, color: '#0369a1' }}>
               {isHi ? 'आत्मा की भावी गति (Future Rebirth Realm):' : 'Rebirth Realm:'}
             </div>
@@ -2174,11 +2174,11 @@ export const FortuneCalculatorsView: React.FC<FortuneCalculatorsViewProps> = ({
             </p>
           </div>
 
-          <div style={{ padding: '14px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-            <div style={{ fontWeight: 700, fontSize: '13px', color: '#0f172a', marginBottom: '4px' }}>
+          <div style={{ padding: '14px', background: 'var(--bg-subtle)', borderRadius: '8px', border: '1px solid var(--border)' }}>
+            <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text)', marginBottom: '4px' }}>
               {isHi ? 'मोक्ष समीपता व सद्गति साधना मार्गदर्शन:' : 'Moksha Alignment & Sadgati Guidance:'}
             </div>
-            <p style={{ margin: '0 0 4px 0', fontSize: '13px', color: '#334155' }}>
+            <p style={{ margin: '0 0 4px 0', fontSize: '13px', color: 'var(--text)' }}>
               {isHi ? futureLifeReport.spiritualEvolutionStageHi : futureLifeReport.spiritualEvolutionStageEn}
             </p>
             <p style={{ margin: 0, fontSize: '12px', color: '#047857', fontWeight: 600 }}>

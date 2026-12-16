@@ -45,6 +45,7 @@ const PremiumPredictiveSuiteView = lazyWithRetry(() => import('./components/pred
 const ProgenyMuhurtaView = lazyWithRetry(() => import('./components/onlinejyotish/ProgenyMuhurtaView').then(m => ({ default: m.ProgenyMuhurtaView })));
 const Enterprise22PredictorsView = lazyWithRetry(() => import('./components/predictions/Enterprise22PredictorsView').then(m => ({ default: m.Enterprise22PredictorsView })));
 const PremiumProSuite2View = lazyWithRetry(() => import('./components/onlinejyotish/PremiumProSuite2View').then(m => ({ default: m.PremiumProSuite2View })));
+const UnifiedProStudioView = lazyWithRetry(() => import('./components/onlinejyotish/UnifiedProStudioView').then(m => ({ default: m.UnifiedProStudioView })));
 const MedicalAstrologyView = lazyWithRetry(() => import('./components/onlinejyotish/MedicalAstrologyView').then(m => ({ default: m.MedicalAstrologyView })));
 const SynastryBTRView = lazyWithRetry(() => import('./components/onlinejyotish/SynastryBTRView').then(m => ({ default: m.SynastryBTRView })));
 const MuhurtaPrashnaView = lazyWithRetry(() => import('./components/onlinejyotish/MuhurtaPrashnaView').then(m => ({ default: m.MuhurtaPrashnaView })));
@@ -569,7 +570,7 @@ export function App({
       'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
       'dasha-transit-lab', 'muhurta-research-centre', 'matching-research-lab',
       'kundli-comparison', 'calculation-audit',
-      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise', 'premium-predictive', 'progeny-muhurta', 'pro-22-predictors', 'premium-pro-suite-2',
+      'eastern-prashna', 'bazi', 'ziwei', 'iching', 'flying-star', 'ashtamangala', 'pro-enterprise', 'premium-predictive', 'progeny-muhurta', 'pro-22-predictors', 'premium-pro-suite-2', 'pro-studio',
     ]);
     if (!validRenderedViews.has(target)) {
       target = 'home';
@@ -1028,6 +1029,18 @@ export function App({
 
             {currentView === 'premium-pro-suite-2' && (
               <PremiumProSuite2View
+                chart={chart}
+                profiles={profiles}
+                settings={settings}
+                onImportProfile={(input) => {
+                  setProfiles((prev) => [input, ...prev]);
+                  setActiveId(input.id);
+                }}
+              />
+            )}
+
+            {currentView === 'pro-studio' && (
+              <UnifiedProStudioView
                 chart={chart}
                 profiles={profiles}
                 settings={settings}
