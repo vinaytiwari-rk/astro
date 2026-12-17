@@ -61,6 +61,49 @@ export interface MuhurtaDayScanInput {
   evaluate: (chart: ChartData, utcMs: number) => MuhurtaCandidateEvaluation;
 }
 
+// Cross-consumer LRU: Finder, Calendar and Constraint Solver often inspect
+// the same place/date/instant. Reuse the astronomical ChartData, while always
+// running each consumer's own rule predicate against that immutable chart.
+const SHARED_CHART_CACHE_LIMIT = 1800;
+const sharedChartCache = new Map<string, ChartData>();
+
+function stableSettingsKey(settings: CalcSettings): string {
+  return Object.keys(settings).sort().map((key) => {
+    const value = settings[key as keyof CalcSettings];
+    return `${key}=${String(value)}`;
+  }).join(';');
+}
+
+function sharedChartKey(input: Pick<MuhurtaDayScanInput, 'latitude' | 'longitude' | 'timezone' | 'city'>, settings: CalcSettings, utcMs: number): string {
+  return [input.latitude, input.longitude, input.timezone, input.city ?? '', stableSettingsKey(settings), utcMs].join('|');
+}
+
+function getSharedChart(key: string, create: () => ChartData): ChartData {
+  const cached = sharedChartCache.get(key);
+  if (cached) {
+    // Refresh insertion order for LRU eviction.
+    sharedChartCache.delete(key);
+    sharedChartCache.set(key, cached);
+    return cached;
+  }
+  const chart = create();
+  sharedChartCache.set(key, chart);
+  if (sharedChartCache.size > SHARED_CHART_CACHE_LIMIT) {
+    const oldest = sharedChartCache.keys().next().value;
+    if (oldest !== undefined) sharedChartCache.delete(oldest);
+  }
+  return chart;
+}
+
+/** Clear shared candidate charts in tests or after an explicit settings reset. */
+export function clearMuhurtaCandidateChartCache(): void {
+  sharedChartCache.clear();
+}
+
+export function getMuhurtaCandidateChartCacheSize(): number {
+  return sharedChartCache.size;
+}
+
 function localClockAt(utcMs: number, offsetMinutes: number): string {
   return formatLocalTimeFromUtc(utcMs, offsetMinutes).slice(0, 5);
 }
@@ -87,7 +130,7 @@ function chartAt(
     longitude: input.longitude,
     utcOffsetMinutes: offsetMinutes,
   };
-  return calculateChart(birth, settings);
+  const key = sharedChartKey(input, settings, utcMs);\n  return getSharedChart(key, () => calculateChart(birth, settings));
 }
 
 /** Scan sunrise-to-sunset, retaining every contiguous eligible interval. */
@@ -98,7 +141,9 @@ export function scanLocalDayCandidateWindows(input: MuhurtaDayScanInput): Muhurt
 
   // Resolve the local date's UTC offset using a local-noon chart, avoiding the
   // host device timezone and UTC-date assumptions.
-  const noon = calculateChart({
+  const noonUtcMs = Date.parse(`${input.dateIso}T12:00:00Z`);
+  const noonKey = sharedChartKey(input, settings, noonUtcMs);
+  const noon = getSharedChart(noonKey, () => calculateChart({
     id: `muhurta-noon-${input.dateIso}`,
     name: 'Muhurta Day Anchor',
     date: input.dateIso,
@@ -107,7 +152,7 @@ export function scanLocalDayCandidateWindows(input: MuhurtaDayScanInput): Muhurt
     city: input.city ?? 'Selected location',
     latitude: input.latitude,
     longitude: input.longitude,
-  }, settings);
+  }, settings));
   const offsetMinutes = noon.input.utcOffsetMinutes ?? noon.offsetMinutesUsed;
   const [year, month, day] = input.dateIso.split('-').map(Number);
   const localNoonUtcMs = Date.UTC(year, month - 1, day, 12, 0, 0) - offsetMinutes * 60_000;
