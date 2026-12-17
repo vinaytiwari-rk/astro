@@ -1,6 +1,6 @@
 {
   "name": "av-astro-vibe",
-  "version": "2.24.4",
+  "version": "2.24.5",
   "description": "AV Astro Vibe — Professional Vedic Astrology & Planetary Ephemeris Portal",
   "scripts": {
     "dev": "vite",
@@ -11,12 +11,7 @@
     "cap:sync": "npm run build && npx cap sync android",
     "version:bump": "node scripts/bump-version.mjs"
   },
-  "keywords": [
-    "vedic-astrology",
-    "jyotish",
-    "kundali",
-    "ephemeris"
-  ],
+  "keywords": ["vedic-astrology", "jyotish", "kundali", "ephemeris"],
   "author": "",
   "license": "MIT",
   "type": "module",
