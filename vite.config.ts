@@ -22,7 +22,10 @@ export default defineConfig({
   test: {
     // Avoid spawning one worker per spec file on CI; bounded parallelism reduces
     // CPU contention for astronomy-heavy tests without weakening assertions.
-    maxWorkers: 4,
+    // Astronomy calculations are CPU-bound; serial file execution avoids
+    // competing heavy specs tripping Vitest's per-test timeout on CI.
+    fileParallelism: false,
+    maxWorkers: 1,
   },
   build: {
     rollupOptions: {
