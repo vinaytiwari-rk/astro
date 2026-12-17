@@ -19,6 +19,22 @@ export interface MuhurtaSourceReference {
  * exact Sanskrit words, edition/page, interpretation and regional tradition.
  */
 export const PURPOSE_SOURCE_REFERENCES: Partial<Record<MuhurtaPurpose, MuhurtaSourceReference[]>> = {
+  nishkramana: [{
+    title: 'Muhūrta Cintāmaṇi — Saṃskāra Prakaraṇa',
+    section: 'Chapter 5',
+    verse: '5.15',
+    url: 'https://karmasakha.com/texts/muhurta-chintamani',
+    status: 'needs-edition-check',
+    note: 'Materially conflicting witnesses: the university scan/VedicPupil give a combined cradle and fourth-month/travel-time reading; Astro-Fusion reports a distinct third-month Śukla-night reading attributed to a Joshi edition. Do not merge variants or apply hard filters until the selected print edition/recension is identified.',
+  }],
+  mundan: [{
+    title: 'Muhūrta Cintāmaṇi — Saṃskāra Prakaraṇa',
+    section: 'Chapter 5',
+    verse: '5.31–5.34',
+    url: 'https://karmasakha.com/texts/muhurta-chintamani',
+    status: 'needs-edition-check',
+    note: '5.31 gives year, tithi, Uttarāyaṇa, weekday, nakṣatra-class, Lagna/Navāṃśa and eighth-house conditions; 5.32 is a Tara/Chandra exception; 5.33–5.34 add maternal/eldest-child and ancillary grooming restrictions. The compressed Lagna compound and source edition require collation before implementation.',
+  }],
   pumsavana: [{
     title: 'Muhūrta Cintāmaṇi — Saṃskāra Prakaraṇa',
     section: 'Chapter 5',
