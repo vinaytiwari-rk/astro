@@ -158,6 +158,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
   const natalMoon = useMemo(() => chart.planets.find((p) => p.id === 'Moon'), [chart]);
 
   const muhurtaReport = useMemo(() => {
+    if (!isElectional) return null;
     return findAuspiciousMuhurtas({
       purpose: activePurpose,
       startDate,
@@ -170,84 +171,78 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
         natalMoonSignIndex: natalMoon?.signIndex,
       } : {}),
     });
-  }, [activePurpose, startDate, daysCount, chart.input, natalMoon, muhurtaMode]);
+  }, [isElectional, activePurpose, startDate, daysCount, chart.input, natalMoon, muhurtaMode]);
 
   const choghadiyaReport = useMemo(
-    () =>
-      computeDailyChoghadiyaAndGowri(
+    () => section === 'choghadiya' ? computeDailyChoghadiyaAndGowri(
         startDate,
         chart.input.latitude,
         chart.input.longitude,
         chart.offsetMinutesUsed
-      ),
-    [startDate, chart.input.latitude, chart.input.longitude, chart.offsetMinutesUsed]
+      ) : null,
+    [section, startDate, chart.input.latitude, chart.input.longitude, chart.offsetMinutesUsed]
   );
 
   const dailySpecials = useMemo(
-    () =>
-      computeDailySpecials({
+    () => section === 'do_ghati' ? computeDailySpecials({
         dateIso: startDate,
         latitude: chart.input.latitude,
         longitude: chart.input.longitude,
         timezone: chart.input.timezone,
         settings,
-      }),
-    [startDate, chart.input.latitude, chart.input.longitude, chart.input.timezone, settings]
+      }) : null,
+    [section, startDate, chart.input.latitude, chart.input.longitude, chart.input.timezone, settings]
   );
 
   const horaiAbhijit = useMemo(
-    () =>
-      computeShubhaHoraiAndAbhijit({
+    () => ['hora', 'abhijit', 'lagna'].includes(section) ? computeShubhaHoraiAndAbhijit({
         dateIso: startDate,
         latitude: chart.input.latitude,
         longitude: chart.input.longitude,
         timezone: chart.input.timezone,
         settings,
-      }),
-    [startDate, chart.input.latitude, chart.input.longitude, chart.input.timezone, settings]
+      }) : null,
+    [section, startDate, chart.input.latitude, chart.input.longitude, chart.input.timezone, settings]
   );
 
   const panchakaReport = useMemo(
-    () =>
-      computePanchakaRahitaReport({
+    () => section === 'panchaka_rahita' ? computePanchakaRahitaReport({
         dateIso: startDate,
         latitude: chart.input.latitude,
         longitude: chart.input.longitude,
         timezone: chart.input.timezone,
         settings,
-      }),
-    [startDate, chart.input.latitude, chart.input.longitude, chart.input.timezone, settings]
+      }) : null,
+    [section, startDate, chart.input.latitude, chart.input.longitude, chart.input.timezone, settings]
   );
 
   const jainReport = useMemo(
-    () =>
-      computeJainPachchakkhanReport({
+    () => section === 'jain_pachchakkhan' ? computeJainPachchakkhanReport({
         dateIso: startDate,
         latitude: chart.input.latitude,
         longitude: chart.input.longitude,
         timezone: chart.input.timezone,
         settings,
-      }),
-    [startDate, chart.input.latitude, chart.input.longitude, chart.input.timezone, settings]
+      }) : null,
+    [section, startDate, chart.input.latitude, chart.input.longitude, chart.input.timezone, settings]
   );
 
   const panchaPakshiReport = useMemo(
-    () =>
-      computePanchaPakshiDay(
+    () => section === 'pancha_pakshi' ? computePanchaPakshiDay(
         chart,
         startDate,
         '12:00:00',
         chart.input.latitude,
         chart.input.longitude,
         chart.offsetMinutesUsed
-      ),
-    [chart, startDate]
+      ) : null,
+    [section, chart, startDate]
   );
 
-  const nadiReport = useMemo(() => computeComprehensiveNadiReport(chart), [chart]);
-  const bcpReport = useMemo(() => computeBhriguChakraAndNadiAmsas(chart), [chart]);
-  const [selectedBcpAge, setSelectedBcpAge] = useState<number>(bcpReport.currentAge);
-  const activeBcpForecast = bcpReport.timeline120Years[selectedBcpAge] || bcpReport.currentYearForecast;
+  const nadiReport = useMemo(() => activeTab === 'nadi' ? computeComprehensiveNadiReport(chart) : null, [activeTab, chart]);
+  const bcpReport = useMemo(() => activeTab === 'nadi' ? computeBhriguChakraAndNadiAmsas(chart) : null, [activeTab, chart]);
+  const [selectedBcpAge, setSelectedBcpAge] = useState<number>(0);
+  const activeBcpForecast = bcpReport ? (bcpReport.timeline120Years[selectedBcpAge] || bcpReport.currentYearForecast) : null;
 
   const activeCardMeta = MUHURAT_CARDS.find((c) => c.id === section) ?? MUHURAT_CARDS[0];
 
