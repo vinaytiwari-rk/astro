@@ -364,3 +364,58 @@ The university scan commentary and some online transcriptions state sixth/eighth
 - Ārya Samāj explanatory source: https://elibrary.thearyasamaj.org/files/412#page=86
 
 No production arrays or calculation behavior were changed. Annaprāśana remains Unverified pending exact print-edition collation, class-member mapping, candidate-time Lagna/Navāṃśa implementation and regression cases.
+
+
+## Fifth source-to-code pass — Niṣkramaṇa and Cūḍākaraṇa (17 Dec 2026)
+
+### Niṣkramaṇa — verse 5.15: significant source/recension conflict
+
+The chapter witnesses do not agree on the operational reading of 5.15:
+- The university-hosted chapter scan and VedicPupil present a combined cradle/first-outing verse. Their commentary says Niṣkramaṇa in the fourth month at a travel-suitable time, or on the twelfth day; the same verse gives cradle-day rules.
+- Astro-Fusion presents a distinct Niṣkramaṇa text/reading: third month, Śukla-pakṣa night, clean transits; it further gives Anurādhā, Puṣya and Rohiṇī, bars Mūla and Āśleṣā, and lists tithi/Lagna/transit conditions. Its page attributes the reading to a Joshi edition, print p.300, OCR-corrected.
+- Nithin Palal's chapter transcription follows the combined cradle/fourth-month form.
+
+These are materially different rules, not cosmetic translation differences. Until the actual selected printed edition and its pagination are checked, the engine must not merge both readings into a single rule set or label either as universally definitive.
+
+**Current code comparison:** `PURPOSE_META.nishkramana` says third or fourth month, uses generic tithi/nakṣatra/weekday arrays and describes daytime Sun/Jupiter signs. This combines incompatible month readings while not representing either witness's full rule conditions. It is not source-verified.
+
+References:
+- University scan, PDF page 18: https://www.csu-guruvayoor.edu.in/studymaterial/jyothisha/MUHURTACHINTAMANI-5TH%20CHAPTER_s1.pdf
+- VedicPupil 5.15: https://vedicpupil.in/library/books/muhurta-chintamani/chapter-5/verse-15
+- Astro-Fusion 5.15: https://learning.astro-fusion.com/en/books/muhurta-chintamani/read?chapter=5&sloka=mc-5-15
+- Nithin Palal full chapter: https://nithinpalal.com/granthalaya/jyotisha/muhurta-cintamani/5
+
+### Cūḍākaraṇa / Caula — verse 5.31 (status: source-checked at e-text level; edition check pending)
+
+Karma Sakha's Sanskrit e-text and explanatory note for 5.31 state:
+- Tonsure from the third year, in an odd year.
+- Exclude Aṣṭamī, Dvādaśī (arka), Rikta, Pratipad and Ṣaṣṭhī, and Parvan days.
+- Uttarāyaṇa; exclude Caitra.
+- Weekdays: Wednesday, Monday, Friday and Thursday (Budha, Indu, Śukra, Ijya).
+- Lagna and its Navāṃśa should not be the sign of the birth nakṣatra or the 8th from it; the 8th house should be clean.
+- Nakṣatra classes: Mṛdu, Cara and Laghu; include Jyeṣṭhā (Śākra) but exclude Anurādhā (Maitra).
+- Malefics in 11th, 6th and 3rd.
+- The note says the compressed compound concerning Lagna admits alternative grammatical divisions; this must remain an interpretive uncertainty until checked against a named print edition.
+
+Related verses add essential context:
+- 5.32: a strong Moon in a trine, exaltation or benefic/friendly/own varga may rescue a bad Tara for shaving and related acts.
+- 5.33: do not perform the son's tonsure while the mother is menstruating or recently delivered; for the eldest child, Jyeṣṭha is avoided, and some authorities also avoid Mārgaśīrṣa.
+- 5.34: ancillary shaving/nail/tooth actions follow the tonsure's day/star rules but avoid Saturday, Tuesday, Sunday, the ninth day, twilight, Rikta, Parvan and night, with additional situational cautions. This verse concerns ancillary grooming actions and should not automatically be applied as the complete caula rule.
+
+**Current code comparison:** `PURPOSE_META.mundan` has favored tithis [2,3,5,7,10,11,13], which include 11 and 13 while omitting 12, and its avoided list [4,6,8,9,14,30] does not encode all 5.31 exclusions (notably Pratipad and Parvan). Its weekday list includes Monday/Wednesday/Thursday/Friday, matching the weekday set in 5.31 at a high level. Its nakṣatra array is not a demonstrated mapping of Mṛdu/Cara/Laghu plus Jyeṣṭhā minus Anurādhā. It does not represent the Lagna/Navāṃśa birth-star restrictions or clean eighth house. It adds Guru/Śukra combustion and Kharmas exclusions that are not established by 5.31 itself. The year and Uttarāyaṇa text is only partly reflected in prose and not demonstrated as a candidate-time filter.
+
+**Conclusion:** Cūḍākaraṇa is not implementation-verified. No array-only patch should be made before source adjudication and actual Lagna/Navāṃśa evaluation exist.
+
+### Cradle rite — verse 5.14 and 5.15 (purpose modelling note)
+
+Verse 5.14 gives a separate cradle-selection calculation based on counting from the Sun's nakṣatra in groups of 5, 5, 5, 5 and 7, with stated outcomes. Verse 5.15 also includes a cradle-day rule in the combined witness. This is not the same ritual as Niṣkramaṇa and should not be silently represented by the Niṣkramaṇa purpose. If the product offers a cradle ceremony, it needs its own purpose ID and source mapping.
+
+### Status update
+
+| Purpose | Evidence status | Outstanding work |
+|---|---|---|
+| Niṣkramaṇa | Conflicting source witnesses; Unverified | identify chosen edition/recension; implement one tradition profile with explicit provenance |
+| Cūḍākaraṇa | Source-checked at e-text level; not implementation-verified | print-edition collation; tithi/weekday/nakṣatra classes; Lagna/Navāṃśa and eighth-house test |
+| Cradle rite | Separate passage identified | decide whether supported as a distinct product purpose; source-map 5.14/5.15 |
+
+No production rule arrays or calculation behavior were changed. The Finder, Calendar and Constraint Solver still have separate, unreconciled rule paths and do not yet establish candidate-time certification. Engine status remains **NOT SHASTRICALLY CERTIFIED**.
