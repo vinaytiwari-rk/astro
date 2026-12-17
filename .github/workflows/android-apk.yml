@@ -55,7 +55,7 @@ jobs:
           AV_KEY_PASS: ${{ secrets.AV_KEY_PASS }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Prepare APK
         shell: bash

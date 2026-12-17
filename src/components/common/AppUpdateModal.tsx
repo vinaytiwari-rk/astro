@@ -401,12 +401,29 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                             ? isHi
                               ? 'इंस्टॉलेशन अनुमति आवश्यक है'
                               : 'Installation permission needed'
-                            : isHi
-                              ? 'अपडेट डाउनलोड या इंस्टॉल करने में समस्या आई। कृपया पुनः प्रयास करें।'
-                              : progress.message || 'Update could not be completed. Please retry.'}
+                            : progress.message?.includes('404')
+                              ? isHi
+                                ? `v${remote?.version || ''} APK अभी GitHub पर तैयार/अपलोड हो रहा है (HTTP 404)। कृपया १–२ मिनट बाद पुनः प्रयास करें।`
+                                : `v${remote?.version || ''} APK is still building or uploading on GitHub (HTTP 404). Please retry in 1–2 minutes.`
+                              : isHi
+                                ? 'अपडेट डाउनलोड या इंस्टॉल करने में समस्या आई। कृपया पुनः प्रयास करें।'
+                                : progress.message || 'Update could not be completed. Please retry.'}
                 </span>
                 {numericPercent !== null && <span>{numericPercent}%</span>}
               </div>
+
+              {progress.status === 'error' && remote?.releasePageUrl && (
+                <div style={{ marginTop: '8px', fontSize: '12px' }}>
+                  <a
+                    href={remote.releasePageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: '#b45309', fontWeight: 700, textDecoration: 'underline' }}
+                  >
+                    {isHi ? 'GitHub रिलीज़ पृष्ठ खोलें →' : 'Open GitHub Release Page →'}
+                  </a>
+                </div>
+              )}
 
               {isInProgress && (
                 <div
