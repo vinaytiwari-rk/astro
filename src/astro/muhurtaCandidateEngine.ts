@@ -62,7 +62,7 @@ export interface MuhurtaDayScanInput {
 }
 
 function localClockAt(utcMs: number, offsetMinutes: number): string {
-  return formatLocalTimeFromUtc(utcMs, offsetMinutes);
+  return formatLocalTimeFromUtc(utcMs, offsetMinutes).slice(0, 5);
 }
 
 function chartAt(
