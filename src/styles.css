@@ -17024,9 +17024,9 @@ body,
 
 /* Tier 1: Clean White / Frosted Brand, Active Native & Utilities Bar */
 .av-desktop-chrome.av-unified-shell {
-  position: sticky;
+  position: sticky !important;
   top: 0;
-  z-index: 350;
+  z-index: 500 !important;
   background: var(--bg-elevated, #ffffff);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 2px 14px rgba(15, 23, 42, 0.06);
@@ -17302,11 +17302,8 @@ body,
 
 @media (max-width: 1240px) {
   .av-primary-nav-inner {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .av-primary-nav-inner::-webkit-scrollbar {
-    display: none;
+    flex-wrap: wrap;
+    overflow: visible;
   }
   .av-cmd-search-pill span {
     display: none;
@@ -18413,7 +18410,7 @@ button:active .av-grad-icon-badge {
   overflow: hidden;
 }
 
-.app-shell > *:not(.av-cosmic-ambient-layer):not(.av-mobile-bottom-nav):not(.av-mobile-top-bar):not(.pro-drawer-backdrop):not(.pro-drawer):not(.modal-backdrop) {
+.app-shell > .av-pro-workspace-frame {
   position: relative;
   z-index: 1;
 }
