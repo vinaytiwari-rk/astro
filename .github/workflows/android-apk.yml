@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# Serialize APK release publishing; newer commits cancel older publishers.
+concurrency:
+  group: android-apk-release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -87,12 +92,8 @@ jobs:
 
           Includes the Actual Life Events Diary for Android and the latest application updates."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            # Explicitly remove the prior asset before uploading. This avoids
-            # GitHub returning 422 when an asset with the same name remains.
-            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fxq "av-astro-vibe.apk"; then
-              gh release delete-asset "$TAG" "av-astro-vibe.apk" --yes
-            fi
-            gh release upload "$TAG" av-astro-vibe.apk
+            # Replace the existing asset; workflow concurrency prevents upload races.
+            gh release upload "$TAG" av-astro-vibe.apk --clobber
           else
             gh release create "$TAG" av-astro-vibe.apk --title "AV Astro Vibe v${VERSION}" --notes "$NOTES" --latest
           fi
