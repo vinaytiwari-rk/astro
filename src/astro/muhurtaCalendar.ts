@@ -157,7 +157,7 @@ export function findAuspiciousMuhurtas(
 
         score = Math.max(15, Math.min(98, Math.round(score)));
         const stateKey = [
-          p.tithi.paksha, tNum, p.nakshatra.index, p.vara.index, p.yoga.name,
+          p.tithi.paksha, tNum, p.nakshatra.index, (['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(p.vara.name)), p.yoga.name,
           p.karana.name, taraGood, moonDist, score,
         ].join('|');
         return {
