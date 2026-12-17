@@ -1,6 +1,6 @@
 import { NAKSHATRAS } from './constants';
 import { calculateChart } from './calculator';
-import { scanLocalDayCandidateWindows } from './muhurtaCandidateEngine';
+import { scanLocalDayCandidateWindows, type MuhurtaCandidateEvaluation } from './muhurtaCandidateEngine';
 import { buildMuhurtaRuleContext } from './muhurtaRuleEvaluator';
 import { DEFAULT_SETTINGS } from '../data/cities';
 import type { ChartData } from './types';
@@ -976,6 +976,109 @@ export const ABUJHA_UNIVERSAL_MUHURTAS = [
   { nameEn: 'Devutthana Ekadashi', nameHi: 'देवउठनी एकादशी', tithiEn: 'Kartika Shukla 11', bestForEn: 'End of Chaturmas — Restarting Vivah & Sacred Ceremonies', bestForHi: 'चातुर्मास समाप्ति — विवाह व मांगलिक कार्य पुनरारंभ' },
 ];
 
+
+/** Shared purpose evaluator used by both single-purpose and batch scans. */
+function evaluatePurposeCandidate(
+  candidate: ChartData,
+  query: MuhurtaQuery,
+  meta: PurposeDef,
+  candidateTimeUtcMs: number,
+): MuhurtaCandidateEvaluation {
+        const ruleContext = buildMuhurtaRuleContext(candidate, query.purpose, candidateTimeUtcMs);
+        const cp = candidate.panchang;
+        const candidateSun = candidate.planets.find((planet) => planet.id === 'Sun');
+        const candidateJupiter = candidate.planets.find((planet) => planet.id === 'Jupiter');
+        const candidateVenus = candidate.planets.find((planet) => planet.id === 'Venus');
+        const candidateMercury = candidate.planets.find((planet) => planet.id === 'Mercury');
+        const candidateMoon = candidate.planets.find((planet) => planet.id === 'Moon');
+        let candidateScore = 52;
+        const reasons: string[] = [];
+        const cautions: string[] = [];
+        const candidateTithi = cp.tithi.number;
+        const candidateTithiOfPaksha = ((candidateTithi - 1) % 15) + 1;
+        const candidateAmavasya = candidateTithi === 30 ||
+          (cp.tithi.paksha === 'Krishna' && candidateTithiOfPaksha === 15);
+        const avoidedTithi = meta.avoidTithis.includes(candidateTithi) ||
+          (!candidateAmavasya && meta.avoidTithis.includes(candidateTithiOfPaksha)) ||
+          (candidateAmavasya && meta.avoidTithis.includes(30));
+        if (avoidedTithi) { candidateScore -= 28; cautions.push(`Avoided tithi: ${cp.tithi.name}`); }
+        else if (meta.favTithis.includes(candidateTithi) ||
+          (!candidateAmavasya && meta.favTithis.includes(candidateTithiOfPaksha))) {
+          candidateScore += 18; reasons.push(`Favorable tithi: ${cp.tithi.name}`);
+        }
+
+        const candidateNak = cp.nakshatra.index;
+        if (meta.favNakshatras.includes(candidateNak)) {
+          candidateScore += 18; reasons.push(`Favorable nakshatra: ${cp.nakshatra.name}`);
+        } else if ([0, 18, 8].includes(candidateNak) && query.purpose !== 'antyeshti') {
+          candidateScore -= 18; cautions.push(`Gandanta/Kevala nakshatra: ${cp.nakshatra.name}`);
+        }
+
+        const candidateVara = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(cp.vara.name);
+        if (meta.favVaras.includes(candidateVara)) candidateScore += 12;
+        else candidateScore -= 8;
+
+        const candidateSunSign = candidateSun?.signIndex ?? 0;
+        const candidateKharmas = candidateSunSign === 8 || candidateSunSign === 11;
+        if (meta.avoidKharmas && candidateKharmas) {
+          candidateScore -= 22; cautions.push('Kharmas active');
+        }
+        if (meta.preferUttarayana) {
+          if ([9, 10, 11, 0, 1, 2].includes(candidateSunSign)) candidateScore += 8;
+          else candidateScore -= 14;
+        }
+
+        const guruCombust = !!candidateJupiter?.isCombust;
+        const shukraCombust = !!candidateVenus?.isCombust;
+        if (meta.avoidGuruShukraAst) {
+          if (guruCombust) { candidateScore -= 22; cautions.push('Guru Ast'); }
+          if (shukraCombust) { candidateScore -= 20; cautions.push('Shukra Ast'); }
+        }
+        const budhVakri = !!candidateMercury?.isRetrograde;
+        const budhCombust = !!candidateMercury?.isCombust;
+        if (meta.avoidBudhVakriAst) {
+          if (budhVakri) { candidateScore -= 18; cautions.push('Budh Vakri'); }
+          else if (budhCombust) { candidateScore -= 12; cautions.push('Budh Ast'); }
+          else candidateScore += 6;
+        }
+
+        const vishti = cp.karana.name.toLowerCase().includes('vishti');
+        if (vishti) { candidateScore -= 22; cautions.push('Vishti (Bhadra)'); }
+        const badYoga = ['Vyatipata', 'Vaidhriti', 'Parigha', 'Atiganda', 'Ganda', 'Shoola', 'Vyaghata'].includes(cp.yoga.name);
+        if (badYoga) { candidateScore -= 14; cautions.push(`Avoidable yoga: ${cp.yoga.name}`); }
+
+        if (query.natalMoonNakshatraIndex !== undefined) {
+          const tara = ((candidateNak - query.natalMoonNakshatraIndex + 27) % 27) % 9;
+          if ([1, 3, 5, 7, 8].includes(tara)) candidateScore += 12;
+          else if ([2, 4, 6].includes(tara)) candidateScore -= 14;
+        }
+        if (query.natalMoonSignIndex !== undefined && candidateMoon) {
+          const chandra = ((candidateMoon.signIndex - query.natalMoonSignIndex + 12) % 12) + 1;
+          if ([6, 8, 12].includes(chandra)) candidateScore -= 14;
+          else candidateScore += 8;
+        }
+
+        candidateScore = Math.max(10, Math.min(100, candidateScore));
+        const hardExcluded = avoidedTithi ||
+          (!!meta.avoidKharmas && candidateKharmas) ||
+          (!!meta.avoidGuruShukraAst && (guruCombust || shukraCombust)) ||
+          vishti || badYoga;
+        const stateKey = [
+          candidateTithi, cp.tithi.paksha, candidateNak, candidateVara, cp.yoga.name,
+          ruleContext.values.lagnaSignIndex, ruleContext.values.d9LagnaSignIndex,
+          ...candidate.shadbala.map((row) => `${row.planet}:${row.ratio.toFixed(2)}`),
+          cp.karana.name, candidateSunSign, guruCombust, shukraCombust, budhVakri,
+          budhCombust, candidateScore,
+        ].join('|');
+        return {
+          eligible: !hardExcluded && candidateScore >= 45,
+          score: candidateScore,
+          reasons,
+          cautions,
+          stateKey,
+        };
+}
+
 export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
   const meta = PURPOSE_META[query.purpose] || PURPOSE_META.business;
   const daysToScan = Math.min(90, Math.max(7, query.daysToScan ?? 30));
@@ -1217,101 +1320,7 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
       settings: tempChart.settings,
       sampleStepMinutes: 30,
       boundaryPrecisionMinutes: 1,
-      evaluate: (candidate, candidateTimeUtcMs) => {
-        const ruleContext = buildMuhurtaRuleContext(candidate, query.purpose, candidateTimeUtcMs);
-        const cp = candidate.panchang;
-        const candidateSun = candidate.planets.find((planet) => planet.id === 'Sun');
-        const candidateJupiter = candidate.planets.find((planet) => planet.id === 'Jupiter');
-        const candidateVenus = candidate.planets.find((planet) => planet.id === 'Venus');
-        const candidateMercury = candidate.planets.find((planet) => planet.id === 'Mercury');
-        const candidateMoon = candidate.planets.find((planet) => planet.id === 'Moon');
-        let candidateScore = 52;
-        const reasons: string[] = [];
-        const cautions: string[] = [];
-        const candidateTithi = cp.tithi.number;
-        const candidateTithiOfPaksha = ((candidateTithi - 1) % 15) + 1;
-        const candidateAmavasya = candidateTithi === 30 ||
-          (cp.tithi.paksha === 'Krishna' && candidateTithiOfPaksha === 15);
-        const avoidedTithi = meta.avoidTithis.includes(candidateTithi) ||
-          (!candidateAmavasya && meta.avoidTithis.includes(candidateTithiOfPaksha)) ||
-          (candidateAmavasya && meta.avoidTithis.includes(30));
-        if (avoidedTithi) { candidateScore -= 28; cautions.push(`Avoided tithi: ${cp.tithi.name}`); }
-        else if (meta.favTithis.includes(candidateTithi) ||
-          (!candidateAmavasya && meta.favTithis.includes(candidateTithiOfPaksha))) {
-          candidateScore += 18; reasons.push(`Favorable tithi: ${cp.tithi.name}`);
-        }
-
-        const candidateNak = cp.nakshatra.index;
-        if (meta.favNakshatras.includes(candidateNak)) {
-          candidateScore += 18; reasons.push(`Favorable nakshatra: ${cp.nakshatra.name}`);
-        } else if ([0, 18, 8].includes(candidateNak) && query.purpose !== 'antyeshti') {
-          candidateScore -= 18; cautions.push(`Gandanta/Kevala nakshatra: ${cp.nakshatra.name}`);
-        }
-
-        const candidateVara = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(cp.vara.name);
-        if (meta.favVaras.includes(candidateVara)) candidateScore += 12;
-        else candidateScore -= 8;
-
-        const candidateSunSign = candidateSun?.signIndex ?? 0;
-        const candidateKharmas = candidateSunSign === 8 || candidateSunSign === 11;
-        if (meta.avoidKharmas && candidateKharmas) {
-          candidateScore -= 22; cautions.push('Kharmas active');
-        }
-        if (meta.preferUttarayana) {
-          if ([9, 10, 11, 0, 1, 2].includes(candidateSunSign)) candidateScore += 8;
-          else candidateScore -= 14;
-        }
-
-        const guruCombust = !!candidateJupiter?.isCombust;
-        const shukraCombust = !!candidateVenus?.isCombust;
-        if (meta.avoidGuruShukraAst) {
-          if (guruCombust) { candidateScore -= 22; cautions.push('Guru Ast'); }
-          if (shukraCombust) { candidateScore -= 20; cautions.push('Shukra Ast'); }
-        }
-        const budhVakri = !!candidateMercury?.isRetrograde;
-        const budhCombust = !!candidateMercury?.isCombust;
-        if (meta.avoidBudhVakriAst) {
-          if (budhVakri) { candidateScore -= 18; cautions.push('Budh Vakri'); }
-          else if (budhCombust) { candidateScore -= 12; cautions.push('Budh Ast'); }
-          else candidateScore += 6;
-        }
-
-        const vishti = cp.karana.name.toLowerCase().includes('vishti');
-        if (vishti) { candidateScore -= 22; cautions.push('Vishti (Bhadra)'); }
-        const badYoga = ['Vyatipata', 'Vaidhriti', 'Parigha', 'Atiganda', 'Ganda', 'Shoola', 'Vyaghata'].includes(cp.yoga.name);
-        if (badYoga) { candidateScore -= 14; cautions.push(`Avoidable yoga: ${cp.yoga.name}`); }
-
-        if (query.natalMoonNakshatraIndex !== undefined) {
-          const tara = ((candidateNak - query.natalMoonNakshatraIndex + 27) % 27) % 9;
-          if ([1, 3, 5, 7, 8].includes(tara)) candidateScore += 12;
-          else if ([2, 4, 6].includes(tara)) candidateScore -= 14;
-        }
-        if (query.natalMoonSignIndex !== undefined && candidateMoon) {
-          const chandra = ((candidateMoon.signIndex - query.natalMoonSignIndex + 12) % 12) + 1;
-          if ([6, 8, 12].includes(chandra)) candidateScore -= 14;
-          else candidateScore += 8;
-        }
-
-        candidateScore = Math.max(10, Math.min(100, candidateScore));
-        const hardExcluded = avoidedTithi ||
-          (!!meta.avoidKharmas && candidateKharmas) ||
-          (!!meta.avoidGuruShukraAst && (guruCombust || shukraCombust)) ||
-          vishti || badYoga;
-        const stateKey = [
-          candidateTithi, cp.tithi.paksha, candidateNak, candidateVara, cp.yoga.name,
-          ruleContext.values.lagnaSignIndex, ruleContext.values.d9LagnaSignIndex,
-          ...candidate.shadbala.map((row) => `${row.planet}:${row.ratio.toFixed(2)}`),
-          cp.karana.name, candidateSunSign, guruCombust, shukraCombust, budhVakri,
-          budhCombust, candidateScore,
-        ].join('|');
-        return {
-          eligible: !hardExcluded && candidateScore >= 45,
-          score: candidateScore,
-          reasons,
-          cautions,
-          stateKey,
-        };
-      },
+      evaluate: (candidate, candidateTimeUtcMs) => evaluatePurposeCandidate(candidate, query, meta, candidateTimeUtcMs),
     });
 
     for (const window of candidateScan.windows) {
