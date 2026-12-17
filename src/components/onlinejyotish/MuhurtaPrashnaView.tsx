@@ -1052,17 +1052,17 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                 <strong style={{ fontSize: '15px', color: 'var(--text)' }}>
-                  {isHi ? activeBcpForecast.houseTitleHi : activeBcpForecast.houseTitleEn} · {isHi ? activeBcpForecast.themeHi : activeBcpForecast.themeEn}
+                  {isHi ? activeBcpForecast?.houseTitleHi : activeBcpForecast?.houseTitleEn} · {isHi ? activeBcpForecast?.themeHi : activeBcpForecast?.themeEn}
                 </strong>
                 <span style={{ fontSize: '12px', fontWeight: 700, color: '#059669' }}>
-                  {activeBcpForecast.favorableIndex}% {isHi ? 'अनुकूल' : 'Favorable'}
+                  {activeBcpForecast?.favorableIndex}% {isHi ? 'अनुकूल' : 'Favorable'}
                 </span>
               </div>
               <p style={{ margin: '0 0 8px', fontSize: '13px', lineHeight: 1.6, color: 'var(--text)' }}>
-                {isHi ? activeBcpForecast.predictionHi : activeBcpForecast.predictionEn}
+                {isHi ? activeBcpForecast?.predictionHi : activeBcpForecast?.predictionEn}
               </p>
               <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                {isHi ? activeBcpForecast.bhriguPrincipleHi : activeBcpForecast.bhriguPrincipleEn}
+                {isHi ? activeBcpForecast?.bhriguPrincipleHi : activeBcpForecast?.bhriguPrincipleEn}
               </div>
             </div>
           </div>
