@@ -1,6 +1,6 @@
 import { NAKSHATRAS } from './constants';
 import { calculateChart } from './calculator';
-import { scanLocalDayCandidateWindows, type MuhurtaCandidateEvaluation } from './muhurtaCandidateEngine';
+import { scanLocalDayCandidateWindows, scanLocalDayCandidateWindowsBatch, type MuhurtaCandidateEvaluation, type MuhurtaDayScan } from './muhurtaCandidateEngine';
 import { buildMuhurtaRuleContext } from './muhurtaRuleEvaluator';
 import { DEFAULT_SETTINGS } from '../data/cities';
 import type { ChartData } from './types';
@@ -1077,6 +1077,61 @@ function evaluatePurposeCandidate(
           cautions,
           stateKey,
         };
+}
+
+
+export interface MuhurtaPurposeBatchReport {
+  purpose: MuhurtaPurpose;
+  purposeLabelEn: string;
+  purposeLabelHi: string;
+  startDate: string;
+  endDate: string;
+  scannedDays: number;
+  days: Record<string, MuhurtaDayScan>;
+}
+
+/**
+ * Evaluate all requested purpose-specific candidate windows over one shared
+ * chart timeline per local date. This is the interval-level batch API; the
+ * legacy day-level summary remains available through findAuspiciousMuhurtas.
+ */
+export function findAuspiciousMuhurtaCandidatesBatch(
+  query: Omit<MuhurtaQuery, 'purpose'> & { purposes?: MuhurtaPurpose[] },
+): Record<MuhurtaPurpose, MuhurtaPurposeBatchReport> {
+  const purposes = query.purposes?.length ? [...new Set(query.purposes)] : Object.keys(PURPOSE_META) as MuhurtaPurpose[];
+  const daysToScan = Math.min(90, Math.max(1, query.daysToScan ?? 30));
+  const startD = new Date(query.startDate);
+  const reports = Object.fromEntries(purposes.map((purpose) => {
+    const meta = PURPOSE_META[purpose];
+    return [purpose, {
+      purpose, purposeLabelEn: meta.labelEn, purposeLabelHi: meta.labelHi,
+      startDate: query.startDate,
+      endDate: new Date(startD.getTime() + (daysToScan - 1) * 86_400_000).toISOString().slice(0, 10),
+      scannedDays: daysToScan, days: {},
+    }];
+  })) as Record<MuhurtaPurpose, MuhurtaPurposeBatchReport>;
+
+  for (let dayIndex = 0; dayIndex < daysToScan; dayIndex++) {
+    const dateIso = new Date(startD.getTime() + dayIndex * 86_400_000).toISOString().slice(0, 10);
+    const scans = scanLocalDayCandidateWindowsBatch({
+      dateIso,
+      latitude: query.latitude,
+      longitude: query.longitude,
+      timezone: query.timezone,
+      city: 'Muhurta Location',
+      settings: DEFAULT_SETTINGS,
+      sampleStepMinutes: 30,
+      boundaryPrecisionMinutes: 1,
+      purposes: purposes.map((purpose) => ({
+        id: purpose,
+        evaluate: (chart, utcMs) => evaluatePurposeCandidate(
+          chart, { ...query, purpose }, PURPOSE_META[purpose], utcMs,
+        ),
+      })),
+    });
+    for (const purpose of purposes) reports[purpose].days[dateIso] = scans[purpose];
+  }
+  return reports;
 }
 
 export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
