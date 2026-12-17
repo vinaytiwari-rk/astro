@@ -50,3 +50,64 @@ Status: initial source audit; not a blanket certification of every rule in the e
 - **General / Common Muhurta:** location/date Panchanga rules only; no natal birth chart.
 - **Personal / Janma Kundli Muhurta:** adds explicitly identified person's natal Moon-based Tarabala and Chandrabala. Current implementation is a partial personal filter, not a fully chart-specific muhurta.
 - **Antyeshti / Post-death Ritual Guidance:** not a future muhurta for a living person; separate workflow after an actual death.
+
+
+## Mandatory certification gate (effective immediately)
+
+**Overall status: NOT SHASTRICALLY CERTIFIED.** This status must remain visible in developer documentation and must not be replaced by a positive certification label until every applicable gate below passes.
+
+A purpose may be marked **Shastra-verified** only when all of the following evidence is recorded for that purpose:
+
+1. **Rule-by-rule source concordance**
+   - Every implemented positive rule, exclusion, exception, priority and override is listed separately.
+   - Each rule links to a traceable primary-text passage: text name, chapter/prakarana, verse, edition/publication, page or folio, Sanskrit text, translation and interpretive note.
+   - If editions or traditions disagree, record the variants and the selected tradition; do not silently merge them.
+   - A source citation is not proof that an implementation array was transcribed correctly. Each code rule must map to its own evidence row.
+   - Rules without adequate evidence remain explicitly **unverified** and must not create hard exclusions or claims of Shastric approval.
+
+2. **Actual candidate-time Panchanga and Lagna**
+   - Evaluate the entire candidate interval at transition-aware time points, not one midday chart for the date.
+   - Calculate local sunrise/sunset for the selected coordinates and timezone.
+   - Recalculate the actual Lagna and relevant houses/planetary strengths at each candidate time.
+   - Resolve tithi, nakshatra, yoga and karana at the candidate instant, including exact ingress/egress boundaries and boundary precision.
+   - Evaluate weekday, month/season, prohibited periods, tara/chandra bala (Personal mode only), and every purpose-specific rule only where its cited source requires it.
+   - Split or reject a window when a required condition changes during the interval. Do not label an entire interval auspicious based only on its start, end or noon sample.
+
+3. **Independent reference corpus**
+   - Store reference cases with date, latitude/longitude, timezone, sunrise/sunset, calculation convention/ayanamsha, source Panchang name/edition/region, and the reference transition times.
+   - Compare computed tithi, nakshatra, yoga, karana, Lagna and relevant intervals against the recorded references with declared tolerances.
+   - Include boundary cases, different latitudes, daylight/timezone edge cases, and cases where a transition occurs inside a proposed window.
+   - Explain disagreements between Panchangs or calculation conventions; do not hide them by widening tolerances.
+
+4. **Automated regression and release gate**
+   - Each evidence row must have a corresponding unit/integration test where computationally testable.
+   - Tests must prove both positive and negative cases, including exact boundary behavior.
+   - The Muhurta Finder and Calendar must use the same validated rule engine or pass parity tests.
+   - CI must fail if a purpose is labelled verified while it has unresolved source rows, missing candidate-time checks, or missing reference cases.
+
+## Purpose-by-purpose audit order
+
+Audit each selectable purpose independently. Do not infer one purpose's rules from another purpose or from a generic "good Panchanga" list.
+
+Initial queue from the current source registry:
+
+- Pumsavana — source lead: Muhurta Cintamani 5.10; verify the exact edition and every implemented condition.
+- Jatakarma — source lead: Muhurta Cintamani 5.11; verify the exact edition and every implemented condition.
+- Annaprashana — exact verse/edition remains to be established; no Shastra-verified label until then.
+- Vidyarambha — source lead: Muhurta Cintamani 5.37; verify the exact edition and every implemented condition.
+- Upanayana — source lead: Muhurta Cintamani 5.39–5.40; record historical/contextual prescriptions without encoding discriminatory eligibility.
+- Marriage — source lead: Muhurta Cintamani 6.94 supports assessment of relevant strengths, but is not by itself a complete date-selection rule set.
+- Vadhu Pravesh — exact verse and textual variant remain unresolved; no Shastra-verified label until checked against a selected edition.
+- Vastu and other selectable activities — add only after identifying the exact purpose metadata and source passages; do not treat this initial queue as exhaustive.
+
+For each purpose, publish a compact audit record with these fields: purpose ID; source/edition; verse; Sanskrit; translation; rule statement; code location; calculation convention; candidate-time behavior; reference cases; tests; unresolved variants; reviewer; status.
+
+## Status vocabulary
+
+- **Unverified:** source or implementation mapping incomplete.
+- **Source-checked:** passage inspected, but implementation and/or astronomical tests incomplete.
+- **Calculation-verified:** implementation passes reference calculations, but full purpose-specific Shastra audit is incomplete.
+- **Purpose-verified:** all source, candidate-time, reference-corpus and regression gates pass for that purpose.
+- **Engine-certified:** every selectable purpose is Purpose-verified and Finder/Calendar parity passes.
+
+The current engine remains **Unverified / partially source-checked**. Do not describe all AV Astro Muhurta results as fully Shastrically certified.
