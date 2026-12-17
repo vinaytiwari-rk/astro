@@ -438,7 +438,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                   </span>
                 </h2>
                 <span className="av-drik-pill-note">
-                  {isHi ? 'ताराबल · चंद्रबल · भद्रा व पंचक शोधन सहित' : 'Filtered by Tarabala, Chandrabala & Classical Shuddhi'}
+                  {muhurtaMode === 'personal' ? (isHi ? 'व्यक्तिगत ताराबल · चंद्रबल + पंचांग शुद्धि' : 'Personal Tarabala · Chandrabala + Panchang checks') : (isHi ? 'सामान्य पंचांग शुद्धि — जन्म-कुंडली शामिल नहीं' : 'General Panchang Shuddhi — no birth chart used')}
                 </span>
               </div>
 
