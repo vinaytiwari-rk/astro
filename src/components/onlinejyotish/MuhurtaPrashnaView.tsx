@@ -436,7 +436,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
           {/* ========================================================== */}
           {/* ELECTIONAL DATES (Core 4 + All 43 Sphere & Sanskara Dates) */}
           {/* ========================================================== */}
-          {isElectional && (
+          {isElectional && searchRequested && muhurtaReport && (
             <section className="av-drik-panel">
               <div className="av-drik-panel-head">
                 <h2>
