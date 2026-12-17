@@ -1,3 +1,3 @@
-export const APP_VERSION = '2.24.4';
-export const APP_BUILD_CODE = 66;
+export const APP_VERSION = '2.24.5';
+export const APP_BUILD_CODE = 67;
 export const APP_MANIFEST_URL = 'https://astrovibeav.vercel.app/app-version.json';
