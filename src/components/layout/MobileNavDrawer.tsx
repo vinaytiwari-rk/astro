@@ -27,6 +27,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { formatDateDmy } from '../../astro/time';
+import { APP_BUILD_CODE, APP_VERSION } from '../../version';
 import type { BirthInput, CalcSettings, ChartStyle } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LANGUAGE_LABELS, type AppLanguage, trNav } from '../../i18n/translations';
@@ -201,7 +202,11 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         { view: 'marriage-matching', sub: 'ashtakoota', labelEn: 'Kundali Milan & Vivaha Muhurta', labelHi: 'कुण्डली मिलान व विवाह मुहूर्त (३६ गुण)', icon: <Heart size={15} /> },
         { view: 'daily-panchanga', labelEn: 'Daily Panchang & Hora Table', labelHi: 'दैनिक पंचांग व होरा', icon: <Calendar size={15} /> },
         { view: 'choghadiya', labelEn: 'Choghadiya & Shubh Muhurta', labelHi: 'चौघड़िया मुहूर्त', icon: <Clock size={15} /> },
-        { view: 'muhurta', labelEn: 'Muhurta & Nadi Shastra', labelHi: 'शुभ मुहूर्त व नाड़ी शास्त्र', icon: <Clock size={15} /> },
+        { view: 'muhurta', sub: 'sanskaras', labelEn: '16 Sanskaras & 8 Spheres (43+)', labelHi: '१६ संस्कार व सभी ४३ मुहूर्त', icon: <Sparkles size={15} />, badge: '43+' },
+        { view: 'muhurta', sub: 'politics', labelEn: 'Politics, Elections & Oath Muhurat', labelHi: 'राजनीति, चुनाव व शपथ ग्रहण', icon: <Clock size={15} /> },
+        { view: 'muhurta', sub: 'media', labelEn: 'Cinema, Film & App Launch Muhurat', labelHi: 'फिल्म मुहूर्त, ऐप व मीडिया लॉन्च', icon: <Clock size={15} /> },
+        { view: 'muhurta', sub: 'agriculture', labelEn: 'Agriculture, Health & Surgery', labelHi: 'कृषि, स्वास्थ्य व शल्य मुहूर्त', icon: <Clock size={15} /> },
+        { view: 'muhurta', labelEn: 'Drik Muhurta Hub & Nadi Shastra', labelHi: 'दृक् मुहूर्त केंद्र व नाड़ी शास्त्र', icon: <Clock size={15} /> },
         { view: 'rashifal', labelEn: 'Daily & Weekly Rashifal Feed', labelHi: 'दैनिक व साप्ताहिक राशिफल', icon: <Star size={15} /> },
         { view: 'festivals', labelEn: 'Hindu Festival Calendar 2026-2027', labelHi: 'हिंदू पर्व एवं व्रत कैलेंडर', icon: <Calendar size={15} /> },
         { view: 'baby-names', labelEn: 'Newborn Baby Names & Nakshatra', labelHi: 'शिशु नामकरण व नामाक्षर', icon: <Star size={15} /> },
@@ -579,6 +584,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                 <span>{isHi ? 'बग रिपोर्ट भेजें' : 'Report a Bug'}</span>
               </button>
             )}
+            <div style={{ textAlign: 'center', fontSize: '11px', color: '#7c5c42', fontWeight: 600, paddingTop: '4px' }}>
+              AV Astro Vibe v{APP_VERSION} · Build {APP_BUILD_CODE}
+            </div>
           </div>
         </div>
       </div>

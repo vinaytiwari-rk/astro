@@ -128,6 +128,10 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
         return isHi ? 'कुंडली मिलान' : 'Kundli Milan';
       case 'daily-panchanga':
         return isHi ? 'दैनिक पंचांग' : 'Daily Panchang';
+      case 'muhurta':
+        return isHi ? 'मुहूर्त व १६ संस्कार' : 'Muhurat & 16 Sanskaras';
+      case 'nadi':
+        return isHi ? 'भृगु नाड़ी व मुहूर्त' : 'Nadi & Muhurat';
       case 'workstation':
         return isHi ? 'ज्योतिष ओरेकल' : 'Workstation & Oracle';
       case 'calculations':

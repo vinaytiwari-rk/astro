@@ -223,8 +223,8 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
     {
       id: 'muhurta',
       view: 'muhurta',
-      sub: 'vivah',
-      label: isHi ? 'मुहूर्त (12)' : 'Muhurat (12)',
+      sub: 'sanskaras',
+      label: isHi ? 'मुहूर्त (४३+)' : 'Muhurat (43+)',
       icon: <CartoonAstroIcon name="dhol_shehnai" size={40} />,
       gradient: '#fff7ed',
       glow: 'rgba(234, 88, 12, 0.16)',
