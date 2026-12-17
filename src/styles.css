@@ -18134,4 +18134,150 @@ button:hover .av-cartoon-svg {
   font-weight: 600;
 }
 
+.av-drik-cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.av-drik-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid #e7d3be;
+  background: #fffaf2;
+  color: #4b2e19;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.av-drik-cat-pill:hover {
+  border-color: #d9530f;
+  background: #fff3e6;
+}
+
+.av-drik-cat-pill.is-active {
+  background: linear-gradient(135deg, #d9530f, #b45309);
+  border-color: #b45309;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(217, 83, 15, 0.25);
+}
+
+.av-drik-purpose-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.av-drik-purpose-btn {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid #ebd7c3;
+  background: #fff;
+  color: #3f2817;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.av-drik-purpose-btn:hover {
+  border-color: #d9530f;
+  color: #b45309;
+}
+
+.av-drik-purpose-btn.is-active {
+  background: #991b1b;
+  border-color: #991b1b;
+  color: #fff;
+}
+
+.av-drik-rule-banner {
+  background: #fffaf0;
+  border: 1px solid #f2d5ad;
+  border-left: 4px solid #d9530f;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #422918;
+}
+
+.av-drik-rule-item strong {
+  color: #991b1b;
+}
+
+.av-drik-rule-note {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px dashed #e6c69c;
+  color: #6b462b;
+  font-style: italic;
+}
+
+.av-drik-slot-caution {
+  margin: 6px 0 0;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.av-drik-abujha-wrap {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fcf6ec;
+  border: 1px solid #ebd2b2;
+}
+
+.av-drik-abujha-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #991b1b;
+  margin-bottom: 10px;
+}
+
+.av-drik-abujha-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.av-drik-abujha-chip {
+  background: #fff;
+  border: 1px solid #eed9bf;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  color: #513621;
+}
+
+.av-drik-abujha-chip strong {
+  color: #b45309;
+  font-size: 12.5px;
+}
+
+.av-drik-abujha-chip small {
+  color: #7c5c42;
+  font-weight: 600;
+}
+
+
 

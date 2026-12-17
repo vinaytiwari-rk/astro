@@ -25,7 +25,12 @@ export type CartoonIconName =
   | 'gemstones'
   | 'btr'
   | 'palmistry'
-  | 'calendars';
+  | 'calendars'
+  | 'election_badge'
+  | 'cinema_clap'
+  | 'agriculture_crop'
+  | 'health_ayurveda'
+  | 'media_broadcast';
 
 interface CartoonAstroIconProps {
   name: CartoonIconName;
@@ -351,6 +356,59 @@ export const CartoonAstroIcon: React.FC<CartoonAstroIconProps> = ({
           <circle cx="32" cy="32" r="29" fill="#FFF7ED" stroke="#F97316" strokeWidth="2" />
           <path d="M21 36 V22 C21 20 24 20 24 22 V31 M25 31 V18 C25 16 28 16 28 18 V30 M29 30 V16 C29 14 33 14 33 16 V30 M34 31 V19 C34 17 37 17 37 19 V33 M38 35 L43 29 C45 28 47 30 45 32 L39 42 C37 47 33 49 28 49 C23 49 21 44 21 36 Z" fill="#FED7AA" stroke="#9A3412" strokeWidth="1.8" strokeLinejoin="round" />
           <path d="M24 38 Q30 35 36 39" stroke="#DC2626" strokeWidth="1.5" fill="none" />
+        </svg>
+      );
+
+    case 'election_badge':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FEF3C7" stroke="#D97706" strokeWidth="2" />
+          <path d="M22 39 L32 49 L42 39" fill="#DC2626" stroke="#7F1D1D" strokeWidth="1.6" />
+          <circle cx="32" cy="27" r="13" fill="#FBBF24" stroke="#92400E" strokeWidth="2" />
+          <path d="M32 19 L34.5 24 L40 24.8 L36 28.6 L37 34 L32 31.3 L27 34 L28 28.6 L24 24.8 L29.5 24 Z" fill="#991B1B" />
+        </svg>
+      );
+
+    case 'cinema_clap':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FDF2F8" stroke="#DB2777" strokeWidth="2" />
+          <rect x="14" y="26" width="36" height="23" rx="3" fill="#1E293B" stroke="#0F172A" strokeWidth="2" />
+          <path d="M14 25 L48 16 L50 22 L16 30 Z" fill="#EC4899" stroke="#831843" strokeWidth="1.6" />
+          <circle cx="32" cy="37" r="6" fill="#FDE047" />
+        </svg>
+      );
+
+    case 'agriculture_crop':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#ECFDF5" stroke="#16A34A" strokeWidth="2" />
+          <path d="M32 48 V22" stroke="#15803D" strokeWidth="3" strokeLinecap="round" />
+          <ellipse cx="25" cy="26" rx="5" ry="3" transform="rotate(-35 25 26)" fill="#FACC15" stroke="#854D0E" strokeWidth="1.4" />
+          <ellipse cx="39" cy="26" rx="5" ry="3" transform="rotate(35 39 26)" fill="#FACC15" stroke="#854D0E" strokeWidth="1.4" />
+          <ellipse cx="25" cy="35" rx="5" ry="3" transform="rotate(-35 25 35)" fill="#FBBF24" stroke="#854D0E" strokeWidth="1.4" />
+          <ellipse cx="39" cy="35" rx="5" ry="3" transform="rotate(35 39 35)" fill="#FBBF24" stroke="#854D0E" strokeWidth="1.4" />
+          <ellipse cx="32" cy="18" rx="3.5" ry="5" fill="#FDE047" stroke="#854D0E" strokeWidth="1.4" />
+        </svg>
+      );
+
+    case 'health_ayurveda':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#F0FDF4" stroke="#22C55E" strokeWidth="2" />
+          <path d="M18 33 H46 C44 45 38 49 32 49 C26 49 20 45 18 33 Z" fill="#16A34A" stroke="#14532D" strokeWidth="2" />
+          <path d="M26 24 C29 18 35 18 38 24 C34 27 30 27 26 24 Z" fill="#4ADE80" stroke="#15803D" strokeWidth="1.6" />
+          <path d="M32 21 V31 M30 38 H34 M32 36 V40" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'media_broadcast':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#EFF6FF" stroke="#2563EB" strokeWidth="2" />
+          <rect x="15" y="18" width="34" height="24" rx="5" fill="#FFFFFF" stroke="#1E40AF" strokeWidth="2" />
+          <polygon points="28,24 28,36 39,30" fill="#EA580C" />
+          <path d="M24 46 H40" stroke="#1E40AF" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
       );
 

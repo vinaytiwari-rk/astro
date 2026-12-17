@@ -6,6 +6,7 @@ import { OnlineJyotishHomePortal } from './components/OnlineJyotishHomePortal';
 import { GlobalCommandPaletteModal } from './components/GlobalCommandPaletteModal';
 import type { MarriageSubTab } from './components/marriage/AdvanceMarriageMatchingView';
 import type { MuhurtaSectionId } from './components/onlinejyotish/MuhurtaPrashnaView';
+import type { MuhurtaCategoryGroup, MuhurtaPurpose } from './astro/muhurtaFinder';
 import type { AstroToolCategory } from './components/onlinejyotish/OnlineJyotishToolsView';
 import type { SpecificCalculatorId } from './components/onlinejyotish/FortuneCalculatorsView';
 import type { WorksheetId } from './components/workstation/workstationTypes';
@@ -236,6 +237,8 @@ export function App({
   const [predictionsSubTab, setPredictionsSubTab] = useState<string>('parashara_interpretations');
   const [marriageSubTab, setMarriageSubTab] = useState<MarriageSubTab>('ashtakoota');
   const [muhurtaSubTab, setMuhurtaSubTab] = useState<MuhurtaSectionId>('vivah');
+  const [muhurtaCategory, setMuhurtaCategory] = useState<MuhurtaCategoryGroup>('sanskaras');
+  const [muhurtaPurpose, setMuhurtaPurpose] = useState<MuhurtaPurpose>('namkaran');
   const [fortuneCalcSubTab, setFortuneCalcSubTab] = useState<SpecificCalculatorId>('overview');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
@@ -526,9 +529,35 @@ export function App({
           jain_pachchakkhan: 'jain_pachchakkhan',
           'pancha-pakshi': 'pancha_pakshi',
           pancha_pakshi: 'pancha_pakshi',
+          all_spheres: 'all_spheres',
+          'all-spheres': 'all_spheres',
         };
-        const resolved = (sub && secMap[sub]) || secMap[view] || 'vivah';
-        setMuhurtaSubTab(resolved);
+        const catMap: Record<string, { cat: MuhurtaCategoryGroup; purpose: MuhurtaPurpose }> = {
+          sanskaras: { cat: 'sanskaras', purpose: 'namkaran' },
+          politics: { cat: 'politics_governance', purpose: 'election_nomination' },
+          election: { cat: 'politics_governance', purpose: 'election_nomination' },
+          oath: { cat: 'politics_governance', purpose: 'oath_taking' },
+          media: { cat: 'cinema_media_tech', purpose: 'film_mahurat' },
+          cinema: { cat: 'cinema_media_tech', purpose: 'film_mahurat' },
+          tech: { cat: 'cinema_media_tech', purpose: 'media_tech_launch' },
+          business: { cat: 'business_assets', purpose: 'business' },
+          debt: { cat: 'business_assets', purpose: 'karz_mukti' },
+          karz_mukti: { cat: 'business_assets', purpose: 'karz_mukti' },
+          vastu: { cat: 'vastu_construction', purpose: 'bhoomi_pujan' },
+          agriculture: { cat: 'agriculture_health', purpose: 'agriculture_plowing' },
+          health: { cat: 'agriculture_health', purpose: 'surgery' },
+          surgery: { cat: 'agriculture_health', purpose: 'surgery' },
+          education: { cat: 'education_career_travel', purpose: 'job_joining' },
+          travel: { cat: 'education_career_travel', purpose: 'travel' },
+        };
+        if (sub && catMap[sub]) {
+          setMuhurtaCategory(catMap[sub].cat);
+          setMuhurtaPurpose(catMap[sub].purpose);
+          setMuhurtaSubTab('all_spheres');
+        } else {
+          const resolved = (sub && secMap[sub]) || secMap[view] || 'vivah';
+          setMuhurtaSubTab(resolved);
+        }
       }
     } else if (view === 'sbc') {
       target = 'sarvatobhadra';
@@ -1137,6 +1166,8 @@ export function App({
                 settings={settings}
                 initialTab={currentView as 'muhurta' | 'nadi'}
                 initialSection={muhurtaSubTab}
+                initialCategory={muhurtaCategory}
+                initialPurpose={muhurtaPurpose}
               />
             )}
 

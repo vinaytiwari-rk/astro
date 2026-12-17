@@ -1,6 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Calendar, Sparkles } from 'lucide-react';
-import { findAuspiciousMuhurtas, type MuhurtaPurpose } from '../../astro/muhurtaFinder';
+import {
+  ABUJHA_UNIVERSAL_MUHURTAS,
+  findAuspiciousMuhurtas,
+  MUHURTA_CATEGORY_LABELS,
+  PURPOSE_META,
+  type MuhurtaCategoryGroup,
+  type MuhurtaPurpose,
+} from '../../astro/muhurtaFinder';
 import { computeDailyChoghadiyaAndGowri } from '../../astro/panchangExtra';
 import { computeDailySpecials } from '../../astro/panchangSpecialsEngine';
 import {
@@ -23,6 +30,7 @@ export type MuhurtaSectionId =
   | 'griha_pravesh'
   | 'vehicle'
   | 'property'
+  | 'all_spheres'
   | 'abhijit'
   | 'choghadiya'
   | 'do_ghati'
@@ -37,6 +45,8 @@ interface MuhurtaPrashnaViewProps {
   settings?: CalcSettings;
   initialTab?: 'muhurta' | 'nadi';
   initialSection?: MuhurtaSectionId;
+  initialCategory?: MuhurtaCategoryGroup;
+  initialPurpose?: MuhurtaPurpose;
 }
 
 const MUHURAT_CARDS: Array<{
@@ -60,19 +70,37 @@ const MUHURAT_CARDS: Array<{
   { id: 'panchaka_rahita', group: 'daily', titleEn: 'Panchaka Rahita Muhurat', titleHi: 'पंचक रहित मुहूर्त', subEn: 'Dosha-Free Lagna Check', subHi: 'मृत्यु/अग्नि/चोर पंचक जांच', icon: 'deepak' },
   { id: 'jain_pachchakkhan', group: 'special', titleEn: 'Jain Pachchakkhan', titleHi: 'जैन पच्चक्खाण समय', subEn: 'Navkarshi, Porsi & Chauvihar', subHi: 'नवकारशी, पोरसी व चौविहार', icon: 'jain_pachchakkhan' },
   { id: 'pancha_pakshi', group: 'special', titleEn: 'Pancha Pakshi Activities', titleHi: 'पंच पक्षी शास्त्र', subEn: '5-Bird Ruling & Eating Slots', subHi: 'राज व भोजन शुभ घड़ी', icon: 'pancha_pakshi' },
+  { id: 'all_spheres', group: 'ceremonial', titleEn: '16 Sanskaras & All 8 Spheres', titleHi: '१६ संस्कार व सभी ४३ मुहूर्त', subEn: 'Politics · Cinema · Tech · Agri · Health', subHi: 'राजनीति · सिनेमा · व्यापार · कृषि · स्वास्थ्य', icon: 'election_badge' },
 ];
+
+const CATEGORY_ICON_MAP: Record<MuhurtaCategoryGroup, CartoonIconName> = {
+  sanskaras: 'dhol_shehnai',
+  vivah_family: 'dhol_shehnai',
+  vastu_construction: 'griha_pravesh',
+  business_assets: 'vahan',
+  politics_governance: 'election_badge',
+  cinema_media_tech: 'cinema_clap',
+  education_career_travel: 'media_broadcast',
+  agriculture_health: 'agriculture_crop',
+};
+
+const ALL_PURPOSES = Object.keys(PURPOSE_META) as MuhurtaPurpose[];
 
 export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
   chart,
   settings = DEFAULT_SETTINGS,
   initialTab = 'muhurta',
   initialSection = 'vivah',
+  initialCategory = 'sanskaras',
+  initialPurpose = 'namkaran',
 }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
   const [activeTab, setActiveTab] = useState<'muhurta' | 'nadi'>(initialTab === 'nadi' ? 'nadi' : 'muhurta');
   const [section, setSection] = useState<MuhurtaSectionId>(initialSection);
+  const [selectedCategory, setSelectedCategory] = useState<MuhurtaCategoryGroup>(initialCategory);
+  const [selectedPurpose, setSelectedPurpose] = useState<MuhurtaPurpose>(initialPurpose);
 
   useEffect(() => {
     setActiveTab(initialTab === 'nadi' ? 'nadi' : 'muhurta');
@@ -82,10 +110,19 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
     setSection(initialSection);
   }, [initialSection]);
 
+  useEffect(() => {
+    setSelectedCategory(initialCategory);
+  }, [initialCategory]);
+
+  useEffect(() => {
+    setSelectedPurpose(initialPurpose);
+  }, [initialPurpose]);
+
   const [startDate, setStartDate] = useState(() => getLocalTodayIso(chart.input.timezone));
   const [daysCount, setDaysCount] = useState(45);
 
-  const isCeremonial = section === 'vivah' || section === 'griha_pravesh' || section === 'vehicle' || section === 'property';
+  const isCoreCeremonial = section === 'vivah' || section === 'griha_pravesh' || section === 'vehicle' || section === 'property';
+  const isElectional = isCoreCeremonial || section === 'all_spheres';
   const purposeMap: Record<'vivah' | 'griha_pravesh' | 'vehicle' | 'property', MuhurtaPurpose> = {
     vivah: 'marriage',
     griha_pravesh: 'griha_pravesh',
@@ -93,12 +130,34 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
     property: 'property',
   };
 
+  const activePurpose: MuhurtaPurpose = isCoreCeremonial
+    ? purposeMap[section]
+    : section === 'all_spheres'
+      ? selectedPurpose
+      : 'marriage';
+
+  const categoryPurposes = useMemo(
+    () =>
+      ALL_PURPOSES.filter((p) => {
+        if (selectedCategory === 'sanskaras') {
+          return PURPOSE_META[p].category === 'sanskaras' || /^\d+\.\s/.test(PURPOSE_META[p].labelEn);
+        }
+        return PURPOSE_META[p].category === selectedCategory;
+      }),
+    [selectedCategory]
+  );
+
+  const handleSelectCategory = (cat: MuhurtaCategoryGroup) => {
+    setSelectedCategory(cat);
+    const first = ALL_PURPOSES.find((p) => PURPOSE_META[p].category === cat);
+    if (first) setSelectedPurpose(first);
+  };
+
   const natalMoon = useMemo(() => chart.planets.find((p) => p.id === 'Moon'), [chart]);
 
   const muhurtaReport = useMemo(() => {
-    const purpose = isCeremonial ? purposeMap[section] : 'marriage';
     return findAuspiciousMuhurtas({
-      purpose,
+      purpose: activePurpose,
       startDate,
       daysToScan: daysCount,
       latitude: chart.input.latitude,
@@ -107,7 +166,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
       natalMoonNakshatraIndex: natalMoon?.nakshatraIndex,
       natalMoonSignIndex: natalMoon?.signIndex,
     });
-  }, [isCeremonial, section, startDate, daysCount, chart.input, natalMoon]);
+  }, [activePurpose, startDate, daysCount, chart.input, natalMoon]);
 
   const choghadiyaReport = useMemo(
     () =>
@@ -210,13 +269,13 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
         </div>
 
         <div className="av-drik-mode-pills">
-          <button
+            <button
             type="button"
             onClick={() => setActiveTab('muhurta')}
             className={`av-drik-tab-btn ${activeTab === 'muhurta' ? 'is-active' : ''}`}
           >
             <Calendar size={14} />
-            <span>{isHi ? 'मुहूर्त व शुभ समय (12)' : 'Drik Muhurat Hub (12)'}</span>
+            <span>{isHi ? 'मुहूर्त व १६ संस्कार (43+)' : 'Drik Muhurat & 16 Sanskaras'}</span>
           </button>
           <button
             type="button"
@@ -259,7 +318,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
               <DateDmyInput value={startDate} onChange={setStartDate} compact />
             </div>
 
-            {isCeremonial && (
+            {isElectional && (
               <div className="av-drik-filter-group">
                 <label>{isHi ? 'खोज अवधि:' : 'Scan Window:'}</label>
                 <select
@@ -281,16 +340,66 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
             </div>
           </div>
 
-          {/* ========================================================== */}
-          {/* 1-4: CEREMONIAL DATES (Vivah, Griha Pravesh, Vahan, Property) */}
-          {/* ========================================================== */}
-          {isCeremonial && (
+          {/* ALL-SPHERES & 16 SHODASHA SANSKARAS SELECTOR */}
+          {section === 'all_spheres' && (
             <section className="av-drik-panel">
               <div className="av-drik-panel-head">
                 <h2>
-                  <CartoonAstroIcon name={activeCardMeta.icon} size={28} />
+                  <CartoonAstroIcon name={CATEGORY_ICON_MAP[selectedCategory]} size={28} />
+                  <span>{isHi ? 'संपूर्ण जीवन-क्षेत्र एवं षोडश संस्कार मुहूर्त चयन (४३ शुद्ध मुहूर्त)' : '16 Shodasha Sanskaras & All 8 Electional Spheres (43 Muhurats)'}</span>
+                </h2>
+                <span className="av-drik-pill-note">
+                  {isHi ? 'खरमास · गुरु/शुक्र अस्त · बुध वक्री/अस्त · दिशाशूल सहित' : 'Checks Kharmas · Guru/Shukra Ast · Mercury Vakri/Ast · Disha Shool'}
+                </span>
+              </div>
+
+              <div className="av-drik-cat-pills" role="tablist">
+                {MUHURTA_CATEGORY_LABELS.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedCategory === cat.id}
+                    onClick={() => handleSelectCategory(cat.id)}
+                    className={`av-drik-cat-pill ${selectedCategory === cat.id ? 'is-active' : ''}`}
+                  >
+                    <CartoonAstroIcon name={CATEGORY_ICON_MAP[cat.id]} size={20} />
+                    <span>{isHi ? cat.labelHi : cat.labelEn}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="av-drik-purpose-pills">
+                {categoryPurposes.map((pId) => {
+                  const meta = PURPOSE_META[pId];
+                  return (
+                    <button
+                      key={pId}
+                      type="button"
+                      onClick={() => setSelectedPurpose(pId)}
+                      className={`av-drik-purpose-btn ${selectedPurpose === pId ? 'is-active' : ''}`}
+                    >
+                      {isHi ? meta.labelHi : meta.labelEn}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* ========================================================== */}
+          {/* ELECTIONAL DATES (Core 4 + All 43 Sphere & Sanskara Dates) */}
+          {/* ========================================================== */}
+          {isElectional && (
+            <section className="av-drik-panel">
+              <div className="av-drik-panel-head">
+                <h2>
+                  <CartoonAstroIcon
+                    name={section === 'all_spheres' ? CATEGORY_ICON_MAP[selectedCategory] : activeCardMeta.icon}
+                    size={28}
+                  />
                   <span>
-                    {isHi ? activeCardMeta.titleHi : activeCardMeta.titleEn} —{' '}
+                    {isHi ? muhurtaReport.purposeLabelHi : muhurtaReport.purposeLabelEn} —{' '}
                     {isHi
                       ? `${muhurtaReport.bestDates.length} शुद्ध मुहूर्त (${muhurtaReport.scannedDays} दिन)`
                       : `${muhurtaReport.bestDates.length} Auspicious Dates (${muhurtaReport.scannedDays} Days Scanned)`}
@@ -299,6 +408,25 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                 <span className="av-drik-pill-note">
                   {isHi ? 'ताराबल · चंद्रबल · भद्रा व पंचक शोधन सहित' : 'Filtered by Tarabala, Chandrabala & Classical Shuddhi'}
                 </span>
+              </div>
+
+              {/* Classical Shastra Rules Banner */}
+              <div className="av-drik-rule-banner">
+                <div className="av-drik-rule-item">
+                  <strong>{isHi ? 'मुख्य कारक ग्रह व भाव:' : 'Ruling Planets & Houses:'}</strong>{' '}
+                  <span>{isHi ? muhurtaReport.ruleSummary.rulingPlanetsHi : muhurtaReport.ruleSummary.rulingPlanetsEn}</span>
+                </div>
+                <div className="av-drik-rule-item">
+                  <strong>{isHi ? 'अनुकूल लग्न:' : 'Favorable Lagnas:'}</strong>{' '}
+                  <span>{isHi ? muhurtaReport.ruleSummary.favLagnasHi : muhurtaReport.ruleSummary.favLagnasEn}</span>
+                </div>
+                <div className="av-drik-rule-item">
+                  <strong>{isHi ? 'मुख्य वर्जनाएँ:' : 'Key Exclusions:'}</strong>{' '}
+                  <span>{isHi ? muhurtaReport.ruleSummary.keyExclusionsHi : muhurtaReport.ruleSummary.keyExclusionsEn}</span>
+                </div>
+                <div className="av-drik-rule-note">
+                  {isHi ? muhurtaReport.ruleSummary.ritualNoteHi : muhurtaReport.ruleSummary.ritualNoteEn}
+                </div>
               </div>
 
               <div className="av-drik-results-grid">
@@ -314,8 +442,8 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                       </span>
                     </div>
                     <div className="av-drik-slot-meta">
-                      {isHi ? 'तिथि:' : 'Tithi:'} <strong>{w.tithiName}</strong> · {isHi ? 'नक्षत्र:' : 'Nakshatra:'}{' '}
-                      <strong>{w.nakshatraName}</strong> · {w.yogaName}
+                      {isHi ? 'तिथि:' : 'Tithi:'} <strong>{w.tithiName}</strong> ({w.tithiPaksha}) ·{' '}
+                      {isHi ? 'नक्षत्र:' : 'Nakshatra:'} <strong>{w.nakshatraName}</strong> · {w.yogaName}
                     </div>
                     <div className="av-drik-slot-times mono">
                       <span>Abhijit: {w.abhijitMuhurta || '—'}</span>
@@ -324,8 +452,30 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                     <p className="av-drik-slot-desc">
                       {isHi && w.strengthsHi ? w.strengthsHi.join(' · ') : w.strengthsEn.join(' · ')}
                     </p>
+                    {w.cautionsEn.length > 0 && (
+                      <p className="av-drik-slot-caution">
+                        ⚠ {isHi && w.cautionsHi ? w.cautionsHi.join(' · ') : w.cautionsEn.join(' · ')}
+                      </p>
+                    )}
                   </div>
                 ))}
+              </div>
+
+              {/* Universal Abujha / Swayamsiddha Muhurta Strip */}
+              <div className="av-drik-abujha-wrap">
+                <div className="av-drik-abujha-head">
+                  <Sparkles size={15} />
+                  <strong>{isHi ? 'अबूझ / स्वयंसिद्ध सार्वभौमिक मुहूर्त (जब विशेष मुहूर्त उपलब्ध न हो)' : 'Universal Abujha / Swayamsiddha Muhurtas (Self-Proven Sacred Days)'}</strong>
+                </div>
+                <div className="av-drik-abujha-row">
+                  {ABUJHA_UNIVERSAL_MUHURTAS.map((ab) => (
+                    <div key={ab.nameEn} className="av-drik-abujha-chip">
+                      <strong>{isHi ? ab.nameHi : ab.nameEn}</strong>
+                      <small>{ab.tithiEn}</small>
+                      <span>{isHi ? ab.bestForHi : ab.bestForEn}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </section>
           )}

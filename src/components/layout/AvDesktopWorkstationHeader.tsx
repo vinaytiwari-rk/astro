@@ -535,6 +535,14 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: isHi ? 'जैन पच्चक्खाण (नवकारशी / चौविहार)' : 'Jain Pachchakkhan Timings', onClick: () => onNavigate('muhurta', 'jain_pachchakkhan') },
                   { label: isHi ? 'पंच पक्षी गतिविधियाँ (5-Bird)' : 'Pancha Pakshi Activities', onClick: () => onNavigate('muhurta', 'pancha_pakshi') },
                 ])}
+                {renderAccordionSection('pan_spheres', isHi ? '१६ संस्कार व सभी ४३ जीवन-क्षेत्र मुहूर्त' : '16 Sanskaras & All 8 Spheres (43+)', [
+                  { label: isHi ? 'सभी १६ षोडश संस्कार (नामकरण, मुंडन, उपनयन)' : 'All 16 Shodasha Sanskaras (Garbhadhana–Antyeshti)', highlight: true, onClick: () => onNavigate('muhurta', 'sanskaras') },
+                  { label: isHi ? 'राजनीति, चुनाव नामांकन व शपथ ग्रहण (राज्याभिषेक)' : 'Politics, Elections & Oath-Taking (Rajyabhisheka)', onClick: () => onNavigate('muhurta', 'politics') },
+                  { label: isHi ? 'सिनेमा, फिल्म मुहूर्त, ऐप/वेबसाइट व मीडिया लॉन्च' : 'Cinema, Film Mahurat & App / Tech Launch', onClick: () => onNavigate('muhurta', 'media') },
+                  { label: isHi ? 'व्यापार, बहीखाता व कर्ज मुक्ति (मंगलवार)' : 'Business, Bahikhata & Debt Repayment (Karz Mukti)', onClick: () => onNavigate('muhurta', 'business') },
+                  { label: isHi ? 'वास्तु निर्माण (भूमि पूजन, बोरवेल, द्वार स्थापना)' : 'Vastu Construction (Bhoomi Pujan, Borewell, Doors)', onClick: () => onNavigate('muhurta', 'vastu') },
+                  { label: isHi ? 'कृषि (जुताई/फसल), स्वास्थ्य व शल्य चिकित्सा' : 'Agriculture (Plowing/Harvest) & Elective Surgery', onClick: () => onNavigate('muhurta', 'agriculture') },
+                ])}
               </div>
             )}
           </div>
