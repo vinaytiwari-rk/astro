@@ -64,7 +64,10 @@ export interface MuhurtaDayScanInput {
 // Cross-consumer LRU: Finder, Calendar and Constraint Solver often inspect
 // the same place/date/instant. Reuse the astronomical ChartData, while always
 // running each consumer's own rule predicate against that immutable chart.
-const SHARED_CHART_CACHE_LIMIT = 1800;
+// Keep a complete multi-day scan resident: 30-minute daylight samples for 90 days
+// plus transition-refinement samples must not evict the first days before the
+// next purpose reuses the same candidate timeline.
+const SHARED_CHART_CACHE_LIMIT = 5000;
 const sharedChartCache = new Map<string, ChartData>();
 
 function stableSettingsKey(settings: CalcSettings): string {
