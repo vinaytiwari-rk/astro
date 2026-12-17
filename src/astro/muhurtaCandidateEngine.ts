@@ -198,14 +198,17 @@ export function scanLocalDayCandidateWindows(input: MuhurtaDayScanInput): Muhurt
       if (previous.result.eligible) {
         const boundary = closeBoundary(previous, current, false);
         flush(boundary);
-      } else if (current.result.eligible) {
-        const boundary = closeBoundary(previous, current, true);
-        runStart = boundary; runLast = current;
-        runScore = current.result.score; runCount = 1;
-        current.result.reasons.forEach(x => runReasons.add(x));
-        current.result.cautions.forEach(x => runCautions.add(x));
       } else {
         rejectedIntervals++;
+      }
+      if (current.result.eligible) {
+        const boundary = previous.result.eligible
+          ? closeBoundary(previous, current, true)
+          : closeBoundary(previous, current, true);
+        runStart = boundary; runLast = current;
+        runScore = current.result.score; runCount = 1;
+        runReasons = new Set(current.result.reasons);
+        runCautions = new Set(current.result.cautions);
       }
     } else if (current.result.eligible) {
       if (!runStart) runStart = previous;
