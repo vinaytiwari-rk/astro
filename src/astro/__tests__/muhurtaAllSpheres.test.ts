@@ -12,12 +12,23 @@ import {
   computeShubhaHoraiAndAbhijit,
 } from '../drikMuhuratEngine';
 import { DEFAULT_SETTINGS } from '../../data/cities';
+import { GENERAL_MUHURTA_SOURCE_POLICY, PANCHANGA_ASTRONOMY_SOURCE, PURPOSE_SOURCE_REFERENCES } from '../muhurtaSourceRegistry';
 
 const DELHI_LOC = {
   latitude: 28.6139,
   longitude: 77.209,
   timezone: 'Asia/Kolkata',
 };
+
+describe('Muhurta source evidence registry', () => {
+  it('distinguishes primary textual references from passages needing edition verification', () => {
+    expect(PANCHANGA_ASTRONOMY_SOURCE.status).toBe('astronomical-definition');
+    expect(PURPOSE_SOURCE_REFERENCES.vidyarambha?.[0].verse).toBe('5.37');
+    expect(PURPOSE_SOURCE_REFERENCES.marriage?.[0].section).toContain('Vivāha');
+    expect(PURPOSE_SOURCE_REFERENCES.vadhu_pravesh?.[0].status).toBe('needs-edition-check');
+    expect(GENERAL_MUHURTA_SOURCE_POLICY.allowUncitedHardExclusion).toBe(false);
+  });
+});
 
 describe('Muhurat & Shodasha Sanskara Comprehensive Engine (43 Purposes)', () => {
   it('defines all 16 Shodasha Sanskaras, all 8 categories, and universal Abujha dates', () => {
