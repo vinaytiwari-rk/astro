@@ -1,5 +1,6 @@
 import type { CalcSettings } from '../astro/types';
 import { getMissingTranslations } from '../i18n/translations';
+import { APP_VERSION } from '../version';
 
 export type BugCategory =
   | 'calculation'
@@ -45,7 +46,6 @@ export interface BugReportPayload {
   >;
 }
 
-const APP_VERSION = '1.2.2';
 
 /**
  * Redacts potential secrets, tokens, emails, and query strings from diagnostic text.

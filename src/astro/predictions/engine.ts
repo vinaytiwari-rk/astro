@@ -1064,7 +1064,15 @@ export function generatePredictionReport(
   const planetInNakshatras = want('planetInNakshatra') ? computePlanetInNakshatraPredictions(chart) : [];
   const houseWisePredictions = want('houseWise') ? computeHouseWisePredictions(chart) : [];
   const degreePredictions = want('degreeWise') ? computeDegreePredictions(chart) : [];
-  const yutiReport = want('yutiWise', 'active_yogas_yuti') ? computeChartYutiReport(chart) : ({ conjunctions: [], summaryEn: '', summaryHi: '' } as unknown as ReturnType<typeof computeChartYutiReport>);
+  const yutiReport = want('yutiWise', 'yogaWise', 'active_yogas_yuti')
+    ? computeChartYutiReport(chart)
+    : ({
+        groups: [],
+        maxConjunctionCount: 0,
+        soloPlanets: [],
+        summaryEn: '',
+        summaryHi: '',
+      } as ReturnType<typeof computeChartYutiReport>);
   const lifeEventsLedger = want('eventsLedger') ? computeLifeEventsAndLedger(chart) : ({} as ReturnType<typeof computeLifeEventsAndLedger>);
   const bhavatBhavamReport = want('bhavatBhavam') ? computeBhavatBhavamReport(chart) : ({} as ReturnType<typeof computeBhavatBhavamReport>);
   const drishtiReport = want('drishtiWise') ? computeDrishtiPredictions(chart) : ({} as ReturnType<typeof computeDrishtiPredictions>);

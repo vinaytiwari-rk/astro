@@ -43,6 +43,7 @@ export const ActiveYogasAndYutiPanel: React.FC<ActiveYogasAndYutiPanelProps> = (
 }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
+  const yutiGroups = yutiReport?.groups ?? [];
 
   const [activeTab, setActiveTab] = useState<'yuti' | 'detected' | 'divisional'>(initialTab);
   const [selectedVargaForYogas, setSelectedVargaForYogas] = useState<string>('D9');
@@ -139,8 +140,8 @@ export const ActiveYogasAndYutiPanel: React.FC<ActiveYogasAndYutiPanelProps> = (
             </h3>
             <p className="muted small-text" style={{ marginTop: '4px' }}>
               {isHi
-                ? `पाराशर होरा, सारावली (122 बहु-ग्रह युतियाँ), बृहज्जातक व फलदीपिका सम्मत ग्रंथ संग्रह — ${yutiReport.groups.length} सक्रिय युतियाँ एवं ${detectedYogas.length} प्रत्यक्ष योग उपस्थित हैं।`
-                : `Authoritative Classical Compendium (BPHS, Saravali 122 conjunctions, Brihat Jataka, Phaladeepika) — ${yutiReport.groups.length} natal conjunctions & ${detectedYogas.length} active yogas.`}
+                ? `पाराशर होरा, सारावली (122 बहु-ग्रह युतियाँ), बृहज्जातक व फलदीपिका सम्मत ग्रंथ संग्रह — ${yutiGroups.length} सक्रिय युतियाँ एवं ${detectedYogas.length} प्रत्यक्ष योग उपस्थित हैं।`
+                : `Authoritative Classical Compendium (BPHS, Saravali 122 conjunctions, Brihat Jataka, Phaladeepika) — ${yutiGroups.length} natal conjunctions & ${detectedYogas.length} active yogas.`}
             </p>
           </div>
 
@@ -152,7 +153,7 @@ export const ActiveYogasAndYutiPanel: React.FC<ActiveYogasAndYutiPanelProps> = (
               onClick={() => setActiveTab('yuti')}
             >
               <Layers size={13} />{' '}
-              {isHi ? `सक्रिय ग्रह युति (${yutiReport.groups.length})` : `Active Conjunctions (${yutiReport.groups.length})`}
+              {isHi ? `सक्रिय ग्रह युति (${yutiGroups.length})` : `Active Conjunctions (${yutiGroups.length})`}
             </button>
             <button
               type="button"
@@ -193,7 +194,7 @@ export const ActiveYogasAndYutiPanel: React.FC<ActiveYogasAndYutiPanelProps> = (
       {/* --- TAB 1: ACTIVE PLANETARY CONJUNCTIONS (GRAHA YUTI) --- */}
       {activeTab === 'yuti' && (
         <div className="view-stack" style={{ gap: '16px' }}>
-          {yutiReport.groups.length === 0 ? (
+          {yutiGroups.length === 0 ? (
             <div className="card" style={{ padding: '24px', textAlign: 'center' }}>
               <Layers size={32} className="muted" style={{ margin: '0 auto 8px' }} />
               <p className="muted" style={{ margin: 0 }}>
@@ -203,7 +204,7 @@ export const ActiveYogasAndYutiPanel: React.FC<ActiveYogasAndYutiPanelProps> = (
               </p>
             </div>
           ) : (
-            yutiReport.groups.map((group, idx) => (
+            yutiGroups.map((group, idx) => (
               <YutiGroupCard key={idx} group={group} isHi={isHi} />
             ))
           )}

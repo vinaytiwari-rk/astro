@@ -126,4 +126,15 @@ describe('Application Regression Guards (Part F)', () => {
     expect(appSrc).not.toMatch(/onExternalLanguageChange\?\.\(\s*language\s*\)/);
     expect(appSrc).toMatch(/if \(low === 'medini' \|\| low\.startsWith\('medini\/'\)\) \{\s*setCurrentView\('medini'\);/);
   });
+
+  it('always returns yutiReport.groups array when lazy-evaluating yogaWise or yutiWise tabs', () => {
+    const rawModules = import.meta.glob(['../../astro/predictions/engine.ts'], {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>;
+    const engineSrc = rawModules['../../astro/predictions/engine.ts'];
+    expect(engineSrc).toContain("want('yutiWise', 'yogaWise', 'active_yogas_yuti')");
+    expect(engineSrc).not.toContain('({ conjunctions: [], summaryEn');
+  });
 });
