@@ -886,11 +886,11 @@ export function App({
                 justifyContent: 'space-between',
                 gap: '10px',
                 padding: '8px 14px',
-                background: '#451a03',
-                color: '#fffbeb',
+                background: 'linear-gradient(90deg, #fff2d6, #f7dfb0)',
+                color: '#5b3213',
                 fontSize: '12.5px',
                 fontWeight: 600,
-                borderBottom: '1px solid rgba(251, 191, 36, 0.35)',
+                borderBottom: '1px solid #d9a441',
               }}
             >
               <span>
@@ -902,8 +902,8 @@ export function App({
                 type="button"
                 onClick={() => setUpdateModalOpen(true)}
                 style={{
-                  background: '#fbbf24',
-                  color: '#451a03',
+                  background: '#9a5a16',
+                  color: '#fffaf0',
                   border: 'none',
                   borderRadius: '999px',
                   padding: '4px 12px',

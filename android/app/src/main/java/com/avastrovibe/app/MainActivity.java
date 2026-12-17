@@ -67,6 +67,7 @@ public class MainActivity extends BridgeActivity {
             WebView webView = getBridge().getWebView();
             webView.addJavascriptInterface(new AndroidPrintBridge(), "AndroidPrintBridge");
             webView.addJavascriptInterface(new AndroidAppUpdater(), "AndroidAppUpdater");
+            webView.addJavascriptInterface(new AndroidAppShareBridge(), "AndroidAppShareBridge");
         }
     }
 
@@ -94,6 +95,43 @@ public class MainActivity extends BridgeActivity {
                 + safeStatus + ",percent:" + percent + ",message:" + safeMsg + "}}));";
             getBridge().getWebView().evaluateJavascript(js, null);
         });
+    }
+
+    private class AndroidAppShareBridge {
+        @JavascriptInterface
+        public void shareInstalledApk() {
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                    File apkFile = new File(getCacheDir(), "shared/av-astro-vibe.apk");
+                    File parent = apkFile.getParentFile();
+                    if (parent == null || (!parent.exists() && !parent.mkdirs())) {
+                        dispatchProgressEvent("share_error", 0, "Could not prepare APK for sharing.");
+                        return;
+                    }
+                    File sourceApk = new File(info.applicationInfo.sourceDir);
+                    try (InputStream input = new BufferedInputStream(new java.io.FileInputStream(sourceApk));
+                         FileOutputStream output = new FileOutputStream(apkFile)) {
+                        byte[] buffer = new byte[16384];
+                        int count;
+                        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                        output.flush();
+                    }
+                    Uri apkUri = FileProvider.getUriForFile(
+                        MainActivity.this,
+                        getPackageName() + ".fileprovider",
+                        apkFile
+                    );
+                    Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                    sendIntent.setType("application/vnd.android.package-archive");
+                    sendIntent.putExtra(Intent.EXTRA_STREAM, apkUri);
+                    sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(sendIntent, "Share AV Astro Vibe APK"));
+                } catch (Exception ex) {
+                    dispatchProgressEvent("share_error", 0, "Could not share APK: " + ex.getMessage());
+                }
+            });
+        }
     }
 
     private class AndroidPrintBridge {

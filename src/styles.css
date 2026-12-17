@@ -18666,3 +18666,85 @@ button:hover .av-cartoon-svg,
 
 
 
+
+
+/* Mobile polish: avoid clipped Panchang limbs and keep birth actions reachable. */
+.oj-five-limbs-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.oj-five-limbs-table {
+  width: 100%;
+  min-width: 430px;
+  table-layout: fixed;
+}
+.oj-five-limbs-table th {
+  width: 42%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.oj-five-limbs-table td {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.oj-card,
+.oj-card-header,
+.oj-page-header-card,
+.oj-page-title,
+.oj-page-subtitle {
+  min-width: 0;
+  max-width: 100%;
+}
+.oj-card-header h2,
+.oj-card-header h3,
+.oj-page-title,
+.oj-page-subtitle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.birth-editor-modal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--bg-elevated, #fffdf8);
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+.birth-editor-primary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.birth-editor-primary-actions .btn {
+  min-height: 44px;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .birth-editor-modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .birth-editor-modal-footer > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .birth-editor-primary-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .oj-page-title {
+    font-size: clamp(17px, 5vw, 22px);
+    line-height: 1.25;
+  }
+  .oj-card-header h2,
+  .oj-card-header h3 {
+    font-size: clamp(15px, 4.3vw, 18px);
+    line-height: 1.3;
+  }
+}

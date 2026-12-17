@@ -10,29 +10,31 @@ export async function shareAvAstroVibe(lang: AppLanguage): Promise<'shared' | 'c
     : 'AV Astro Vibe — Complete Vedic Kundli, Matchmaking, Drik Panchang, 16 Sanskaras, 43+ Muhurats, Astro-Vastu & AV Medini.';
 
   try {
+    if (typeof window !== 'undefined' && window.AndroidAppShareBridge?.shareInstalledApk) {
+      window.AndroidAppShareBridge.shareInstalledApk();
+      return 'shared';
+    }
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-      await navigator.share({
-        title,
-        text,
-        url: APP_PUBLIC_PORTAL_URL,
-      });
+      await navigator.share({ title, text, url: APP_PUBLIC_PORTAL_URL });
       return 'shared';
     }
   } catch (err) {
-    // User cancelled share sheet or native WebView share unavailable — fall through to clipboard if not AbortError
-    if (err && typeof err === 'object' && 'name' in err && (err as { name?: string }).name === 'AbortError') {
-      return 'failed';
-    }
+    if (err && typeof err === 'object' && 'name' in err && (err as { name?: string }).name === 'AbortError') return 'failed';
   }
 
   try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(`${text} ${APP_PUBLIC_PORTAL_URL}`);
       return 'copied';
     }
   } catch {
-    // ignore
+    // Clipboard can be unavailable in restricted WebViews.
   }
-
   return 'failed';
+}
+
+declare global {
+  interface Window {
+    AndroidAppShareBridge?: { shareInstalledApk: () => void };
+  }
 }
