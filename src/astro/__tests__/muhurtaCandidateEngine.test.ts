@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ChartData } from '../types';
-import { clearMuhurtaCandidateChartCache, getMuhurtaCandidateChartCacheSize, scanLocalDayCandidateWindows } from '../muhurtaCandidateEngine';
+import { clearMuhurtaCandidateChartCache, getMuhurtaCandidateChartCacheSize, scanLocalDayCandidateWindows, scanLocalDayCandidateWindowsBatch } from '../muhurtaCandidateEngine';
 
 describe('canonical sunrise-anchored Muhurta candidate scanner', () => {
   it('scans the actual local daylight interval and refines predicate boundaries', () => {
@@ -86,4 +86,54 @@ describe('canonical sunrise-anchored Muhurta candidate scanner', () => {
     });
     expect(report.windows).toHaveLength(0);
   });
+
+  it('evaluates independent purpose windows on one shared chart timeline', () => {
+    clearMuhurtaCandidateChartCache();
+    let sunriseA = 0;
+    let sunriseB = 0;
+    const chartsByTimeA = new Map<number, ChartData>();
+    const chartsByTimeB = new Map<number, ChartData>();
+    const report = scanLocalDayCandidateWindowsBatch({
+      dateIso: '2027-01-17',
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'Asia/Kolkata',
+      sampleStepMinutes: 15,
+      boundaryPrecisionMinutes: 1,
+      purposes: [
+        {
+          id: 'purpose-a',
+          evaluate: (chart, utcMs) => {
+            if (!sunriseA) sunriseA = utcMs;
+            chartsByTimeA.set(utcMs, chart);
+            const elapsed = utcMs - sunriseA;
+            const eligible = elapsed >= 60 * 60_000 && elapsed < 120 * 60_000;
+            return { eligible, score: 80, reasons: ['A'], cautions: [], stateKey: eligible ? 'A:on' : 'A:off' };
+          },
+        },
+        {
+          id: 'purpose-b',
+          evaluate: (chart, utcMs) => {
+            if (!sunriseB) sunriseB = utcMs;
+            chartsByTimeB.set(utcMs, chart);
+            const elapsed = utcMs - sunriseB;
+            const eligible = elapsed >= 105 * 60_000 && elapsed < 180 * 60_000;
+            return { eligible, score: 70, reasons: ['B'], cautions: [], stateKey: eligible ? 'B:on' : 'B:off' };
+          },
+        },
+      ],
+    });
+
+    expect(Object.keys(report)).toEqual(['purpose-a', 'purpose-b']);
+    expect(report['purpose-a'].windows).toHaveLength(1);
+    expect(report['purpose-b'].windows).toHaveLength(1);
+    expect(Math.abs(report['purpose-a'].windows[0].startUtcMs - (report['purpose-a'].sunriseUtcMs + 60 * 60_000))).toBeLessThanOrEqual(60_000);
+    expect(Math.abs(report['purpose-b'].windows[0].startUtcMs - (report['purpose-b'].sunriseUtcMs + 105 * 60_000))).toBeLessThanOrEqual(60_000);
+    for (const [utcMs, chartA] of chartsByTimeA) {
+      const chartB = chartsByTimeB.get(utcMs);
+      if (chartB) expect(chartA).toBe(chartB);
+    }
+    expect(chartsByTimeA.size).toBeGreaterThan(0);
+  });
+
 });
