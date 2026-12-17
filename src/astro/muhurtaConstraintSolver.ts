@@ -70,7 +70,7 @@ export function solveMultiConstraintMuhurta(
           [22, 23, 24, 25].includes(nakIdx)
         );
 
-        const weekday = p.vara.index;
+        const weekday = (['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(p.vara.name));
         let siddhiYoga: string | null = null;
         if (weekday === 4 && nakIdx === 7) siddhiYoga = 'Guru Pushya Yoga';
         else if (weekday === 0 && nakIdx === 7) siddhiYoga = 'Ravi Pushya Yoga';
@@ -113,7 +113,7 @@ export function solveMultiConstraintMuhurta(
       const nakIdx = p.nakshatra.index;
       const taraOffset = ((nakIdx - natalMoon.nakshatraIndex + 27) % 27) % 9;
       const chandraHouse = ((moon.signIndex - natalMoon.signIndex + 12) % 12) + 1;
-      const weekday = p.vara.index;
+      const weekday = (['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(p.vara.name));
       let siddhiYoga: string | null = null;
       if (weekday === 4 && nakIdx === 7) siddhiYoga = 'Guru Pushya Yoga';
       else if (weekday === 0 && nakIdx === 7) siddhiYoga = 'Ravi Pushya Yoga';
