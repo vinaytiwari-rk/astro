@@ -48,7 +48,7 @@ export function solveMultiConstraintMuhurta(
       timezone: chart.input.timezone,
       city: chart.input.city,
       settings: chart.settings,
-      sampleStepMinutes: 5,
+      sampleStepMinutes: 30,
       boundaryPrecisionMinutes: 1,
       evaluate: (candidate) => {
         const p = candidate.panchang;
