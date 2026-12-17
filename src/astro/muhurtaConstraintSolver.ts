@@ -1,6 +1,6 @@
 import { NAKSHATRAS } from './constants';
 import { scanLocalDayCandidateWindows } from './muhurtaCandidateEngine';
-import { evaluateMuhurtaRules, type MuhurtaRule } from './muhurtaRuleEvaluator';
+import { buildMuhurtaRuleContext, evaluateMuhurtaRules, type MuhurtaRule } from './muhurtaRuleEvaluator';
 import type { ChartData } from './types';
 
 export interface MuhurtaConstraintWindow {
@@ -88,7 +88,7 @@ export function solveMultiConstraintMuhurta(
         const evaluated = evaluateMuhurtaRules(rules, {
           purpose: 'personal-constraint-solver',
           candidateTimeUtcMs,
-          values: { tarabalaGood, chandrabalaGood, bhadraFree, panchakaFree, chandraHouse, siddhiYoga },
+          values: { ...buildMuhurtaRuleContext(candidate, 'personal-constraint-solver', candidateTimeUtcMs).values, tarabalaGood, chandrabalaGood, bhadraFree, panchakaFree, chandraHouse, siddhiYoga },
         });
         const score = 40 + evaluated.scoreDelta;
         const reasons = evaluated.reasonsEn;
