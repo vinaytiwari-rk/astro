@@ -19,7 +19,7 @@ export interface MuhurtaConstraintWindow {
   reasons: string[];
 }
 
-const GOOD_TARA_OFFSETS = new Set([0, 1, 3, 5, 7, 8]); // Janma(0-ok), Sampat(1), Kshema(3), Sadhana(5), Mitra(7), Parama Mitra(8)
+const GOOD_TARA_OFFSETS = new Set([1, 3, 5, 7, 8]); // Sampat, Kshema, Sadhana, Mitra, Parama Mitra; Janma is not treated as an unconditional benefic
 const GOOD_CHANDRA_HOUSES = new Set([1, 3, 6, 7, 10, 11]);
 
 export function solveMultiConstraintMuhurta(
@@ -56,8 +56,21 @@ export function solveMultiConstraintMuhurta(
       const chandraHouse = ((moonSignIdx - natalMoon.signIndex + 12) % 12) + 1;
       const chandrabalaGood = GOOD_CHANDRA_HOUSES.has(chandraHouse);
 
-      const bhadraFree = ![4, 8, 11, 14, 18, 22, 25, 29].includes(tithiNum);
-      const panchakaFree = ![22, 23, 24, 25, 26].includes(nakIdx);
+      // Vishti (Bhadra) is a Karana, not a fixed list of Tithi numbers.
+      // Each Tithi has two half-tithis; movable Karanas repeat in a 7-step cycle.
+      const halfTithiIndex = Math.floor(elong / 6);
+      const bhadraFree = !(
+        halfTithiIndex >= 1 &&
+        halfTithiIndex <= 56 &&
+        halfTithiIndex % 7 === 0
+      );
+
+      // Panchaka begins in the final two padas of Dhanishtha, then spans
+      // Shatabhisha through Revati. Exclude only that Dhanishtha half.
+      const nakshatraSpan = 360 / 27;
+      const nakshatraProgress = (moonSid % nakshatraSpan) / nakshatraSpan;
+      const inDhanishthaPanchaka = nakIdx === 21 && nakshatraProgress >= 0.5;
+      const panchakaFree = !inDhanishthaPanchaka && ![22, 23, 24, 25].includes(nakIdx);
 
       const loc = new Date(tMs + chart.offsetMinutesUsed * 60_000);
       const weekday = loc.getUTCDay(); // 0=Sun..6=Sat
