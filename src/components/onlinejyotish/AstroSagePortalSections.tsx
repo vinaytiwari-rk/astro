@@ -180,8 +180,8 @@ export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = (
             </button>
           </div>
           <div className="av-as-tile-grid is-compact">
-            {muhurtaTiles.map((t) => (
-              <button key={t.label} type="button" className="av-as-tile av-drik-cartoon-tile" onClick={t.onClick}>
+            {muhurtaTiles.map((t, idx) => (
+              <button key={`m-${t.icon}-${idx}`} type="button" className="av-as-tile av-drik-cartoon-tile" onClick={t.onClick}>
                 <CartoonAstroIcon name={t.icon} size={30} />
                 <span>{t.label}</span>
               </button>
@@ -192,8 +192,8 @@ export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = (
         <section className="card av-as-directory av-drik-dir-box">
           <h3 className="av-as-dir-title">{isHi ? `व्रत, कैलेंडर एवं सामुद्रिक (${yrLabel})` : `Vrat, Calendars & Holistic (${yrLabel})`}</h3>
           <div className="av-as-tile-grid is-compact">
-            {calendarTiles.map((t) => (
-              <button key={t.label} type="button" className="av-as-tile av-drik-cartoon-tile" onClick={t.onClick}>
+            {calendarTiles.map((t, idx) => (
+              <button key={`c-${t.icon}-${idx}`} type="button" className="av-as-tile av-drik-cartoon-tile" onClick={t.onClick}>
                 <CartoonAstroIcon name={t.icon} size={30} />
                 <span>{t.label}</span>
               </button>

@@ -16240,7 +16240,6 @@ body,
   box-shadow:
     0 12px 34px rgba(28, 18, 10, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
-  backdrop-filter: blur(12px);
   transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.24s ease !important;
   animation: avFadeUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -18418,7 +18417,7 @@ button:active .av-grad-icon-badge {
   overflow: hidden;
 }
 
-.app-shell > *:not(.av-cosmic-ambient-layer) {
+.app-shell > *:not(.av-cosmic-ambient-layer):not(.av-mobile-bottom-nav):not(.av-mobile-top-bar):not(.pro-drawer-backdrop):not(.pro-drawer):not(.modal-backdrop) {
   position: relative;
   z-index: 1;
 }
@@ -18505,9 +18504,9 @@ button:hover .av-cartoon-svg,
 }
 
 .av-scroll-reveal {
-  opacity: 0.92;
-  transform: translateY(10px);
-  transition: opacity 0.34s cubic-bezier(0.16, 1, 0.3, 1), transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 1;
+  transform: translateY(8px);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--av-stagger, 0ms);
 }
 
@@ -18541,6 +18540,18 @@ button:hover .av-cartoon-svg,
   }
   .av-vastu-tab {
     flex-shrink: 0;
+  }
+  .av-mobile-top-bar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 999 !important;
+  }
+  .av-mobile-bottom-nav {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 1000 !important;
   }
   .av-bottom-nav-btn {
     min-width: 44px;

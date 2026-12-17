@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { calculateChart } from './astro/calculator';
 import type { BirthInput, CalcSettings, ChartStyle } from './astro/types';
 import { shiftBirthInputTime } from './astro/workstationUtils';
@@ -295,7 +295,7 @@ export function App({
     };
   }, []);
 
-  const [language, setLanguage] = useState<AppLanguage>(() => {
+  const [internalLanguage, setInternalLanguage] = useState<AppLanguage>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_LANG_KEY);
       if (saved && saved in LANGUAGE_LABELS) {
@@ -306,6 +306,20 @@ export function App({
       return 'en';
     }
   });
+  const language: AppLanguage = externalLanguage ?? internalLanguage;
+
+  const handleSetLanguage = useCallback(
+    (next: AppLanguage) => {
+      try {
+        localStorage.setItem(STORAGE_LANG_KEY, next);
+      } catch {
+        // ignore
+      }
+      setInternalLanguage(next);
+      onExternalLanguageChange?.(next);
+    },
+    [onExternalLanguageChange]
+  );
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -316,12 +330,6 @@ export function App({
     open: false,
     tab: 'graha',
   });
-
-  useEffect(() => {
-    if (externalLanguage && externalLanguage !== language) {
-      setLanguage(externalLanguage);
-    }
-  }, [externalLanguage, language]);
 
   useEffect(() => {
     if (document.documentElement.getAttribute('data-theme') !== 'light') {
@@ -360,15 +368,6 @@ export function App({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_LANG_KEY, language);
-    } catch {
-      // ignore
-    }
-    onExternalLanguageChange?.(language);
-  }, [language, onExternalLanguageChange]);
 
   useEffect(() => {
     try {
@@ -673,11 +672,11 @@ export function App({
         return;
       }
       if (low === 'medini' || low.startsWith('medini/')) {
-        navigateTo('medini');
+        setCurrentView('medini');
         return;
       }
       if (low === 'vastu' || low.startsWith('vastu/') || low === 'astro-vastu') {
-        navigateTo('astro-vastu');
+        setCurrentView('astro-vastu');
         return;
       }
       const [viewPart, subPart] = raw.split(/[?/]/);
@@ -709,7 +708,7 @@ export function App({
   };
 
   return (
-    <LanguageProvider lang={language} setLang={setLanguage}>
+    <LanguageProvider lang={language} setLang={handleSetLanguage}>
       <ParasharaThemeProvider theme={theme}>
         <MobileSplashOverlay enabled />
         <div className={bookletOpen ? 'app-shell has-booklet-open' : 'app-shell'}>
@@ -1549,7 +1548,7 @@ export function App({
                 setProfiles(restored.profiles);
                 setActiveId(restored.activeId);
                 setSettings(restored.settings);
-                setLanguage(restored.language);
+                handleSetLanguage(restored.language);
               }}
             />
           )}

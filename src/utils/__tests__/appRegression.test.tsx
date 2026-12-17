@@ -112,4 +112,18 @@ describe('Application Regression Guards (Part F)', () => {
     expect(isChunkLoadError('Failed to fetch dynamically imported module')).toBe(true);
     expect(isChunkLoadError('Generic render error')).toBe(false);
   });
+
+  it('prevents externalLanguage ping-pong flicker and medini/vastu hash bounce in App.tsx', () => {
+    const rawModules = import.meta.glob(['../../App.tsx'], {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>;
+    const appSrc = rawModules['../../App.tsx'];
+    expect(appSrc).toContain('externalLanguage ?? internalLanguage');
+    expect(appSrc).toContain('setLang={handleSetLanguage}');
+    expect(appSrc).not.toMatch(/setLanguage\s*\(\s*externalLanguage\s*\)/);
+    expect(appSrc).not.toMatch(/onExternalLanguageChange\?\.\(\s*language\s*\)/);
+    expect(appSrc).toMatch(/if \(low === 'medini' \|\| low\.startsWith\('medini\/'\)\) \{\s*setCurrentView\('medini'\);/);
+  });
 });
