@@ -538,7 +538,7 @@ export const OnlineJyotishPanchangView: React.FC<OnlineJyotishPanchangViewProps>
           <div className="oj-card-header">
             <h2>{isHi ? 'पंचांग के पांच अंग (The Five Limbs)' : 'The Five Limbs of Panchang'}</h2>
           </div>
-          <table className="oj-table">
+          <div className="oj-five-limbs-scroll"><table className="oj-table oj-five-limbs-table">
             <tbody>
               <tr>
                 <th>{isHi ? 'तिथि' : 'Tithi'}</th>
@@ -585,7 +585,7 @@ export const OnlineJyotishPanchangView: React.FC<OnlineJyotishPanchangViewProps>
                 <td><strong>{moon.signName} ({moon.dms})</strong></td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
         </div>
 
         {/* Auspicious & Inauspicious Timings */}
