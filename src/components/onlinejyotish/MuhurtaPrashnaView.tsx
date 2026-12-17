@@ -101,6 +101,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
   const [section, setSection] = useState<MuhurtaSectionId>(initialSection);
   const [selectedCategory, setSelectedCategory] = useState<MuhurtaCategoryGroup>(initialCategory);
   const [selectedPurpose, setSelectedPurpose] = useState<MuhurtaPurpose>(initialPurpose);
+  const [muhurtaMode, setMuhurtaMode] = useState<'general' | 'personal'>('general');
 
   useEffect(() => {
     setActiveTab(initialTab === 'nadi' ? 'nadi' : 'muhurta');
@@ -163,10 +164,12 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
       latitude: chart.input.latitude,
       longitude: chart.input.longitude,
       timezone: chart.input.timezone,
-      natalMoonNakshatraIndex: natalMoon?.nakshatraIndex,
-      natalMoonSignIndex: natalMoon?.signIndex,
+      ...(muhurtaMode === 'personal' ? {
+        natalMoonNakshatraIndex: natalMoon?.nakshatraIndex,
+        natalMoonSignIndex: natalMoon?.signIndex,
+      } : {}),
     });
-  }, [activePurpose, startDate, daysCount, chart.input, natalMoon]);
+  }, [activePurpose, startDate, daysCount, chart.input, natalMoon, muhurtaMode]);
 
   const choghadiyaReport = useMemo(
     () =>
@@ -310,6 +313,35 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
               );
             })}
           </div>
+
+          {isElectional && (
+            <section className="av-drik-panel">
+              <div className="av-drik-panel-head">
+                <h2>{isHi ? 'मुहूर्त का प्रकार' : 'Muhurta Mode'}</h2>
+                <span className="av-drik-pill-note">{isHi ? 'डिफ़ॉल्ट: सामान्य पंचांग' : 'Default: General Panchang'}</span>
+              </div>
+              <div className="av-drik-mode-pills">
+                <button type="button" onClick={() => setMuhurtaMode('general')} className={`av-drik-tab-btn ${muhurtaMode === 'general' ? 'is-active' : ''}`}>
+                  {isHi ? 'सामान्य मुहूर्त' : 'General / Common'}
+                </button>
+                <button type="button" onClick={() => setMuhurtaMode('personal')} className={`av-drik-tab-btn ${muhurtaMode === 'personal' ? 'is-active' : ''}`}>
+                  {isHi ? 'व्यक्तिगत कुंडली मुहूर्त' : 'Personal / Birth Chart'}
+                </button>
+              </div>
+              <p className="av-drik-rule-note">
+                {muhurtaMode === 'personal'
+                  ? (isHi ? `व्यक्तिगत संकेत सक्रिय: ${chart.input.name || 'चयनित जन्म-कुंडली'} — चंद्र नक्षत्र से ताराबल और चंद्र राशि से चंद्रबल जोड़ा जाएगा। यह अभी पूर्ण लग्न-शुद्धि नहीं है।` : `Personal factors active for ${chart.input.name || 'selected birth chart'}: Tarabala and Chandrabala are added. This is not yet a complete natal-Lagna muhurta calculation.`)
+                  : (isHi ? 'सामान्य गणना: जन्म-कुंडली, ताराबल और चंद्रबल शामिल नहीं हैं। स्थान-आधारित पंचांग नियम उपयोग होंगे।' : 'General calculation: birth chart, Tarabala and Chandrabala are excluded. Location-based Panchang factors are used.')}
+              </p>
+            </section>
+          )}
+
+          {section === 'all_spheres' && selectedCategory === 'sanskaras' && (
+            <section className="av-drik-panel av-drik-alert-warn">
+              <strong>{isHi ? 'अंत्येष्टि — अलग प्रक्रिया' : 'Antyeshti — separate post-death ritual guidance'}</strong>
+              <p>{isHi ? 'अंत्येष्टि किसी जीवित व्यक्ति का व्यक्तिगत भविष्य-मुहूर्त नहीं है। इसे सामान्य शुभ तारीखों की सूची से अलग रखा गया है। मृत्यु के बाद वास्तविक परिस्थिति, स्थानीय परंपरा और पंचांग के आधार पर परिवार/पुरोहित से समय निश्चित किया जाता है।' : 'Antyeshti is not a future personal muhurta for a living person. It is excluded from the ordinary auspicious-date list. After a death, timing is considered for the actual circumstances, local tradition and Panchang with the family/priest.'}</p>
+            </section>
+          )}
 
           {/* Unified Date & City Control Bar */}
           <div className="av-drik-filter-strip">
