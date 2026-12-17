@@ -1246,7 +1246,7 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
           candidateScore -= 18; cautions.push(`Gandanta/Kevala nakshatra: ${cp.nakshatra.name}`);
         }
 
-        const candidateVara = c(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(p.vara.name));
+        const candidateVara = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(cp.vara.name);
         if (meta.favVaras.includes(candidateVara)) candidateScore += 12;
         else candidateScore -= 8;
 
