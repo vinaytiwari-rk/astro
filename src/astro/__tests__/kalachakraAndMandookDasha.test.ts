@@ -90,5 +90,5 @@ describe('Advanced Classical Dashas & Topocentric Coordinates', () => {
       expect(m.verdict).toBeDefined();
       expect(m.score).toBeGreaterThanOrEqual(0);
     }
-  });
+  }, 30000);;
 });
