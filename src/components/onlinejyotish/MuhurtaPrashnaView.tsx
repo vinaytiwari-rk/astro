@@ -121,6 +121,9 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
 
   const [startDate, setStartDate] = useState(() => getLocalTodayIso(chart.input.timezone));
   const [daysCount, setDaysCount] = useState(45);
+  // Electional scans are intentionally user-triggered: the view must render
+  // its controls immediately without synchronously scanning 45 days on mount.
+  const [searchRequested, setSearchRequested] = useState(false);
 
   const isCoreCeremonial = section === 'vivah' || section === 'griha_pravesh' || section === 'vehicle' || section === 'property';
   const isElectional = isCoreCeremonial || section === 'all_spheres';
@@ -158,7 +161,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
   const natalMoon = useMemo(() => chart.planets.find((p) => p.id === 'Moon'), [chart]);
 
   const muhurtaReport = useMemo(() => {
-    if (!isElectional) return null;
+    if (!isElectional || !searchRequested) return null;
     return findAuspiciousMuhurtas({
       purpose: activePurpose,
       startDate,
@@ -171,7 +174,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
         natalMoonSignIndex: natalMoon?.signIndex,
       } : {}),
     });
-  }, [isElectional, activePurpose, startDate, daysCount, chart.input, natalMoon, muhurtaMode]);
+  }, [isElectional, searchRequested, activePurpose, startDate, daysCount, chart.input, natalMoon, muhurtaMode]);
 
   const choghadiyaReport = useMemo(
     () => section === 'choghadiya' ? computeDailyChoghadiyaAndGowri(
@@ -310,7 +313,17 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
             })}
           </div>
 
-          {isElectional && (
+          {isElectional && !searchRequested && (
+            <section className="av-drik-panel">
+              <p className="av-drik-rule-note">
+                {isHi
+                  ? 'गणना शुरू करने के लिए दिनांक और अवधि चुनकर “शुभ मुहूर्त खोजें” दबाएँ।'
+                  : 'Choose a start date and scan window, then select “Find Auspicious Muhurtas” to run the calculation.'}
+              </p>
+            </section>
+          )}
+
+          {isElectional && searchRequested && (
             <section className="av-drik-panel">
               <div className="av-drik-panel-head">
                 <h2>{isHi ? 'मुहूर्त का प्रकार' : 'Muhurta Mode'}</h2>
@@ -343,7 +356,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
           <div className="av-drik-filter-strip">
             <div className="av-drik-filter-group">
               <label>{isHi ? 'दिनांक चुनें (DD-MM-YYYY):' : 'Select Date (DD-MM-YYYY):'}</label>
-              <DateDmyInput value={startDate} onChange={setStartDate} compact />
+              <DateDmyInput value={startDate} onChange={(value) => { setStartDate(value); setSearchRequested(false); }} compact />
             </div>
 
             {isElectional && (
@@ -352,7 +365,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                 <select
                   className="oj-input"
                   value={daysCount}
-                  onChange={(e) => setDaysCount(Number(e.target.value))}
+                  onChange={(e) => { setDaysCount(Number(e.target.value)); setSearchRequested(false); }}
                 >
                   <option value={30}>{isHi ? 'अगले 30 दिन' : 'Next 30 Days'}</option>
                   <option value={45}>{isHi ? 'अगले 45 दिन' : 'Next 45 Days'}</option>
@@ -366,6 +379,11 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
               <strong>{chart.input.city}</strong> · Sunrise <span className="mono">{horaiAbhijit?.sunrise}</span> · Sunset{' '}
               <span className="mono">{horaiAbhijit?.sunset}</span>
             </div>
+            {isElectional && (
+              <button type="button" className="av-drik-tab-btn is-active" onClick={() => setSearchRequested(true)}>
+                {isHi ? 'शुभ मुहूर्त खोजें' : 'Find Auspicious Muhurtas'}
+              </button>
+            )}
           </div>
 
           {/* ALL-SPHERES & 16 SHODASHA SANSKARAS SELECTOR */}
