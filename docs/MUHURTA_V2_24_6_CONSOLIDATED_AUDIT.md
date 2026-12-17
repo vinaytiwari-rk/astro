@@ -36,7 +36,7 @@ The primary Finder currently exposes 44 purpose IDs:
 
 | Path | Current responsibility | Baseline issue |
 |---|---|---|
-| `src/astro/muhurtaFinder.ts` | Primary 44-purpose Finder; per-purpose metadata and date scoring | Metadata includes unverified lists; some Lagna/planet conditions are descriptive; daily scoring is not a full transition-aware candidate-window evaluator. |
+| `src/astro/muhurtaFinder.ts` | Primary 43-purpose Finder; per-purpose metadata and date scoring | Metadata includes unverified lists; some Lagna/planet conditions are descriptive; daily scoring is not a full transition-aware candidate-window evaluator. |
 | `src/astro/muhurtaCalendar.ts` | Separate 6-purpose Calendar (`marriage`, `griha_pravesh`, `business`, `travel`, `medical`, `education`) | Independent generic good-star/weekday/tithi scoring; samples a single 11:30 UTC chart per date; not equivalent to the primary Finder. |
 | `src/astro/muhurtaConstraintSolver.ts` | Separate multi-constraint 90-day solver | Fixed local-hour slots and a narrower set of Panchanga/Tara/Chandra checks; no proof of full sunrise-to-sunset candidate-time or exact Lagna evaluation. |
 
@@ -47,7 +47,7 @@ Other consumers include `MuhurtaPrashnaView.tsx`, `ToolsSuiteView.tsx`, `Muhurta
 At baseline, `src/astro/muhurtaSourceRegistry.ts` contains purpose-specific entries for only:
 `nishkramana`, `mundan`, `pumsavana`, `jatakarma`, `annaprashana`, `vidyarambha`, `upanayana`, `marriage`, `vadhu_pravesh`.
 
-This is not complete coverage for the 44 selectable purposes. A source reference alone is not proof of a rule. Each hard filter must map to a traceable passage and interpretation. Evidence must record text, chapter/prakaraṇa, verse, named edition/publication, page/folio, Sanskrit, translation, tradition/variant, code rule ID and tests. If a page or edition cannot be confirmed, record that gap rather than fabricate it.
+This is not complete coverage for the 43 selectable purposes. A source reference alone is not proof of a rule. Each hard filter must map to a traceable passage and interpretation. Evidence must record text, chapter/prakaraṇa, verse, named edition/publication, page/folio, Sanskrit, translation, tradition/variant, code rule ID and tests. If a page or edition cannot be confirmed, record that gap rather than fabricate it.
 
 Existing detailed discrepancies are recorded in `docs/MUHURTA_SHASTRA_VALIDATION.md`. They include Sīmantonnayana/Puṃsavana, Jātakarma/Nāmakaraṇa, Annaprāśana, Niṣkramaṇa, Cūḍākaraṇa, Akṣarārambha/Vidyārambha and Upanayana. Those records remain source-audit findings, not production corrections or certification.
 
