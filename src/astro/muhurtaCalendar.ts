@@ -112,7 +112,7 @@ export function findAuspiciousMuhurtas(
       timezone: natalChart.input.timezone,
       city: natalChart.input.city,
       settings: natalChart.settings,
-      sampleStepMinutes: 5,
+      sampleStepMinutes: 30,
       boundaryPrecisionMinutes: 1,
       evaluate: (candidate) => {
         const p = candidate.panchang;
