@@ -95,6 +95,33 @@ describe('Muhurat & Shodasha Sanskara Comprehensive Engine (43 Purposes)', () =>
     }
   });
 
+  it('keeps General Muhurta independent of natal Moon inputs', () => {
+    const general = findAuspiciousMuhurtas({
+      purpose: 'marriage',
+      startDate: '2027-01-05',
+      daysToScan: 7,
+      ...DELHI_LOC,
+    });
+    expect(general.allResults.length).toBe(7);
+    expect(general.allResults.every((d) =>
+      !d.strengthsEn.some((s) => /Tarabala|Chandrabala/i.test(s)) &&
+      !d.cautionsEn.some((s) => /Tarabala|Chandrabala/i.test(s))
+    )).toBe(true);
+
+    const personal = findAuspiciousMuhurtas({
+      purpose: 'marriage',
+      startDate: '2027-01-05',
+      daysToScan: 7,
+      ...DELHI_LOC,
+      natalMoonNakshatraIndex: 3,
+      natalMoonSignIndex: 1,
+    });
+    expect(personal.allResults.some((d) =>
+      d.strengthsEn.some((s) => /Tarabala|Chandrabala/i.test(s)) ||
+      d.cautionsEn.some((s) => /Tarabala|Chandrabala/i.test(s))
+    )).toBe(true);
+  });
+
   it('flags Kharmas caution in mid-December (Sun in Sagittarius) for marriage & griha_pravesh', () => {
     const marriageDec = findAuspiciousMuhurtas({
       purpose: 'marriage',
