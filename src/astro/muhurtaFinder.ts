@@ -1,6 +1,7 @@
 import { NAKSHATRAS } from './constants';
 import { calculateChart } from './calculator';
 import { scanLocalDayCandidateWindows } from './muhurtaCandidateEngine';
+import { buildMuhurtaRuleContext } from './muhurtaRuleEvaluator';
 import { DEFAULT_SETTINGS } from '../data/cities';
 import type { ChartData } from './types';
 
@@ -1216,7 +1217,8 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
       settings: tempChart.settings,
       sampleStepMinutes: 30,
       boundaryPrecisionMinutes: 1,
-      evaluate: (candidate) => {
+      evaluate: (candidate, candidateTimeUtcMs) => {
+        const ruleContext = buildMuhurtaRuleContext(candidate, query.purpose, candidateTimeUtcMs);
         const cp = candidate.panchang;
         const candidateSun = candidate.planets.find((planet) => planet.id === 'Sun');
         const candidateJupiter = candidate.planets.find((planet) => planet.id === 'Jupiter');
@@ -1297,6 +1299,8 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
           vishti || badYoga;
         const stateKey = [
           candidateTithi, cp.tithi.paksha, candidateNak, candidateVara, cp.yoga.name,
+          ruleContext.values.lagnaSignIndex, ruleContext.values.d9LagnaSignIndex,
+          ...candidate.shadbala.map((row) => `${row.planet}:${row.ratio.toFixed(2)}`),
           cp.karana.name, candidateSunSign, guruCombust, shukraCombust, budhVakri,
           budhCombust, candidateScore,
         ].join('|');
