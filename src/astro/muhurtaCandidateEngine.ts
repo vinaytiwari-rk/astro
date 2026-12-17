@@ -283,3 +283,162 @@ export function scanLocalDayCandidateWindows(input: MuhurtaDayScanInput): Muhurt
     boundaryPrecisionMinutes: precisionMinutes,
   };
 }
+
+
+/** A purpose-specific evaluator participating in one shared daylight timeline. */
+export interface MuhurtaBatchPurposeEvaluator {
+  id: string;
+  evaluate: (chart: ChartData, utcMs: number) => MuhurtaCandidateEvaluation;
+}
+
+/**
+ * Scan multiple purposes against one chronological chart timeline.
+ *
+ * Every base timestamp is charted once and all purpose evaluators see the same
+ * immutable ChartData. Eligibility, state transitions and boundary bisection
+ * remain purpose-local; one purpose can never split or merge another's window.
+ */
+export function scanLocalDayCandidateWindowsBatch(
+  input: Omit<MuhurtaDayScanInput, 'evaluate'> & { purposes: MuhurtaBatchPurposeEvaluator[] },
+): Record<string, MuhurtaDayScan> {
+  const settings = input.settings ?? DEFAULT_CALC_SETTINGS;
+  const stepMinutes = Math.max(1, Math.min(60, Math.floor(input.sampleStepMinutes ?? 5)));
+  const precisionMinutes = Math.max(1, Math.min(stepMinutes, Math.floor(input.boundaryPrecisionMinutes ?? 1)));
+  const purposes = input.purposes;
+  if (new Set(purposes.map((purpose) => purpose.id)).size !== purposes.length) {
+    throw new Error('Muhurta batch purpose IDs must be unique');
+  }
+  if (purposes.length === 0) return {};
+
+  const noonUtcMs = Date.parse(`${input.dateIso}T12:00:00Z`);
+  const noonKey = sharedChartKey(input, settings, noonUtcMs);
+  const noon = getSharedChart(noonKey, () => calculateChart({
+    id: `muhurta-noon-${input.dateIso}`, name: 'Muhurta Day Anchor',
+    date: input.dateIso, time: '12:00:00', timezone: input.timezone,
+    city: input.city ?? 'Selected location', latitude: input.latitude, longitude: input.longitude,
+  }, settings));
+  const offsetMinutes = noon.input.utcOffsetMinutes ?? noon.offsetMinutesUsed;
+  const [year, month, day] = input.dateIso.split('-').map(Number);
+  const localNoonUtcMs = Date.UTC(year, month - 1, day, 12, 0, 0) - offsetMinutes * 60_000;
+  const sun = computeSunriseSunsetForLocalDay(localNoonUtcMs, offsetMinutes, input.latitude, input.longitude);
+
+  const unavailable = (): MuhurtaDayScan => ({
+    dateIso: input.dateIso, sunriseUtcMs: sun.sunriseMs ?? 0, sunsetUtcMs: sun.sunsetMs ?? 0,
+    sunriseLocal: 'Unavailable', sunsetLocal: 'Unavailable', windows: [], rejectedIntervals: 0,
+    sampleStepMinutes: stepMinutes, boundaryPrecisionMinutes: precisionMinutes,
+  });
+  if (sun.sunriseMs === null || sun.sunsetMs === null || sun.sunsetMs <= sun.sunriseMs) {
+    return Object.fromEntries(purposes.map((purpose) => [purpose.id, unavailable()]));
+  }
+
+  const start = sun.sunriseMs;
+  const end = sun.sunsetMs;
+  const chartTimeline = new Map<number, ChartData>();
+  const evaluationTimeline = new Map<string, MuhurtaCandidateEvaluation>();
+  const chartAtTime = (utcMs: number): ChartData => {
+    const key = Math.round(utcMs / 1000) * 1000;
+    const cached = chartTimeline.get(key);
+    if (cached) return cached;
+    const chart = chartAt(input.dateIso, key, offsetMinutes, input, settings);
+    chartTimeline.set(key, chart);
+    return chart;
+  };
+  const evaluateAt = (purposeIndex: number, utcMs: number): MuhurtaCandidateEvaluation => {
+    const key = `${purposeIndex}|${Math.round(utcMs / 1000) * 1000}`;
+    const cached = evaluationTimeline.get(key);
+    if (cached) return cached;
+    const chart = chartAtTime(utcMs);
+    const result = purposes[purposeIndex].evaluate(chart, Math.round(utcMs / 1000) * 1000);
+    evaluationTimeline.set(key, result);
+    return result;
+  };
+
+  const baseTimes: number[] = [];
+  for (let t = start; t < end; t += stepMinutes * 60_000) baseTimes.push(t);
+  baseTimes.push(end);
+  // Materialize the shared chart timeline before purpose-specific interval work.
+  baseTimes.forEach(chartAtTime);
+
+  const reports: Record<string, MuhurtaDayScan> = {};
+  purposes.forEach((purpose, purposeIndex) => {
+    type Sample = { utcMs: number; chart: ChartData; result: MuhurtaCandidateEvaluation };
+    const sample = (utcMs: number): Sample => {
+      const key = Math.round(utcMs / 1000) * 1000;
+      return { utcMs: key, chart: chartAtTime(key), result: evaluateAt(purposeIndex, key) };
+    };
+    const samples = baseTimes.map(sample);
+    const windows: MuhurtaCandidateWindow[] = [];
+    let runStart: Sample | null = null;
+    let runScore = 0;
+    let runCount = 0;
+    let runReasons = new Set<string>();
+    let runCautions = new Set<string>();
+    let rejectedIntervals = 0;
+
+    const refine = (left: Sample, right: Sample): Sample => {
+      let lo = left.utcMs;
+      let hi = right.utcMs;
+      const targetEligible = right.result.eligible;
+      const targetState = right.result.stateKey;
+      while (hi - lo > precisionMinutes * 60_000) {
+        const mid = Math.floor((lo + hi) / 2);
+        const result = sample(mid).result;
+        if (result.eligible === targetEligible && result.stateKey === targetState) hi = mid;
+        else lo = mid;
+      }
+      return sample(hi);
+    };
+    const flush = (last: Sample) => {
+      if (!runStart || last.utcMs <= runStart.utcMs) return;
+      const midpoint = sample(Math.floor((runStart.utcMs + last.utcMs) / 2));
+      windows.push({
+        startUtcMs: runStart.utcMs, endUtcMs: last.utcMs,
+        startTimeLocal: localClockAt(runStart.utcMs, offsetMinutes),
+        endTimeLocal: localClockAt(last.utcMs, offsetMinutes),
+        startChart: runStart.chart, midpointChart: midpoint.chart,
+        score: Math.round(runScore / Math.max(1, runCount)),
+        reasons: [...runReasons], cautions: [...runCautions],
+        sampleCount: runCount, boundaryPrecisionMinutes: precisionMinutes,
+      });
+      runStart = null; runScore = 0; runCount = 0;
+      runReasons = new Set(); runCautions = new Set();
+    };
+
+    let previous = samples[0];
+    if (previous.result.eligible) {
+      runStart = previous; runScore = previous.result.score; runCount = 1;
+      previous.result.reasons.forEach((value) => runReasons.add(value));
+      previous.result.cautions.forEach((value) => runCautions.add(value));
+    }
+    for (let i = 1; i < samples.length; i++) {
+      const current = samples[i];
+      const sameState = current.result.eligible === previous.result.eligible &&
+        current.result.stateKey === previous.result.stateKey;
+      if (!sameState) {
+        const boundary = refine(previous, current);
+        if (previous.result.eligible) flush(boundary);
+        else rejectedIntervals++;
+        if (current.result.eligible) {
+          runStart = boundary; runScore = current.result.score; runCount = 1;
+          runReasons = new Set(current.result.reasons);
+          runCautions = new Set(current.result.cautions);
+        }
+      } else if (current.result.eligible) {
+        if (!runStart) runStart = previous;
+        runScore += current.result.score; runCount++;
+        current.result.reasons.forEach((value) => runReasons.add(value));
+        current.result.cautions.forEach((value) => runCautions.add(value));
+      } else rejectedIntervals++;
+      previous = current;
+    }
+    if (previous.result.eligible) flush(previous);
+
+    reports[purpose.id] = {
+      dateIso: input.dateIso, sunriseUtcMs: start, sunsetUtcMs: end,
+      sunriseLocal: localClockAt(start, offsetMinutes), sunsetLocal: localClockAt(end, offsetMinutes),
+      windows, rejectedIntervals, sampleStepMinutes: stepMinutes,
+      boundaryPrecisionMinutes: precisionMinutes,
+    };
+  });
+  return reports;
+}
