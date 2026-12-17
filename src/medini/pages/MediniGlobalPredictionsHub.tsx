@@ -21,9 +21,9 @@ export interface MediniGlobalPredictionsHubProps {
 function getPolarityStyle(p: PredictionPolarity): { bg: string; fg: string; border: string; icon: React.ReactNode } {
   if (p === 'positive') {
     return {
-      bg: 'rgba(22, 163, 74, 0.12)',
-      fg: '#15803d',
-      border: 'rgba(22, 163, 74, 0.35)',
+      bg: 'rgba(212, 160, 23, 0.16)',
+      fg: '#78350F',
+      border: 'rgba(212, 160, 23, 0.55)',
       icon: <CheckCircle2 size={14} />,
     };
   }

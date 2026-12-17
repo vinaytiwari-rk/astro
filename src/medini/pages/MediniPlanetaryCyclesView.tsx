@@ -106,7 +106,7 @@ export const MediniPlanetaryCyclesView: React.FC<MediniPlanetaryCyclesViewProps>
           {cycles.map((cyc, idx) => (
             <div key={idx} className="av-medini-info-box">
               <strong>{isHi ? cyc.cycleNameHi : cyc.cycleNameEn}</strong>
-              <p style={{ fontWeight: 700, color: '#0f766e' }}>{cyc.periodYears}</p>
+              <p style={{ fontWeight: 700, color: '#5C2A12' }}>{cyc.periodYears}</p>
               <p>{isHi ? cyc.currentPhaseSummaryHi : cyc.currentPhaseSummaryEn}</p>
             </div>
           ))}

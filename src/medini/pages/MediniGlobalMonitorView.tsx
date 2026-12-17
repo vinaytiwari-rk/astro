@@ -63,8 +63,8 @@ function tierBadgeLabel(tier: VerificationTier, isHi: boolean): { label: string;
   if (tier === 'level_3_officially_confirmed') {
     return {
       label: isHi ? 'स्तर 3: आधिकारिक पुष्टि' : 'Level 3: Officially Confirmed',
-      bg: 'rgba(22, 163, 74, 0.14)',
-      fg: '#15803d',
+      bg: 'rgba(212, 160, 23, 0.16)',
+      fg: '#78350F',
     };
   }
   if (tier === 'level_2_corroborated') {
@@ -309,8 +309,8 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
               className="av-medini-pill"
               onClick={() => setAutoSync((v) => !v)}
               style={{
-                background: autoSync ? 'rgba(16, 185, 129, 0.14)' : undefined,
-                borderColor: autoSync ? 'rgba(16, 185, 129, 0.45)' : undefined,
+                background: autoSync ? 'rgba(212, 160, 23, 0.18)' : undefined,
+                borderColor: autoSync ? '#D4A017' : undefined,
               }}
             >
               <Clock size={12} />{' '}
@@ -350,7 +350,7 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
         </div>
 
         {syncMessage && (
-          <div style={{ marginTop: 10, fontSize: 12.5, fontWeight: 600, color: '#0f766e' }}>
+          <div style={{ marginTop: 10, fontSize: 12.5, fontWeight: 600, color: '#78350F' }}>
             {syncMessage}
           </div>
         )}
@@ -423,8 +423,8 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
                       width: '100%',
                       padding: '10px 12px',
                       borderRadius: 10,
-                      border: isSelected ? '1.5px solid #0f766e' : '1px solid var(--border, #e2e8f0)',
-                      background: isSelected ? 'rgba(15, 118, 110, 0.08)' : 'transparent',
+                      border: isSelected ? '1.5px solid #5C2A12' : '1px solid var(--border, #e2e8f0)',
+                      background: isSelected ? 'rgba(212, 160, 23, 0.12)' : 'transparent',
                       cursor: 'pointer',
                     }}
                   >
@@ -473,7 +473,7 @@ export const MediniGlobalMonitorView: React.FC<MediniGlobalMonitorViewProps> = (
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border, #e2e8f0)' }}>
-                <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', color: '#0f766e' }}>
+                <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', color: '#78350F' }}>
                   {isHi ? 'इंजन 1 — वास्तविक घटना तथ्य (गैर-ज्योतिषीय)' : 'Engine 1 — Verified Event Record (Non-Astrological)'}
                 </div>
                 <div style={{ fontWeight: 700, fontSize: 14, marginTop: 4 }}>{activeEvent.title}</div>

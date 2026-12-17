@@ -33,7 +33,6 @@ import { trPlanet, trSign, trTerm } from '../../i18n/translations';
 import { DateDmyInput } from '../DateDmyInput';
 import { InlineCityAutocomplete } from '../InlineCityAutocomplete';
 import { CartoonAstroIcon } from '../icons/CartoonAstroIcons';
-import { DecorativeGradientBadge } from '../icons/DecorativeGradientBadge';
 import { shareAvAstroVibe } from '../../utils/shareApp';
 import { AstroSagePortalSections } from '../onlinejyotish/AstroSagePortalSections';
 
@@ -221,8 +220,8 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       view: 'vedic-horoscope',
       label: mh.tools.kundli,
       icon: <CartoonAstroIcon name="kundli" size={38} />,
-      gradient: 'linear-gradient(135deg, #fff7ed 0%, #fed7aa 55%, #fdba74 100%)',
-      glow: 'rgba(234, 88, 12, 0.34)',
+      gradient: '#FFFBEB',
+      glow: 'rgba(212, 160, 23, 0.34)',
     },
     {
       id: 'muhurta',
@@ -230,16 +229,16 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       sub: 'sanskaras',
       label: isHi ? 'मुहूर्त (४३+)' : 'Muhurat (43+)',
       icon: <CartoonAstroIcon name="dhol_shehnai" size={38} />,
-      gradient: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 55%, #fbbf24 100%)',
-      glow: 'rgba(245, 158, 11, 0.36)',
+      gradient: '#FEF3C7',
+      glow: 'rgba(234, 179, 8, 0.36)',
     },
     {
       id: 'dasha',
       view: 'multi-dasha',
       label: mh.tools.dasha,
       icon: <CartoonAstroIcon name="btr" size={38} />,
-      gradient: 'linear-gradient(135deg, #fef9c3 0%, #fde047 55%, #f59e0b 100%)',
-      glow: 'rgba(217, 119, 6, 0.34)',
+      gradient: '#FEF9C3',
+      glow: 'rgba(217, 119, 6, 0.32)',
     },
     {
       id: 'predictions',
@@ -247,100 +246,96 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       sub: 'parashara_interpretations',
       label: mh.tools.predictions,
       icon: <CartoonAstroIcon name="predictions" size={38} />,
-      gradient: 'linear-gradient(135deg, #ede9fe 0%, #ddd6fe 55%, #c4b5fd 100%)',
-      glow: 'rgba(124, 58, 237, 0.32)',
+      gradient: '#EEF2FF',
+      glow: 'rgba(99, 102, 241, 0.28)',
     },
     {
       id: 'milan',
       view: 'marriage-matching',
       label: mh.tools.milan,
       icon: <CartoonAstroIcon name="matching" size={38} />,
-      gradient: 'linear-gradient(135deg, #ffe4e6 0%, #fecdd3 55%, #fda4af 100%)',
-      glow: 'rgba(225, 29, 72, 0.32)',
+      gradient: '#FFE4E6',
+      glow: 'rgba(225, 29, 72, 0.28)',
     },
     {
       id: 'panchang',
       view: 'daily-panchanga',
       label: mh.tools.panchang,
       icon: <CartoonAstroIcon name="panchang" size={38} />,
-      gradient: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 55%, #fdba74 100%)',
-      glow: 'rgba(234, 88, 12, 0.34)',
+      gradient: '#FFFBEB',
+      glow: 'rgba(234, 179, 8, 0.34)',
     },
     {
       id: 'varshaphal',
       view: 'varshaphala',
       label: mh.tools.varshaphal,
       icon: <CartoonAstroIcon name="deepak" size={38} />,
-      gradient: 'linear-gradient(135deg, #ffedd5 0%, #fdba74 55%, #fb923c 100%)',
-      glow: 'rgba(234, 88, 12, 0.34)',
+      gradient: '#FEF3C7',
+      glow: 'rgba(217, 119, 6, 0.32)',
     },
     {
       id: 'astro-vastu',
       view: 'astro-vastu',
       label: isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra',
       icon: <CartoonAstroIcon name="vastu" size={38} />,
-      gradient: 'linear-gradient(135deg, #fff1f5 0%, #fce7f3 55%, #fbcfe8 100%)',
-      glow: 'rgba(236, 72, 153, 0.34)',
+      gradient: '#FCE7F3',
+      glow: 'rgba(236, 72, 153, 0.32)',
     },
     {
       id: 'medini',
       view: 'medini',
       label: isHi ? 'एवी मेदिनी' : 'AV Medini',
       icon: <CartoonAstroIcon name="medini" size={38} />,
-      gradient: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 55%, #d97706 100%)',
-      glow: 'rgba(146, 64, 14, 0.36)',
+      gradient: '#F5E6D3',
+      glow: 'rgba(92, 42, 18, 0.3)',
     },
     {
       id: 'workstation',
       view: 'workstation',
       label: isHi ? 'कार्यशाला F1–F8' : 'Workstation',
       icon: <CartoonAstroIcon name="workstation" size={38} />,
-      gradient: 'linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 55%, #a5b4fc 100%)',
-      glow: 'rgba(79, 70, 229, 0.32)',
+      gradient: '#E0E7FF',
+      glow: 'rgba(79, 70, 229, 0.28)',
     },
     {
       id: 'progeny-muhurta',
       view: 'progeny-muhurta',
       label: isHi ? 'संतान मुहूर्त' : 'Baby Muhurat',
       icon: <CartoonAstroIcon name="baby_muhurta" size={38} />,
-      gradient: 'linear-gradient(135deg, #fce7f3 0%, #fbcfe8 55%, #f9a8d4 100%)',
-      glow: 'rgba(236, 72, 153, 0.32)',
+      gradient: '#FDF2F8',
+      glow: 'rgba(236, 72, 153, 0.28)',
     },
     {
       id: 'remedies',
       view: 'holistic-remedies',
       label: mh.tools.remedies,
       icon: <CartoonAstroIcon name="gemstones" size={38} />,
-      gradient: 'linear-gradient(135deg, #cffafe 0%, #a5f3fc 55%, #67e8f9 100%)',
-      glow: 'rgba(6, 182, 212, 0.34)',
+      gradient: '#E0F2FE',
+      glow: 'rgba(6, 182, 212, 0.28)',
     },
     {
       id: 'research-lab',
       view: 'relationship-explorer',
       label: mh.tools.researchLab,
       icon: <CartoonAstroIcon name="kp_system" size={38} />,
-      gradient: 'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 55%, #7dd3fc 100%)',
-      glow: 'rgba(2, 132, 199, 0.34)',
+      gradient: '#EFF6FF',
+      glow: 'rgba(2, 132, 199, 0.28)',
     },
     {
       id: 'booklet',
       view: 'booklet',
       label: mh.tools.booklet,
       icon: <CartoonAstroIcon name="calendars" size={38} />,
-      gradient: 'linear-gradient(135deg, #fef3c7 0%, #fed7aa 55%, #fca5a5 100%)',
-      glow: 'rgba(220, 38, 38, 0.28)',
+      gradient: '#FEF9C3',
+      glow: 'rgba(212, 160, 23, 0.28)',
     },
     {
       id: 'share-app',
       view: 'share-app',
       label: shareCopied ? (isHi ? 'लिंक कॉपी!' : 'Copied!') : (isHi ? 'ऐप साझा करें' : 'Share App'),
-      icon: (
-        <DecorativeGradientBadge tone="rose" size={36} radius={11}>
-          <Share2 size={18} />
-        </DecorativeGradientBadge>
-      ),
-      gradient: 'linear-gradient(135deg, #fff1f2 0%, #ffe4e6 55%, #fecdd3 100%)',
-      glow: 'rgba(225, 29, 72, 0.32)',
+      icon: <CartoonAstroIcon name="share" size={38} />,
+      gradient: '#FCE7F3',
+      glow: 'rgba(236, 72, 153, 0.32)',
     },
   ];
 
@@ -480,7 +475,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
         onClick={() => onNavigate('workstation', 'oracle')}
       >
         <div className="mob-oracle-banner-icon">
-          <Sparkles size={22} />
+          <CartoonAstroIcon name="predictions" size={30} />
         </div>
         <div className="mob-oracle-banner-body">
           <div className="mob-oracle-banner-tag">

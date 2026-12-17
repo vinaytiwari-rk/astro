@@ -51,7 +51,7 @@ const CATEGORY_LABELS: Record<PoliticalDecisionCategory, { en: string; hi: strin
 
 function stanceStyle(stance: PoliticalStance): React.CSSProperties {
   if (stance === 'Positive') {
-    return { background: 'var(--good-soft, rgba(21,128,61,0.12))', color: 'var(--good, #15803d)', border: '1px solid var(--good, #15803d)' };
+    return { background: '#FEF3C7', color: '#78350F', border: '1px solid #D4A017' };
   }
   if (stance === 'Caution') {
     return { background: 'var(--bad-soft, rgba(185,28,28,0.11))', color: 'var(--bad, #b91c1c)', border: '1px solid var(--bad, #b91c1c)' };

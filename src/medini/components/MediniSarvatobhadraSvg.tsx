@@ -63,7 +63,7 @@ export const MediniSarvatobhadraSvg: React.FC<MediniSarvatobhadraSvgProps> = ({ 
             const isCenter = r === 4 && c === 4;
             const isInner = r >= 1 && r <= 7 && c >= 1 && c <= 7;
             const fill = isCenter
-              ? 'rgba(15, 118, 110, 0.16)'
+              ? 'rgba(212, 160, 23, 0.18)'
               : isCorner
                 ? 'rgba(197, 155, 39, 0.12)'
                 : isInner
@@ -85,7 +85,7 @@ export const MediniSarvatobhadraSvg: React.FC<MediniSarvatobhadraSvgProps> = ({ 
         )}
 
         {/* Center label */}
-        <text x={4.5 * cellSize} y={4.35 * cellSize} textAnchor="middle" fontSize={10} fontWeight={800} fill="#0f766e">
+        <text x={4.5 * cellSize} y={4.35 * cellSize} textAnchor="middle" fontSize={10} fontWeight={800} fill="#5C2A12">
           {isHi ? 'सर्वतोभद्र' : 'SBC 9×9'}
         </text>
         <text x={4.5 * cellSize} y={4.7 * cellSize} textAnchor="middle" fontSize={8.5} fill="var(--text-muted, #64748b)">
@@ -126,7 +126,7 @@ export const MediniSarvatobhadraSvg: React.FC<MediniSarvatobhadraSvgProps> = ({ 
                   y={y + 1}
                   width={cellSize - 2}
                   height={cellSize - 2}
-                  fill={hasMalefic ? 'rgba(220, 38, 38, 0.14)' : 'rgba(15, 118, 110, 0.14)'}
+                  fill={hasMalefic ? 'rgba(220, 38, 38, 0.14)' : 'rgba(212, 160, 23, 0.16)'}
                 />
               )}
               <text
@@ -146,7 +146,7 @@ export const MediniSarvatobhadraSvg: React.FC<MediniSarvatobhadraSvgProps> = ({ 
                   textAnchor="middle"
                   fontSize={8.5}
                   fontWeight={800}
-                  fill={hasMalefic ? '#b91c1c' : '#0f766e'}
+                  fill={hasMalefic ? '#b91c1c' : '#5C2A12'}
                 >
                   {occ.join(' ')}
                 </text>

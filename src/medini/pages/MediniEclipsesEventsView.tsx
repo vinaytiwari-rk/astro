@@ -105,7 +105,7 @@ export const MediniEclipsesEventsView: React.FC<MediniEclipsesEventsViewProps> =
                 <p><strong>{ec.localDateDmy}</strong> · {ec.localTimeHms} ({country.primaryTimezone})</p>
                 <p>UTC: {ec.peakUtcIso}</p>
                 <p>{isHi ? 'राशि व नक्षत्र:' : 'Sign / Nakshatra:'} {ec.signName} · {ec.nakshatraName}</p>
-                <p style={{ color: ec.locallyVisibleForCoords ? '#059669' : 'var(--text-muted)', fontWeight: 600 }}>
+                <p style={{ color: ec.locallyVisibleForCoords ? '#B45309' : 'var(--text-muted)', fontWeight: 600 }}>
                   {ec.localVisibilityNote}
                 </p>
               </div>

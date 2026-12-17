@@ -19,6 +19,8 @@ import { MobileSplashOverlay } from './components/mobile/MobileSplashOverlay';
 import { ParasharaThemeProvider } from './theme/ParasharaThemeContext';
 import { ProSidebarRail } from './components/layout/ProSidebarRail';
 import { ViewErrorBoundary, type ErrorBoundaryDiagnostics } from './components/common/ViewErrorBoundary';
+import { CosmicAliveBackdrop } from './components/common/CosmicAliveBackdrop';
+import { useScrollReveal } from './hooks/useScrollReveal';
 import { BugReportModal } from './components/common/BugReportModal';
 import { AppUpdateModal } from './components/common/AppUpdateModal';
 import { checkForAppUpdate, type UpdateCheckResult } from './utils/appUpdater';
@@ -239,6 +241,7 @@ export function App({
   // Unified entry: both desktop and mobile start cleanly on the flagship Home portal unless hash overrides
   const [currentView, setCurrentView] = useState<string>('home');
   const [activeWorksheet, setActiveWorksheet] = useState<WorksheetId>('main');
+  useScrollReveal(`${currentView}-${activeWorksheet}`);
   const [rectifySeconds, setRectifySeconds] = useState<number>(0);
   const [workstationSubTab, setWorkstationSubTab] = useState<string>('1');
   const [predictionsSubTab, setPredictionsSubTab] = useState<string>('parashara_interpretations');
@@ -710,6 +713,7 @@ export function App({
       <ParasharaThemeProvider theme={theme}>
         <MobileSplashOverlay enabled />
         <div className={bookletOpen ? 'app-shell has-booklet-open' : 'app-shell'}>
+          <CosmicAliveBackdrop />
           {/* Desktop Workstation Header (Visible on Desktop >= 1024px) */}
           <AvDesktopWorkstationHeader
             currentView={currentView}
@@ -852,7 +856,7 @@ export function App({
                 justifyContent: 'space-between',
                 gap: '10px',
                 padding: '8px 14px',
-                background: 'linear-gradient(90deg, #451a03 0%, #92400e 100%)',
+                background: '#451a03',
                 color: '#fffbeb',
                 fontSize: '12.5px',
                 fontWeight: 600,
@@ -883,13 +887,16 @@ export function App({
               </button>
             </div>
           )}
-          <main className={
-            currentView === 'workstation'
-              ? 'main-content is-av-desktop'
-              : currentView === 'medini' || currentView === 'astro-vastu' || currentView === 'home'
-                ? 'main-content is-edge-to-edge'
-                : 'main-content'
-          }>
+          <main
+            key={currentView}
+            className={
+              currentView === 'workstation'
+                ? 'main-content is-av-desktop av-cinema-view'
+                : currentView === 'medini' || currentView === 'astro-vastu' || currentView === 'home'
+                  ? 'main-content is-edge-to-edge av-cinema-view'
+                  : 'main-content av-cinema-view'
+            }
+          >
             <ViewErrorBoundary
               viewKey={currentView}
               onResetHome={() => navigateTo('home')}

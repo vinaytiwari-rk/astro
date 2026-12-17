@@ -294,7 +294,7 @@ export const MediniHistoricalEventsView: React.FC<MediniHistoricalEventsViewProp
         </div>
 
         {syncMessage && (
-          <div className="av-medini-info-box" style={{ borderColor: 'rgba(16, 185, 129, 0.45)', background: 'rgba(16, 185, 129, 0.08)' }}>
+          <div className="av-medini-info-box" style={{ borderColor: '#D4A017', background: 'rgba(212, 160, 23, 0.12)' }}>
             <CheckCircle2 size={14} style={{ verticalAlign: 'middle', marginRight: '6px' }} />
             <span>{syncMessage}</span>
           </div>

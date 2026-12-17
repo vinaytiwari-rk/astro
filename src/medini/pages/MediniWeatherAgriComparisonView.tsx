@@ -263,7 +263,7 @@ export const MediniWeatherAgriComparisonView: React.FC<MediniWeatherAgriComparis
                     compact
                   />
                 </label>
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#0f766e' }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: '#5C2A12' }}>
                   → Monsoon Echo: {winterMirror.monsoonEchoDateIso ? formatDateDmy(winterMirror.monsoonEchoDateIso) : '—'}
                 </span>
               </div>
@@ -295,7 +295,7 @@ export const MediniWeatherAgriComparisonView: React.FC<MediniWeatherAgriComparis
                 >
                   {isHi ? 'चक्रवात JSON टेम्पलेट लोड करें' : 'Load Cyclone JSON Sample'}
                 </button>
-                {imdImportMsg && <span style={{ fontSize: 11.5, color: '#0f766e', fontWeight: 600 }}>{imdImportMsg}</span>}
+                {imdImportMsg && <span style={{ fontSize: 11.5, color: '#5C2A12', fontWeight: 600 }}>{imdImportMsg}</span>}
               </div>
             </details>
           </div>

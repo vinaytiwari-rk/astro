@@ -16,8 +16,8 @@
     }
   ],
   "start_url": "/",
-  "background_color": "#1c0c05",
-  "theme_color": "#2c1508",
+  "background_color": "#FCF6EC",
+  "theme_color": "#D4A017",
   "display": "standalone",
   "orientation": "portrait-primary"
 }

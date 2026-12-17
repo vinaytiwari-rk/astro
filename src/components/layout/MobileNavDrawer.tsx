@@ -30,7 +30,7 @@ import {
 import { formatDateDmy } from '../../astro/time';
 import { shareAvAstroVibe } from '../../utils/shareApp';
 import { APP_BUILD_CODE, APP_VERSION } from '../../version';
-import { DecorativeGradientBadge, GRADIENT_TONES, type GradientTone } from '../icons/DecorativeGradientBadge';
+import { CartoonAstroIcon, type CartoonIconName } from '../icons/CartoonAstroIcons';
 import type { BirthInput, CalcSettings, ChartStyle } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LANGUAGE_LABELS, type AppLanguage, trNav } from '../../i18n/translations';
@@ -73,6 +73,50 @@ interface NavDrawerCategory {
   titleHi: string;
   icon: React.ReactNode;
   items: NavDrawerItem[];
+}
+
+const CATEGORY_CARTOON_MAP: Record<string, CartoonIconName> = {
+  charts: 'kundli',
+  calculations: 'workstation',
+  dashas: 'btr',
+  predictions: 'predictions',
+  milan: 'matching',
+  classical: 'library_book',
+  tools: 'settings',
+};
+
+function getItemCartoonName(view: string, sub?: string): CartoonIconName {
+  if (view === 'home') return 'home';
+  if (view === 'vedic-horoscope' || view === 'western-astrology' || view === 'split-studio') return 'kundli';
+  if (view === 'workstation' && sub === 'vargas') return 'workstation';
+  if (view === 'workstation' && sub === 'classical_texts') return 'library_book';
+  if (view === 'workstation') return 'pro_rocket';
+  if (view === 'calculations' || view === 'shadbala' || view === 'ashtakavarga' || view === 'calculation-audit') return 'numerology';
+  if (view === 'kp-horoscope' || view === 'kp-enterprise' || view === 'jaimini') return 'kp_system';
+  if (view.includes('dasha') || view === 'life-event-timing') return 'btr';
+  if (view === 'sade-sati' || view === 'kota-ayurdaya') return 'sade_sati';
+  if (view.includes('transit') || view === 'sarvatobhadra' || view === 'sudarshana') return 'panchang';
+  if (view === 'relationship-explorer' || view === 'event-intelligence' || view === 'timing-research-lab' || view === 'predictions' || view === 'life-dossier' || view === 'premium-predictive' || view === 'pro-studio' || view === 'pro-22-predictors' || view === 'premium-pro-suite-2') return 'predictions';
+  if (view === 'numerology') return 'numerology';
+  if (view === 'matching-research-lab' || view === 'kundli-comparison' || view === 'marriage-matching' || view === 'synastry') return 'matching';
+  if (view === 'muhurta' && sub === 'politics') return 'politics_crown';
+  if (view === 'muhurta' && sub === 'media') return 'cinema_clap';
+  if (view === 'muhurta' && sub === 'agriculture') return 'agriculture_crop';
+  if (view === 'muhurta') return 'dhol_shehnai';
+  if (view === 'muhurta-research-centre' || view === 'daily-panchanga' || view === 'choghadiya') return 'panchang';
+  if (view === 'rashifal' || view === 'festivals') return 'festivals';
+  if (view === 'baby-names' || view === 'progeny-muhurta') return 'baby_muhurta';
+  if (view === 'classical-library' || view === 'rule-testing-centre') return 'library_book';
+  if (view === 'holistic-remedies' || view === 'gemstones') return 'gemstones';
+  if (view === 'classical-doshas' || view === 'lal-kitab') return 'doshas';
+  if (view === 'astro-vastu') return 'vastu';
+  if (view === 'medini') return 'earth_brown';
+  if (view === 'human-design' || view === 'eastern-prashna') return 'pancha_pakshi';
+  if (view === 'samudrika-shastra') return 'palmistry';
+  if (view === 'celebrity-twins') return 'baby_muhurta';
+  if (view === 'financial-astrology') return 'economy_coin';
+  if (view === 'client-diary' || view === 'actual-life-diary') return 'calendars';
+  return 'deepak';
 }
 
 export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
@@ -419,19 +463,19 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             </button>
           </div>
 
-          {/* 7 Grouped Logical Categories */}
+          {/* 7 Grouped Logical Categories (Solid Golden Theme + Cartoonish Icons) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {categories.map((cat, catIdx) => {
+            {categories.map((cat) => {
               const isExpanded = expandedSections[cat.id];
-              const catTone: GradientTone = GRADIENT_TONES[catIdx % GRADIENT_TONES.length];
+              const catCartoon = CATEGORY_CARTOON_MAP[cat.id] || 'deepak';
               return (
                 <div
                   key={cat.id}
                   style={{
-                    border: '1px solid var(--border)',
+                    border: '1px solid #EDD69C',
                     borderRadius: '10px',
                     overflow: 'hidden',
-                    background: 'var(--bg-elevated)',
+                    background: '#FFFDF8',
                   }}
                 >
                   {/* Category Header Toggle */}
@@ -444,9 +488,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       padding: '10px 12px',
-                      background: isExpanded ? 'rgba(234, 88, 12, 0.08)' : 'transparent',
+                      background: isExpanded ? '#FEF3C7' : '#FFFDF8',
                       border: 'none',
-                      color: 'var(--text)',
+                      color: '#5C2A12',
                       fontWeight: 700,
                       fontSize: '13px',
                       cursor: 'pointer',
@@ -454,9 +498,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                     }}
                   >
                     <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <DecorativeGradientBadge tone={catTone} size={30} radius={9}>
-                        {cat.icon}
-                      </DecorativeGradientBadge>
+                      <CartoonAstroIcon name={catCartoon} size={28} />
                       <span>{isHi ? cat.titleHi : cat.titleEn}</span>
                     </span>
                     {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
@@ -465,9 +507,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                   {/* Category Items */}
                   {isExpanded && (
                     <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 6px 6px' }}>
-                      {cat.items.map((item, itemIdx) => {
+                      {cat.items.map((item) => {
                         const isActive = currentView === item.view;
-                        const itemTone: GradientTone = GRADIENT_TONES[(catIdx + itemIdx) % GRADIENT_TONES.length];
+                        const itemCartoon = getItemCartoonName(item.view, item.sub);
                         return (
                           <button
                             key={`${item.view}-${item.sub || ''}`}
@@ -481,11 +523,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                               width: '100%',
                               padding: '7px 10px',
                               borderRadius: '8px',
-                              border: 'none',
-                              background: isActive
-                                ? 'linear-gradient(135deg, #ea580c 0%, #d9530f 100%)'
-                                : 'transparent',
-                              color: isActive ? '#ffffff' : 'var(--text)',
+                              border: isActive ? '1px solid #B45309' : '1px solid transparent',
+                              background: isActive ? '#D4A017' : 'transparent',
+                              color: isActive ? '#FFFFFF' : '#2A1810',
                               fontSize: '12.5px',
                               fontWeight: isActive ? 700 : 500,
                               cursor: 'pointer',
@@ -495,13 +535,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                             }}
                           >
                             <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                              <DecorativeGradientBadge
-                                tone={isActive ? 'gold' : itemTone}
-                                size={28}
-                                radius={8}
-                              >
-                                {item.icon}
-                              </DecorativeGradientBadge>
+                              <CartoonAstroIcon name={itemCartoon} size={24} />
                               <span>{isHi ? item.labelHi : item.labelEn}</span>
                             </span>
                             {item.badge && (
@@ -510,8 +544,8 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                                   fontSize: '10px',
                                   padding: '2px 7px',
                                   borderRadius: '999px',
-                                  background: isActive ? 'rgba(255,255,255,0.24)' : 'rgba(234, 88, 12, 0.14)',
-                                  color: isActive ? '#ffffff' : '#b45309',
+                                  background: isActive ? '#78350F' : '#FEF3C7',
+                                  color: isActive ? '#FFFFFF' : '#92400E',
                                   fontWeight: 700,
                                 }}
                               >
@@ -538,16 +572,16 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                 justifyContent: 'center',
                 padding: '10px 14px',
                 fontSize: '12.5px',
-                background: 'linear-gradient(135deg, #2b1306 0%, #431d0b 55%, #5c2a12 100%)',
-                color: '#fef3c7',
-                borderColor: 'rgba(245, 158, 11, 0.45)',
+                background: '#3B1D0A',
+                color: '#FEF3C7',
+                borderColor: '#D4A017',
               }}
               onClick={() => {
                 onClose();
                 onNavigate('medini');
               }}
             >
-              <Globe size={15} />
+              <CartoonAstroIcon name="earth_brown" size={22} />
               <span>{isHi ? 'एवी मेदिनी (विश्व ज्योतिष)' : 'AV Medini (World Astrology)'}</span>
             </button>
             <button
@@ -556,16 +590,16 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
+                gap: '8px',
                 borderRadius: '10px',
                 width: '100%',
                 justifyContent: 'center',
                 padding: '9px 14px',
                 fontSize: '12.5px',
                 fontWeight: 700,
-                background: 'linear-gradient(135deg, #fff0f6 0%, #fce7f3 60%, #fbcfe8 100%)',
-                color: '#9d174d',
-                border: '1.5px solid #f472b6',
+                background: '#FCE7F3',
+                color: '#9D174D',
+                border: '1.5px solid #F472B6',
                 cursor: 'pointer',
               }}
               onClick={() => {
@@ -573,28 +607,30 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                 onNavigate('astro-vastu');
               }}
             >
-              <Compass size={14} />
+              <CartoonAstroIcon name="vastu" size={22} />
               <span>{isHi ? 'वास्तु शास्त्र (16-ज़ोन चक्र)' : 'Vastu Shastra (16-Zone Chakra)'}</span>
             </button>
             <button
               type="button"
-              className="oj-action-btn secondary"
+              className="av-drawer-share-pill"
               style={{
+                display: 'inline-flex',
+                alignItems: 'center',
                 width: '100%',
                 justifyContent: 'center',
                 padding: '9px 14px',
                 fontSize: '12.5px',
                 fontWeight: 700,
-                background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)',
-                color: '#9a3412',
-                border: '1px solid #fdba74',
+                borderRadius: '10px',
+                background: '#FEF3C7',
+                color: '#78350F',
+                border: '1.5px solid #D4A017',
                 gap: '8px',
+                cursor: 'pointer',
               }}
               onClick={() => void handleShareApp()}
             >
-              <DecorativeGradientBadge tone="rose" size={24} radius={7}>
-                <Share2 size={13} />
-              </DecorativeGradientBadge>
+              <CartoonAstroIcon name="share" size={22} />
               <span>
                 {shareFeedback === 'copied'
                   ? (isHi ? 'ऐप लिंक कॉपी हो गया!' : 'App Link Copied!')

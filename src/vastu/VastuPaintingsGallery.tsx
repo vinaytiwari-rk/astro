@@ -327,7 +327,7 @@ export const VastuPaintingsGallery: React.FC<VastuPaintingsGalleryProps> = ({ is
             </label>
             <div style={{ display: 'grid', gap: 4, fontSize: 12, alignContent: 'center' }}>
               <span>{isHi ? 'अंतिम बिक्री मूल्य:' : 'Final Selling Price:'}</span>
-              <strong style={{ fontSize: 15, color: '#0f766e' }}>₹{liveFinalPrice.toLocaleString('en-IN')}</strong>
+              <strong style={{ fontSize: 15, color: '#9D174D' }}>₹{liveFinalPrice.toLocaleString('en-IN')}</strong>
             </div>
             <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
               <span>{isHi ? 'आकार (Dimensions)' : 'Dimensions'}</span>
@@ -405,7 +405,7 @@ export const VastuPaintingsGallery: React.FC<VastuPaintingsGalleryProps> = ({ is
                 <h3 style={{ margin: 0, fontSize: 15 }}>{p.title}</h3>
                 <span className="av-medini-pill" style={{ fontSize: 10.5 }}>{p.vastuZone}</span>
               </div>
-              <div style={{ fontSize: 12, fontWeight: 600, color: '#0f766e' }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: '#9D174D' }}>
                 <Tag size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />
                 {p.purpose}
               </div>
@@ -422,7 +422,7 @@ export const VastuPaintingsGallery: React.FC<VastuPaintingsGalleryProps> = ({ is
                     <span style={{ textDecoration: 'line-through', opacity: 0.6, fontSize: 12.5 }}>
                       ₹{p.rateInr.toLocaleString('en-IN')}
                     </span>
-                    <span className="av-medini-pill" style={{ fontSize: 11, background: 'rgba(22, 163, 74, 0.14)', color: '#15803d' }}>
+                    <span className="av-medini-pill" style={{ fontSize: 11, background: '#FCE7F3', color: '#9D174D', border: '1px solid #F9A8D4' }}>
                       {p.discountPercent}% OFF
                     </span>
                   </>

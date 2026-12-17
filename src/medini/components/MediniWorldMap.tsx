@@ -61,7 +61,7 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
     return () => window.clearInterval(id);
   }, [isTimelinePlaying, mapLayer, geoEvents.length]);
 
-  const RASHI_LAYER_COLORS = ['#991b1b', '#065f46', '#1e40af', '#0f766e', '#9a3412', '#166534', '#3730a3', '#831843', '#92400e', '#115e59', '#1d4ed8', '#0e7490'];
+  const RASHI_LAYER_COLORS = ['#991b1b', '#78350F', '#1e40af', '#92400E', '#9a3412', '#B45309', '#3730a3', '#831843', '#5C2A12', '#4A2511', '#1d4ed8', '#6D28D9'];
 
   const countryShapes = useMemo(() => getWorldAtlasCountryShapes(), []);
 
@@ -481,14 +481,14 @@ export const MediniWorldMap: React.FC<MediniWorldMapProps> = ({
               ? RASHI_LAYER_COLORS[astroProfile.rashiIndex % RASHI_LAYER_COLORS.length]
               : RASHI_LAYER_COLORS[idx % RASHI_LAYER_COLORS.length];
             const fill = isSelected
-              ? '#0f766e'
+              ? '#D4A017'
               : isCatalogCountry
-                ? (mapLayer === 'rashi' || mapLayer === 'nakshatra' || mapLayer === 'koorma' ? layerTint : '#114e4a')
-                : '#1c333d';
+                ? (mapLayer === 'rashi' || mapLayer === 'nakshatra' || mapLayer === 'koorma' ? layerTint : '#5C2A12')
+                : '#2E1A12';
             const stroke = isSelected
-              ? '#5eead4'
+              ? '#FDE047'
               : isCatalogCountry
-                ? 'rgba(94, 234, 212, 0.55)'
+                ? 'rgba(253, 224, 71, 0.55)'
                 : 'rgba(148, 163, 184, 0.28)';
 
             return (

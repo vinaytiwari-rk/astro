@@ -75,7 +75,7 @@ export const VastuChakraSvg: React.FC<VastuChakraSvgProps> = ({
         const devtaPos = polar((midR + innerR) / 2, z.angleDeg);
 
         const fillOpacity = isSelected ? 0.34 : isDosha ? 0.25 : isHighlight ? 0.2 : 0.1;
-        const strokeColor = isSelected ? '#0f766e' : isDosha ? '#dc2626' : z.colorHex;
+        const strokeColor = isSelected ? '#DB2777' : isDosha ? '#dc2626' : z.colorHex;
 
         return (
           <g

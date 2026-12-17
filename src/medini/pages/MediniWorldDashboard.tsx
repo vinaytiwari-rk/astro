@@ -26,6 +26,7 @@ import {
 } from '../classical/classicalSamhitaRegistry';
 import { MediniWorldMap } from '../components/MediniWorldMap';
 import { MediniLiveSkyRadar } from '../components/MediniLiveSkyRadar';
+import { CartoonAstroIcon } from '../../components/icons/CartoonAstroIcons';
 import { getCountryChartCandidates } from '../geography/countryChartsCatalog';
 import {
   getRegionsForCountry,
@@ -210,7 +211,7 @@ export const MediniWorldDashboard: React.FC<MediniWorldDashboardProps> = ({
         <div className="av-medini-card-head">
           <div>
             <div className="av-medini-workspace-badge">
-              <Sparkles size={14} />
+              <CartoonAstroIcon name="predictions" size={18} />
               <span>
                 {isHi
                   ? `${selectedCountry.nameHi} — ${liveOutlook.year} मेदिनी भविष्यफल सारांश`
@@ -229,7 +230,7 @@ export const MediniWorldDashboard: React.FC<MediniWorldDashboardProps> = ({
               className="av-medini-btn-primary"
               onClick={() => onNavigateMenu('country-predictions')}
             >
-              <Sparkles size={14} />
+              <CartoonAstroIcon name="predictions" size={18} />
               <span>{isHi ? 'दैनिक / मासिक / वार्षिक भविष्यफल' : 'Daily / Monthly / Annual Predictions'}</span>
             </button>
             <button
@@ -237,7 +238,7 @@ export const MediniWorldDashboard: React.FC<MediniWorldDashboardProps> = ({
               className="av-medini-pill"
               onClick={() => onNavigateMenu('western-sbc')}
             >
-              <Compass size={14} />
+              <CartoonAstroIcon name="workstation" size={18} />
               <span>{isHi ? 'वेस्टर्न Ingress + सर्वतोभद्र चक्र' : 'Western Ingress + Sarvatobhadra'}</span>
             </button>
             <button
@@ -245,7 +246,7 @@ export const MediniWorldDashboard: React.FC<MediniWorldDashboardProps> = ({
               className="av-medini-pill"
               onClick={() => onNavigateMenu('event-monitor')}
             >
-              <Activity size={14} />
+              <CartoonAstroIcon name="events_radar" size={18} />
               <span>{isHi ? 'लाइव समाचार व घटना कुंडली' : 'Live News & Event Charts'}</span>
             </button>
           </div>
@@ -253,8 +254,8 @@ export const MediniWorldDashboard: React.FC<MediniWorldDashboardProps> = ({
 
         <div className="av-medini-prediction-grid">
           <div className="av-medini-prediction-card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, color: '#0f766e' }}>
-              <Landmark size={15} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, color: '#5C2A12' }}>
+              <CartoonAstroIcon name="politics_crown" size={20} />
               <span>{isHi ? '1. शासन व राजनीति भविष्यफल' : '1. Governance & Political Outlook'}</span>
             </div>
             <p style={{ fontSize: 12.5, margin: 0, lineHeight: 1.55 }}>
@@ -268,8 +269,8 @@ export const MediniWorldDashboard: React.FC<MediniWorldDashboardProps> = ({
           </div>
 
           <div className="av-medini-prediction-card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, color: '#0369a1' }}>
-              <TrendingUp size={15} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, color: '#92400E' }}>
+              <CartoonAstroIcon name="economy_coin" size={20} />
               <span>{isHi ? '2. अर्थव्यवस्था, बाज़ार व कमोडिटी' : '2. Economy, Markets & Commodities'}</span>
             </div>
             <p style={{ fontSize: 12.5, margin: 0, lineHeight: 1.55 }}>
@@ -283,8 +284,8 @@ export const MediniWorldDashboard: React.FC<MediniWorldDashboardProps> = ({
           </div>
 
           <div className="av-medini-prediction-card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, color: '#15803d' }}>
-              <CloudRain size={15} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, color: '#78350F' }}>
+              <CartoonAstroIcon name="weather_cloud" size={20} />
               <span>{isHi ? '3. मानसून, मौसम व कृषि संकेत' : '3. Monsoon, Weather & Crops'}</span>
             </div>
             <p style={{ fontSize: 12.5, margin: 0, lineHeight: 1.55 }}>

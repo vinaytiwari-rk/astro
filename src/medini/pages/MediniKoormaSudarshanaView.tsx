@@ -160,13 +160,13 @@ export const MediniKoormaSudarshanaView: React.FC<MediniKoormaSudarshanaViewProp
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 8, border: '1px solid var(--border, #e2e8f0)', borderRadius: 12 }}>
             <svg viewBox="0 0 500 390" style={{ width: '100%', maxWidth: 460, height: 'auto' }} role="img" aria-label="Koorma Chakra Tortoise Diagram">
               {/* Outer Tortoise Carapace Ellipse */}
-              <ellipse cx="250" cy="195" rx="125" ry="110" fill="rgba(15, 118, 110, 0.06)" stroke="#0f766e" strokeWidth="2" />
+              <ellipse cx="250" cy="195" rx="125" ry="110" fill="rgba(212, 160, 23, 0.08)" stroke="#5C2A12" strokeWidth="2" />
               {/* Head (East Top in diagram matching user's diagram) */}
-              <path d="M 225 90 L 225 56 L 250 40 L 275 56 L 275 90" fill="rgba(245, 158, 11, 0.1)" stroke="#0f766e" strokeWidth="1.6" />
+              <path d="M 225 90 L 225 56 L 250 40 L 275 56 L 275 90" fill="rgba(245, 158, 11, 0.1)" stroke="#5C2A12" strokeWidth="1.6" />
               {/* Tail (West Bottom) */}
-              <polygon points="230,304 250,350 270,304" fill="rgba(100,116,139,0.1)" stroke="#0f766e" strokeWidth="1.6" />
+              <polygon points="230,304 250,350 270,304" fill="rgba(100,116,139,0.1)" stroke="#5C2A12" strokeWidth="1.6" />
               {/* Center Ring */}
-              <circle cx="250" cy="195" r="46" fill="rgba(255,255,255,0.85)" stroke="#0f766e" strokeWidth="1.8" />
+              <circle cx="250" cy="195" r="46" fill="rgba(255,255,255,0.85)" stroke="#5C2A12" strokeWidth="1.8" />
               {/* Radial Spokes */}
               <line x1="250" y1="40" x2="250" y2="149" stroke="#94a3b8" strokeWidth="1.2" />
               <line x1="250" y1="241" x2="250" y2="350" stroke="#94a3b8" strokeWidth="1.2" />
@@ -228,7 +228,7 @@ export const MediniKoormaSudarshanaView: React.FC<MediniKoormaSudarshanaViewProp
                     <td style={{ fontSize: 11.5 }}>{z.nakshatraNames.join(' · ')}</td>
                     <td style={{ fontSize: 11.5 }}>
                       {z.occupyingPlanets.length > 0 ? z.occupyingPlanets.join(', ') : '—'} ·{' '}
-                      <span style={{ color: z.maleficVedhaCount > 0 ? '#b91c1c' : '#15803d', fontWeight: 700 }}>
+                      <span style={{ color: z.maleficVedhaCount > 0 ? '#b91c1c' : '#78350F', fontWeight: 700 }}>
                         M:{z.maleficVedhaCount} / B:{z.beneficVedhaCount}
                       </span>
                     </td>
@@ -291,7 +291,7 @@ export const MediniKoormaSudarshanaView: React.FC<MediniKoormaSudarshanaViewProp
             </thead>
             <tbody>
               {sudarshana.houseSignals.map((hs) => (
-                <tr key={hs.houseNumber} style={{ background: hs.strongReferencesCount >= 2 ? 'rgba(15, 118, 110, 0.06)' : undefined }}>
+                <tr key={hs.houseNumber} style={{ background: hs.strongReferencesCount >= 2 ? 'rgba(212, 160, 23, 0.10)' : undefined }}>
                   <td>
                     <strong>{isHi ? hs.themesHi : hs.themesEn}</strong>
                   </td>
@@ -306,8 +306,8 @@ export const MediniKoormaSudarshanaView: React.FC<MediniKoormaSudarshanaViewProp
                       className="av-medini-pill"
                       style={{
                         fontSize: 11,
-                        background: hs.strongReferencesCount >= 2 ? 'rgba(22,163,74,0.16)' : 'rgba(100,116,139,0.12)',
-                        color: hs.strongReferencesCount >= 2 ? '#15803d' : '#475569',
+                        background: hs.strongReferencesCount >= 2 ? 'rgba(212, 160, 23, 0.2)' : 'rgba(100,116,139,0.12)',
+                        color: hs.strongReferencesCount >= 2 ? '#78350F' : '#475569',
                       }}
                     >
                       {hs.strongReferencesCount}/3 {hs.strongReferencesCount >= 2 ? 'Strong' : 'Mixed'}

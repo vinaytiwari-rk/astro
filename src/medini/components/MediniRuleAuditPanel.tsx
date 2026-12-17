@@ -20,7 +20,7 @@ const MATCH_STATE_META: Record<
   RuleMatchState,
   { labelEn: string; labelHi: string; color: string }
 > = {
-  matched: { labelEn: 'Matched', labelHi: 'सक्रिय / मिलान', color: '#059669' },
+  matched: { labelEn: 'Matched', labelHi: 'सक्रिय / मिलान', color: '#B45309' },
   partial: { labelEn: 'Partial', labelHi: 'आंशिक संकेत', color: '#0284c7' },
   contradictory: { labelEn: 'Contradictory / Tension', labelHi: 'मिश्रित / विरोधाभास', color: '#d97706' },
   not_matched: { labelEn: 'Not Matched', labelHi: 'असक्रिय', color: '#64748b' },
@@ -173,7 +173,7 @@ export const MediniRuleAuditPanel: React.FC<MediniRuleAuditPanelProps> = ({
 
               {/* Matched vs Unmatched vs Contradictory */}
               {ev.matchedConditions.length > 0 && (
-                <div style={{ fontSize: '12px', color: '#065f46' }}>
+                <div style={{ fontSize: '12px', color: '#78350F' }}>
                   {ev.matchedConditions.map((m, idx) => (
                     <div key={idx} style={{ display: 'flex', gap: '5px', alignItems: 'flex-start' }}>
                       <CheckCircle2 size={13} style={{ flexShrink: 0, marginTop: '2px' }} />
@@ -211,7 +211,7 @@ export const MediniRuleAuditPanel: React.FC<MediniRuleAuditPanelProps> = ({
                 <span style={{ color: 'var(--text-muted)' }}>({ev.indicatedOutcome})</span>
               </div>
 
-              <div style={{ fontSize: '11px', color: '#0f766e', display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <div style={{ fontSize: '11px', color: '#5C2A12', display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <ShieldCheck size={12} />
                 <span>
                   {isHi ? 'ग्रह:' : 'Bodies:'} {ev.applicablePlanets.join(', ') || '-'} ·{' '}

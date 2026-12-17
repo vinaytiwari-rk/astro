@@ -36,6 +36,7 @@ import { ParasharaClassicalTextsModal } from '../workstation/ParasharaClassicalT
 import { NativeFullDetailsSheet } from '../workstation/NativeFullDetailsSheet';
 import { triggerAppPrint } from '../../utils/printHelper';
 import { shareAvAstroVibe } from '../../utils/shareApp';
+import { CartoonAstroIcon } from '../icons/CartoonAstroIcons';
 
 const AYANAMSA_LABELS: Array<{ id: AyanamsaId; label: string }> = [
   { id: 'lahiri', label: 'Lahiri (Chitra)' },
@@ -235,7 +236,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               >
                 <span
                   className="av-submenu-subitem-title"
-                  style={item.highlight ? { fontWeight: 700, color: 'var(--accent, #ea580c)' } : undefined}
+                  style={item.highlight ? { fontWeight: 700, color: 'var(--accent, #B45309)' } : undefined}
                 >
                   {item.label}
                 </span>
@@ -245,7 +246,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                       style={{
                         fontSize: '9.5px',
                         fontWeight: 700,
-                        color: item.badgeColor || 'var(--accent, #ea580c)',
+                        color: item.badgeColor || 'var(--accent, #B45309)',
                       }}
                     >
                       {item.badge}
@@ -345,7 +346,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               onClick={onOpenBooklet}
               title={isHi ? 'प्रिंट / PDF बुकलेट' : 'Print & PDF Report'}
             >
-              <Printer size={13} />
+              <CartoonAstroIcon name="printer" size={18} />
               <span>{isHi ? 'PDF' : 'PDF Report'}</span>
             </button>
 
@@ -362,7 +363,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               }}
               title={isHi ? 'AV Astro Vibe साझा करें' : 'Share AV Astro Vibe App'}
             >
-              <Share2 size={13} />
+              <CartoonAstroIcon name="share" size={18} />
               <span>{shareDone ? (isHi ? 'कॉपी!' : 'Copied!') : (isHi ? 'शेयर' : 'Share')}</span>
             </button>
 
@@ -386,14 +387,14 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               title={isHi ? 'गणना सेटिंग्स' : 'Calculation Settings'}
               aria-label="Settings"
             >
-              <Settings size={14} />
+              <CartoonAstroIcon name="settings" size={20} />
             </button>
           </div>
         </div>
       </div>
 
       {/* ================================================================== */}
-      {/* TIER 2: Single-Line Clean Domain & Mega-Menu Navigation Bar       */}
+      {/* TIER 2: Single-Line Clean Golden Domain & Mega-Menu Navigation Bar */}
       {/* ================================================================== */}
       <nav className="av-primary-nav-strip" aria-label="Primary Platform Navigation">
         <div className="av-primary-nav-inner">
@@ -403,7 +404,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             className={`av-nav-pill ${currentView === 'home' ? 'is-active' : ''}`}
             onClick={() => handleAction(() => onNavigate('home'))}
           >
-            <Home size={14} />
+            <CartoonAstroIcon name="home" size={18} />
             <span>{isHi ? 'होम' : 'Home'}</span>
           </button>
 
@@ -414,7 +415,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               className={`av-nav-pill ${isKundliActive || openMenu === 'kundli' ? 'is-active' : ''}`}
               onClick={() => toggleMenu('kundli')}
             >
-              <BarChart3 size={14} />
+              <CartoonAstroIcon name="kundli" size={18} />
               <span>{isHi ? 'कुंडली व वर्ग' : 'Kundli & Vargas'}</span>
               <ChevronDown size={12} />
             </button>
@@ -446,7 +447,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               className={`av-nav-pill ${isPredActive || openMenu === 'predictions' ? 'is-active' : ''}`}
               onClick={() => toggleMenu('predictions')}
             >
-              <Sparkles size={14} />
+              <CartoonAstroIcon name="predictions" size={18} />
               <span>{isHi ? 'फलादेश व उपाय' : 'Predictions'}</span>
               <ChevronDown size={12} />
             </button>
@@ -477,7 +478,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               className={`av-nav-pill ${isDashaActive || openMenu === 'dashas' ? 'is-active' : ''}`}
               onClick={() => toggleMenu('dashas')}
             >
-              <Clock size={14} />
+              <CartoonAstroIcon name="btr" size={18} />
               <span>{isHi ? 'दशा व गोचर' : 'Dashas & Transits'}</span>
               <ChevronDown size={12} />
             </button>
@@ -506,7 +507,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               className={`av-nav-pill ${isMatchActive || openMenu === 'matching' ? 'is-active' : ''}`}
               onClick={() => toggleMenu('matching')}
             >
-              <Heart size={14} />
+              <CartoonAstroIcon name="matching" size={18} />
               <span>{isHi ? 'मिलान व परिवार' : 'Matchmaking'}</span>
               <ChevronDown size={12} />
             </button>
@@ -533,7 +534,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               className={`av-nav-pill ${isPanchangActive || openMenu === 'panchang' ? 'is-active' : ''}`}
               onClick={() => toggleMenu('panchang')}
             >
-              <Calendar size={14} />
+              <CartoonAstroIcon name="panchang" size={18} />
               <span>{isHi ? 'पंचांग व मुहूर्त' : 'Panchang & Muhurat'}</span>
               <ChevronDown size={12} />
             </button>
@@ -573,7 +574,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             className={`av-nav-pill is-vastu ${currentView === 'astro-vastu' ? 'is-active' : ''}`}
             onClick={() => handleAction(() => onNavigate('astro-vastu'))}
           >
-            <Compass size={14} />
+            <CartoonAstroIcon name="vastu" size={18} />
             <span>{isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra'}</span>
           </button>
 
@@ -583,7 +584,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             className={`av-nav-pill is-medini ${currentView === 'medini' ? 'is-active' : ''}`}
             onClick={() => handleAction(() => onNavigate('medini'))}
           >
-            <Globe size={14} />
+            <CartoonAstroIcon name="earth_brown" size={18} />
             <span>{isHi ? 'एवी मेदिनी' : 'AV Medini'}</span>
           </button>
 
@@ -593,7 +594,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             className={`av-nav-pill is-workstation ${currentView === 'workstation' ? 'is-active' : ''}`}
             onClick={() => handleAction(() => onNavigate('workstation', activeWorksheet))}
           >
-            <LayoutDashboard size={14} />
+            <CartoonAstroIcon name="workstation" size={18} />
             <span>{isHi ? 'कार्यशाला' : 'Workstation'}</span>
             <span className="av-nav-badge">F1–F8</span>
           </button>
@@ -605,7 +606,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               className={`av-nav-pill ${openMenu === 'tools' ? 'is-active' : ''}`}
               onClick={() => toggleMenu('tools')}
             >
-              <Wrench size={14} />
+              <CartoonAstroIcon name="pro_rocket" size={18} />
               <span>{isHi ? 'उपकरण व ग्रंथ' : 'More Tools'}</span>
               <ChevronDown size={12} />
             </button>

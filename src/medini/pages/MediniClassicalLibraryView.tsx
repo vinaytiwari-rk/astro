@@ -219,7 +219,7 @@ export const MediniClassicalLibraryView: React.FC<MediniClassicalLibraryViewProp
                   <strong>{isHi ? 'भूगोल:' : 'Geography:'}</strong> {r.applicableGeography} ·{' '}
                   <strong>{isHi ? 'संकेत:' : 'Outcome:'}</strong> {r.indicatedOutcome}
                 </div>
-                <div style={{ fontSize: '11px', display: 'flex', alignItems: 'center', gap: '5px', color: '#0f766e' }}>
+                <div style={{ fontSize: '11px', display: 'flex', alignItems: 'center', gap: '5px', color: '#5C2A12' }}>
                   <ShieldCheck size={12} />
                   <span>{r.reviewer} · {r.sourceReference}</span>
                 </div>

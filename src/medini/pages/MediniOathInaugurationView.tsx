@@ -382,7 +382,7 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
               key={f.id}
               className="av-medini-info-box"
               style={{
-                borderLeft: `3px solid ${f.severity === 'alert' ? '#dc2626' : f.severity === 'watch' ? '#d97706' : '#0f766e'}`,
+                borderLeft: `3px solid ${f.severity === 'alert' ? '#dc2626' : f.severity === 'watch' ? '#d97706' : '#5C2A12'}`,
               }}
             >
               <strong>{isHi ? f.titleHi : f.titleEn}</strong>
@@ -419,12 +419,12 @@ export const MediniOathInaugurationView: React.FC<MediniOathInaugurationViewProp
                 border: p.isDashaChiddra
                   ? '1.5px solid #d97706'
                   : p.isActiveNow
-                    ? '1.5px solid #0f766e'
+                    ? '1.5px solid #5C2A12'
                     : undefined,
                 background: p.isDashaChiddra
                   ? 'rgba(217, 119, 6, 0.1)'
                   : p.isActiveNow
-                    ? 'rgba(15, 118, 110, 0.08)'
+                    ? 'rgba(212, 160, 23, 0.14)'
                     : undefined,
               }}
             >

@@ -25,7 +25,7 @@ const RELIABILITY_META: Record<
   TimeReliabilityLevel,
   { labelEn: string; labelHi: string; color: string }
 > = {
-  exact_recorded: { labelEn: 'Exact Recorded Timestamp', labelHi: 'सटीक ऐतिहासिक समय', color: '#059669' },
+  exact_recorded: { labelEn: 'Exact Recorded Timestamp', labelHi: 'सटीक ऐतिहासिक समय', color: '#B45309' },
   ceremonial_midnight: { labelEn: 'Ceremonial / Statutory Midnight', labelHi: 'वैधानिक मध्यरात्रि', color: '#0284c7' },
   approximate_historical: { labelEn: 'Approximate Historical', labelHi: 'अनुमानित ऐतिहासिक समय', color: '#d97706' },
   disputed: { labelEn: 'Disputed / Multiple Variants', labelHi: 'विवादास्पद / अनेक मत', color: '#dc2626' },
@@ -278,7 +278,7 @@ export const MediniCountryChartsView: React.FC<MediniCountryChartsViewProps> = (
                   {isHi ? cand.uncertaintyNotesHi : cand.uncertaintyNotesEn}
                 </div>
                 {cand.isPrimaryReference && (
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 700, color: '#059669' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 700, color: '#B45309' }}>
                     <CheckCircle2 size={12} />
                     <span>{isHi ? 'तुलनात्मक प्राथमिक संदर्भ' : 'Primary Comparison Reference (Subject to Audit)'}</span>
                   </div>
@@ -339,8 +339,8 @@ export const MediniCountryChartsView: React.FC<MediniCountryChartsViewProps> = (
 
           <div className="av-medini-status-grid">
             {INDIA_1947_TRANSIT_CONTACTS.map((c, idx) => {
-              const badgeColor = c.tone === 'Positive' ? 'var(--good, #15803d)' : c.tone === 'Caution' ? 'var(--bad, #b91c1c)' : 'var(--warn, #b45309)';
-              const badgeBg = c.tone === 'Positive' ? 'var(--good-soft, rgba(21,128,61,0.12))' : c.tone === 'Caution' ? 'var(--bad-soft, rgba(185,28,28,0.11))' : 'var(--warn-soft, rgba(180,83,9,0.12))';
+              const badgeColor = c.tone === 'Positive' ? '#78350F' : c.tone === 'Caution' ? 'var(--bad, #b91c1c)' : 'var(--warn, #b45309)';
+              const badgeBg = c.tone === 'Positive' ? '#FEF3C7' : c.tone === 'Caution' ? 'var(--bad-soft, rgba(185,28,28,0.11))' : 'var(--warn-soft, rgba(180,83,9,0.12))';
               return (
                 <div key={idx} className="av-medini-info-box" style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>

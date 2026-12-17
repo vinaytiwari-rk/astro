@@ -233,13 +233,13 @@ export const MediniEconomyComparisonView: React.FC<MediniEconomyComparisonViewPr
                             sig.netBias === 'teji_bullish_up'
                               ? 'rgba(220,38,38,0.12)'
                               : sig.netBias === 'mandi_bearish_down'
-                                ? 'rgba(22,163,74,0.14)'
+                                ? 'rgba(212, 160, 23, 0.18)'
                                 : 'rgba(100,116,139,0.12)',
                           color:
                             sig.netBias === 'teji_bullish_up'
                               ? '#b91c1c'
                               : sig.netBias === 'mandi_bearish_down'
-                                ? '#15803d'
+                                ? '#78350F'
                                 : '#475569',
                         }}
                       >
@@ -307,7 +307,7 @@ export const MediniEconomyComparisonView: React.FC<MediniEconomyComparisonViewPr
               <button type="button" className="av-medini-btn-primary" onClick={handleImportRbiCsv}>
                 {isHi ? 'RBI / MOSPI CSV आयात करें' : 'Import Official RBI/MOSPI CSV'}
               </button>
-              {rbiImportMsg && <span style={{ fontSize: 11.5, color: '#0f766e', fontWeight: 600 }}>{rbiImportMsg}</span>}
+              {rbiImportMsg && <span style={{ fontSize: 11.5, color: '#78350F', fontWeight: 600 }}>{rbiImportMsg}</span>}
             </div>
           </details>
         </div>

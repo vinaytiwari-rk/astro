@@ -45,6 +45,7 @@ import { VastuChakraSvg } from './VastuChakraSvg';
 import { VASTU_GUIDES_CATALOG, type VastuGuideCategory } from './vastuGuidesCatalog';
 import { VastuPaintingsGallery } from './VastuPaintingsGallery';
 import { TarotOracleView } from '../tarot/TarotOracleView';
+import { CartoonAstroIcon } from '../components/icons/CartoonAstroIcons';
 
 export interface AstroVastuAppProps {
   theme?: 'light' | 'dark';
@@ -196,7 +197,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                 {isHi ? g.summaryHi : g.summaryEn}
               </p>
               <div style={{ fontSize: 12, marginTop: 6 }}>
-                <strong style={{ color: '#0f766e' }}>Do:</strong> {g.dosEn.join(' · ')}
+                <strong style={{ color: '#9D174D' }}>Do:</strong> {g.dosEn.join(' · ')}
               </div>
               <div style={{ fontSize: 12, marginTop: 3 }}>
                 <strong style={{ color: '#dc2626' }}>Avoid:</strong> {g.dontsEn.join(' · ')}
@@ -215,7 +216,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
         <div className="av-vastu-hero-strip">
           <div className="av-vastu-hero-inner">
             <div className="av-vastu-hero-left">
-              <div className="av-vastu-hero-icon"><Compass size={22} /></div>
+              <div className="av-vastu-hero-icon"><CartoonAstroIcon name="vastu" size={34} /></div>
               <div>
                 <h1 className="av-vastu-hero-title">
                   {isHi ? 'एस्ट्रो वास्तु शास्त्र स्टूडियो' : 'Astro Vastu Shastra Studio'}
@@ -242,7 +243,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
       ) : (
         <header className="av-medini-topbar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <Compass size={20} />
+            <CartoonAstroIcon name="vastu" size={28} />
             <strong>{isHi ? 'एस्ट्रो वास्तु शास्त्र (Astro Vastu Shastra)' : 'Astro Vastu Shastra'}</strong>
           </div>
 
@@ -279,7 +280,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
             className={`av-vastu-tab ${activeTab === 'chakra' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('chakra')}
           >
-            <Compass size={15} />
+            <CartoonAstroIcon name="vastu" size={20} />
             <span>{isHi ? 'वास्तु चक्र व कुंडली ऑडिट' : 'Vastu Chakra & Audit'}</span>
           </button>
           <button
@@ -287,7 +288,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
             className={`av-vastu-tab ${activeTab === 'reference' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('reference')}
           >
-            <Grid size={15} />
+            <CartoonAstroIcon name="compass_vastu" size={20} />
             <span>{isHi ? 'दिशा कम्पास व मंडल' : 'Compass & Mandalas'}</span>
           </button>
           <button
@@ -295,7 +296,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
             className={`av-vastu-tab ${activeTab === 'tarot' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('tarot')}
           >
-            <Sparkles size={15} />
+            <CartoonAstroIcon name="tarot_cards" size={20} />
             <span>{isHi ? 'एस्ट्रो-टैरो (78)' : 'Astro-Tarot (78)'}</span>
           </button>
           <button
@@ -303,7 +304,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
             className={`av-vastu-tab ${activeTab === 'residential' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('residential')}
           >
-            <Home size={15} />
+            <CartoonAstroIcon name="griha_pravesh" size={20} />
             <span>{isHi ? 'आवासीय (8)' : 'Residential (8)'}</span>
           </button>
           <button
@@ -311,7 +312,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
             className={`av-vastu-tab ${activeTab === 'commercial' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('commercial')}
           >
-            <Building2 size={15} />
+            <CartoonAstroIcon name="office_building" size={20} />
             <span>{isHi ? 'व्यावसायिक (13)' : 'Commercial (13)'}</span>
           </button>
           <button
@@ -319,7 +320,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
             className={`av-vastu-tab ${activeTab === 'daily_life' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('daily_life')}
           >
-            <Sparkles size={15} />
+            <CartoonAstroIcon name="deepak" size={20} />
             <span>{isHi ? 'दैनिक जीवन (13)' : 'Daily Life (13)'}</span>
           </button>
           <button
@@ -327,7 +328,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
             className={`av-vastu-tab ${activeTab === 'gallery' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('gallery')}
           >
-            <ImageIcon size={15} />
+            <CartoonAstroIcon name="gallery_art" size={20} />
             <span>{isHi ? 'वास्तु पेंटिंग्स गैलरी' : 'Vastu Shanti Paintings Gallery'}</span>
           </button>
         </div>
@@ -439,7 +440,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                     key={f.id}
                     className="av-medini-info-box"
                     style={{
-                      borderLeft: `3px solid ${f.severity === 'dosha' ? '#dc2626' : f.severity === 'watch' ? '#d97706' : '#0f766e'}`,
+                      borderLeft: `3px solid ${f.severity === 'dosha' ? '#dc2626' : f.severity === 'watch' ? '#d97706' : '#DB2777'}`,
                     }}
                   >
                     <strong>{isHi ? f.titleHi : f.titleEn}</strong>

@@ -97,7 +97,7 @@ export const MediniSettingsPanel: React.FC<MediniSettingsPanelProps> = ({
             {MEDINI_EXTERNAL_PROVIDERS.map((prov) => (
               <div key={prov.id} className="av-medini-info-box">
                 <strong>{prov.name}</strong>
-                <p style={{ fontWeight: 700, color: prov.availability === 'active_public_api' ? '#0f766e' : '#b45309' }}>
+                <p style={{ fontWeight: 700, color: prov.availability === 'active_public_api' ? '#5C2A12' : '#b45309' }}>
                   {prov.availability} ({prov.authRequirement})
                 </p>
                 <p>{prov.rateLimitNote}</p>

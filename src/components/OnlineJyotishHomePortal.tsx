@@ -291,7 +291,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
           <div className="av-as-hero-box">
             <div className="av-as-hero-box-head">{isHi ? 'आज का पंचांग' : "Today's Panchang"}</div>
             <div className="av-as-mini-body">
-              <div style={{ fontSize: '12px', fontWeight: 700, color: '#ea580c' }} className="mono">
+              <div style={{ fontSize: '12px', fontWeight: 700, color: '#B45309' }} className="mono">
                 {formatDateDmy(currentMoment.date)} · {activeInput.city}
               </div>
               <div className="av-as-panchang-rows">
@@ -561,7 +561,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
               >
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Rss size={18} style={{ color: '#ea580c' }} />
+                    <Rss size={18} style={{ color: '#B45309' }} />
                     {isHi
                       ? `लाइव गोचर वेब फलादेश — ${portalFeedPeriod === 'daily' ? 'दैनिक राशिफल' : 'साप्ताहिक राशिफल'} (${activePortalFeedItem.pubDateFormatted})`
                       : `Live Gochar Web Forecast — ${portalFeedPeriod === 'daily' ? 'Daily Horoscope' : 'Weekly Horoscope'} (${activePortalFeedItem.pubDateFormatted})`}
@@ -654,7 +654,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
                       padding: '10px 14px',
                       background: 'var(--bg-subtle, #f8fafc)',
                       borderRadius: '8px',
-                      borderLeft: '3px solid #ea580c',
+                      borderLeft: '3px solid #D4A017',
                     }}
                   >
                     <strong>{isHi ? 'मूल अंग्रेजी पाठ:' : 'Original Feed Text:'}</strong>{' '}
@@ -677,7 +677,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
                           fontSize: '11px',
                           fontWeight: 600,
                           background: 'rgba(234, 88, 12, 0.1)',
-                          color: '#c2410c',
+                          color: '#92400E',
                           border: '1px solid rgba(234, 88, 12, 0.25)',
                         }}
                       >

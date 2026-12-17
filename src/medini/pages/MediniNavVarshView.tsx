@@ -157,13 +157,13 @@ export const MediniNavVarshView: React.FC<MediniNavVarshViewProps> = ({ settings
                         fontSize: 11,
                         background:
                           row.nature === 'benefic'
-                            ? 'rgba(22,163,74,0.14)'
+                            ? 'rgba(212, 160, 23, 0.18)'
                             : row.nature === 'malefic'
                               ? 'rgba(220,38,38,0.12)'
                               : 'rgba(139,92,246,0.14)',
                         color:
                           row.nature === 'benefic'
-                            ? '#15803d'
+                            ? '#78350F'
                             : row.nature === 'malefic'
                               ? '#b91c1c'
                               : '#6d28d9',
@@ -236,7 +236,7 @@ export const MediniNavVarshView: React.FC<MediniNavVarshViewProps> = ({ settings
               key={cond.id}
               className="av-medini-info-box"
               style={{
-                borderLeft: `3px solid ${cond.triggered ? '#d97706' : '#0f766e'}`,
+                borderLeft: `3px solid ${cond.triggered ? '#d97706' : '#5C2A12'}`,
               }}
             >
               <strong>{isHi ? cond.labelHi : cond.labelEn}</strong>

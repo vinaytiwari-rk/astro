@@ -30,7 +30,24 @@ export type CartoonIconName =
   | 'cinema_clap'
   | 'agriculture_crop'
   | 'health_ayurveda'
-  | 'media_broadcast';
+  | 'media_broadcast'
+  | 'home'
+  | 'share'
+  | 'search'
+  | 'settings'
+  | 'printer'
+  | 'menu'
+  | 'earth_brown'
+  | 'weather_cloud'
+  | 'politics_crown'
+  | 'economy_coin'
+  | 'events_radar'
+  | 'tarot_cards'
+  | 'office_building'
+  | 'gallery_art'
+  | 'library_book'
+  | 'compass_vastu'
+  | 'pro_rocket';
 
 interface CartoonAstroIconProps {
   name: CartoonIconName;
@@ -231,21 +248,22 @@ export const CartoonAstroIcon: React.FC<CartoonAstroIconProps> = ({
     case 'vastu':
       return (
         <svg {...common}>
-          <circle cx="32" cy="32" r="29" fill="#ECFDF5" stroke="#059669" strokeWidth="2" />
-          <polygon points="32,11 49,27 49,49 15,49 15,27" fill="#D1FAE5" stroke="#065F46" strokeWidth="2" strokeLinejoin="round" />
-          <polygon points="32,19 41,32 32,45 23,32" fill="#10B981" stroke="#064E3B" strokeWidth="1.6" />
-          <circle cx="32" cy="32" r="3" fill="#FEF08A" />
+          <circle cx="32" cy="32" r="29" fill="#FCE7F3" stroke="#EC4899" strokeWidth="2.2" />
+          <polygon points="32,11 49,27 49,49 15,49 15,27" fill="#FBCFE8" stroke="#9D174D" strokeWidth="2" strokeLinejoin="round" />
+          <polygon points="32,19 41,32 32,45 23,32" fill="#EC4899" stroke="#831843" strokeWidth="1.6" />
+          <circle cx="32" cy="32" r="3.5" fill="#FDE047" />
         </svg>
       );
 
     case 'medini':
       return (
         <svg {...common}>
-          <circle cx="32" cy="32" r="29" fill="#F0FDFA" stroke="#0D9488" strokeWidth="2" />
-          <circle cx="32" cy="32" r="18" fill="#0EA5E9" stroke="#0369A1" strokeWidth="2" />
-          <path d="M24 22 C28 19 36 20 38 25 C34 28 31 32 34 37 C29 40 24 38 22 33 C20 29 22 24 24 22 Z" fill="#22C55E" />
-          <path d="M40 31 C44 30 47 34 45 39 C42 42 39 40 40 31 Z" fill="#22C55E" />
-          <ellipse cx="32" cy="32" rx="18" ry="6" stroke="#BAE6FD" strokeWidth="1.4" fill="none" />
+          <circle cx="32" cy="32" r="29" fill="#FEF3C7" stroke="#92400E" strokeWidth="2.2" />
+          <circle cx="32" cy="32" r="18" fill="#5C2A12" stroke="#D97706" strokeWidth="2" />
+          <ellipse cx="32" cy="32" rx="18" ry="6.5" stroke="#FDE68A" strokeWidth="1.5" fill="none" />
+          <ellipse cx="32" cy="32" rx="8" ry="18" stroke="#FDE68A" strokeWidth="1.5" fill="none" />
+          <circle cx="44" cy="21" r="3" fill="#FACC15" />
+          <circle cx="20" cy="41" r="2.8" fill="#F59E0B" />
         </svg>
       );
 
@@ -409,6 +427,191 @@ export const CartoonAstroIcon: React.FC<CartoonAstroIconProps> = ({
           <rect x="15" y="18" width="34" height="24" rx="5" fill="#FFFFFF" stroke="#1E40AF" strokeWidth="2" />
           <polygon points="28,24 28,36 39,30" fill="#EA580C" />
           <path d="M24 46 H40" stroke="#1E40AF" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'home':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FFFBEB" stroke="#EAB308" strokeWidth="2.2" />
+          <path d="M12 31 L32 13 L52 31 Z" fill="#FACC15" stroke="#92400E" strokeWidth="2" strokeLinejoin="round" />
+          <rect x="18" y="30" width="28" height="20" rx="4" fill="#FFFFFF" stroke="#92400E" strokeWidth="2" />
+          <rect x="27" y="37" width="10" height="13" rx="2" fill="#D97706" />
+          <circle cx="48" cy="16" r="4" fill="#FDE047" stroke="#B45309" strokeWidth="1.5" />
+        </svg>
+      );
+
+    case 'share':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FDF2F8" stroke="#EC4899" strokeWidth="2.2" />
+          <line x1="22" y1="32" x2="41" y2="21" stroke="#9D174D" strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="22" y1="32" x2="41" y2="43" stroke="#9D174D" strokeWidth="2.6" strokeLinecap="round" />
+          <circle cx="20" cy="32" r="6" fill="#FACC15" stroke="#92400E" strokeWidth="2" />
+          <circle cx="43" cy="20" r="6" fill="#F472B6" stroke="#831843" strokeWidth="2" />
+          <circle cx="43" cy="44" r="6" fill="#38BDF8" stroke="#0369A1" strokeWidth="2" />
+        </svg>
+      );
+
+    case 'search':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FEF9C3" stroke="#EAB308" strokeWidth="2.2" />
+          <circle cx="28" cy="28" r="12" fill="#FFFFFF" stroke="#B45309" strokeWidth="2.5" />
+          <path d="M37 37 L48 48" stroke="#92400E" strokeWidth="4" strokeLinecap="round" />
+          <path d="M28 21 L29.8 25.5 L34.5 26 L31 29 L32 33.5 L28 31 L24 33.5 L25 29 L21.5 26 L26.2 25.5 Z" fill="#FACC15" />
+        </svg>
+      );
+
+    case 'settings':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FFFBEB" stroke="#EAB308" strokeWidth="2.2" />
+          <circle cx="32" cy="32" r="15" fill="#FDE047" stroke="#92400E" strokeWidth="2.4" strokeDasharray="6 3" />
+          <circle cx="32" cy="32" r="6.5" fill="#FFFFFF" stroke="#92400E" strokeWidth="2.2" />
+        </svg>
+      );
+
+    case 'printer':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FEF3C7" stroke="#D97706" strokeWidth="2.2" />
+          <rect x="20" y="13" width="24" height="10" rx="2" fill="#FFFFFF" stroke="#92400E" strokeWidth="1.8" />
+          <rect x="14" y="22" width="36" height="18" rx="5" fill="#FACC15" stroke="#92400E" strokeWidth="2" />
+          <rect x="20" y="34" width="24" height="15" rx="2" fill="#FFFFFF" stroke="#92400E" strokeWidth="1.8" />
+          <line x1="24" y1="39" x2="40" y2="39" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" />
+          <line x1="24" y1="44" x2="36" y2="44" stroke="#B45309" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'menu':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FEF9C3" stroke="#EAB308" strokeWidth="2.2" />
+          <rect x="17" y="19" width="30" height="5.5" rx="2.75" fill="#B45309" />
+          <rect x="17" y="29" width="30" height="5.5" rx="2.75" fill="#D97706" />
+          <rect x="17" y="39" width="22" height="5.5" rx="2.75" fill="#991B1B" />
+          <circle cx="45" cy="41.5" r="3.5" fill="#FACC15" stroke="#92400E" strokeWidth="1.4" />
+        </svg>
+      );
+
+    case 'earth_brown':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FEF3C7" stroke="#92400E" strokeWidth="2.2" />
+          <circle cx="32" cy="32" r="19" fill="#5C2A12" stroke="#F5C542" strokeWidth="2.2" />
+          <ellipse cx="32" cy="32" rx="9" ry="19" stroke="#FDE68A" strokeWidth="1.6" fill="none" />
+          <path d="M13 32 H51 M17 22 H47 M17 42 H47" stroke="#FDE68A" strokeWidth="1.5" />
+          <circle cx="45" cy="18" r="3.5" fill="#FACC15" />
+        </svg>
+      );
+
+    case 'weather_cloud':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FEF9C3" stroke="#D97706" strokeWidth="2.2" />
+          <circle cx="42" cy="21" r="7" fill="#FACC15" stroke="#92400E" strokeWidth="1.6" />
+          <path d="M18 39 H44 C48 39 50 35 48 31 C46 28 42 28 40 29 C38 23 30 22 26 27 C21 27 17 31 18 39 Z" fill="#FFFFFF" stroke="#B45309" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M24 44 L22 49 M32 44 L30 49 M40 44 L38 49" stroke="#0284C7" strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'politics_crown':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FEF3C7" stroke="#B45309" strokeWidth="2.2" />
+          <path d="M14 42 L18 22 L27 32 L32 18 L37 32 L46 22 L50 42 Z" fill="#FACC15" stroke="#78350F" strokeWidth="2" strokeLinejoin="round" />
+          <rect x="14" y="42" width="36" height="6" rx="2.5" fill="#B45309" />
+          <circle cx="32" cy="34" r="3" fill="#DC2626" />
+        </svg>
+      );
+
+    case 'economy_coin':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FEF9C3" stroke="#D97706" strokeWidth="2.2" />
+          <circle cx="28" cy="35" r="13" fill="#FACC15" stroke="#78350F" strokeWidth="2" />
+          <circle cx="37" cy="27" r="11" fill="#FDE047" stroke="#92400E" strokeWidth="2" />
+          <text x="37" y="31" textAnchor="middle" fontSize="13" fontWeight="900" fill="#78350F">₹</text>
+        </svg>
+      );
+
+    case 'events_radar':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FFF7ED" stroke="#B45309" strokeWidth="2.2" />
+          <circle cx="32" cy="32" r="19" fill="#FEF3C7" stroke="#92400E" strokeWidth="1.8" />
+          <circle cx="32" cy="32" r="11" fill="none" stroke="#D97706" strokeWidth="1.8" />
+          <line x1="32" y1="32" x2="45" y2="19" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="32" cy="32" r="3.5" fill="#78350F" />
+          <circle cx="43" cy="24" r="3" fill="#DC2626" />
+        </svg>
+      );
+
+    case 'tarot_cards':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FCE7F3" stroke="#EC4899" strokeWidth="2.2" />
+          <rect x="16" y="18" width="18" height="27" rx="3" transform="rotate(-12 25 31)" fill="#FDE047" stroke="#9D174D" strokeWidth="2" />
+          <rect x="28" y="17" width="18" height="27" rx="3" transform="rotate(10 37 30)" fill="#FBCFE8" stroke="#9D174D" strokeWidth="2" />
+          <circle cx="37" cy="30" r="4.5" fill="#FFFFFF" stroke="#DB2777" strokeWidth="1.5" />
+        </svg>
+      );
+
+    case 'office_building':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FCE7F3" stroke="#EC4899" strokeWidth="2.2" />
+          <rect x="17" y="18" width="18" height="32" rx="3" fill="#FBCFE8" stroke="#9D174D" strokeWidth="2" />
+          <rect x="35" y="25" width="13" height="25" rx="2.5" fill="#FDE68A" stroke="#92400E" strokeWidth="2" />
+          <rect x="21" y="23" width="4" height="4" fill="#FFFFFF" />
+          <rect x="27" y="23" width="4" height="4" fill="#FFFFFF" />
+          <rect x="21" y="31" width="4" height="4" fill="#FFFFFF" />
+          <rect x="27" y="31" width="4" height="4" fill="#FFFFFF" />
+          <rect x="23" y="41" width="6" height="9" fill="#9D174D" />
+        </svg>
+      );
+
+    case 'gallery_art':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FDF2F8" stroke="#DB2777" strokeWidth="2.2" />
+          <rect x="14" y="17" width="36" height="28" rx="4" fill="#FFFFFF" stroke="#9D174D" strokeWidth="2.2" />
+          <circle cx="24" cy="26" r="4" fill="#FACC15" />
+          <path d="M17 41 L28 30 L36 37 L42 32 L47 41 Z" fill="#F472B6" />
+        </svg>
+      );
+
+    case 'library_book':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FFFBEB" stroke="#EAB308" strokeWidth="2.2" />
+          <path d="M13 21 C20 18 28 19 32 23 C36 19 44 18 51 21 V45 C44 42 36 43 32 47 C28 43 20 42 13 45 Z" fill="#FEF3C7" stroke="#92400E" strokeWidth="2" strokeLinejoin="round" />
+          <line x1="32" y1="23" x2="32" y2="47" stroke="#92400E" strokeWidth="2" />
+          <line x1="18" y1="28" x2="27" y2="28" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" />
+          <line x1="37" y1="28" x2="46" y2="28" stroke="#B45309" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'compass_vastu':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FCE7F3" stroke="#EC4899" strokeWidth="2.2" />
+          <circle cx="32" cy="32" r="19" fill="#FFFFFF" stroke="#9D174D" strokeWidth="2" />
+          <polygon points="32,16 37,32 32,29 27,32" fill="#DB2777" />
+          <polygon points="32,48 37,32 32,35 27,32" fill="#FACC15" stroke="#92400E" strokeWidth="1" />
+          <circle cx="32" cy="32" r="3.5" fill="#9D174D" />
+        </svg>
+      );
+
+    case 'pro_rocket':
+      return (
+        <svg {...common}>
+          <circle cx="32" cy="32" r="29" fill="#FEF9C3" stroke="#EAB308" strokeWidth="2.2" />
+          <path d="M32 13 C40 20 42 32 38 42 H26 C22 32 24 20 32 13 Z" fill="#FACC15" stroke="#92400E" strokeWidth="2" />
+          <circle cx="32" cy="27" r="4.5" fill="#FFFFFF" stroke="#92400E" strokeWidth="1.8" />
+          <path d="M26 37 L18 44 L26 42 M38 37 L46 44 L38 42" fill="#DC2626" stroke="#7F1D1D" strokeWidth="1.5" />
+          <path d="M29 43 L32 51 L35 43 Z" fill="#F59E0B" />
         </svg>
       );
 

@@ -163,7 +163,7 @@ export const MediniLiveSkyRadar: React.FC<MediniLiveSkyRadarProps> = ({ settings
               style={{
                 width: `${radar.volatilityPct}%`,
                 height: '100%',
-                background: radar.volatilityPct >= 60 ? '#dc2626' : radar.volatilityPct >= 30 ? '#d97706' : '#0f766e',
+                background: radar.volatilityPct >= 60 ? '#dc2626' : radar.volatilityPct >= 30 ? '#d97706' : '#78350F',
               }}
             />
           </div>
@@ -231,7 +231,7 @@ export const MediniLiveSkyRadar: React.FC<MediniLiveSkyRadarProps> = ({ settings
               <p style={{ margin: '0 0 4px', fontSize: 12.5 }}>
                 <strong>{isHi ? 'प्रभावित क्षेत्र:' : 'Spatial Impact Regions:'}</strong> {isHi ? selectedZone.modernRegionsHi : selectedZone.modernRegionsEn}
               </p>
-              <p style={{ margin: 0, fontSize: 12, color: selectedZone.stressScore >= 5 ? '#b91c1c' : '#0f766e' }}>
+              <p style={{ margin: 0, fontSize: 12, color: selectedZone.stressScore >= 5 ? '#b91c1c' : '#5C2A12' }}>
                 <ShieldAlert size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />
                 {isHi ? selectedZone.statusLabelHi : selectedZone.statusLabelEn}
                 {selectedZone.occupyingPlanets.length > 0 ? ` (${selectedZone.occupyingPlanets.join(', ')})` : ''}

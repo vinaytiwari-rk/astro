@@ -19,63 +19,63 @@ interface TonePalette {
 
 const TONE_MAP: Record<GradientTone, TonePalette> = {
   saffron: {
-    bg: 'linear-gradient(135deg, #fb923c 0%, #ea580c 55%, #c2410c 100%)',
-    glow: 'rgba(234, 88, 12, 0.42)',
-    ring: 'rgba(255, 237, 213, 0.85)',
-    iconColor: '#ffffff',
+    bg: '#FACC15',
+    glow: 'rgba(234, 179, 8, 0.44)',
+    ring: '#FEF08A',
+    iconColor: '#78350F',
   },
   crimson: {
-    bg: 'linear-gradient(135deg, #f87171 0%, #dc2626 52%, #991b1b 100%)',
-    glow: 'rgba(220, 38, 38, 0.38)',
-    ring: 'rgba(254, 226, 226, 0.85)',
-    iconColor: '#ffffff',
+    bg: '#FB7185',
+    glow: 'rgba(225, 29, 72, 0.36)',
+    ring: '#FFE4E6',
+    iconColor: '#FFFFFF',
   },
   gold: {
-    bg: 'linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #b45309 100%)',
-    glow: 'rgba(245, 158, 11, 0.44)',
-    ring: 'rgba(254, 249, 195, 0.9)',
-    iconColor: '#ffffff',
+    bg: '#F5C542',
+    glow: 'rgba(212, 160, 23, 0.46)',
+    ring: '#FEF9C3',
+    iconColor: '#78350F',
   },
   emerald: {
-    bg: 'linear-gradient(135deg, #34d399 0%, #10b981 55%, #047857 100%)',
-    glow: 'rgba(16, 185, 129, 0.38)',
-    ring: 'rgba(209, 250, 229, 0.85)',
-    iconColor: '#ffffff',
+    bg: '#FBCFE8',
+    glow: 'rgba(236, 72, 153, 0.36)',
+    ring: '#FCE7F3',
+    iconColor: '#9D174D',
   },
   royal: {
-    bg: 'linear-gradient(135deg, #a78bfa 0%, #7c3aed 55%, #4f46e5 100%)',
-    glow: 'rgba(124, 58, 237, 0.38)',
-    ring: 'rgba(237, 233, 254, 0.85)',
-    iconColor: '#ffffff',
+    bg: '#E0E7FF',
+    glow: 'rgba(99, 102, 241, 0.32)',
+    ring: '#C7D2FE',
+    iconColor: '#3730A3',
   },
   ocean: {
-    bg: 'linear-gradient(135deg, #38bdf8 0%, #0284c7 55%, #1d4ed8 100%)',
-    glow: 'rgba(2, 132, 199, 0.38)',
-    ring: 'rgba(224, 242, 254, 0.85)',
-    iconColor: '#ffffff',
+    bg: '#BAE6FD',
+    glow: 'rgba(2, 132, 199, 0.32)',
+    ring: '#E0F2FE',
+    iconColor: '#075985',
   },
   rose: {
-    bg: 'linear-gradient(135deg, #f472b6 0%, #e11d48 58%, #be123c 100%)',
-    glow: 'rgba(225, 29, 72, 0.38)',
-    ring: 'rgba(255, 228, 230, 0.85)',
-    iconColor: '#ffffff',
+    bg: '#F9A8D4',
+    glow: 'rgba(236, 72, 153, 0.38)',
+    ring: '#FCE7F3',
+    iconColor: '#831843',
   },
   teal: {
-    bg: 'linear-gradient(135deg, #2dd4bf 0%, #0d9488 58%, #0f766e 100%)',
-    glow: 'rgba(13, 148, 136, 0.38)',
-    ring: 'rgba(204, 251, 241, 0.85)',
-    iconColor: '#ffffff',
+    bg: '#FDE68A',
+    glow: 'rgba(146, 64, 14, 0.34)',
+    ring: '#FEF3C7',
+    iconColor: '#5C2A12',
   },
 };
 
 export const GRADIENT_TONES: GradientTone[] = [
-  'saffron',
   'gold',
+  'rose',
+  'saffron',
   'crimson',
-  'emerald',
   'royal',
   'ocean',
-  'rose',
+  'emerald',
   'teal',
 ];
 
@@ -88,10 +88,10 @@ interface DecorativeGradientBadgeProps {
 }
 
 /**
- * Luminous decorative gradient icon container with specular sheen and soft outer glow.
+ * Solid glowing cartoonish medallion badge (zero gradients, crisp outer ambient aura).
  */
 export const DecorativeGradientBadge: React.FC<DecorativeGradientBadgeProps> = ({
-  tone = 'saffron',
+  tone = 'gold',
   size = 30,
   radius = 9,
   children,
@@ -100,19 +100,18 @@ export const DecorativeGradientBadge: React.FC<DecorativeGradientBadgeProps> = (
   const palette = TONE_MAP[tone];
   return (
     <span
-      className={`av-grad-icon-badge ${className}`.trim()}
+      className={`av-grad-icon-badge av-alive-icon ${className}`.trim()}
       style={{
         width: `${size}px`,
         height: `${size}px`,
         borderRadius: `${radius}px`,
-        background: palette.bg,
+        backgroundColor: palette.bg,
         color: palette.iconColor,
-        border: `1px solid ${palette.ring}`,
-        boxShadow: `0 4px 12px ${palette.glow}, inset 0 1px 1px rgba(255, 255, 255, 0.55)`,
+        border: `1.5px solid ${palette.ring}`,
+        boxShadow: `0 0 14px ${palette.glow}, 0 4px 10px ${palette.glow}`,
       }}
       aria-hidden="true"
     >
-      <span className="av-grad-icon-sheen" />
       <span className="av-grad-icon-inner">{children}</span>
     </span>
   );
