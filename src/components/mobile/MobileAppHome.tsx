@@ -273,22 +273,6 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       glow: 'rgba(217, 119, 6, 0.32)',
     },
     {
-      id: 'astro-vastu',
-      view: 'astro-vastu',
-      label: isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra',
-      icon: <CartoonAstroIcon name="vastu" size={38} />,
-      gradient: '#FCE7F3',
-      glow: 'rgba(236, 72, 153, 0.32)',
-    },
-    {
-      id: 'medini',
-      view: 'medini',
-      label: isHi ? 'एवी मेदिनी' : 'AV Medini',
-      icon: <CartoonAstroIcon name="medini" size={38} />,
-      gradient: '#F5E6D3',
-      glow: 'rgba(92, 42, 18, 0.3)',
-    },
-    {
       id: 'workstation',
       view: 'workstation',
       label: isHi ? 'कार्यशाला F1–F8' : 'Workstation',
