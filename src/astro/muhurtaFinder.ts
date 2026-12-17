@@ -1214,7 +1214,7 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
       timezone: query.timezone,
       city: 'Muhurta Location',
       settings: tempChart.settings,
-      sampleStepMinutes: 5,
+      sampleStepMinutes: 30,
       boundaryPrecisionMinutes: 1,
       evaluate: (candidate) => {
         const cp = candidate.panchang;
