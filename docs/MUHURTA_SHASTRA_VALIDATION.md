@@ -111,3 +111,59 @@ For each purpose, publish a compact audit record with these fields: purpose ID; 
 - **Engine-certified:** every selectable purpose is Purpose-verified and Finder/Calendar parity passes.
 
 The current engine remains **Unverified / partially source-checked**. Do not describe all AV Astro Muhurta results as fully Shastrically certified.
+
+
+## First rule-level concordance pass (17 Dec 2026)
+
+This is a source-to-code discrepancy record, **not a certification**. The accessible web transcriptions are useful for locating and comparing verses, but the final evidence record still needs a named printed edition/page checked against the Sanskrit. In particular, the Nithin Pālāl transcription states that its verse meanings are the editor's own; VedicPupil likewise cautions that its Sanskrit-based explanation may contain errors.
+
+### Pumsavana — verses 5.8 and 5.10 (status: Unverified; cross-reference unresolved)
+
+**Text inspected:** Muhūrtacintāmaṇi, Saṃskāraprakaraṇam 5.8 and 5.10. Sources:
+- https://nithinpalal.com/granthalaya/jyotisha/muhurta-cintamani/5 (5.8 at lines 162–165; 5.10 at lines 173–177)
+- https://karmasakha.com/texts/muhurta-chintamani
+
+Verse 5.10 reads: *pūrvoditaiḥ puṃsavanaṃ vidheyaṃ māse tṛtīye tvatha viṣṇupūjā / māse’ṣṭame viṣṇuvidhātṛjīvairlagne śubhe mṛtyugṛhe ca śuddhe*. The passage explicitly places puṃsavana in the third month and refers back to previously stated conditions (*pūrvoditaiḥ*). It separately describes eighth-month Viṣṇu worship under Śravaṇa, Rohiṇī or Puṣya, with a favorable Lagna and clear eighth house.
+
+Verse 5.8 gives a Simantonnayana rule: sixth/eighth month; Thursday, Sunday or Tuesday; Mṛgaśiras, Puṣya, Mūla, Śravaṇa, Punarvasu or Hasta, with an alternative fixed-star/Revatī clause; avoid rikta, Amāvasyā, Dvādaśī, Ṣaṣṭhī and Aṣṭamī; month-lord strength and specified benefic/malefic house placements. However, the precise antecedent of *pūrvoditaiḥ* in 5.10 must be checked in the selected printed commentary/edition before assuming that all of 5.8 is mechanically inherited by puṃsavana.
+
+**Code comparison:** `PURPOSE_META.pumsavana` currently contains independent favored-tithi, avoided-tithi, nakṣatra and weekday arrays, plus Guru/Shukra-asta exclusion and a Lagna description. The registry note itself says that the preceding-factor cross-reference is unresolved. These arrays are not yet individually mapped to the Sanskrit clauses above; the source does not justify treating the current arrays as a verified transcription. Candidate-time Lagna/8th-house checks are also not demonstrated by this metadata.
+
+**Decision:** retain status Unverified; do not add or strengthen hard exclusions from this passage until the cross-reference and exact edition are resolved. Record the third-month timing and the distinct eighth-month Viṣṇu-pūjā as separate ritual facts, not as interchangeable rules.
+
+### Jātakarma — verse 5.11 (status: Unverified; partial textual concordance only)
+
+**Text inspected:**  
+*tajjātakarmādi śiśorvidheyaṃ parvākhyariktonatithau śubhe’hni / ekādaśe dvādaśake’pi ghasre mṛdudhruvakṣipracaroḍuṣu syāt.*
+
+The verse says the child's Jātakarma and related birth rites are to be performed on a good day, on a tithi other than Parvan and Rikta; it also mentions the eleventh or twelfth day and the soft, fixed, swift or movable nakṣatras. Sources:
+- https://nithinpalal.com/granthalaya/jyotisha/muhurta-cintamani/5 (5.11 at lines 179–183)
+- https://vedicpupil.in/library/books/muhurta-chintamani/chapter-5/verse-11
+
+**Code comparison:** `PURPOSE_META.jatakarma` currently supplies explicit favored and avoided tithi/nakṣatra/weekday lists. The verse does not itself enumerate those specific lists or name favored weekdays; it uses classifications (Parvan/Rikta, śubha day, mṛdu/dhruva/kṣipra/cara stars). A separate, source-backed classification mapping is required before treating the current arrays as verse-derived. The wording groups Jātakarma and related rites, so it must not be assumed that every grouped rite has identical timing in every tradition.
+
+**Decision:** status remains Unverified. Preserve the textual categories as the evidence baseline; do not claim the existing arrays are fully validated.
+
+### Vidyārambha — verse 5.37 (status: Unverified; direct array discrepancies found)
+
+**Text inspected:**  
+*gaṇeśaviṣṇuvāgramāḥ prapūjya pañcamābdake tithau śivārkadigdviṣaṭśaratrike ravāvudak / laghuśravo’nilāntyabhāditīśatakṣamitrabhe caronasattanau śiśorlipigrahaḥ satāṃ dine.*
+
+The accessible explanation identifies: fifth year; tithis 11, 12, 10, 2, 6, 5, 3; Uttarāyaṇa; the light/quick group and Śravaṇa, Svātī, Revatī, Punarvasu, Ārdrā, Citrā and Anurādhā; a good non-movable Lagna; and a benefic weekday. Sources:
+- https://vedicpupil.in/library/books/muhurta-chintamani/chapter-5/verse-37
+- https://learning.astro-fusion.com/en/books/muhurta-chintamani/chapter/5/verse/37
+
+**Code comparison:** `PURPOSE_META.vidyarambha` currently has `favTithis: [2, 3, 5, 7, 10, 11, 13]` and `favNakshatras: [0, 6, 7, 12, 13, 14, 21, 26]`. Against the accessible 5.37 explanation:
+- The tithi list does not match: code includes 7 and 13, while the verse explanation lists 6 and 12.
+- The nakṣatra list does not match: code includes Pushya and Hasta, while the verse explanation includes Ārdrā and Anurādhā.
+- The source requires a non-movable good Lagna and a benefic weekday, but these are currently descriptive strings in the purpose metadata; the Finder has no demonstrated candidate-time enforcement for these conditions.
+- The source specifies the fifth-year timing and Uttarāyaṇa, which must be represented as ritual eligibility/context and not confused with a daily Panchanga score.
+
+**Decision:** confirmed source-to-code discrepancy. Keep Vidyārambha Unverified; do not mark it Shastra-verified. Correcting the arrays alone is insufficient: first verify the Sanskrit reading/number-words against the chosen printed edition, determine the precise nakṣatra-class interpretation, and implement/test the Lagna and Uttarāyaṇa conditions at each candidate instant. Do not silently broaden the list to make the current implementation appear to match.
+
+### Audit outcome of this pass
+
+- Pumsavana: Unverified — antecedent of *pūrvoditaiḥ* unresolved; current purpose arrays not clause-mapped.
+- Jātakarma: Unverified — verse categories located; current enumerated arrays not justified directly by the verse.
+- Vidyārambha: Unverified — direct tithi/nakṣatra discrepancies and missing applied candidate-Lagna condition identified.
+- No engine rules were changed in this pass. This avoids replacing one unverified rule set with another based on an unverified transcription.
