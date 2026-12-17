@@ -61,7 +61,7 @@ export const PURPOSE_SOURCE_REFERENCES: Partial<Record<MuhurtaPurpose, MuhurtaSo
   }],
   marriage: [{
     title: 'Muhūrta Cintāmaṇi — Vivāha Prakaraṇa',
-    section: 'Chapter 6',
+    section: 'Vivāha Prakaraṇa (Chapter 6)',
     verse: '6.94 (passage on assessing the strength of Venus, Sun, lagna, 7th lord and Moon)',
     url: 'https://karmasakha.com/texts/muhurta-chintamani',
     status: 'primary-text-reference',
