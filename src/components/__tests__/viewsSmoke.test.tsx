@@ -158,6 +158,13 @@ describe('All App View Components Smoke Render', () => {
     ['KundaliBookletModal', () => <KundaliBookletModal open={true} onClose={noop} chart={chart} chartStyle="north" language="en" />],
   ];
 
+  it('keeps Muhurta Finder idle until the user requests a scan', () => {
+    const html = renderWrapped(<MuhurtaPrashnaView chart={chart} initialTab="muhurta" />);
+    expect(html).toContain('Find Auspicious Muhurtas');
+    expect(html).toContain('Choose a start date and scan window');
+    expect(html).not.toContain('Days Scanned');
+  });
+
   for (const [name, factory] of cases) {
     it(`renders ${name} without throwing`, () => {
       const html = renderWrapped(factory());
