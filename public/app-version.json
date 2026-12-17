@@ -1,14 +1,15 @@
 {
-  "version": "2.24.5",
-  "buildCode": 67,
+  "version": "2.24.6",
+  "buildCode": 68,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-17",
-  "title": "AV Astro Vibe v2.24.5",
+  "title": "AV Astro Vibe v2.24.6",
   "notes": [
+    "Version alignment and Android update release; full Muhurta Shastra certification is not included in this build.",
     "Fix Android update detection by increasing versionCode and buildCode to 67",
     "Include mobile APK sharing, Kundali form footer visibility, Panchang table scrolling, and mobile heading layout fixes",
     "Remove duplicate Vastu Shastra and AV Medini tiles from Quick Access while preserving their dedicated menus"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.5/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.5"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.6/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.6"
 }
