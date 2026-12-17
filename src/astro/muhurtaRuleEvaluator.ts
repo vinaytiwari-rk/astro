@@ -1,4 +1,5 @@
 import type { MuhurtaSourceStatus } from './muhurtaSourceRegistry';
+import type { ChartData } from './types';
 
 export type MuhurtaRuleEffect = 'score' | 'caution' | 'exclude';
 export type MuhurtaRuleConfidence = 'verified' | 'variant' | 'unverified';
@@ -42,6 +43,37 @@ export interface MuhurtaRuleEvaluation {
   cautionsEn: string[];
   cautionsHi: string[];
   provenance: Array<{ ruleId: string; confidence: MuhurtaRuleConfidence; evidence: MuhurtaRuleEvidence }>;
+}
+
+
+/** Stable primitive snapshot of the chart calculated at the candidate instant.
+ * D9 and Shadbala are exposed to rules without recalculating astronomy. */
+export function buildMuhurtaRuleContext(
+  chart: ChartData,
+  purpose: string,
+  candidateTimeUtcMs: number,
+): MuhurtaRuleContext {
+  const d9 = chart.divisionalCharts.D9;
+  const values: Record<string, string | number | boolean | null> = {
+    lagnaSignIndex: chart.ascendant.signIndex,
+    lagnaDegreeInSign: chart.ascendant.degreeInSign,
+    lagnaNakshatraIndex: chart.ascendant.nakshatraIndex,
+    d9LagnaSignIndex: d9?.lagnaSignIndex ?? null,
+    candidateUtcMs: candidateTimeUtcMs,
+    panchangaTithi: chart.panchang.tithi.number,
+    panchangaNakshatra: chart.panchang.nakshatra.index,
+  };
+  for (const placement of d9?.placements ?? []) {
+    values[`d9.${placement.id}.signIndex`] = placement.signIndex;
+    values[`d9.${placement.id}.house`] = placement.houseFromVargaLagna;
+    values[`d9.${placement.id}.dignity`] = placement.dignity;
+  }
+  for (const row of chart.shadbala ?? []) {
+    values[`shadbala.${row.planet}.ratio`] = row.ratio;
+    values[`shadbala.${row.planet}.isStrong`] = row.isStrong;
+    values[`shadbala.${row.planet}.totalRupas`] = row.totalRupas;
+  }
+  return { purpose, candidateTimeUtcMs, values };
 }
 
 /**
