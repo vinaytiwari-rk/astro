@@ -1,5 +1,6 @@
 import * as Astronomy from 'astronomy-engine';
 import { scanLocalDayCandidateWindows } from './muhurtaCandidateEngine';
+import { buildMuhurtaRuleContext } from './muhurtaRuleEvaluator';
 import { SIGNS } from './constants';
 import { computeAyanamsaDeg } from './ephemeris';
 import { evaluateParamayusStatus } from './predictions/paramayus';
@@ -114,7 +115,8 @@ export function findAuspiciousMuhurtas(
       settings: natalChart.settings,
       sampleStepMinutes: 30,
       boundaryPrecisionMinutes: 1,
-      evaluate: (candidate) => {
+      evaluate: (candidate, candidateTimeUtcMs) => {
+        const ruleContext = buildMuhurtaRuleContext(candidate, purpose, candidateTimeUtcMs);
         const p = candidate.panchang;
         const dayMoon = candidate.planets.find((planet) => planet.id === 'Moon');
         if (!dayMoon) {
@@ -159,6 +161,8 @@ export function findAuspiciousMuhurtas(
         const stateKey = [
           p.tithi.paksha, tNum, p.nakshatra.index, (['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(p.vara.name)), p.yoga.name,
           p.karana.name, taraGood, moonDist, score,
+          ruleContext.values.lagnaSignIndex, ruleContext.values.d9LagnaSignIndex,
+          ...candidate.shadbala.map((row) => `${row.planet}:${row.ratio.toFixed(2)}`),
         ].join('|');
         return {
           eligible: score >= 62,
