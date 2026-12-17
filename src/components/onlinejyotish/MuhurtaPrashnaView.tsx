@@ -140,6 +140,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
   const categoryPurposes = useMemo(
     () =>
       ALL_PURPOSES.filter((p) => {
+        if (p === 'antyeshti') return false;
         if (selectedCategory === 'sanskaras') {
           return PURPOSE_META[p].category === 'sanskaras' || /^\d+\.\s/.test(PURPOSE_META[p].labelEn);
         }
