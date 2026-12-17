@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
@@ -23,6 +23,7 @@ export default defineConfig({
     // Avoid spawning one worker per spec file on CI; bounded parallelism reduces
     // CPU contention for astronomy-heavy tests without weakening assertions.
     maxWorkers: 4,
+    isolate: false,
   },
   build: {
     rollupOptions: {
