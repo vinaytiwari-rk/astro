@@ -30,10 +30,10 @@ describe('Muhurta source evidence registry', () => {
   });
 });
 
-describe('Muhurat & Shodasha Sanskara Comprehensive Engine (43 Purposes)', () => {
+describe('Muhurat & Shodasha Sanskara Comprehensive Engine (44 Purposes)', () => {
   it('defines all 16 Shodasha Sanskaras, all 8 categories, and universal Abujha dates', () => {
     const allPurposes = Object.keys(PURPOSE_META) as MuhurtaPurpose[];
-    expect(allPurposes.length).toBeGreaterThanOrEqual(40);
+    expect(allPurposes).toHaveLength(44);
     expect(MUHURTA_CATEGORY_LABELS.length).toBe(8);
     expect(ABUJHA_UNIVERSAL_MUHURTAS.length).toBeGreaterThanOrEqual(4);
 
