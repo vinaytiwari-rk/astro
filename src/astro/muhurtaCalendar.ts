@@ -1,10 +1,10 @@
 import * as Astronomy from 'astronomy-engine';
-import { calculateChart } from './calculator';
+import { scanLocalDayCandidateWindows } from './muhurtaCandidateEngine';
 import { SIGNS } from './constants';
 import { computeAyanamsaDeg } from './ephemeris';
 import { evaluateParamayusStatus } from './predictions/paramayus';
 import { angularDiffDeg, formatLocalDateTimeFromUtc, normalizeDeg } from './time';
-import type { BirthInput, ChartData } from './types';
+import type { ChartData } from './types';
 
 export type MuhurtaPurpose =
   | 'marriage'
@@ -16,6 +16,8 @@ export type MuhurtaPurpose =
 
 export interface MuhurtaCandidate {
   date: string;
+  startTimeLocal?: string;
+  endTimeLocal?: string;
   weekday: string;
   tithi: string;
   nakshatra: string;
@@ -91,114 +93,116 @@ export function findAuspiciousMuhurtas(
   startDateStr: string,
   daysToScan = 45
 ): MuhurtaCandidate[] {
-  if (evaluateParamayusStatus(natalChart, startDateStr).exceeded) {
-    return [];
-  }
-  const natalMoon = natalChart.planets.find((p) => p.id === 'Moon')!;
-  const startMs = Date.parse(`${startDateStr}T10:30:00Z`) || Date.now();
-  const safeDays = Math.max(7, Math.min(90, daysToScan));
+  if (evaluateParamayusStatus(natalChart, startDateStr).exceeded) return [];
+  const natalMoon = natalChart.planets.find((p) => p.id === 'Moon');
+  if (!natalMoon) return [];
+
+  const safeDays = Math.max(1, Math.min(90, Math.floor(daysToScan)));
   const candidates: MuhurtaCandidate[] = [];
 
-  for (let d = 0; d < safeDays; d++) {
-    const dt = new Date(startMs + d * 86_400_000);
-    const dateStr = dt.toISOString().slice(0, 10);
-    const probeInput: BirthInput = {
-      ...natalChart.input,
-      id: `muhurta-${dateStr}`,
-      name: 'Muhurta Probe',
-      date: dateStr,
-      time: '11:30:00',
-    };
-    const dayChart = calculateChart(probeInput, natalChart.settings);
-    const p = dayChart.panchang;
-    const dayMoon = dayChart.planets.find((pl) => pl.id === 'Moon')!;
+  for (let day = 0; day < safeDays; day += 1) {
+    const date = new Date(`${startDateStr}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + day);
+    const dateStr = date.toISOString().slice(0, 10);
 
-    let score = 55;
-    const notes: string[] = [];
+    const scan = scanLocalDayCandidateWindows({
+      dateIso: dateStr,
+      latitude: natalChart.input.latitude,
+      longitude: natalChart.input.longitude,
+      timezone: natalChart.input.timezone,
+      city: natalChart.input.city,
+      settings: natalChart.settings,
+      sampleStepMinutes: 5,
+      boundaryPrecisionMinutes: 1,
+      evaluate: (candidate) => {
+        const p = candidate.panchang;
+        const dayMoon = candidate.planets.find((planet) => planet.id === 'Moon');
+        if (!dayMoon) {
+          return { eligible: false, score: 0, reasons: [], cautions: ['Moon position unavailable'], stateKey: 'missing-moon' };
+        }
 
-    // 1. Tithi check (avoid Rikta 4,9,14,19,24,29 and Amavasya 30)
-    const tNum = p.tithi.number;
-    const isRikta = [4, 9, 14, 19, 24, 29, 30].includes(tNum);
-    if (isRikta) {
-      score -= 18;
-      notes.push(`Rikta/Amavasya Tithi (${p.tithi.name})`);
-    } else if ([2, 3, 5, 7, 10, 11, 13, 15, 17, 18, 20, 22, 25].includes(tNum)) {
-      score += 12;
-      notes.push('Auspicious Tithi');
-    }
+        let score = 55;
+        const notes: string[] = [];
+        const tNum = p.tithi.number;
+        const isRikta = [4, 9, 14, 19, 24, 29, 30].includes(tNum);
+        if (isRikta) { score -= 18; notes.push(`Rikta/Amavasya Tithi (${p.tithi.name})`); }
+        else if ([2, 3, 5, 7, 10, 11, 13, 15, 17, 18, 20, 22, 25].includes(tNum)) {
+          score += 12; notes.push('Auspicious Tithi');
+        }
 
-    // 2. Nakshatra suitability
-    if (GOOD_NAKS_BY_PURPOSE[purpose].has(p.nakshatra.name)) {
-      score += 15;
-      notes.push(`Favorable ${p.nakshatra.name} Nakshatra`);
-    } else if (['Bharani', 'Krittika', 'Ardra', 'Ashlesha', 'Jyeshtha'].includes(p.nakshatra.name)) {
-      score -= 10;
-    }
+        const nakshatraGood = GOOD_NAKS_BY_PURPOSE[purpose].has(p.nakshatra.name);
+        if (nakshatraGood) { score += 15; notes.push(`Favorable ${p.nakshatra.name} Nakshatra`); }
+        else if (['Bharani', 'Krittika', 'Ardra', 'Ashlesha', 'Jyeshtha'].includes(p.nakshatra.name)) score -= 10;
 
-    // 3. Vara
-    if (GOOD_VARAS_BY_PURPOSE[purpose].has(p.vara.name)) {
-      score += 8;
-    }
+        const varaGood = GOOD_VARAS_BY_PURPOSE[purpose].has(p.vara.name);
+        if (varaGood) score += 8;
 
-    // 4. Karana (Avoid Vishti / Bhadra)
-    if (p.karana.name.includes('Vishti')) {
-      score -= 14;
-      notes.push('Bhadra (Vishti) Karana present');
-    } else {
-      score += 5;
-    }
+        const bhadraFree = !p.karana.name.toLowerCase().includes('vishti');
+        if (bhadraFree) score += 5;
+        else { score -= 14; notes.push('Bhadra (Vishti) Karana present'); }
 
-    // 5. Yoga
-    if (BAD_YOGAS.has(p.yoga.name)) {
-      score -= 10;
-      notes.push(`Caution Yoga (${p.yoga.name})`);
-    } else {
-      score += 5;
-    }
+        const yogaGood = !BAD_YOGAS.has(p.yoga.name);
+        if (yogaGood) score += 5;
+        else { score -= 10; notes.push(`Caution Yoga (${p.yoga.name})`); }
 
-    // 6. Personal Tara Bala from Natal Moon
-    const taraIdx = ((p.nakshatra.index - natalMoon.nakshatraIndex + 27) % 27) % 9;
-    const taraGood = GOOD_TARAS.has(taraIdx);
-    const taraNames = ['Janma', 'Sampat', 'Vipat', 'Kshema', 'Pratyak', 'Sadhana', 'Naidhana', 'Mitra', 'Parama Mitra'];
-    if (taraGood) {
-      score += 10;
-    } else {
-      score -= 8;
-      notes.push(`Caution Tara (${taraNames[taraIdx]})`);
-    }
+        const taraIdx = ((p.nakshatra.index - natalMoon.nakshatraIndex + 27) % 27) % 9;
+        const taraGood = GOOD_TARAS.has(taraIdx);
+        if (taraGood) score += 10;
+        else { score -= 8; notes.push('Personal Tara Bala caution'); }
 
-    // 7. Personal Chandra Bala (Moon house from Natal Moon)
-    const moonDist = ((dayMoon.signIndex - natalMoon.signIndex + 12) % 12) + 1;
-    const chandraGood = ![6, 8, 12].includes(moonDist);
-    if (chandraGood) {
-      score += 8;
-    } else {
-      score -= 12;
-      notes.push(`Ashtama/Dusthana Chandra (H${moonDist})`);
-    }
+        const moonDist = ((dayMoon.signIndex - natalMoon.signIndex + 12) % 12) + 1;
+        const chandraGood = ![6, 8, 12].includes(moonDist);
+        if (chandraGood) score += 8;
+        else { score -= 12; notes.push(`Ashtama/Dusthana Chandra (H${moonDist})`); }
 
-    score = Math.max(15, Math.min(98, Math.round(score)));
-    const verdict: MuhurtaCandidate['verdict'] =
-      score >= 76 ? 'Shubha (Highly Auspicious)' : score >= 62 ? 'Good' : 'Average';
-
-    candidates.push({
-      date: dateStr,
-      weekday: p.vara.name,
-      tithi: `${p.tithi.paksha} ${p.tithi.name}`,
-      nakshatra: p.nakshatra.name,
-      yoga: p.yoga.name,
-      karana: p.karana.name,
-      taraStatus: `${taraNames[taraIdx]} (${taraGood ? 'Good' : 'Caution'})`,
-      chandraBala: `H${moonDist} (${chandraGood ? 'Strong' : 'Weak'})`,
-      abhijitWindow: p.abhijitMuhurta,
-      rahuKalam: p.rahuKalam,
-      score,
-      verdict,
-      notes,
+        score = Math.max(15, Math.min(98, Math.round(score)));
+        const stateKey = [
+          p.tithi.paksha, tNum, p.nakshatra.index, p.vara.index, p.yoga.name,
+          p.karana.name, taraGood, moonDist, score,
+        ].join('|');
+        return {
+          eligible: score >= 62,
+          score,
+          reasons: notes.length ? notes : ['Purpose and Panchanga conditions acceptable'],
+          cautions: notes,
+          stateKey,
+        };
+      },
     });
+
+    for (const window of scan.windows) {
+      const p = window.midpointChart.panchang;
+      const dayMoon = window.midpointChart.planets.find((planet) => planet.id === 'Moon');
+      if (!dayMoon) continue;
+      const taraIdx = ((p.nakshatra.index - natalMoon.nakshatraIndex + 27) % 27) % 9;
+      const moonDist = ((dayMoon.signIndex - natalMoon.signIndex + 12) % 12) + 1;
+      const taraNames = ['Janma', 'Sampat', 'Vipat', 'Kshema', 'Pratyak', 'Sadhana', 'Naidhana', 'Mitra', 'Parama Mitra'];
+      const taraGood = GOOD_TARAS.has(taraIdx);
+      const chandraGood = ![6, 8, 12].includes(moonDist);
+      const verdict: MuhurtaCandidate['verdict'] =
+        window.score >= 76 ? 'Shubha (Highly Auspicious)' : window.score >= 62 ? 'Good' : 'Average';
+      candidates.push({
+        date: dateStr,
+        startTimeLocal: window.startTimeLocal,
+        endTimeLocal: window.endTimeLocal,
+        weekday: p.vara.name,
+        tithi: `${p.tithi.paksha} ${p.tithi.name}`,
+        nakshatra: p.nakshatra.name,
+        yoga: p.yoga.name,
+        karana: p.karana.name,
+        taraStatus: `${taraNames[taraIdx]} (${taraGood ? 'Good' : 'Caution'})`,
+        chandraBala: `H${moonDist} (${chandraGood ? 'Strong' : 'Weak'})`,
+        abhijitWindow: p.abhijitMuhurta,
+        rahuKalam: p.rahuKalam,
+        score: window.score,
+        verdict,
+        notes: window.reasons,
+      });
+    }
   }
 
-  return candidates.sort((a, b) => b.score - a.score).slice(0, 12);
+  return candidates.sort((a, b) => b.score - a.score || a.date.localeCompare(b.date) ||
+    (a.startTimeLocal ?? '').localeCompare(b.startTimeLocal ?? '')).slice(0, 12);
 }
 
 function getSiderealSign(body: Astronomy.Body, ms: number, ayanMode: ChartData['settings']['ayanamsa']): number {
