@@ -396,7 +396,7 @@ export const BirthEditorModal: React.FC<BirthEditorModalProps> = ({
             )}
           </div>
 
-          <div className="modal-footer">
+          <div className="modal-footer birth-editor-modal-footer">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <button type="button" className="btn btn-ghost" onClick={onClose}>
                 {t.common.cancel}
@@ -416,7 +416,7 @@ export const BirthEditorModal: React.FC<BirthEditorModalProps> = ({
                 </button>
               )}
             </div>
-            <div className="footer-actions">
+            <div className="footer-actions birth-editor-primary-actions">
               <button
                 type="button"
                 className="btn btn-secondary"
