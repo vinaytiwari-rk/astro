@@ -271,3 +271,55 @@ The commentary for 5.40 gives:
 | Marriage / Vadhu Praveśa | Unverified / partial source leads | Exact complete electional rules and edition/variant audit remain open |
 
 **No production rule arrays or calculation behavior were changed in this pass.** The purpose is to establish evidence and identify code mismatches before making potentially breaking changes. All listed purposes remain non-certified until candidate-time calculation, reference corpus and regression gates pass.
+
+
+## Third source-to-code pass — direct PDF line collation and confirmed metadata defects (17 Dec 2026)
+
+The university-hosted chapter scan was reopened and its extracted lines 112–129 and 182–200 inspected directly. This pass corrects one overbroad statement in the previous audit: verse 5.11 and its commentary explicitly apply the stated electional conditions to **both Jātakarma and Nāmakaraṇa**, not just an unspecified related rite.
+
+### Sīmantonnayana — 5.8 (source-checked; implementation mapping still open)
+
+The scan commentary (PDF page 18, extracted lines 112–116) states:
+- performed in the 6th or 8th month from conception;
+- Thursday, Sunday or Tuesday;
+- Mṛgaśīrṣa, Puṣya, Mūla, Śravaṇa, Punarvasu or Hasta;
+- exclude Rikta, Amāvasyā, Dvādaśī, Ṣaṣṭhī and Aṣṭamī;
+- month-lord strong;
+- Lagna in a masculine sign or masculine navāṃśa;
+- benefics in Kendra/Trikoṇa and malefics in 3/6/11.
+
+This is the explicit rule profile that 5.10 points back to for Puṃsavana. The scan commentary also says special Chandra-bala/Tārā-bala consideration applies to women for marriage and pregnancy rites, including Garbhādhāna, Puṃsavana and Sīmantonnayana (lines 119–120).
+
+**Code comparison:** current `simantonnayana` metadata has favored weekdays [Monday, Wednesday, Thursday, Friday], favored tithis [2,3,5,7,10,11,13,15], and a different nakṣatra list. This is not the scan's 5.8 profile. The current metadata is therefore not a faithful transcription of this witness. No arrays were changed pending full source/variant review.
+
+### Puṃsavana — 5.10 (confirmed cross-reference)
+
+The scan commentary (lines 121–125) explicitly states:
+- Puṃsavana is in the third month from conception.
+- It is to be performed under the Sīmantonnayana muhūrta itself: the same nakṣatra, weekday, tithi, Lagna and planetary condition.
+- A separate eighth-month passage prescribes Viṣṇu-pūjā for fetal protection under Śravaṇa, Rohiṇī or Puṣya, with benefics joined to the Lagna and the 8th house clear.
+
+**Confirmed code discrepancies:** current `pumsavana` says second or third month and has independent favored/avoided tithi, nakṣatra and weekday arrays. That is inconsistent with this scan's explicit third-month anchor and shared 5.8 conditions. Its current Lagna prose (dual/fixed, strong fifth lord) also does not match the scan's cross-reference. The separate eighth-month Viṣṇu-pūjā must not be conflated with the third-month Puṃsavana candidate.
+
+### Jātakarma and Nāmakaraṇa — 5.11 (corrected source reading; code discrepancy confirmed)
+
+The verse heading in the scan explicitly reads “Jātakarma-saṃskāraḥ Nāmakaraṇa-saṃskāraś ca” (lines 20–24); the commentary (lines 126–129) says both rites are performed on the 11th or 12th day after birth, excluding Rikta tithis and Parvan days, on a benefic weekday and in Mṛdu, Dhruva, Kṣipra or Cara nakṣatras.
+
+**Confirmed code discrepancy:** `PURPOSE_META.jatakarma` currently describes the rite as “immediately post-birth” and says “No delay for Jatakarma itself.” That does not match the Muhūrta Cintāmaṇi 5.11 commentary. It must not be presented as a 5.11-derived muhurta. The `namkaran` metadata separately includes the 11th/12th/101st day; the 101st-day option is not supported by this 5.11 passage and needs a separate named source or removal from this source mapping.
+
+The scan's verse 5.11 groups both rites; it does not establish that the code's present large enumerated nakṣatra and tithi arrays are correct. The class-to-members mapping and the meaning of Parvan still need their own source-backed records.
+
+### Source-quality and conflict note
+
+The PDF's extracted commentary is useful and explicit, but OCR has visibly corrupted many Devanāgarī characters elsewhere in the same page. The Sanskrit verse headings and commentary should be checked against page images and a named print edition before being treated as a final machine-readable critical text. The Astro-Fusion online transcription is a useful cross-check, not a substitute for the edition witness; it numbers/labels some content differently in its site presentation.
+
+### Newly confirmed mismatches requiring implementation tickets
+
+| Purpose | Current metadata/code issue | Required correction path |
+|---|---|---|
+| Sīmantonnayana | weekday/tithi/nakṣatra lists differ from scan 5.8; months/planetary conditions need candidate-time evaluation | replace only after source variant adjudication; model month-lord and sign/navāṃśa conditions |
+| Puṃsavana | says 2nd/3rd month and uses independent arrays, while 5.10 points to 3rd month and all 5.8 conditions | inherit validated Sīmantonnayana rule profile for 3rd month; keep 8th-month Viṣṇu-pūjā separate |
+| Jātakarma | “immediately post-birth” conflicts with 5.11 11th/12th-day commentary | distinguish immediate birth ritual description from elective 5.11 muhurta profile; do not silently conflate |
+| Nāmakaraṇa | 101st day not present in this passage; current arrays unproven | cite another source for 101st day or mark tradition-dependent; map 5.11 classes |
+ 
+No production rule arrays or calculations were changed in this pass. The discrepancies are documented as confirmed against this scan witness, not asserted as universal across all traditions. Engine certification remains blocked.
