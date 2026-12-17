@@ -363,8 +363,8 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
             )}
 
             <div className="av-drik-city-chip">
-              <strong>{chart.input.city}</strong> · Sunrise <span className="mono">{horaiAbhijit.sunrise}</span> · Sunset{' '}
-              <span className="mono">{horaiAbhijit.sunset}</span>
+              <strong>{chart.input.city}</strong> · Sunrise <span className="mono">{horaiAbhijit?.sunrise}</span> · Sunset{' '}
+              <span className="mono">{horaiAbhijit?.sunset}</span>
             </div>
           </div>
 
@@ -427,10 +427,10 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                     size={28}
                   />
                   <span>
-                    {isHi ? muhurtaReport.purposeLabelHi : muhurtaReport.purposeLabelEn} —{' '}
+                    {isHi ? muhurtaReport?.purposeLabelHi : muhurtaReport?.purposeLabelEn} —{' '}
                     {isHi
-                      ? `${muhurtaReport.bestDates.length} शुद्ध मुहूर्त (${muhurtaReport.scannedDays} दिन)`
-                      : `${muhurtaReport.bestDates.length} Auspicious Dates (${muhurtaReport.scannedDays} Days Scanned)`}
+                      ? `${muhurtaReport?.bestDates.length} शुद्ध मुहूर्त (${muhurtaReport?.scannedDays} दिन)`
+                      : `${muhurtaReport?.bestDates.length} Auspicious Dates (${muhurtaReport?.scannedDays} Days Scanned)`}
                   </span>
                 </h2>
                 <span className="av-drik-pill-note">
@@ -442,23 +442,23 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
               <div className="av-drik-rule-banner">
                 <div className="av-drik-rule-item">
                   <strong>{isHi ? 'मुख्य कारक ग्रह व भाव:' : 'Ruling Planets & Houses:'}</strong>{' '}
-                  <span>{isHi ? muhurtaReport.ruleSummary.rulingPlanetsHi : muhurtaReport.ruleSummary.rulingPlanetsEn}</span>
+                  <span>{isHi ? muhurtaReport?.ruleSummary.rulingPlanetsHi : muhurtaReport?.ruleSummary.rulingPlanetsEn}</span>
                 </div>
                 <div className="av-drik-rule-item">
                   <strong>{isHi ? 'अनुकूल लग्न:' : 'Favorable Lagnas:'}</strong>{' '}
-                  <span>{isHi ? muhurtaReport.ruleSummary.favLagnasHi : muhurtaReport.ruleSummary.favLagnasEn}</span>
+                  <span>{isHi ? muhurtaReport?.ruleSummary.favLagnasHi : muhurtaReport?.ruleSummary.favLagnasEn}</span>
                 </div>
                 <div className="av-drik-rule-item">
                   <strong>{isHi ? 'मुख्य वर्जनाएँ:' : 'Key Exclusions:'}</strong>{' '}
-                  <span>{isHi ? muhurtaReport.ruleSummary.keyExclusionsHi : muhurtaReport.ruleSummary.keyExclusionsEn}</span>
+                  <span>{isHi ? muhurtaReport?.ruleSummary.keyExclusionsHi : muhurtaReport?.ruleSummary.keyExclusionsEn}</span>
                 </div>
                 <div className="av-drik-rule-note">
-                  {isHi ? muhurtaReport.ruleSummary.ritualNoteHi : muhurtaReport.ruleSummary.ritualNoteEn}
+                  {isHi ? muhurtaReport?.ruleSummary.ritualNoteHi : muhurtaReport?.ruleSummary.ritualNoteEn}
                 </div>
               </div>
 
               <div className="av-drik-results-grid">
-                {muhurtaReport.bestDates.map((w, idx) => (
+                {muhurtaReport?.bestDates.map((w, idx) => (
                   <div
                     key={idx}
                     className={`av-drik-slot-card ${w.verdict === 'Highly Auspicious' ? 'is-best' : 'is-good'}`}
@@ -520,7 +520,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                 </h2>
               </div>
 
-              {horaiAbhijit.abhijitWednesdayCaution && (
+              {horaiAbhijit?.abhijitWednesdayCaution && (
                 <div className="av-drik-alert-warn">
                   {isHi
                     ? 'बुधवार चेतावनी: शास्त्रीय मतानुसार बुधवार को अभिजित मुहूर्त यात्रा व महत्वपूर्ण नवीन कार्य हेतु वर्जित माना जाता है।'
@@ -531,27 +531,27 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
               <div className="av-drik-kv-grid">
                 <div className="av-drik-kv-card is-shubh">
                   <span className="av-drik-kv-lbl">{isHi ? 'अभिजित मुहूर्त (8वाँ मुहूर्त)' : 'Abhijit Muhurat (Solar Midday)'}</span>
-                  <strong className="mono">{horaiAbhijit.abhijitStart} – {horaiAbhijit.abhijitEnd}</strong>
+                  <strong className="mono">{horaiAbhijit?.abhijitStart} – {horaiAbhijit?.abhijitEnd}</strong>
                   <small>{isHi ? 'सर्वकार्य सिद्धि व निर्णय हेतु श्रेष्ठतम मध्याह्न बेला' : 'Supreme midday 48-min victory window between 7th and 9th Muhurta'}</small>
                 </div>
                 <div className="av-drik-kv-card">
                   <span className="av-drik-kv-lbl">{isHi ? 'ब्रह्म मुहूर्त' : 'Brahma Muhurat'}</span>
-                  <strong className="mono">{horaiAbhijit.brahmaMuhurat}</strong>
+                  <strong className="mono">{horaiAbhijit?.brahmaMuhurat}</strong>
                   <small>{isHi ? 'ध्यान, मंत्र जप व स्वाध्याय हेतु श्रेष्ठ प्रभात समय' : 'Pre-dawn window (96–48 min before Sunrise)'}</small>
                 </div>
                 <div className="av-drik-kv-card is-shubh">
                   <span className="av-drik-kv-lbl">{isHi ? 'विजय मुहूर्त' : 'Vijay Muhurat'}</span>
-                  <strong className="mono">{horaiAbhijit.vijayMuhurat}</strong>
+                  <strong className="mono">{horaiAbhijit?.vijayMuhurat}</strong>
                   <small>{isHi ? 'प्रतिस्पर्धा, न्यायालय व विजय प्राप्ति कार्य' : '11th day muhurta for triumph & legal/career action'}</small>
                 </div>
                 <div className="av-drik-kv-card">
                   <span className="av-drik-kv-lbl">{isHi ? 'गोधूलि मुहूर्त' : 'Godhuli Muhurat'}</span>
-                  <strong className="mono">{horaiAbhijit.godhuliMuhurat}</strong>
+                  <strong className="mono">{horaiAbhijit?.godhuliMuhurat}</strong>
                   <small>{isHi ? 'सूर्यास्त के ±12 मिनट — पूजा व आरती हेतु शुभ' : 'Twilight window (±12 min around Sunset)'}</small>
                 </div>
                 <div className="av-drik-kv-card">
                   <span className="av-drik-kv-lbl">{isHi ? 'निशीथ मुहूर्त' : 'Nishita Muhurat'}</span>
-                  <strong className="mono">{horaiAbhijit.nishitaMuhurat}</strong>
+                  <strong className="mono">{horaiAbhijit?.nishitaMuhurat}</strong>
                   <small>{isHi ? 'रात्रि मध्य तंत्र-साधना व लक्ष्मी/शिव पूजन' : 'Midnight sacred 48-min contemplation window'}</small>
                 </div>
               </div>
@@ -583,7 +583,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                         </tr>
                       </thead>
                       <tbody>
-                        {choghadiyaReport.dayChoghadiya.map((s) => (
+                        {choghadiyaReport?.dayChoghadiya.map((s) => (
                           <tr key={s.index} className={s.quality === 'best' || s.quality === 'good' ? 'is-row-shubh' : s.quality === 'avoid' ? 'is-row-ashubh' : ''}>
                             <td><strong>{isHi ? s.nameHi : s.nameEn}</strong> ({isHi ? s.rulerHi : s.rulerEn})</td>
                             <td className="mono">{s.startTime} – {s.endTime}</td>
@@ -611,7 +611,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                         </tr>
                       </thead>
                       <tbody>
-                        {choghadiyaReport.nightChoghadiya.map((s) => (
+                        {choghadiyaReport?.nightChoghadiya.map((s) => (
                           <tr key={s.index} className={s.quality === 'best' || s.quality === 'good' ? 'is-row-shubh' : s.quality === 'avoid' ? 'is-row-ashubh' : ''}>
                             <td><strong>{isHi ? s.nameHi : s.nameEn}</strong> ({isHi ? s.rulerHi : s.rulerEn})</td>
                             <td className="mono">{s.startTime} – {s.endTime}</td>
@@ -653,7 +653,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                     </tr>
                   </thead>
                   <tbody>
-                    {dailySpecials.doGhatiSlots.map((slot) => (
+                    {dailySpecials?.doGhatiSlots.map((slot) => (
                       <tr key={slot.index} className={slot.isAuspicious ? 'is-row-shubh' : 'is-row-ashubh'}>
                         <td className="mono">{slot.index}</td>
                         <td><strong>{isHi ? slot.nameHi : slot.nameEn}</strong></td>
@@ -694,7 +694,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                     </tr>
                   </thead>
                   <tbody>
-                    {dailySpecials.lagnaTable.map((row, idx) => (
+                    {dailySpecials?.lagnaTable.map((row, idx) => (
                       <tr key={`${row.signIndex}-${idx}`}>
                         <td><strong>{row.signName}</strong></td>
                         <td>{row.lord}</td>
@@ -734,7 +734,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                         </tr>
                       </thead>
                       <tbody>
-                        {horaiAbhijit.dayHoras.map((h) => (
+                        {horaiAbhijit?.dayHoras.map((h) => (
                           <tr key={h.horaNumber} className={h.quality === 'Shubh' ? 'is-row-shubh' : h.quality === 'Ashubh' ? 'is-row-ashubh' : ''}>
                             <td className="mono">{h.horaNumber}</td>
                             <td>
@@ -767,7 +767,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                         </tr>
                       </thead>
                       <tbody>
-                        {horaiAbhijit.nightHoras.map((h) => (
+                        {horaiAbhijit?.nightHoras.map((h) => (
                           <tr key={h.horaNumber} className={h.quality === 'Shubh' ? 'is-row-shubh' : h.quality === 'Ashubh' ? 'is-row-ashubh' : ''}>
                             <td className="mono">{h.horaNumber}</td>
                             <td>
@@ -801,14 +801,14 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                   <span>{isHi ? `पंचक रहित मुहूर्त सारणी (${formatDateDmy(startDate)})` : `Panchaka Rahita Muhurat Table (${formatDateDmy(startDate)})`}</span>
                 </h2>
                 <span className="av-drik-badge is-shubh">
-                  {isHi ? `${panchakaReport.shubhCount} पंचक-रहित लग्न` : `${panchakaReport.shubhCount} Dosha-Free Lagnas`}
+                  {isHi ? `${panchakaReport?.shubhCount} पंचक-रहित लग्न` : `${panchakaReport?.shubhCount} Dosha-Free Lagnas`}
                 </span>
               </div>
 
               <div className="av-drik-pill-row">
-                <span><strong>{isHi ? 'तिथि अंक:' : 'Tithi:'}</strong> {panchakaReport.tithiNumber} ({panchakaReport.tithiName})</span>
-                <span><strong>{isHi ? 'वार अंक:' : 'Vara:'}</strong> {panchakaReport.varaNumber} ({panchakaReport.varaName})</span>
-                <span><strong>{isHi ? 'नक्षत्र अंक:' : 'Nakshatra:'}</strong> {panchakaReport.nakshatraNumber} ({panchakaReport.nakshatraName})</span>
+                <span><strong>{isHi ? 'तिथि अंक:' : 'Tithi:'}</strong> {panchakaReport?.tithiNumber} ({panchakaReport?.tithiName})</span>
+                <span><strong>{isHi ? 'वार अंक:' : 'Vara:'}</strong> {panchakaReport?.varaNumber} ({panchakaReport?.varaName})</span>
+                <span><strong>{isHi ? 'नक्षत्र अंक:' : 'Nakshatra:'}</strong> {panchakaReport?.nakshatraNumber} ({panchakaReport?.nakshatraName})</span>
                 <span><strong>Formula:</strong> (Tithi + Vara + Nak + Lagna) mod 9</span>
               </div>
 
@@ -823,7 +823,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                     </tr>
                   </thead>
                   <tbody>
-                    {panchakaReport.slots.map((s, idx) => (
+                    {panchakaReport?.slots.map((s, idx) => (
                       <tr key={idx} className={s.isAuspicious ? 'is-row-shubh' : 'is-row-ashubh'}>
                         <td><strong>{s.signName}</strong></td>
                         <td className="mono">{s.startTime} – {s.endTime}</td>
@@ -853,12 +853,12 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                   <span>{isHi ? `जैन पच्चक्खाण व नवकारशी सारणी (${formatDateDmy(startDate)})` : `Jain Pachchakkhan & Navkarshi Timings (${formatDateDmy(startDate)})`}</span>
                 </h2>
                 <span className="av-drik-pill-note">
-                  {jainReport.paksha} {jainReport.tithiName} · Dinamana {jainReport.dinamanaHours}
+                  {jainReport?.paksha} {jainReport?.tithiName} · Dinamana {jainReport?.dinamanaHours}
                 </span>
               </div>
 
               <div className="av-drik-vow-note">
-                {isHi ? jainReport.vowNoteHi : jainReport.vowNoteEn}
+                {isHi ? jainReport?.vowNoteHi : jainReport?.vowNoteEn}
               </div>
 
               <div className="av-drik-table-wrap">
@@ -871,7 +871,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                     </tr>
                   </thead>
                   <tbody>
-                    {jainReport.timings.map((item) => (
+                    {jainReport?.timings.map((item) => (
                       <tr key={item.id}>
                         <td><strong>{isHi ? item.nameHi : item.nameEn}</strong></td>
                         <td className="mono"><strong>{item.timeStr}</strong></td>
@@ -896,14 +896,14 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                 </h2>
                 <span className="av-drik-badge is-shubh">
                   {isHi
-                    ? `जन्म पक्षी: ${BIRD_META[panchaPakshiReport.birthBird].hi}`
-                    : `Birth Bird: ${panchaPakshiReport.birthBird} (${panchaPakshiReport.birthPaksha} Paksha)`}
+                    ? `जन्म पक्षी: ${BIRD_META[panchaPakshiReport?.birthBird].hi}`
+                    : `Birth Bird: ${panchaPakshiReport?.birthBird} (${panchaPakshiReport?.birthPaksha} Paksha)`}
                 </span>
               </div>
 
               <div className="av-drik-vow-note">
                 <strong>{isHi ? 'विशेष फल:' : 'Guidance:'}</strong>{' '}
-                {isHi ? panchaPakshiReport.guidanceHi : panchaPakshiReport.guidanceEn}
+                {isHi ? panchaPakshiReport?.guidanceHi : panchaPakshiReport?.guidanceEn}
               </div>
 
               <div className="av-drik-two-tables">
@@ -920,7 +920,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                         </tr>
                       </thead>
                       <tbody>
-                        {panchaPakshiReport.dayYamas.map((y) => {
+                        {panchaPakshiReport?.dayYamas.map((y) => {
                           const meta = ACTIVITY_META[y.birthBirdActivity];
                           return (
                             <tr key={y.yamaNumber} className={meta.quality === 'best' || meta.quality === 'good' ? 'is-row-shubh' : meta.quality === 'avoid' ? 'is-row-ashubh' : ''}>
@@ -952,7 +952,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                         </tr>
                       </thead>
                       <tbody>
-                        {panchaPakshiReport.nightYamas.map((y) => {
+                        {panchaPakshiReport?.nightYamas.map((y) => {
                           const meta = ACTIVITY_META[y.birthBirdActivity];
                           return (
                             <tr key={y.yamaNumber} className={meta.quality === 'best' || meta.quality === 'good' ? 'is-row-shubh' : meta.quality === 'avoid' ? 'is-row-ashubh' : ''}>
@@ -991,10 +991,10 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                   {isHi ? 'लग्न नाड़ी अंश (Ascendant Nadi Amsa)' : 'Lagna Nadi Amsa'}
                 </div>
                 <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)', marginTop: '2px' }}>
-                  {bcpReport.ascendantNadiAmsa.shlokaRef}
+                  {bcpReport?.ascendantNadiAmsa.shlokaRef}
                 </div>
                 <p style={{ margin: '6px 0 0', fontSize: '12.5px', lineHeight: 1.5, color: 'var(--text)' }}>
-                  {isHi ? bcpReport.ascendantNadiAmsa.destinyReadingHi : bcpReport.ascendantNadiAmsa.destinyReadingEn}
+                  {isHi ? bcpReport?.ascendantNadiAmsa.destinyReadingHi : bcpReport?.ascendantNadiAmsa.destinyReadingEn}
                 </p>
               </div>
 
@@ -1003,10 +1003,10 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                   {isHi ? 'चंद्र नाड़ी अंश (Moon Nadi Amsa)' : 'Moon Nadi Amsa'}
                 </div>
                 <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)', marginTop: '2px' }}>
-                  {bcpReport.moonNadiAmsa.shlokaRef}
+                  {bcpReport?.moonNadiAmsa.shlokaRef}
                 </div>
                 <p style={{ margin: '6px 0 0', fontSize: '12.5px', lineHeight: 1.5, color: 'var(--text)' }}>
-                  {isHi ? bcpReport.moonNadiAmsa.destinyReadingHi : bcpReport.moonNadiAmsa.destinyReadingEn}
+                  {isHi ? bcpReport?.moonNadiAmsa.destinyReadingHi : bcpReport?.moonNadiAmsa.destinyReadingEn}
                 </p>
               </div>
             </div>
@@ -1019,7 +1019,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                   {isHi ? 'भृगु चक्र पद्धति (BCP) — 12-वर्षीय भाव चक्र काल-निर्धारण' : 'Bhrigu Chakra Paddhati (BCP) — 12-Year House Cycle Wheel'}
                 </h3>
                 <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: 'var(--text-muted)' }}>
-                  {isHi ? `वर्तमान आयु: ${bcpReport.currentAge} वर्ष (सक्रिय भाव: ${bcpReport.currentActiveHouse})` : `Current Age: ${bcpReport.currentAge} Yrs (Active House: H${bcpReport.currentActiveHouse})`}
+                  {isHi ? `वर्तमान आयु: ${bcpReport?.currentAge} वर्ष (सक्रिय भाव: ${bcpReport?.currentActiveHouse})` : `Current Age: ${bcpReport?.currentAge} Yrs (Active House: H${bcpReport?.currentActiveHouse})`}
                 </p>
               </div>
 
@@ -1034,7 +1034,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                 >
                   {Array.from({ length: 101 }, (_, i) => (
                     <option key={i} value={i}>
-                      {isHi ? `आयु ${i} वर्ष (${bcpReport.timeline120Years[i]?.yearRange})` : `Age ${i} (${bcpReport.timeline120Years[i]?.yearRange})`}
+                      {isHi ? `आयु ${i} वर्ष (${bcpReport?.timeline120Years[i]?.yearRange})` : `Age ${i} (${bcpReport?.timeline120Years[i]?.yearRange})`}
                     </option>
                   ))}
                 </select>
@@ -1070,21 +1070,21 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
           <div style={{ padding: '20px', borderRadius: '10px', background: 'rgba(180, 83, 9, 0.08)', border: '1.5px solid var(--accent)' }}>
             <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '6px' }}>
               {isHi
-                ? `शिव-पार्वती नाड़ी संवाद · ${nadiReport.shivaNadi.karmaClassificationHi} कर्म`
-                : `Shiva-Parvati Nadi Dialogue · ${nadiReport.shivaNadi.karmaClassification} Karma`}
+                ? `शिव-पार्वती नाड़ी संवाद · ${nadiReport?.shivaNadi.karmaClassificationHi} कर्म`
+                : `Shiva-Parvati Nadi Dialogue · ${nadiReport?.shivaNadi.karmaClassification} Karma`}
             </div>
             <div style={{ fontSize: '14px', lineHeight: 1.6, color: 'var(--text)', marginBottom: '8px' }}>
-              "{isHi ? nadiReport.shivaNadi.divineDecreeHi : nadiReport.shivaNadi.divineDecreeEn}"
+              "{isHi ? nadiReport?.shivaNadi.divineDecreeHi : nadiReport?.shivaNadi.divineDecreeEn}"
             </div>
             <div style={{ fontSize: '12.5px', color: '#059669', fontWeight: 600 }}>
               {isHi
-                ? `अनुशंसित ज्योतिर्लिंग तीर्थ: ${nadiReport.shivaNadi.recommendedJyotirlingaHi}`
-                : `Recommended Jyotirlinga Pilgrimage: ${nadiReport.shivaNadi.recommendedJyotirlingaEn}`}
+                ? `अनुशंसित ज्योतिर्लिंग तीर्थ: ${nadiReport?.shivaNadi.recommendedJyotirlingaHi}`
+                : `Recommended Jyotirlinga Pilgrimage: ${nadiReport?.shivaNadi.recommendedJyotirlingaEn}`}
             </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-            {nadiReport.agastyaKandams.map((k) => (
+            {nadiReport?.agastyaKandams.map((k) => (
               <div
                 key={k.kandamNumber}
                 style={{
