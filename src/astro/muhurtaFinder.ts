@@ -1199,7 +1199,7 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
     // Abhijit interval, and suppress it when it overlaps the displayed Rahu Kaal
     // or when a hard day-level exclusion applies.
     const parseClockRange = (value: string): [number, number] | null => {
-      const match = value.match(/(\\d{1,2}):(\\d{2})\\s*[-–to]+\\s*(\\d{1,2}):(\\d{2})/i);
+      const match = value.match(/(\d{1,2}):(\d{2})\s*[-–to]+\s*(\d{1,2}):(\d{2})/i);
       if (!match) return null;
       const start = Number(match[1]) * 60 + Number(match[2]);
       const end = Number(match[3]) * 60 + Number(match[4]);
