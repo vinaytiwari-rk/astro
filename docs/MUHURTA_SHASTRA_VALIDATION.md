@@ -167,3 +167,31 @@ The accessible explanation identifies: fifth year; tithis 11, 12, 10, 2, 6, 5, 3
 - Jātakarma: Unverified — verse categories located; current enumerated arrays not justified directly by the verse.
 - Vidyārambha: Unverified — direct tithi/nakṣatra discrepancies and missing applied candidate-Lagna condition identified.
 - No engine rules were changed in this pass. This avoids replacing one unverified rule set with another based on an unverified transcription.
+
+
+### Important correction and scope split — Akṣarārambha 5.37 vs Vidyārambha 5.38
+
+The previous comparison used the UI/code label **“Vidyarambha / Akshararambha”** as though verse 5.37 alone covered both. That conflates two adjacent but distinct prescriptions and must be corrected in the audit model.
+
+**Verse 5.37 is specifically lipigraha / Akṣarārambha (the child's first taking up of letters).** The Karma Sakha transcription gives:
+
+*gaṇeśaviṣṇuvāgramāḥ prapūjya pañcamābdake tithau śivārkadigdviṣaṭśaratrike ravāvudak / laghuśravo’nilāntyabhāditīśatakṣamitrabhe caronasattanau śiśorlipigrahaḥ satāṃ dine.*
+
+Its own word-number explanation yields tithis 11, 12, 10, 2, 6, 5, 3. It specifies the fifth year, Sun in the northern course, laghu stars plus Śravaṇa, Svātī, Revatī, Punarvasu, Citrā and Anurādhā, a good Lagna that is not movable (interpreted as fixed or dual), and a benefic's weekday. The separate laghu class must be expanded transparently: commonly Aśvinī, Puṣya and Hasta. Sources:
+- https://karmasakha.com/texts/muhurta-chintamani (5.37 and editor's note)
+- https://vedicpupil.in/library/books/muhurta-chintamani/chapter-5/verse-37 (independent transcription/explanation; its author explicitly warns that the explanation may be wrong)
+- https://learning.astro-fusion.com/en/books/muhurta-chintamani/chapter/5/verse/37 (reports Joshi edition, print p.324, OCR-corrected; still a secondary web transcription, not a substitute for checking the printed page)
+
+**Verse 5.38 is separately headed/treated as Vidyārambha (commencement of study).** Its text begins *mṛgāt karatraye śruty-arvi-mūla-punarvasutraye...* and has a distinct nakṣatra/weekday/lagna/benefic-placement prescription. The Astro-Fusion transcription reports Joshi edition, print p.324, OCR-corrected, and describes the Mṛga-traya, Kara-traya, Śruti, Aśvinī, Mūla, Punarvasu and Uttara-traya groups, Thursday/Friday with combustion caveat, and benefics in kendra/trikoṇa. A separate source summary also lists a broader set of stars and a variant clause. These details require direct printed-edition verification before encoding:
+- https://learning.astro-fusion.com/en/books/muhurta-chintamani/chapter/5/verse/38
+- https://www.livepanditji.com/blog/vidyarambh-aksharabhyasam-nakshatra-muhurta-chintamani/
+
+**Code impact:** the current single `PURPOSE_META.vidyarambha` label and its one set of arrays do not distinguish first-letter initiation (5.37) from commencement of study (5.38). Its present favored tithis `[2, 3, 5, 7, 10, 11, 13]` and stars `[0, 6, 7, 12, 13, 14, 21, 26]` are not a faithful one-to-one encoding of the 5.37 transcription: tithi 7 and 13 appear without support in that verse, while 6 and 12 are omitted; the nakṣatra group also omits Ārdrā and Anurādhā and includes entries whose relationship to the verse's laghu/group wording must be resolved. In addition, the Lagna requirement is only descriptive, not proven to be evaluated at each candidate instant. This is a confirmed mismatch, not permission to patch the array by guesswork.
+
+**Required engineering decision:** split the purposes (or model separate, explicitly named rule profiles) into:
+- `akshararambha` — first letters / lipigraha, source lead 5.37;
+- `vidyarambha` — commencement of learning/study, source lead 5.38.
+
+Do not silently migrate existing users' saved purpose IDs or results. Add migration/compatibility behavior only after checking all UI, storage, analytics and test references. Do not apply 5.37's tithis/stars to 5.38 or vice versa. Both remain **Unverified** until the full printed edition, Sanskrit parsing, actual candidate-time Lagna/benefic placements, Uttarāyaṇa handling, reference cases and tests are complete.
+
+**Correction to earlier audit wording:** the previous section's statement that 5.37 is simply “Vidyarambha” should be read as “Akṣarārambha / lipigraha”; Vidyārambha has its own adjacent verse 5.38. The source-to-code discrepancy remains, but the two ritual purposes must be audited separately.
