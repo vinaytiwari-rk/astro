@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ABUJHA_UNIVERSAL_MUHURTAS,
   findAuspiciousMuhurtas,
+  findAuspiciousMuhurtaCandidatesBatch,
   MUHURTA_CATEGORY_LABELS,
   PURPOSE_META,
   type MuhurtaPurpose,
@@ -205,4 +206,22 @@ describe('Muhurat & Shodasha Sanskara Comprehensive Engine (43 Purposes)', () =>
     expect(horai.abhijitStart).toMatch(/\d{2}:\d{2}/);
     expect(horai.brahmaMuhurat.length).toBeGreaterThan(5);
   });
+
+  it('runs multiple purpose evaluators through the shared-timeline batch API', () => {
+    const purposes: MuhurtaPurpose[] = ['marriage', 'griha_pravesh', 'job_joining'];
+    const batch = findAuspiciousMuhurtaCandidatesBatch({
+      ...DELHI_LOC,
+      startDate: '2027-01-15',
+      daysToScan: 1,
+      purposes,
+    });
+    expect(Object.keys(batch).sort()).toEqual([...purposes].sort());
+    for (const purpose of purposes) {
+      expect(batch[purpose].purpose).toBe(purpose);
+      expect(batch[purpose].scannedDays).toBe(1);
+      expect(batch[purpose].days['2027-01-15']).toBeDefined();
+      expect(batch[purpose].days['2027-01-15'].sampleStepMinutes).toBe(30);
+    }
+  });
+
 });
