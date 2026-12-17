@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { ChartData } from '../types';
 import { clearMuhurtaCandidateChartCache, getMuhurtaCandidateChartCacheSize, scanLocalDayCandidateWindows } from '../muhurtaCandidateEngine';
 
 describe('canonical sunrise-anchored Muhurta candidate scanner', () => {
@@ -64,7 +65,7 @@ describe('canonical sunrise-anchored Muhurta candidate scanner', () => {
       sampleStepMinutes: 30,
       boundaryPrecisionMinutes: 1,
     };
-    const evaluate = (eligible: boolean) => (_chart: unknown, _utcMs: number) => ({
+    const evaluate = (eligible: boolean) => (_chart: ChartData, _utcMs: number) => ({
       eligible, score: eligible ? 80 : 20, reasons: [], cautions: [],
       stateKey: eligible ? 'eligible' : 'not-eligible',
     });
