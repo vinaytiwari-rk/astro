@@ -130,7 +130,8 @@ function chartAt(
     longitude: input.longitude,
     utcOffsetMinutes: offsetMinutes,
   };
-  const key = sharedChartKey(input, settings, utcMs);\n  return getSharedChart(key, () => calculateChart(birth, settings));
+  const key = sharedChartKey(input, settings, utcMs);
+  return getSharedChart(key, () => calculateChart(birth, settings));
 }
 
 /** Scan sunrise-to-sunset, retaining every contiguous eligible interval. */
