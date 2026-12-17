@@ -1,15 +1,14 @@
 {
-  "version": "2.24.4",
-  "buildCode": 66,
+  "version": "2.24.5",
+  "buildCode": 67,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-17",
-  "title": "AV Astro Vibe v2.24.4",
+  "title": "AV Astro Vibe v2.24.5",
   "notes": [
-    "Fix Predictions Yoga/Yuti crash (d.groups is undefined) and sync BugReportModal APP_VERSION",
-    "Fix desktop dropdown sub-menu and sub-sub-menu z-index stacking above Home and workspace content",
-    "Optimize mobile GPU performance, add mobile Back button with navigation history, hide 4-Screen Split Studio on mobile, remove 43+ from Muhurat, remove drawer quick-switch strips, and unlock horizontal mobile table scrolling",
-    "Fix English to Hindi infinite ping-pong flicker, memoize LanguageProvider, prevent Medini/Vastu hash bounce, and stabilize card reveal"
+    "Fix Android update detection by increasing versionCode and buildCode to 67",
+    "Include mobile APK sharing, Kundali form footer visibility, Panchang table scrolling, and mobile heading layout fixes",
+    "Remove duplicate Vastu Shastra and AV Medini tiles from Quick Access while preserving their dedicated menus"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.4/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.4"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.5/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.5"
 }
