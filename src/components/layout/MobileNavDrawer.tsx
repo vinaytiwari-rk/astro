@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { formatDateDmy } from '../../astro/time';
 import { APP_BUILD_CODE, APP_VERSION } from '../../version';
+import { DecorativeGradientBadge, GRADIENT_TONES, type GradientTone } from '../icons/DecorativeGradientBadge';
 import type { BirthInput, CalcSettings, ChartStyle } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LANGUAGE_LABELS, type AppLanguage, trNav } from '../../i18n/translations';
@@ -409,14 +410,15 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
 
           {/* 7 Grouped Logical Categories */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {categories.map((cat) => {
+            {categories.map((cat, catIdx) => {
               const isExpanded = expandedSections[cat.id];
+              const catTone: GradientTone = GRADIENT_TONES[catIdx % GRADIENT_TONES.length];
               return (
                 <div
                   key={cat.id}
                   style={{
                     border: '1px solid var(--border)',
-                    borderRadius: '8px',
+                    borderRadius: '10px',
                     overflow: 'hidden',
                     background: 'var(--bg-elevated)',
                   }}
@@ -431,7 +433,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       padding: '10px 12px',
-                      background: isExpanded ? 'rgba(197, 155, 39, 0.08)' : 'transparent',
+                      background: isExpanded ? 'rgba(234, 88, 12, 0.08)' : 'transparent',
                       border: 'none',
                       color: 'var(--text)',
                       fontWeight: 700,
@@ -440,8 +442,10 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                       textAlign: 'left',
                     }}
                   >
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ color: 'var(--pl-accent-gold, #c59b27)' }}>{cat.icon}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <DecorativeGradientBadge tone={catTone} size={30} radius={9}>
+                        {cat.icon}
+                      </DecorativeGradientBadge>
                       <span>{isHi ? cat.titleHi : cat.titleEn}</span>
                     </span>
                     {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
@@ -450,8 +454,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                   {/* Category Items */}
                   {isExpanded && (
                     <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 6px 6px' }}>
-                      {cat.items.map((item) => {
+                      {cat.items.map((item, itemIdx) => {
                         const isActive = currentView === item.view;
+                        const itemTone: GradientTone = GRADIENT_TONES[(catIdx + itemIdx) % GRADIENT_TONES.length];
                         return (
                           <button
                             key={`${item.view}-${item.sub || ''}`}
@@ -463,31 +468,39 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                               alignItems: 'center',
                               justifyContent: 'space-between',
                               width: '100%',
-                              padding: '8px 10px',
-                              borderRadius: '6px',
+                              padding: '7px 10px',
+                              borderRadius: '8px',
                               border: 'none',
-                              background: isActive ? 'var(--pl-accent-gold, #c59b27)' : 'transparent',
+                              background: isActive
+                                ? 'linear-gradient(135deg, #ea580c 0%, #d9530f 100%)'
+                                : 'transparent',
                               color: isActive ? '#ffffff' : 'var(--text)',
                               fontSize: '12.5px',
                               fontWeight: isActive ? 700 : 500,
                               cursor: 'pointer',
                               textAlign: 'left',
                               transition: 'background 0.12s ease',
-                              margin: '1px 0',
+                              margin: '2px 0',
                             }}
                           >
-                            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <span style={{ opacity: isActive ? 1 : 0.8 }}>{item.icon}</span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              <DecorativeGradientBadge
+                                tone={isActive ? 'gold' : itemTone}
+                                size={28}
+                                radius={8}
+                              >
+                                {item.icon}
+                              </DecorativeGradientBadge>
                               <span>{isHi ? item.labelHi : item.labelEn}</span>
                             </span>
                             {item.badge && (
                               <span
                                 style={{
                                   fontSize: '10px',
-                                  padding: '1px 6px',
+                                  padding: '2px 7px',
                                   borderRadius: '999px',
-                                  background: isActive ? 'rgba(0,0,0,0.25)' : 'rgba(197, 155, 39, 0.2)',
-                                  color: isActive ? '#ffffff' : 'var(--pl-accent-gold, #c59b27)',
+                                  background: isActive ? 'rgba(255,255,255,0.24)' : 'rgba(234, 88, 12, 0.14)',
+                                  color: isActive ? '#ffffff' : '#b45309',
                                   fontWeight: 700,
                                 }}
                               >

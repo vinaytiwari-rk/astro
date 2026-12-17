@@ -1,6 +1,7 @@
 import React from 'react';
 import { Compass, Heart, Home, Menu, Sun } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { DecorativeGradientBadge, type GradientTone } from '../icons/DecorativeGradientBadge';
 
 interface MobileBottomNavProps {
   currentView: string;
@@ -9,7 +10,7 @@ interface MobileBottomNavProps {
 }
 
 /**
- * Native-grade frosted bottom navigation bar for mobile viewports (< 1024px).
+ * Native-grade luminous bottom navigation bar with glowing gradient icons for mobile viewports (< 1024px).
  */
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   currentView,
@@ -19,12 +20,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
-  const tabs = [
-    { id: 'home', label: isHi ? 'होम' : 'Home', icon: <Home size={19} />, onClick: () => onNavigate('home') },
-    { id: 'vedic-horoscope', label: isHi ? 'कुंडली' : 'Kundli', icon: <Compass size={19} />, onClick: () => onNavigate('vedic-horoscope') },
-    { id: 'marriage-matching', label: isHi ? 'मिलान' : 'Match', icon: <Heart size={19} />, onClick: () => onNavigate('marriage-matching') },
-    { id: 'daily-panchanga', label: isHi ? 'पंचांग' : 'Panchang', icon: <Sun size={19} />, onClick: () => onNavigate('daily-panchanga') },
-    { id: 'drawer', label: isHi ? 'मेनू' : 'Menu', icon: <Menu size={19} />, onClick: onOpenDrawer },
+  const tabs: Array<{ id: string; label: string; tone: GradientTone; icon: React.ReactNode; onClick: () => void }> = [
+    { id: 'home', label: isHi ? 'होम' : 'Home', tone: 'saffron', icon: <Home size={16} />, onClick: () => onNavigate('home') },
+    { id: 'vedic-horoscope', label: isHi ? 'कुंडली' : 'Kundli', tone: 'gold', icon: <Compass size={16} />, onClick: () => onNavigate('vedic-horoscope') },
+    { id: 'marriage-matching', label: isHi ? 'मिलान' : 'Match', tone: 'rose', icon: <Heart size={16} />, onClick: () => onNavigate('marriage-matching') },
+    { id: 'daily-panchanga', label: isHi ? 'पंचांग' : 'Panchang', tone: 'emerald', icon: <Sun size={16} />, onClick: () => onNavigate('daily-panchanga') },
+    { id: 'drawer', label: isHi ? 'मेनू' : 'Menu', tone: 'crimson', icon: <Menu size={16} />, onClick: onOpenDrawer },
   ];
 
   return (
@@ -38,7 +39,9 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             className={`av-bottom-nav-btn ${isActive ? 'is-active' : ''}`}
             onClick={t.onClick}
           >
-            <span className="av-bottom-nav-icon">{t.icon}</span>
+            <DecorativeGradientBadge tone={t.tone} size={30} radius={10} className="av-nav-orb">
+              {t.icon}
+            </DecorativeGradientBadge>
             <span className="av-bottom-nav-label">{t.label}</span>
           </button>
         );

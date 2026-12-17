@@ -187,16 +187,23 @@ function loadStoredSettings(): CalcSettings {
 }
 
 const ViewLoadingFallback: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   return (
     <div className="av-drik-inline-loader" role="status" aria-live="polite">
-      <div className="av-splash-emblem-wrap is-compact">
-        <div className="av-splash-orbit-ring" />
-        <img src="/logo.png" alt="AV Astro Vibe" className="av-splash-logo" />
-      </div>
-      <div className="av-loader-label">{t.loadingModule}</div>
-      <div className="av-splash-loader-track is-compact">
-        <div className="av-splash-loader-bar" />
+      <div className="av-drik-loader-card">
+        <div className="av-splash-emblem-wrap is-compact">
+          <div className="av-splash-orbit-ring" />
+          <div className="av-splash-logo-halo is-compact">
+            <img src="/logo.png" alt="AV Astro Vibe" className="av-splash-logo" />
+          </div>
+        </div>
+        <div className="av-loader-label">{t.loadingModule}</div>
+        <div className="av-splash-loader-track is-compact">
+          <div className="av-splash-loader-bar" />
+        </div>
+        <span className="av-loader-sub">
+          {lang === 'hi' ? 'सटीक पंचांग व ग्रह गणना तैयार हो रही है…' : 'Calculating Live Planetary & Panchang Data…'}
+        </span>
       </div>
     </div>
   );

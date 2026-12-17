@@ -40,15 +40,15 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Render system status bar dark espresso with crisp light icons so it never clashes or hides dates/time
+        // Render system status and navigation bars in luminous warm cream with dark ink icons (zero dark bars)
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
-        getWindow().setStatusBarColor(Color.parseColor("#261106"));
-        getWindow().setNavigationBarColor(Color.parseColor("#1C0C05"));
+        getWindow().setStatusBarColor(Color.parseColor("#FFF7EB"));
+        getWindow().setNavigationBarColor(Color.parseColor("#FFFDF8"));
 
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         if (controller != null) {
-            controller.setAppearanceLightStatusBars(false);
-            controller.setAppearanceLightNavigationBars(false);
+            controller.setAppearanceLightStatusBars(true);
+            controller.setAppearanceLightNavigationBars(true);
         }
 
         // Guarantee safe-area system bar padding on Android 15/16 edge-to-edge devices

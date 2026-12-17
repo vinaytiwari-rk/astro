@@ -19,6 +19,7 @@ import { formatDateTimeDmyAmPm } from '../../astro/time';
 import type { BirthInput, CalcSettings, ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trSign } from '../../i18n/translations';
+import { DecorativeGradientBadge } from '../icons/DecorativeGradientBadge';
 
 export interface AvMobileAppShellProps {
   currentView: string;
@@ -179,22 +180,26 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           {isHome ? (
             <button
               type="button"
-              className="av-mobile-icon-btn av-mobile-menu-trigger"
+              className="av-mobile-icon-btn av-mobile-icon-grad av-mobile-menu-trigger"
               onClick={onOpenDrawer}
               title={isHi ? 'मुख्य मेनू' : 'Main Menu'}
               aria-label="Open Navigation Menu"
             >
-              <Menu size={18} />
+              <DecorativeGradientBadge tone="saffron" size={32} radius={10}>
+                <Menu size={16} />
+              </DecorativeGradientBadge>
             </button>
           ) : (
             <button
               type="button"
-              className="av-mobile-icon-btn"
+              className="av-mobile-icon-btn av-mobile-icon-grad"
               onClick={() => onNavigate('home')}
               title={isHi ? 'होम पर वापस जाएं' : 'Back to Home'}
               aria-label="Back to Home"
             >
-              <ArrowLeft size={18} />
+              <DecorativeGradientBadge tone="crimson" size={32} radius={10}>
+                <ArrowLeft size={16} />
+              </DecorativeGradientBadge>
             </button>
           )}
 
@@ -222,40 +227,46 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           {/* Quick Rectify Button */}
           <button
             type="button"
-            className={`av-mobile-icon-btn ${rectifySeconds !== 0 ? 'is-rectified' : ''}`}
+            className={`av-mobile-icon-btn av-mobile-icon-grad ${rectifySeconds !== 0 ? 'is-rectified' : ''}`}
             onClick={() => setBtrSheetOpen(true)}
             title={isHi ? 'समय सुधार (BTR)' : 'Rectify Birth Time'}
             aria-label="Rectify Time"
           >
-            <Clock size={16} />
+            <DecorativeGradientBadge tone="gold" size={30} radius={99}>
+              <Clock size={15} />
+            </DecorativeGradientBadge>
           </button>
 
           {/* Quick Search Palette */}
           <button
             type="button"
-            className="av-mobile-icon-btn"
+            className="av-mobile-icon-btn av-mobile-icon-grad"
             onClick={onOpenCommandPalette}
             title={isHi ? 'खोजें' : 'Search'}
             aria-label="Search"
           >
-            <Search size={16} />
+            <DecorativeGradientBadge tone="royal" size={30} radius={99}>
+              <Search size={15} />
+            </DecorativeGradientBadge>
           </button>
 
           {/* AV Medini (World Astrology) */}
           <button
             type="button"
-            className="av-mobile-icon-btn"
+            className="av-mobile-icon-btn av-mobile-icon-grad"
             onClick={() => onNavigate('medini')}
             title={isHi ? 'विश्व ज्योतिष (AV Medini)' : 'AV Medini (World Astrology)'}
             aria-label="Open AV Medini World Astrology"
           >
-            <Globe size={16} />
+            <DecorativeGradientBadge tone="teal" size={30} radius={99}>
+              <Globe size={15} />
+            </DecorativeGradientBadge>
           </button>
         </div>
       </header>
 
       {/* ============================================================== */}
-      {/* ANDROID BOTTOM NAVIGATION BAR (Fixed 60px)                      */}
+      {/* ANDROID BOTTOM NAVIGATION BAR (Fixed 64px Luminous Dock)        */}
       {/* ============================================================== */}
       <nav className="av-mobile-bottom-nav no-print" role="navigation" aria-label="Mobile Navigation">
         {/* 1. Home */}
@@ -264,9 +275,10 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           className={`av-mobile-nav-tab ${activeTab === 'home' ? 'is-active' : ''}`}
           onClick={() => handleTabClick('home')}
         >
-          <Home size={18} />
+          <DecorativeGradientBadge tone="saffron" size={30} radius={10} className="av-nav-orb">
+            <Home size={15} />
+          </DecorativeGradientBadge>
           <span>{isHi ? 'होम' : 'Home'}</span>
-          {activeTab === 'home' && <div className="av-mobile-tab-indicator" />}
         </button>
 
         {/* 2. Kundli (Charts) */}
@@ -275,9 +287,10 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           className={`av-mobile-nav-tab ${activeTab === 'kundli' ? 'is-active' : ''}`}
           onClick={() => handleTabClick('kundli')}
         >
-          <Sparkles size={18} />
+          <DecorativeGradientBadge tone="gold" size={30} radius={10} className="av-nav-orb">
+            <Sparkles size={15} />
+          </DecorativeGradientBadge>
           <span>{isHi ? 'कुंडली' : 'Kundli'}</span>
-          {activeTab === 'kundli' && <div className="av-mobile-tab-indicator" />}
         </button>
 
         {/* 3. Vastu */}
@@ -286,9 +299,10 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           className={`av-mobile-nav-tab ${activeTab === 'vastu' ? 'is-active' : ''}`}
           onClick={() => handleTabClick('vastu')}
         >
-          <Compass size={18} />
+          <DecorativeGradientBadge tone="emerald" size={30} radius={10} className="av-nav-orb">
+            <Compass size={15} />
+          </DecorativeGradientBadge>
           <span>{isHi ? 'वास्तु' : 'Vastu'}</span>
-          {activeTab === 'vastu' && <div className="av-mobile-tab-indicator" />}
         </button>
 
         {/* 4. Medini */}
@@ -297,9 +311,10 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           className={`av-mobile-nav-tab ${activeTab === 'medini' ? 'is-active' : ''}`}
           onClick={() => handleTabClick('medini')}
         >
-          <Globe size={18} />
+          <DecorativeGradientBadge tone="teal" size={30} radius={10} className="av-nav-orb">
+            <Globe size={15} />
+          </DecorativeGradientBadge>
           <span>{isHi ? 'मेदिनी' : 'Medini'}</span>
-          {activeTab === 'medini' && <div className="av-mobile-tab-indicator" />}
         </button>
 
         {/* 5. Menu Drawer */}
@@ -309,7 +324,9 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           onClick={onOpenDrawer}
           title={isHi ? 'मुख्य मेनू' : 'All Menus'}
         >
-          <Menu size={18} />
+          <DecorativeGradientBadge tone="crimson" size={30} radius={10} className="av-nav-orb">
+            <Menu size={15} />
+          </DecorativeGradientBadge>
           <span>{isHi ? 'मेनू' : 'Menu'}</span>
         </button>
       </nav>
