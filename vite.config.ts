@@ -19,6 +19,11 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    // Avoid spawning one worker per spec file on CI; bounded parallelism reduces
+    // CPU contention for astronomy-heavy tests without weakening assertions.
+    maxWorkers: 4,
+  },
   build: {
     rollupOptions: {
       output: {
