@@ -323,3 +323,44 @@ The PDF's extracted commentary is useful and explicit, but OCR has visibly corru
 | Nāmakaraṇa | 101st day not present in this passage; current arrays unproven | cite another source for 101st day or mark tradition-dependent; map 5.11 classes |
  
 No production rule arrays or calculations were changed in this pass. The discrepancies are documented as confirmed against this scan witness, not asserted as universal across all traditions. Engine certification remains blocked.
+
+
+## Fourth source-to-code pass — Annaprāśana 5.17 (17 Dec 2026)
+
+### Source evidence
+
+The university-hosted chapter scan's PDF page 19 gives the 5.17 commentary (also independently transcribed by Nithin Palal and Karma Sakha). The Sanskrit verse and commentary support these conditions:
+- Boy: even month, from the sixth month onward (the scan commentary lists 6/8/10 months).
+- Girl: odd month, from the fifth month onward (the scan commentary lists 5/7/9 months).
+- Nakṣatra classes: Sthira/Dhruva, Mṛdu, Laghu/Kṣipra and Cara.
+- Exclude Rikta and Nandā tithis, Aṣṭamī, Amāvasyā and Dvādaśī; Hari-day (Ekādaśī) is explicitly named in the Sanskrit.
+- Exclude Saturday, Tuesday and Sunday.
+- Exclude Pisces, Aries and Scorpio Lagna.
+- Exclude Lagna or Navāṃśa conditions connected with the eighth from the birth nakṣatra/sign or birth Lagna; exact grammatical mapping should be verified from the print page before encoding as a hard rule.
+
+References:
+- University scan, PDF page 19: https://www.csu-guruvayoor.edu.in/studymaterial/jyothisha/MUHURTACHINTAMANI-5TH%20CHAPTER_s1.pdf
+- Nithin Palal, 5.17 transcription/translation: https://nithinpalal.com/granthalaya/jyotisha/muhurta-cintamani/5
+- Karma Sakha, 5.17 Sanskrit and note: https://karmasakha.com/texts/muhurta-chintamani
+
+### Current code comparison
+
+Current `PURPOSE_META.annaprashana`:
+- Favoured tithis: [2,3,5,7,10,11,12,13]; this includes Ekādaśī (11) and Dvādaśī (12), both explicitly excluded by the verse/commentary.
+- Avoided tithis: [4,8,9,14,30]; it omits Nandā tithis 1 and 6 and Ekādaśī 11 and Dvādaśī 12.
+- Favoured weekdays [Monday, Wednesday, Thursday, Friday] do correctly avoid Sunday, Tuesday and Saturday at the metadata level.
+- Favoured nakṣatra array is an explicit list, not a demonstrated mapping of all Sthira, Mṛdu, Laghu and Cara classes.
+- Current prose says even months for boys and odd months for girls, which agrees at a high level, but the age/month handling must be checked against exact month counting and candidate input.
+- The current metadata adds Guru/Śukra combustion exclusion, which is not established by 5.17 itself; it requires a separate source before being a hard filter.
+- The current Lagna prose ("2nd house & Moon unafflicted") does not represent the verse's explicit Pisces/Aries/Scorpio and eighth-from-birth Lagna/Navāṃśa exclusions.
+
+**Conclusion:** Annaprāśana is not implementation-verified. The current tithi list contains direct contradictions to 5.17 and the Lagna condition is not represented by its metadata. Do not silently patch arrays only: first inspect the actual candidate scoring/filtering path and make a purpose-specific test matrix. The verse does not establish every other modern/customary rule sometimes associated with first feeding.
+
+### Source conflict note — Sīmantonnayana month
+
+The university scan commentary and some online transcriptions state sixth/eighth month, while another online commentary on the same verse gives fourth/sixth in its prose. A separate Ārya Samāj explanatory source also describes a fourth-month practice. These may reflect different textual/traditional authorities or commentary variants. Therefore retain the scan's reading as a named witness, record the conflict, and do not encode a universal month rule until the selected edition/tradition is explicitly chosen. Source comparison:
+- Scan witness: https://www.csu-guruvayoor.edu.in/studymaterial/jyothisha/MUHURTACHINTAMANI-5TH%20CHAPTER_s1.pdf
+- Astro-Fusion verse 5.8 commentary: https://learning.astro-fusion.com/en/books/muhurta-chintamani/read?chapter=5&sloka=mc-5-8
+- Ārya Samāj explanatory source: https://elibrary.thearyasamaj.org/files/412#page=86
+
+No production arrays or calculation behavior were changed. Annaprāśana remains Unverified pending exact print-edition collation, class-member mapping, candidate-time Lagna/Navāṃśa implementation and regression cases.
