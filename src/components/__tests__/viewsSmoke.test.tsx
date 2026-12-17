@@ -162,7 +162,7 @@ describe('All App View Components Smoke Render', () => {
     const html = renderWrapped(<MuhurtaPrashnaView chart={chart} initialTab="muhurta" />);
     expect(html).toContain('Find Auspicious Muhurtas');
     expect(html).toContain('Choose a start date and scan window');
-    expect(html).not.toContain('Auspicious Dates (45 Days Scanned)');
+    expect(html).not.toContain('Auspicious Dates (');
   });
 
   for (const [name, factory] of cases) {
