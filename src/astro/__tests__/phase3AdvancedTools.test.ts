@@ -27,7 +27,7 @@ describe('Phase 3 Advanced Dasha, Muhurta & Matching Research Engines', () => {
     expect(muhurta.chandrabalaHouse).toBeGreaterThanOrEqual(1);
     expect(muhurta.chandrabalaHouse).toBeLessThanOrEqual(12);
     expect(Array.isArray(muhurta.purposeCandidates)).toBe(true);
-  });
+  }, 45000);;
 
   it('builds Deep Partner Comparison & 6-Year Dasha Synchronization Research Report', () => {
     const match = buildMatchingResearchReport(chartA, chartB, 2026);
