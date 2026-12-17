@@ -93,7 +93,7 @@ function chartAt(
 /** Scan sunrise-to-sunset, retaining every contiguous eligible interval. */
 export function scanLocalDayCandidateWindows(input: MuhurtaDayScanInput): MuhurtaDayScan {
   const settings = input.settings ?? DEFAULT_CALC_SETTINGS;
-  const stepMinutes = Math.max(1, Math.min(15, Math.floor(input.sampleStepMinutes ?? 5)));
+  const stepMinutes = Math.max(1, Math.min(60, Math.floor(input.sampleStepMinutes ?? 5)));
   const precisionMinutes = Math.max(1, Math.min(stepMinutes, Math.floor(input.boundaryPrecisionMinutes ?? 1)));
 
   // Resolve the local date's UTC offset using a local-noon chart, avoiding the
