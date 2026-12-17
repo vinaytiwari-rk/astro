@@ -5,6 +5,7 @@ import { shiftBirthInputTime } from './astro/workstationUtils';
 import { OnlineJyotishHomePortal } from './components/OnlineJyotishHomePortal';
 import { GlobalCommandPaletteModal } from './components/GlobalCommandPaletteModal';
 import type { MarriageSubTab } from './components/marriage/AdvanceMarriageMatchingView';
+import type { MuhurtaSectionId } from './components/onlinejyotish/MuhurtaPrashnaView';
 import type { AstroToolCategory } from './components/onlinejyotish/OnlineJyotishToolsView';
 import type { SpecificCalculatorId } from './components/onlinejyotish/FortuneCalculatorsView';
 import type { WorksheetId } from './components/workstation/workstationTypes';
@@ -187,29 +188,14 @@ function loadStoredSettings(): CalcSettings {
 const ViewLoadingFallback: React.FC = () => {
   const { t } = useLanguage();
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '60vh',
-        gap: '16px',
-        color: '#64748b',
-      }}
-    >
-      <div
-        style={{
-          width: '40px',
-          height: '40px',
-          border: '3px solid #e2e8f0',
-          borderTopColor: '#2563eb',
-          borderRadius: '50%',
-          animation: 'spin 0.8s linear infinite',
-        }}
-      />
-      <div style={{ fontSize: '13px', fontWeight: 600 }}>
-        {t.loadingModule}
+    <div className="av-drik-inline-loader" role="status" aria-live="polite">
+      <div className="av-splash-emblem-wrap is-compact">
+        <div className="av-splash-orbit-ring" />
+        <img src="/logo.png" alt="AV Astro Vibe" className="av-splash-logo" />
+      </div>
+      <div className="av-loader-label">{t.loadingModule}</div>
+      <div className="av-splash-loader-track is-compact">
+        <div className="av-splash-loader-bar" />
       </div>
     </div>
   );
@@ -238,10 +224,7 @@ export function App({
     return list[0]?.id || DEFAULT_USER_PROFILE.id;
   });
   const [settings, setSettings] = useState<CalcSettings>(loadStoredSettings);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    const t = localStorage.getItem(STORAGE_THEME_KEY);
-    return t === 'dark' ? 'dark' : 'light';
-  });
+  const theme = 'light' as const;
 
   const isMobile = useIsMobile();
 
@@ -252,6 +235,7 @@ export function App({
   const [workstationSubTab, setWorkstationSubTab] = useState<string>('1');
   const [predictionsSubTab, setPredictionsSubTab] = useState<string>('parashara_interpretations');
   const [marriageSubTab, setMarriageSubTab] = useState<MarriageSubTab>('ashtakoota');
+  const [muhurtaSubTab, setMuhurtaSubTab] = useState<MuhurtaSectionId>('vivah');
   const [fortuneCalcSubTab, setFortuneCalcSubTab] = useState<SpecificCalculatorId>('overview');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
@@ -321,24 +305,20 @@ export function App({
   });
 
   useEffect(() => {
-    if (externalTheme && externalTheme !== theme) {
-      setTheme(externalTheme);
-    }
-  }, [externalTheme, theme]);
-
-  useEffect(() => {
     if (externalLanguage && externalLanguage !== language) {
       setLanguage(externalLanguage);
     }
   }, [externalLanguage, language]);
 
   useEffect(() => {
-    if (document.documentElement.getAttribute('data-theme') !== theme) {
-      document.documentElement.setAttribute('data-theme', theme);
+    if (document.documentElement.getAttribute('data-theme') !== 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
     }
-    try { localStorage.setItem(STORAGE_THEME_KEY, theme); } catch { /* ignore */ }
-    onExternalThemeChange?.(theme);
-  }, [theme, onExternalThemeChange]);
+    if (document.documentElement.getAttribute('data-pl-palette') !== 'parchment') {
+      document.documentElement.setAttribute('data-pl-palette', 'parchment');
+    }
+    try { localStorage.setItem(STORAGE_THEME_KEY, 'light'); } catch { /* ignore */ }
+  }, []);
 
   // Global Ctrl + K and F1..F8 Worksheet Shortcuts
   useEffect(() => {
@@ -499,8 +479,57 @@ export function App({
       if (sub && ['ashtakoota', 'dashakoota', 'dosha-parihara', 'tribala-pooja', 'muhurta', 'synastry-d9'].includes(sub)) {
         setMarriageSubTab(sub as MarriageSubTab);
       }
-    } else if (view === 'panchang' || view === 'daily-panchanga' || view === 'daily-panchang' || view === 'hora') {
+    } else if (view === 'panchang' || view === 'daily-panchanga' || view === 'daily-panchang') {
       target = 'daily-panchanga';
+    } else if (
+      view === 'muhurta' ||
+      view === 'astrosage-tools' ||
+      view === 'vivah' ||
+      view === 'griha-pravesh' ||
+      view === 'vahan' ||
+      view === 'vehicle-purchase' ||
+      view === 'property-purchase' ||
+      view === 'abhijit' ||
+      view === 'do-ghati' ||
+      view === 'lagna-table' ||
+      view === 'hora' ||
+      view === 'shubha-horai' ||
+      view === 'panchaka-rahita' ||
+      view === 'jain-pachchakkhan' ||
+      view === 'pancha-pakshi'
+    ) {
+      if (sub === 'calendars') {
+        target = 'festivals';
+      } else {
+        target = 'muhurta';
+        const secMap: Record<string, MuhurtaSectionId> = {
+          vivah: 'vivah',
+          marriage: 'vivah',
+          'griha-pravesh': 'griha_pravesh',
+          griha_pravesh: 'griha_pravesh',
+          vahan: 'vehicle',
+          vehicle: 'vehicle',
+          'vehicle-purchase': 'vehicle',
+          property: 'property',
+          'property-purchase': 'property',
+          abhijit: 'abhijit',
+          choghadiya: 'choghadiya',
+          'do-ghati': 'do_ghati',
+          do_ghati: 'do_ghati',
+          lagna: 'lagna',
+          'lagna-table': 'lagna',
+          hora: 'hora',
+          'shubha-horai': 'hora',
+          'panchaka-rahita': 'panchaka_rahita',
+          panchaka_rahita: 'panchaka_rahita',
+          'jain-pachchakkhan': 'jain_pachchakkhan',
+          jain_pachchakkhan: 'jain_pachchakkhan',
+          'pancha-pakshi': 'pancha_pakshi',
+          pancha_pakshi: 'pancha_pakshi',
+        };
+        const resolved = (sub && secMap[sub]) || secMap[view] || 'vivah';
+        setMuhurtaSubTab(resolved);
+      }
     } else if (view === 'sbc') {
       target = 'sarvatobhadra';
     } else if (view === 'kota-chakra') {
@@ -642,8 +671,8 @@ export function App({
 
   return (
     <LanguageProvider lang={language} setLang={setLanguage}>
-      <ParasharaThemeProvider theme={theme} onThemeChange={setTheme}>
-        <MobileSplashOverlay enabled={isMobile} />
+      <ParasharaThemeProvider theme={theme}>
+        <MobileSplashOverlay enabled />
         <div className={bookletOpen ? 'app-shell has-booklet-open' : 'app-shell'}>
           {/* Desktop Workstation Header (Visible on Desktop >= 1024px) */}
           <AvDesktopWorkstationHeader
@@ -673,7 +702,7 @@ export function App({
             onUpdateSettings={(next) => setSettings(next)}
             onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
             theme={theme}
-            onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
+            onToggleTheme={() => {}}
             activeWorksheet={activeWorksheet}
             onSelectWorksheet={(ws) => {
               setCurrentView('workstation');
@@ -763,7 +792,7 @@ export function App({
           settings={settings}
           onChangeChartStyle={(st) => setSettings({ ...settings, chartStyle: st })}
           theme={theme}
-          onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
+          onToggleTheme={() => {}}
         />
 
         {/* View Router Shell */}
@@ -1105,7 +1134,9 @@ export function App({
             {(currentView === 'muhurta' || currentView === 'nadi') && (
               <MuhurtaPrashnaView
                 chart={chart}
+                settings={settings}
                 initialTab={currentView as 'muhurta' | 'nadi'}
+                initialSection={muhurtaSubTab}
               />
             )}
 
@@ -1400,7 +1431,7 @@ export function App({
                 embedded
                 externalChart={chart}
                 theme={theme}
-                onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
+                onToggleTheme={() => {}}
                 onSwitchMode={(target) => {
                   if (target === 'world') navigateTo('medini');
                   else navigateTo('home');
@@ -1412,7 +1443,7 @@ export function App({
               <MediniApp
                 embedded
                 theme={theme}
-                onToggleTheme={() => setTheme((th) => (th === 'light' ? 'dark' : 'light'))}
+                onToggleTheme={() => {}}
                 onSwitchMode={(target) => {
                   if (target === 'vastu') navigateTo('astro-vastu');
                   else navigateTo('home');
@@ -1473,7 +1504,6 @@ export function App({
                 setProfiles(restored.profiles);
                 setActiveId(restored.activeId);
                 setSettings(restored.settings);
-                setTheme(restored.theme);
                 setLanguage(restored.language);
               }}
             />

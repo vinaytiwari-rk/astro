@@ -17,7 +17,6 @@ import {
   Layers,
   MapPin,
   Menu,
-  Moon,
   Printer,
   Sprout,
   Sun,
@@ -418,15 +417,6 @@ export const MediniApp: React.FC<MediniAppProps> = ({
                 </option>
               ))}
             </select>
-
-            <button
-              type="button"
-              className="av-medini-icon-btn"
-              onClick={onToggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            >
-              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
           </div>
         </header>
       )}

@@ -14,7 +14,6 @@ import {
   Heart,
   Home,
   Layers,
-  Palette,
   Plus,
   Printer,
   Search,
@@ -31,7 +30,6 @@ import { formatDateDmy } from '../../astro/time';
 import type { BirthInput, CalcSettings, ChartStyle } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LANGUAGE_LABELS, type AppLanguage, trNav } from '../../i18n/translations';
-import { useParasharaTheme } from '../../theme/ParasharaThemeContext';
 
 interface MobileNavDrawerProps {
   open: boolean;
@@ -92,24 +90,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   onSwitchMode,
   settings,
   onChangeChartStyle,
-  theme,
-  onToggleTheme,
 }) => {
   const { lang, setLang } = useLanguage();
   const isHi = lang === 'hi';
-  const { palette, setPalette, palettes } = useParasharaTheme();
-  const [uiMode, setUiMode] = useState<'simple' | 'pro'>(() => {
-    try {
-      return localStorage.getItem('av_ui_mode') === 'simple' ? 'simple' : 'pro';
-    } catch {
-      return 'pro';
-    }
-  });
-  const toggleUiMode = () => {
-    const next = uiMode === 'pro' ? 'simple' : 'pro';
-    setUiMode(next);
-    try { localStorage.setItem('av_ui_mode', next); } catch { /* ignore */ }
-  };
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     charts: true,
@@ -283,19 +266,6 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             </div>
           </div>
 
-          {/* Simple vs Pro Workspace Mode Toggle */}
-          <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', background: 'var(--bg-elevated)', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>
-              {isHi ? 'इंटरफ़ेस मोड:' : 'Workspace Mode:'}
-            </span>
-            <button
-              type="button"
-              className={`av-mode-pill ${uiMode === 'simple' ? 'is-simple' : ''}`}
-              onClick={toggleUiMode}
-            >
-              {uiMode === 'simple' ? (isHi ? 'सरल (Simple)' : 'Simple Mode') : (isHi ? 'प्रो (All Tools)' : 'Pro Mode')}
-            </button>
-          </div>
           <button
             type="button"
             className="pro-drawer-close-btn"
@@ -401,46 +371,11 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             </div>
           </div>
 
-          {/* Simple vs Pro Workspace Mode Toggle */}
-          <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', background: 'var(--bg-elevated)', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>
-              {isHi ? 'इंटरफ़ेस मोड:' : 'Workspace Mode:'}
-            </span>
-            <button
-              type="button"
-              className={`av-mode-pill ${uiMode === 'simple' ? 'is-simple' : ''}`}
-              onClick={toggleUiMode}
-            >
-              {uiMode === 'simple' ? (isHi ? 'सरल (Simple)' : 'Simple Mode') : (isHi ? 'प्रो (All Tools)' : 'Pro Mode')}
-            </button>
-          </div>
-
-          {/* Theme Palette & Calculation Settings Strip */}
+          {/* Calculation Settings Strip */}
           <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: 'var(--bg-elevated)', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Palette size={14} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
-              <div style={{ display: 'flex', gap: '6px' }}>
-                {palettes.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setPalette(p.id)}
-                    title={isHi ? p.nameHi : p.nameEn}
-                    aria-label={p.nameEn}
-                    style={{
-                      width: '20px',
-                      height: '20px',
-                      borderRadius: '50%',
-                      background: p.previewBg,
-                      border: palette === p.id ? `2.5px solid ${p.previewAccent}` : '1.5px solid var(--border-strong, #94a3b8)',
-                      boxShadow: palette === p.id ? '0 0 0 2px rgba(197,155,39,0.28)' : 'none',
-                      cursor: 'pointer',
-                      padding: 0,
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
+            <span style={{ fontSize: '12px', fontWeight: 700, color: '#b45309' }}>
+              {isHi ? 'दृक् केसरिया और क्रीम थीम' : 'Drik Saffron Light Theme'}
+            </span>
 
             <button
               type="button"
@@ -469,10 +404,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
 
           {/* 7 Grouped Logical Categories */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {(uiMode === 'simple'
-              ? categories.filter((c) => ['charts', 'dashas', 'predictions', 'milan'].includes(c.id))
-              : categories
-            ).map((cat) => {
+            {categories.map((cat) => {
               const isExpanded = expandedSections[cat.id];
               return (
                 <div

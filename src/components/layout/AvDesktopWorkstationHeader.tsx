@@ -14,15 +14,12 @@ import {
   Heart,
   Home,
   LayoutDashboard,
-  Moon,
-  Palette,
   Plus,
   Printer,
   RotateCcw,
   Search,
   Settings,
   Sparkles,
-  Sun,
   Upload,
   User,
   Wrench,
@@ -33,7 +30,6 @@ import { formatDateDmy } from '../../astro/time';
 import type { AyanamsaId, BirthInput, CalcSettings, ChartData, ChartStyle } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LANGUAGE_LABELS, trPlanet, trSign, type AppLanguage } from '../../i18n/translations';
-import { useParasharaTheme } from '../../theme/ParasharaThemeContext';
 import { WORKSHEET_TABS, type WorksheetId } from '../workstation/workstationTypes';
 import { ParasharaClassicalTextsModal } from '../workstation/ParasharaClassicalTextsModal';
 import { NativeFullDetailsSheet } from '../workstation/NativeFullDetailsSheet';
@@ -95,8 +91,6 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
   settings,
   onUpdateSettings,
   onChangeChartStyle,
-  theme,
-  onToggleTheme,
   activeWorksheet,
   onSelectWorksheet,
   rectifySeconds,
@@ -107,10 +101,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
 }) => {
   const { lang, setLang } = useLanguage();
   const isHi = lang === 'hi';
-  const { palette, setPalette, palettes, currentPaletteMeta } = useParasharaTheme();
-
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [palettePickerOpen, setPalettePickerOpen] = useState(false);
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [classicalModalOpen, setClassicalModalOpen] = useState(false);
   const [nativeSheetOpen, setNativeSheetOpen] = useState(false);
@@ -126,7 +117,6 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
     const handlePointerOutside = (e: MouseEvent) => {
       if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
         setOpenMenu(null);
-        setPalettePickerOpen(false);
       }
     };
     document.addEventListener('mousedown', handlePointerOutside);
@@ -134,7 +124,6 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
   }, []);
 
   const toggleMenu = (key: string) => {
-    setPalettePickerOpen(false);
     setOpenMenu((prev) => (prev === key ? null : key));
   };
 
@@ -357,51 +346,6 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               <span>{isHi ? 'PDF' : 'PDF Report'}</span>
             </button>
 
-            <div className="av-palette-picker-wrap">
-              <button
-                type="button"
-                className={`av-utility-icon-btn ${palettePickerOpen ? 'is-active' : ''}`}
-                onClick={() => setPalettePickerOpen((p) => !p)}
-                title={isHi ? 'रंग शैली चुनें' : 'Color Theme Palette'}
-                aria-label="Color Palette"
-              >
-                <Palette size={14} />
-              </button>
-              {palettePickerOpen && (
-                <div className="av-palette-dropdown">
-                  <div className="av-palette-dropdown-title">
-                    {isHi ? 'रंग शैली (Palettes)' : 'Color Palettes'}
-                  </div>
-                  <div className="av-palette-options">
-                    {palettes.map((p) => {
-                      const isCur = p.id === palette;
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          className={`av-palette-opt ${isCur ? 'is-selected' : ''}`}
-                          onClick={() => {
-                            setPalette(p.id);
-                            setPalettePickerOpen(false);
-                          }}
-                        >
-                          <span
-                            className="av-palette-opt-swatch"
-                            style={{ background: p.previewBg, borderColor: p.previewAccent }}
-                          />
-                          <div className="av-palette-opt-text">
-                            <span className="av-palette-opt-name">{isHi ? p.nameHi : p.nameEn}</span>
-                            <span className="av-palette-opt-desc">{currentPaletteMeta.id === p.id ? 'Active' : p.id}</span>
-                          </div>
-                          {isCur && <Check size={13} className="av-palette-opt-check" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-
             <select
               aria-label="Application Language"
               className="av-lang-dropdown"
@@ -414,16 +358,6 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 </option>
               ))}
             </select>
-
-            <button
-              type="button"
-              className="av-utility-icon-btn"
-              onClick={onToggleTheme}
-              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-label="Toggle Light or Dark Mode"
-            >
-              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
-            </button>
 
             <button
               type="button"
@@ -580,17 +514,26 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               onClick={() => toggleMenu('panchang')}
             >
               <Calendar size={14} />
-              <span>{isHi ? 'पंचांग व मुहूर्त' : 'Panchang'}</span>
+              <span>{isHi ? 'पंचांग व मुहूर्त' : 'Panchang & Muhurat'}</span>
               <ChevronDown size={12} />
             </button>
             {openMenu === 'panchang' && (
-              <div className="av-menu-dropdown has-scroll" style={{ width: '295px' }}>
-                {renderAccordionSection('pan_daily', isHi ? 'दैनिक व वार्षिक पंचांग' : 'Daily & Rolling Calendars', [
-                  { label: isHi ? 'आज का संपूर्ण पंचांग व होरा' : "Today's Full Panchang & Hora", highlight: true, onClick: () => onNavigate('daily-panchanga') },
+              <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
+                {renderAccordionSection('pan_daily', isHi ? 'दैनिक पंचांग व कैलेंडर' : 'Daily Panchang & Calendars', [
+                  { label: isHi ? 'आज का संपूर्ण पंचांग व होरा' : "Today's Full Panchang & Timings", highlight: true, onClick: () => onNavigate('daily-panchanga') },
                   { label: isHi ? 'त्योहार, एकादशी व व्रत कैलेंडर' : 'Festivals, Ekadashi & Vrat Calendar', onClick: () => onNavigate('festivals') },
-                  { label: isHi ? 'चौघड़िया मुहूर्त (दिन व रात)' : 'Choghadiya Timings (Day & Night)', onClick: () => onNavigate('choghadiya') },
-                  { label: isHi ? 'उन्नत पंचांग व 45-दिवसीय मुहूर्त खोजक' : 'Advanced 45-Day Muhurta Research Centre', onClick: () => onNavigate('muhurta-research-centre') },
-                  { label: isHi ? 'शुभ मुहूर्त व तिथि चयन' : 'Shubh Muhurta & Tithi Finder', onClick: () => onNavigate('muhurta') },
+                  { label: isHi ? 'विवाह मुहूर्त (Vivah Muhurat)' : 'Vivah Muhurat (Marriage Dates)', highlight: true, onClick: () => onNavigate('muhurta', 'vivah') },
+                  { label: isHi ? 'गृह प्रवेश मुहूर्त (Griha Pravesh)' : 'Griha Pravesh Dates', onClick: () => onNavigate('muhurta', 'griha_pravesh') },
+                  { label: isHi ? 'वाहन व संपत्ति क्रय मुहूर्त' : 'Vehicle & Property Purchase Dates', onClick: () => onNavigate('muhurta', 'vehicle') },
+                ])}
+                {renderAccordionSection('pan_drik', isHi ? 'दृक् दैनिक मुहूर्त व जैन/पक्ष' : 'Drik Daily Muhurat & Jain / Pakshi', [
+                  { label: isHi ? 'अभिजित मुहूर्त व संध्या समय' : 'Abhijit Muhurat & Sandhya', onClick: () => onNavigate('muhurta', 'abhijit') },
+                  { label: isHi ? 'चौघड़िया मुहूर्त (दिन व रात)' : 'Choghadiya Muhurat', onClick: () => onNavigate('muhurta', 'choghadiya') },
+                  { label: isHi ? 'दो घटी व लग्न मुहूर्त सारणी' : 'Do Ghati & Lagna Muhurat', onClick: () => onNavigate('muhurta', 'do_ghati') },
+                  { label: isHi ? 'शुभ होरा (24 ग्रह होरा)' : 'Shubha Horai (24 Planetary Hours)', onClick: () => onNavigate('muhurta', 'hora') },
+                  { label: isHi ? 'पंचक रहित मुहूर्त (दोष-मुक्त)' : 'Panchaka Rahita Muhurat', onClick: () => onNavigate('muhurta', 'panchaka_rahita') },
+                  { label: isHi ? 'जैन पच्चक्खाण (नवकारशी / चौविहार)' : 'Jain Pachchakkhan Timings', onClick: () => onNavigate('muhurta', 'jain_pachchakkhan') },
+                  { label: isHi ? 'पंच पक्षी गतिविधियाँ (5-Bird)' : 'Pancha Pakshi Activities', onClick: () => onNavigate('muhurta', 'pancha_pakshi') },
                 ])}
               </div>
             )}
@@ -616,14 +559,14 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             <span>{isHi ? 'एवी मेदिनी' : 'AV Medini'}</span>
           </button>
 
-          {/* 9. Pro Workstation F1-F8 */}
+          {/* 9. Workstation F1-F8 */}
           <button
             type="button"
             className={`av-nav-pill is-workstation ${currentView === 'workstation' ? 'is-active' : ''}`}
             onClick={() => handleAction(() => onNavigate('workstation', activeWorksheet))}
           >
             <LayoutDashboard size={14} />
-            <span>{isHi ? 'प्रो कार्यशाला' : 'Workstation'}</span>
+            <span>{isHi ? 'कार्यशाला' : 'Workstation'}</span>
             <span className="av-nav-badge">F1–F8</span>
           </button>
 

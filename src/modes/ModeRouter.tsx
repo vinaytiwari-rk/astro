@@ -31,28 +31,21 @@ const AstroVastuApp = lazyWithRetry(() =>
 
 const ModeLoadingFallback: React.FC = () => (
   <div
-    style={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: '100vh',
-      gap: '14px',
-      background: 'var(--bg, #fdf6e7)',
-      color: 'var(--text-muted, #64748b)',
-    }}
+    className="av-drik-loader-screen"
+    role="status"
+    aria-label="Loading AV Astro Vibe"
   >
-    <div
-      style={{
-        width: '38px',
-        height: '38px',
-        border: '3px solid rgba(197, 155, 39, 0.25)',
-        borderTopColor: '#c59b27',
-        borderRadius: '50%',
-        animation: 'spin 0.8s linear infinite',
-      }}
-    />
-    <span style={{ fontSize: '13px', fontWeight: 700 }}>AV Astro Vibe…</span>
+    <div className="av-splash-card">
+      <div className="av-splash-emblem-wrap">
+        <div className="av-splash-orbit-ring" />
+        <img src="/logo.png" alt="AV Astro Vibe" className="av-splash-logo" />
+      </div>
+      <div className="av-splash-brand">AV ASTRO VIBE</div>
+      <div className="av-splash-tagline">Vedic Kundli · Drik Muhurat · Vastu · Medini</div>
+      <div className="av-splash-loader-track">
+        <div className="av-splash-loader-bar" />
+      </div>
+    </div>
   </div>
 );
 
@@ -60,13 +53,7 @@ export const ModeRouter: React.FC = () => {
   const [screenState, setScreenState] = useState<DualModeScreenState>(resolveInitialScreenState);
   const [savedMode, setSavedMode] = useState<AstrologyMode | null>(loadPreferredMode);
 
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    try {
-      return localStorage.getItem(STORAGE_THEME_KEY) === 'dark' ? 'dark' : 'light';
-    } catch {
-      return 'light';
-    }
-  });
+  const theme = 'light' as const;
 
   const [language, setLanguage] = useState<AppLanguage>(() => {
     try {
@@ -82,12 +69,12 @@ export const ModeRouter: React.FC = () => {
 
   useEffect(() => {
     try {
-      document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem(STORAGE_THEME_KEY, theme);
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.documentElement.setAttribute('data-pl-palette', 'parchment');
     } catch {
       // ignore
     }
-  }, [theme]);
+  }, []);
 
   useEffect(() => {
     try {
@@ -97,9 +84,7 @@ export const ModeRouter: React.FC = () => {
     }
   }, [language]);
 
-  const handleToggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-  }, []);
+  const handleToggleTheme = useCallback(() => {}, []);
 
   const switchScreen = useCallback(
     (target: DualModeScreenState) => {
@@ -155,11 +140,10 @@ export const ModeRouter: React.FC = () => {
 
   return (
     <LanguageProvider lang={language} setLang={setLanguage}>
-      <ParasharaThemeProvider theme={theme} onThemeChange={setTheme}>
+      <ParasharaThemeProvider theme={theme}>
         <React.Suspense fallback={<ModeLoadingFallback />}>
           <PersonalApp
             externalTheme={theme}
-            onExternalThemeChange={setTheme}
             externalLanguage={language}
             onExternalLanguageChange={setLanguage}
           />

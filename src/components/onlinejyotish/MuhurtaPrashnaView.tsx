@@ -1,45 +1,102 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BookOpen, Calendar, Sparkles } from 'lucide-react';
 import { findAuspiciousMuhurtas, type MuhurtaPurpose } from '../../astro/muhurtaFinder';
+import { computeDailyChoghadiyaAndGowri } from '../../astro/panchangExtra';
+import { computeDailySpecials } from '../../astro/panchangSpecialsEngine';
+import {
+  computeJainPachchakkhanReport,
+  computePanchakaRahitaReport,
+  computeShubhaHoraiAndAbhijit,
+} from '../../astro/drikMuhuratEngine';
+import { ACTIVITY_META, BIRD_META, computePanchaPakshiDay } from '../../astro/panchaPakshiAndKaksha';
 import { computeComprehensiveNadiReport } from '../../astro/nadiAstrology';
 import { computeBhriguChakraAndNadiAmsas } from '../../astro/predictions/bhriguChakraPaddhati';
 import { formatDateDmy, getLocalTodayIso } from '../../astro/time';
-import type { ChartData } from '../../astro/types';
+import type { CalcSettings, ChartData } from '../../astro/types';
+import { DEFAULT_SETTINGS } from '../../data/cities';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { DateDmyInput } from '../DateDmyInput';
-import {
-  Award,
-  BookOpen,
-  Calendar,
-  CheckCircle2,
-  Compass,
-  Flame,
-  Layers,
-  Printer,
-  Shield,
-  Sparkles,
-  Star,
-  Users,
-} from 'lucide-react';
+import { CartoonAstroIcon, type CartoonIconName } from '../icons/CartoonAstroIcons';
+
+export type MuhurtaSectionId =
+  | 'vivah'
+  | 'griha_pravesh'
+  | 'vehicle'
+  | 'property'
+  | 'abhijit'
+  | 'choghadiya'
+  | 'do_ghati'
+  | 'lagna'
+  | 'hora'
+  | 'panchaka_rahita'
+  | 'jain_pachchakkhan'
+  | 'pancha_pakshi';
 
 interface MuhurtaPrashnaViewProps {
   chart: ChartData;
+  settings?: CalcSettings;
   initialTab?: 'muhurta' | 'nadi';
+  initialSection?: MuhurtaSectionId;
 }
 
-export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, initialTab = 'muhurta' }) => {
+const MUHURAT_CARDS: Array<{
+  id: MuhurtaSectionId;
+  group: 'ceremonial' | 'daily' | 'special';
+  titleEn: string;
+  titleHi: string;
+  subEn: string;
+  subHi: string;
+  icon: CartoonIconName;
+}> = [
+  { id: 'vivah', group: 'ceremonial', titleEn: 'Vivah Muhurat', titleHi: 'विवाह मुहूर्त', subEn: 'Auspicious Marriage Dates', subHi: 'शुभ विवाह तिथियाँ', icon: 'dhol_shehnai' },
+  { id: 'griha_pravesh', group: 'ceremonial', titleEn: 'Griha Pravesh', titleHi: 'गृह प्रवेश', subEn: 'Housewarming Dates', subHi: 'नवीन गृह प्रवेश मुहूर्त', icon: 'griha_pravesh' },
+  { id: 'vehicle', group: 'ceremonial', titleEn: 'Vehicle Purchase Dates', titleHi: 'वाहन क्रय मुहूर्त', subEn: 'Vahan Muhurat Dates', subHi: 'नई गाड़ी / वाहन खरीदी', icon: 'vahan' },
+  { id: 'property', group: 'ceremonial', titleEn: 'Property Purchase Dates', titleHi: 'भूमि व संपत्ति क्रय', subEn: 'Plot, Home & Registry', subHi: 'ज़मीन, फ्लैट व रजिस्ट्री', icon: 'property' },
+  { id: 'abhijit', group: 'daily', titleEn: 'Abhijit Muhurat', titleHi: 'अभिजित मुहूर्त', subEn: 'Daily Midday & Sandhya', subHi: 'दैनिक मध्याह्न शुभ समय', icon: 'deepak' },
+  { id: 'choghadiya', group: 'daily', titleEn: 'Choghadiya Muhurat', titleHi: 'चौघड़िया मुहूर्त', subEn: 'Amrit, Shubh & Labh Slots', subHi: 'दिन व रात के ८-८ चौघड़िया', icon: 'deepak' },
+  { id: 'do_ghati', group: 'daily', titleEn: 'Do Ghati Muhurat', titleHi: 'दो घटी मुहूर्त', subEn: '15 Daytime Muhurtas', subHi: 'सूर्योदय से १५ दैनिक मुहूर्त', icon: 'deepak' },
+  { id: 'lagna', group: 'daily', titleEn: 'Lagna Muhurat', titleHi: 'लग्न मुहूर्त सारणी', subEn: '24-Hour Rising Lagnas', subHi: '१२ राशियों का उदय समय', icon: 'deepak' },
+  { id: 'hora', group: 'daily', titleEn: 'Shubha Horai', titleHi: 'शुभ होरा चक्र', subEn: '24 Planetary Hours', subHi: '२४ ग्रह होरा समय सारणी', icon: 'deepak' },
+  { id: 'panchaka_rahita', group: 'daily', titleEn: 'Panchaka Rahita Muhurat', titleHi: 'पंचक रहित मुहूर्त', subEn: 'Dosha-Free Lagna Check', subHi: 'मृत्यु/अग्नि/चोर पंचक जांच', icon: 'deepak' },
+  { id: 'jain_pachchakkhan', group: 'special', titleEn: 'Jain Pachchakkhan', titleHi: 'जैन पच्चक्खाण समय', subEn: 'Navkarshi, Porsi & Chauvihar', subHi: 'नवकारशी, पोरसी व चौविहार', icon: 'jain_pachchakkhan' },
+  { id: 'pancha_pakshi', group: 'special', titleEn: 'Pancha Pakshi Activities', titleHi: 'पंच पक्षी शास्त्र', subEn: '5-Bird Ruling & Eating Slots', subHi: 'राज व भोजन शुभ घड़ी', icon: 'pancha_pakshi' },
+];
+
+export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
+  chart,
+  settings = DEFAULT_SETTINGS,
+  initialTab = 'muhurta',
+  initialSection = 'vivah',
+}) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
   const [activeTab, setActiveTab] = useState<'muhurta' | 'nadi'>(initialTab === 'nadi' ? 'nadi' : 'muhurta');
+  const [section, setSection] = useState<MuhurtaSectionId>(initialSection);
 
-  // Muhurta State
-  const [purpose, setPurpose] = useState<MuhurtaPurpose>('marriage');
+  useEffect(() => {
+    setActiveTab(initialTab === 'nadi' ? 'nadi' : 'muhurta');
+  }, [initialTab]);
+
+  useEffect(() => {
+    setSection(initialSection);
+  }, [initialSection]);
+
   const [startDate, setStartDate] = useState(() => getLocalTodayIso(chart.input.timezone));
-  const [daysCount, setDaysCount] = useState(30);
+  const [daysCount, setDaysCount] = useState(45);
+
+  const isCeremonial = section === 'vivah' || section === 'griha_pravesh' || section === 'vehicle' || section === 'property';
+  const purposeMap: Record<'vivah' | 'griha_pravesh' | 'vehicle' | 'property', MuhurtaPurpose> = {
+    vivah: 'marriage',
+    griha_pravesh: 'griha_pravesh',
+    vehicle: 'vehicle',
+    property: 'property',
+  };
 
   const natalMoon = useMemo(() => chart.planets.find((p) => p.id === 'Moon'), [chart]);
 
   const muhurtaReport = useMemo(() => {
+    const purpose = isCeremonial ? purposeMap[section] : 'marriage';
     return findAuspiciousMuhurtas({
       purpose,
       startDate,
@@ -50,165 +107,700 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
       natalMoonNakshatraIndex: natalMoon?.nakshatraIndex,
       natalMoonSignIndex: natalMoon?.signIndex,
     });
-  }, [purpose, startDate, daysCount, chart.input, natalMoon]);
+  }, [isCeremonial, section, startDate, daysCount, chart.input, natalMoon]);
 
-  // Nadi Reports (14 Agastya Kandams + BCP + Deva Keralam 150 Amsas)
+  const choghadiyaReport = useMemo(
+    () =>
+      computeDailyChoghadiyaAndGowri(
+        startDate,
+        chart.input.latitude,
+        chart.input.longitude,
+        chart.offsetMinutesUsed
+      ),
+    [startDate, chart.input.latitude, chart.input.longitude, chart.offsetMinutesUsed]
+  );
+
+  const dailySpecials = useMemo(
+    () =>
+      computeDailySpecials({
+        dateIso: startDate,
+        latitude: chart.input.latitude,
+        longitude: chart.input.longitude,
+        timezone: chart.input.timezone,
+        settings,
+      }),
+    [startDate, chart.input.latitude, chart.input.longitude, chart.input.timezone, settings]
+  );
+
+  const horaiAbhijit = useMemo(
+    () =>
+      computeShubhaHoraiAndAbhijit({
+        dateIso: startDate,
+        latitude: chart.input.latitude,
+        longitude: chart.input.longitude,
+        timezone: chart.input.timezone,
+        settings,
+      }),
+    [startDate, chart.input.latitude, chart.input.longitude, chart.input.timezone, settings]
+  );
+
+  const panchakaReport = useMemo(
+    () =>
+      computePanchakaRahitaReport({
+        dateIso: startDate,
+        latitude: chart.input.latitude,
+        longitude: chart.input.longitude,
+        timezone: chart.input.timezone,
+        settings,
+      }),
+    [startDate, chart.input.latitude, chart.input.longitude, chart.input.timezone, settings]
+  );
+
+  const jainReport = useMemo(
+    () =>
+      computeJainPachchakkhanReport({
+        dateIso: startDate,
+        latitude: chart.input.latitude,
+        longitude: chart.input.longitude,
+        timezone: chart.input.timezone,
+        settings,
+      }),
+    [startDate, chart.input.latitude, chart.input.longitude, chart.input.timezone, settings]
+  );
+
+  const panchaPakshiReport = useMemo(
+    () =>
+      computePanchaPakshiDay(
+        chart,
+        startDate,
+        '12:00:00',
+        chart.input.latitude,
+        chart.input.longitude,
+        chart.offsetMinutesUsed
+      ),
+    [chart, startDate]
+  );
+
   const nadiReport = useMemo(() => computeComprehensiveNadiReport(chart), [chart]);
   const bcpReport = useMemo(() => computeBhriguChakraAndNadiAmsas(chart), [chart]);
-
   const [selectedBcpAge, setSelectedBcpAge] = useState<number>(bcpReport.currentAge);
   const activeBcpForecast = bcpReport.timeline120Years[selectedBcpAge] || bcpReport.currentYearForecast;
 
+  const activeCardMeta = MUHURAT_CARDS.find((c) => c.id === section) ?? MUHURAT_CARDS[0];
+
   return (
-    <div style={{ padding: '20px', width: '100%', boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
-        <div>
-          <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: 'var(--text)' }}>
-            {isHi ? 'मुहूर्त चयन एवं नाड़ी ज्योतिष केंद्र' : 'Electional Muhurta & Nadi Shastra'}
-          </h2>
-          <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
-            {isHi
-              ? 'विवाह त्रिबल शुद्धि, पंचांग शोधन, भृगु चक्र पद्धति एवं देव केरळम् 150 नाड़ी अंश'
-              : 'Tribal Shuddhi Vivaha Muhurta, Panchang Purification, Bhrigu Chakra Paddhati & Deva Keralam 150 Nadi Amsas'}
-          </p>
+    <div className="av-drik-muhurat-page">
+      {/* DrikPanchang Header Banner */}
+      <div className="av-drik-page-banner">
+        <div className="av-drik-banner-left">
+          <CartoonAstroIcon name={activeTab === 'nadi' ? 'predictions' : activeCardMeta.icon} size={44} />
+          <div>
+            <h1 className="av-drik-banner-title">
+              {activeTab === 'nadi'
+                ? (isHi ? 'भृगु नाड़ी एवं चंद्रकला नाड़ी केंद्र' : 'Bhrigu & Chandra Kala Nadi Shastra')
+                : (isHi ? 'मुहूर्त एवं शुभ समय केंद्र (दृक् पंचांग प्रणाली)' : 'Muhurat & Shubh Timings (Drik Panchang Style)')}
+            </h1>
+            <p className="av-drik-banner-sub">
+              {chart.input.city} · {formatDateDmy(startDate)} ·{' '}
+              {isHi
+                ? 'विवाह, गृह प्रवेश, वाहन, संपत्ति, चौघड़िया, दो घटी, लग्न, होरा, पंचक रहित, जैन पच्चक्खाण एवं पंच पक्षी'
+                : 'Vivah, Griha Pravesh, Vahan, Property, Abhijit, Choghadiya, Do Ghati, Lagna, Shubha Horai, Panchaka Rahita, Jain Pachchakkhan & Pancha Pakshi'}
+            </p>
+          </div>
         </div>
 
-        {/* Tab Pills */}
-        <div className="oj-tab-pills-row">
+        <div className="av-drik-mode-pills">
           <button
             type="button"
             onClick={() => setActiveTab('muhurta')}
-            className={`oj-tab-pill ${activeTab === 'muhurta' ? 'is-active' : ''}`}
+            className={`av-drik-tab-btn ${activeTab === 'muhurta' ? 'is-active' : ''}`}
           >
-            <Calendar size={13} style={{ marginRight: '5px' }} />
-            {isHi ? 'मुहूर्त चयनकर्ता' : 'Muhurta Finder'}
+            <Calendar size={14} />
+            <span>{isHi ? 'मुहूर्त व शुभ समय (12)' : 'Drik Muhurat Hub (12)'}</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('nadi')}
-            className={`oj-tab-pill ${activeTab === 'nadi' ? 'is-active' : ''}`}
+            className={`av-drik-tab-btn ${activeTab === 'nadi' ? 'is-active' : ''}`}
           >
-            <BookOpen size={13} style={{ marginRight: '5px' }} />
-            {isHi ? 'भृगु नाड़ी व BCP चक्र' : 'Nadi & Bhrigu Chakra'}
+            <BookOpen size={14} />
+            <span>{isHi ? 'भृगु नाड़ी व BCP' : 'Nadi & Bhrigu Chakra'}</span>
           </button>
         </div>
       </div>
 
-      {/* Tab 1: Muhurta Finder */}
       {activeTab === 'muhurta' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* Filter Bar */}
-          <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', background: 'var(--bg-elevated)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-                {isHi ? 'मुहूर्त प्रयोजन:' : 'Muhurta Purpose:'}
-              </label>
-              <select
-                value={purpose}
-                onChange={(e) => setPurpose(e.target.value as MuhurtaPurpose)}
-                style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-subtle)', color: 'var(--text)', fontWeight: 600 }}
-              >
-                <option value="marriage">{isHi ? 'विवाह (त्रिबल शुद्धि)' : 'Marriage (Vivaha)'}</option>
-                <option value="griha_pravesh">{isHi ? 'गृह प्रवेश' : 'House Warming (Griha Pravesh)'}</option>
-                <option value="vehicle">{isHi ? 'वाहन क्रय' : 'Vehicle Purchase'}</option>
-                <option value="business">{isHi ? 'व्यापार प्रारंभ' : 'Business Launch'}</option>
-                <option value="property">{isHi ? 'भूमि क्रय व शिलान्यास' : 'Property / Land Acquisition'}</option>
-                <option value="surgery">{isHi ? 'शल्य क्रिया (सर्जरी)' : 'Surgery / Medical Procedure'}</option>
-                <option value="travel">{isHi ? 'यात्रा मुहूर्त' : 'Travel / Journey'}</option>
-                <option value="namkaran">{isHi ? 'नामकरण मुहूर्त' : 'Namkaran (Naming Ceremony)'}</option>
-                <option value="mundan">{isHi ? 'मुंडन / चूड़ाकर्म मुहूर्त' : 'Mundan (Chudakarma)'}</option>
-              </select>
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-                {isHi ? 'आरंभ तिथि (DD-MM-YYYY):' : 'Search From Date (DD-MM-YYYY):'}
-              </label>
-              <DateDmyInput
-                value={startDate}
-                onChange={setStartDate}
-                compact
-              />
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-                {isHi ? 'अवधि:' : 'Window Range:'}
-              </label>
-              <select
-                value={daysCount}
-                onChange={(e) => setDaysCount(Number(e.target.value))}
-                style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-subtle)', color: 'var(--text)', fontWeight: 600 }}
-              >
-                <option value={15}>{isHi ? 'अगले 15 दिन' : 'Next 15 Days'}</option>
-                <option value={30}>{isHi ? 'अगले 30 दिन (1 माह)' : 'Next 30 Days (1 Month)'}</option>
-                <option value={60}>{isHi ? 'अगले 60 दिन (2 माह)' : 'Next 60 Days (2 Months)'}</option>
-                <option value={90}>{isHi ? 'अगले 90 दिन (त्रैमासिक)' : 'Next 90 Days (Quarter)'}</option>
-              </select>
-            </div>
+        <div className="av-drik-muhurat-body">
+          {/* 12 DrikPanchang Muhurat Directory Cards */}
+          <div className="av-drik-card-directory">
+            {MUHURAT_CARDS.map((card) => {
+              const isSelected = section === card.id;
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => setSection(card.id)}
+                  className={`av-drik-dir-card ${isSelected ? 'is-active' : ''}`}
+                >
+                  <CartoonAstroIcon name={card.icon} size={36} />
+                  <div className="av-drik-dir-text">
+                    <strong>{isHi ? card.titleHi : card.titleEn}</strong>
+                    <span>{isHi ? card.subHi : card.subEn}</span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Results Summary Strip */}
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text)' }}>
-              {isHi
-                ? `कुल ${muhurtaReport.bestDates.length} शुभ मुहूर्त उपलब्ध (${muhurtaReport.scannedDays} दिनों में)`
-                : `Found ${muhurtaReport.bestDates.length} Auspicious Muhurtas across ${muhurtaReport.scannedDays} Days`}
-            </span>
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              {isHi ? 'लत्ता, युति, बाण, जामित्र, कर्त्तरी व एकाधल दोष शोधन सहित' : 'Purified against Latta, Yuti, Baana, Jamitra, Kartari & Ekadhala doshas'}
-            </span>
-          </div>
+          {/* Unified Date & City Control Bar */}
+          <div className="av-drik-filter-strip">
+            <div className="av-drik-filter-group">
+              <label>{isHi ? 'दिनांक चुनें (DD-MM-YYYY):' : 'Select Date (DD-MM-YYYY):'}</label>
+              <DateDmyInput value={startDate} onChange={setStartDate} compact />
+            </div>
 
-          {/* Windows Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '14px' }}>
-            {muhurtaReport.bestDates.map((w, idx) => (
-              <div
-                key={idx}
-                style={{
-                  padding: '16px',
-                  borderRadius: '8px',
-                  background: 'var(--bg-elevated)',
-                  border: w.verdict === 'Highly Auspicious' ? '1.5px solid #059669' : '1px solid var(--border)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '8px',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <strong style={{ fontSize: '15px', color: 'var(--text)' }}>{formatDateDmy(w.date)} ({w.dayOfWeek})</strong>
-                  <span
-                    style={{
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      fontSize: '11.5px',
-                      fontWeight: 700,
-                      background: w.verdict === 'Highly Auspicious' ? 'rgba(5, 150, 105, 0.15)' : 'rgba(37, 99, 235, 0.15)',
-                      color: w.verdict === 'Highly Auspicious' ? '#059669' : '#2563eb',
-                    }}
-                  >
-                    {isHi ? w.verdictHi : w.verdict} ({w.score}%)
-                  </span>
-                </div>
-                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                  {isHi ? 'तिथि:' : 'Tithi:'} {w.tithiName} · {isHi ? 'नक्षत्र:' : 'Nakshatra:'} {w.nakshatraName} · {isHi ? 'योग:' : 'Yoga:'} {w.yogaName}
-                </div>
-                <div style={{ fontSize: '12.5px', color: '#059669', fontWeight: 600 }}>
-                  {isHi ? 'अभिजित:' : 'Abhijit:'} {w.abhijitMuhurta || 'N/A'} · {isHi ? 'राहु काल:' : 'Rahu Kalam:'} {w.rahuKalam || 'N/A'}
-                </div>
-                <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.5, color: 'var(--text)' }}>
-                  {isHi && w.strengthsHi ? w.strengthsHi.join('; ') : w.strengthsEn.join('; ')}
-                </p>
+            {isCeremonial && (
+              <div className="av-drik-filter-group">
+                <label>{isHi ? 'खोज अवधि:' : 'Scan Window:'}</label>
+                <select
+                  className="oj-input"
+                  value={daysCount}
+                  onChange={(e) => setDaysCount(Number(e.target.value))}
+                >
+                  <option value={30}>{isHi ? 'अगले 30 दिन' : 'Next 30 Days'}</option>
+                  <option value={45}>{isHi ? 'अगले 45 दिन' : 'Next 45 Days'}</option>
+                  <option value={60}>{isHi ? 'अगले 60 दिन' : 'Next 60 Days'}</option>
+                  <option value={90}>{isHi ? 'अगले 90 दिन' : 'Next 90 Days'}</option>
+                </select>
               </div>
-            ))}
+            )}
+
+            <div className="av-drik-city-chip">
+              <strong>{chart.input.city}</strong> · Sunrise <span className="mono">{horaiAbhijit.sunrise}</span> · Sunset{' '}
+              <span className="mono">{horaiAbhijit.sunset}</span>
+            </div>
           </div>
+
+          {/* ========================================================== */}
+          {/* 1-4: CEREMONIAL DATES (Vivah, Griha Pravesh, Vahan, Property) */}
+          {/* ========================================================== */}
+          {isCeremonial && (
+            <section className="av-drik-panel">
+              <div className="av-drik-panel-head">
+                <h2>
+                  <CartoonAstroIcon name={activeCardMeta.icon} size={28} />
+                  <span>
+                    {isHi ? activeCardMeta.titleHi : activeCardMeta.titleEn} —{' '}
+                    {isHi
+                      ? `${muhurtaReport.bestDates.length} शुद्ध मुहूर्त (${muhurtaReport.scannedDays} दिन)`
+                      : `${muhurtaReport.bestDates.length} Auspicious Dates (${muhurtaReport.scannedDays} Days Scanned)`}
+                  </span>
+                </h2>
+                <span className="av-drik-pill-note">
+                  {isHi ? 'ताराबल · चंद्रबल · भद्रा व पंचक शोधन सहित' : 'Filtered by Tarabala, Chandrabala & Classical Shuddhi'}
+                </span>
+              </div>
+
+              <div className="av-drik-results-grid">
+                {muhurtaReport.bestDates.map((w, idx) => (
+                  <div
+                    key={idx}
+                    className={`av-drik-slot-card ${w.verdict === 'Highly Auspicious' ? 'is-best' : 'is-good'}`}
+                  >
+                    <div className="av-drik-slot-top">
+                      <strong>{formatDateDmy(w.date)} · {w.dayOfWeek}</strong>
+                      <span className={`av-drik-badge ${w.verdict === 'Highly Auspicious' ? 'is-shubh' : 'is-madhyam'}`}>
+                        {isHi ? w.verdictHi : w.verdict} ({w.score}%)
+                      </span>
+                    </div>
+                    <div className="av-drik-slot-meta">
+                      {isHi ? 'तिथि:' : 'Tithi:'} <strong>{w.tithiName}</strong> · {isHi ? 'नक्षत्र:' : 'Nakshatra:'}{' '}
+                      <strong>{w.nakshatraName}</strong> · {w.yogaName}
+                    </div>
+                    <div className="av-drik-slot-times mono">
+                      <span>Abhijit: {w.abhijitMuhurta || '—'}</span>
+                      <span>Rahu: {w.rahuKalam || '—'}</span>
+                    </div>
+                    <p className="av-drik-slot-desc">
+                      {isHi && w.strengthsHi ? w.strengthsHi.join(' · ') : w.strengthsEn.join(' · ')}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ========================================================== */}
+          {/* 5: ABHIJIT MUHURAT & DAILY SANDHYA WINDOWS                 */}
+          {/* ========================================================== */}
+          {section === 'abhijit' && (
+            <section className="av-drik-panel">
+              <div className="av-drik-panel-head">
+                <h2>
+                  <CartoonAstroIcon name="deepak" size={28} />
+                  <span>{isHi ? `अभिजित एवं दैनिक शुभ मुहूर्त (${formatDateDmy(startDate)})` : `Abhijit & Daily Auspicious Timings (${formatDateDmy(startDate)})`}</span>
+                </h2>
+              </div>
+
+              {horaiAbhijit.abhijitWednesdayCaution && (
+                <div className="av-drik-alert-warn">
+                  {isHi
+                    ? 'बुधवार चेतावनी: शास्त्रीय मतानुसार बुधवार को अभिजित मुहूर्त यात्रा व महत्वपूर्ण नवीन कार्य हेतु वर्जित माना जाता है।'
+                    : 'Wednesday Notice: Classically, Abhijit Muhurat falling on Wednesday is avoided for journeys and key commencements.'}
+                </div>
+              )}
+
+              <div className="av-drik-kv-grid">
+                <div className="av-drik-kv-card is-shubh">
+                  <span className="av-drik-kv-lbl">{isHi ? 'अभिजित मुहूर्त (8वाँ मुहूर्त)' : 'Abhijit Muhurat (Solar Midday)'}</span>
+                  <strong className="mono">{horaiAbhijit.abhijitStart} – {horaiAbhijit.abhijitEnd}</strong>
+                  <small>{isHi ? 'सर्वकार्य सिद्धि व निर्णय हेतु श्रेष्ठतम मध्याह्न बेला' : 'Supreme midday 48-min victory window between 7th and 9th Muhurta'}</small>
+                </div>
+                <div className="av-drik-kv-card">
+                  <span className="av-drik-kv-lbl">{isHi ? 'ब्रह्म मुहूर्त' : 'Brahma Muhurat'}</span>
+                  <strong className="mono">{horaiAbhijit.brahmaMuhurat}</strong>
+                  <small>{isHi ? 'ध्यान, मंत्र जप व स्वाध्याय हेतु श्रेष्ठ प्रभात समय' : 'Pre-dawn window (96–48 min before Sunrise)'}</small>
+                </div>
+                <div className="av-drik-kv-card is-shubh">
+                  <span className="av-drik-kv-lbl">{isHi ? 'विजय मुहूर्त' : 'Vijay Muhurat'}</span>
+                  <strong className="mono">{horaiAbhijit.vijayMuhurat}</strong>
+                  <small>{isHi ? 'प्रतिस्पर्धा, न्यायालय व विजय प्राप्ति कार्य' : '11th day muhurta for triumph & legal/career action'}</small>
+                </div>
+                <div className="av-drik-kv-card">
+                  <span className="av-drik-kv-lbl">{isHi ? 'गोधूलि मुहूर्त' : 'Godhuli Muhurat'}</span>
+                  <strong className="mono">{horaiAbhijit.godhuliMuhurat}</strong>
+                  <small>{isHi ? 'सूर्यास्त के ±12 मिनट — पूजा व आरती हेतु शुभ' : 'Twilight window (±12 min around Sunset)'}</small>
+                </div>
+                <div className="av-drik-kv-card">
+                  <span className="av-drik-kv-lbl">{isHi ? 'निशीथ मुहूर्त' : 'Nishita Muhurat'}</span>
+                  <strong className="mono">{horaiAbhijit.nishitaMuhurat}</strong>
+                  <small>{isHi ? 'रात्रि मध्य तंत्र-साधना व लक्ष्मी/शिव पूजन' : 'Midnight sacred 48-min contemplation window'}</small>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* ========================================================== */}
+          {/* 6: CHOGHADIYA MUHURAT (DAY & NIGHT)                        */}
+          {/* ========================================================== */}
+          {section === 'choghadiya' && (
+            <section className="av-drik-panel">
+              <div className="av-drik-panel-head">
+                <h2>
+                  <CartoonAstroIcon name="deepak" size={28} />
+                  <span>{isHi ? `चौघड़िया मुहूर्त — दिन व रात (${formatDateDmy(startDate)})` : `Choghadiya Muhurat — Day & Night (${formatDateDmy(startDate)})`}</span>
+                </h2>
+              </div>
+
+              <div className="av-drik-two-tables">
+                <div>
+                  <h3 className="av-drik-subhead">{isHi ? 'दिन के चौघड़िया (Day Choghadiya)' : 'Day Choghadiya'}</h3>
+                  <div className="av-drik-table-wrap">
+                    <table className="av-drik-table">
+                      <thead>
+                        <tr>
+                          <th>{isHi ? 'चौघड़िया' : 'Muhurat'}</th>
+                          <th>{isHi ? 'समय' : 'Timings'}</th>
+                          <th>{isHi ? 'फल' : 'Verdict'}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {choghadiyaReport.dayChoghadiya.map((s) => (
+                          <tr key={s.index} className={s.quality === 'best' || s.quality === 'good' ? 'is-row-shubh' : s.quality === 'avoid' ? 'is-row-ashubh' : ''}>
+                            <td><strong>{isHi ? s.nameHi : s.nameEn}</strong> ({isHi ? s.rulerHi : s.rulerEn})</td>
+                            <td className="mono">{s.startTime} – {s.endTime}</td>
+                            <td>
+                              <span className={`av-drik-badge ${s.quality === 'best' || s.quality === 'good' ? 'is-shubh' : s.quality === 'avoid' ? 'is-ashubh' : 'is-madhyam'}`}>
+                                {isHi ? s.qualityLabelHi : s.qualityLabelEn}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="av-drik-subhead">{isHi ? 'रात्रि के चौघड़िया (Night Choghadiya)' : 'Night Choghadiya'}</h3>
+                  <div className="av-drik-table-wrap">
+                    <table className="av-drik-table">
+                      <thead>
+                        <tr>
+                          <th>{isHi ? 'चौघड़िया' : 'Muhurat'}</th>
+                          <th>{isHi ? 'समय' : 'Timings'}</th>
+                          <th>{isHi ? 'फल' : 'Verdict'}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {choghadiyaReport.nightChoghadiya.map((s) => (
+                          <tr key={s.index} className={s.quality === 'best' || s.quality === 'good' ? 'is-row-shubh' : s.quality === 'avoid' ? 'is-row-ashubh' : ''}>
+                            <td><strong>{isHi ? s.nameHi : s.nameEn}</strong> ({isHi ? s.rulerHi : s.rulerEn})</td>
+                            <td className="mono">{s.startTime} – {s.endTime}</td>
+                            <td>
+                              <span className={`av-drik-badge ${s.quality === 'best' || s.quality === 'good' ? 'is-shubh' : s.quality === 'avoid' ? 'is-ashubh' : 'is-madhyam'}`}>
+                                {isHi ? s.qualityLabelHi : s.qualityLabelEn}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* ========================================================== */}
+          {/* 7: DO GHATI MUHURAT (15 MUHURTAS FROM SUNRISE)             */}
+          {/* ========================================================== */}
+          {section === 'do_ghati' && (
+            <section className="av-drik-panel">
+              <div className="av-drik-panel-head">
+                <h2>
+                  <CartoonAstroIcon name="deepak" size={28} />
+                  <span>{isHi ? `दो घटी मुहूर्त सारणी (सूर्योदय से १५ भाग · ${formatDateDmy(startDate)})` : `Do Ghati Muhurat Table (${formatDateDmy(startDate)})`}</span>
+                </h2>
+              </div>
+
+              <div className="av-drik-table-wrap">
+                <table className="av-drik-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>{isHi ? 'मुहूर्त नाम' : 'Do Ghati Name'}</th>
+                      <th>{isHi ? 'समय (48 मि.)' : 'Window'}</th>
+                      <th>{isHi ? 'शुभाशुभ स्थिति' : 'Auspiciousness'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dailySpecials.doGhatiSlots.map((slot) => (
+                      <tr key={slot.index} className={slot.isAuspicious ? 'is-row-shubh' : 'is-row-ashubh'}>
+                        <td className="mono">{slot.index}</td>
+                        <td><strong>{isHi ? slot.nameHi : slot.nameEn}</strong></td>
+                        <td className="mono">{slot.startTime} – {slot.endTime}</td>
+                        <td>
+                          <span className={`av-drik-badge ${slot.isAuspicious ? 'is-shubh' : 'is-ashubh'}`}>
+                            {slot.isAuspicious ? (isHi ? 'शुभ (Shubh)' : 'Auspicious') : (isHi ? 'अशुभ / सावधानी' : 'Inauspicious')}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* ========================================================== */}
+          {/* 8: LAGNA MUHURAT TABLE                                     */}
+          {/* ========================================================== */}
+          {section === 'lagna' && (
+            <section className="av-drik-panel">
+              <div className="av-drik-panel-head">
+                <h2>
+                  <CartoonAstroIcon name="deepak" size={28} />
+                  <span>{isHi ? `दैनिक १२ लग्न मुहूर्त सारणी (${formatDateDmy(startDate)})` : `Daily Lagna Muhurat Table (${formatDateDmy(startDate)})`}</span>
+                </h2>
+              </div>
+
+              <div className="av-drik-table-wrap">
+                <table className="av-drik-table">
+                  <thead>
+                    <tr>
+                      <th>{isHi ? 'उदित लग्न' : 'Rising Lagna'}</th>
+                      <th>{isHi ? 'स्वामी ग्रह' : 'Ruling Lord'}</th>
+                      <th>{isHi ? 'प्रारंभ — समाप्त' : 'Start – End Time'}</th>
+                      <th>{isHi ? 'अवधि' : 'Duration'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dailySpecials.lagnaTable.map((row, idx) => (
+                      <tr key={`${row.signIndex}-${idx}`}>
+                        <td><strong>{row.signName}</strong></td>
+                        <td>{row.lord}</td>
+                        <td className="mono">{row.startTime} – {row.endTime}</td>
+                        <td className="mono">{row.durationMin} min</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* ========================================================== */}
+          {/* 9: SHUBHA HORAI (24 PLANETARY HORAS)                       */}
+          {/* ========================================================== */}
+          {section === 'hora' && (
+            <section className="av-drik-panel">
+              <div className="av-drik-panel-head">
+                <h2>
+                  <CartoonAstroIcon name="deepak" size={28} />
+                  <span>{isHi ? `शुभ होरा चक्र — २४ ग्रह होरा (${formatDateDmy(startDate)})` : `Shubha Horai — 24 Planetary Hours (${formatDateDmy(startDate)})`}</span>
+                </h2>
+              </div>
+
+              <div className="av-drik-two-tables">
+                <div>
+                  <h3 className="av-drik-subhead">{isHi ? 'दिन की १२ होरा (Day Horas)' : 'Day Horas (12 Hours)'}</h3>
+                  <div className="av-drik-table-wrap">
+                    <table className="av-drik-table">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>{isHi ? 'होरा स्वामी' : 'Hora Lord'}</th>
+                          <th>{isHi ? 'समय' : 'Time'}</th>
+                          <th>{isHi ? 'प्रभाव' : 'Nature'}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {horaiAbhijit.dayHoras.map((h) => (
+                          <tr key={h.horaNumber} className={h.quality === 'Shubh' ? 'is-row-shubh' : h.quality === 'Ashubh' ? 'is-row-ashubh' : ''}>
+                            <td className="mono">{h.horaNumber}</td>
+                            <td>
+                              <strong>{isHi ? h.planetHi : h.planetEn}</strong>
+                              <div className="av-drik-cell-sub">{isHi ? h.suitableHi : h.suitableEn}</div>
+                            </td>
+                            <td className="mono">{h.startTime} – {h.endTime}</td>
+                            <td>
+                              <span className={`av-drik-badge ${h.quality === 'Shubh' ? 'is-shubh' : h.quality === 'Ashubh' ? 'is-ashubh' : 'is-madhyam'}`}>
+                                {h.quality}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="av-drik-subhead">{isHi ? 'रात्रि की १२ होरा (Night Horas)' : 'Night Horas (12 Hours)'}</h3>
+                  <div className="av-drik-table-wrap">
+                    <table className="av-drik-table">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>{isHi ? 'होरा स्वामी' : 'Hora Lord'}</th>
+                          <th>{isHi ? 'समय' : 'Time'}</th>
+                          <th>{isHi ? 'प्रभाव' : 'Nature'}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {horaiAbhijit.nightHoras.map((h) => (
+                          <tr key={h.horaNumber} className={h.quality === 'Shubh' ? 'is-row-shubh' : h.quality === 'Ashubh' ? 'is-row-ashubh' : ''}>
+                            <td className="mono">{h.horaNumber}</td>
+                            <td>
+                              <strong>{isHi ? h.planetHi : h.planetEn}</strong>
+                              <div className="av-drik-cell-sub">{isHi ? h.suitableHi : h.suitableEn}</div>
+                            </td>
+                            <td className="mono">{h.startTime} – {h.endTime}</td>
+                            <td>
+                              <span className={`av-drik-badge ${h.quality === 'Shubh' ? 'is-shubh' : h.quality === 'Ashubh' ? 'is-ashubh' : 'is-madhyam'}`}>
+                                {h.quality}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* ========================================================== */}
+          {/* 10: PANCHAKA RAHITA MUHURAT                                */}
+          {/* ========================================================== */}
+          {section === 'panchaka_rahita' && (
+            <section className="av-drik-panel">
+              <div className="av-drik-panel-head">
+                <h2>
+                  <CartoonAstroIcon name="deepak" size={28} />
+                  <span>{isHi ? `पंचक रहित मुहूर्त सारणी (${formatDateDmy(startDate)})` : `Panchaka Rahita Muhurat Table (${formatDateDmy(startDate)})`}</span>
+                </h2>
+                <span className="av-drik-badge is-shubh">
+                  {isHi ? `${panchakaReport.shubhCount} पंचक-रहित लग्न` : `${panchakaReport.shubhCount} Dosha-Free Lagnas`}
+                </span>
+              </div>
+
+              <div className="av-drik-pill-row">
+                <span><strong>{isHi ? 'तिथि अंक:' : 'Tithi:'}</strong> {panchakaReport.tithiNumber} ({panchakaReport.tithiName})</span>
+                <span><strong>{isHi ? 'वार अंक:' : 'Vara:'}</strong> {panchakaReport.varaNumber} ({panchakaReport.varaName})</span>
+                <span><strong>{isHi ? 'नक्षत्र अंक:' : 'Nakshatra:'}</strong> {panchakaReport.nakshatraNumber} ({panchakaReport.nakshatraName})</span>
+                <span><strong>Formula:</strong> (Tithi + Vara + Nak + Lagna) mod 9</span>
+              </div>
+
+              <div className="av-drik-table-wrap">
+                <table className="av-drik-table">
+                  <thead>
+                    <tr>
+                      <th>{isHi ? 'लग्न' : 'Lagna'}</th>
+                      <th>{isHi ? 'समय' : 'Window'}</th>
+                      <th>{isHi ? 'योग / शेष' : 'Sum / Mod 9'}</th>
+                      <th>{isHi ? 'पंचक स्थिति' : 'Panchaka Status'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {panchakaReport.slots.map((s, idx) => (
+                      <tr key={idx} className={s.isAuspicious ? 'is-row-shubh' : 'is-row-ashubh'}>
+                        <td><strong>{s.signName}</strong></td>
+                        <td className="mono">{s.startTime} – {s.endTime}</td>
+                        <td className="mono">{s.sumTotal} (R={s.remainder})</td>
+                        <td>
+                          <span className={`av-drik-badge ${s.isAuspicious ? 'is-shubh' : 'is-ashubh'}`}>
+                            {s.panchakaType}
+                          </span>
+                          <div className="av-drik-cell-sub">{isHi ? s.meaningHi : s.meaningEn}</div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* ========================================================== */}
+          {/* 11: JAIN PACHCHAKKHAN TIMINGS                              */}
+          {/* ========================================================== */}
+          {section === 'jain_pachchakkhan' && (
+            <section className="av-drik-panel">
+              <div className="av-drik-panel-head">
+                <h2>
+                  <CartoonAstroIcon name="jain_pachchakkhan" size={28} />
+                  <span>{isHi ? `जैन पच्चक्खाण व नवकारशी सारणी (${formatDateDmy(startDate)})` : `Jain Pachchakkhan & Navkarshi Timings (${formatDateDmy(startDate)})`}</span>
+                </h2>
+                <span className="av-drik-pill-note">
+                  {jainReport.paksha} {jainReport.tithiName} · Dinamana {jainReport.dinamanaHours}
+                </span>
+              </div>
+
+              <div className="av-drik-vow-note">
+                {isHi ? jainReport.vowNoteHi : jainReport.vowNoteEn}
+              </div>
+
+              <div className="av-drik-table-wrap">
+                <table className="av-drik-table">
+                  <thead>
+                    <tr>
+                      <th>{isHi ? 'पच्चक्खाण / व्रत' : 'Pachchakkhan Milestone'}</th>
+                      <th>{isHi ? 'स्थानीय समय' : 'Local Time'}</th>
+                      <th>{isHi ? 'शास्त्रीय नियम' : 'Rule & Observation'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {jainReport.timings.map((item) => (
+                      <tr key={item.id}>
+                        <td><strong>{isHi ? item.nameHi : item.nameEn}</strong></td>
+                        <td className="mono"><strong>{item.timeStr}</strong></td>
+                        <td>{isHi ? item.ruleHi : item.ruleEn}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* ========================================================== */}
+          {/* 12: PANCHA PAKSHI ACTIVITIES                               */}
+          {/* ========================================================== */}
+          {section === 'pancha_pakshi' && (
+            <section className="av-drik-panel">
+              <div className="av-drik-panel-head">
+                <h2>
+                  <CartoonAstroIcon name="pancha_pakshi" size={28} />
+                  <span>{isHi ? `पंच पक्षी दैनिक गतिविधि चक्र (${formatDateDmy(startDate)})` : `Pancha Pakshi 5-Bird Activities (${formatDateDmy(startDate)})`}</span>
+                </h2>
+                <span className="av-drik-badge is-shubh">
+                  {isHi
+                    ? `जन्म पक्षी: ${BIRD_META[panchaPakshiReport.birthBird].hi}`
+                    : `Birth Bird: ${panchaPakshiReport.birthBird} (${panchaPakshiReport.birthPaksha} Paksha)`}
+                </span>
+              </div>
+
+              <div className="av-drik-vow-note">
+                <strong>{isHi ? 'विशेष फल:' : 'Guidance:'}</strong>{' '}
+                {isHi ? panchaPakshiReport.guidanceHi : panchaPakshiReport.guidanceEn}
+              </div>
+
+              <div className="av-drik-two-tables">
+                <div>
+                  <h3 className="av-drik-subhead">{isHi ? 'दिन के ५ याम (Day Yamas)' : 'Day Yamas (5 Slots)'}</h3>
+                  <div className="av-drik-table-wrap">
+                    <table className="av-drik-table">
+                      <thead>
+                        <tr>
+                          <th>Yama</th>
+                          <th>{isHi ? 'समय' : 'Window'}</th>
+                          <th>{isHi ? 'अवस्था (Activity)' : 'Bird Activity'}</th>
+                          <th>{isHi ? 'बल' : 'Power'}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {panchaPakshiReport.dayYamas.map((y) => {
+                          const meta = ACTIVITY_META[y.birthBirdActivity];
+                          return (
+                            <tr key={y.yamaNumber} className={meta.quality === 'best' || meta.quality === 'good' ? 'is-row-shubh' : meta.quality === 'avoid' ? 'is-row-ashubh' : ''}>
+                              <td className="mono">Y{y.yamaNumber}</td>
+                              <td className="mono">{y.startTime} – {y.endTime}</td>
+                              <td>
+                                <strong>{y.birthBirdActivity}</strong> ({meta.hi})
+                                <div className="av-drik-cell-sub">{isHi ? meta.descHi : meta.descEn}</div>
+                              </td>
+                              <td className="mono">{Math.round(y.strengthScore * 100)}%</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="av-drik-subhead">{isHi ? 'रात्रि के ५ याम (Night Yamas)' : 'Night Yamas (5 Slots)'}</h3>
+                  <div className="av-drik-table-wrap">
+                    <table className="av-drik-table">
+                      <thead>
+                        <tr>
+                          <th>Yama</th>
+                          <th>{isHi ? 'समय' : 'Window'}</th>
+                          <th>{isHi ? 'अवस्था (Activity)' : 'Bird Activity'}</th>
+                          <th>{isHi ? 'बल' : 'Power'}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {panchaPakshiReport.nightYamas.map((y) => {
+                          const meta = ACTIVITY_META[y.birthBirdActivity];
+                          return (
+                            <tr key={y.yamaNumber} className={meta.quality === 'best' || meta.quality === 'good' ? 'is-row-shubh' : meta.quality === 'avoid' ? 'is-row-ashubh' : ''}>
+                              <td className="mono">Y{y.yamaNumber}</td>
+                              <td className="mono">{y.startTime} – {y.endTime}</td>
+                              <td>
+                                <strong>{y.birthBirdActivity}</strong> ({meta.hi})
+                                <div className="av-drik-cell-sub">{isHi ? meta.descHi : meta.descEn}</div>
+                              </td>
+                              <td className="mono">{Math.round(y.strengthScore * 100)}%</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
         </div>
       )}
 
-      {/* Tab 2: Nadi Shastra (BCP + Deva Keralam 150 Amsas + 14 Kandams) */}
+      {/* Tab 2: Nadi Shastra (Preserved 100%) */}
       {activeTab === 'nadi' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* Deva Keralam 150 Nadi Amsa Hero */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginTop: '14px' }}>
           <div style={{ padding: '20px', borderRadius: '10px', background: 'rgba(109, 40, 217, 0.08)', border: '1.5px solid #6d28d9' }}>
             <h3 style={{ margin: '0 0 10px', fontSize: '17px', fontWeight: 700, color: '#6d28d9', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Sparkles size={18} />
@@ -242,7 +834,6 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
             </div>
           </div>
 
-          {/* Bhrigu Chakra Paddhati (BCP) 120-Year Wheel */}
           <div style={{ padding: '20px', borderRadius: '10px', background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
               <div>
@@ -254,7 +845,6 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
                 </p>
               </div>
 
-              {/* Age Selector */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>
                   {isHi ? 'आयु चुनें:' : 'Select Age:'}
@@ -273,7 +863,6 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
               </div>
             </div>
 
-            {/* Active Year Card */}
             <div
               style={{
                 background: 'rgba(180, 83, 9, 0.08)',
@@ -300,7 +889,6 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
             </div>
           </div>
 
-          {/* Shiva Dialogue Decree Hero */}
           <div style={{ padding: '20px', borderRadius: '10px', background: 'rgba(180, 83, 9, 0.08)', border: '1.5px solid var(--accent)' }}>
             <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '6px' }}>
               {isHi
@@ -317,7 +905,6 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({ chart, i
             </div>
           </div>
 
-          {/* 14 Agastya Kandams Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
             {nadiReport.agastyaKandams.map((k) => (
               <div

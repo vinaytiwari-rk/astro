@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Building2, Compass, Grid, Home, Image as ImageIcon, Moon, Sparkles, Sun, ShieldAlert } from 'lucide-react';
+import { BookOpen, Building2, Compass, Grid, Home, Image as ImageIcon, Sparkles, ShieldAlert } from 'lucide-react';
 import { calculateChart } from '../astro/calculator';
 import { DEFAULT_SETTINGS } from '../data/cities';
 import type { BirthInput, CalcSettings, ChartData } from '../astro/types';
@@ -267,11 +267,6 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                 <option key={code} value={code}>{label}</option>
               ))}
             </select>
-            {onToggleTheme && (
-              <button type="button" className="av-medini-pill" onClick={onToggleTheme}>
-                {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
-              </button>
-            )}
           </div>
         </header>
       )}
