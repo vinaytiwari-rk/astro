@@ -12047,9 +12047,7 @@ h1, h2, h3, h4, .serif-heading {
     right: 0;
     min-height: calc(64px + env(safe-area-inset-bottom, 0px));
     z-index: 1000;
-    background: rgba(255, 253, 248, 0.97);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: #FFFDF8;
     border-top: 1.5px solid #f0c993;
     display: flex;
     align-items: center;
@@ -16617,9 +16615,7 @@ body,
     z-index: 950;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    background: var(--pl-menu-bg, rgba(255, 255, 255, 0.94));
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: #FFFDF8;
     border-top: 1px solid var(--border-strong);
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.1);
@@ -18520,8 +18516,90 @@ button:hover .av-cartoon-svg,
   body,
   .app-shell,
   .av-mobile-content {
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
+  }
+  /* Mobile GPU optimization: skip continuous ambient animations & backdrop blur so scrolling stays 60fps */
+  .av-cosmic-ambient-layer,
+  .av-ambient-mandala-ring,
+  .av-ambient-spark {
+    display: none !important;
+    animation: none !important;
+  }
+  .av-alive-icon {
+    animation: none !important;
+  }
+  .av-cinema-view {
+    animation: none !important;
+  }
+  .av-mobile-bottom-nav {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #FFFDF8 !important;
+  }
+  .av-mobile-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1.5px solid #D4A017;
+    background: #FEF3C7;
+    color: #5C2A12;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .av-mobile-back-btn:active {
+    transform: scale(0.96);
+  }
+  /* Universal mobile horizontal table scroll & readable cell sizing */
+  .av-medini-table-wrap,
+  .av-drik-table-wrap,
+  .oj-table-wrapper,
+  .amm-synastry-table-wrapper,
+  .table-wrap,
+  .av-table-wrap {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    overscroll-behavior-x: auto !important;
+  }
+  .card,
+  .mob-section-card,
+  .av-medini-card,
+  .av-drik-panel {
+    max-width: 100% !important;
+  }
+  .data-table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    font-size: 12px !important;
+  }
+  .av-medini-table,
+  .av-drik-table,
+  .oj-table {
+    touch-action: pan-x pan-y !important;
+    font-size: 12px !important;
+  }
+  .av-medini-table th,
+  .av-medini-table td,
+  .av-drik-table th,
+  .av-drik-table td,
+  .data-table th,
+  .data-table td {
+    padding: 6px 8px !important;
+    white-space: normal;
+    word-break: break-word;
   }
   .av-drik-muhurat-page,
   .av-vastu-container,

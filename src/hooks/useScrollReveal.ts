@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 export function useScrollReveal(triggerKey: string) {
   useEffect(() => {
     if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
+    if (window.innerWidth < 1024) return;
     const prefersReduced =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;

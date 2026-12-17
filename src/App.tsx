@@ -241,6 +241,7 @@ export function App({
   // Unified entry: both desktop and mobile start cleanly on the flagship Home portal unless hash overrides
   const [currentView, setCurrentView] = useState<string>('home');
   const [activeWorksheet, setActiveWorksheet] = useState<WorksheetId>('main');
+  const viewHistoryRef = useRef<string[]>([]);
   useScrollReveal(`${currentView}-${activeWorksheet}`);
   const [rectifySeconds, setRectifySeconds] = useState<number>(0);
   const [workstationSubTab, setWorkstationSubTab] = useState<string>('1');
@@ -413,9 +414,36 @@ export function App({
     [liveInput, settings]
   );
 
+  const handleGoBack = useCallback(() => {
+    setDrawerOpen(false);
+    const prev = viewHistoryRef.current.pop();
+    const target = prev && prev !== currentView ? prev : 'home';
+    setCurrentView(target);
+    try {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (window.location.hash !== `#${target}`) {
+        window.location.hash = target;
+      }
+    } catch {
+      // ignore
+    }
+  }, [currentView]);
+
   // Central Navigation Dispatcher
   const navigateTo = (view: string, sub?: string) => {
     setDrawerOpen(false);
+    if (isMobile && view === 'split-studio') {
+      view = 'vedic-horoscope';
+    }
+    const pushHistory = (nextView: string) => {
+      if (nextView && nextView !== currentView) {
+        const stack = viewHistoryRef.current;
+        if (stack[stack.length - 1] !== currentView) {
+          stack.push(currentView);
+          if (stack.length > 25) stack.shift();
+        }
+      }
+    };
     if (view === 'free-pdf' || view === 'booklet' || view === 'pdf') {
       setBookletOpen(true);
       return;
@@ -425,6 +453,7 @@ export function App({
       return;
     }
     if (view === 'workstation') {
+      pushHistory('workstation');
       setCurrentView('workstation');
       if (sub) {
         const wsIds: WorksheetId[] = [
@@ -651,6 +680,7 @@ export function App({
       target = 'home';
     }
 
+    pushHistory(target);
     setCurrentView(target);
     if (sub) setWorkstationSubTab(sub);
     try {
@@ -767,6 +797,7 @@ export function App({
           <AvMobileAppShell
             currentView={currentView}
             onNavigate={navigateTo}
+            onGoBack={handleGoBack}
             chart={chart}
             activeInput={liveInput}
             profiles={profiles}

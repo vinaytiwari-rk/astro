@@ -275,7 +275,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
             className={`av-drik-tab-btn ${activeTab === 'muhurta' ? 'is-active' : ''}`}
           >
             <Calendar size={14} />
-            <span>{isHi ? 'मुहूर्त व १६ संस्कार (43+)' : 'Drik Muhurat & 16 Sanskaras'}</span>
+            <span>{isHi ? 'मुहूर्त व १६ संस्कार' : 'Drik Muhurat & 16 Sanskaras'}</span>
           </button>
           <button
             type="button"

@@ -24,6 +24,7 @@ import { CartoonAstroIcon } from '../icons/CartoonAstroIcons';
 export interface AvMobileAppShellProps {
   currentView: string;
   onNavigate: (view: string, sub?: string) => void;
+  onGoBack?: () => void;
   chart: ChartData;
   activeInput: BirthInput;
   profiles: BirthInput[];
@@ -47,6 +48,7 @@ export interface AvMobileAppShellProps {
 export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
   currentView,
   onNavigate,
+  onGoBack,
   chart,
   activeInput,
   profiles,
@@ -190,12 +192,13 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           ) : (
             <button
               type="button"
-              className="av-mobile-icon-btn av-mobile-icon-grad"
-              onClick={() => onNavigate('home')}
-              title={isHi ? 'होम पर वापस जाएं' : 'Back to Home'}
-              aria-label="Back to Home"
+              className="av-mobile-back-btn"
+              onClick={() => (onGoBack ? onGoBack() : onNavigate('home'))}
+              title={isHi ? 'पिछले पृष्ठ पर वापस जाएं' : 'Go Back'}
+              aria-label="Go Back"
             >
-              <CartoonAstroIcon name="home" size={32} />
+              <ArrowLeft size={16} />
+              <span>{isHi ? 'वापस' : 'Back'}</span>
             </button>
           )}
 

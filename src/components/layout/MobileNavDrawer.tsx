@@ -185,7 +185,6 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         { view: 'home', labelEn: 'Home Portal', labelHi: 'मुख्य पृष्ठ (होम)', icon: <Home size={15} /> },
         { view: 'vedic-horoscope', labelEn: 'Vedic Janam Kundli (D1)', labelHi: 'वैदिक जन्म कुंडली (D1)', icon: <FileText size={15} /> },
         { view: 'workstation', sub: 'vargas', labelEn: 'Divisional Vargas (D1-D60)', labelHi: 'षोडशवर्ग कुंडलियां (D1-D60)', icon: <Layers size={15} /> },
-        { view: 'split-studio', labelEn: '4-Screen Split Studio', labelHi: '४-स्क्रीन ज्योतिषी स्टूडियो', icon: <Compass size={15} /> },
         { view: 'western-astrology', labelEn: 'Western Tropical 360° Wheel', labelHi: 'पाश्चात्य राशि चक्र', icon: <Compass size={15} /> },
       ],
     },
@@ -258,7 +257,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         { view: 'marriage-matching', sub: 'ashtakoota', labelEn: 'Kundali Milan & Vivaha Muhurta', labelHi: 'कुण्डली मिलान व विवाह मुहूर्त (३६ गुण)', icon: <Heart size={15} /> },
         { view: 'daily-panchanga', labelEn: 'Daily Panchang & Hora Table', labelHi: 'दैनिक पंचांग व होरा', icon: <Calendar size={15} /> },
         { view: 'choghadiya', labelEn: 'Choghadiya & Shubh Muhurta', labelHi: 'चौघड़िया मुहूर्त', icon: <Clock size={15} /> },
-        { view: 'muhurta', sub: 'sanskaras', labelEn: '16 Sanskaras & 8 Spheres (43+)', labelHi: '१६ संस्कार व सभी ४३ मुहूर्त', icon: <Sparkles size={15} />, badge: '43+' },
+        { view: 'muhurta', sub: 'sanskaras', labelEn: '16 Sanskaras & Muhurat', labelHi: '१६ संस्कार व मुहूर्त', icon: <Sparkles size={15} /> },
         { view: 'muhurta', sub: 'politics', labelEn: 'Politics, Elections & Oath Muhurat', labelHi: 'राजनीति, चुनाव व शपथ ग्रहण', icon: <Clock size={15} /> },
         { view: 'muhurta', sub: 'media', labelEn: 'Cinema, Film & App Launch Muhurat', labelHi: 'फिल्म मुहूर्त, ऐप व मीडिया लॉन्च', icon: <Clock size={15} /> },
         { view: 'muhurta', sub: 'agriculture', labelEn: 'Agriculture, Health & Surgery', labelHi: 'कृषि, स्वास्थ्य व शल्य मुहूर्त', icon: <Clock size={15} /> },
@@ -562,54 +561,8 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             })}
           </div>
 
-          {/* Quick PDF Report, Mode Switch, Backup/Restore, Bug Report & Update CTAs */}
+          {/* Share, Backup/Restore, Bug Report & Update CTAs */}
           <div style={{ marginTop: '16px', marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <button
-              type="button"
-              className="av-mode-switch-btn is-to-world"
-              style={{
-                width: '100%',
-                justifyContent: 'center',
-                padding: '10px 14px',
-                fontSize: '12.5px',
-                background: '#3B1D0A',
-                color: '#FEF3C7',
-                borderColor: '#D4A017',
-              }}
-              onClick={() => {
-                onClose();
-                onNavigate('medini');
-              }}
-            >
-              <CartoonAstroIcon name="earth_brown" size={22} />
-              <span>{isHi ? 'एवी मेदिनी (विश्व ज्योतिष)' : 'AV Medini (World Astrology)'}</span>
-            </button>
-            <button
-              type="button"
-              className="av-drawer-vastu-pill"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                borderRadius: '10px',
-                width: '100%',
-                justifyContent: 'center',
-                padding: '9px 14px',
-                fontSize: '12.5px',
-                fontWeight: 700,
-                background: '#FCE7F3',
-                color: '#9D174D',
-                border: '1.5px solid #F472B6',
-                cursor: 'pointer',
-              }}
-              onClick={() => {
-                onClose();
-                onNavigate('astro-vastu');
-              }}
-            >
-              <CartoonAstroIcon name="vastu" size={22} />
-              <span>{isHi ? 'वास्तु शास्त्र (16-ज़ोन चक्र)' : 'Vastu Shastra (16-Zone Chakra)'}</span>
-            </button>
             <button
               type="button"
               className="av-drawer-share-pill"
@@ -636,18 +589,6 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                   ? (isHi ? 'ऐप लिंक कॉपी हो गया!' : 'App Link Copied!')
                   : (isHi ? 'ऐप साझा करें (Share App)' : 'Share AV Astro Vibe App')}
               </span>
-            </button>
-            <button
-              type="button"
-              className="oj-action-btn primary"
-              style={{ width: '100%', justifyContent: 'center', padding: '10px 14px', fontSize: '13px', fontWeight: 700 }}
-              onClick={() => {
-                onOpenBooklet();
-                onClose();
-              }}
-            >
-              <FileText size={16} />
-              <span>{trNav('birthReport', lang)}</span>
             </button>
             {onOpenBackupRestore && (
               <button

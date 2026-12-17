@@ -34,7 +34,6 @@ import { DateDmyInput } from '../DateDmyInput';
 import { InlineCityAutocomplete } from '../InlineCityAutocomplete';
 import { CartoonAstroIcon } from '../icons/CartoonAstroIcons';
 import { shareAvAstroVibe } from '../../utils/shareApp';
-import { AstroSagePortalSections } from '../onlinejyotish/AstroSagePortalSections';
 
 interface MobileAppHomeProps {
   chart: ChartData;
@@ -227,7 +226,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       id: 'muhurta',
       view: 'muhurta',
       sub: 'sanskaras',
-      label: isHi ? 'मुहूर्त (४३+)' : 'Muhurat (43+)',
+      label: isHi ? 'मुहूर्त' : 'Muhurat',
       icon: <CartoonAstroIcon name="dhol_shehnai" size={38} />,
       gradient: '#FEF3C7',
       glow: 'rgba(234, 179, 8, 0.36)',
@@ -490,8 +489,6 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
         </div>
         <ChevronRight size={20} className="mob-oracle-arrow" />
       </button>
-
-      <AstroSagePortalSections onNavigate={onNavigate} />
 
       {/* 5. Active Running Dasha Strip */}
       {activeDasha.maha && (
