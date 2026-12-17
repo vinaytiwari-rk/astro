@@ -1030,6 +1030,8 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
       cautionsEn.push(`Rikta/Avoided Tithi: ${panchang.tithi.name}`);
       cautionsHi.push(`वर्जित/रिक्ता तिथि: ${panchang.tithi.name}`);
     }
+    const hardExclusions: string[] = [];
+    if (isAvoidedTithi) hardExclusions.push(`Avoided tithi: ${panchang.tithi.name}`);
 
     // 2. Nakshatra scoring
     const nakIdx = panchang.nakshatra.index;
@@ -1062,6 +1064,7 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
       score -= 22;
       cautionsEn.push(`Kharmas active (Sun in ${sunSign === 8 ? 'Sagittarius' : 'Pisces'}) — ceremonies paused`);
       cautionsHi.push(`खरमास दोष (सूर्य ${sunSign === 8 ? 'धनु' : 'मीन'} में) — मांगलिक कार्य वर्जित`);
+      hardExclusions.push('Kharmas is excluded for this purpose');
     }
     if (meta.preferUttarayana) {
       if (isUttarayana) {
@@ -1081,11 +1084,13 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
         score -= 22;
         cautionsEn.push('Guru Ast (Jupiter Combust) — avoid major ceremonies');
         cautionsHi.push('गुरु अस्त दोष उपस्थित — मुख्य संस्कार वर्जित');
+        hardExclusions.push('Jupiter combust');
       }
       if (venP?.isCombust) {
         score -= 20;
         cautionsEn.push('Shukra Ast (Venus Combust) — marriage/celebrations paused');
         cautionsHi.push('शुक्र अस्त दोष उपस्थित — विवाह/मांगलिक कार्य वर्जित');
+        hardExclusions.push('Venus combust');
       }
     }
 
@@ -1160,6 +1165,7 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
       score -= 22;
       cautionsEn.push('Vishti (Bhadra) Karana active');
       cautionsHi.push('भद्रा (विष्टि) करण दोष उपस्थित');
+      hardExclusions.push('Vishti (Bhadra) Karana');
     }
 
     const badYogas = ['Vyatipata', 'Vaidhriti', 'Parigha', 'Atiganda', 'Ganda', 'Shoola', 'Vyaghata'];
@@ -1167,41 +1173,58 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
       score -= 14;
       cautionsEn.push(`Avoidable Yoga: ${panchang.yoga.name}`);
       cautionsHi.push(`त्याज्य योग: ${panchang.yoga.name}`);
+      hardExclusions.push(`Inauspicious yoga: ${panchang.yoga.name}`);
     }
 
     score = Math.max(10, Math.min(100, score));
 
     let verdict: MuhurtaDayResult['verdict'] = 'Moderate';
     let verdictHi = 'मध्यम मुहूर्त';
-    if (score >= 80) {
+    if (hardExclusions.length > 0 || score < 45) {
+      verdict = 'Avoid';
+      verdictHi = 'वर्जित मुहूर्त';
+      if (hardExclusions.length > 0) {
+        cautionsEn.push(`Hard exclusion(s): ${hardExclusions.join('; ')}`);
+        cautionsHi.push('अनिवार्य शास्त्रीय निषेध लागू — इस दिन को शुभ न मानें');
+      }
+    } else if (score >= 80) {
       verdict = 'Highly Auspicious';
       verdictHi = 'अति शुभ मुहूर्त';
     } else if (score >= 65) {
       verdict = 'Auspicious';
       verdictHi = 'शुभ मुहूर्त';
-    } else if (score < 45) {
-      verdict = 'Avoid';
-      verdictHi = 'वर्जित मुहूर्त';
     }
 
+    // Never invent a fixed Choghadiya interval. Only expose the calculated
+    // Abhijit interval, and suppress it when it overlaps the displayed Rahu Kaal
+    // or when a hard day-level exclusion applies.
+    const parseClockRange = (value: string): [number, number] | null => {
+      const match = value.match(/(\\d{1,2}):(\\d{2})\\s*[-–to]+\\s*(\\d{1,2}):(\\d{2})/i);
+      if (!match) return null;
+      const start = Number(match[1]) * 60 + Number(match[2]);
+      const end = Number(match[3]) * 60 + Number(match[4]);
+      return end > start ? [start, end] : null;
+    };
     const windows: AuspiciousWindow[] = [];
-    if (panchang.abhijitMuhurta && panchang.abhijitMuhurta !== 'None (Wednesday)') {
-      const parts = panchang.abhijitMuhurta.split(' - ');
-      if (parts.length === 2) {
-        windows.push({
-          startTime: parts[0].trim(),
-          endTime: parts[1].trim(),
-          muhurtaType: 'Abhijit Muhurta (Vijay Kal)',
-          quality: 'Excellent',
-        });
-      }
+    const abhijitRange = panchang.abhijitMuhurta && panchang.abhijitMuhurta !== 'None (Wednesday)'
+      ? parseClockRange(panchang.abhijitMuhurta)
+      : null;
+    const rahuRange = parseClockRange(panchang.rahuKalam);
+    const overlapsRahu = !!(abhijitRange && rahuRange &&
+      abhijitRange[0] < rahuRange[1] && rahuRange[0] < abhijitRange[1]);
+    if (hardExclusions.length === 0 && abhijitRange && !overlapsRahu) {
+      const formatClock = (minutes: number) =>
+        `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+      windows.push({
+        startTime: formatClock(abhijitRange[0]),
+        endTime: formatClock(abhijitRange[1]),
+        muhurtaType: 'Abhijit Muhurta (Vijay Kal)',
+        quality: 'Excellent',
+      });
+    } else if (overlapsRahu) {
+      cautionsEn.push('Abhijit interval overlaps Rahu Kaal; no time window published');
+      cautionsHi.push('अभिजित समय राहुकाल से टकराता है; समय-खिड़की प्रकाशित नहीं की गई');
     }
-    windows.push({
-      startTime: '08:30',
-      endTime: '10:00',
-      muhurtaType: 'Shubh Choghadiya Window',
-      quality: score >= 65 ? 'Good' : 'Fair',
-    });
 
     results.push({
       date: dateStr,
@@ -1223,7 +1246,7 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
     });
   }
 
-  const bestDates = [...results].filter((r) => r.score >= 65).sort((a, b) => b.score - a.score);
+  const bestDates = [...results].filter((r) => r.score >= 65 && r.verdict !== 'Avoid').sort((a, b) => b.score - a.score);
   const endDate = new Date(startD.getTime() + (daysToScan - 1) * 86_400_000).toISOString().slice(0, 10);
 
   return {
