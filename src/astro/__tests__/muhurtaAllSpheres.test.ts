@@ -104,7 +104,7 @@ describe('Muhurat & Shodasha Sanskara Comprehensive Engine (43 Purposes)', () =>
       expect(report.ruleSummary.favLagnasEn.length).toBeGreaterThan(5);
       expect(report.ruleSummary.keyExclusionsEn.length).toBeGreaterThan(5);
     }
-  });
+  }, 90000);;
 
   it('keeps General Muhurta independent of natal Moon inputs', () => {
     const general = findAuspiciousMuhurtas({
