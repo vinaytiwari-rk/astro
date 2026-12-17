@@ -1,5 +1,6 @@
 import { NAKSHATRAS } from './constants';
 import { scanLocalDayCandidateWindows } from './muhurtaCandidateEngine';
+import { evaluateMuhurtaRules, type MuhurtaRule } from './muhurtaRuleEvaluator';
 import type { ChartData } from './types';
 
 export interface MuhurtaConstraintWindow {
@@ -77,13 +78,20 @@ export function solveMultiConstraintMuhurta(
         else if (weekday === 0 && nakIdx === 12) siddhiYoga = 'Sarvartha Siddhi (Sun+Hasta)';
         else if (weekday === 3 && nakIdx === 3) siddhiYoga = 'Sarvartha Siddhi (Wed+Rohini)';
 
-        let score = 40;
-        const reasons: string[] = [];
-        if (tarabalaGood) { score += 18; reasons.push('Tarabala'); }
-        if (chandrabalaGood) { score += 18; reasons.push(`Chandrabala H${chandraHouse}`); }
-        if (bhadraFree) { score += 8; reasons.push('Bhadra-Free'); }
-        if (panchakaFree) { score += 8; reasons.push('Panchaka-Free'); }
-        if (siddhiYoga) { score += 12; reasons.push(siddhiYoga); }
+        const rules: MuhurtaRule[] = [
+          { id: 'personal-tarabala', purpose: '*', effect: tarabalaGood ? 'score' : 'caution', weight: 18, confidence: 'unverified', evidence: { title: 'Traditional Navatara practice', status: 'tradition-dependent' }, reasonEn: 'Tarabala', reasonHi: 'ताराबल', evaluate: () => true },
+          { id: 'personal-chandrabala', purpose: '*', effect: chandrabalaGood ? 'score' : 'caution', weight: 18, confidence: 'unverified', evidence: { title: 'Traditional Chandrabala practice', status: 'tradition-dependent' }, reasonEn: `Chandrabala H${chandraHouse}`, reasonHi: `चन्द्रबल भाव ${chandraHouse}`, evaluate: () => true },
+          { id: 'bhadra-free', purpose: '*', effect: bhadraFree ? 'score' : 'caution', weight: 8, confidence: 'unverified', evidence: { title: 'Muhūrta tradition: Vishti Karaṇa', status: 'tradition-dependent' }, reasonEn: bhadraFree ? 'Bhadra-Free' : 'Vishti (Bhadra) active', reasonHi: bhadraFree ? 'भद्रा-मुक्त' : 'विष्टि (भद्रा) सक्रिय', evaluate: () => true },
+          { id: 'panchaka-free', purpose: '*', effect: panchakaFree ? 'score' : 'caution', weight: 8, confidence: 'unverified', evidence: { title: 'Panchaka calculation tradition', status: 'tradition-dependent' }, reasonEn: panchakaFree ? 'Panchaka-Free' : 'Panchaka interval', reasonHi: panchakaFree ? 'पंचक-मुक्त' : 'पंचक काल', evaluate: () => true },
+          ...(siddhiYoga ? [{ id: 'special-siddhi-yoga', purpose: '*' as const, effect: 'score' as const, weight: 12, confidence: 'unverified' as const, evidence: { title: 'Traditional Siddhi Yoga combinations', status: 'tradition-dependent' as const }, reasonEn: siddhiYoga, reasonHi: siddhiYoga, evaluate: () => true }] : []),
+        ];
+        const evaluated = evaluateMuhurtaRules(rules, {
+          purpose: 'personal-constraint-solver',
+          candidateTimeUtcMs: candidate.utcMs,
+          values: { tarabalaGood, chandrabalaGood, bhadraFree, panchakaFree, chandraHouse, siddhiYoga },
+        });
+        const score = 40 + evaluated.scoreDelta;
+        const reasons = evaluated.reasonsEn;
 
         const tithiNumber = p.tithi.number;
         const stateKey = [
@@ -95,12 +103,7 @@ export function solveMultiConstraintMuhurta(
           eligible: score >= 80,
           score: Math.min(100, score),
           reasons,
-          cautions: [
-            ...(!tarabalaGood ? ['Tarabala caution'] : []),
-            ...(!chandrabalaGood ? [`Chandrabala caution H${chandraHouse}`] : []),
-            ...(!bhadraFree ? ['Vishti (Bhadra) active'] : []),
-            ...(!panchakaFree ? ['Panchaka interval'] : []),
-          ],
+          cautions: evaluated.cautionsEn,
           stateKey,
         };
       },
