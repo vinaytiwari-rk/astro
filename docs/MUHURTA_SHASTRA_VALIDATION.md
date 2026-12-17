@@ -195,3 +195,79 @@ Its own word-number explanation yields tithis 11, 12, 10, 2, 6, 5, 3. It specifi
 Do not silently migrate existing users' saved purpose IDs or results. Add migration/compatibility behavior only after checking all UI, storage, analytics and test references. Do not apply 5.37's tithis/stars to 5.38 or vice versa. Both remain **Unverified** until the full printed edition, Sanskrit parsing, actual candidate-time Lagna/benefic placements, Uttarāyaṇa handling, reference cases and tests are complete.
 
 **Correction to earlier audit wording:** the previous section's statement that 5.37 is simply “Vidyarambha” should be read as “Akṣarārambha / lipigraha”; Vidyārambha has its own adjacent verse 5.38. The source-to-code discrepancy remains, but the two ritual purposes must be audited separately.
+
+
+## Second source-to-code pass — printed chapter scan and adjacent rites (17 Dec 2026)
+
+### Source hierarchy refinement
+
+A university-hosted scan of the complete *Muhurta Cintamani*, Saṃskāra Prakaraṇa, 5th chapter is now included as a higher-value collation witness:
+- https://www.csu-guruvayoor.edu.in/studymaterial/jyothisha/MUHURTACHINTAMANI-5TH%20CHAPTER_s1.pdf
+- PDF page 21 (zero-based page index 20; printed folio/page number is not clearly legible in the extracted scan), lines 182–200 in the accessible text extraction contain verses 5.37–5.40 and their Hindi explanatory prose.
+- The scan's publisher/edition metadata is not visible in the accessible page extraction. Therefore this is a scan witness, not yet a fully identified critical/printed edition. Record it as such; do not invent publisher, year or page number.
+
+A catalog record identifies a separate 2004 Hindi/Sanskrit edition edited by Chandika Prasad Awasthi, Tejkumar Book Depot, 242 pages. It is a useful candidate for edition-level collation, but it has not yet been checked line-by-line against the scan: https://www.ndl.iitkgp.ac.in/ch_document/e_bharatisampat/e_bharatisampat/njy3ndu3mtkymzgymdix
+
+### Akṣarārambha — 5.37 (status: Source-checked at scan/transcription level; not implementation-verified)
+
+The university scan's explanatory prose for 5.37 explicitly states:
+- fifth year of the child;
+- Uttarāyaṇa;
+- Aśvinī, Hasta, Puṣya, Śravaṇa, Svātī, Revatī, Punarvasu, Ārdrā, Citrā and Anurādhā;
+- tithis 11, 12, 10, 2, 6, 5, 3;
+- exclude movable Lagna; use another sign/Lagna with benefic influence/strength;
+- benefic weekday;
+- worship of Gaṇeśa, Viṣṇu, Sarasvatī and Lakṣmī before the child's letter practice.
+
+This resolves the laghu-star expansion for this scan's commentary: the full ten-star list is explicit. It also supports the earlier finding that the current `vidyarambha` array is not a valid 5.37 transcription. However, it does not authorize changing the combined code purpose until the 5.37/5.38 purpose split is safely designed and existing stored IDs are handled.
+
+### Vidyārambha — 5.38 (status: Source-checked at scan/transcription level; not implementation-verified)
+
+The same scan's explanatory prose gives the main star list:
+Mṛgaśira, Ārdrā, Punarvasu, Hasta, Citrā, Svātī, Śravaṇa, Dhaniṣṭhā, Śatabhiṣā, Aśvinī, Mūla, the three Pūrvā stars, Puṣya and Āśleṣā. It then explicitly records a variant/alternative view of some teachers: Uttarā-traya, Rohiṇī, Revatī and Anurādhā are also auspicious.
+
+It specifies weekdays Ravi, Guru, Budha and Śukra (Sunday, Thursday, Wednesday, Friday); tithis 6, 5, 3, 11, 12, 10 and 2; and benefics in Kendra and Trikoṇa. Unlike 5.37, the 5.38 commentary does not state the fifth-year condition or Uttarāyaṇa condition. These must not be copied from Akṣarārambha.
+
+**Variant handling:** VedicPupil's verse explanation interprets *gurudvaye* as Pushya and Ashlesha but itself flags the inference; Astro-Fusion's Hindi transcription/translation gives a different compressed reading; the university scan commentary explicitly gives Pushya and Ashlesha and separately marks the additional Uttara-traya/Rohini/Revati/Anuradha group as some teachers' view. The engine must store the main list and optional tradition-specific variant separately, with a selected tradition setting; it must not silently union every variant into one universal list.
+References:
+- https://www.csu-guruvayoor.edu.in/studymaterial/jyothisha/MUHURTACHINTAMANI-5TH%20CHAPTER_s1.pdf (page 21, 5.38)
+- https://vedicpupil.in/library/books/muhurta-chintamani/chapter-5/verse-38
+- https://learning.astro-fusion.com/en/books/muhurta-chintamani/chapter/5/verse/38
+
+### Jātakarma and Nāmakaraṇa — 5.11 (status: Source-checked at scan/commentary level; not implementation-verified)
+
+The scan commentary explains that both rites are performed on the 11th or 12th day after birth; avoid Rikta tithis and Parvan days; choose a benefic weekday; and use Mṛdu, Dhruva, Kṣipra or Cara nakṣatra classes.
+
+This clarifies the grouped Sanskrit phrase in 5.11, but also shows that the code's detailed enumerated favored/avoided arrays still need a separate mapping from each named category and tithi class to its members. Do not treat the current weekday and nakṣatra arrays as validated solely because the verse is cited.
+
+### Pumsavana — 5.10 cross-reference (status: Source-checked at scan/commentary level; not implementation-verified)
+
+The scan commentary resolves the immediate cross-reference more clearly than the verse alone: puṃsavana is performed in the third month counted from conception, using the muhurta described for Sīmantonnayana (5.8)—including its nakṣatra, weekday, tithi, Lagna and planetary conditions. The separate eighth-month passage is for Viṣṇu worship for fetal protection in Śravaṇa, Rohiṇī or Puṣya, with benefics associated with the Lagna and the eighth house clear.
+
+**Code discrepancy:** `PURPOSE_META.pumsavana` currently contains its own independent arrays (favored tithis [2,3,5,7,10,11,13], avoided [4,8,9,14,30], selected nakṣatras and weekdays) and a different descriptive Lagna condition. These are not visibly inherited from the 5.8 Sīmantonnayana rule set. The current implementation therefore does not demonstrate the 5.10 cross-reference and must remain Unverified. Do not copy the Sīmantonnayana arrays mechanically until every 5.8 clause is separately extracted and compared.
+
+### Upanayana — 5.39–5.40 (status: Source-checked at scan/commentary level; not implementation-verified)
+
+The scan commentary for 5.39 records historical age prescriptions by varṇa/community. These are historical textual context, not acceptable modern software eligibility criteria; AV Astro must not deny access or imply a child is ineligible based on caste/varna.
+
+The commentary for 5.40 gives:
+- nakṣatra classes: Kṣipra, Dhruva, Cara, Mṛdu, plus named exceptions Āśleṣā, Mūla, the three Pūrvā stars and Ārdrā;
+- weekdays: Sunday, Wednesday, Thursday, Friday and Monday;
+- tithis in Śukla pakṣa: 2, 3, 5, 11, 12, 10; in Kṛṣṇa pakṣa: 2, 3, 5;
+- perform before afternoon; the morning portion is especially praised.
+
+**Code comparison:** `PURPOSE_META.upanayana` currently has favored tithis [2,3,5,7,10,11,13], avoided tithis [4,6,8,9,14,15,30], and a broad nakṣatra list; it does not represent the distinct Śukla/Kṛṣṇa tithi sets or the morning-before-afternoon constraint. It also sets `avoidKharmas`, `avoidGuruShukraAst` and `preferUttarayana`, which are not established by 5.40 itself and need separate cited source rows before being hard exclusions. This is a confirmed incomplete/mismatched mapping, not a claim that no other text/tradition supports those rules.
+
+### Updated status ledger
+
+| Purpose | Evidence status | Main unresolved implementation/source work |
+|---|---|---|
+| Pumsavana | Source-checked (scan commentary) | Implement/cross-check 5.8 reference, third-month timing; separate 8th-month Viṣṇu-pūjā |
+| Jātakarma | Source-checked (scan commentary) | Map tithi classes, Parvan/Rikta, weekday and nakṣatra classes to code |
+| Nāmakaraṇa | Source-checked (grouped with 5.11 in scan) | Same shared passage, but ritual-specific applicability and code arrays need explicit mapping |
+| Akṣarārambha | Source-checked (scan commentary) | Separate purpose ID/profile; enforce year, Uttarāyaṇa and actual Lagna |
+| Vidyārambha | Source-checked (scan commentary) | Separate 5.38 profile; resolve star variants and enforce benefics in Kendra/Trikoṇa |
+| Upanayana | Source-checked (scan commentary) | Separate pakṣa tithis, weekday/nakṣatra categories and pre-afternoon window; no caste eligibility |
+| Marriage / Vadhu Praveśa | Unverified / partial source leads | Exact complete electional rules and edition/variant audit remain open |
+
+**No production rule arrays or calculation behavior were changed in this pass.** The purpose is to establish evidence and identify code mismatches before making potentially breaking changes. All listed purposes remain non-certified until candidate-time calculation, reference corpus and regression gates pass.
