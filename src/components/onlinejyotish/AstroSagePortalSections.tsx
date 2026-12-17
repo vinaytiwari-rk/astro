@@ -12,7 +12,6 @@ interface AstroSagePortalSectionsProps {
 
 export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = ({
   onNavigate,
-  hideNavStrip = false,
 }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
@@ -30,18 +29,6 @@ export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = (
     ].filter((f) => f.date >= todayIso);
     return list.slice(0, 8);
   }, [yearCtx.currentYear, yearCtx.nextYear]);
-
-  const navStrip = [
-    { label: isHi ? 'होम' : 'Home', onClick: () => onNavigate('home') },
-    { label: isHi ? 'मुफ्त कुंडली' : 'Free Kundli', onClick: () => onNavigate('vedic-horoscope') },
-    { label: isHi ? 'कुंडली मिलान' : 'Matching', onClick: () => onNavigate('marriage-matching') },
-    { label: isHi ? `राशिफल ${yrLabel}` : `Horoscope ${yrLabel}`, onClick: () => onNavigate('daily-rashifal') },
-    { label: isHi ? 'पंचांग' : 'Panchang', onClick: () => onNavigate('daily-panchanga') },
-    { label: isHi ? `त्यौहार ${nextYr}` : `Festivals ${nextYr}`, onClick: () => onNavigate('festivals') },
-    { label: isHi ? 'मुहूर्त' : 'Muhurat', onClick: () => onNavigate('muhurta', 'vivah') },
-    { label: isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra', onClick: () => onNavigate('astro-vastu') },
-    { label: isHi ? 'मेदिनी (विश्व)' : 'AV Medini', onClick: () => onNavigate('medini') },
-  ];
 
   const coreServices: Array<{
     label: string;
@@ -96,16 +83,6 @@ export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = (
 
   return (
     <div className="av-astrosage-portal">
-      {!hideNavStrip && (
-        <nav className="av-as-strip" aria-label="Drik Category Bar">
-          {navStrip.map((n) => (
-            <button key={n.label} type="button" className="av-as-strip-btn" onClick={n.onClick}>
-              {n.label}
-            </button>
-          ))}
-        </nav>
-      )}
-
       {/* 65% Services Grid + 35% Drik Almanac */}
       <div className="av-as-main-split">
         <section className="card av-as-directory">

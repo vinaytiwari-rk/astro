@@ -18,6 +18,7 @@ import {
   Printer,
   Search,
   Settings,
+  Share2,
   Shield,
   ShieldAlert,
   Sparkles,
@@ -27,6 +28,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { formatDateDmy } from '../../astro/time';
+import { shareAvAstroVibe } from '../../utils/shareApp';
 import { APP_BUILD_CODE, APP_VERSION } from '../../version';
 import { DecorativeGradientBadge, GRADIENT_TONES, type GradientTone } from '../icons/DecorativeGradientBadge';
 import type { BirthInput, CalcSettings, ChartStyle } from '../../astro/types';
@@ -95,6 +97,15 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
 }) => {
   const { lang, setLang } = useLanguage();
   const isHi = lang === 'hi';
+  const [shareFeedback, setShareFeedback] = useState<'idle' | 'copied'>('idle');
+
+  const handleShareApp = async () => {
+    const res = await shareAvAstroVibe(lang);
+    if (res === 'copied') {
+      setShareFeedback('copied');
+      window.setTimeout(() => setShareFeedback('idle'), 2600);
+    }
+  };
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     charts: true,
@@ -522,7 +533,15 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             <button
               type="button"
               className="av-mode-switch-btn is-to-world"
-              style={{ width: '100%', justifyContent: 'center', padding: '10px 14px', fontSize: '12.5px' }}
+              style={{
+                width: '100%',
+                justifyContent: 'center',
+                padding: '10px 14px',
+                fontSize: '12.5px',
+                background: 'linear-gradient(135deg, #2b1306 0%, #431d0b 55%, #5c2a12 100%)',
+                color: '#fef3c7',
+                borderColor: 'rgba(245, 158, 11, 0.45)',
+              }}
               onClick={() => {
                 onClose();
                 onNavigate('medini');
@@ -533,8 +552,22 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             </button>
             <button
               type="button"
-              className="oj-action-btn secondary"
-              style={{ width: '100%', justifyContent: 'center', padding: '8px 14px', fontSize: '12px', fontWeight: 600 }}
+              className="av-drawer-vastu-pill"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                borderRadius: '10px',
+                width: '100%',
+                justifyContent: 'center',
+                padding: '9px 14px',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                background: 'linear-gradient(135deg, #fff0f6 0%, #fce7f3 60%, #fbcfe8 100%)',
+                color: '#9d174d',
+                border: '1.5px solid #f472b6',
+                cursor: 'pointer',
+              }}
               onClick={() => {
                 onClose();
                 onNavigate('astro-vastu');
@@ -542,6 +575,31 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             >
               <Compass size={14} />
               <span>{isHi ? 'वास्तु शास्त्र (16-ज़ोन चक्र)' : 'Vastu Shastra (16-Zone Chakra)'}</span>
+            </button>
+            <button
+              type="button"
+              className="oj-action-btn secondary"
+              style={{
+                width: '100%',
+                justifyContent: 'center',
+                padding: '9px 14px',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)',
+                color: '#9a3412',
+                border: '1px solid #fdba74',
+                gap: '8px',
+              }}
+              onClick={() => void handleShareApp()}
+            >
+              <DecorativeGradientBadge tone="rose" size={24} radius={7}>
+                <Share2 size={13} />
+              </DecorativeGradientBadge>
+              <span>
+                {shareFeedback === 'copied'
+                  ? (isHi ? 'ऐप लिंक कॉपी हो गया!' : 'App Link Copied!')
+                  : (isHi ? 'ऐप साझा करें (Share App)' : 'Share AV Astro Vibe App')}
+              </span>
             </button>
             <button
               type="button"

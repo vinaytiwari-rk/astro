@@ -43,5 +43,6 @@ describe('App Updater & In-App Update Modal', () => {
     expect(html).toContain('New App Update Available');
     expect(html).toContain('v1.2.0');
     expect(html).toContain('Install Update');
+    expect(html).not.toContain('Open GitHub Release Page');
   });
 });

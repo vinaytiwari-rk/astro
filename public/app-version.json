@@ -1,15 +1,15 @@
 {
-  "version": "2.22.0",
-  "buildCode": 60,
+  "version": "2.23.0",
+  "buildCode": 61,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-17",
-  "title": "AV Astro Vibe v2.22.0",
+  "title": "AV Astro Vibe v2.23.0",
   "notes": [
+    "v2.23.0 Share App Option, Medini Dark Brown Header, Vastu Light Pink Theme, Zero-404 Verified Updater",
     "v2.22.0 Bright Light Mobile Theme (Zero Dark Bars), Glowing Gradient Menu Icons & Sacred Mandala Splash/Loader",
     "v2.21.0 16 Shodasha Sanskaras, All 8 Muhurat Spheres (43+ Timings) & Mobile Update",
-    "v2.20.0 From-Scratch Unified SaaS + AstroSage Shell, Vastu Studio & Full-Bleed Medini",
-    "Senior IA Rebuild: Zero-Duplicate AstroSage 3-Col + 65/35 Split + Single Unified App"
+    "v2.20.0 From-Scratch Unified SaaS + AstroSage Shell, Vastu Studio & Full-Bleed Medini"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.22.0/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.22.0"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.23.0/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.23.0"
 }

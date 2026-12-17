@@ -19,6 +19,7 @@ import {
   RotateCcw,
   Search,
   Settings,
+  Share2,
   Sparkles,
   Upload,
   User,
@@ -34,6 +35,7 @@ import { WORKSHEET_TABS, type WorksheetId } from '../workstation/workstationType
 import { ParasharaClassicalTextsModal } from '../workstation/ParasharaClassicalTextsModal';
 import { NativeFullDetailsSheet } from '../workstation/NativeFullDetailsSheet';
 import { triggerAppPrint } from '../../utils/printHelper';
+import { shareAvAstroVibe } from '../../utils/shareApp';
 
 const AYANAMSA_LABELS: Array<{ id: AyanamsaId; label: string }> = [
   { id: 'lahiri', label: 'Lahiri (Chitra)' },
@@ -105,6 +107,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [classicalModalOpen, setClassicalModalOpen] = useState(false);
   const [nativeSheetOpen, setNativeSheetOpen] = useState(false);
+  const [shareDone, setShareDone] = useState(false);
   const [classicalModalTab, setClassicalModalTab] = useState<
     'bphs' | 'saravali' | 'horasara' | 'gargahora' | 'yogas' | 'significations'
   >('yogas');
@@ -344,6 +347,23 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             >
               <Printer size={13} />
               <span>{isHi ? 'PDF' : 'PDF Report'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="av-utility-btn"
+              onClick={() => {
+                void shareAvAstroVibe(lang).then((r) => {
+                  if (r === 'copied') {
+                    setShareDone(true);
+                    window.setTimeout(() => setShareDone(false), 2400);
+                  }
+                });
+              }}
+              title={isHi ? 'AV Astro Vibe साझा करें' : 'Share AV Astro Vibe App'}
+            >
+              <Share2 size={13} />
+              <span>{shareDone ? (isHi ? 'कॉपी!' : 'Copied!') : (isHi ? 'शेयर' : 'Share')}</span>
             </button>
 
             <select

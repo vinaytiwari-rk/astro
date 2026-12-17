@@ -76,6 +76,44 @@ export function getInstalledAppInfo(): InstalledAppInfo {
 const GITHUB_RAW_MANIFEST_URL =
   'https://raw.githubusercontent.com/vinaytiwari-rk/astro/main/public/app-version.json';
 
+const GITHUB_RELEASES_TAG_API =
+  'https://api.github.com/repos/vinaytiwari-rk/astro/releases/tags';
+
+interface GitHubReleaseAsset {
+  name?: string;
+  size?: number;
+  browser_download_url?: string;
+}
+
+interface GitHubReleasePayload {
+  tag_name?: string;
+  assets?: GitHubReleaseAsset[];
+}
+
+async function resolveVerifiedApkUrl(version: string, manifestApkUrl?: string): Promise<string | null> {
+  if (!manifestApkUrl) return null;
+  if (!manifestApkUrl.includes('github.com/vinaytiwari-rk/astro/releases/download/')) {
+    return manifestApkUrl;
+  }
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(`${GITHUB_RELEASES_TAG_API}/v${version}`, {
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const rel = (await res.json()) as GitHubReleasePayload;
+    const apk = rel.assets?.find(
+      (a) => a.name && a.name.toLowerCase().endsWith('.apk') && (a.size ?? 0) > 1000 && a.browser_download_url
+    );
+    return apk?.browser_download_url ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
   const installed = getInstalledAppInfo();
   const checkedAt = Date.now();
@@ -100,10 +138,21 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
       if (!res.ok) continue;
       const json = (await res.json()) as RemoteAppManifest;
       if (json && typeof json.buildCode === 'number') {
-        const hasUpdate = json.buildCode > installed.buildCode;
+        let hasUpdate = json.buildCode > installed.buildCode;
+        let verifiedRemote: RemoteAppManifest = { ...json };
+        delete verifiedRemote.releasePageUrl;
+        if (hasUpdate && installed.isNativeAndroid) {
+          const verifiedApk = await resolveVerifiedApkUrl(json.version, json.apkUrl);
+          if (!verifiedApk) {
+            // Do not advertise an APK download until the built APK asset is live on the release endpoint
+            hasUpdate = false;
+          } else {
+            verifiedRemote.apkUrl = verifiedApk;
+          }
+        }
         return {
           installed,
-          remote: json,
+          remote: verifiedRemote,
           hasUpdate,
           checkedAt,
         };

@@ -13,6 +13,7 @@ import {
   Layers,
   MapPin,
   Plus,
+  Share2,
   Sparkles,
   Sun,
   User,
@@ -32,6 +33,8 @@ import { trPlanet, trSign, trTerm } from '../../i18n/translations';
 import { DateDmyInput } from '../DateDmyInput';
 import { InlineCityAutocomplete } from '../InlineCityAutocomplete';
 import { CartoonAstroIcon } from '../icons/CartoonAstroIcons';
+import { DecorativeGradientBadge } from '../icons/DecorativeGradientBadge';
+import { shareAvAstroVibe } from '../../utils/shareApp';
 import { AstroSagePortalSections } from '../onlinejyotish/AstroSagePortalSections';
 
 interface MobileAppHomeProps {
@@ -80,6 +83,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
   const mh = t.mobileHome;
 
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
   const [quickForm, setQuickForm] = useState<BirthInput>(() => ({
     ...activeInput,
     id: `kundli-${Date.now()}`,
@@ -275,16 +279,16 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       view: 'astro-vastu',
       label: isHi ? 'वास्तु शास्त्र' : 'Vastu Shastra',
       icon: <CartoonAstroIcon name="vastu" size={38} />,
-      gradient: 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 55%, #6ee7b7 100%)',
-      glow: 'rgba(16, 185, 129, 0.34)',
+      gradient: 'linear-gradient(135deg, #fff1f5 0%, #fce7f3 55%, #fbcfe8 100%)',
+      glow: 'rgba(236, 72, 153, 0.34)',
     },
     {
       id: 'medini',
       view: 'medini',
       label: isHi ? 'एवी मेदिनी' : 'AV Medini',
       icon: <CartoonAstroIcon name="medini" size={38} />,
-      gradient: 'linear-gradient(135deg, #ccfbf1 0%, #99f6e4 55%, #5eead4 100%)',
-      glow: 'rgba(13, 148, 136, 0.34)',
+      gradient: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 55%, #d97706 100%)',
+      glow: 'rgba(146, 64, 14, 0.36)',
     },
     {
       id: 'workstation',
@@ -325,6 +329,18 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       icon: <CartoonAstroIcon name="calendars" size={38} />,
       gradient: 'linear-gradient(135deg, #fef3c7 0%, #fed7aa 55%, #fca5a5 100%)',
       glow: 'rgba(220, 38, 38, 0.28)',
+    },
+    {
+      id: 'share-app',
+      view: 'share-app',
+      label: shareCopied ? (isHi ? 'लिंक कॉपी!' : 'Copied!') : (isHi ? 'ऐप साझा करें' : 'Share App'),
+      icon: (
+        <DecorativeGradientBadge tone="rose" size={36} radius={11}>
+          <Share2 size={18} />
+        </DecorativeGradientBadge>
+      ),
+      gradient: 'linear-gradient(135deg, #fff1f2 0%, #ffe4e6 55%, #fecdd3 100%)',
+      glow: 'rgba(225, 29, 72, 0.32)',
     },
   ];
 
@@ -429,6 +445,13 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
               onClick={() => {
                 if (tool.view === 'booklet') {
                   onOpenBooklet();
+                } else if (tool.view === 'share-app') {
+                  void shareAvAstroVibe(lang).then((r) => {
+                    if (r === 'copied') {
+                      setShareCopied(true);
+                      window.setTimeout(() => setShareCopied(false), 2600);
+                    }
+                  });
                 } else {
                   onNavigate(tool.view, tool.sub);
                 }

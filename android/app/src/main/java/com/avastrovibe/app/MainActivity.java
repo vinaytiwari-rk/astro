@@ -216,7 +216,10 @@ public class MainActivity extends BridgeActivity {
 
                     if (conn == null || conn.getResponseCode() < 200 || conn.getResponseCode() >= 300) {
                         int errCode = conn != null ? conn.getResponseCode() : 0;
-                        dispatchProgressEvent("error", 0, "Update file unavailable (HTTP " + errCode + ")");
+                        String msg = errCode == 404
+                            ? "Update package is still being prepared. Please retry in a moment."
+                            : "Could not download update right now (code " + errCode + ").";
+                        dispatchProgressEvent("error", 0, msg);
                         return;
                     }
 
