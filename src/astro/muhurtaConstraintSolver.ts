@@ -51,7 +51,7 @@ export function solveMultiConstraintMuhurta(
       settings: chart.settings,
       sampleStepMinutes: 30,
       boundaryPrecisionMinutes: 1,
-      evaluate: (candidate) => {
+      evaluate: (candidate, candidateTimeUtcMs) => {
         const p = candidate.panchang;
         const moon = candidate.planets.find((planet) => planet.id === 'Moon');
         if (!moon) {
@@ -87,7 +87,7 @@ export function solveMultiConstraintMuhurta(
         ];
         const evaluated = evaluateMuhurtaRules(rules, {
           purpose: 'personal-constraint-solver',
-          candidateTimeUtcMs: candidate.utcMs,
+          candidateTimeUtcMs,
           values: { tarabalaGood, chandrabalaGood, bhadraFree, panchakaFree, chandraHouse, siddhiYoga },
         });
         const score = 40 + evaluated.scoreDelta;
