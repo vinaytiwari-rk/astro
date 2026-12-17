@@ -130,6 +130,13 @@ describe('Muhurat & Shodasha Sanskara Comprehensive Engine (43 Purposes)', () =>
     expect(amavasyaDay).toBeDefined();
     expect(amavasyaDay!.cautionsEn.some((c) => /avoided tithi|amavasya/i.test(c))).toBe(true);
     expect(amavasyaDay!.strengthsEn.some((s) => /amavasya/i.test(s))).toBe(false);
+    expect(amavasyaDay!.verdict).toBe('Avoid');
+    expect(amavasyaDay!.windows).toHaveLength(0);
+    expect(plow.bestDates.some((d) => d.date === amavasyaDay!.date)).toBe(false);
+    // The finder must not fabricate a fixed 08:30–10:00 Choghadiya interval.
+    expect(plow.allResults.every((d) =>
+      !d.windows.some((w) => w.startTime === '08:30' && w.endTime === '10:00')
+    )).toBe(true);
   });
 
   it('computes sunrise-anchored Jain Pachchakkhan, Panchaka Rahita, and Shubha Horai reports', () => {
