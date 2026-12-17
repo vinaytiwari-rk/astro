@@ -3,6 +3,7 @@ import { scanLocalDayCandidateWindows } from '../muhurtaCandidateEngine';
 
 describe('canonical sunrise-anchored Muhurta candidate scanner', () => {
   it('scans the actual local daylight interval and refines predicate boundaries', () => {
+    let reportSunrise = 0;
     const report = scanLocalDayCandidateWindows({
       dateIso: '2027-01-15',
       latitude: 28.6139,
@@ -11,6 +12,7 @@ describe('canonical sunrise-anchored Muhurta candidate scanner', () => {
       sampleStepMinutes: 15,
       boundaryPrecisionMinutes: 1,
       evaluate: (_chart, utcMs) => {
+        if (reportSunrise === 0) reportSunrise = utcMs;
         const elapsed = utcMs - reportSunrise;
         const eligible = elapsed >= 90 * 60_000 && elapsed < 150 * 60_000;
         return {
@@ -22,7 +24,6 @@ describe('canonical sunrise-anchored Muhurta candidate scanner', () => {
         };
       },
     });
-    const reportSunrise = report.sunriseUtcMs;
     expect(report.sunriseLocal).toMatch(/^\d{2}:\d{2}$/);
     expect(report.sunsetLocal).toMatch(/^\d{2}:\d{2}$/);
     expect(report.windows).toHaveLength(1);
@@ -32,6 +33,7 @@ describe('canonical sunrise-anchored Muhurta candidate scanner', () => {
   });
 
   it('splits contiguous eligible time when the evaluated rule state changes', () => {
+    let reportSunrise = 0;
     const report = scanLocalDayCandidateWindows({
       dateIso: '2027-01-15',
       latitude: 28.6139,
@@ -39,13 +41,13 @@ describe('canonical sunrise-anchored Muhurta candidate scanner', () => {
       timezone: 'Asia/Kolkata',
       sampleStepMinutes: 15,
       evaluate: (_chart, utcMs) => {
+        if (reportSunrise === 0) reportSunrise = utcMs;
         const elapsed = utcMs - reportSunrise;
         const eligible = elapsed >= 30 * 60_000 && elapsed < 180 * 60_000;
         const stateKey = elapsed < 105 * 60_000 ? 'state-a' : 'state-b';
         return { eligible, score: 75, reasons: [stateKey], cautions: [], stateKey };
       },
     });
-    const reportSunrise = report.sunriseUtcMs;
     expect(report.windows).toHaveLength(2);
     expect(report.windows[0].endUtcMs).toBeLessThanOrEqual(report.windows[1].startUtcMs);
     expect(report.windows[0].reasons).toContain('state-a');
