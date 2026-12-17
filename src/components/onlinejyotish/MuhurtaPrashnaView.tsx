@@ -914,8 +914,8 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                 </h2>
                 <span className="av-drik-badge is-shubh">
                   {isHi
-                    ? `जन्म पक्षी: ${BIRD_META[panchaPakshiReport?.birthBird].hi}`
-                    : `Birth Bird: ${panchaPakshiReport?.birthBird} (${panchaPakshiReport?.birthPaksha} Paksha)`}
+                    ? `जन्म पक्षी: ${panchaPakshiReport?.birthBird ? BIRD_META[panchaPakshiReport.birthBird].hi : '—'}`
+                    : `Birth Bird: ${panchaPakshiReport?.birthBird ?? '—'} (${panchaPakshiReport?.birthPaksha ?? '—'} Paksha)`}
                 </span>
               </div>
 
