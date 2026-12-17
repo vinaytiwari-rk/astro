@@ -148,17 +148,24 @@ export function scanLocalDayCandidateWindows(input: MuhurtaDayScanInput): Muhurt
   let runCautions = new Set<string>();
   let rejectedIntervals = 0;
 
-  const closeBoundary = (left: Sample, right: Sample, targetEligible: boolean): Sample => {
+  const closeBoundary = (left: Sample, right: Sample): Sample => {
     let lo = left.utcMs;
     let hi = right.utcMs;
+    const targetEligible = right.result.eligible;
+    const targetStateKey = right.result.stateKey;
     const precisionMs = precisionMinutes * 60_000;
     while (hi - lo > precisionMs) {
       const mid = Math.floor((lo + hi) / 2);
       const current = sample(mid);
-      if (current.result.eligible === targetEligible && current.result.stateKey === (targetEligible ? right.result.stateKey : left.result.stateKey)) hi = mid;
+      const matchesRightState =
+        current.result.eligible === targetEligible &&
+        current.result.stateKey === targetStateKey;
+      if (matchesRightState) hi = mid;
       else lo = mid;
     }
-    return sample(targetEligible ? hi : lo);
+    // Return the first sampled instant on the right-hand state. This handles
+    // eligible->ineligible, ineligible->eligible and eligible state A->B.
+    return sample(hi);
   };
 
   const flush = (endSample: Sample) => {
@@ -195,16 +202,10 @@ export function scanLocalDayCandidateWindows(input: MuhurtaDayScanInput): Muhurt
     const sameState = current.result.eligible === previous.result.eligible &&
       current.result.stateKey === previous.result.stateKey;
     if (!sameState) {
-      if (previous.result.eligible) {
-        const boundary = closeBoundary(previous, current, false);
-        flush(boundary);
-      } else {
-        rejectedIntervals++;
-      }
+      const boundary = closeBoundary(previous, current);
+      if (previous.result.eligible) flush(boundary);
+      else rejectedIntervals++;
       if (current.result.eligible) {
-        const boundary = previous.result.eligible
-          ? closeBoundary(previous, current, true)
-          : closeBoundary(previous, current, true);
         runStart = boundary; runLast = current;
         runScore = current.result.score; runCount = 1;
         runReasons = new Set(current.result.reasons);
