@@ -212,15 +212,17 @@ describe('Muhurat & Shodasha Sanskara Comprehensive Engine (43 Purposes)', () =>
     const batch = findAuspiciousMuhurtaCandidatesBatch({
       ...DELHI_LOC,
       startDate: '2027-01-15',
-      daysToScan: 1,
+      daysToScan: 2,
       purposes,
     });
     expect(Object.keys(batch).sort()).toEqual([...purposes].sort());
     for (const purpose of purposes) {
       expect(batch[purpose].purpose).toBe(purpose);
-      expect(batch[purpose].scannedDays).toBe(1);
+      expect(batch[purpose].scannedDays).toBe(2);
       expect(batch[purpose].days['2027-01-15']).toBeDefined();
+      expect(batch[purpose].days['2027-01-16']).toBeDefined();
       expect(batch[purpose].days['2027-01-15'].sampleStepMinutes).toBe(30);
+      expect(batch[purpose].days['2027-01-16'].sampleStepMinutes).toBe(30);
     }
   });
 
