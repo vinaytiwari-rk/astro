@@ -140,7 +140,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
   }, [initialPurpose]);
 
   const [startDate, setStartDate] = useState(() => getLocalTodayIso(chart.input.timezone));
-  const [daysCount, setDaysCount] = useState(30);
+  const [daysCount, setDaysCount] = useState(15);
   // Keep initial SSR render idle/fast, then auto-scan immediately on client mount so Muhurat dates show right away.
   const [searchRequested, setSearchRequested] = useState(false);
   const [rulesExpanded, setRulesExpanded] = useState(false);
@@ -185,20 +185,40 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
 
   const natalMoon = useMemo(() => chart.planets.find((p) => p.id === 'Moon'), [chart]);
 
-  const muhurtaReport = useMemo(() => {
-    if (!isElectional || !searchRequested) return null;
-    return findAuspiciousMuhurtas({
-      purpose: activePurpose,
-      startDate,
-      daysToScan: daysCount,
-      latitude: chart.input.latitude,
-      longitude: chart.input.longitude,
-      timezone: chart.input.timezone,
-      ...(muhurtaMode === 'personal' ? {
-        natalMoonNakshatraIndex: natalMoon?.nakshatraIndex,
-        natalMoonSignIndex: natalMoon?.signIndex,
-      } : {}),
-    });
+  const [muhurtaReport, setMuhurtaReport] = useState<ReturnType<typeof findAuspiciousMuhurtas> | null>(null);
+  const [isScanningMuhurta, setIsScanningMuhurta] = useState(false);
+
+  useEffect(() => {
+    if (!isElectional || !searchRequested) {
+      setMuhurtaReport(null);
+      setIsScanningMuhurta(false);
+      return;
+    }
+    let cancelled = false;
+    setIsScanningMuhurta(true);
+    const timer = setTimeout(() => {
+      try {
+        const nextReport = findAuspiciousMuhurtas({
+          purpose: activePurpose,
+          startDate,
+          daysToScan: daysCount,
+          latitude: chart.input.latitude,
+          longitude: chart.input.longitude,
+          timezone: chart.input.timezone,
+          ...(muhurtaMode === 'personal' ? {
+            natalMoonNakshatraIndex: natalMoon?.nakshatraIndex,
+            natalMoonSignIndex: natalMoon?.signIndex,
+          } : {}),
+        });
+        if (!cancelled) setMuhurtaReport(nextReport);
+      } finally {
+        if (!cancelled) setIsScanningMuhurta(false);
+      }
+    }, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [isElectional, searchRequested, activePurpose, startDate, daysCount, chart.input, natalMoon, muhurtaMode]);
 
   const choghadiyaReport = useMemo(
@@ -372,6 +392,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                     value={daysCount}
                     onChange={(e) => setDaysCount(Number(e.target.value))}
                   >
+                    <option value={15}>{isHi ? '15 दिन' : '15 Days'}</option>
                     <option value={30}>{isHi ? '30 दिन' : '30 Days'}</option>
                     <option value={45}>{isHi ? '45 दिन' : '45 Days'}</option>
                     <option value={60}>{isHi ? '60 दिन' : '60 Days'}</option>
@@ -515,6 +536,12 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                   </>
                 )}
               </div>
+
+              {isScanningMuhurta && (
+                <div className="av-drik-rule-banner" style={{ textAlign: 'center', fontWeight: 700, color: '#92400E' }}>
+                  {isHi ? 'पंचांग, राहुकाल, यमगण्ड, दुर्मूहूर्त व लग्न शुद्धि की गणना हो रही है...' : 'Scanning Panchang, Rahu Kalam, Durmuhurta & Lagna Shuddhi...'}
+                </div>
+              )}
 
               <div className="av-drik-results-grid">
                 {muhurtaReport?.bestDates.map((w, idx) => (

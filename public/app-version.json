@@ -1,15 +1,15 @@
 {
-  "version": "2.24.10",
-  "buildCode": 72,
+  "version": "2.24.11",
+  "buildCode": 73,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-18",
-  "title": "AV Astro Vibe v2.24.10",
+  "title": "AV Astro Vibe v2.24.11",
   "notes": [
+    "Fix browser hang/crash by skipping Avoid days in 24h Muhurta scan, bounding cache, and computing Muhurta asynchronously",
     "Muhurat Shastra 24h Day+Night Lagna/Rahu/Yamaganda/Gulika/Durmuhurta filtering & clean UI",
     "Shorten Abhijit label (remove separate daily window text) in Muhurat cards",
-    "Auto-display Muhurat results immediately and redesign Muhurat hub into a compact low-scroll pill rail and unified control bar",
-    "Muhurta Finder: show purpose-specific auspicious time windows; recommended dates must have a valid interval."
+    "Auto-display Muhurat results immediately and redesign Muhurat hub into a compact low-scroll pill rail and unified control bar"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.10/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.10"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.11/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.11"
 }

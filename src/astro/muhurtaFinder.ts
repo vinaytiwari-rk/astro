@@ -1287,7 +1287,7 @@ export function findAuspiciousMuhurtaCandidatesBatch(
       city: 'Muhurta Location',
       settings: DEFAULT_SETTINGS,
       sampleStepMinutes: 30,
-      boundaryPrecisionMinutes: 1,
+      boundaryPrecisionMinutes: 2,
       includeNight: true,
       purposes: purposes.map((purpose) => ({
         id: purpose,
@@ -1533,30 +1533,32 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
       return end > start ? [start, end] : null;
     };
     const windows: AuspiciousWindow[] = [];
-    const candidateScan = scanLocalDayCandidateWindows({
-      dateIso: dateStr,
-      latitude: query.latitude,
-      longitude: query.longitude,
-      timezone: query.timezone,
-      city: 'Muhurta Location',
-      settings: tempChart.settings,
-      sampleStepMinutes: 30,
-      boundaryPrecisionMinutes: 1,
-      includeNight: true,
-      evaluate: (candidate, candidateTimeUtcMs) => evaluatePurposeCandidate(candidate, query, meta, candidateTimeUtcMs),
-    });
-
-    for (const window of candidateScan.windows) {
-      const lagnaSign = window.midpointChart.ascendant.signName;
-      const isNightWindow = window.startUtcMs >= candidateScan.sunsetUtcMs || window.startUtcMs < candidateScan.sunriseUtcMs;
-      windows.push({
-        startTime: window.startTimeLocal,
-        endTime: window.endTimeLocal,
-        muhurtaType: `${lagnaSign} Lagna${isNightWindow ? ' (Night)' : ''}`,
-        quality: window.score >= 80 ? 'Excellent' : window.score >= 65 ? 'Good' : 'Fair',
-        lagna: lagnaSign,
-        isNight: isNightWindow,
+    if (verdict !== 'Avoid' && score >= 65) {
+      const candidateScan = scanLocalDayCandidateWindows({
+        dateIso: dateStr,
+        latitude: query.latitude,
+        longitude: query.longitude,
+        timezone: query.timezone,
+        city: 'Muhurta Location',
+        settings: tempChart.settings,
+        sampleStepMinutes: 30,
+        boundaryPrecisionMinutes: 2,
+        includeNight: true,
+        evaluate: (candidate, candidateTimeUtcMs) => evaluatePurposeCandidate(candidate, query, meta, candidateTimeUtcMs),
       });
+
+      for (const window of candidateScan.windows) {
+        const lagnaSign = window.midpointChart.ascendant.signName;
+        const isNightWindow = window.startUtcMs >= candidateScan.sunsetUtcMs || window.startUtcMs < candidateScan.sunriseUtcMs;
+        windows.push({
+          startTime: window.startTimeLocal,
+          endTime: window.endTimeLocal,
+          muhurtaType: `${lagnaSign} Lagna${isNightWindow ? ' (Night)' : ''}`,
+          quality: window.score >= 80 ? 'Excellent' : window.score >= 65 ? 'Good' : 'Fair',
+          lagna: lagnaSign,
+          isNight: isNightWindow,
+        });
+      }
     }
 
     results.push({
