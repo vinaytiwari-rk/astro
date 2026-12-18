@@ -100,6 +100,7 @@ describe('Muhurat & Shodasha Sanskara Comprehensive Engine (43 Purposes)', () =>
       expect(report.purpose).toBe(purpose);
       expect(report.allResults.length).toBe(10);
       expect(report.bestDates.length).toBeGreaterThan(0);
+      expect(report.bestDates.every((day) => day.windows.length > 0)).toBe(true);
       expect(report.ruleSummary.rulingPlanetsEn.length).toBeGreaterThan(5);
       expect(report.ruleSummary.rulingPlanetsHi.length).toBeGreaterThan(5);
       expect(report.ruleSummary.favLagnasEn.length).toBeGreaterThan(5);
