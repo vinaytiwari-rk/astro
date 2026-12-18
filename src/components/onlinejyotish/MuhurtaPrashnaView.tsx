@@ -73,12 +73,18 @@ const MUHURAT_CARDS: Array<{
   { id: 'all_spheres', group: 'ceremonial', titleEn: '16 Sanskaras & All 8 Spheres', titleHi: '१६ संस्कार व सभी मुहूर्त', subEn: 'Politics · Cinema · Tech · Agri · Health', subHi: 'राजनीति · सिनेमा · व्यापार · कृषि · स्वास्थ्य', icon: 'election_badge' },
 ];
 
-function mergeContiguousWindows<T extends { startTime: string; endTime: string; quality: string }>(windows: T[]): T[] {
+function mergeContiguousWindows<T extends { startTime: string; endTime: string; quality: string; lagna?: string; isNight?: boolean }>(windows: T[]): T[] {
   if (windows.length <= 1) return windows;
   const merged: T[] = [];
   for (const w of windows) {
     const prev = merged[merged.length - 1];
-    if (prev && prev.endTime === w.startTime && prev.quality === w.quality) {
+    if (
+      prev &&
+      prev.endTime === w.startTime &&
+      prev.quality === w.quality &&
+      (prev.lagna ?? '') === (w.lagna ?? '') &&
+      Boolean(prev.isNight) === Boolean(w.isNight)
+    ) {
       merged[merged.length - 1] = { ...prev, endTime: w.endTime };
     } else {
       merged.push({ ...w });
@@ -518,9 +524,6 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                   >
                     <div className="av-drik-slot-top">
                       <strong>{formatDateDmy(w.date)} · {w.dayOfWeek}</strong>
-                      <span className={`av-drik-badge ${w.verdict === 'Highly Auspicious' ? 'is-shubh' : 'is-madhyam'}`}>
-                        {isHi ? w.verdictHi : w.verdict} ({w.score}%)
-                      </span>
                     </div>
                     <div className="av-drik-slot-meta">
                       {isHi ? 'तिथि:' : 'Tithi:'} <strong>{w.tithiName}</strong> ({w.tithiPaksha}) ·{' '}
@@ -545,7 +548,9 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                         <div className="av-drik-purpose-windows">
                           {shown.map((window, windowIndex) => (
                             <span key={windowIndex} className="av-drik-window-pill mono">
-                              {window.startTime} – {window.endTime} · {isHi ? 'शुभ' : window.quality}
+                              {window.startTime} – {window.endTime}
+                              {window.lagna ? ` · ${window.lagna}${isHi ? ' लग्न' : ' Lagna'}` : ''}
+                              {window.isNight ? (isHi ? ' (रात्रि)' : ' (Night)') : ''}
                             </span>
                           ))}
                           {merged.length > 4 && (

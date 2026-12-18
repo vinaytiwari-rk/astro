@@ -58,6 +58,7 @@ export interface MuhurtaDayScanInput {
   settings?: CalcSettings;
   sampleStepMinutes?: number;
   boundaryPrecisionMinutes?: number;
+  includeNight?: boolean;
   evaluate: (chart: ChartData, utcMs: number) => MuhurtaCandidateEvaluation;
 }
 
@@ -182,8 +183,13 @@ export function scanLocalDayCandidateWindows(input: MuhurtaDayScanInput): Muhurt
     return value;
   };
 
+  const nextSun = input.includeNight
+    ? computeSunriseSunsetForLocalDay(localNoonUtcMs + 86_400_000, offsetMinutes, input.latitude, input.longitude)
+    : null;
   const start = sun.sunriseMs;
-  const end = sun.sunsetMs;
+  const end = input.includeNight
+    ? (nextSun?.sunriseMs && nextSun.sunriseMs > sun.sunriseMs ? nextSun.sunriseMs : sun.sunriseMs + 86_400_000)
+    : sun.sunsetMs;
   const samples: Sample[] = [];
   for (let t = start; t < end; t += stepMinutes * 60_000) samples.push(sample(t));
   samples.push(sample(end));
@@ -274,9 +280,9 @@ export function scanLocalDayCandidateWindows(input: MuhurtaDayScanInput): Muhurt
 
   return {
     dateIso: input.dateIso,
-    sunriseUtcMs: start, sunsetUtcMs: end,
+    sunriseUtcMs: start, sunsetUtcMs: sun.sunsetMs,
     sunriseLocal: localClockAt(start, offsetMinutes),
-    sunsetLocal: localClockAt(end, offsetMinutes),
+    sunsetLocal: localClockAt(sun.sunsetMs, offsetMinutes),
     windows,
     rejectedIntervals,
     sampleStepMinutes: stepMinutes,
@@ -331,8 +337,14 @@ export function scanLocalDayCandidateWindowsBatch(
     return Object.fromEntries(purposes.map((purpose) => [purpose.id, unavailable()]));
   }
 
+  const sunsetMs = sun.sunsetMs;
+  const nextSun = input.includeNight
+    ? computeSunriseSunsetForLocalDay(localNoonUtcMs + 86_400_000, offsetMinutes, input.latitude, input.longitude)
+    : null;
   const start = sun.sunriseMs;
-  const end = sun.sunsetMs;
+  const end = input.includeNight
+    ? (nextSun?.sunriseMs && nextSun.sunriseMs > sun.sunriseMs ? nextSun.sunriseMs : sun.sunriseMs + 86_400_000)
+    : sunsetMs;
   const chartTimeline = new Map<number, ChartData>();
   const evaluationTimeline = new Map<string, MuhurtaCandidateEvaluation>();
   const chartAtTime = (utcMs: number): ChartData => {
@@ -434,8 +446,8 @@ export function scanLocalDayCandidateWindowsBatch(
     if (previous.result.eligible) flush(previous);
 
     reports[purpose.id] = {
-      dateIso: input.dateIso, sunriseUtcMs: start, sunsetUtcMs: end,
-      sunriseLocal: localClockAt(start, offsetMinutes), sunsetLocal: localClockAt(end, offsetMinutes),
+      dateIso: input.dateIso, sunriseUtcMs: start, sunsetUtcMs: sunsetMs,
+      sunriseLocal: localClockAt(start, offsetMinutes), sunsetLocal: localClockAt(sunsetMs, offsetMinutes),
       windows, rejectedIntervals, sampleStepMinutes: stepMinutes,
       boundaryPrecisionMinutes: precisionMinutes,
     };
