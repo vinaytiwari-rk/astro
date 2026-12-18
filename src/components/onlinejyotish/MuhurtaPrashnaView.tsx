@@ -491,9 +491,27 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                       {isHi ? 'तिथि:' : 'Tithi:'} <strong>{w.tithiName}</strong> ({w.tithiPaksha}) ·{' '}
                       {isHi ? 'नक्षत्र:' : 'Nakshatra:'} <strong>{w.nakshatraName}</strong> · {w.yogaName}
                     </div>
+                    <div className="av-drik-slot-meta">
+                      <strong>{isHi ? 'वास्तविक शुभ समय:' : 'Purpose-specific auspicious timing:'}</strong>
+                    </div>
+                    {w.windows.length > 0 ? (
+                      <div className="av-drik-slot-times mono av-drik-purpose-windows">
+                        {w.windows.map((window, windowIndex) => (
+                          <span key={windowIndex}>
+                            {window.startTime} – {window.endTime} · {isHi ? 'शुभ अवधि' : window.quality}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="av-drik-slot-caution">
+                        {isHi
+                          ? 'इस तारीख पर चुने गए कार्य के लिए कोई मान्य शुभ समय-अवधि नहीं मिली।'
+                          : 'No valid auspicious time interval was found for this purpose on this date.'}
+                      </p>
+                    )}
                     <div className="av-drik-slot-times mono">
-                      <span>Abhijit: {w.abhijitMuhurta || '—'}</span>
-                      <span>Rahu: {w.rahuKalam || '—'}</span>
+                      <span>{isHi ? 'अभिजित (अलग दैनिक अवधि):' : 'Abhijit (separate daily window):'} {w.abhijitMuhurta || '—'}</span>
+                      <span>{isHi ? 'राहुकाल (वर्जित):' : 'Rahu Kalam (avoid):'} {w.rahuKalam || '—'}</span>
                     </div>
                     <p className="av-drik-slot-desc">
                       {isHi && w.strengthsHi ? w.strengthsHi.join(' · ') : w.strengthsEn.join(' · ')}
