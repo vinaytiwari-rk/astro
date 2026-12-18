@@ -568,7 +568,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                       );
                     })()}
                     <div className="av-drik-slot-times mono">
-                      <span>{isHi ? 'अभिजित (अलग दैनिक अवधि):' : 'Abhijit (separate daily window):'} {w.abhijitMuhurta || '—'}</span>
+                      <span>{isHi ? 'अभिजित:' : 'Abhijit:'} {w.abhijitMuhurta || '—'}</span>
                       <span>{isHi ? 'राहुकाल (वर्जित):' : 'Rahu Kalam (avoid):'} {w.rahuKalam || '—'}</span>
                     </div>
                     <p className="av-drik-slot-desc">
