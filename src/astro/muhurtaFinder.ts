@@ -1301,18 +1301,13 @@ export function findAuspiciousMuhurtaCandidatesBatch(
   return reports;
 }
 
-export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
-  const meta = PURPOSE_META[query.purpose] || PURPOSE_META.business;
-  const daysToScan = Math.min(90, Math.max(7, query.daysToScan ?? 30));
-  const startD = new Date(query.startDate);
-
-  const results: MuhurtaDayResult[] = [];
-
-  for (let i = 0; i < daysToScan; i++) {
-    const curD = new Date(startD.getTime() + i * 86_400_000);
-    const dateStr = curD.toISOString().slice(0, 10);
-    const dayOfWeekIdx = curD.getUTCDay();
-    const dayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dayOfWeekIdx];
+function evaluateMuhurtaSingleDay(
+  dateStr: string,
+  dayOfWeekIdx: number,
+  dayName: string,
+  query: MuhurtaQuery,
+  meta: PurposeDef,
+): MuhurtaDayResult {
 
     const tempChart = calculateChart({
       id: `muhurta-${dateStr}`,
@@ -1561,7 +1556,7 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
       }
     }
 
-    results.push({
+    return {
       date: dateStr,
       dayOfWeek: dayName,
       tithiName: panchang.tithi.name,
@@ -1578,12 +1573,16 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
       strengthsHi,
       cautionsEn,
       cautionsHi,
-    });
-  }
+    };
+}
 
-  // A date is not an actionable electional recommendation unless the purpose-specific
-  // daylight evaluator found at least one valid interval. Daily Abhijit is shown
-  // separately as reference data and must never substitute for a missing window.
+function buildMuhurtaReportObject(
+  query: MuhurtaQuery,
+  meta: PurposeDef,
+  daysToScan: number,
+  startD: Date,
+  results: MuhurtaDayResult[],
+): MuhurtaReport {
   const bestDates = [...results]
     .filter((r) => r.score >= 65 && r.verdict !== 'Avoid' && r.windows.length > 0)
     .sort((a, b) => b.score - a.score);
@@ -1610,4 +1609,48 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
       ritualNoteHi: meta.ritualNoteHi,
     },
   };
+}
+
+export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
+  const meta = PURPOSE_META[query.purpose] || PURPOSE_META.business;
+  const daysToScan = Math.min(90, Math.max(7, query.daysToScan ?? 30));
+  const startD = new Date(query.startDate);
+  const results: MuhurtaDayResult[] = [];
+  for (let i = 0; i < daysToScan; i++) {
+    const curD = new Date(startD.getTime() + i * 86_400_000);
+    const dateStr = curD.toISOString().slice(0, 10);
+    const dayOfWeekIdx = curD.getUTCDay();
+    const dayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dayOfWeekIdx];
+    results.push(evaluateMuhurtaSingleDay(dateStr, dayOfWeekIdx, dayName, query, meta));
+  }
+  return buildMuhurtaReportObject(query, meta, daysToScan, startD, results);
+}
+
+/**
+ * Non-blocking chunked Muhurta scanner for UI / Android WebView:
+ * yields to the browser event loop after eligible 24h scans so the UI never freezes.
+ */
+export async function findAuspiciousMuhurtasAsync(
+  query: MuhurtaQuery,
+  onProgress?: (doneDays: number, totalDays: number, partialReport: MuhurtaReport) => void,
+  isCancelled?: () => boolean,
+): Promise<MuhurtaReport> {
+  const meta = PURPOSE_META[query.purpose] || PURPOSE_META.business;
+  const daysToScan = Math.min(90, Math.max(7, query.daysToScan ?? 30));
+  const startD = new Date(query.startDate);
+  const results: MuhurtaDayResult[] = [];
+  for (let i = 0; i < daysToScan; i++) {
+    if (isCancelled?.()) break;
+    const curD = new Date(startD.getTime() + i * 86_400_000);
+    const dateStr = curD.toISOString().slice(0, 10);
+    const dayOfWeekIdx = curD.getUTCDay();
+    const dayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dayOfWeekIdx];
+    const dayResult = evaluateMuhurtaSingleDay(dateStr, dayOfWeekIdx, dayName, query, meta);
+    results.push(dayResult);
+    if (dayResult.windows.length > 0 || (i + 1) % 4 === 0 || i === daysToScan - 1) {
+      onProgress?.(i + 1, daysToScan, buildMuhurtaReportObject(query, meta, daysToScan, startD, results));
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    }
+  }
+  return buildMuhurtaReportObject(query, meta, daysToScan, startD, results);
 }

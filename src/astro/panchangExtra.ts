@@ -801,3 +801,357 @@ export function computeDailyPanchangExtras(
     karanaEnd: formatEndTimeLabel(karanaEndMs, dateStr, offsetMinutes),
   };
 }
+
+export interface ShraddhaCalcInput {
+  deathDate: string; // YYYY-MM-DD
+  deathTime?: string; // HH:MM
+  targetYear: number;
+  latitude: number;
+  longitude: number;
+  offsetMinutes: number;
+  ayanamsa?: AyanamsaId;
+  unnaturalDeath?: boolean;
+}
+
+export interface PitruPakshaDayEntry {
+  tithiNum: number; // 15 (Purnima) or 16..30
+  tithiNameEn: string;
+  tithiNameHi: string;
+  specialNameEn?: string;
+  specialNameHi?: string;
+  date: string; // YYYY-MM-DD
+  dayOfWeek: string;
+  kutapMuhurta: string;
+  rohinaMuhurta: string;
+  aparahnaKala: string;
+  tithiWindow: string;
+}
+
+export interface ShraddhaAndVarshikiReport {
+  targetYear: number;
+  deathDate: string;
+  deathTime: string;
+  deathAmantaMonthEn: string;
+  deathAmantaMonthHi: string;
+  deathPurnimantaMonthEn: string;
+  deathPurnimantaMonthHi: string;
+  deathPaksha: 'Shukla' | 'Krishna';
+  deathTithiNum: number; // 1..30
+  deathTithiOfPaksha: number; // 1..15
+  deathTithiNameEn: string;
+  deathTithiNameHi: string;
+  deathIsAdhikaMasa: boolean;
+  varshikiDate: string;
+  varshikiDayOfWeek: string;
+  varshikiKutapMuhurta: string;
+  varshikiRohinaMuhurta: string;
+  varshikiAparahnaKala: string;
+  varshikiTithiWindow: string;
+  pitruPakshaShraddhaDate: string;
+  pitruPakshaDayOfWeek: string;
+  pitruPakshaTithiNameEn: string;
+  pitruPakshaTithiNameHi: string;
+  pitruPakshaKutapMuhurta: string;
+  pitruPakshaRohinaMuhurta: string;
+  pitruPakshaAparahnaKala: string;
+  pitruPakshaTithiWindow: string;
+  shastraNoteEn: string;
+  shastraNoteHi: string;
+  pitruPakshaCalendar: PitruPakshaDayEntry[];
+}
+
+const TITHI_NAMES_15_EN = [
+  'Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami',
+  'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami',
+  'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi', 'Purnima',
+];
+const TITHI_NAMES_15_HI = [
+  'प्रतिपदा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पंचमी',
+  'षष्ठी', 'सप्तमी', 'अष्टमी', 'नवमी', 'दशमी',
+  'एकादशी', 'द्वादशी', 'त्रयोदशी', 'चतुर्दशी', 'पूर्णिमा',
+];
+const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+function getShraddhaDaySlots(dateStr: string, offsetMinutes: number, lat: number, lon: number) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const localNoonMs = Date.UTC(y, m - 1, d, 12, 0, 0) - offsetMinutes * 60_000;
+  const sun = computeSunriseSunsetForLocalDay(localNoonMs, offsetMinutes, lat, lon);
+  const sr = sun.sunriseMs ?? localNoonMs - 6 * 3600_000;
+  const ss = sun.sunsetMs ?? localNoonMs + 6 * 3600_000;
+  const dayDur = Math.max(6 * 3600_000, ss - sr);
+  const kutapStart = sr + (7 / 15) * dayDur;
+  const kutapEnd = sr + (8 / 15) * dayDur;
+  const rohinaStart = sr + (8 / 15) * dayDur;
+  const rohinaEnd = sr + (9 / 15) * dayDur;
+  const aparahnaStart = sr + 0.6 * dayDur;
+  const aparahnaEnd = sr + 0.8 * dayDur;
+  const fmt = (ms: number) => formatLocalTimeFromUtc(ms, offsetMinutes, false).slice(0, 5);
+  return {
+    sr,
+    ss,
+    aparahnaStart,
+    aparahnaEnd,
+    kutapMuhurta: `${fmt(kutapStart)} – ${fmt(kutapEnd)}`,
+    rohinaMuhurta: `${fmt(rohinaStart)} – ${fmt(rohinaEnd)}`,
+    aparahnaKala: `${fmt(aparahnaStart)} – ${fmt(aparahnaEnd)}`,
+  };
+}
+
+function getMonthTithiWindows(
+  nm0: number,
+  nm1: number,
+  ayanamsa: AyanamsaId,
+): Array<{ tithi: number; start: number; end: number }> {
+  const tithiWindows: Array<{ tithi: number; start: number; end: number }> = [];
+  const stepMs = 3 * 3600_000;
+  let curT = 1;
+  let curStart = nm0;
+  let scanMs = nm0 + stepMs;
+  while (scanMs <= nm1 - 600_000) {
+    const el = elongDegAt(scanMs, ayanamsa);
+    const tNow = (Math.floor(el / 12) % 30) + 1;
+    if (tNow !== curT && !(curT === 30 && tNow === 1)) {
+      const targetEl = curT * 12;
+      const endExact = bisectCrossing(
+        scanMs - stepMs,
+        scanMs,
+        (x) => elongDegAt(x, ayanamsa),
+        (x) => {
+          const e = elongDegAt(x, ayanamsa);
+          return e >= targetEl || (curT === 30 && e < 30);
+        },
+      );
+      tithiWindows.push({ tithi: curT, start: curStart, end: endExact });
+      curT = tNow;
+      curStart = endExact;
+    }
+    scanMs += stepMs;
+  }
+  tithiWindows.push({ tithi: curT, start: curStart, end: nm1 });
+  return tithiWindows;
+}
+
+function findSankrantisBetween(startMs: number, endMs: number, ayanamsa: AyanamsaId): Array<{ signIdx: number; ms: number }> {
+  const sankrantis: Array<{ signIdx: number; ms: number }> = [];
+  let prevSign = Math.floor(siderealSunDeg(startMs, ayanamsa) / 30);
+  for (let ms = startMs + 12 * 3600_000; ms <= endMs; ms += 12 * 3600_000) {
+    const curSign = Math.floor(siderealSunDeg(ms, ayanamsa) / 30);
+    if (curSign !== prevSign) {
+      const exactMs = bisectCrossing(
+        ms - 12 * 3600_000,
+        ms,
+        (x) => siderealSunDeg(x, ayanamsa),
+        (x) => Math.floor(siderealSunDeg(x, ayanamsa) / 30) === curSign,
+      );
+      sankrantis.push({ signIdx: curSign, ms: exactMs });
+      prevSign = curSign;
+    }
+  }
+  return sankrantis;
+}
+
+function findNewMoonsBetween(startMs: number, endMs: number): number[] {
+  const newMoons: number[] = [];
+  let cursor = startMs;
+  while (cursor < endMs) {
+    const nm = Astronomy.SearchMoonPhase(0, new Date(cursor), 35);
+    if (!nm) break;
+    const ms = nm.date.getTime();
+    if (ms > endMs) break;
+    newMoons.push(ms);
+    cursor = ms + 2 * 86_400_000;
+  }
+  return newMoons;
+}
+
+function pickAparahnaDay(
+  tStart: number,
+  tEnd: number,
+  offsetMinutes: number,
+  lat: number,
+  lon: number,
+) {
+  const y0 = formatLocalYmd(tStart, offsetMinutes);
+  const y1 = formatLocalYmd(tEnd, offsetMinutes);
+  const days: string[] = [];
+  let cur = y0;
+  for (let i = 0; i < 4; i++) {
+    days.push(cur);
+    if (cur >= y1) break;
+    cur = addDaysYmd(cur, 1);
+  }
+  let bestDay = days[0];
+  let bestSlots = getShraddhaDaySlots(days[0], offsetMinutes, lat, lon);
+  let bestScore = -1;
+  for (const d of days) {
+    const slots = getShraddhaDaySlots(d, offsetMinutes, lat, lon);
+    const s = overlapMs(slots.aparahnaStart, slots.aparahnaEnd, tStart, tEnd);
+    if (s > bestScore) {
+      bestScore = s;
+      bestDay = d;
+      bestSlots = slots;
+    }
+  }
+  const dow = WEEKDAYS_EN[new Date(`${bestDay}T12:00:00Z`).getUTCDay()];
+  const fmtDt = (ms: number) => `${formatLocalYmd(ms, offsetMinutes).split('-').reverse().join('-')} ${formatLocalTimeFromUtc(ms, offsetMinutes, false).slice(0, 5)}`;
+  return {
+    date: bestDay,
+    dayOfWeek: dow,
+    ...bestSlots,
+    tithiWindow: `${fmtDt(tStart)} – ${fmtDt(tEnd)}`,
+  };
+}
+
+/**
+ * Computes Hindu Shraddha Tithi, Varshiki (Annual Death Anniversary),
+ * and Pitru Paksha (Mahalaya) Shraddha Dates using Aparahna Vyapini rules
+ * (Dharma Sindhu / Nirnaya Sindhu / Drik Panchang parity).
+ */
+export function computeShraddhaAndVarshiki(input: ShraddhaCalcInput): ShraddhaAndVarshikiReport {
+  const ayanamsa = input.ayanamsa ?? 'lahiri';
+  const deathTimeStr = input.deathTime && /^\d{2}:\d{2}/.test(input.deathTime) ? input.deathTime.slice(0, 5) : '12:00';
+  const [dy, dm, dd] = input.deathDate.split('-').map(Number);
+  const [hh, mm] = deathTimeStr.split(':').map(Number);
+  const deathUtcMs = Date.UTC(dy, dm - 1, dd, hh || 12, mm || 0, 0) - input.offsetMinutes * 60_000;
+
+  // 1. Determine lunar month & Tithi at death
+  const deathNms = findNewMoonsBetween(deathUtcMs - 40 * 86_400_000, deathUtcMs + 40 * 86_400_000);
+  let deathNm0 = deathNms[0] ?? deathUtcMs - 15 * 86_400_000;
+  let deathNm1 = deathNms[1] ?? deathUtcMs + 15 * 86_400_000;
+  for (let i = 0; i < deathNms.length - 1; i++) {
+    if (deathUtcMs >= deathNms[i] && deathUtcMs < deathNms[i + 1]) {
+      deathNm0 = deathNms[i];
+      deathNm1 = deathNms[i + 1];
+      break;
+    }
+  }
+  const deathSanks = findSankrantisBetween(deathNm0, deathNm1, ayanamsa);
+  const deathIsAdhikaMasa = deathSanks.length === 0;
+  const deathAmantaIdx = deathIsAdhikaMasa
+    ? (Math.floor(siderealSunDeg(deathNm0, ayanamsa) / 30) + 1) % 12
+    : deathSanks[0].signIdx;
+  const deathTithiNum = (Math.floor(elongDegAt(deathUtcMs, ayanamsa) / 12) % 30) + 1;
+  const deathPaksha: 'Shukla' | 'Krishna' = deathTithiNum <= 15 ? 'Shukla' : 'Krishna';
+  const deathTithiOfPaksha = ((deathTithiNum - 1) % 15) + 1;
+  const deathTithiNameEn = deathTithiNum === 30 ? 'Amavasya' : TITHI_NAMES_15_EN[deathTithiOfPaksha - 1];
+  const deathTithiNameHi = deathTithiNum === 30 ? 'अमावस्या' : TITHI_NAMES_15_HI[deathTithiOfPaksha - 1];
+  const amantaMonth = AMANTA_MONTH_NAMES[deathAmantaIdx];
+  const purnimantaIdx = deathPaksha === 'Shukla' ? deathAmantaIdx : (deathAmantaIdx + 1) % 12;
+  const purnimantaMonth = AMANTA_MONTH_NAMES[purnimantaIdx];
+
+  // 2. Scan target year for Varshiki & Pitru Paksha
+  const yStart = Date.UTC(input.targetYear, 0, 1) - 45 * 86_400_000;
+  const yEnd = Date.UTC(input.targetYear, 11, 31) + 45 * 86_400_000;
+  const yearNms = findNewMoonsBetween(yStart, yEnd);
+  const yearSanks = findSankrantisBetween(yStart, yEnd, ayanamsa);
+
+  let varshikiPick: ReturnType<typeof pickAparahnaDay> | null = null;
+  const pitruPakshaCalendar: PitruPakshaDayEntry[] = [];
+
+  for (let i = 0; i < yearNms.length - 1; i++) {
+    const nm0 = yearNms[i];
+    const nm1 = yearNms[i + 1];
+    const sanksInMonth = yearSanks.filter((s) => s.ms > nm0 && s.ms <= nm1);
+    const isAdhika = sanksInMonth.length === 0;
+    const amantaIdx = isAdhika
+      ? (Math.floor(siderealSunDeg(nm0, ayanamsa) / 30) + 1) % 12
+      : sanksInMonth[0].signIdx;
+
+    if (isAdhika) continue;
+
+    // Varshiki match (same Amanta month & Tithi in targetYear)
+    if (amantaIdx === deathAmantaIdx) {
+      const tws = getMonthTithiWindows(nm0, nm1, ayanamsa);
+      const match = tws.find((w) => w.tithi === deathTithiNum);
+      if (match) {
+        const picked = pickAparahnaDay(match.start, match.end, input.offsetMinutes, input.latitude, input.longitude);
+        if (picked.date.startsWith(String(input.targetYear)) || !varshikiPick) {
+          varshikiPick = picked;
+        }
+      }
+    }
+
+    // Pitru Paksha match: Bhadrapada (amantaIdx === 5) Purnima (15) & Krishna Paksha (16..30 = Ashwin Krishna in Purnimanta)
+    if (amantaIdx === 5 && pitruPakshaCalendar.length === 0) {
+      const tws = getMonthTithiWindows(nm0, nm1, ayanamsa);
+      const targetYearCheck = formatLocalYmd(nm1, input.offsetMinutes).startsWith(String(input.targetYear));
+      if (targetYearCheck) {
+        for (const w of tws) {
+          if (w.tithi < 15) continue;
+          const picked = pickAparahnaDay(w.start, w.end, input.offsetMinutes, input.latitude, input.longitude);
+          const ofPaksha = w.tithi === 15 ? 15 : w.tithi - 15;
+          const tNameEn = w.tithi === 15 ? 'Purnima Shraddha' : w.tithi === 30 ? 'Sarva Pitru Amavasya' : `${TITHI_NAMES_15_EN[ofPaksha - 1]} Shraddha`;
+          const tNameHi = w.tithi === 15 ? 'पूर्णिमा श्राद्ध' : w.tithi === 30 ? 'सर्व पितृ अमावस्या' : `${TITHI_NAMES_15_HI[ofPaksha - 1]} श्राद्ध`;
+          const specialNameEn = w.tithi === 24 ? 'Matri Navami' : w.tithi === 27 ? 'Maha Bharani / Trayodashi' : undefined;
+          const specialNameHi = w.tithi === 24 ? 'मातृ नवमी' : w.tithi === 27 ? 'त्रयोदशी श्राद्ध' : undefined;
+          pitruPakshaCalendar.push({
+            tithiNum: w.tithi,
+            tithiNameEn: tNameEn,
+            tithiNameHi: tNameHi,
+            specialNameEn,
+            specialNameHi,
+            date: picked.date,
+            dayOfWeek: picked.dayOfWeek,
+            kutapMuhurta: picked.kutapMuhurta,
+            rohinaMuhurta: picked.rohinaMuhurta,
+            aparahnaKala: picked.aparahnaKala,
+            tithiWindow: picked.tithiWindow,
+          });
+        }
+      }
+    }
+  }
+
+  const targetPitruTithi = deathTithiNum === 15 ? 15 : deathTithiNum === 30 ? 30 : 15 + deathTithiOfPaksha;
+  const pitruMatch = pitruPakshaCalendar.find((e) => e.tithiNum === targetPitruTithi)
+    ?? pitruPakshaCalendar[pitruPakshaCalendar.length - 1];
+
+  const fallbackSlots = getShraddhaDaySlots(`${input.targetYear}-09-15`, input.offsetMinutes, input.latitude, input.longitude);
+
+  let shastraNoteEn = 'Shraddha date is determined by Aparahna Kala (4th of 5 daytime divisions) Tithi prevalence per Dharma Sindhu & Nirnaya Sindhu.';
+  let shastraNoteHi = 'धर्मसिंधु व निर्णयसिंधु के अनुसार श्राद्ध तिथि का निर्धारण अपराह्न काल (दिन के चौथे भाग) में तिथि व्याप्ति से किया जाता है।';
+  if (deathTithiOfPaksha === 14 && deathTithiNum !== 30) {
+    shastraNoteEn += input.unnaturalDeath
+      ? ' Chaturdashi Shraddha applies for unnatural/accident deaths (Shastrahata).'
+      : ' Note: For natural Chaturdashi deaths, tradition often observes Pitru Paksha Shraddha on Sarva Pitru Amavasya instead of Chaturdashi.';
+    shastraNoteHi += input.unnaturalDeath
+      ? ' शस्त्र/दुर्घटना से मृत्यु होने पर चतुर्दशी श्राद्ध किया जाता है।'
+      : ' विशेष: स्वाभाविक मृत्यु (चतुर्दशी) होने पर पारिवारिक श्राद्ध सर्व पितृ अमावस्या को करने का विधान है।';
+  } else if (deathTithiOfPaksha === 9) {
+    shastraNoteEn += ' Ashwin Krishna Navami is also observed as Matri Navami for departed mothers and married women.';
+    shastraNoteHi += ' आश्विन कृष्ण नवमी को मातृ नवमी (माता व सौभाग्यवती स्त्रियों का श्राद्ध) कहा जाता है।';
+  }
+
+  return {
+    targetYear: input.targetYear,
+    deathDate: input.deathDate,
+    deathTime: deathTimeStr,
+    deathAmantaMonthEn: amantaMonth.en,
+    deathAmantaMonthHi: amantaMonth.hi,
+    deathPurnimantaMonthEn: purnimantaMonth.en,
+    deathPurnimantaMonthHi: purnimantaMonth.hi,
+    deathPaksha,
+    deathTithiNum,
+    deathTithiOfPaksha,
+    deathTithiNameEn,
+    deathTithiNameHi,
+    deathIsAdhikaMasa,
+    varshikiDate: varshikiPick?.date ?? input.deathDate,
+    varshikiDayOfWeek: varshikiPick?.dayOfWeek ?? '',
+    varshikiKutapMuhurta: varshikiPick?.kutapMuhurta ?? fallbackSlots.kutapMuhurta,
+    varshikiRohinaMuhurta: varshikiPick?.rohinaMuhurta ?? fallbackSlots.rohinaMuhurta,
+    varshikiAparahnaKala: varshikiPick?.aparahnaKala ?? fallbackSlots.aparahnaKala,
+    varshikiTithiWindow: varshikiPick?.tithiWindow ?? '',
+    pitruPakshaShraddhaDate: pitruMatch?.date ?? `${input.targetYear}-09-15`,
+    pitruPakshaDayOfWeek: pitruMatch?.dayOfWeek ?? '',
+    pitruPakshaTithiNameEn: pitruMatch?.tithiNameEn ?? 'Sarva Pitru Amavasya',
+    pitruPakshaTithiNameHi: pitruMatch?.tithiNameHi ?? 'सर्व पितृ अमावस्या',
+    pitruPakshaKutapMuhurta: pitruMatch?.kutapMuhurta ?? fallbackSlots.kutapMuhurta,
+    pitruPakshaRohinaMuhurta: pitruMatch?.rohinaMuhurta ?? fallbackSlots.rohinaMuhurta,
+    pitruPakshaAparahnaKala: pitruMatch?.aparahnaKala ?? fallbackSlots.aparahnaKala,
+    pitruPakshaTithiWindow: pitruMatch?.tithiWindow ?? '',
+    shastraNoteEn,
+    shastraNoteHi,
+    pitruPakshaCalendar,
+  };
+}

@@ -3,12 +3,13 @@ import { BookOpen, Calendar, Sparkles } from 'lucide-react';
 import {
   ABUJHA_UNIVERSAL_MUHURTAS,
   findAuspiciousMuhurtas,
+  findAuspiciousMuhurtasAsync,
   MUHURTA_CATEGORY_LABELS,
   PURPOSE_META,
   type MuhurtaCategoryGroup,
   type MuhurtaPurpose,
 } from '../../astro/muhurtaFinder';
-import { computeDailyChoghadiyaAndGowri } from '../../astro/panchangExtra';
+import { computeDailyChoghadiyaAndGowri, computeShraddhaAndVarshiki } from '../../astro/panchangExtra';
 import { computeDailySpecials } from '../../astro/panchangSpecialsEngine';
 import {
   computeJainPachchakkhanReport,
@@ -38,7 +39,8 @@ export type MuhurtaSectionId =
   | 'hora'
   | 'panchaka_rahita'
   | 'jain_pachchakkhan'
-  | 'pancha_pakshi';
+  | 'pancha_pakshi'
+  | 'shraddha';
 
 interface MuhurtaPrashnaViewProps {
   chart: ChartData;
@@ -70,6 +72,7 @@ const MUHURAT_CARDS: Array<{
   { id: 'panchaka_rahita', group: 'daily', titleEn: 'Panchaka Rahita Muhurat', titleHi: 'पंचक रहित मुहूर्त', subEn: 'Dosha-Free Lagna Check', subHi: 'मृत्यु/अग्नि/चोर पंचक जांच', icon: 'deepak' },
   { id: 'jain_pachchakkhan', group: 'special', titleEn: 'Jain Pachchakkhan', titleHi: 'जैन पच्चक्खाण समय', subEn: 'Navkarshi, Porsi & Chauvihar', subHi: 'नवकारशी, पोरसी व चौविहार', icon: 'jain_pachchakkhan' },
   { id: 'pancha_pakshi', group: 'special', titleEn: 'Pancha Pakshi Activities', titleHi: 'पंच पक्षी शास्त्र', subEn: '5-Bird Ruling & Eating Slots', subHi: 'राज व भोजन शुभ घड़ी', icon: 'pancha_pakshi' },
+  { id: 'shraddha', group: 'special', titleEn: 'Varshiki & Pitru Paksha Shraddha', titleHi: 'वार्षिकी एवं पितृ पक्ष श्राद्ध', subEn: 'Death Tithi, Varshiki & Mahalaya', subHi: 'मृत व्यक्ति की वार्षिकी व श्राद्ध तिथि', icon: 'deepak' },
   { id: 'all_spheres', group: 'ceremonial', titleEn: '16 Sanskaras & All 8 Spheres', titleHi: '१६ संस्कार व सभी मुहूर्त', subEn: 'Politics · Cinema · Tech · Agri · Health', subHi: 'राजनीति · सिनेमा · व्यापार · कृषि · स्वास्थ्य', icon: 'election_badge' },
 ];
 
@@ -141,6 +144,10 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
 
   const [startDate, setStartDate] = useState(() => getLocalTodayIso(chart.input.timezone));
   const [daysCount, setDaysCount] = useState(15);
+  const [deathDate, setDeathDate] = useState('2025-09-15');
+  const [deathTime, setDeathTime] = useState('12:00');
+  const [shraddhaYear, setShraddhaYear] = useState(() => Number(getLocalTodayIso(chart.input.timezone).slice(0, 4)) || 2026);
+  const [unnaturalDeath, setUnnaturalDeath] = useState(false);
   // Keep initial SSR render idle/fast, then auto-scan immediately on client mount so Muhurat dates show right away.
   const [searchRequested, setSearchRequested] = useState(false);
   const [rulesExpanded, setRulesExpanded] = useState(false);
@@ -187,37 +194,47 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
 
   const [muhurtaReport, setMuhurtaReport] = useState<ReturnType<typeof findAuspiciousMuhurtas> | null>(null);
   const [isScanningMuhurta, setIsScanningMuhurta] = useState(false);
+  const [scanProgressText, setScanProgressText] = useState('');
 
   useEffect(() => {
     if (!isElectional || !searchRequested) {
       setMuhurtaReport(null);
       setIsScanningMuhurta(false);
+      setScanProgressText('');
       return;
     }
     let cancelled = false;
     setIsScanningMuhurta(true);
-    const timer = setTimeout(() => {
-      try {
-        const nextReport = findAuspiciousMuhurtas({
-          purpose: activePurpose,
-          startDate,
-          daysToScan: daysCount,
-          latitude: chart.input.latitude,
-          longitude: chart.input.longitude,
-          timezone: chart.input.timezone,
-          ...(muhurtaMode === 'personal' ? {
-            natalMoonNakshatraIndex: natalMoon?.nakshatraIndex,
-            natalMoonSignIndex: natalMoon?.signIndex,
-          } : {}),
-        });
-        if (!cancelled) setMuhurtaReport(nextReport);
-      } finally {
-        if (!cancelled) setIsScanningMuhurta(false);
+    setScanProgressText(`0/${daysCount}`);
+    void findAuspiciousMuhurtasAsync(
+      {
+        purpose: activePurpose,
+        startDate,
+        daysToScan: daysCount,
+        latitude: chart.input.latitude,
+        longitude: chart.input.longitude,
+        timezone: chart.input.timezone,
+        ...(muhurtaMode === 'personal' ? {
+          natalMoonNakshatraIndex: natalMoon?.nakshatraIndex,
+          natalMoonSignIndex: natalMoon?.signIndex,
+        } : {}),
+      },
+      (done, total, partial) => {
+        if (cancelled) return;
+        setScanProgressText(`${done}/${total}`);
+        setMuhurtaReport(partial);
+      },
+      () => cancelled,
+    ).then((finalReport) => {
+      if (!cancelled) {
+        setMuhurtaReport(finalReport);
+        setIsScanningMuhurta(false);
       }
-    }, 0);
+    }).catch(() => {
+      if (!cancelled) setIsScanningMuhurta(false);
+    });
     return () => {
       cancelled = true;
-      clearTimeout(timer);
     };
   }, [isElectional, searchRequested, activePurpose, startDate, daysCount, chart.input, natalMoon, muhurtaMode]);
 
@@ -285,6 +302,20 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
         chart.offsetMinutesUsed
       ) : null,
     [section, chart, startDate]
+  );
+
+  const shraddhaReport = useMemo(
+    () => section === 'shraddha' ? computeShraddhaAndVarshiki({
+        deathDate,
+        deathTime,
+        targetYear: shraddhaYear,
+        latitude: chart.input.latitude,
+        longitude: chart.input.longitude,
+        offsetMinutes: chart.offsetMinutesUsed,
+        ayanamsa: settings.ayanamsa,
+        unnaturalDeath,
+      }) : null,
+    [section, deathDate, deathTime, shraddhaYear, chart.input.latitude, chart.input.longitude, chart.offsetMinutesUsed, settings.ayanamsa, unnaturalDeath]
   );
 
   const nadiReport = useMemo(() => activeTab === 'nadi' ? computeComprehensiveNadiReport(chart) : null, [activeTab, chart]);
@@ -466,6 +497,15 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                     </button>
                   );
                 })}
+                {selectedCategory === 'sanskaras' && (
+                  <button
+                    type="button"
+                    onClick={() => setSection('shraddha')}
+                    className="av-drik-purpose-btn"
+                  >
+                    {isHi ? '१६. वार्षिकी व पितृ पक्ष श्राद्ध तिथि' : '16. Varshiki & Pitru Paksha Shraddha'}
+                  </button>
+                )}
               </div>
             </section>
           )}
@@ -539,7 +579,9 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
 
               {isScanningMuhurta && (
                 <div className="av-drik-rule-banner" style={{ textAlign: 'center', fontWeight: 700, color: '#92400E' }}>
-                  {isHi ? 'पंचांग, राहुकाल, यमगण्ड, दुर्मूहूर्त व लग्न शुद्धि की गणना हो रही है...' : 'Scanning Panchang, Rahu Kalam, Durmuhurta & Lagna Shuddhi...'}
+                  {isHi
+                    ? `पंचांग, राहुकाल, दुर्मूहूर्त व लग्न शुद्धि की गणना हो रही है (${scanProgressText})...`
+                    : `Scanning Panchang, Rahu Kalam, Durmuhurta & Lagna Shuddhi (${scanProgressText})...`}
                 </div>
               )}
 
@@ -1097,6 +1139,141 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                   </div>
                 </div>
               </div>
+            </section>
+          )}
+
+          {/* VARSHIKI & PITRU PAKSHA SHRADDHA TITHI CALCULATOR */}
+          {section === 'shraddha' && (
+            <section className="av-drik-panel">
+              <div className="av-drik-panel-head">
+                <div className="av-drik-panel-title">
+                  <CartoonAstroIcon name="deepak" size={26} />
+                  <h2>{isHi ? 'मृत व्यक्ति की वार्षिकी एवं पितृ पक्ष श्राद्ध तिथि कैलकुलेटर' : 'Varshiki (Annual) & Pitru Paksha Shraddha Tithi Calculator'}</h2>
+                </div>
+                <span className="av-drik-pill">{isHi ? 'धर्मसिंधु अपराह्न काल आधारित' : 'Dharma Sindhu Aparahna Kala'}</span>
+              </div>
+
+              <div className="av-drik-filter-bar" style={{ marginBottom: 12 }}>
+                <div className="av-drik-filter-group">
+                  <label>{isHi ? 'मृत्यु तिथि:' : 'Death Date:'}</label>
+                  <DateDmyInput value={deathDate} onChange={setDeathDate} className="oj-input" />
+                </div>
+                <div className="av-drik-filter-group">
+                  <label>{isHi ? 'समय:' : 'Time:'}</label>
+                  <input type="time" className="oj-input" value={deathTime} onChange={(e) => setDeathTime(e.target.value || '12:00')} />
+                </div>
+                <div className="av-drik-filter-group">
+                  <label>{isHi ? 'श्राद्ध वर्ष:' : 'Target Year:'}</label>
+                  <select className="oj-input" value={shraddhaYear} onChange={(e) => setShraddhaYear(Number(e.target.value))}>
+                    {[2025, 2026, 2027, 2028, 2029, 2030].map((y) => (
+                      <option key={y} value={y}>{y}</option>
+                    ))}
+                  </select>
+                </div>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
+                  <input type="checkbox" checked={unnaturalDeath} onChange={(e) => setUnnaturalDeath(e.target.checked)} />
+                  <span>{isHi ? 'अकाल/दुर्घटना मृत्यु (चतुर्दशी नियम)' : 'Accidental/Unnatural (Chaturdashi rule)'}</span>
+                </label>
+              </div>
+
+              {shraddhaReport && (
+                <>
+                  <div className="av-drik-results-grid" style={{ marginBottom: 14 }}>
+                    <div className="av-drik-slot-card is-good">
+                      <div className="av-drik-slot-top">
+                        <strong>{isHi ? 'मृत्यु पंचांग विवरण' : 'Death Lunar Panchang'}</strong>
+                      </div>
+                      <div className="av-drik-slot-meta">
+                        {isHi ? 'तिथि:' : 'Tithi:'}{' '}
+                        <strong>{isHi ? `${shraddhaReport.deathPaksha === 'Shukla' ? 'शुक्ल' : 'कृष्ण'} ${shraddhaReport.deathTithiNameHi}` : `${shraddhaReport.deathPaksha} ${shraddhaReport.deathTithiNameEn}`}</strong>
+                      </div>
+                      <div className="av-drik-slot-meta">
+                        {isHi ? 'पूर्णिमांत मास:' : 'Purnimanta Month:'}{' '}
+                        <strong>{isHi ? shraddhaReport.deathPurnimantaMonthHi : shraddhaReport.deathPurnimantaMonthEn}</strong>
+                        {' · '}
+                        {isHi ? 'अमांत:' : 'Amanta:'} {isHi ? shraddhaReport.deathAmantaMonthHi : shraddhaReport.deathAmantaMonthEn}
+                      </div>
+                    </div>
+
+                    <div className="av-drik-slot-card is-best">
+                      <div className="av-drik-slot-top">
+                        <strong>{isHi ? `वार्षिकी / बरसी (${shraddhaReport.targetYear})` : `Varshiki / Annual Shraddha (${shraddhaReport.targetYear})`}</strong>
+                      </div>
+                      <div className="av-drik-slot-meta" style={{ fontSize: 15 }}>
+                        <strong>{formatDateDmy(shraddhaReport.varshikiDate)} · {shraddhaReport.varshikiDayOfWeek}</strong>
+                      </div>
+                      <div className="av-drik-slot-times mono">
+                        <span>{isHi ? 'कुतप:' : 'Kutap:'} {shraddhaReport.varshikiKutapMuhurta}</span>
+                        <span>{isHi ? 'रोहिण:' : 'Rohina:'} {shraddhaReport.varshikiRohinaMuhurta}</span>
+                        <span>{isHi ? 'अपराह्न:' : 'Aparahna:'} {shraddhaReport.varshikiAparahnaKala}</span>
+                      </div>
+                      <p className="av-drik-slot-desc mono">{isHi ? 'तिथि:' : 'Tithi:'} {shraddhaReport.varshikiTithiWindow}</p>
+                    </div>
+
+                    <div className="av-drik-slot-card is-best">
+                      <div className="av-drik-slot-top">
+                        <strong>{isHi ? `पितृ पक्ष (महालय) श्राद्ध (${shraddhaReport.targetYear})` : `Pitru Paksha (Mahalaya) Shraddha (${shraddhaReport.targetYear})`}</strong>
+                      </div>
+                      <div className="av-drik-slot-meta" style={{ fontSize: 15 }}>
+                        <strong>{formatDateDmy(shraddhaReport.pitruPakshaShraddhaDate)} · {shraddhaReport.pitruPakshaDayOfWeek}</strong>
+                      </div>
+                      <div className="av-drik-slot-meta">
+                        <strong>{isHi ? shraddhaReport.pitruPakshaTithiNameHi : shraddhaReport.pitruPakshaTithiNameEn}</strong>
+                      </div>
+                      <div className="av-drik-slot-times mono">
+                        <span>{isHi ? 'कुतप:' : 'Kutap:'} {shraddhaReport.pitruPakshaKutapMuhurta}</span>
+                        <span>{isHi ? 'अपराह्न:' : 'Aparahna:'} {shraddhaReport.pitruPakshaAparahnaKala}</span>
+                      </div>
+                      <p className="av-drik-slot-desc mono">{isHi ? 'तिथि:' : 'Tithi:'} {shraddhaReport.pitruPakshaTithiWindow}</p>
+                    </div>
+                  </div>
+
+                  <div className="av-drik-vow-note" style={{ marginBottom: 14 }}>
+                    <strong>{isHi ? 'शास्त्रीय नियम:' : 'Shastra Note:'}</strong>{' '}
+                    {isHi ? shraddhaReport.shastraNoteHi : shraddhaReport.shastraNoteEn}
+                  </div>
+
+                  <h3 className="av-drik-subhead">
+                    {isHi ? `पितृ पक्ष ${shraddhaReport.targetYear} — संपूर्ण १६ श्राद्ध तिथियाँ` : `Pitru Paksha ${shraddhaReport.targetYear} — Complete 16 Shraddha Dates`}
+                  </h3>
+                  <div className="av-drik-table-wrap">
+                    <table className="av-drik-table">
+                      <thead>
+                        <tr>
+                          <th>{isHi ? 'श्राद्ध तिथि' : 'Shraddha Tithi'}</th>
+                          <th>{isHi ? 'दिनांक (DD-MM-YYYY)' : 'Date (DD-MM-YYYY)'}</th>
+                          <th>{isHi ? 'कुतप मुहूर्त' : 'Kutap Muhurta'}</th>
+                          <th>{isHi ? 'रोहिण मुहूर्त' : 'Rohina Muhurta'}</th>
+                          <th>{isHi ? 'अपराह्न काल' : 'Aparahna Kala'}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {shraddhaReport.pitruPakshaCalendar.map((row) => {
+                          const isMatch = row.date === shraddhaReport.pitruPakshaShraddhaDate;
+                          return (
+                            <tr key={row.tithiNum} className={isMatch ? 'is-row-shubh' : ''}>
+                              <td>
+                                <strong>{isHi ? row.tithiNameHi : row.tithiNameEn}</strong>
+                                {(row.specialNameEn || isMatch) && (
+                                  <div className="av-drik-cell-sub">
+                                    {isMatch ? (isHi ? '★ आपकी श्राद्ध तिथि' : '★ Matching Shraddha Date') : ''}
+                                    {isMatch && row.specialNameEn ? ' · ' : ''}
+                                    {row.specialNameEn ? (isHi ? row.specialNameHi : row.specialNameEn) : ''}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="mono"><strong>{formatDateDmy(row.date)}</strong> · {row.dayOfWeek.slice(0, 3)}</td>
+                              <td className="mono">{row.kutapMuhurta}</td>
+                              <td className="mono">{row.rohinaMuhurta}</td>
+                              <td className="mono">{row.aparahnaKala}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
             </section>
           )}
         </div>
