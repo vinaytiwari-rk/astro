@@ -1407,7 +1407,12 @@ export function findAuspiciousMuhurtas(query: MuhurtaQuery): MuhurtaReport {
     });
   }
 
-  const bestDates = [...results].filter((r) => r.score >= 65 && r.verdict !== 'Avoid').sort((a, b) => b.score - a.score);
+  // A date is not an actionable electional recommendation unless the purpose-specific
+  // daylight evaluator found at least one valid interval. Daily Abhijit is shown
+  // separately as reference data and must never substitute for a missing window.
+  const bestDates = [...results]
+    .filter((r) => r.score >= 65 && r.verdict !== 'Avoid' && r.windows.length > 0)
+    .sort((a, b) => b.score - a.score);
   const endDate = new Date(startD.getTime() + (daysToScan - 1) * 86_400_000).toISOString().slice(0, 10);
 
   return {
