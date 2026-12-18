@@ -76,7 +76,7 @@ const MUHURAT_CARDS: Array<{
   { id: 'all_spheres', group: 'ceremonial', titleEn: '16 Sanskaras & All 8 Spheres', titleHi: '१६ संस्कार व सभी मुहूर्त', subEn: 'Politics · Cinema · Tech · Agri · Health', subHi: 'राजनीति · सिनेमा · व्यापार · कृषि · स्वास्थ्य', icon: 'election_badge' },
 ];
 
-function mergeContiguousWindows<T extends { startTime: string; endTime: string; quality: string; lagna?: string; isNight?: boolean }>(windows: T[]): T[] {
+function mergeContiguousWindows<T extends { startTime: string; endTime: string; quality: string; lagna?: string; choghadiya?: string; hora?: string; isNight?: boolean }>(windows: T[]): T[] {
   if (windows.length <= 1) return windows;
   const merged: T[] = [];
   for (const w of windows) {
@@ -86,6 +86,8 @@ function mergeContiguousWindows<T extends { startTime: string; endTime: string; 
       prev.endTime === w.startTime &&
       prev.quality === w.quality &&
       (prev.lagna ?? '') === (w.lagna ?? '') &&
+      (prev.choghadiya ?? '') === (w.choghadiya ?? '') &&
+      (prev.hora ?? '') === (w.hora ?? '') &&
       Boolean(prev.isNight) === Boolean(w.isNight)
     ) {
       merged[merged.length - 1] = { ...prev, endTime: w.endTime };
@@ -619,6 +621,8 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                             <span key={windowIndex} className="av-drik-window-pill mono">
                               {window.startTime} – {window.endTime}
                               {window.lagna ? ` · ${window.lagna}${isHi ? ' लग्न' : ' Lagna'}` : ''}
+                              {window.choghadiya ? ` · ${window.choghadiya}` : ''}
+                              {window.hora ? ` · ${window.hora} Hora` : ''}
                               {window.isNight ? (isHi ? ' (रात्रि)' : ' (Night)') : ''}
                             </span>
                           ))}

@@ -73,6 +73,8 @@ export interface AuspiciousWindow {
   muhurtaType: string;
   quality: 'Excellent' | 'Good' | 'Fair';
   lagna?: string;
+  choghadiya?: string;
+  hora?: string;
   isNight?: boolean;
 }
 
@@ -1004,6 +1006,39 @@ const NIGHT_DURMUHURTA_SLOTS: Record<number, number[]> = {
 };
 const HORA_ORDER = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'] as const;
 const VARA_START_HORA = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as const;
+const SIGN_LORDS_12 = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'] as const;
+const DAY_CHOGHADIYA_CYCLE = ['Udveg', 'Char', 'Labh', 'Amrit', 'Kaal', 'Shubh', 'Rog'] as const;
+const DAY_CHOGHADIYA_START = [0, 3, 6, 2, 5, 1, 4] as const; // Sun..Sat
+const NIGHT_CHOGHADIYA_CYCLE = ['Shubh', 'Amrit', 'Char', 'Rog', 'Kaal', 'Labh', 'Udveg'] as const;
+const NIGHT_CHOGHADIYA_START = [0, 2, 4, 6, 1, 3, 5] as const; // Sun..Sat
+
+function getChoghadiyaAtTime(
+  varaIdx: number,
+  localMin: number,
+  sunriseMin: number,
+  sunsetMin: number,
+  isNight: boolean,
+): { name: string; isAuspicious: boolean; isBest: boolean } {
+  let name: string;
+  if (!isNight) {
+    const dinamana = Math.max(60, sunsetMin - sunriseMin);
+    const slot = Math.min(7, Math.max(0, Math.floor(((localMin - sunriseMin) / dinamana) * 8)));
+    name = DAY_CHOGHADIYA_CYCLE[(DAY_CHOGHADIYA_START[varaIdx] + slot) % 7];
+  } else {
+    const ratrimana = Math.max(60, (1440 - sunsetMin) + sunriseMin);
+    const nightElapsed = localMin >= sunsetMin ? (localMin - sunsetMin) : (localMin + 1440 - sunsetMin);
+    const slot = Math.min(7, Math.max(0, Math.floor((nightElapsed / ratrimana) * 8)));
+    name = NIGHT_CHOGHADIYA_CYCLE[(NIGHT_CHOGHADIYA_START[varaIdx] + slot) % 7];
+  }
+  const isBest = name === 'Amrit' || name === 'Shubh';
+  const isAuspicious = isBest || name === 'Labh' || name === 'Char';
+  return { name, isAuspicious, isBest };
+}
+
+function isPanchakaFree(tithiOfPaksha: number, varaIdx: number, nakIdx: number, lagnaSignIdx: number): boolean {
+  const rem = (tithiOfPaksha + (varaIdx + 1) + (nakIdx + 1) + (lagnaSignIdx + 1)) % 9;
+  return ![1, 2, 4, 6, 8].includes(rem);
+}
 
 function parseClockMinutes(clock?: string | null): number | null {
   if (!clock) return null;
@@ -1207,16 +1242,82 @@ function evaluatePurposeCandidate(
         if (h7Malefic) { candidateScore -= 20; cautions.push('H7 afflicted for marriage'); }
         if (moonDusthana) { candidateScore -= 20; cautions.push(`Moon in H${candidateMoon?.rasiHouseNumber} of Lagna`); }
 
-        // Planetary Hora quality
-        const horaLord = getHoraLordAtTime(Math.max(0, candidateVara), localMin, sunriseMin, sunsetMin, isNight);
-        if (['Jupiter', 'Venus', 'Mercury', 'Moon'].includes(horaLord)) {
-          candidateScore += 5;
-          reasons.push(`${horaLord} Hora`);
+        // Planetary Hora, Choghadiya, Panchaka Rahita & Kundali Planet Positions
+        const varaSafe = Math.max(0, candidateVara);
+        const horaLord = getHoraLordAtTime(varaSafe, localMin, sunriseMin, sunsetMin, isNight);
+        const beneficHora = ['Jupiter', 'Venus', 'Mercury', 'Moon'].includes(horaLord) ||
+          (['election_nomination', 'oath_taking'].includes(query.purpose) && horaLord === 'Sun');
+        if (beneficHora) {
+          candidateScore += 6;
+          reasons.push(`Hora:${horaLord}`);
         } else if (['Saturn', 'Mars'].includes(horaLord) && !['surgery', 'election_nomination'].includes(query.purpose)) {
-          candidateScore -= 6;
+          candidateScore -= 8;
+          cautions.push(`Malefic Hora: ${horaLord}`);
         }
 
+        const choghadiya = getChoghadiyaAtTime(varaSafe, localMin, sunriseMin, sunsetMin, isNight);
+        if (choghadiya.isBest) {
+          candidateScore += 8;
+          reasons.push(`Choghadiya:${choghadiya.name}`);
+        } else if (choghadiya.name === 'Labh' || choghadiya.name === 'Char') {
+          candidateScore += 4;
+          reasons.push(`Choghadiya:${choghadiya.name}`);
+        } else {
+          candidateScore -= 14;
+          cautions.push(`Inauspicious Choghadiya: ${choghadiya.name}`);
+        }
+
+        const lagnaLordId = SIGN_LORDS_12[lagnaSign];
+        const lagnaLordPlanet = candidate.planets.find((p) => p.id === lagnaLordId);
+        const lagnaLordDusthana = !!lagnaLordPlanet && [6, 8, 12].includes(lagnaLordPlanet.rasiHouseNumber);
+        const lagnaLordStrong = !!lagnaLordPlanet && [1, 4, 5, 7, 9, 10, 11].includes(lagnaLordPlanet.rasiHouseNumber) && !lagnaLordPlanet.isCombust;
+        if (lagnaLordStrong) {
+          candidateScore += 5;
+        } else if (lagnaLordDusthana || lagnaLordPlanet?.isCombust) {
+          candidateScore -= 10;
+          cautions.push(`Lagna Lord ${lagnaLordId} weak/dusthana`);
+        }
+
+        const beneficsInKendraTrikona = candidate.planets.filter(
+          (p) => ['Jupiter', 'Venus', 'Mercury', 'Moon'].includes(p.id) &&
+            !p.isCombust &&
+            [1, 4, 5, 7, 9, 10].includes(p.rasiHouseNumber)
+        ).length;
+        if (beneficsInKendraTrikona >= 2) candidateScore += 6;
+        else if (beneficsInKendraTrikona === 0) candidateScore -= 6;
+
+        const h12Malefic = candidate.planets.some((p) => p.rasiHouseNumber === 12 && maleficIds.has(p.id));
+        const h2Malefic = candidate.planets.some((p) => p.rasiHouseNumber === 2 && maleficIds.has(p.id));
+        const paapKartari = h12Malefic && h2Malefic;
+        if (paapKartari) {
+          candidateScore -= 10;
+          cautions.push('Paap-Kartari around Lagna');
+        }
+
+        const panchakaClean = isPanchakaFree(candidateTithiOfPaksha, varaSafe, candidateNak, lagnaSign);
+        if (!panchakaClean && query.purpose !== 'antyeshti') {
+          candidateScore -= 10;
+          cautions.push('Panchaka Dosha');
+        }
+
+        // Strict Excellent gate: only true when Choghadiya + Hora + Lagna + Kundali planets + Panchaka ALL align
+        const excellentQualified =
+          (choghadiya.isBest || choghadiya.name === 'Labh') &&
+          beneficHora &&
+          panchakaClean &&
+          !lagnaLordDusthana &&
+          !paapKartari &&
+          beneficsInKendraTrikona >= 1 &&
+          !h1Malefic &&
+          !h8Malefic &&
+          !h7Malefic &&
+          !moonDusthana;
+
         candidateScore = Math.max(10, Math.min(100, candidateScore));
+        if (!excellentQualified) {
+          candidateScore = Math.min(78, candidateScore);
+        }
+
         const hardExcluded = avoidedTithi ||
           (!!meta.avoidKharmas && candidateKharmas) ||
           (!!meta.avoidGuruShukraAst && (guruCombust || shukraCombust)) ||
@@ -1226,13 +1327,14 @@ function evaluatePurposeCandidate(
           dayNightExcluded ||
           moonDusthana ||
           h7Malefic ||
-          (isStrict && (h8Malefic || !lagnaSignGood));
+          (isStrict && (h8Malefic || !lagnaSignGood || choghadiya.name === 'Kaal' || choghadiya.name === 'Rog'));
         const stateKey = [
           candidateTithi, cp.tithi.paksha, candidateNak, candidateVara, cp.yoga.name,
           ruleContext.values.lagnaSignIndex, ruleContext.values.d9LagnaSignIndex,
-          horaLord, isNight ? 'N' : 'D',
+          horaLord, choghadiya.name, isNight ? 'N' : 'D',
           inRahuKaal, inYamaganda, inGulika, inDurmuhurta,
           h8Malefic, h7Malefic, h1Malefic, moonDusthana,
+          lagnaLordDusthana, paapKartari, panchakaClean,
           cp.karana.name, candidateSunSign, guruCombust, shukraCombust, budhVakri,
           budhCombust, candidateScore,
         ].join('|');
@@ -1545,12 +1647,16 @@ function evaluateMuhurtaSingleDay(
       for (const window of candidateScan.windows) {
         const lagnaSign = window.midpointChart.ascendant.signName;
         const isNightWindow = window.startUtcMs >= candidateScan.sunsetUtcMs || window.startUtcMs < candidateScan.sunriseUtcMs;
+        const chogReason = window.reasons.find((r) => r.startsWith('Choghadiya:'))?.slice(11);
+        const horaReason = window.reasons.find((r) => r.startsWith('Hora:'))?.slice(5);
         windows.push({
           startTime: window.startTimeLocal,
           endTime: window.endTimeLocal,
-          muhurtaType: `${lagnaSign} Lagna${isNightWindow ? ' (Night)' : ''}`,
+          muhurtaType: `${lagnaSign} Lagna${chogReason ? ` · ${chogReason}` : ''}${horaReason ? ` · ${horaReason} Hora` : ''}${isNightWindow ? ' (Night)' : ''}`,
           quality: window.score >= 80 ? 'Excellent' : window.score >= 65 ? 'Good' : 'Fair',
           lagna: lagnaSign,
+          choghadiya: chogReason,
+          hora: horaReason,
           isNight: isNightWindow,
         });
       }

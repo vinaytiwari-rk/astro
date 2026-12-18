@@ -68,7 +68,7 @@ export interface MuhurtaDayScanInput {
 // Keep a complete multi-day scan resident: 30-minute daylight samples for 90 days
 // plus transition-refinement samples must not evict the first days before the
 // next purpose reuses the same candidate timeline.
-const SHARED_CHART_CACHE_LIMIT = 1000;
+const SHARED_CHART_CACHE_LIMIT = 2800;
 const sharedChartCache = new Map<string, ChartData>();
 
 function stableSettingsKey(settings: CalcSettings): string {
