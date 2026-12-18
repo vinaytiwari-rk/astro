@@ -70,8 +70,22 @@ const MUHURAT_CARDS: Array<{
   { id: 'panchaka_rahita', group: 'daily', titleEn: 'Panchaka Rahita Muhurat', titleHi: 'पंचक रहित मुहूर्त', subEn: 'Dosha-Free Lagna Check', subHi: 'मृत्यु/अग्नि/चोर पंचक जांच', icon: 'deepak' },
   { id: 'jain_pachchakkhan', group: 'special', titleEn: 'Jain Pachchakkhan', titleHi: 'जैन पच्चक्खाण समय', subEn: 'Navkarshi, Porsi & Chauvihar', subHi: 'नवकारशी, पोरसी व चौविहार', icon: 'jain_pachchakkhan' },
   { id: 'pancha_pakshi', group: 'special', titleEn: 'Pancha Pakshi Activities', titleHi: 'पंच पक्षी शास्त्र', subEn: '5-Bird Ruling & Eating Slots', subHi: 'राज व भोजन शुभ घड़ी', icon: 'pancha_pakshi' },
-  { id: 'all_spheres', group: 'ceremonial', titleEn: '16 Sanskaras & All 8 Spheres', titleHi: '१६ संस्कार व सभी ४३ मुहूर्त', subEn: 'Politics · Cinema · Tech · Agri · Health', subHi: 'राजनीति · सिनेमा · व्यापार · कृषि · स्वास्थ्य', icon: 'election_badge' },
+  { id: 'all_spheres', group: 'ceremonial', titleEn: '16 Sanskaras & All 8 Spheres', titleHi: '१६ संस्कार व सभी मुहूर्त', subEn: 'Politics · Cinema · Tech · Agri · Health', subHi: 'राजनीति · सिनेमा · व्यापार · कृषि · स्वास्थ्य', icon: 'election_badge' },
 ];
+
+function mergeContiguousWindows<T extends { startTime: string; endTime: string; quality: string }>(windows: T[]): T[] {
+  if (windows.length <= 1) return windows;
+  const merged: T[] = [];
+  for (const w of windows) {
+    const prev = merged[merged.length - 1];
+    if (prev && prev.endTime === w.startTime && prev.quality === w.quality) {
+      merged[merged.length - 1] = { ...prev, endTime: w.endTime };
+    } else {
+      merged.push({ ...w });
+    }
+  }
+  return merged;
+}
 
 const CATEGORY_ICON_MAP: Record<MuhurtaCategoryGroup, CartoonIconName> = {
   sanskaras: 'dhol_shehnai',
@@ -120,10 +134,15 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
   }, [initialPurpose]);
 
   const [startDate, setStartDate] = useState(() => getLocalTodayIso(chart.input.timezone));
-  const [daysCount, setDaysCount] = useState(45);
-  // Electional scans are intentionally user-triggered: the view must render
-  // its controls immediately without synchronously scanning 45 days on mount.
+  const [daysCount, setDaysCount] = useState(30);
+  // Keep initial SSR render idle/fast, then auto-scan immediately on client mount so Muhurat dates show right away.
   const [searchRequested, setSearchRequested] = useState(false);
+  const [rulesExpanded, setRulesExpanded] = useState(false);
+  const [expandedWindowsByDate, setExpandedWindowsByDate] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setSearchRequested(true);
+  }, []);
 
   const isCoreCeremonial = section === 'vivah' || section === 'griha_pravesh' || section === 'vehicle' || section === 'property';
   const isElectional = isCoreCeremonial || section === 'all_spheres';
@@ -259,7 +278,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
             <h1 className="av-drik-banner-title">
               {activeTab === 'nadi'
                 ? (isHi ? 'भृगु नाड़ी एवं चंद्रकला नाड़ी केंद्र' : 'Bhrigu & Chandra Kala Nadi Shastra')
-                : (isHi ? 'मुहूर्त एवं शुभ समय केंद्र (दृक् पंचांग प्रणाली)' : 'Muhurat & Shubh Timings (Drik Panchang Style)')}
+                : (isHi ? 'मुहूर्त एवं शुभ समय केंद्र (वैदिक पंचांग प्रणाली)' : 'Muhurat & Shubh Timings (Vedic Panchang)')}
             </h1>
             <p className="av-drik-banner-sub">
               {chart.input.city} · {formatDateDmy(startDate)} ·{' '}
@@ -292,21 +311,22 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
 
       {activeTab === 'muhurta' && (
         <div className="av-drik-muhurat-body">
-          {/* 12 DrikPanchang Muhurat Directory Cards */}
-          <div className="av-drik-card-directory">
+          {/* Compact Single-Row Horizontal Muhurat Tool Strip (Minimal Scroll) */}
+          <div className="av-drik-card-directory" role="tablist" aria-label="Muhurat Categories">
             {MUHURAT_CARDS.map((card) => {
               const isSelected = section === card.id;
               return (
                 <button
                   key={card.id}
                   type="button"
+                  role="tab"
+                  aria-selected={isSelected}
                   onClick={() => setSection(card.id)}
                   className={`av-drik-dir-card ${isSelected ? 'is-active' : ''}`}
                 >
-                  <CartoonAstroIcon name={card.icon} size={36} />
+                  <CartoonAstroIcon name={card.icon} size={24} />
                   <div className="av-drik-dir-text">
                     <strong>{isHi ? card.titleHi : card.titleEn}</strong>
-                    <span>{isHi ? card.subHi : card.subEn}</span>
                   </div>
                 </button>
               );
@@ -314,8 +334,8 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
           </div>
 
           {isElectional && !searchRequested && (
-            <section className="av-drik-panel">
-              <p className="av-drik-rule-note">
+            <section className="av-drik-panel av-drik-panel-compact">
+              <p className="av-drik-rule-note" style={{ margin: 0 }}>
                 {isHi
                   ? 'गणना शुरू करने के लिए दिनांक और अवधि चुनकर “शुभ मुहूर्त खोजें” दबाएँ।'
                   : 'Choose a start date and scan window, then select “Find Auspicious Muhurtas” to run the calculation.'}
@@ -323,82 +343,72 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
             </section>
           )}
 
-          {isElectional && searchRequested && (
-            <section className="av-drik-panel">
-              <div className="av-drik-panel-head">
-                <h2>{isHi ? 'मुहूर्त का प्रकार' : 'Muhurta Mode'}</h2>
-                <span className="av-drik-pill-note">{isHi ? 'डिफ़ॉल्ट: सामान्य पंचांग' : 'Default: General Panchang'}</span>
-              </div>
-              <div className="av-drik-mode-pills">
-                <button type="button" onClick={() => setMuhurtaMode('general')} className={`av-drik-tab-btn ${muhurtaMode === 'general' ? 'is-active' : ''}`}>
-                  {isHi ? 'सामान्य मुहूर्त' : 'General / Common'}
-                </button>
-                <button type="button" onClick={() => setMuhurtaMode('personal')} className={`av-drik-tab-btn ${muhurtaMode === 'personal' ? 'is-active' : ''}`}>
-                  {isHi ? 'व्यक्तिगत कुंडली मुहूर्त' : 'Personal / Birth Chart'}
-                </button>
-              </div>
-              <p className="av-drik-rule-note">
-                {muhurtaMode === 'personal'
-                  ? (isHi ? `व्यक्तिगत संकेत सक्रिय: ${chart.input.name || 'चयनित जन्म-कुंडली'} — चंद्र नक्षत्र से ताराबल और चंद्र राशि से चंद्रबल जोड़ा जाएगा। यह अभी पूर्ण लग्न-शुद्धि नहीं है।` : `Personal factors active for ${chart.input.name || 'selected birth chart'}: Tarabala and Chandrabala are added. This is not yet a complete natal-Lagna muhurta calculation.`)
-                  : (isHi ? 'सामान्य गणना: जन्म-कुंडली, ताराबल और चंद्रबल शामिल नहीं हैं। स्थान-आधारित पंचांग नियम उपयोग होंगे।' : 'General calculation: birth chart, Tarabala and Chandrabala are excluded. Location-based Panchang factors are used.')}
-              </p>
-            </section>
-          )}
-
           {section === 'all_spheres' && selectedCategory === 'sanskaras' && (
-            <section className="av-drik-panel av-drik-alert-warn">
+            <section className="av-drik-panel av-drik-alert-warn av-drik-panel-compact">
               <strong>{isHi ? 'अंत्येष्टि — अलग प्रक्रिया' : 'Antyeshti — separate post-death ritual guidance'}</strong>
-              <p>{isHi ? 'अंत्येष्टि किसी जीवित व्यक्ति का व्यक्तिगत भविष्य-मुहूर्त नहीं है। इसे सामान्य शुभ तारीखों की सूची से अलग रखा गया है। मृत्यु के बाद वास्तविक परिस्थिति, स्थानीय परंपरा और पंचांग के आधार पर परिवार/पुरोहित से समय निश्चित किया जाता है।' : 'Antyeshti is not a future personal muhurta for a living person. It is excluded from the ordinary auspicious-date list. After a death, timing is considered for the actual circumstances, local tradition and Panchang with the family/priest.'}</p>
+              <p style={{ margin: 0 }}>{isHi ? 'अंत्येष्टि किसी जीवित व्यक्ति का व्यक्तिगत भविष्य-मुहूर्त नहीं है। इसे सामान्य शुभ तारीखों की सूची से अलग रखा गया है। मृत्यु के बाद वास्तविक परिस्थिति, स्थानीय परंपरा और पंचांग के आधार पर परिवार/पुरोहित से समय निश्चित किया जाता है।' : 'Antyeshti is not a future personal muhurta for a living person. It is excluded from the ordinary auspicious-date list. After a death, timing is considered for the actual circumstances, local tradition and Panchang with the family/priest.'}</p>
             </section>
           )}
 
-          {/* Unified Date & City Control Bar */}
+          {/* Unified Compact Control Bar (Date + Window + Mode + Sunrise/Sunset + Scan) */}
           <div className="av-drik-filter-strip">
             <div className="av-drik-filter-group">
-              <label>{isHi ? 'दिनांक चुनें (DD-MM-YYYY):' : 'Select Date (DD-MM-YYYY):'}</label>
-              <DateDmyInput value={startDate} onChange={(value) => { setStartDate(value); setSearchRequested(false); }} compact />
+              <label>{isHi ? 'दिनांक:' : 'Date:'}</label>
+              <DateDmyInput value={startDate} onChange={(value) => setStartDate(value)} compact />
             </div>
 
             {isElectional && (
-              <div className="av-drik-filter-group">
-                <label>{isHi ? 'खोज अवधि:' : 'Scan Window:'}</label>
-                <select
-                  className="oj-input"
-                  value={daysCount}
-                  onChange={(e) => { setDaysCount(Number(e.target.value)); setSearchRequested(false); }}
-                >
-                  <option value={30}>{isHi ? 'अगले 30 दिन' : 'Next 30 Days'}</option>
-                  <option value={45}>{isHi ? 'अगले 45 दिन' : 'Next 45 Days'}</option>
-                  <option value={60}>{isHi ? 'अगले 60 दिन' : 'Next 60 Days'}</option>
-                  <option value={90}>{isHi ? 'अगले 90 दिन' : 'Next 90 Days'}</option>
-                </select>
-              </div>
+              <>
+                <div className="av-drik-filter-group">
+                  <label>{isHi ? 'अवधि:' : 'Window:'}</label>
+                  <select
+                    className="oj-input"
+                    value={daysCount}
+                    onChange={(e) => setDaysCount(Number(e.target.value))}
+                  >
+                    <option value={30}>{isHi ? '30 दिन' : '30 Days'}</option>
+                    <option value={45}>{isHi ? '45 दिन' : '45 Days'}</option>
+                    <option value={60}>{isHi ? '60 दिन' : '60 Days'}</option>
+                    <option value={90}>{isHi ? '90 दिन' : '90 Days'}</option>
+                  </select>
+                </div>
+
+                <div className="av-drik-mode-pills">
+                  <button
+                    type="button"
+                    onClick={() => setMuhurtaMode('general')}
+                    className={`av-drik-tab-btn is-sm ${muhurtaMode === 'general' ? 'is-active' : ''}`}
+                    title={isHi ? 'सामान्य पंचांग शुद्धि' : 'General Panchang (no birth chart)'}
+                  >
+                    {isHi ? 'सामान्य' : 'General'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMuhurtaMode('personal')}
+                    className={`av-drik-tab-btn is-sm ${muhurtaMode === 'personal' ? 'is-active' : ''}`}
+                    title={isHi ? `${chart.input.name || 'जातक'} — ताराबल व चंद्रबल सहित` : `Personal Tarabala & Chandrabala for ${chart.input.name || 'Native'}`}
+                  >
+                    {isHi ? 'व्यक्तिगत (कुंडली)' : 'Personal'}
+                  </button>
+                </div>
+              </>
             )}
 
-            <div className="av-drik-city-chip">
-              <strong>{chart.input.city}</strong> · Sunrise <span className="mono">{horaiAbhijit?.sunrise}</span> · Sunset{' '}
-              <span className="mono">{horaiAbhijit?.sunset}</span>
-            </div>
+            {horaiAbhijit && (
+              <div className="av-drik-city-chip">
+                <strong>{chart.input.city}</strong> · ☀ <span className="mono">{horaiAbhijit.sunrise}</span> / <span className="mono">{horaiAbhijit.sunset}</span>
+              </div>
+            )}
             {isElectional && (
-              <button type="button" className="av-drik-tab-btn is-active" onClick={() => setSearchRequested(true)}>
+              <button type="button" className="av-drik-tab-btn is-active is-sm" onClick={() => setSearchRequested(true)}>
                 {isHi ? 'शुभ मुहूर्त खोजें' : 'Find Auspicious Muhurtas'}
               </button>
             )}
           </div>
 
-          {/* ALL-SPHERES & 16 SHODASHA SANSKARAS SELECTOR */}
+          {/* ALL-SPHERES & 16 SHODASHA SANSKARAS COMPACT SELECTOR */}
           {section === 'all_spheres' && (
-            <section className="av-drik-panel">
-              <div className="av-drik-panel-head">
-                <h2>
-                  <CartoonAstroIcon name={CATEGORY_ICON_MAP[selectedCategory]} size={28} />
-                  <span>{isHi ? 'संपूर्ण जीवन-क्षेत्र एवं षोडश संस्कार मुहूर्त चयन (४३ शुद्ध मुहूर्त)' : '16 Shodasha Sanskaras & All 8 Electional Spheres (43 Muhurats)'}</span>
-                </h2>
-                <span className="av-drik-pill-note">
-                  {isHi ? 'खरमास · गुरु/शुक्र अस्त · बुध वक्री/अस्त · दिशाशूल सहित' : 'Checks Kharmas · Guru/Shukra Ast · Mercury Vakri/Ast · Disha Shool'}
-                </span>
-              </div>
-
+            <section className="av-drik-panel av-drik-panel-compact">
               <div className="av-drik-cat-pills" role="tablist">
                 {MUHURTA_CATEGORY_LABELS.map((cat) => (
                   <button
@@ -409,7 +419,7 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                     onClick={() => handleSelectCategory(cat.id)}
                     className={`av-drik-cat-pill ${selectedCategory === cat.id ? 'is-active' : ''}`}
                   >
-                    <CartoonAstroIcon name={CATEGORY_ICON_MAP[cat.id]} size={20} />
+                    <CartoonAstroIcon name={CATEGORY_ICON_MAP[cat.id]} size={18} />
                     <span>{isHi ? cat.labelHi : cat.labelEn}</span>
                   </button>
                 ))}
@@ -456,23 +466,48 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                 </span>
               </div>
 
-              {/* Classical Shastra Rules Banner */}
-              <div className="av-drik-rule-banner">
-                <div className="av-drik-rule-item">
-                  <strong>{isHi ? 'मुख्य कारक ग्रह व भाव:' : 'Ruling Planets & Houses:'}</strong>{' '}
-                  <span>{isHi ? muhurtaReport?.ruleSummary.rulingPlanetsHi : muhurtaReport?.ruleSummary.rulingPlanetsEn}</span>
-                </div>
-                <div className="av-drik-rule-item">
-                  <strong>{isHi ? 'अनुकूल लग्न:' : 'Favorable Lagnas:'}</strong>{' '}
-                  <span>{isHi ? muhurtaReport?.ruleSummary.favLagnasHi : muhurtaReport?.ruleSummary.favLagnasEn}</span>
-                </div>
-                <div className="av-drik-rule-item">
-                  <strong>{isHi ? 'मुख्य वर्जनाएँ:' : 'Key Exclusions:'}</strong>{' '}
-                  <span>{isHi ? muhurtaReport?.ruleSummary.keyExclusionsHi : muhurtaReport?.ruleSummary.keyExclusionsEn}</span>
-                </div>
-                <div className="av-drik-rule-note">
-                  {isHi ? muhurtaReport?.ruleSummary.ritualNoteHi : muhurtaReport?.ruleSummary.ritualNoteEn}
-                </div>
+              {/* Collapsible Classical Shastra Rules Banner (saves vertical scroll) */}
+              <div className="av-drik-rule-banner" style={{ marginBottom: 4 }}>
+                <button
+                  type="button"
+                  onClick={() => setRulesExpanded((v) => !v)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: '100%',
+                    background: 'transparent',
+                    border: 0,
+                    padding: 0,
+                    cursor: 'pointer',
+                    fontSize: '12.5px',
+                    fontWeight: 800,
+                    color: '#78350F',
+                    textAlign: 'left',
+                  }}
+                >
+                  <span>{isHi ? '📜 शास्त्रीय नियम व वर्जनाएँ (खोलें/बंद करें)' : '📜 Classical Rules & Key Exclusions'}</span>
+                  <span>{rulesExpanded ? '▲' : '▼'}</span>
+                </button>
+                {rulesExpanded && (
+                  <>
+                    <div className="av-drik-rule-item">
+                      <strong>{isHi ? 'मुख्य कारक ग्रह व भाव:' : 'Ruling Planets & Houses:'}</strong>{' '}
+                      <span>{isHi ? muhurtaReport?.ruleSummary.rulingPlanetsHi : muhurtaReport?.ruleSummary.rulingPlanetsEn}</span>
+                    </div>
+                    <div className="av-drik-rule-item">
+                      <strong>{isHi ? 'अनुकूल लग्न:' : 'Favorable Lagnas:'}</strong>{' '}
+                      <span>{isHi ? muhurtaReport?.ruleSummary.favLagnasHi : muhurtaReport?.ruleSummary.favLagnasEn}</span>
+                    </div>
+                    <div className="av-drik-rule-item">
+                      <strong>{isHi ? 'मुख्य वर्जनाएँ:' : 'Key Exclusions:'}</strong>{' '}
+                      <span>{isHi ? muhurtaReport?.ruleSummary.keyExclusionsHi : muhurtaReport?.ruleSummary.keyExclusionsEn}</span>
+                    </div>
+                    <div className="av-drik-rule-note">
+                      {isHi ? muhurtaReport?.ruleSummary.ritualNoteHi : muhurtaReport?.ruleSummary.ritualNoteEn}
+                    </div>
+                  </>
+                )}
               </div>
 
               <div className="av-drik-results-grid">
@@ -494,21 +529,44 @@ export const MuhurtaPrashnaView: React.FC<MuhurtaPrashnaViewProps> = ({
                     <div className="av-drik-slot-meta">
                       <strong>{isHi ? 'वास्तविक शुभ समय:' : 'Purpose-specific auspicious timing:'}</strong>
                     </div>
-                    {w.windows.length > 0 ? (
-                      <div className="av-drik-slot-times mono av-drik-purpose-windows">
-                        {w.windows.map((window, windowIndex) => (
-                          <span key={windowIndex}>
-                            {window.startTime} – {window.endTime} · {isHi ? 'शुभ अवधि' : window.quality}
-                          </span>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="av-drik-slot-caution">
-                        {isHi
-                          ? 'इस तारीख पर चुने गए कार्य के लिए कोई मान्य शुभ समय-अवधि नहीं मिली।'
-                          : 'No valid auspicious time interval was found for this purpose on this date.'}
-                      </p>
-                    )}
+                    {(() => {
+                      const merged = mergeContiguousWindows(w.windows);
+                      if (merged.length === 0) {
+                        return (
+                          <p className="av-drik-slot-caution">
+                            {isHi
+                              ? 'इस तारीख पर चुने गए कार्य के लिए कोई मान्य शुभ समय-अवधि नहीं मिली।'
+                              : 'No valid auspicious time interval was found for this purpose on this date.'}
+                          </p>
+                        );
+                      }
+                      const shown = expandedWindowsByDate[w.date] ? merged : merged.slice(0, 4);
+                      return (
+                        <div className="av-drik-purpose-windows">
+                          {shown.map((window, windowIndex) => (
+                            <span key={windowIndex} className="av-drik-window-pill mono">
+                              {window.startTime} – {window.endTime} · {isHi ? 'शुभ' : window.quality}
+                            </span>
+                          ))}
+                          {merged.length > 4 && (
+                            <button
+                              type="button"
+                              className="av-drik-window-more-btn"
+                              onClick={() =>
+                                setExpandedWindowsByDate((prev) => ({
+                                  ...prev,
+                                  [w.date]: !prev[w.date],
+                                }))
+                              }
+                            >
+                              {expandedWindowsByDate[w.date]
+                                ? (isHi ? 'कम देखें' : 'Show less')
+                                : `+${merged.length - 4} ${isHi ? 'और' : 'more'}`}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })()}
                     <div className="av-drik-slot-times mono">
                       <span>{isHi ? 'अभिजित (अलग दैनिक अवधि):' : 'Abhijit (separate daily window):'} {w.abhijitMuhurta || '—'}</span>
                       <span>{isHi ? 'राहुकाल (वर्जित):' : 'Rahu Kalam (avoid):'} {w.rahuKalam || '—'}</span>
