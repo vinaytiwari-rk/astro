@@ -224,4 +224,26 @@ describe('Muhurat & Shodasha Sanskara Comprehensive Engine (43 Purposes)', () =>
     }
   });
 
+
+  it('covers all 43 purposes in one batch and preserves single-purpose window parity', () => {
+    const allPurposes = Object.keys(PURPOSE_META) as MuhurtaPurpose[];
+    const query = { ...DELHI_LOC, startDate: '2027-01-15', daysToScan: 1 };
+    const batch = findAuspiciousMuhurtaCandidatesBatch({ ...query, purposes: allPurposes });
+    expect(Object.keys(batch)).toHaveLength(43);
+    for (const purpose of allPurposes) {
+      expect(batch[purpose].days['2027-01-15']).toBeDefined();
+    }
+
+    const single = findAuspiciousMuhurtas({ ...query, purpose: 'marriage' });
+    const batchMarriage = batch.marriage.days['2027-01-15'].windows.map((window) => ({
+      startTime: window.startTimeLocal,
+      endTime: window.endTimeLocal,
+    }));
+    const singleMarriage = single.allResults[0].windows.map((window) => ({
+      startTime: window.startTime,
+      endTime: window.endTime,
+    }));
+    expect(batchMarriage).toEqual(singleMarriage);
+  }, 90000);
+
 });
