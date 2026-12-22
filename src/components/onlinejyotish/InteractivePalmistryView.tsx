@@ -31,8 +31,12 @@ import {
   NAIL_DIAGNOSTICS,
   SAMUDRIKA_SIGNS,
   type CheiroHandType,
+  type ChildrenLinesType,
   type ExtendedSamudrikaReport,
+  type FingerKnotsType,
   type FingerRatioType,
+  type HandColorType,
+  type HeadLineOriginType,
   type MinorFormationId,
   type NailType,
   type PalmistryAnswers,
@@ -423,6 +427,10 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   const [cheiroHandType, setCheiroHandType] = useState<CheiroHandType>('auto');
   const [palmConsistency, setPalmConsistency] = useState<PalmConsistencyType>('elastic_firm');
   const [nailType, setNailType] = useState<NailType>('smooth_pink');
+  const [handColor, setHandColor] = useState<HandColorType>('pink');
+  const [fingerKnots, setFingerKnots] = useState<FingerKnotsType>('smooth');
+  const [headLineOrigin, setHeadLineOrigin] = useState<HeadLineOriginType>('joined_life');
+  const [childrenLines, setChildrenLines] = useState<ChildrenLinesType>('two');
   const [selectedFormations, setSelectedFormations] = useState<MinorFormationId[]>([]);
   const [scanResult, setScanResult] = useState<PalmCvScanResult | null>(null);
   const [rightScan, setRightScan] = useState<PalmCvScanResult | null>(null);
@@ -439,6 +447,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   const storeHandScan = (res: PalmCvScanResult) => {
     setScanResult(res);
     setAnswers(res.answers);
+    setHandColor(res.handColor);
     if (res.activeHand === 'right') setRightScan(res);
     else setLeftScan(res);
   };
@@ -552,8 +561,28 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
       palmConsistency,
       nailType,
       minorFormations: selectedFormations,
+      handColor,
+      fingerKnots,
+      headLineOrigin,
+      childrenLines,
+      moneyTriangleDetected: scanResult?.moneyTriangleDetected,
+      manibandhaCount: scanResult?.manibandhaCount,
     });
-  }, [answers, selectedSigns, thumbType, fingerRatio, cheiroHandType, palmConsistency, nailType, selectedFormations]);
+  }, [
+    answers,
+    selectedSigns,
+    thumbType,
+    fingerRatio,
+    cheiroHandType,
+    palmConsistency,
+    nailType,
+    selectedFormations,
+    handColor,
+    fingerKnots,
+    headLineOrigin,
+    childrenLines,
+    scanResult,
+  ]);
 
   const kundaliSync = useMemo(() => {
     if (!scanResult) return null;
@@ -589,6 +618,10 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     setCheiroHandType('auto');
     setPalmConsistency('elastic_firm');
     setNailType('smooth_pink');
+    setHandColor('pink');
+    setFingerKnots('smooth');
+    setHeadLineOrigin('joined_life');
+    setChildrenLines('two');
     setSelectedFormations([]);
     setScanResult(null);
     setRightScan(null);
@@ -1047,7 +1080,9 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                                 ? 'गहरी व स्पष्ट'
                                 : ln.strength === 'Moderate'
                                   ? 'मध्यम स्पष्टता'
-                                  : 'हल्की / खंडित'
+                                  : ln.strength === 'Faint / Broken'
+                                    ? 'हल्की / खंडित'
+                                    : 'फोटो में स्पष्ट नहीं (नीचे से चुनें)'
                               : ln.strength}
                           </div>
                         </button>
@@ -1174,6 +1209,52 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                         {isHi ? NAIL_DIAGNOSTICS[nk].labelHi : NAIL_DIAGNOSTICS[nk].labelEn}
                       </option>
                     ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                <div>
+                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 700, color: '#78350f', marginBottom: '5px' }}>
+                    {isHi ? 'हथेली का रंग (Benham Ch.7):' : 'Palm Color (Benham):'}
+                  </label>
+                  <select className="oj-input" value={handColor} onChange={(e) => setHandColor(e.target.value as HandColorType)} style={{ width: '100%' }}>
+                    <option value="pink">{isHi ? 'गुलाबी (Pink / स्वस्थ)' : 'Pink (Balanced Flow)'}</option>
+                    <option value="white_pale">{isHi ? 'सफेद / फीकी (White / शांत)' : 'White / Pale (Reserved)'}</option>
+                    <option value="red_ruddy">{isHi ? 'लालिमायुक्त (Red / ऊर्जावान)' : 'Red / Ruddy (Intense)'}</option>
+                    <option value="yellow_bilious">{isHi ? 'पीली (Yellow / पित्त-प्रधान)' : 'Yellow / Bilious'}</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 700, color: '#78350f', marginBottom: '5px' }}>
+                    {isHi ? 'उँगलियों की गाँठें (Knots):' : 'Finger Knots (Benham):'}
+                  </label>
+                  <select className="oj-input" value={fingerKnots} onChange={(e) => setFingerKnots(e.target.value as FingerKnotsType)} style={{ width: '100%' }}>
+                    <option value="smooth">{isHi ? 'चिकनी (Smooth / अंतर्ज्ञानी)' : 'Smooth (Intuitive)'}</option>
+                    <option value="mental_knot">{isHi ? 'प्रथम गाँठ (दार्शनिक)' : '1st Knot (Philosophic)'}</option>
+                    <option value="material_knot">{isHi ? 'द्वितीय गाँठ (व्यवस्थित)' : '2nd Knot (Organized)'}</option>
+                    <option value="both_knots">{isHi ? 'दोनों गाँठें (शोध/तर्क)' : 'Both Knots (Analytical)'}</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 700, color: '#78350f', marginBottom: '5px' }}>
+                    {isHi ? 'मस्तिष्क रेखा का प्रारंभ:' : 'Head Line Origin:'}
+                  </label>
+                  <select className="oj-input" value={headLineOrigin} onChange={(e) => setHeadLineOrigin(e.target.value as HeadLineOriginType)} style={{ width: '100%' }}>
+                    <option value="joined_life">{isHi ? 'जीवन रेखा से जुड़ी (सतर्क)' : 'Joined to Life Line'}</option>
+                    <option value="separated_independent">{isHi ? 'अलग (स्वतंत्र निर्णय)' : 'Separated (Independent)'}</option>
+                    <option value="wide_gap">{isHi ? 'बड़ा अंतराल (साहसी/निडर)' : 'Wide Gap (Bold/Unconventional)'}</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 700, color: '#78350f', marginBottom: '5px' }}>
+                    {isHi ? 'संतान रेखाएँ (बुध पर्वत):' : 'Children Lines (Mercury):'}
+                  </label>
+                  <select className="oj-input" value={childrenLines} onChange={(e) => setChildrenLines(e.target.value as ChildrenLinesType)} style={{ width: '100%' }}>
+                    <option value="two">{isHi ? '२ स्पष्ट रेखाएँ' : '2 Clear Lines'}</option>
+                    <option value="one">{isHi ? '१ स्पष्ट रेखा' : '1 Clear Line'}</option>
+                    <option value="three_plus">{isHi ? '३ या अधिक रेखाएँ' : '3+ Lines'}</option>
+                    <option value="none">{isHi ? 'अस्पष्ट / कम' : 'Faint / Not Clear'}</option>
                   </select>
                 </div>
               </div>
@@ -2279,10 +2360,10 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
           )}
         </div>
 
-        {/* 4b-2. Classical 7-Year & Line-Intersection Timing Map */}
+        {/* 4b-2. Classical Age-Timing Map & Complete 12-Domain Life Analysis */}
         <div style={{ marginBottom: '20px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
           <h4 style={{ margin: '0 0 10px', fontSize: '13.5px', fontWeight: 'bold', color: '#78350f' }}>
-            {isHi ? 'शास्त्रीय काल-गणना: आयु व रेखा-संगम समय चक्र' : 'Classical Palm Age-Timing Roadmap (Line Intersections & 7-Year Cycles)'}
+            {isHi ? 'शास्त्रीय काल-गणना: आयु व रेखा-संगम समय चक्र' : 'Classical Palm Age-Timing Roadmap (Benham Scale & Intersections)'}
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {report.sevenYearTimeline.map((band, idx) => (
@@ -2291,6 +2372,38 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                 <div style={{ fontSize: '11.5px', color: 'var(--text)', marginTop: '2px', lineHeight: 1.5 }}>
                   {isHi ? band.focusHi : band.focusEn}
                 </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 4b-3. Complete 12-Life-Domain Western + Vedic Palm Predictions */}
+        <div style={{ marginBottom: '20px', background: '#fffdf7', padding: '16px', borderRadius: '10px', border: '1.5px solid #f59e0b' }}>
+          <h4 style={{ margin: '0 0 12px', fontSize: '14.5px', fontWeight: 'bold', color: '#78350f' }}>
+            {isHi
+              ? 'जीवन के सभी १२ पहलुओं का प्रामाणिक हस्तरेखा फलकथन (बेनहम + कीरो + सामुद्रिक शास्त्र)'
+              : 'Complete 12-Domain Life Analysis (100% Western & Vedic Palmistry Rules)'}
+          </h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {report.lifeDomains.map((dom) => (
+              <div
+                key={dom.id}
+                style={{
+                  background: '#ffffff',
+                  border: '1px solid #fde68a',
+                  borderRadius: '8px',
+                  padding: '12px',
+                }}
+              >
+                <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#78350f', marginBottom: '4px' }}>
+                  {isHi ? dom.titleHi : dom.titleEn}
+                </div>
+                <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#b45309', background: '#fef3c7', display: 'inline-block', padding: '2px 7px', borderRadius: '4px', marginBottom: '6px' }}>
+                  {isHi ? `आधार: ${dom.palmBasisHi}` : `Basis: ${dom.palmBasisEn}`}
+                </div>
+                <p style={{ margin: 0, fontSize: '12px', color: 'var(--text)', lineHeight: 1.55 }}>
+                  {isHi ? dom.predictionHi : dom.predictionEn}
+                </p>
               </div>
             ))}
           </div>

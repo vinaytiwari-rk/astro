@@ -484,6 +484,21 @@ export const SAMUDRIKA_SIGNS: Array<{
   },
 ];
 
+export type HandColorType = 'pink' | 'white_pale' | 'red_ruddy' | 'yellow_bilious';
+export type FingerKnotsType = 'smooth' | 'mental_knot' | 'material_knot' | 'both_knots';
+export type HeadLineOriginType = 'joined_life' | 'separated_independent' | 'wide_gap';
+export type ChildrenLinesType = 'none' | 'one' | 'two' | 'three_plus';
+
+export interface PalmLifeDomainPrediction {
+  id: string;
+  titleEn: string;
+  titleHi: string;
+  palmBasisEn: string;
+  palmBasisHi: string;
+  predictionEn: string;
+  predictionHi: string;
+}
+
 export interface ExtendedSamudrikaInput {
   signs: SamudrikaSignId[];
   thumbType: ThumbType;
@@ -492,6 +507,12 @@ export interface ExtendedSamudrikaInput {
   palmConsistency?: PalmConsistencyType;
   nailType?: NailType;
   minorFormations?: MinorFormationId[];
+  handColor?: HandColorType;
+  fingerKnots?: FingerKnotsType;
+  headLineOrigin?: HeadLineOriginType;
+  childrenLines?: ChildrenLinesType;
+  moneyTriangleDetected?: boolean;
+  manibandhaCount?: number;
 }
 
 export interface ExtendedSamudrikaReport extends PalmistryReport {
@@ -510,6 +531,7 @@ export interface ExtendedSamudrikaReport extends PalmistryReport {
   astroPalmistryEn: string;
   astroPalmistryHi: string;
   sevenYearTimeline: Array<{ ageBand: string; focusEn: string; focusHi: string }>;
+  lifeDomains: PalmLifeDomainPrediction[];
 }
 
 function getThumbText(thumb: ThumbType): { en: string; hi: string } {
@@ -664,6 +686,12 @@ export function computeComprehensiveSamudrikaReading(
   const consistency = extended?.palmConsistency ?? 'elastic_firm';
   const nailType = extended?.nailType ?? 'smooth_pink';
   const formations = extended?.minorFormations ?? [];
+  const handColor = extended?.handColor ?? 'pink';
+  const fingerKnots = extended?.fingerKnots ?? 'smooth';
+  const headOrigin = extended?.headLineOrigin ?? 'joined_life';
+  const childrenLines = extended?.childrenLines ?? 'two';
+  const hasMoneyTri = extended?.moneyTriangleDetected ?? false;
+  const manibandha = extended?.manibandhaCount ?? 3;
 
   const thumbMeta = getThumbText(thumb);
 
@@ -744,39 +772,242 @@ export function computeComprehensiveSamudrikaReading(
       : 'तथा उत्साह लोक (मंगल व मस्तिष्क रेखा) संकटों से जूझने की शक्ति दे रहा है।'
   }`;
 
-  // Classical 7-Year Timing + Scientific Palmistry Line Intersections
+  // Classical Benham Age Scale (4, 6, 12, 18, 24, 30, 36, 43, 51, 60, 70+ Yrs) & Scientific Palmistry Intersections
   const sevenYearTimeline: Array<{ ageBand: string; focusEn: string; focusHi: string }> = [
     {
-      ageBand: '0–21 Yrs',
-      focusEn: 'Early Life Line curve & Head Line separation from Life Line show childhood vitality and independent thinking onset.',
-      focusHi: 'प्रारंभिक जीवन रेखा व मस्तिष्क रेखा का अलगाव बचपन की ऊर्जा और स्वतंत्र सोच के उदय को दर्शाता है।',
-    },
-    {
-      ageBand: '21–35 Yrs',
+      ageBand: '4–18 Yrs (Childhood & Education)',
       focusEn:
-        answers.fateLine === 'starts_after_35'
-          ? 'Preparation & skill-building phase; Fate Line strengthens sharply at the Head Line intersection (~35 yrs).'
-          : `Active career foundation & Fate Line momentum (peak surge near age ${base.primeDestinyRiseAge}).`,
+        headOrigin === 'separated_independent' || headOrigin === 'wide_gap'
+          ? 'Head Line separated early from Life Line: independent, self-directed thinking from youth; restless under rigid schooling.'
+          : 'Head & Life Lines joined in youth: strong family guidance, cautious learning, and steady academic grounding.',
       focusHi:
-        answers.fateLine === 'starts_after_35'
-          ? 'तैयारी व अनुभव संचय का काल; ३५ वर्ष के आसपास मस्तिष्क रेखा संगम पर भाग्य रेखा प्रबल होती है।'
-          : `कॅरियर स्थापना व भाग्योदय का सक्रिय काल (${base.primeDestinyRiseAge} वर्ष के आसपास विशेष उत्थान)।`,
+        headOrigin === 'separated_independent' || headOrigin === 'wide_gap'
+          ? 'मस्तिष्क रेखा का जीवन रेखा से अलग प्रारंभ: कम आयु से ही स्वतंत्र विचार व आत्मनिर्भर निर्णय क्षमता।'
+          : 'मस्तिष्क व जीवन रेखा का जुड़ाव: बाल्यावस्था में परिवार का प्रभाव, अनुशासित शिक्षा और सतर्क स्वभाव।',
     },
     {
-      ageBand: '35–50 Yrs',
-      focusEn: 'Head × Fate intersection (~35 yrs) to Heart × Fate intersection (~50 yrs): peak worldly authority, wealth consolidation & family responsibility.',
-      focusHi: 'मस्तिष्क×भाग्य संगम (~३५ वर्ष) से हृदय×भाग्य संगम (~५० वर्ष): कार्यक्षेत्र में शिखर, धन संचय व पारिवारिक दायित्व।',
+      ageBand: '18–30 Yrs (Career Start & Self-Direction)',
+      focusEn:
+        answers.fateLine === 'from_wrist_to_saturn' || answers.fateLine === 'from_moon'
+          ? `Fate Line active early (18–30 segment): clear career direction and public/partner support around age ${base.primeDestinyRiseAge}.`
+          : answers.fateLine === 'from_lifeline'
+            ? 'Fate rising from Life Line (~24–30 yrs): self-made struggle turning into solid personal achievement.'
+            : 'Foundation & experimentation years before the major career pivot at age 35–36.',
+      focusHi:
+        answers.fateLine === 'from_wrist_to_saturn' || answers.fateLine === 'from_moon'
+          ? `१८–३० वर्ष के बीच सक्रिय भाग्य रेखा: ${base.primeDestinyRiseAge} वर्ष के आसपास स्पष्ट कॅरियर दिशा व उन्नति।`
+          : answers.fateLine === 'from_lifeline'
+            ? 'जीवन रेखा से निकलती भाग्य रेखा (~२४–३० वर्ष): प्रारंभिक परिश्रम के बाद स्व-निर्मित सफलता।'
+            : '३५–३६ वर्ष के बड़े मोड़ से पहले अनुभव संचय और कार्यक्षेत्र की नींव रखने का काल।',
     },
     {
-      ageBand: '50–70+ Yrs',
+      ageBand: '30–43 Yrs (Midpoint 36 — Head × Fate Intersection)',
+      focusEn:
+        'Benham midpoint (36 yrs) & Head–Fate intersection (~35 yrs): major mental clarity, career expansion, property/asset decisions, and peak productivity.',
+      focusHi:
+        'बेनहम मध्य-बिंदु (३६ वर्ष) व मस्तिष्क×भाग्य संगम (~३५ वर्ष): बौद्धिक परिपक्वता, कार्य विस्तार, संपत्ति निर्माण व निर्णायक उत्थान।',
+    },
+    {
+      ageBand: '43–51 Yrs (Heart × Fate Intersection)',
+      focusEn:
+        'Heart Line meets Fate Line (~50–51 yrs): emotional maturity, reputation consolidation, and balance between personal bonds and public standing.',
+      focusHi:
+        'हृदय×भाग्य संगम (~५०–५१ वर्ष): पारिवारिक-भावनात्मक स्थिरता, सामाजिक प्रतिष्ठा और कार्यफल की परिपक्वता।',
+    },
+    {
+      ageBand: '51–70+ Yrs (Mounts & Manibandha Horizon)',
       focusEn:
         signs.includes('matsya') || formations.includes('line_of_mars')
-          ? 'Post-50 Heart-line horizon supported by auspicious Matsya/Mars protection — enduring status, wisdom & steady vitality.'
-          : 'Mature phase governed by Sun Line, upper Fate Line & Manibandha rings (each clear wrist bracelet spans ~28–30 years).',
+          ? `Post-51 phase protected by Matsya/Mars support & ${manibandha} Manibandha ring(s) — enduring dignity, wisdom, and vitality.`
+          : `Upper Sun/Saturn mount zone & ${manibandha} Manibandha ring(s) (each clear bracelet ~28–30 yrs): harvest of lifelong karma.`,
       focusHi:
         signs.includes('matsya') || formations.includes('line_of_mars')
-          ? '५० वर्ष के उपरांत मत्स्य/मंगल रक्षा के साथ प्रतिष्ठा, मार्गदर्शन और उत्तम जीवनी शक्ति।'
-          : 'सूर्य रेखा, ऊपरी भाग्य रेखा व मणिबंध वलयों (प्रत्येक स्पष्ट वलय ~२८–३० वर्ष) द्वारा संचालित परिपक्व काल।',
+          ? `५१ वर्ष के बाद मत्स्य/मंगल रक्षा व ${manibandha} मणिबंध वलय — सम्मान, ज्ञान और उत्तम जीवनी शक्ति।`
+          : `सूर्य-शनि पर्वत व ${manibandha} मणिबंध वलय (प्रत्येक स्पष्ट वलय ~२८–३० वर्ष) — जीवनभर के कर्मों का स्थिर सुख।`,
+    },
+  ];
+
+  // Comprehensive 12-Domain Life Predictions (Benham + Cheiro + Psychos + Vedic Samudrika)
+  const colorMapEn: Record<HandColorType, string> = {
+    pink: 'Pink palm color confirms healthy arterial flow, optimism, warmth, and balanced stamina.',
+    white_pale: 'Pale/white palm indicates reserved energy, detachment, lower circulation, and contemplative nature (Benham).',
+    red_ruddy: 'Ruddy/red palm reveals intense energy, strong blood pressure, passion, and quick temper under provocation.',
+    yellow_bilious: 'Yellowish/bilious tint signals liver/digestive sensitivity and a cautious, sometimes critical outlook (Benham).',
+  };
+  const colorMapHi: Record<HandColorType, string> = {
+    pink: 'गुलाबी हथेली उत्तम रक्त-प्रवाह, आशावाद, स्फूर्ति और संतुलित स्वास्थ्य का प्रमाण है (बेनहम)।',
+    white_pale: 'सफेद/फीकी हथेली शांत, अंतर्मुखी स्वभाव, कम रक्त-ऊष्मा और एकांतप्रियता दर्शाती है (बेनहम)।',
+    red_ruddy: 'लालिमायुक्त हथेली तीव्र ऊर्जा, उच्च रक्तचाप प्रवृत्ति, साहस और शीघ्र क्रोध का संकेत है।',
+    yellow_bilious: 'पीली/पित्त-प्रधान हथेली यकृत/पाचन संवेदनशीलता और गहन आलोचनात्मक दृष्टि दर्शाती है (बेनहम)।',
+  };
+
+  const knotMapEn: Record<FingerKnotsType, string> = {
+    smooth: 'Smooth fingers: intuitive, quick-grasping, artistic, acts on first impression rather than slow analysis.',
+    mental_knot: '1st (Mental) Knot developed: philosophical, questioning mind; verifies facts before accepting ideas.',
+    material_knot: '2nd (Material) Knot developed: neat, systematic, practical organizer in home, money, and work.',
+    both_knots: 'Both Knots developed: deep researcher, strategist, scientist/lawyer temperament; never acts impulsively.',
+  };
+  const knotMapHi: Record<FingerKnotsType, string> = {
+    smooth: 'चिकनी उँगलियाँ: तीव्र अंतर्ज्ञान, कलात्मक समझ और पहली ही दृष्टि में बात पकड़ लेने की क्षमता।',
+    mental_knot: 'प्रथम (मानसिक) गाँठ विकसित: दार्शनिक, खोजी व तर्कशील बुद्धि — बिना परख के कुछ स्वीकार नहीं करते।',
+    material_knot: 'द्वितीय (भौतिक) गाँठ विकसित: घर, धन व कार्यस्थल में अत्यंत व्यवस्थित और व्यावहारिक।',
+    both_knots: 'दोनों गाँठें विकसित: गहन शोधकर्ता, रणनीतिकार व विधि/विज्ञान विशेषज्ञ प्रकृति; बिना विचारे कदम नहीं उठाते।',
+  };
+
+  const headOriginEn =
+    headOrigin === 'wide_gap'
+      ? 'Wide gap between Head & Life Lines: bold, unconventional, impulsive independence — avoid hasty risks.'
+      : headOrigin === 'separated_independent'
+        ? 'Head Line separated from Life Line: self-reliant, confident thinker who makes decisions independently.'
+        : 'Head & Life Lines joined at start: cautious, conscientious, respects family counsel before major leaps.';
+  const headOriginHi =
+    headOrigin === 'wide_gap'
+      ? 'मस्तिष्क व जीवन रेखा में बड़ा अंतराल: अत्यंत स्वतंत्र, साहसी किंतु जल्दबाज़ी से बचने की आवश्यकता।'
+      : headOrigin === 'separated_independent'
+        ? 'मस्तिष्क व जीवन रेखा का अलग होना: आत्मनिर्भर, निडर और स्वतंत्र निर्णय लेने वाला व्यक्तित्व।'
+        : 'मस्तिष्क व जीवन रेखा का जुड़ा प्रारंभ: सतर्क, परिवार का सम्मान करने वाला और सोच-समझकर चलने वाला स्वभाव।';
+
+  const childrenEn =
+    childrenLines === 'none'
+      ? 'Faint/absent vertical Children Lines on Mercury: focus on nurturing creative/mentorship legacy or late-blooming family joy; examine Venus warmth & Kundali 5th house.'
+      : childrenLines === 'one'
+        ? 'Single clear Children Line above Marriage Line: strong bond with one prominent child or focused parental devotion.'
+        : childrenLines === 'two'
+          ? 'Two clear Children Lines on Mount of Mercury: auspicious indication of two supportive children / balanced family joy.'
+          : 'Three or more Children Lines on Mercury: vibrant family circle, lively household, and multiple generational blessings.';
+  const childrenHi =
+    childrenLines === 'none'
+      ? 'बुध पर्वत पर संतान रेखा हल्की/अस्पष्ट: संतान सुख हेतु शुक्र पर्वत व कुंडली के पंचम भाव का समन्वय देखना उचित रहेगा।'
+      : childrenLines === 'one'
+        ? 'विवाह रेखा के ऊपर एक स्पष्ट संतान रेखा: एक प्रमुख/योग्य संतान से गहरा लगाव व सहयोग।'
+        : childrenLines === 'two'
+          ? 'बुध पर्वत पर दो स्पष्ट संतान रेखाएँ: दो गुणवान संतानों व संतुलित पारिवारिक सुख का शुभ संकेत।'
+          : 'तीन या अधिक संतान रेखाएँ: भरा-पूरा परिवार और संतान पक्ष से निरंतर प्रसन्नता का योग।';
+
+  const lifeDomains: PalmLifeDomainPrediction[] = [
+    {
+      id: 'nature',
+      titleEn: '1. Nature, Temperament & Blood Vitality',
+      titleHi: '१. स्वभाव, मानसिकता व रक्त-ऊर्जा',
+      palmBasisEn: `${cheiro.toUpperCase()} Hand · ${consistency.replace('_', ' ')} · ${handColor.replace('_', ' ')} color`,
+      palmBasisHi: `${cheiro === 'auto' ? answers.handType : cheiro} हस्त · ${consistency === 'hard' ? 'कठोर' : consistency === 'soft_flabby' ? 'कोमल' : 'लचीली'} बनावट · ${handColor === 'pink' ? 'गुलाबी' : handColor === 'white_pale' ? 'सफेद' : handColor === 'red_ruddy' ? 'लाल' : 'पीला'} रंग`,
+      predictionEn: `${cheiroMeta.en} ${colorMapEn[handColor]}`,
+      predictionHi: `${cheiroMeta.hi} ${colorMapHi[handColor]}`,
+    },
+    {
+      id: 'intellect',
+      titleEn: '2. Intellect, Education & Decision Style',
+      titleHi: '२. बुद्धि, शिक्षा व निर्णय शैली',
+      palmBasisEn: `Head Line (${answers.headLine.replace('_', ' ')}) · Origin (${headOrigin.replace('_', ' ')}) · Knots (${fingerKnots.replace('_', ' ')})`,
+      palmBasisHi: `मस्तिष्क रेखा (${answers.headLine}) · उद्गम (${headOrigin}) · उँगली गाँठ (${fingerKnots})`,
+      predictionEn: `${headOriginEn} ${knotMapEn[fingerKnots]}`,
+      predictionHi: `${headOriginHi} ${knotMapHi[fingerKnots]}`,
+    },
+    {
+      id: 'willpower',
+      titleEn: '3. Willpower, Logic & Self-Control',
+      titleHi: '३. इच्छाशक्ति, तर्क व आत्मबल',
+      palmBasisEn: `Thumb (${thumb.replace('_', ' ')}) · Finger Ratio (${finger.replace('_', ' ')})`,
+      palmBasisHi: `अंगूठा (${thumb}) · तर्जनी-अनामिका अनुपात (${finger})`,
+      predictionEn: `${thumbMeta.en} ${fingerEn}`,
+      predictionHi: `${thumbMeta.hi} ${fingerEn}`,
+    },
+    {
+      id: 'career',
+      titleEn: '4. Career, Job vs. Business & Authority',
+      titleHi: '४. आजीविका, नौकरी बनाम व्यापार व पद',
+      palmBasisEn: `Fate (${answers.fateLine.replace(/_/g, ' ')}) · Sun (${answers.sunLine.replace(/_/g, ' ')})`,
+      palmBasisHi: `भाग्य रेखा (${answers.fateLine}) · सूर्य रेखा (${answers.sunLine})`,
+      predictionEn: `${base.careerAndDestinyEn} Best-suited fields: ${profMeta.en.join('; ')}.`,
+      predictionHi: `${base.careerAndDestinyHi} उपयुक्त क्षेत्र: ${profMeta.hi.join(', ')}।`,
+    },
+    {
+      id: 'wealth',
+      titleEn: '5. Wealth, Property & Financial Flow',
+      titleHi: '५. धन, अचल संपत्ति व आर्थिक प्रवाह',
+      palmBasisEn: `${hasMoneyTri ? 'Dhan Trikona (Money Triangle) Present' : 'Open Money Triangle'} · ${signs.includes('matsya') ? 'Matsya Sign' : `Manibandha (${manibandha})`} · Sun (${answers.sunLine})`,
+      palmBasisHi: `${hasMoneyTri ? 'धन त्रिकोण उपस्थित' : 'खुला धन त्रिकोण'} · ${signs.includes('matsya') ? 'मत्स्य चिह्न' : `मणिबंध (${manibandha})`} · सूर्य रेखा`,
+      predictionEn: hasMoneyTri
+        ? 'Closed Money Triangle (Head + Fate + Mercury) confirms strong wealth retention, real-estate/asset building, and steady accumulation after prime age ' + base.primeDestinyRiseAge + '.'
+        : 'Income flows through active effort and Fate/Sun strength, but an open Money Triangle advises structured savings, SIP/asset lock-ins, and avoiding impulsive expenses.',
+      predictionHi: hasMoneyTri
+        ? `हथेली में पूर्ण धन त्रिकोण (मस्तिष्क + भाग्य + बुध रेखा) ${base.primeDestinyRiseAge} वर्ष के उपरांत स्थायी धन संचय, भूमि-भवन और आर्थिक सुदृढ़ता की पुष्टि करता है।`
+        : 'आजीविका से आय निरंतर बनी रहेगी, किंतु धन त्रिकोण खुला होने के कारण बचत व निवेश को सुनियोजित (लॉक) रखना आवश्यक है।',
+    },
+    {
+      id: 'marriage',
+      titleEn: '6. Love, Marriage & Partner Nature',
+      titleHi: '६. प्रेम, विवाह व जीवनसाथी का स्वभाव',
+      palmBasisEn: `Heart (${answers.heartLine.replace(/_/g, ' ')}) · Marriage (${answers.marriageLine.replace(/_/g, ' ')}) · ${formations.includes('girdle_of_venus') ? 'Girdle of Venus' : answers.mountVenusJupiter}`,
+      palmBasisHi: `हृदय रेखा (${answers.heartLine}) · विवाह रेखा (${answers.marriageLine}) · ${formations.includes('girdle_of_venus') ? 'शुक्र मेखला' : answers.mountVenusJupiter}`,
+      predictionEn: base.loveAndMaritalDestinyEn,
+      predictionHi: base.loveAndMaritalDestinyHi,
+    },
+    {
+      id: 'children',
+      titleEn: '7. Children, Parents & Family Roots',
+      titleHi: '७. संतान, माता-पिता व पारिवारिक सुख',
+      palmBasisEn: `Children Lines (${childrenLines}) · Venus/Jupiter (${answers.mountVenusJupiter.replace(/_/g, ' ')}) · Manibandha (${manibandha})`,
+      palmBasisHi: `संतान रेखाएँ (${childrenLines}) · शुक्र/गुरु पर्वत · मणिबंध (${manibandha})`,
+      predictionEn: childrenEn,
+      predictionHi: childrenHi,
+    },
+    {
+      id: 'health',
+      titleEn: '8. Health, Medical Palmistry & Longevity',
+      titleHi: '८. स्वास्थ्य, रोग-प्रवृत्ति व आयु-बल',
+      palmBasisEn: `Life (${answers.lifeLine.replace(/_/g, ' ')}) · Nails (${nailMeta.labelEn}) · ${formations.includes('line_of_mars') ? 'Line of Mars Shield' : `Color (${handColor})`}`,
+      palmBasisHi: `जीवन रेखा (${answers.lifeLine}) · नाखून (${nailMeta.labelHi}) · ${formations.includes('line_of_mars') ? 'मंगल रक्षक रेखा' : `रंग (${handColor})`}`,
+      predictionEn: `${base.healthAndVitalityIndexEn} ${nailMeta.healthEn}${formations.includes('line_of_mars') ? ' Line of Mars acts as a vital protective shield during physical stress.' : ''}`,
+      predictionHi: `${base.healthAndVitalityIndexHi} ${nailMeta.healthHi}${formations.includes('line_of_mars') ? ' मंगल रेखा संकट काल में शारीरिक रक्षा कवच का कार्य करती है।' : ''}`,
+    },
+    {
+      id: 'travel',
+      titleEn: '9. Foreign Travel, Relocation & Pilgrimage',
+      titleHi: '९. विदेश यात्रा, प्रवास व तीर्थ योग',
+      palmBasisEn: `${answers.lifeLine === 'forked_moon' ? 'Life Line Fork to Moon' : 'Life Line curve'} · ${answers.fateLine === 'from_moon' ? 'Fate from Moon' : 'Moon Mount'}`,
+      palmBasisHi: `${answers.lifeLine === 'forked_moon' ? 'जीवन रेखा का चंद्र की ओर विभाजन' : 'जीवन रेखा'} · ${answers.fateLine === 'from_moon' ? 'चंद्र से भाग्य रेखा' : 'चंद्र पर्वत'}`,
+      predictionEn:
+        answers.lifeLine === 'forked_moon' || answers.fateLine === 'from_moon' || signs.includes('shankha') || signs.includes('matsya')
+          ? 'Strong Moon/Travel signature: high likelihood of long-distance journeys, overseas work/settlement, or prosperity away from birthplace.'
+          : 'Moderate travel indications: short work journeys and pilgrimages; permanent relocation succeeds best when planned during strong Fate/Moon periods.',
+      predictionHi:
+        answers.lifeLine === 'forked_moon' || answers.fateLine === 'from_moon' || signs.includes('shankha') || signs.includes('matsya')
+          ? 'प्रबल विदेश व दूरस्थ यात्रा योग: जन्मस्थान से दूर कार्य, विदेश प्रवास या अंतर्राष्ट्रीय संपर्कों से भाग्योदय होगा।'
+          : 'मध्यम यात्रा योग: कार्य-निमित्त यात्राएं व तीर्थ दर्शन होंगे; स्थायी प्रवास से पूर्व सोच-विचार लाभकारी रहेगा।',
+    },
+    {
+      id: 'spirituality',
+      titleEn: '10. Intuition, Occult & Protective Signs',
+      titleHi: '१०. अंतर्ज्ञान, गूढ़ विद्या व दैवीय रक्षा',
+      palmBasisEn: `${formations.length > 0 ? formations.join(', ') : 'Standard palm'} · ${signs.length > 0 ? signs.join(', ') : 'No rare signs marked'}`,
+      palmBasisHi: `${formations.length > 0 ? formations.join(', ') : 'सामान्य रेखाएँ'} · ${signs.length > 0 ? signs.join(', ') : 'अतिरिक्त चिह्न चयनित नहीं'}`,
+      predictionEn:
+        minorFormationsSummaryEn.length > 0 || signsSummaryEn.length > 0
+          ? [...minorFormationsSummaryEn, ...signsSummaryEn].join(' | ')
+          : 'Clear practical path without heavy karmic cross-cuts; cultivating quiet meditation strengthens intuition.',
+      predictionHi:
+        minorFormationsSummaryHi.length > 0 || signsSummaryHi.length > 0
+          ? [...minorFormationsSummaryHi, ...signsSummaryHi].join(' | ')
+          : 'हथेली में अनावश्यक बाधा-चिह्न नहीं हैं; नियमित ध्यान व सात्विक दिनचर्या से अंतर्ज्ञान जागृत होगा।',
+    },
+    {
+      id: 'astropalm',
+      titleEn: '11. Astro-Palmistry Polarity & Four Worlds',
+      titleHi: '११. एस्ट्रो-पामिस्ट्री: ध्रुव व चतुर्विद लोक',
+      palmBasisEn: `${isRight ? 'Active Right Hand (Positive)' : 'Receptive Left Hand (Negative)'} · ${answers.mountVenusJupiter.replace(/_/g, ' ')}`,
+      palmBasisHi: `${isRight ? 'दायां हाथ (धनात्मक कर्म)' : 'बायां हाथ (ऋणात्मक प्रारब्ध)'} · पर्वत स्थिति`,
+      predictionEn: astroPalmistryEn,
+      predictionHi: astroPalmistryHi,
+    },
+    {
+      id: 'timeline',
+      titleEn: '12. Exact Age-by-Age Turning Points (4–70+ Yrs)',
+      titleHi: '१२. आयु-वार जीवन घटनाएँ (४ से ७०+ वर्ष)',
+      palmBasisEn: `Benham Scale (Midpoint 36, Head×Fate 35, Heart×Fate 50, Manibandha ${manibandha})`,
+      palmBasisHi: `बेनहम आयु-चक्र (मध्य ३६, मस्तिष्क×भाग्य ३५, हृदय×भाग्य ५०, मणिबंध ${manibandha})`,
+      predictionEn: sevenYearTimeline.map((t) => `${t.ageBand}: ${t.focusEn}`).join(' '),
+      predictionHi: sevenYearTimeline.map((t) => `${t.ageBand}: ${t.focusHi}`).join(' '),
     },
   ];
 
@@ -811,6 +1042,7 @@ export function computeComprehensiveSamudrikaReading(
     astroPalmistryEn,
     astroPalmistryHi,
     sevenYearTimeline,
+    lifeDomains,
     classicalRemediesEn: remediesEn,
     classicalRemediesHi: remediesHi,
   };

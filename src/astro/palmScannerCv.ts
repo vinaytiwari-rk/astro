@@ -19,7 +19,7 @@ export interface DetectedPalmLine {
   labelHi: string;
   color: string;
   confidence: number; // 0..100
-  strength: 'Deep & Clear' | 'Moderate' | 'Faint / Broken';
+  strength: 'Deep & Clear' | 'Moderate' | 'Faint / Broken' | 'Not Clearly Visible';
   points: PalmPoint[];
 }
 
@@ -58,6 +58,7 @@ export interface PalmCvScanResult {
   mounts: DetectedMountMetric[];
   quality: PalmScanQuality;
   palmAspectRatio: number; // height / width of detected palm skin region
+  handColor: 'pink' | 'white_pale' | 'red_ruddy' | 'yellow_bilious';
   moneyTriangleDetected: boolean;
   manibandhaCount: number; // 1..4 wrist bracelets
   cleanDataUrl: string;
@@ -276,6 +277,9 @@ export function scanPalmImageOffline(
   const skin = new Uint8Array(w * h);
 
   let skinCount = 0;
+  let rSkinSum = 0;
+  let gSkinSum = 0;
+  let bSkinSum = 0;
   let lumTotal = 0;
   let lumSqTotal = 0;
   let minSkinX = w;
@@ -297,6 +301,9 @@ export function scanPalmImageOffline(
       if (isSkinPixel(r, g, b)) {
         skin[idx] = 1;
         skinCount++;
+        rSkinSum += r;
+        gSkinSum += g;
+        bSkinSum += b;
         if (x < minSkinX) minSkinX = x;
         if (x > maxSkinX) maxSkinX = x;
         if (y < minSkinY) minSkinY = y;
@@ -304,6 +311,18 @@ export function scanPalmImageOffline(
       }
     }
   }
+
+  const meanR = skinCount > 0 ? rSkinSum / skinCount : 175;
+  const meanG = skinCount > 0 ? gSkinSum / skinCount : 140;
+  const meanB = skinCount > 0 ? bSkinSum / skinCount : 125;
+  const handColor: PalmCvScanResult['handColor'] =
+    meanR - meanB > 58 && meanG - meanB > 35
+      ? 'yellow_bilious'
+      : meanR - meanG > 46
+        ? 'red_ruddy'
+        : meanR > 195 && meanG > 180 && meanB > 170
+          ? 'white_pale'
+          : 'pink';
 
   const totalPx = w * h;
   const meanLum = lumTotal / totalPx;
@@ -464,39 +483,39 @@ export function scanPalmImageOffline(
     venScore > jupScore + 6 ? 'venus_dominant' :
     jupScore > venScore + 6 ? 'jupiter_dominant' : 'flat_moderate';
 
-  const toStrength = (c: number): DetectedPalmLine['strength'] =>
-    c >= 0.58 ? 'Deep & Clear' : c >= 0.36 ? 'Moderate' : 'Faint / Broken';
+  const toStrength = (c: number, e: number): DetectedPalmLine['strength'] =>
+    c < 0.22 || e < 3.2 ? 'Not Clearly Visible' : c >= 0.58 ? 'Deep & Clear' : c >= 0.36 ? 'Moderate' : 'Faint / Broken';
 
   const lines: DetectedPalmLine[] = [
     {
       id: 'life', labelEn: 'Life Line', labelHi: 'जीवन रेखा', color: '#dc2626',
-      confidence: Math.round(clamp(lifeTrace.continuity * 100, 35, 96)),
-      strength: toStrength(lifeTrace.continuity), points: lifeTrace.points,
+      confidence: Math.round(clamp(lifeTrace.continuity * 100, 15, 96)),
+      strength: toStrength(lifeTrace.continuity, lifeTrace.meanEnergy), points: lifeTrace.points,
     },
     {
       id: 'head', labelEn: 'Head Line', labelHi: 'मस्तिष्क रेखा', color: '#2563eb',
-      confidence: Math.round(clamp(headTrace.continuity * 100, 35, 95)),
-      strength: toStrength(headTrace.continuity), points: headTrace.points,
+      confidence: Math.round(clamp(headTrace.continuity * 100, 15, 95)),
+      strength: toStrength(headTrace.continuity, headTrace.meanEnergy), points: headTrace.points,
     },
     {
       id: 'heart', labelEn: 'Heart Line', labelHi: 'हृदय रेखा', color: '#db2777',
-      confidence: Math.round(clamp(heartTrace.continuity * 100, 35, 95)),
-      strength: toStrength(heartTrace.continuity), points: heartTrace.points,
+      confidence: Math.round(clamp(heartTrace.continuity * 100, 15, 95)),
+      strength: toStrength(heartTrace.continuity, heartTrace.meanEnergy), points: heartTrace.points,
     },
     {
       id: 'fate', labelEn: 'Fate Line', labelHi: 'भाग्य रेखा', color: '#d97706',
-      confidence: Math.round(clamp(fateTrace.continuity * 100, 30, 94)),
-      strength: toStrength(fateTrace.continuity), points: fateTrace.points,
+      confidence: Math.round(clamp(fateTrace.continuity * 100, 10, 94)),
+      strength: toStrength(fateTrace.continuity, fateTrace.meanEnergy), points: fateTrace.points,
     },
     {
       id: 'sun', labelEn: 'Sun Line', labelHi: 'सूर्य रेखा', color: '#059669',
-      confidence: Math.round(clamp(sunTrace.continuity * 100, 28, 92)),
-      strength: toStrength(sunTrace.continuity), points: sunTrace.points,
+      confidence: Math.round(clamp(sunTrace.continuity * 100, 10, 92)),
+      strength: toStrength(sunTrace.continuity, sunTrace.meanEnergy), points: sunTrace.points,
     },
     {
       id: 'marriage', labelEn: 'Marriage Line', labelHi: 'विवाह रेखा', color: '#7c3aed',
-      confidence: Math.round(clamp(marriageTrace.continuity * 100, 30, 90)),
-      strength: toStrength(marriageTrace.continuity), points: marriageTrace.points,
+      confidence: Math.round(clamp(marriageTrace.continuity * 100, 10, 90)),
+      strength: toStrength(marriageTrace.continuity, marriageTrace.meanEnergy), points: marriageTrace.points,
     },
   ];
 
@@ -520,13 +539,13 @@ export function scanPalmImageOffline(
   lines.push(
     {
       id: 'health', labelEn: 'Health (Mercury) Line', labelHi: 'स्वास्थ्य (बुध) रेखा', color: '#0891b2',
-      confidence: Math.round(clamp(healthTrace.continuity * 100, 28, 92)),
-      strength: toStrength(healthTrace.continuity), points: healthTrace.points,
+      confidence: Math.round(clamp(healthTrace.continuity * 100, 10, 92)),
+      strength: toStrength(healthTrace.continuity, healthTrace.meanEnergy), points: healthTrace.points,
     },
     {
       id: 'travel', labelEn: 'Travel Lines (Moon)', labelHi: 'विदेश यात्रा रेखा', color: '#ea580c',
-      confidence: Math.round(clamp(travelTrace.continuity * 100, 28, 90)),
-      strength: toStrength(travelTrace.continuity), points: travelTrace.points,
+      confidence: Math.round(clamp(travelTrace.continuity * 100, 10, 90)),
+      strength: toStrength(travelTrace.continuity, travelTrace.meanEnergy), points: travelTrace.points,
     },
   );
 
@@ -551,7 +570,7 @@ export function scanPalmImageOffline(
     ctx.stroke();
   }
   for (const line of lines) {
-    if (line.points.length < 2) continue;
+    if (line.points.length < 2 || line.strength === 'Not Clearly Visible') continue;
     ctx.beginPath();
     ctx.moveTo(line.points[0].x * w, line.points[0].y * h);
     for (let i = 1; i < line.points.length; i++) {
@@ -581,6 +600,7 @@ export function scanPalmImageOffline(
     mounts,
     quality,
     palmAspectRatio,
+    handColor,
     moneyTriangleDetected,
     manibandhaCount,
     cleanDataUrl,

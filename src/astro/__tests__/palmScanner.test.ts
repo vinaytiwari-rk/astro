@@ -33,6 +33,12 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
       palmConsistency: 'elastic_firm',
       nailType: 'fluted_ridged',
       minorFormations: ['line_of_mars', 'ring_of_solomon', 'mystic_cross'],
+      handColor: 'yellow_bilious',
+      fingerKnots: 'both_knots',
+      headLineOrigin: 'separated_independent',
+      childrenLines: 'two',
+      moneyTriangleDetected: true,
+      manibandhaCount: 3,
     });
 
     expect(report.cheiroHandAnalysisEn).toContain('Philosophic');
@@ -41,7 +47,11 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
     expect(report.minorFormationsSummaryEn).toHaveLength(3);
     expect(report.professionsEn.some((p) => p.includes('Jyotish') || p.includes('Law'))).toBe(true);
     expect(report.astroPalmistryEn).toContain('Active Right Hand');
-    expect(report.sevenYearTimeline).toHaveLength(4);
+    expect(report.sevenYearTimeline).toHaveLength(5);
+    expect(report.lifeDomains).toHaveLength(12);
+    expect(report.lifeDomains.find((d) => d.id === 'nature')?.predictionEn).toContain('Yellowish/bilious');
+    expect(report.lifeDomains.find((d) => d.id === 'intellect')?.predictionEn).toContain('Both Knots');
+    expect(report.lifeDomains.find((d) => d.id === 'wealth')?.predictionEn).toContain('Money Triangle');
     expect(report.classicalRemediesEn).toContain('Prana & Gyan Mudra');
   });
 
