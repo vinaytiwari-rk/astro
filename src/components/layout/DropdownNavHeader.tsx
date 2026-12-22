@@ -238,6 +238,7 @@ export const DropdownNavHeader: React.FC<DropdownNavHeaderProps> = ({
   const isToolsActive = [
     'fortune-calculators',
     'interactive-palmistry',
+    'graphology',
     'samudrika-shastra',
     'life-event-timing',
     'classical-doshas',
@@ -795,6 +796,10 @@ export const DropdownNavHeader: React.FC<DropdownNavHeaderProps> = ({
                   <button type="button" onClick={() => handleLinkClick('interactive-palmistry')}>
                     <strong>{isHi ? 'इंटरैक्टिव हस्तरेखा प्रश्नावली' : 'Interactive Palmistry Q&A'}</strong>
                     <span className="oj-dd-sub">{isHi ? 'पूछ-पूछ कर हस्तरेखा फलकथन एवं 4 जीवन पड़ाव' : 'Visual Q&A-driven palmistry reading'}</span>
+                  </button>
+                  <button type="button" onClick={() => handleLinkClick('graphology')}>
+                    <strong>{isHi ? 'ग्राफोलॉजी — हस्तलेखन व हस्ताक्षर' : 'Graphology & Signature Analysis'}</strong>
+                    <span className="oj-dd-sub">{isHi ? 'हस्तलेखन, हस्ताक्षर व २१–६६ दिन ग्राफोथेरेपी' : 'Handwriting, Signature & 21–66 Day Graphotherapy'}</span>
                   </button>
                   <button type="button" onClick={() => handleLinkClick('samudrika-shastra')}>
                     <strong>{isHi ? 'सामुद्रिक शास्त्र एवं हस्त लक्षण' : 'Samudrika Shastra & Signs'}</strong>

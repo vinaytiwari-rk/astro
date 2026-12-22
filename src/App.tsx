@@ -80,6 +80,7 @@ const DashaMatrix81View = lazyWithRetry(() => import('./components/predictions/D
 const KotaAndAyurdayaView = lazyWithRetry(() => import('./components/predictions/KotaAndAyurdayaView').then(m => ({ default: m.KotaAndAyurdayaView })));
 const FortuneCalculatorsView = lazyWithRetry(() => import('./components/onlinejyotish/FortuneCalculatorsView').then(m => ({ default: m.FortuneCalculatorsView })));
 const InteractivePalmistryView = lazyWithRetry(() => import('./components/onlinejyotish/InteractivePalmistryView').then(m => ({ default: m.InteractivePalmistryView })));
+const GraphologyView = lazyWithRetry(() => import('./components/onlinejyotish/GraphologyView').then(m => ({ default: m.GraphologyView })));
 const NumerologyView = lazyWithRetry(() => import('./components/onlinejyotish/NumerologyView').then(m => ({ default: m.NumerologyView })));
 const AstroSageToolsView = lazyWithRetry(() => import('./components/AstroSageToolsView').then(m => ({ default: m.AstroSageToolsView })));
 const CalculationsDossierView = lazyWithRetry(() => import('./components/CalculationsDossierView').then(m => ({ default: m.CalculationsDossierView })));
@@ -669,7 +670,7 @@ export function App({
       'sudarshana', 'client-diary', 'actual-life-diary', 'transit-calendar', 'financial-astrology',
       'samudrika-shastra', 'astrocartography', 'celebrity-twins', 'human-design',
       'western-astrology', 'life-event-timing', 'classical-doshas', 'dasha-matrix-81',
-      'kota-ayurdaya', 'fortune-calculators', 'interactive-palmistry', 'numerology',
+      'kota-ayurdaya', 'fortune-calculators', 'interactive-palmistry', 'graphology', 'numerology',
       'rashifal', 'astro_tools', 'parashara-workstation', 'software-suite', 'workstation',
       'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
       'dasha-transit-lab', 'muhurta-research-centre', 'matching-research-lab',
@@ -1378,6 +1379,10 @@ export function App({
                 chart={chart}
                 onNavigate={navigateTo}
               />
+            )}
+
+            {currentView === 'graphology' && (
+              <GraphologyView chart={chart} />
             )}
 
             {currentView === 'numerology' && (

@@ -471,6 +471,18 @@ export const COMMAND_REGISTRY: CommandPaletteItem[] = [
     iconType: 'compass',
   },
   {
+    id: 'graphology',
+    titleHi: 'ग्राफोलॉजी (हस्तलेखन, हस्ताक्षर एवं ग्राफोथेरेपी)',
+    titleEn: 'Graphology (Handwriting, Signature & Graphotherapy)',
+    descriptionHi: 'लिखावट, झुकाव, आधार-रेखा, हस्ताक्षर एवं २१–६६ दिन ग्राफोथेरेपी अभ्यास',
+    descriptionEn: 'Offline handwriting & signature CV scanner + 21–66 day Graphotherapy plan',
+    categoryHi: 'विशिष्ट शाखाएं',
+    categoryEn: 'Specialized Systems',
+    keywords: ['graphology', 'handwriting', 'signature', 'graphotherapy', 'हस्तलेखन', 'हस्ताक्षर'],
+    targetView: 'graphology',
+    iconType: 'compass',
+  },
+  {
     id: 'numerology',
     titleHi: 'प्रामाणिक अंकज्योतिष (मूलांक, भाग्यांक व नामांक)',
     titleEn: 'Numerology (Mulank, Bhagyank & Chaldean)',

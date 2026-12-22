@@ -78,6 +78,7 @@ export const AstroSagePortalSections: React.FC<AstroSagePortalSectionsProps> = (
     { label: isHi ? `पंचांग ${yrLabel}` : `Panchangam ${yrLabel}`, icon: 'panchang', onClick: () => onNavigate('daily-panchanga') },
     { label: isHi ? 'क्षेत्रीय कैलेंडर' : 'Regional Calendars', icon: 'calendars', onClick: () => onNavigate('daily-panchanga') },
     { label: isHi ? 'हस्तरेखा शास्त्र' : 'Palmistry', icon: 'palmistry', onClick: () => onNavigate('samudrika-shastra') },
+    { label: isHi ? 'ग्राफोलॉजी (हस्तलेखन)' : 'Graphology', icon: 'calendars', onClick: () => onNavigate('graphology') },
     { label: isHi ? 'शिशु नामकरण' : 'Baby Names', icon: 'baby_muhurta', onClick: () => onNavigate('baby-names') },
   ];
 

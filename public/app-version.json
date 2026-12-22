@@ -1,14 +1,13 @@
 {
-  "version": "2.24.23",
-  "buildCode": 85,
+  "version": "2.24.24",
+  "buildCode": 86,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-22",
-  "title": "AV Astro Vibe v2.24.23",
+  "title": "AV Astro Vibe v2.24.24",
   "notes": [
-    "Realistic 5-finger open-palm alignment outline for both Left and Right hands in Live Camera",
-    "Tap once to select Right/Left Hand, tap again to unselect, plus dedicated Recapture (Camera) & Retake Upload buttons",
-    "Upgraded CV Palm Scanner with Gaussian denoising, multi-scale valley crease detection, and real palm bounding-box fitting"
+    "New Graphology Engine: 100% Offline Handwriting & Signature CV Scanner (Baseline slope, Slant angle, Pen pressure, Margins, Signature Underscores; strictly rejects blank paper)",
+    "Added 6-Domain Personality Profile, 12 Letter Traits (t-bar, i-dot, m/n, o/a, y/g), Signature Analysis, 21-66 Day Graphotherapy Plan & Kundali Shadbala Sync"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.23/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.23"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.24/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.24"
 }

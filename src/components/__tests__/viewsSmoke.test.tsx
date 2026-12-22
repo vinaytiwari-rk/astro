@@ -64,6 +64,7 @@ import { DashaMatrix81View } from '../predictions/DashaMatrix81View';
 import { KotaAndAyurdayaView } from '../predictions/KotaAndAyurdayaView';
 import { FortuneCalculatorsView } from '../onlinejyotish/FortuneCalculatorsView';
 import { InteractivePalmistryView } from '../onlinejyotish/InteractivePalmistryView';
+import { GraphologyView } from '../onlinejyotish/GraphologyView';
 import { NumerologyView } from '../onlinejyotish/NumerologyView';
 import { AstroSageToolsView } from '../AstroSageToolsView';
 import { PrasnaMargaWorkstationPanel } from '../predictions/PrasnaMargaWorkstationPanel';
@@ -141,6 +142,7 @@ describe('All App View Components Smoke Render', () => {
     ['KotaAndAyurdayaView', () => <KotaAndAyurdayaView chart={chart} onNavigate={noop} />],
     ['FortuneCalculatorsView', () => <FortuneCalculatorsView chart={chart} profiles={SAMPLE_CHARTS} onSaveProfile={noop} onNavigate={noop} initialTab="love_calculator" />],
     ['InteractivePalmistryView', () => <InteractivePalmistryView chart={chart} onNavigate={noop} />],
+    ['GraphologyView', () => <GraphologyView chart={chart} />],
     ['NumerologyView', () => <NumerologyView chart={chart} onNavigate={noop} />],
     ['AstroSageToolsView', () => <AstroSageToolsView chart={chart} requestedMode={{ id: 'rashifal', nonce: 1 }} />],
     ['ParasharaKalaWorkstationPanel', () => <ParasharaKalaWorkstationPanel natalChart={chart} onLoadBenchmarkChart={noop} />],

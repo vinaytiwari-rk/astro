@@ -615,6 +615,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                 {renderAccordionSection('tools_spec', isHi ? 'विशिष्ट ज्योतिष व शोध' : 'Calculators & Specialized Systems', [
                   { label: isHi ? 'अंक ज्योतिष (Numerology & Lo Shu)' : 'Numerology & Lo Shu Grid', highlight: true, onClick: () => onNavigate('numerology') },
                   { label: isHi ? 'संवादात्मक हस्तरेखा व सामुद्रिक शास्त्र' : 'Interactive Palmistry & Samudrika', onClick: () => onNavigate('interactive-palmistry') },
+                  { label: isHi ? 'ग्राफोलॉजी (हस्तलेखन व हस्ताक्षर विश्लेषण)' : 'Graphology (Handwriting & Signature)', highlight: true, onClick: () => onNavigate('graphology') },
                   { label: isHi ? 'जन्म समय संशोधन (24h BTR)' : 'Birth Time Rectification (24h BTR)', onClick: () => onNavigate('btr') },
                   { label: isHi ? 'बाज़ी, ज़ि वेई, आई चिंग व अष्टमंगल प्रश्न' : 'BaZi, Zi Wei, I Ching & Prashna', onClick: () => onNavigate('eastern-prashna') },
                   { label: isHi ? 'वित्तीय, चिकित्सा व एस्ट्रोकार्टोग्राफी' : 'Financial, Medical & Astrocartography', onClick: () => onNavigate('financial-astrology') },
