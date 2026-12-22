@@ -430,6 +430,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
 
   // Questionnaire & Scanner state
   const [palmMode, setPalmMode] = useState<'scanner' | 'wizard'>('scanner');
+  const [hasWizardInput, setHasWizardInput] = useState(false);
   const [reportTab, setReportTab] = useState<'domains' | 'mounts' | 'lines' | 'sync'>('domains');
   const [answers, setAnswers] = useState<PalmistryAnswers>(DEFAULT_PALMISTRY_ANSWERS);
   const [selectedSigns, setSelectedSigns] = useState<SamudrikaSignId[]>([]);
@@ -641,6 +642,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   }, [answers, headLineOrigin, scanResult]);
 
   const handleUpdate = <K extends keyof PalmistryAnswers>(key: K, val: PalmistryAnswers[K]) => {
+    setHasWizardInput(true);
     setAnswers((prev) => ({ ...prev, [key]: val }));
   };
 
@@ -649,6 +651,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   };
 
   const handleReset = () => {
+    setHasWizardInput(false);
     setAnswers(DEFAULT_PALMISTRY_ANSWERS);
     setSelectedSigns([]);
     setThumbType('firm_balanced');
@@ -2207,8 +2210,40 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
       )}
 
       {/* ======================================================== */}
-      {/* YOUR PALM READING OUTPUT (Parchment Royal Card Style)   */}
+      {/* YOUR PALM READING OUTPUT (Only shown after Photo/Wizard) */}
       {/* ======================================================== */}
+      {(palmMode === 'scanner' ? !scanResult : !hasWizardInput) ? (
+        <div
+          style={{
+            background: '#fffbeb',
+            border: '2px dashed #d97706',
+            borderRadius: '12px',
+            padding: '28px 20px',
+            textAlign: 'center',
+            color: '#78350f',
+          }}
+        >
+          <Camera size={28} className="mx-auto mb-2 text-amber-700" />
+          <div style={{ fontSize: '15px', fontWeight: 800, marginBottom: '6px' }}>
+            {palmMode === 'scanner'
+              ? isHi
+                ? 'फलादेश देखने के लिए पहले अपनी हथेली की फोटो स्कैन या अपलोड करें'
+                : 'Capture or Upload Your Palm Photo First to Generate Reading'
+              : isHi
+                ? 'फलादेश देखने के लिए ऊपर अपनी हथेली की रेखाओं का चयन करें'
+                : 'Select Your Palm Line Patterns Above to Generate Reading'}
+          </div>
+          <p style={{ margin: 0, fontSize: '12.5px', color: '#92400e', maxWidth: '580px', marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.5 }}>
+            {palmMode === 'scanner'
+              ? isHi
+                ? 'बिना हथेली देखे कोई भी अनुमान नहीं दिखाया जाता। ऊपर कैमरा खोलें या स्पष्ट रोशनी में खुली हथेली की फोटो चुनें।'
+                : 'No pre-filled or guessed predictions are shown without analyzing your actual palm. Open Live Camera or Upload a clear open-palm photo above.'
+              : isHi
+                ? 'ऊपर दिए गए चरणों में से अपनी हथेली से मेल खाती आकृतियों पर क्लिक करें।'
+                : 'Click the visual hand illustrations above that match your palm.'}
+          </p>
+        </div>
+      ) : (
       <div
         style={{
           background: '#fffdf5',
@@ -2575,6 +2610,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
           </div>
         )}
       </div>
+      )}
     </div>
   );
 };
