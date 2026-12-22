@@ -223,3 +223,185 @@ export function computePalmistryReading(answers: PalmistryAnswers): PalmistryRep
     samudrikaYogasIdentifiedEn: yogasEn,
   };
 }
+
+export type SamudrikaSignId =
+  | 'matsya'
+  | 'trishul'
+  | 'swastik'
+  | 'padma'
+  | 'shankha'
+  | 'square'
+  | 'triangle'
+  | 'til_jupiter'
+  | 'cross_saturn'
+  | 'island_life';
+
+export type ThumbType = 'firm_balanced' | 'flexible_back' | 'short_impulsive';
+export type FingerRatioType = 'index_longer' | 'ring_longer' | 'balanced';
+
+export const SAMUDRIKA_SIGNS: Array<{
+  id: SamudrikaSignId;
+  labelEn: string;
+  labelHi: string;
+  effectEn: string;
+  effectHi: string;
+  isAuspicious: boolean;
+}> = [
+  {
+    id: 'matsya',
+    labelEn: 'Fish Sign (Matsya)',
+    labelHi: 'मत्स्य (मछली) चिह्न',
+    effectEn: 'Classical Matsya Yoga: Sudden wealth, spiritual grace, overseas fortune & protection in later life.',
+    effectHi: 'मत्स्य योग: आकस्मिक धन लाभ, विदेश यात्रा, आध्यात्मिक कृपा व जीवन के उत्तरार्ध में अखंड समृद्धि।',
+    isAuspicious: true,
+  },
+  {
+    id: 'trishul',
+    labelEn: 'Trident (Trishul)',
+    labelHi: 'त्रिशूल चिह्न',
+    effectEn: 'Trishul Yoga: Threefold blessings of wealth, authority, and fame; immense Shiva/Guru protection.',
+    effectHi: 'त्रिशूल योग: धन, पद-प्रतिष्ठा और यश की त्रिविध सिद्धि तथा ईश्वरीय रक्षा।',
+    isAuspicious: true,
+  },
+  {
+    id: 'swastik',
+    labelEn: 'Swastik',
+    labelHi: 'स्वास्तिक चिह्न',
+    effectEn: 'Mangala Swastik: High integrity, scholarly respect, and auspicious family lineage.',
+    effectHi: 'मंगल स्वास्तिक: उच्च मान-सम्मान, शास्त्र-ज्ञान व कुलीन समृद्धि।',
+    isAuspicious: true,
+  },
+  {
+    id: 'padma',
+    labelEn: 'Lotus (Padma)',
+    labelHi: 'कमल (पद्म) चिह्न',
+    effectEn: 'Padma Lakshmi Yoga: Royal leadership, artistic/teaching mastery, and enduring prosperity.',
+    effectHi: 'पद्म लक्ष्मी योग: राजतुल्य सम्मान, ज्ञान-नेतृत्व और स्थायी ऐश्वर्य।',
+    isAuspicious: true,
+  },
+  {
+    id: 'shankha',
+    labelEn: 'Conch (Shankha)',
+    labelHi: 'शंख चिह्न',
+    effectEn: 'Shankha Yoga: Eloquence, travel over oceans, and victory over rivals.',
+    effectHi: 'शंख योग: प्रभावी वाणी, दूरस्थ यात्राएं और प्रतिस्पर्धियों पर विजय।',
+    isAuspicious: true,
+  },
+  {
+    id: 'square',
+    labelEn: 'Protective Square',
+    labelHi: 'चतुर्भुज (रक्षा वर्ग)',
+    effectEn: 'Rakshaka Varga: Shields against accidents, financial ruin, and breaks on major lines.',
+    effectHi: 'रक्षक वर्ग: दुर्घटना, आर्थिक हानि और रेखा-दोषों से अद्भुत बचाव।',
+    isAuspicious: true,
+  },
+  {
+    id: 'triangle',
+    labelEn: 'Triangle (Trikona)',
+    labelHi: 'त्रिभुज (त्रिकोण)',
+    effectEn: 'Vidya & Dhan Trikona: Scientific intellect, strategic thinking, and ancestral property.',
+    effectHi: 'विद्या व धन त्रिकोण: वैज्ञानिक/रणनीतिक बुद्धि और पैतृक या अचल संपत्ति।',
+    isAuspicious: true,
+  },
+  {
+    id: 'til_jupiter',
+    labelEn: 'Mole on Palm / Mount',
+    labelHi: 'हथेली/पर्वत पर तिल',
+    effectEn: 'Samudrika Til Caution: Demands patience with ego, marriage delays, or sudden expenses depending on mount.',
+    effectHi: 'तिल विचार: संबंधित पर्वत (गुरु/शुक्र/शनि) के फल में संघर्ष या विलंब; दान-उपाय से शांति।',
+    isAuspicious: false,
+  },
+  {
+    id: 'cross_saturn',
+    labelEn: 'Cross on Saturn / Sun',
+    labelHi: 'शनि/सूर्य पर्वत पर क्रॉस',
+    effectEn: 'Karmic Cross: Advises caution against risky speculation, legal disputes, or overwork.',
+    effectHi: 'क्रॉस चिह्न: जोखिम भरे निवेश, विवाद और अत्यधिक तनाव से सावधानी आवश्यक।',
+    isAuspicious: false,
+  },
+  {
+    id: 'island_life',
+    labelEn: 'Island / Yava on Line',
+    labelHi: 'रेखा पर द्वीप/यव चिह्न',
+    effectEn: 'Energy Dip Zone: Indicates temporary fatigue or transition; Yava on thumb joint (Angushtha Yava) gives wealth.',
+    effectHi: 'द्वीप/यव: रेखा पर द्वीप अस्थायी तनाव देता है, किंतु अंगूठे के जोड़ पर यव चिह्न अपार धनदायक होता है।',
+    isAuspicious: false,
+  },
+];
+
+export interface ExtendedSamudrikaInput {
+  signs: SamudrikaSignId[];
+  thumbType: ThumbType;
+  fingerRatio: FingerRatioType;
+}
+
+export interface ExtendedSamudrikaReport extends PalmistryReport {
+  thumbAndFingersEn: string;
+  thumbAndFingersHi: string;
+  signsSummaryEn: string[];
+  signsSummaryHi: string[];
+}
+
+export function computeComprehensiveSamudrikaReading(
+  answers: PalmistryAnswers,
+  extended?: ExtendedSamudrikaInput,
+): ExtendedSamudrikaReport {
+  const base = computePalmistryReading(answers);
+  const signs = extended?.signs ?? [];
+  const thumb = extended?.thumbType ?? 'firm_balanced';
+  const finger = extended?.fingerRatio ?? 'balanced';
+
+  const thumbHi =
+    thumb === 'firm_balanced'
+      ? 'संतुलित व दृढ़ अंगूठा: इच्छाशक्ति (प्रथम पोर) और तर्कशक्ति (द्वितीय पोर) का श्रेष्ठ संतुलन — आप जो ठानते हैं उसे योजनाबद्ध ढंग से पूर्ण करते हैं।'
+      : thumb === 'flexible_back'
+        ? 'लचीला अंगूठा: उदार, मिलनसार और परिस्थितियों के अनुसार तुरंत ढल जाने वाला स्वभाव; कला व जनसंपर्क में सफल।'
+        : 'छोटा/तीव्र अंगूठा: त्वरित प्रतिक्रिया व भावनात्मक निर्णय; बड़े फैसलों में धैर्य लाभदायक।';
+
+  const thumbEn =
+    thumb === 'firm_balanced'
+      ? 'Balanced Firm Thumb: Strong harmony between Willpower (1st phalange) and Logic (2nd phalange), giving steady execution.'
+      : thumb === 'flexible_back'
+        ? 'Supple Back-Bending Thumb: Adaptable, generous, and socially versatile temperament.'
+        : 'Short Decisive Thumb: Quick instinct and emotional drive; deliberate pausing improves outcomes.';
+
+  const fingerHi =
+    finger === 'index_longer'
+      ? 'तर्जनी (गुरु उँगली) लंबी: जन्मजात नेतृत्व, प्रशासनिक अधिकार और स्वाभिमान।'
+      : finger === 'ring_longer'
+        ? 'अनामिका (सूर्य उँगली) लंबी: रचनात्मकता, जोखिम लेने का साहस, यश व कलात्मक आकर्षण।'
+        : 'संतुलित उँगलियाँ: व्यावहारिक बुद्धि व भावनात्मक स्थिरता का उत्तम मेल।';
+
+  const fingerEn =
+    finger === 'index_longer'
+      ? 'Longer Index (Jupiter) Finger: Natural leadership, executive authority, and self-respect.'
+      : finger === 'ring_longer'
+        ? 'Longer Ring (Apollo) Finger: Creative flair, calculated risk-taking, and public charisma.'
+        : 'Balanced Finger Proportions: Even blend of leadership, creativity, and practical judgment.';
+
+  const signsSummaryEn: string[] = [];
+  const signsSummaryHi: string[] = [];
+  const extraYogasEn = [...base.samudrikaYogasIdentifiedEn];
+  const extraYogasHi = [...base.samudrikaYogasIdentifiedHi];
+
+  for (const sId of signs) {
+    const meta = SAMUDRIKA_SIGNS.find((s) => s.id === sId);
+    if (!meta) continue;
+    signsSummaryEn.push(`${meta.labelEn}: ${meta.effectEn}`);
+    signsSummaryHi.push(`${meta.labelHi}: ${meta.effectHi}`);
+    if (meta.isAuspicious) {
+      extraYogasEn.push(meta.labelEn);
+      extraYogasHi.push(meta.labelHi);
+    }
+  }
+
+  return {
+    ...base,
+    samudrikaYogasIdentifiedEn: extraYogasEn,
+    samudrikaYogasIdentifiedHi: extraYogasHi,
+    thumbAndFingersEn: `${thumbEn} ${fingerEn}`,
+    thumbAndFingersHi: `${thumbHi} ${fingerHi}`,
+    signsSummaryEn,
+    signsSummaryHi,
+  };
+}

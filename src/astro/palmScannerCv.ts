@@ -1,0 +1,523 @@
+/**
+ * 100% Offline, Zero-AI Deterministic Computer Vision Palm Scanner
+ * Uses pure HTML5 Canvas image processing (YCbCr skin segmentation,
+ * local contrast normalization, multi-directional Sobel/crease energy mapping,
+ * and Samudrika Shastra anatomical zone geometry) — zero neural networks,
+ * zero external APIs, zero internet required.
+ */
+
+import type { PalmistryAnswers } from './palmistryEngine';
+
+export interface PalmPoint {
+  x: number; // normalized 0..1 within cropped/aligned palm frame
+  y: number; // normalized 0..1
+}
+
+export interface DetectedPalmLine {
+  id: 'life' | 'head' | 'heart' | 'fate' | 'sun' | 'marriage';
+  labelEn: string;
+  labelHi: string;
+  color: string;
+  confidence: number; // 0..100
+  strength: 'Deep & Clear' | 'Moderate' | 'Faint / Broken';
+  points: PalmPoint[];
+}
+
+export interface DetectedMountMetric {
+  id: 'jupiter' | 'saturn' | 'sun' | 'mercury' | 'venus' | 'moon' | 'mars_upper' | 'mars_lower' | 'ketu';
+  labelEn: string;
+  labelHi: string;
+  planetEn: string;
+  planetHi: string;
+  x: number; // normalized 0..1
+  y: number; // normalized 0..1
+  score: number; // 0..100
+  status: 'Prominent' | 'Balanced' | 'Flat';
+}
+
+export interface PalmScanQuality {
+  brightness: number; // 0..255
+  contrast: number; // 0..100
+  skinCoveragePct: number; // 0..100
+  isUsable: boolean;
+  warningEn?: string;
+  warningHi?: string;
+}
+
+export interface PalmCvScanResult {
+  activeHand: 'right' | 'left';
+  answers: PalmistryAnswers;
+  lines: DetectedPalmLine[];
+  mounts: DetectedMountMetric[];
+  quality: PalmScanQuality;
+  palmAspectRatio: number; // height / width of detected palm skin region
+  annotatedDataUrl: string;
+}
+
+const ANALYSIS_SIZE = 280;
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function isSkinPixel(r: number, g: number, b: number): boolean {
+  // Classic YCbCr skin-tone rules (Kovac / Chai-Ngan) — pure math, works across skin tones
+  const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+  const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+  const y = 0.299 * r + 0.587 * g + 0.114 * b;
+  return y > 40 && cb >= 74 && cb <= 132 && cr >= 130 && cr <= 178 && r > b;
+}
+
+/**
+ * Computes crease energy map from grayscale luminance:
+ * dark narrow valleys (palm lines) relative to local neighborhood produce higher crease score.
+ */
+function buildCreaseMap(gray: Float32Array, skin: Uint8Array, w: number, h: number): Float32Array {
+  const crease = new Float32Array(w * h);
+  const r = 4; // local neighborhood radius (~4px on 280px grid)
+  for (let y = r + 1; y < h - r - 1; y++) {
+    for (let x = r + 1; x < w - r - 1; x++) {
+      const idx = y * w + x;
+      if (!skin[idx]) continue;
+
+      let sum = 0;
+      let cnt = 0;
+      for (let dy = -r; dy <= r; dy += 2) {
+        for (let dx = -r; dx <= r; dx += 2) {
+          const nIdx = (y + dy) * w + (x + dx);
+          if (skin[nIdx]) {
+            sum += gray[nIdx];
+            cnt++;
+          }
+        }
+      }
+      if (cnt < 6) continue;
+      const localMean = sum / cnt;
+      const valley = Math.max(0, localMean - gray[idx]);
+
+      // Directional Sobel gradient magnitude for line sharpness
+      const gx =
+        -gray[(y - 1) * w + (x - 1)] + gray[(y - 1) * w + (x + 1)]
+        - 2 * gray[y * w + (x - 1)] + 2 * gray[y * w + (x + 1)]
+        - gray[(y + 1) * w + (x - 1)] + gray[(y + 1) * w + (x + 1)];
+      const gy =
+        -gray[(y - 1) * w + (x - 1)] - 2 * gray[(y - 1) * w + x] - gray[(y - 1) * w + (x + 1)]
+        + gray[(y + 1) * w + (x - 1)] + 2 * gray[(y + 1) * w + x] + gray[(y + 1) * w + (x + 1)];
+      const grad = Math.sqrt(gx * gx + gy * gy) * 0.18;
+
+      crease[idx] = valley * 1.4 + grad * 0.45;
+    }
+  }
+  return crease;
+}
+
+/**
+ * Traces a smooth curve through an expected Samudrika anatomical band by
+ * finding the strongest crease pixel along perpendicular slices.
+ */
+function traceZoneCurve(
+  crease: Float32Array,
+  skin: Uint8Array,
+  w: number,
+  h: number,
+  guidePoints: PalmPoint[],
+  searchRadiusNorm: number,
+  isRightHand: boolean,
+): { points: PalmPoint[]; meanEnergy: number; continuity: number } {
+  const mirrorX = (nx: number) => (isRightHand ? nx : 1 - nx);
+  const traced: PalmPoint[] = [];
+  let totalEnergy = 0;
+  let strongHits = 0;
+  const rPx = Math.max(4, Math.round(searchRadiusNorm * w));
+
+  const samples = 18;
+  for (let s = 0; s <= samples; s++) {
+    const t = s / samples;
+    const segFloat = t * (guidePoints.length - 1);
+    const i0 = Math.min(guidePoints.length - 2, Math.floor(segFloat));
+    const frac = segFloat - i0;
+    const gx = mirrorX(guidePoints[i0].x * (1 - frac) + guidePoints[i0 + 1].x * frac);
+    const gy = guidePoints[i0].y * (1 - frac) + guidePoints[i0 + 1].y * frac;
+
+    const cx = clamp(Math.round(gx * w), 1, w - 2);
+    const cy = clamp(Math.round(gy * h), 1, h - 2);
+
+    let bestX = cx;
+    let bestY = cy;
+    let bestVal = -1;
+
+    for (let dy = -rPx; dy <= rPx; dy++) {
+      const py = cy + dy;
+      if (py < 1 || py >= h - 1) continue;
+      for (let dx = -rPx; dx <= rPx; dx++) {
+        const px = cx + dx;
+        if (px < 1 || px >= w - 1) continue;
+        const idx = py * w + px;
+        if (!skin[idx]) continue;
+        const distPenalty = 1 - Math.sqrt(dx * dx + dy * dy) / (rPx * 1.6);
+        const val = crease[idx] * Math.max(0.4, distPenalty);
+        if (val > bestVal) {
+          bestVal = val;
+          bestX = px;
+          bestY = py;
+        }
+      }
+    }
+
+    if (bestVal > 5.5) strongHits++;
+    totalEnergy += Math.max(0, bestVal);
+    traced.push({
+      x: bestVal > 2.5 ? bestX / w : gx,
+      y: bestVal > 2.5 ? bestY / h : gy,
+    });
+  }
+
+  // Simple 3-point moving average smoothing so drawn overlay looks clean
+  const smoothed = traced.map((pt, idx) => {
+    if (idx === 0 || idx === traced.length - 1) return pt;
+    return {
+      x: (traced[idx - 1].x + pt.x + traced[idx + 1].x) / 3,
+      y: (traced[idx - 1].y + pt.y + traced[idx + 1].y) / 3,
+    };
+  });
+
+  return {
+    points: smoothed,
+    meanEnergy: totalEnergy / (samples + 1),
+    continuity: strongHits / (samples + 1),
+  };
+}
+
+function measureMountProminence(
+  gray: Float32Array,
+  crease: Float32Array,
+  skin: Uint8Array,
+  w: number,
+  h: number,
+  nx: number,
+  ny: number,
+  isRightHand: boolean,
+): number {
+  const cx = clamp(Math.round((isRightHand ? nx : 1 - nx) * w), 8, w - 9);
+  const cy = clamp(Math.round(ny * h), 8, h - 9);
+  let lumSum = 0;
+  let creaseSum = 0;
+  let cnt = 0;
+  for (let dy = -10; dy <= 10; dy += 2) {
+    for (let dx = -10; dx <= 10; dx += 2) {
+      const idx = (cy + dy) * w + (cx + dx);
+      if (!skin[idx]) continue;
+      lumSum += gray[idx];
+      creaseSum += crease[idx];
+      cnt++;
+    }
+  }
+  if (cnt < 8) return 55;
+  const meanLum = lumSum / cnt;
+  const meanCrease = creaseSum / cnt;
+  // Prominent mounts reflect slightly more diffuse light and have fewer cross-hatch grilles
+  const raw = 58 + (meanLum - 120) * 0.22 - Math.max(0, meanCrease - 10) * 1.1;
+  return Math.round(clamp(raw, 28, 96));
+}
+
+/**
+ * Runs 100% offline deterministic Computer Vision palm scan on an image element.
+ */
+export function scanPalmImageOffline(
+  source: HTMLImageElement | HTMLCanvasElement | HTMLVideoElement,
+  activeHand: 'right' | 'left',
+): PalmCvScanResult {
+  const w = ANALYSIS_SIZE;
+  const h = ANALYSIS_SIZE;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Canvas 2D context unavailable');
+  }
+
+  // Center-crop square from source so aspect ratio stays uniform
+  const srcW = source instanceof HTMLVideoElement ? source.videoWidth : source.width;
+  const srcH = source instanceof HTMLVideoElement ? source.videoHeight : source.height;
+  const side = Math.min(srcW || w, srcH || h);
+  const sx = Math.max(0, ((srcW || w) - side) / 2);
+  const sy = Math.max(0, ((srcH || h) - side) / 2);
+  ctx.drawImage(source, sx, sy, side, side, 0, 0, w, h);
+
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const data = imgData.data;
+  const gray = new Float32Array(w * h);
+  const skin = new Uint8Array(w * h);
+
+  let skinCount = 0;
+  let lumTotal = 0;
+  let lumSqTotal = 0;
+  let minSkinX = w;
+  let maxSkinX = 0;
+  let minSkinY = h;
+  let maxSkinY = 0;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = (y * w + x) * 4;
+      const r = data[p];
+      const g = data[p + 1];
+      const b = data[p + 2];
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      const idx = y * w + x;
+      gray[idx] = lum;
+      lumTotal += lum;
+      lumSqTotal += lum * lum;
+      if (isSkinPixel(r, g, b)) {
+        skin[idx] = 1;
+        skinCount++;
+        if (x < minSkinX) minSkinX = x;
+        if (x > maxSkinX) maxSkinX = x;
+        if (y < minSkinY) minSkinY = y;
+        if (y > maxSkinY) maxSkinY = y;
+      }
+    }
+  }
+
+  const totalPx = w * h;
+  const meanLum = lumTotal / totalPx;
+  const variance = Math.max(0, lumSqTotal / totalPx - meanLum * meanLum);
+  const stdDev = Math.sqrt(variance);
+  const skinCoveragePct = Math.round((skinCount / totalPx) * 100);
+  const contrast = Math.round(clamp((stdDev / 70) * 100, 5, 100));
+
+  let warningEn: string | undefined;
+  let warningHi: string | undefined;
+  if (skinCoveragePct < 18) {
+    warningEn = 'Palm skin area is low. Align your open palm inside the guide frame in bright, even light.';
+    warningHi = 'हथेली ठीक से फ्रेम में नहीं आई है। कृपया अच्छी रोशनी में खुली हथेली गाइड के अंदर रखें।';
+  } else if (meanLum < 55) {
+    warningEn = 'Photo is too dark for clear crease detection. Use brighter lighting.';
+    warningHi = 'फोटो में रोशनी कम है जिससे बारीक रेखाएँ स्पष्ट नहीं दिख रहीं।';
+  } else if (contrast < 22) {
+    warningEn = 'Low contrast / slight blur detected. Hold steady and retry or fine-tune below.';
+    warningHi = 'फोटो में कंट्रास्ट कम है। बेहतर परिणाम के लिए नीचे दिए विकल्पों से रेखा की पुष्टि करें।';
+  }
+
+  const quality: PalmScanQuality = {
+    brightness: Math.round(meanLum),
+    contrast,
+    skinCoveragePct,
+    isUsable: skinCoveragePct >= 15 && meanLum >= 40,
+    warningEn,
+    warningHi,
+  };
+
+  // Fallback skin mask to central palm region if background interfered
+  if (skinCount < totalPx * 0.15) {
+    for (let y = Math.round(h * 0.15); y < Math.round(h * 0.9); y++) {
+      for (let x = Math.round(w * 0.18); x < Math.round(w * 0.82); x++) {
+        skin[y * w + x] = 1;
+      }
+    }
+  }
+
+  const skinWidth = Math.max(40, maxSkinX - minSkinX);
+  const skinHeight = Math.max(40, maxSkinY - minSkinY);
+  const palmAspectRatio = Number((skinHeight / skinWidth).toFixed(2));
+  const handType: PalmistryAnswers['handType'] =
+    palmAspectRatio >= 1.38 ? 'water' :
+    palmAspectRatio >= 1.24 ? 'fire' :
+    palmAspectRatio >= 1.12 ? 'air' : 'earth';
+
+  const crease = buildCreaseMap(gray, skin, w, h);
+  const isRightHand = activeHand === 'right';
+
+  // Classical Samudrika Anatomical Guide Curves (normalized for Right Hand; mirrored for Left)
+  const lifeTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.30, y: 0.44 }, { x: 0.42, y: 0.56 }, { x: 0.46, y: 0.71 }, { x: 0.41, y: 0.85 }],
+    0.07, isRightHand,
+  );
+  const headTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.31, y: 0.45 }, { x: 0.48, y: 0.49 }, { x: 0.64, y: 0.55 }, { x: 0.74, y: 0.62 }],
+    0.06, isRightHand,
+  );
+  const heartTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.76, y: 0.39 }, { x: 0.61, y: 0.37 }, { x: 0.46, y: 0.35 }, { x: 0.34, y: 0.31 }],
+    0.06, isRightHand,
+  );
+  const fateTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.52, y: 0.86 }, { x: 0.52, y: 0.68 }, { x: 0.51, y: 0.50 }, { x: 0.50, y: 0.31 }],
+    0.065, isRightHand,
+  );
+  const sunTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.63, y: 0.66 }, { x: 0.64, y: 0.50 }, { x: 0.64, y: 0.33 }],
+    0.055, isRightHand,
+  );
+  const marriageTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.78, y: 0.34 }, { x: 0.72, y: 0.34 }],
+    0.04, isRightHand,
+  );
+
+  // Derive Samudrika PalmistryAnswers from measured geometric & crease properties
+  const headEndDrop = headTrace.points[headTrace.points.length - 1].y - headTrace.points[0].y;
+  const heartEndX = isRightHand
+    ? heartTrace.points[heartTrace.points.length - 1].x
+    : 1 - heartTrace.points[heartTrace.points.length - 1].x;
+
+  const lifeLine: PalmistryAnswers['lifeLine'] =
+    lifeTrace.continuity < 0.35 ? 'short_faint' :
+    lifeTrace.continuity < 0.55 ? 'chained_islands' :
+    lifeTrace.points[lifeTrace.points.length - 1].x > (isRightHand ? 0.46 : 0.54) ? 'forked_moon' : 'deep_long';
+
+  const headLine: PalmistryAnswers['headLine'] =
+    headTrace.continuity < 0.32 ? 'short' :
+    headEndDrop > 0.14 ? 'sloping_moon' :
+    headEndDrop > 0.08 ? 'writers_fork' : 'straight_mars';
+
+  const heartLine: PalmistryAnswers['heartLine'] =
+    heartEndX < 0.37 ? 'under_jupiter' :
+    heartEndX < 0.45 ? 'between_jupiter_saturn' :
+    heartTrace.meanEnergy > 11 ? 'trident' : 'under_saturn';
+
+  const fateLine: PalmistryAnswers['fateLine'] =
+    fateTrace.continuity < 0.3 ? 'broken_faint' :
+    fateTrace.points[0].y < 0.72 ? 'starts_after_35' :
+    fateTrace.meanEnergy > 8.5 ? 'from_wrist_to_saturn' : 'from_moon';
+
+  const sunLine: PalmistryAnswers['sunLine'] =
+    sunTrace.continuity >= 0.55 && sunTrace.meanEnergy >= 7.5 ? 'prominent_deep' :
+    sunTrace.continuity >= 0.32 ? 'upper_palm_only' : 'subtle_absent';
+
+  const marriageLine: PalmistryAnswers['marriageLine'] =
+    marriageTrace.meanEnergy >= 7 ? 'single_deep' :
+    marriageTrace.continuity >= 0.4 ? 'multiple_lines' : 'forked_end';
+
+  // Measure all 9 Samudrika Mounts
+  const mountDefs: Array<{
+    id: DetectedMountMetric['id'];
+    labelEn: string;
+    labelHi: string;
+    planetEn: string;
+    planetHi: string;
+    nx: number;
+    ny: number;
+  }> = [
+    { id: 'jupiter', labelEn: 'Jupiter Mount', labelHi: 'गुरु पर्वत', planetEn: 'Jupiter', planetHi: 'बृहस्पति', nx: 0.34, ny: 0.28 },
+    { id: 'saturn', labelEn: 'Saturn Mount', labelHi: 'शनि पर्वत', planetEn: 'Saturn', planetHi: 'शनि', nx: 0.49, ny: 0.25 },
+    { id: 'sun', labelEn: 'Sun Mount', labelHi: 'सूर्य पर्वत', planetEn: 'Sun', planetHi: 'सूर्य', nx: 0.64, ny: 0.27 },
+    { id: 'mercury', labelEn: 'Mercury Mount', labelHi: 'बुध पर्वत', planetEn: 'Mercury', planetHi: 'बुध', nx: 0.75, ny: 0.32 },
+    { id: 'mars_lower', labelEn: 'Lower Mars', labelHi: 'निम्न मंगल', planetEn: 'Mars', planetHi: 'मंगल', nx: 0.32, ny: 0.48 },
+    { id: 'mars_upper', labelEn: 'Upper Mars', labelHi: 'उच्च मंगल', planetEn: 'Mars', planetHi: 'मंगल', nx: 0.74, ny: 0.50 },
+    { id: 'venus', labelEn: 'Venus Mount', labelHi: 'शुक्र पर्वत', planetEn: 'Venus', planetHi: 'शुक्र', nx: 0.30, ny: 0.70 },
+    { id: 'moon', labelEn: 'Moon Mount', labelHi: 'चंद्र पर्वत', planetEn: 'Moon', planetHi: 'चंद्र', nx: 0.72, ny: 0.70 },
+    { id: 'ketu', labelEn: 'Ketu Mount', labelHi: 'केतु क्षेत्र', planetEn: 'Ketu', planetHi: 'केतु', nx: 0.52, ny: 0.83 },
+  ];
+
+  const mounts: DetectedMountMetric[] = mountDefs.map((m) => {
+    const score = measureMountProminence(gray, crease, skin, w, h, m.nx, m.ny, isRightHand);
+    const status: DetectedMountMetric['status'] = score >= 70 ? 'Prominent' : score >= 50 ? 'Balanced' : 'Flat';
+    return {
+      id: m.id,
+      labelEn: m.labelEn,
+      labelHi: m.labelHi,
+      planetEn: m.planetEn,
+      planetHi: m.planetHi,
+      x: isRightHand ? m.nx : 1 - m.nx,
+      y: m.ny,
+      score,
+      status,
+    };
+  });
+
+  const jupScore = mounts.find((m) => m.id === 'jupiter')?.score ?? 60;
+  const venScore = mounts.find((m) => m.id === 'venus')?.score ?? 60;
+  const mountVenusJupiter: PalmistryAnswers['mountVenusJupiter'] =
+    jupScore >= 66 && venScore >= 66 ? 'both_prominent' :
+    venScore > jupScore + 6 ? 'venus_dominant' :
+    jupScore > venScore + 6 ? 'jupiter_dominant' : 'flat_moderate';
+
+  const toStrength = (c: number): DetectedPalmLine['strength'] =>
+    c >= 0.58 ? 'Deep & Clear' : c >= 0.36 ? 'Moderate' : 'Faint / Broken';
+
+  const lines: DetectedPalmLine[] = [
+    {
+      id: 'life', labelEn: 'Life Line', labelHi: 'जीवन रेखा', color: '#dc2626',
+      confidence: Math.round(clamp(lifeTrace.continuity * 100, 35, 96)),
+      strength: toStrength(lifeTrace.continuity), points: lifeTrace.points,
+    },
+    {
+      id: 'head', labelEn: 'Head Line', labelHi: 'मस्तिष्क रेखा', color: '#2563eb',
+      confidence: Math.round(clamp(headTrace.continuity * 100, 35, 95)),
+      strength: toStrength(headTrace.continuity), points: headTrace.points,
+    },
+    {
+      id: 'heart', labelEn: 'Heart Line', labelHi: 'हृदय रेखा', color: '#db2777',
+      confidence: Math.round(clamp(heartTrace.continuity * 100, 35, 95)),
+      strength: toStrength(heartTrace.continuity), points: heartTrace.points,
+    },
+    {
+      id: 'fate', labelEn: 'Fate Line', labelHi: 'भाग्य रेखा', color: '#d97706',
+      confidence: Math.round(clamp(fateTrace.continuity * 100, 30, 94)),
+      strength: toStrength(fateTrace.continuity), points: fateTrace.points,
+    },
+    {
+      id: 'sun', labelEn: 'Sun Line', labelHi: 'सूर्य रेखा', color: '#059669',
+      confidence: Math.round(clamp(sunTrace.continuity * 100, 28, 92)),
+      strength: toStrength(sunTrace.continuity), points: sunTrace.points,
+    },
+    {
+      id: 'marriage', labelEn: 'Marriage Line', labelHi: 'विवाह रेखा', color: '#7c3aed',
+      confidence: Math.round(clamp(marriageTrace.continuity * 100, 30, 90)),
+      strength: toStrength(marriageTrace.continuity), points: marriageTrace.points,
+    },
+  ];
+
+  // Draw annotated overlay onto canvas for immediate visual verification
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const m of mounts) {
+    ctx.beginPath();
+    ctx.arc(m.x * w, m.y * h, 11, 0, Math.PI * 2);
+    ctx.fillStyle = m.status === 'Prominent' ? 'rgba(217, 119, 6, 0.25)' : 'rgba(148, 163, 184, 0.16)';
+    ctx.fill();
+    ctx.strokeStyle = m.status === 'Prominent' ? '#f59e0b' : 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+  for (const line of lines) {
+    if (line.points.length < 2) continue;
+    ctx.beginPath();
+    ctx.moveTo(line.points[0].x * w, line.points[0].y * h);
+    for (let i = 1; i < line.points.length; i++) {
+      ctx.lineTo(line.points[i].x * w, line.points[i].y * h);
+    }
+    ctx.strokeStyle = line.color;
+    ctx.lineWidth = line.strength === 'Deep & Clear' ? 3 : 2;
+    ctx.setLineDash(line.strength === 'Faint / Broken' ? [4, 3] : []);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  return {
+    activeHand,
+    answers: {
+      activeHand,
+      handType,
+      lifeLine,
+      heartLine,
+      headLine,
+      fateLine,
+      sunLine,
+      mountVenusJupiter,
+      marriageLine,
+    },
+    lines,
+    mounts,
+    quality,
+    palmAspectRatio,
+    annotatedDataUrl: canvas.toDataURL('image/png'),
+  };
+}

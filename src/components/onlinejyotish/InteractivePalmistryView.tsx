@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   BookOpen,
   Calendar,
+  Camera,
   CheckCircle2,
   Compass,
   Flame,
@@ -14,15 +15,23 @@ import {
   Shield,
   Sparkles,
   Star,
+  Upload,
   User,
+  Video,
+  X,
   Zap,
 } from 'lucide-react';
 import {
-  computePalmistryReading,
+  computeComprehensiveSamudrikaReading,
   DEFAULT_PALMISTRY_ANSWERS,
+  SAMUDRIKA_SIGNS,
+  type ExtendedSamudrikaReport,
+  type FingerRatioType,
   type PalmistryAnswers,
-  type PalmistryReport,
+  type SamudrikaSignId,
+  type ThumbType,
 } from '../../astro/palmistryEngine';
+import { scanPalmImageOffline, type PalmCvScanResult } from '../../astro/palmScannerCv';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { triggerAppPrint } from '../../utils/printHelper';
@@ -396,13 +405,107 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
 
   const nativeName = chart.input.name || 'जातक';
 
-  // Questionnaire state
+  // Questionnaire & Scanner state
+  const [palmMode, setPalmMode] = useState<'scanner' | 'wizard'>('scanner');
   const [answers, setAnswers] = useState<PalmistryAnswers>(DEFAULT_PALMISTRY_ANSWERS);
+  const [selectedSigns, setSelectedSigns] = useState<SamudrikaSignId[]>([]);
+  const [thumbType, setThumbType] = useState<ThumbType>('firm_balanced');
+  const [fingerRatio, setFingerRatio] = useState<FingerRatioType>('balanced');
+  const [scanResult, setScanResult] = useState<PalmCvScanResult | null>(null);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((tr) => tr.stop());
+      streamRef.current = null;
+    }
+    setCameraOpen(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((tr) => tr.stop());
+      }
+    };
+  }, []);
+
+  const startLiveCamera = async () => {
+    setScanError(null);
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setScanError(isHi ? 'इस ब्राउज़र में लाइव कैमरा उपलब्ध नहीं है। कृपया फोटो अपलोड का उपयोग करें।' : 'Live camera API unavailable here. Please use Upload Palm Photo.');
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setCameraOpen(true);
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          void videoRef.current.play();
+        }
+      }, 60);
+    } catch {
+      setScanError(isHi ? 'कैमरा अनुमति नहीं मिली या कैमरा व्यस्त है। कृपया फोटो अपलोड चुनें।' : 'Camera permission denied or unavailable. Please use Upload Palm Photo.');
+    }
+  };
+
+  const captureFromCamera = () => {
+    if (!videoRef.current) return;
+    try {
+      const res = scanPalmImageOffline(videoRef.current, answers.activeHand);
+      setScanResult(res);
+      setAnswers(res.answers);
+      stopCamera();
+    } catch {
+      setScanError(isHi ? 'कैमरा फ्रेम स्कैन करने में त्रुटि हुई।' : 'Could not analyze camera frame.');
+    }
+  };
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setScanError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const res = scanPalmImageOffline(img, answers.activeHand);
+          setScanResult(res);
+          setAnswers(res.answers);
+        } catch {
+          setScanError(isHi ? 'फोटो स्कैन करने में त्रुटि हुई।' : 'Failed to process palm image.');
+        }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const toggleSign = (signId: SamudrikaSignId) => {
+    setSelectedSigns((prev) =>
+      prev.includes(signId) ? prev.filter((s) => s !== signId) : [...prev, signId]
+    );
+  };
 
   // Computed report
-  const report: PalmistryReport = useMemo(() => {
-    return computePalmistryReading(answers);
-  }, [answers]);
+  const report: ExtendedSamudrikaReport = useMemo(() => {
+    return computeComprehensiveSamudrikaReading(answers, {
+      signs: selectedSigns,
+      thumbType,
+      fingerRatio,
+    });
+  }, [answers, selectedSigns, thumbType, fingerRatio]);
 
   const handleUpdate = <K extends keyof PalmistryAnswers>(key: K, val: PalmistryAnswers[K]) => {
     setAnswers((prev) => ({ ...prev, [key]: val }));
@@ -414,6 +517,11 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
 
   const handleReset = () => {
     setAnswers(DEFAULT_PALMISTRY_ANSWERS);
+    setSelectedSigns([]);
+    setThumbType('firm_balanced');
+    setFingerRatio('balanced');
+    setScanResult(null);
+    setScanError(null);
   };
 
   return (
@@ -539,9 +647,332 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
         </div>
       </div>
 
+      {/* Mode Tabs: Offline Camera Scanner vs Manual Samudrika Wizard */}
+      <div className="no-print" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '18px' }}>
+        <button
+          type="button"
+          onClick={() => setPalmMode('scanner')}
+          style={{
+            padding: '10px 18px',
+            borderRadius: '10px',
+            border: palmMode === 'scanner' ? '2px solid #b45309' : '1px solid var(--border)',
+            background: palmMode === 'scanner' ? '#fef3c7' : 'var(--bg-card)',
+            color: palmMode === 'scanner' ? '#78350f' : 'var(--text)',
+            fontWeight: 800,
+            fontSize: '13px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            cursor: 'pointer',
+          }}
+        >
+          <Camera size={16} />
+          <span>{isHi ? 'कैमरा / फोटो हस्त स्कैनर (100% निःशुल्क व ऑफलाइन)' : 'Camera / Photo Palm Scanner (100% Free & Offline)'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            stopCamera();
+            setPalmMode('wizard');
+          }}
+          style={{
+            padding: '10px 18px',
+            borderRadius: '10px',
+            border: palmMode === 'wizard' ? '2px solid #b45309' : '1px solid var(--border)',
+            background: palmMode === 'wizard' ? '#fef3c7' : 'var(--bg-card)',
+            color: palmMode === 'wizard' ? '#78350f' : 'var(--text)',
+            fontWeight: 800,
+            fontSize: '13px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            cursor: 'pointer',
+          }}
+        >
+          <BookOpen size={16} />
+          <span>{isHi ? 'मैनुअल सामुद्रिक प्रश्नावली (9 चरण)' : 'Manual Samudrika Wizard (9 Steps)'}</span>
+        </button>
+      </div>
+
+      {/* ======================================================== */}
+      {/* OFFLINE CAMERA / PHOTO CV PALM SCANNER                   */}
+      {/* ======================================================== */}
+      {palmMode === 'scanner' && (
+        <div className="space-y-6 no-print mb-8">
+          <section
+            style={{
+              background: 'var(--bg-card)',
+              border: '2px solid #f59e0b',
+              borderRadius: '12px',
+              padding: '20px',
+              boxShadow: '0 4px 14px rgba(180, 83, 9, 0.08)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: '17px', fontWeight: 800, color: '#78350f' }}>
+                  {isHi ? 'बिना AI — 100% ऑफलाइन कंप्यूटर विज़न हथेली स्कैनर' : 'Zero-AI — 100% Offline Computer Vision Palm Scanner'}
+                </h2>
+                <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
+                  {isHi
+                    ? 'अच्छी रोशनी में खुली हथेली की फोटो लें या अपलोड करें। सॉफ्टवेयर स्वतः त्वचा, पर्वत व रेखाओं को स्कैन कर सामुद्रिक शास्त्र से फलादेश देगा।'
+                    : 'Capture or upload a well-lit open palm photo. Pure geometric & crease image processing maps lines and 9 mounts with zero external APIs.'}
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => handleUpdate('activeHand', 'right')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
+                    answers.activeHand === 'right'
+                      ? 'bg-amber-600 text-white border-amber-700'
+                      : 'bg-white text-slate-700 border-slate-300'
+                  }`}
+                >
+                  {isHi ? 'दायां हाथ (Right)' : 'Right Hand'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleUpdate('activeHand', 'left')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
+                    answers.activeHand === 'left'
+                      ? 'bg-amber-600 text-white border-amber-700'
+                      : 'bg-white text-slate-700 border-slate-300'
+                  }`}
+                >
+                  {isHi ? 'बायां हाथ (Left)' : 'Left Hand'}
+                </button>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '14px' }}>
+              <button
+                type="button"
+                onClick={cameraOpen ? captureFromCamera : startLiveCamera}
+                style={{
+                  background: '#b45309',
+                  color: '#ffffff',
+                  border: 'none',
+                  padding: '10px 16px',
+                  borderRadius: '8px',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                  cursor: 'pointer',
+                }}
+              >
+                <Video size={15} />
+                <span>
+                  {cameraOpen
+                    ? (isHi ? 'फोटो कैप्चर व स्कैन करें' : 'Capture & Scan Palm')
+                    : (isHi ? 'लाइव कैमरा खोलें' : 'Open Live Camera')}
+                </span>
+              </button>
+              {cameraOpen && (
+                <button
+                  type="button"
+                  onClick={stopCamera}
+                  style={{
+                    background: '#fee2e2',
+                    color: '#991b1b',
+                    border: '1px solid #fca5a5',
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    fontSize: '13px',
+                    fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <X size={15} />
+                  <span>{isHi ? 'कैमरा बंद करें' : 'Close Camera'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                style={{
+                  background: '#fffbeb',
+                  color: '#78350f',
+                  border: '1.5px solid #d97706',
+                  padding: '10px 16px',
+                  borderRadius: '8px',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                  cursor: 'pointer',
+                }}
+              >
+                <Upload size={15} />
+                <span>{isHi ? 'हथेली की फोटो अपलोड करें' : 'Upload / Take Palm Photo'}</span>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handlePhotoUpload}
+                style={{ display: 'none' }}
+              />
+            </div>
+
+            {scanError && (
+              <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#fef2f2', border: '1px solid #fca5a5', color: '#991b1b', fontSize: '12px', marginBottom: '12px' }}>
+                {scanError}
+              </div>
+            )}
+
+            {cameraOpen && (
+              <div style={{ position: 'relative', maxWidth: '340px', margin: '0 auto 16px', borderRadius: '12px', overflow: 'hidden', border: '2px solid #d97706', background: '#000' }}>
+                <video ref={videoRef} playsInline muted style={{ width: '100%', display: 'block', aspectRatio: '1 / 1', objectFit: 'cover' }} />
+                {/* Translucent Hand Alignment Guide */}
+                <svg viewBox="0 0 120 145" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', opacity: 0.72 }}>
+                  <path
+                    d="M 45 135 C 30 132, 28 115, 28 98 C 25 90, 14 78, 12 68 C 10 58, 20 54, 25 62 C 28 68, 32 78, 35 75 L 35 45 C 35 34, 45 34, 46 45 L 47 42 C 48 30, 59 30, 60 42 L 61 44 C 62 33, 73 33, 74 44 L 75 52 C 76 43, 87 45, 87 56 C 87 75, 88 95, 84 110 C 81 125, 75 135, 45 135 Z"
+                    fill="none"
+                    stroke="#fbbf24"
+                    strokeWidth="2"
+                    strokeDasharray="4 3"
+                    transform={answers.activeHand === 'left' ? 'translate(120, 0) scale(-1, 1)' : undefined}
+                  />
+                </svg>
+              </div>
+            )}
+
+            {scanResult && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4">
+                <div>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '6px' }}>
+                    {isHi ? 'स्कैन की गई हथेली व चिह्नित रेखाएँ:' : 'Scanned Palm & Detected Line Overlay:'}
+                  </div>
+                  <img
+                    src={scanResult.annotatedDataUrl}
+                    alt="Scanned palm overlay"
+                    style={{ width: '100%', maxWidth: '300px', borderRadius: '10px', border: '2px solid #d97706', display: 'block' }}
+                  />
+                  <div style={{ marginTop: '8px', fontSize: '11px', color: 'var(--text-muted)' }}>
+                    {isHi
+                      ? `रोशनी: ${scanResult.quality.brightness}/255 · कंट्रास्ट: ${scanResult.quality.contrast}% · त्वचा क्षेत्र: ${scanResult.quality.skinCoveragePct}% · अनुपात: ${scanResult.palmAspectRatio}`
+                      : `Brightness: ${scanResult.quality.brightness}/255 · Contrast: ${scanResult.quality.contrast}% · Skin Area: ${scanResult.quality.skinCoveragePct}% · Aspect: ${scanResult.palmAspectRatio}`}
+                  </div>
+                  {scanResult.quality.warningEn && (
+                    <div style={{ marginTop: '6px', padding: '8px', borderRadius: '6px', background: '#fffbeb', border: '1px solid #f59e0b', color: '#92400e', fontSize: '11.5px' }}>
+                      ⚠ {isHi ? scanResult.quality.warningHi : scanResult.quality.warningEn}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-3">
+                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#78350f' }}>
+                    {isHi ? 'पता चलीं प्रमुख रेखाएँ (कन्फर्म / संशोधित करें):' : 'Detected Major Lines (1-Tap Verify):'}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {scanResult.lines.map((ln) => (
+                      <div key={ln.id} style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #fde68a', background: '#fffdf7' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700 }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                            <span style={{ width: 10, height: 10, borderRadius: '50%', background: ln.color, display: 'inline-block' }} />
+                            {isHi ? ln.labelHi : ln.labelEn}
+                          </span>
+                          <span style={{ fontSize: '10.5px', color: '#92400e' }}>{ln.confidence}%</span>
+                        </div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{ln.strength}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#78350f', marginTop: '10px' }}>
+                    {isHi ? '9 सामुद्रिक पर्वत (ग्रह बल स्थिति):' : '9 Samudrika Mounts (Planetary Prominence):'}
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {scanResult.mounts.map((m) => (
+                      <div key={m.id} style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #fde68a', background: m.status === 'Prominent' ? '#fef3c7' : '#ffffff', fontSize: '11px' }}>
+                        <div style={{ fontWeight: 700, color: '#78350f' }}>{isHi ? m.labelHi : m.labelEn}</div>
+                        <div style={{ color: '#92400e', fontSize: '10px' }}>{m.status} ({m.score})</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Thumb, Fingers & Classical Samudrika Special Signs */}
+            <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px dashed #fcd34d' }}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '6px' }}>
+                    {isHi ? 'अंगूठे का प्रकार (Thumb Will & Logic):' : 'Thumb Shape (Will & Logic):'}
+                  </label>
+                  <select
+                    className="oj-input"
+                    value={thumbType}
+                    onChange={(e) => setThumbType(e.target.value as ThumbType)}
+                    style={{ width: '100%' }}
+                  >
+                    <option value="firm_balanced">{isHi ? 'दृढ़ व संतुलित (Firm & Balanced)' : 'Firm & Balanced'}</option>
+                    <option value="flexible_back">{isHi ? 'पीछे की ओर मुड़ने वाला लचीला (Flexible)' : 'Flexible / Back-Bending'}</option>
+                    <option value="short_impulsive">{isHi ? 'छोटा व तीव्र (Short / Decisive)' : 'Short / Impulsive'}</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '6px' }}>
+                    {isHi ? 'तर्जनी बनाम अनामिका लंबाई (Finger Ratio):' : 'Index vs. Ring Finger Length:'}
+                  </label>
+                  <select
+                    className="oj-input"
+                    value={fingerRatio}
+                    onChange={(e) => setFingerRatio(e.target.value as FingerRatioType)}
+                    style={{ width: '100%' }}
+                  >
+                    <option value="balanced">{isHi ? 'समान / संतुलित (Balanced)' : 'Balanced'}</option>
+                    <option value="index_longer">{isHi ? 'तर्जनी (गुरु) लंबी — नेतृत्व' : 'Index (Jupiter) Longer — Leadership'}</option>
+                    <option value="ring_longer">{isHi ? 'अनामिका (सूर्य) लंबी — यश व कला' : 'Ring (Sun) Longer — Fame & Art'}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '8px' }}>
+                {isHi ? 'हथेली पर विशेष सामुद्रिक चिह्न (यदि दिखें तो चुनें):' : 'Special Samudrika Signs Observed on Palm (Optional):'}
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {SAMUDRIKA_SIGNS.map((sign) => {
+                  const active = selectedSigns.includes(sign.id);
+                  return (
+                    <button
+                      key={sign.id}
+                      type="button"
+                      onClick={() => toggleSign(sign.id)}
+                      style={{
+                        padding: '5px 10px',
+                        borderRadius: '16px',
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        border: active ? '1.5px solid #b45309' : '1px solid #e2e8f0',
+                        background: active ? '#fde68a' : '#ffffff',
+                        color: active ? '#78350f' : '#475569',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {active ? '✓ ' : ''}{isHi ? sign.labelHi : sign.labelEn}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+
       {/* ======================================================== */}
       {/* VISUAL ILLUSTRATED QUESTIONNAIRE (Matching askastrologer) */}
       {/* ======================================================== */}
+      {palmMode === 'wizard' && (
       <div className="space-y-8 no-print mb-10">
 
         {/* STEP 1: Hand Selection */}
@@ -1329,6 +1760,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
         </section>
 
       </div>
+      )}
 
       {/* ======================================================== */}
       {/* YOUR PALM READING OUTPUT (Parchment Royal Card Style)   */}
@@ -1527,6 +1959,23 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
               </div>
             ))}
           </div>
+        </div>
+
+        {/* 4b. Thumb, Fingers & Special Samudrika Signs */}
+        <div style={{ marginBottom: '20px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
+          <h4 style={{ margin: '0 0 8px', fontSize: '13.5px', fontWeight: 'bold', color: '#78350f' }}>
+            {isHi ? 'अंगूठा, उँगलियाँ एवं विशेष सामुद्रिक चिह्न' : 'Thumb, Finger Proportions & Special Samudrika Signs'}
+          </h4>
+          <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+            {isHi ? report.thumbAndFingersHi : report.thumbAndFingersEn}
+          </p>
+          {(isHi ? report.signsSummaryHi : report.signsSummaryEn).length > 0 && (
+            <ul style={{ margin: '10px 0 0', paddingLeft: '18px', fontSize: '12px', color: '#78350f', lineHeight: 1.6 }}>
+              {(isHi ? report.signsSummaryHi : report.signsSummaryEn).map((txt, i) => (
+                <li key={i}>{txt}</li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* 5. Classical Remedies */}
