@@ -708,8 +708,10 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
       fingerRatio,
       moneyTriangleDetected: scanResult?.moneyTriangleDetected ?? false,
       fingertipChakras,
+      childrenLines,
+      formations: selectedFormations,
     });
-  }, [chart, answers, scanResult, selectedSigns, fingerRatio, fingertipChakras]);
+  }, [chart, answers, scanResult, selectedSigns, fingerRatio, fingertipChakras, childrenLines, selectedFormations]);
 
   const handleUpdate = <K extends keyof PalmistryAnswers>(key: K, val: PalmistryAnswers[K]) => {
     setHasWizardInput(true);

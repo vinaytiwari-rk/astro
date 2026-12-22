@@ -1306,8 +1306,20 @@ export function analyzeKundaliPalmLifeCheckers(params: {
   fingerRatio: FingerRatioType;
   moneyTriangleDetected: boolean;
   fingertipChakras: FingertipChakraId[];
+  childrenLines?: ChildrenLinesType;
+  formations?: MinorFormationId[];
 }): KundaliPalmLifeChecker[] {
-  const { chart, answers, mounts, signs, fingerRatio, moneyTriangleDetected, fingertipChakras } = params;
+  const {
+    chart,
+    answers,
+    mounts,
+    signs,
+    fingerRatio,
+    moneyTriangleDetected,
+    fingertipChakras,
+    childrenLines = 'two',
+    formations = [],
+  } = params;
 
   const isMountProminent = (id: string) => mounts?.find((m) => m.id === id)?.status === 'Prominent';
   const getShadbala = (planet: string) => chart.shadbala?.find((s) => s.planet === planet);
@@ -1497,6 +1509,119 @@ export function analyzeKundaliPalmLifeCheckers(params: {
       guidanceHi:
         'महत्वपूर्ण कार्यों में अपने लग्न के अनुकूल रंगों का प्रयोग करें। घर में संपन्नता हेतु: मुख्य द्वार स्वच्छ व प्रकाशयुक्त रखें, तुलसी/दीपक का स्थान साफ रखें, ईशान कोण (NE) में भारी कबाड़ न रखें, जल का स्थान उत्तर/ईशान में रखें और प्रातः शांत दिनचर्या अपनाएँ।',
       tone: 'auspicious',
+    },
+    {
+      id: 'retrograde_saturn_effect',
+      titleEn: 'Saturn & Retrograde Shani Audit (Vakri Shani)',
+      titleHi: 'वक्री शनि व कर्म-फल ऑडिट',
+      verdictEn: satPos?.isRetrograde
+        ? 'Retrograde Saturn Active — Patience Multiplies Rewards'
+        : satStrong
+          ? 'Direct & Steady Saturn'
+          : 'Saturn Needs Structured Effort',
+      verdictHi: satPos?.isRetrograde
+        ? 'वक्री शनि सक्रिय — धैर्य व ईमानदारी से बड़ा लाभ'
+        : satStrong
+          ? 'शनि मार्गी व संतुलित'
+          : 'शनि बल हेतु अनुशासन आवश्यक',
+      basisEn: `Saturn in H${satPos?.rasiHouseNumber ?? '?'} (${satPos?.isRetrograde ? 'Retrograde' : 'Direct'}), Shadbala ${(satSb?.ratio ?? 1).toFixed(2)}x · Fate Line: ${answers.fateLine.replace(/_/g, ' ')}`,
+      basisHi: `शनि भाव ${satPos?.rasiHouseNumber ?? '?'} (${satPos?.isRetrograde ? 'वक्री' : 'मार्गी'}), षड्बल ${(satSb?.ratio ?? 1).toFixed(2)}x · भाग्य रेखा`,
+      guidanceEn: satPos?.isRetrograde
+        ? 'Retrograde Saturn tests patience early but grants enduring authority after thorough effort. Never take shortcuts, honor commitments, and serve elders/workers.'
+        : 'Maintain steady daily routines, avoid procrastination, and light a mustard/sesame oil lamp on Saturday evenings if facing delays.',
+      guidanceHi: satPos?.isRetrograde
+        ? 'वक्री शनि पहले परीक्षा लेता है और ठोस परिश्रम के बाद स्थायी पद व सम्मान देता है। शॉर्टकट से बचें, वचन निभाएँ और श्रमिकों/बुजुर्गों की सेवा करें।'
+        : 'नियमित दिनचर्या रखें, आलस्य त्यागें और कार्यों में विलंब होने पर शनिवार को सरसों/तिल के तेल का दीपक जलाएँ।',
+      tone: satPos?.isRetrograde || !satStrong ? 'balanced' : 'auspicious',
+    },
+    {
+      id: 'lifeline_vitality_guard',
+      titleEn: 'Life Line Quality & Vitality Guard',
+      titleHi: 'जीवन रेखा गुणवत्ता एवं स्वास्थ्य सुरक्षा',
+      verdictEn:
+        answers.lifeLine === 'deep_long'
+          ? 'Strong Vitality Arc'
+          : formations.includes('line_of_mars') || signs.includes('square')
+            ? 'Protected by Mars Line / Square'
+            : 'Preventive Health Care Advised',
+      verdictHi:
+        answers.lifeLine === 'deep_long'
+          ? 'पुष्ट व सुरक्षित जीवन रेखा'
+          : formations.includes('line_of_mars') || signs.includes('square')
+            ? 'मंगल रेखा / रक्षक वर्ग से सुरक्षित'
+            : 'स्वास्थ्य व दिनचर्या पर विशेष ध्यान दें',
+      basisEn: `Life Line: ${answers.lifeLine.replace(/_/g, ' ')} · Mars Line: ${formations.includes('line_of_mars') ? 'Present' : 'Not Marked'} · Sun ${(sunSb?.ratio ?? 1).toFixed(2)}x`,
+      basisHi: `जीवन रेखा स्थिति · मंगल रक्षा रेखा: ${formations.includes('line_of_mars') ? 'उपस्थित' : 'सामान्य'} · सूर्य बल ${(sunSb?.ratio ?? 1).toFixed(2)}x`,
+      guidanceEn:
+        answers.lifeLine === 'chained_islands' || answers.lifeLine === 'short_faint'
+          ? 'Do not fear short or chained Life Lines—classical texts emphasize routine sleep, pranayama, morning sunlight, and regular medical checkups to build resilience.'
+          : 'Sustained physical vitality; maintain balanced diet and daily movement to keep immunity high.',
+      guidanceHi:
+        answers.lifeLine === 'chained_islands' || answers.lifeLine === 'short_faint'
+          ? 'कमजोर या श्रृंखलाबद्ध जीवन रेखा से डरें नहीं—नियमित नींद, प्राणायाम, प्रातः धूप सेवन और समय-समय पर स्वास्थ्य जांच से ऊर्जा व आयुष्य बल बढ़ता है।'
+          : 'जीवनी शक्ति उत्तम है; संतुलित आहार व प्रातः व्यायाम से इसे निरंतर बनाए रखें।',
+      tone:
+        answers.lifeLine === 'chained_islands' || answers.lifeLine === 'short_faint'
+          ? formations.includes('line_of_mars') || signs.includes('square')
+            ? 'balanced'
+            : 'caution'
+          : 'auspicious',
+    },
+    {
+      id: 'children_success_sync',
+      titleEn: 'Children’s Education & Success Sync (H5 + Santan Rekha)',
+      titleHi: 'संतान की शिक्षा, एकाग्रता एवं सफलता योग',
+      verdictEn: jupStrong && merStrong ? 'Strong Wisdom & Study Support' : 'Consistent Study Routine & Encouragement Needed',
+      verdictHi: jupStrong && merStrong ? 'विद्या व संतान उन्नति प्रबल' : 'एकाग्रता व सकारात्मक मार्गदर्शन आवश्यक',
+      basisEn: `Kundali Jupiter ${(jupSb?.ratio ?? 1).toFixed(2)}x, Mercury ${(merSb?.ratio ?? 1).toFixed(2)}x · Palm Children Lines: ${childrenLines}`,
+      basisHi: `गुरु बल ${(jupSb?.ratio ?? 1).toFixed(2)}x, बुध बल ${(merSb?.ratio ?? 1).toFixed(2)}x · हथेली संतान रेखा: ${childrenLines}`,
+      guidanceEn:
+        'Keep study desks facing East or North, minimize harsh criticism, encourage morning revision, and strengthen Mercury/Jupiter through reading and Saraswati/Ganesh remembrance.',
+      guidanceHi:
+        'पढ़ाई की मेज़ पूर्व या उत्तर दिशा में रखें, बच्चों की तुलना या कठोर आलोचना से बचें, प्रातः स्मरण अभ्यास कराएँ और बुध-गुरु बल हेतु गणेश/सरस्वती वंदना करें।',
+      tone: jupStrong && merStrong ? 'auspicious' : 'balanced',
+    },
+    {
+      id: 'jupiter_wisdom_remedy',
+      titleEn: 'Jupiter (Brihaspati) Strength & Classical Remedies',
+      titleHi: 'बृहस्पति (गुरु) बल एवं ज्ञान-समृद्धि उपाय',
+      verdictEn: jupStrong && isMountProminent('jupiter') ? 'Strong Guru Blessing' : 'Guru Remedies Recommended',
+      verdictHi: jupStrong && isMountProminent('jupiter') ? 'बृहस्पति व गुरु पर्वत प्रबल' : 'बृहस्पति बलवर्धन उपाय उपयोगी',
+      basisEn: `Kundali Jupiter ${(jupSb?.ratio ?? 1).toFixed(2)}x · Jupiter Mount: ${isMountProminent('jupiter') ? 'Prominent' : 'Moderate'} · Solomon Ring: ${formations.includes('ring_of_solomon') ? 'Yes' : 'No'}`,
+      basisHi: `कुंडली गुरु ${(jupSb?.ratio ?? 1).toFixed(2)}x · गुरु पर्वत · दीक्षा रेखा: ${formations.includes('ring_of_solomon') ? 'हाँ' : 'नहीं'}`,
+      guidanceEn:
+        'Respect teachers and elders, apply a light saffron/turmeric tilak on Thursdays, read spiritual/wisdom literature, and donate yellow grains/books to deserving students.',
+      guidanceHi:
+        'गुरुजनों व बड़ों का सम्मान करें, गुरुवार को केसर/हल्दी का हल्का तिलक लगाएँ, सत्संग/ज्ञान-ग्रंथ पढ़ें और जरूरतमंद विद्यार्थियों को पुस्तक या पीले अन्न का दान करें।',
+      tone: jupStrong ? 'auspicious' : 'balanced',
+    },
+    {
+      id: 'family_kutumba_harmony',
+      titleEn: 'Family Peace & Household Harmony (H2 + H4 + Moon)',
+      titleHi: 'घर के कष्ट निवारण एवं पारिवारिक सामंजस्य',
+      verdictEn: !fourthAfflicted && !seventhAfflicted ? 'Peaceful Household Flow' : 'Mindful Speech & Home Calm Advised',
+      verdictHi: !fourthAfflicted && !seventhAfflicted ? 'पारिवारिक शांति अनुकूल' : 'वाणी-संयम व गृह-शांति प्रयास आवश्यक',
+      basisEn: `H4 planets: ${planetsIn4.length}, H7 planets: ${planetsIn7.length} · Heart Line: ${answers.heartLine.replace(/_/g, ' ')}`,
+      basisHi: `चतुर्थ भाव: ${planetsIn4.length} ग्रह, सप्तम भाव: ${planetsIn7.length} ग्रह · हृदय रेखा`,
+      guidanceEn:
+        'Individual charts interact within a family; calm evening family meals without gadgets, forgiving speech, and evening lamp lighting reduce household stress.',
+      guidanceHi:
+        'एक व्यक्ति की कुंडली व व्यवहार का असर पूरे परिवार पर पड़ता है; संध्या समय दीपक जलाना, परिवार के साथ शांत भोजन और मधुर संवाद घर के कष्ट दूर करता है।',
+      tone: fourthAfflicted || seventhAfflicted ? 'caution' : 'auspicious',
+    },
+    {
+      id: 'resilience_anti_superstition',
+      titleEn: 'Tough-Time Resilience & Anti-Superstition Shield',
+      titleHi: 'कमज़ोर परिस्थिति में संबल एवं अंधविश्वास-रक्षा',
+      verdictEn: ['Rahu', 'Ketu', 'Saturn'].includes(activeMdLord) ? 'Stay Steady — Avoid Fear & Superstition' : 'Grounded Rational Faith',
+      verdictHi: ['Rahu', 'Ketu', 'Saturn'].includes(activeMdLord) ? 'धैर्य रखें — टोने-टोटके के भय से बचें' : 'संतुलित व तर्कसंगत आस्था',
+      basisEn: `Active Mahadasha: ${activeMdLord || 'Checked via Chart'} · Mystic Cross: ${formations.includes('mystic_cross') ? 'Present' : 'No'}`,
+      basisHi: `सक्रिय महादशा: ${activeMdLord || 'कुंडली आधारित'} · गूढ़ विद्या क्रॉस`,
+      guidanceEn:
+        'During tough Dasha phases, never fall into fear of black magic or costly superstitions. Rely on steady Gayatri/Hanuman/Shiva prayer, disciplined work, clean habits, and practical action.',
+      guidanceHi:
+        'कठिन परिस्थिति में तंत्र-मंत्र या काले जादू के डर व ठगी में न पड़ें। गायत्री/हनुमान चालीसा/शिव आराधना, शुद्ध आचरण, और निरंतर कर्म से हर कमज़ोर समय पार होता है।',
+      tone: ['Rahu', 'Ketu', 'Saturn'].includes(activeMdLord) ? 'caution' : 'auspicious',
     },
   ];
 }

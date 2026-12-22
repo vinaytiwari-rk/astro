@@ -205,6 +205,7 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
         { id: 'Mars', rasiHouseNumber: 7, houseNumber: 7 }, // Manglik check
         { id: 'Rahu', rasiHouseNumber: 4, houseNumber: 4 },
         { id: 'Mercury', rasiHouseNumber: 11, houseNumber: 11 },
+        { id: 'Saturn', rasiHouseNumber: 3, houseNumber: 3, isRetrograde: true },
       ],
       shadbala: [
         { planet: 'Sun', ratio: 1.25, isStrong: true },
@@ -227,12 +228,17 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
       fingerRatio: 'index_longer',
       moneyTriangleDetected: true,
       fingertipChakras: ['little'],
+      childrenLines: 'two',
+      formations: ['line_of_mars', 'ring_of_solomon'],
     });
 
-    expect(checkers).toHaveLength(6);
+    expect(checkers).toHaveLength(12);
     expect(checkers.find((c) => c.id === 'govt_job_authority')?.tone).toBe('auspicious');
     expect(checkers.find((c) => c.id === 'wealth_debt_business')?.tone).toBe('auspicious');
     expect(checkers.find((c) => c.id === 'marriage_manglik_sync')?.tone).toBe('caution');
     expect(checkers.find((c) => c.id === 'color_and_prosperity_guide')?.verdictEn).toContain('Sun Lagna');
+    expect(checkers.find((c) => c.id === 'retrograde_saturn_effect')?.verdictEn).toContain('Retrograde Saturn');
+    expect(checkers.find((c) => c.id === 'children_success_sync')?.tone).toBe('auspicious');
+    expect(checkers.find((c) => c.id === 'resilience_anti_superstition')).toBeDefined();
   });
 });
