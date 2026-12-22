@@ -57,6 +57,7 @@ import {
   analyzeAllPalmLinesDeep,
   analyzeGhanshyamDasSamudrika,
   analyzeHastRekhayanYogasAndCautions,
+  analyzeKundaliPalmLifeCheckers,
   analyzeMountSignMatrix,
   analyzeVedicSamudrikaAndKaraLakkhana,
   CHEIRO_HAND_LABELS,
@@ -697,6 +698,18 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
       }),
     ];
   }, [fingertipChakras, fingerGap, lineDensity, lalaatRekha, selectedSigns, selectedFormations, answers, sixFingers, samudrikaPrakriti, voiceGait, padatala]);
+
+  const kundaliLifeCheckers = useMemo(() => {
+    return analyzeKundaliPalmLifeCheckers({
+      chart,
+      answers,
+      mounts: scanResult?.mounts,
+      signs: selectedSigns,
+      fingerRatio,
+      moneyTriangleDetected: scanResult?.moneyTriangleDetected ?? false,
+      fingertipChakras,
+    });
+  }, [chart, answers, scanResult, selectedSigns, fingerRatio, fingertipChakras]);
 
   const handleUpdate = <K extends keyof PalmistryAnswers>(key: K, val: PalmistryAnswers[K]) => {
     setHasWizardInput(true);
@@ -2904,7 +2917,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             )}
 
             {kundaliSync && (
-              <div style={{ background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1.5px solid #f59e0b' }}>
+              <div style={{ marginBottom: '16px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1.5px solid #f59e0b' }}>
                 <h4 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: 'bold', color: '#78350f' }}>
                   {isHi ? `जन्म कुंडली × हस्तरेखा पर्वत मिलान (${nativeName})` : `Janam Kundli × Palm Mounts Cross-Check (${nativeName})`}
                 </h4>
@@ -2925,6 +2938,39 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                 </div>
               </div>
             )}
+
+            <div style={{ background: '#ffffff', padding: '16px', borderRadius: '8px', border: '1.5px solid #fde68a' }}>
+              <h4 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: 'bold', color: '#78350f' }}>
+                {isHi
+                  ? 'कुंडली + हस्तरेखा जीवन परीक्षक (सरकारी नौकरी, धन-कर्ज, विवाह, मकान व ग्रह-दशा उपाय)'
+                  : 'Kundali + Palm Life Checkers (Govt Job, Wealth/Debt, Marriage, Property & Planet Karma)'}
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {kundaliLifeCheckers.map((chk) => {
+                  const bg = chk.tone === 'auspicious' ? '#f0fdf4' : chk.tone === 'caution' ? '#fffbeb' : '#f8fafc';
+                  const brd = chk.tone === 'auspicious' ? '#bbf7d0' : chk.tone === 'caution' ? '#fde68a' : '#e2e8f0';
+                  const titleClr = chk.tone === 'auspicious' ? '#166534' : chk.tone === 'caution' ? '#92400e' : '#1e293b';
+                  return (
+                    <div key={chk.id} style={{ padding: '12px', borderRadius: '8px', background: bg, border: `1px solid ${brd}` }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '4px' }}>
+                        <span style={{ fontSize: '12.5px', fontWeight: 800, color: titleClr }}>
+                          {isHi ? chk.titleHi : chk.titleEn}
+                        </span>
+                        <span style={{ fontSize: '10.5px', fontWeight: 700, padding: '2px 8px', borderRadius: '10px', background: '#ffffff', color: titleClr, border: `1px solid ${brd}`, whiteSpace: 'nowrap' }}>
+                          {isHi ? chk.verdictHi : chk.verdictEn}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#64748b', marginBottom: '5px' }}>
+                        {isHi ? chk.basisHi : chk.basisEn}
+                      </div>
+                      <p style={{ margin: 0, fontSize: '12px', color: 'var(--text)', lineHeight: 1.55 }}>
+                        {isHi ? chk.guidanceHi : chk.guidanceEn}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         )}
       </div>

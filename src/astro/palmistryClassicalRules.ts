@@ -3,6 +3,7 @@
  * Deep Palmistry Knowledge & Synthesis Rules
  */
 
+import type { ChartData } from './types';
 import type {
   CheiroHandType,
   ChildrenLinesType,
@@ -1273,4 +1274,229 @@ export function analyzeGhanshyamDasSamudrika(params: {
   }
 
   return results;
+}
+
+export interface KundaliPalmLifeChecker {
+  id: string;
+  titleEn: string;
+  titleHi: string;
+  verdictEn: string;
+  verdictHi: string;
+  basisEn: string;
+  basisHi: string;
+  guidanceEn: string;
+  guidanceHi: string;
+  tone: 'auspicious' | 'balanced' | 'caution';
+}
+
+/**
+ * Unified Kundali + Palm Life Checkers:
+ * 1. Govt Job / High Authority Yoga
+ * 2. Wealth, Business & Debt Relief (Dhan Rekha + 2/11/6)
+ * 3. Marriage Delay, Manglik & Vivah Rekha Sync
+ * 4. Property & House Construction Timing ("Kab Makan Banwayein / Kab Ruken")
+ * 5. Sun, Saturn & Rahu-Ketu Karma Audit ("Kyon Kharab Ho Rahe Hain Grah?")
+ * 6. Color Therapy & 5 Home Prosperity Rules
+ */
+export function analyzeKundaliPalmLifeCheckers(params: {
+  chart: ChartData;
+  answers: PalmistryAnswers;
+  mounts?: Array<{ id: string; status: string }>;
+  signs: SamudrikaSignId[];
+  fingerRatio: FingerRatioType;
+  moneyTriangleDetected: boolean;
+  fingertipChakras: FingertipChakraId[];
+}): KundaliPalmLifeChecker[] {
+  const { chart, answers, mounts, signs, fingerRatio, moneyTriangleDetected, fingertipChakras } = params;
+
+  const isMountProminent = (id: string) => mounts?.find((m) => m.id === id)?.status === 'Prominent';
+  const getShadbala = (planet: string) => chart.shadbala?.find((s) => s.planet === planet);
+  const getPlanet = (id: string) => chart.planets?.find((p) => p.id === id);
+
+  const sunSb = getShadbala('Sun');
+  const jupSb = getShadbala('Jupiter');
+  const satSb = getShadbala('Saturn');
+  const marSb = getShadbala('Mars');
+  const merSb = getShadbala('Mercury');
+  const venSb = getShadbala('Venus');
+
+  const sunStrong = (sunSb?.ratio ?? 1) >= 1.0;
+  const jupStrong = (jupSb?.ratio ?? 1) >= 1.0;
+  const satStrong = (satSb?.ratio ?? 1) >= 1.0;
+  const merStrong = (merSb?.ratio ?? 1) >= 1.0;
+
+  const sunPos = getPlanet('Sun');
+  const marsPos = getPlanet('Mars');
+  const rahuPos = getPlanet('Rahu');
+  const ketuPos = getPlanet('Ketu');
+  const satPos = getPlanet('Saturn');
+
+  const planetsIn10 = chart.planets?.filter((p) => p.rasiHouseNumber === 10 || p.houseNumber === 10) ?? [];
+  const planetsIn4 = chart.planets?.filter((p) => p.rasiHouseNumber === 4 || p.houseNumber === 4) ?? [];
+  const planetsIn7 = chart.planets?.filter((p) => p.rasiHouseNumber === 7 || p.houseNumber === 7) ?? [];
+
+  // 1. Govt Job / High Authority Yoga
+  const palmGovtSupport =
+    answers.sunLine === 'prominent_deep' ||
+    isMountProminent('sun') ||
+    isMountProminent('jupiter') ||
+    fingerRatio === 'index_longer' ||
+    signs.includes('ankush') ||
+    signs.includes('chhatra');
+  const kundaliGovtSupport =
+    (sunStrong && jupStrong) ||
+    planetsIn10.some((p) => p.id === 'Sun' || p.id === 'Jupiter' || p.id === 'Mars');
+
+  const govtTone: KundaliPalmLifeChecker['tone'] =
+    palmGovtSupport && kundaliGovtSupport ? 'auspicious' : palmGovtSupport || kundaliGovtSupport ? 'balanced' : 'caution';
+
+  // 2. Wealth, Business & Debt Relief
+  const palmBusinessSupport =
+    moneyTriangleDetected ||
+    fingertipChakras.includes('little') ||
+    isMountProminent('mercury') ||
+    signs.includes('m_sign_palm');
+  const planetsIn2or11 = chart.planets?.filter((p) => [2, 11].includes(p.rasiHouseNumber)) ?? [];
+  const kundaliWealthSupport = merStrong || planetsIn2or11.some((p) => p.id === 'Jupiter' || p.id === 'Venus' || p.id === 'Mercury');
+
+  // 3. Marriage Delay, Manglik & Vivah Rekha Sync
+  const marsHouse = marsPos?.rasiHouseNumber ?? 0;
+  const isManglik = [1, 4, 7, 8, 12].includes(marsHouse);
+  const seventhAfflicted = planetsIn7.some((p) => p.id === 'Saturn' || p.id === 'Rahu' || p.id === 'Ketu');
+  const marriagePalmSteady =
+    answers.marriageLine === 'single_deep' &&
+    (answers.heartLine === 'under_jupiter' || answers.heartLine === 'between_jupiter_saturn' || answers.heartLine === 'trident');
+
+  // 4. Property & House Construction Timing ("Kab Makan Banwayein / Kab Ruken")
+  const fourthAfflicted = planetsIn4.some((p) => p.id === 'Rahu' || p.id === 'Ketu' || p.id === 'Saturn');
+  const nowMs = Date.now();
+  const activeMd = chart.vimshottari?.find((d) => d.startMs <= nowMs && nowMs <= d.endMs);
+  const activeMdLord = activeMd?.lord ?? '';
+  const cautiousConstructionDasha = ['Rahu', 'Ketu', 'Saturn'].includes(activeMdLord) && fourthAfflicted;
+  const propertyReady = !cautiousConstructionDasha && ((marSb?.ratio ?? 1) >= 0.95 || moneyTriangleDetected || signs.includes('square'));
+
+  // 5. Sun, Saturn & Rahu-Ketu Karma Audit
+  const weakPlanets: string[] = [];
+  if (!sunStrong) weakPlanets.push('Sun (Surya)');
+  if (!satStrong) weakPlanets.push('Saturn (Shani)');
+  if (!merStrong) weakPlanets.push('Mercury (Budh)');
+  if ((venSb?.ratio ?? 1) < 1.0) weakPlanets.push('Venus (Shukra)');
+  const rahuKetuAxis = rahuPos ? `H${rahuPos.rasiHouseNumber}–H${ketuPos?.rasiHouseNumber ?? ((rahuPos.rasiHouseNumber + 5) % 12) + 1}` : 'Active Axis';
+
+  // 6. Color Therapy matched to Lagna & Weakest Planet
+  const lagnaSign = chart.ascendant?.signIndex ?? 0; // 0=Aries..11=Pisces
+  const lagnaColorMap: Array<{ en: string; hi: string }> = [
+    { en: 'Warm Red, Saffron & Soft Gold (Mars Lagna)', hi: 'हल्का लाल, केसरिया व सुनहरा (मेष लग्न)' },
+    { en: 'Cream White, Pastel Pink & Emerald Green (Venus Lagna)', hi: 'क्रीम सफेद, हल्का गुलाबी व हरा (वृषभ लग्न)' },
+    { en: 'Emerald Green, Mint & Ivory (Mercury Lagna)', hi: 'हरा, मिंट व हाथीदांत सफेद (मिथुन लग्न)' },
+    { en: 'Pearl White, Silver & Soft Cream (Moon Lagna)', hi: 'मोती सफेद, सिल्वर व क्रीम (कर्क लग्न)' },
+    { en: 'Saffron, Sunrise Orange & Gold (Sun Lagna)', hi: 'केसरिया, सूर्योदय नारंगी व सुनहरा (सिंह लग्न)' },
+    { en: 'Olive Green, Teal & Cream (Mercury Lagna)', hi: 'हरा, हल्का पीला व क्रीम (कन्या लग्न)' },
+    { en: 'Ivory White, Sky Blue & Rose Pink (Venus Lagna)', hi: 'सफेद, आसमानी व हल्का गुलाबी (तुला लग्न)' },
+    { en: 'Coral Red, Ochre & Cream (Mars Lagna)', hi: 'मूंगा लाल, गेरुआ व क्रीम (वृश्चिक लग्न)' },
+    { en: 'Turmeric Yellow, Saffron & Cream (Jupiter Lagna)', hi: 'हल्दी पीला, केसरिया व क्रीम (धनु लग्न)' },
+    { en: 'Royal Blue, Slate & Soft Green (Saturn Lagna)', hi: 'नीला, स्लेटी व हल्का हरा (मकर लग्न)' },
+    { en: 'Sky Blue, Violet-Tint & Cream (Saturn Lagna)', hi: 'आसमानी, हल्का बैंगनी व क्रीम (कुंभ लग्न)' },
+    { en: 'Golden Yellow, Saffron & Pure White (Jupiter Lagna)', hi: 'सुनहरा पीला, केसरिया व शुद्ध सफेद (मीन लग्न)' },
+  ];
+  const colorRec = lagnaColorMap[lagnaSign % 12];
+
+  return [
+    {
+      id: 'govt_job_authority',
+      titleEn: 'Govt Job & High Authority Yoga (Sun + Jupiter + H10)',
+      titleHi: 'सरकारी नौकरी एवं उच्च प्रशासनिक पद योग',
+      verdictEn: govtTone === 'auspicious' ? 'Strong Dual Alignment' : govtTone === 'balanced' ? 'Moderate — Needs Focused Prep' : 'Self-Effort / Private Sector Favored',
+      verdictHi: govtTone === 'auspicious' ? 'प्रबल योग (कुंडली + हथेली दोनों समर्थ)' : govtTone === 'balanced' ? 'मध्यम योग — निरंतर प्रयास से सिद्धि' : 'निजी/स्वतंत्र क्षेत्र अधिक अनुकूल',
+      basisEn: `Kundali Sun ${(sunSb?.ratio ?? 1).toFixed(2)}x, Jupiter ${(jupSb?.ratio ?? 1).toFixed(2)}x (${planetsIn10.length} planet(s) in H10) · Palm Sun Line: ${answers.sunLine.replace(/_/g, ' ')}`,
+      basisHi: `कुंडली सूर्य ${(sunSb?.ratio ?? 1).toFixed(2)}x, गुरु ${(jupSb?.ratio ?? 1).toFixed(2)}x (दशम भाव: ${planetsIn10.length} ग्रह) · हथेली सूर्य रेखा`,
+      guidanceEn:
+        govtTone === 'auspicious'
+          ? 'Both chart and palm back competitive exams, administration, or public-sector authority. Offer morning water to Sun (Surya Arghya) and stay disciplined.'
+          : 'Strengthen Sun & Jupiter via morning discipline, respectful conduct toward mentors/father, and consistent preparation.',
+      guidanceHi:
+        govtTone === 'auspicious'
+          ? 'प्रशासनिक सेवा, प्रतियोगी परीक्षा व उच्च पद के लिए उत्तम संयोग। प्रातः सूर्य को अर्घ्य दें और नियमित अभ्यास बनाए रखें।'
+          : 'सूर्य व गुरु को बली करने हेतु प्रातः जल्दी उठें, पिता/गुरु का सम्मान करें और एकाग्र तैयारी रखें।',
+      tone: govtTone,
+    },
+    {
+      id: 'wealth_debt_business',
+      titleEn: 'Dhan Rekha, Business & Debt Relief (2/11th + Mercury)',
+      titleHi: 'धन रेखा, व्यापार एवं कर्ज-मुक्ति योग',
+      verdictEn: palmBusinessSupport && kundaliWealthSupport ? 'Strong Wealth & Trade Flow' : 'Structured Savings Advised',
+      verdictHi: palmBusinessSupport && kundaliWealthSupport ? 'व्यापार व धन-संचय प्रबल' : 'सुनियोजित बचत व कर्ज-अनुशासन आवश्यक',
+      basisEn: `Kundali Mercury ${(merSb?.ratio ?? 1).toFixed(2)}x, H2/H11 planets: ${planetsIn2or11.length} · Palm Money Triangle: ${moneyTriangleDetected ? 'Closed' : 'Open'}`,
+      basisHi: `बुध बल ${(merSb?.ratio ?? 1).toFixed(2)}x, २/११वें भाव में ${planetsIn2or11.length} ग्रह · धन त्रिकोण: ${moneyTriangleDetected ? 'पूर्ण' : 'खुला'}`,
+      guidanceEn: palmBusinessSupport
+        ? 'Commercial acumen and multi-source income are well supported; clear existing debt systematically on Tuesdays/Wednesdays and avoid impulsive lending.'
+        : 'Keep written budgets, close small recurring debts first, and avoid risky speculation until cash reserves are built.',
+      guidanceHi: palmBusinessSupport
+        ? 'व्यापार व स्व-उद्यम से आय के उत्तम योग हैं; कर्ज-मुक्ति हेतु मंगलवार/बुधवार को क्रमबद्ध किस्त चुकाएँ व बिना लिखा-पढ़ी उधार न दें।'
+        : 'आय-व्यय का लिखित हिसाब रखें, अनावश्यक EMI से बचें और बुध-शुक्र संतुलन हेतु स्वच्छता व मीठी वाणी रखें।',
+      tone: palmBusinessSupport && kundaliWealthSupport ? 'auspicious' : 'balanced',
+    },
+    {
+      id: 'marriage_manglik_sync',
+      titleEn: 'Marriage Timing, Manglik & Vivah Rekha Sync',
+      titleHi: 'विवाह विलंब, मांगलिक एवं विवाह रेखा मिलान',
+      verdictEn: isManglik || seventhAfflicted ? 'Patience & Proper Matching Needed' : marriagePalmSteady ? 'Harmonious Marriage Flow' : 'Balanced Partnership Path',
+      verdictHi: isManglik || seventhAfflicted ? 'धैर्य व कुंडली-मिलान आवश्यक' : marriagePalmSteady ? 'सुखद दांपत्य योग' : 'संतुलित वैवाहिक पथ',
+      basisEn: `Mars in H${marsHouse || '?'} (${isManglik ? 'Manglik Check' : 'Non-Manglik'}), H7 planets: ${planetsIn7.length} · Palm Marriage: ${answers.marriageLine.replace(/_/g, ' ')}`,
+      basisHi: `मंगल भाव ${marsHouse || '?'} (${isManglik ? 'मांगलिक स्थिति' : 'अमांगलिक'}), सप्तम भाव: ${planetsIn7.length} ग्रह`,
+      guidanceEn:
+        isManglik || seventhAfflicted
+          ? 'Do full Ashtakoota + Manglik cancellation before finalizing; avoid ego clashes and worship Maa Parvati / Lord Shiva together for domestic harmony.'
+          : 'Emotional maturity and clear communication sustain a steady, supportive married life.',
+      guidanceHi:
+        isManglik || seventhAfflicted
+          ? 'विवाह से पूर्व अष्टकूट व मांगलिक परिहार अवश्य देखें; अनावश्यक क्रोध से बचें और शिव-पार्वती की संयुक्त आराधना करें।'
+          : 'भावनात्मक परिपक्वता व आपसी संवाद से दांपत्य जीवन सुखमय व स्थायी रहेगा।',
+      tone: isManglik || seventhAfflicted ? 'caution' : 'auspicious',
+    },
+    {
+      id: 'property_construction_timing',
+      titleEn: 'Property & Construction Timing ("When to Build / Pause")',
+      titleHi: 'मकान व प्रॉपर्टी समय परीक्षक (कब बनवाएँ / कब रुकें)',
+      verdictEn: propertyReady ? 'Favorable Window (Check Muhurat)' : 'Pause & Verify Before Construction',
+      verdictHi: propertyReady ? 'अनुकूल संयोग (शुभ मुहूर्त में आगे बढ़ें)' : 'अभी सावधानी रखें / निर्माण से पहले जाँच करें',
+      basisEn: `H4 planets: ${planetsIn4.length} (${fourthAfflicted ? 'Saturn/Rahu/Ketu influence' : 'Clean'}), Mars ${(marSb?.ratio ?? 1).toFixed(2)}x, Dasha: ${activeMdLord || 'N/A'}`,
+      basisHi: `चतुर्थ भाव: ${planetsIn4.length} ग्रह (${fourthAfflicted ? 'शनि/राहु/केतु प्रभाव' : 'संतुलित'}), मंगल ${(marSb?.ratio ?? 1).toFixed(2)}x, दशा: ${activeMdLord || '—'}`,
+      guidanceEn: propertyReady
+        ? 'Property acquisition/construction is supported when paired with a clean Griha-Pravesh / Bhoomi Pujan Muhurta and Vastu check.'
+        : 'Fourth-house malefic/Dasha pressure warns against rushing into heavy loans or construction without legal verification, Vastu alignment, and a strict Shubh Muhurta.',
+      guidanceHi: propertyReady
+        ? 'भूमि/भवन के लिए समय सहायक है—बस शुद्ध भूमि-पूजन/गृह-प्रवेश मुहूर्त और वास्तु दिशा की जाँच अवश्य कर लें।'
+        : 'चतुर्थ भाव या दशा में शनि/राहु-केतु का दबाव होने पर जल्दबाजी में बड़ा कर्ज या निर्माण न करें; कागजात, वास्तु और शुभ मुहूर्त की पूरी पुष्टि के बाद ही कदम बढ़ाएँ।',
+      tone: propertyReady ? 'auspicious' : 'caution',
+    },
+    {
+      id: 'planet_karma_audit',
+      titleEn: 'Sun, Saturn & Rahu–Ketu Karma Audit',
+      titleHi: 'सूर्य, शनि व राहु–केतु लाइव प्रभाव (क्यों ख़राब होते हैं ग्रह?)',
+      verdictEn: weakPlanets.length === 0 ? 'Core Planets Steady' : `Focus Areas: ${weakPlanets.join(', ')}`,
+      verdictHi: weakPlanets.length === 0 ? 'मुख्य ग्रह संतुलित हैं' : `सावधानी आवश्यक: ${weakPlanets.join(', ')}`,
+      basisEn: `Rahu–Ketu Axis: ${rahuKetuAxis} · Sun ${sunStrong ? 'Strong' : 'Needs Care'} (${sunPos ? `H${sunPos.rasiHouseNumber}` : '—'}) · Saturn ${satStrong ? 'Strong' : 'Needs Discipline'} (${satPos ? `H${satPos.rasiHouseNumber}` : '—'})`,
+      basisHi: `राहु–केतु अक्ष: ${rahuKetuAxis} · सूर्य ${sunStrong ? 'बली' : 'बलवर्धन योग्य'} · शनि ${satStrong ? 'बली' : 'अनुशासन योग्य'}`,
+      guidanceEn:
+        'Astro Uncle / Karma Rules: (1) Never disrespect parents or teachers (protects Sun/Jupiter), (2) Never waste food on your plate (protects Moon/Annapurna), (3) Pay workers fairly & keep SW/NE clean (calms Saturn/Rahu-Ketu), (4) Avoid shortcuts/deceit.',
+      guidanceHi:
+        'व्यवहार-आधारित ग्रह सुधार: (१) माता-पिता व गुरु का सम्मान करें (सूर्य-गुरु बल), (२) थाली में अन्न न छोड़ें (चंद्र-अन्नपूर्णा कृपा), (३) कर्मचारियों/सफाईकर्मियों का अपमान न करें व ईशान/नैऋत्य स्वच्छ रखें (शनि-राहु-केतु शांति), (४) शॉर्टकट व झूठ से बचें।',
+      tone: weakPlanets.length >= 2 ? 'caution' : 'balanced',
+    },
+    {
+      id: 'color_and_prosperity_guide',
+      titleEn: 'Color Therapy & 5 Home Prosperity Habits',
+      titleHi: 'रंग-चिकित्सा एवं घर में संपन्नता के ५ नियम',
+      verdictEn: colorRec.en,
+      verdictHi: colorRec.hi,
+      basisEn: 'Matched to your Lagna Sign & Planetary Balance + Classical Vastu/Lakshmi Hygiene',
+      basisHi: 'आपके लग्न, ग्रह-संतुलन और वास्तु-लक्ष्मी नियमों पर आधारित',
+      guidanceEn:
+        'Wear your balancing Lagna colors on important workdays. For home prosperity: keep the main entrance clean & well-lit, maintain a fresh Tulsi/lamp space, avoid clutter under beds/NE corner, keep drinking water in the NE/North, and start mornings calmly.',
+      guidanceHi:
+        'महत्वपूर्ण कार्यों में अपने लग्न के अनुकूल रंगों का प्रयोग करें। घर में संपन्नता हेतु: मुख्य द्वार स्वच्छ व प्रकाशयुक्त रखें, तुलसी/दीपक का स्थान साफ रखें, ईशान कोण (NE) में भारी कबाड़ न रखें, जल का स्थान उत्तर/ईशान में रखें और प्रातः शांत दिनचर्या अपनाएँ।',
+      tone: 'auspicious',
+    },
+  ];
 }

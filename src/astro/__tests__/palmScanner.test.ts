@@ -11,9 +11,11 @@ import {
   analyzeAllPalmLinesDeep,
   analyzeGhanshyamDasSamudrika,
   analyzeHastRekhayanYogasAndCautions,
+  analyzeKundaliPalmLifeCheckers,
   analyzeMountSignMatrix,
   analyzeVedicSamudrikaAndKaraLakkhana,
 } from '../palmistryClassicalRules';
+import type { ChartData } from '../types';
 
 describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
   it('computes comprehensive Samudrika reading with thumb, finger ratios, and special signs', () => {
@@ -193,5 +195,44 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
     expect(res.some((r) => r.id === 'prakriti_sattva_pradhan')).toBe(true);
     expect(res.some((r) => r.id === 'voice_gait_gambhir_hans')).toBe(true);
     expect(res.some((r) => r.id === 'padatala_padma_chakra_dhwaja')).toBe(true);
+  });
+
+  it('evaluates Kundali + Palm Life Checkers (Govt Job, Wealth/Debt, Marriage/Manglik, Property, Karma, Color)', () => {
+    const mockChart = {
+      ascendant: { signIndex: 4 }, // Leo
+      planets: [
+        { id: 'Sun', rasiHouseNumber: 10, houseNumber: 10 },
+        { id: 'Mars', rasiHouseNumber: 7, houseNumber: 7 }, // Manglik check
+        { id: 'Rahu', rasiHouseNumber: 4, houseNumber: 4 },
+        { id: 'Mercury', rasiHouseNumber: 11, houseNumber: 11 },
+      ],
+      shadbala: [
+        { planet: 'Sun', ratio: 1.25, isStrong: true },
+        { planet: 'Jupiter', ratio: 1.15, isStrong: true },
+        { planet: 'Saturn', ratio: 0.85, isStrong: false },
+        { planet: 'Mercury', ratio: 1.1, isStrong: true },
+        { planet: 'Mars', ratio: 1.05, isStrong: true },
+      ],
+      vimshottari: [],
+    } as unknown as ChartData;
+
+    const checkers = analyzeKundaliPalmLifeCheckers({
+      chart: mockChart,
+      answers: DEFAULT_PALMISTRY_ANSWERS,
+      mounts: [
+        { id: 'sun', status: 'Prominent' },
+        { id: 'mercury', status: 'Prominent' },
+      ],
+      signs: ['m_sign_palm', 'x_sign_palm'],
+      fingerRatio: 'index_longer',
+      moneyTriangleDetected: true,
+      fingertipChakras: ['little'],
+    });
+
+    expect(checkers).toHaveLength(6);
+    expect(checkers.find((c) => c.id === 'govt_job_authority')?.tone).toBe('auspicious');
+    expect(checkers.find((c) => c.id === 'wealth_debt_business')?.tone).toBe('auspicious');
+    expect(checkers.find((c) => c.id === 'marriage_manglik_sync')?.tone).toBe('caution');
+    expect(checkers.find((c) => c.id === 'color_and_prosperity_guide')?.verdictEn).toContain('Sun Lagna');
   });
 });

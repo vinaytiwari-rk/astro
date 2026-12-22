@@ -244,7 +244,9 @@ export type SamudrikaSignId =
   | 'veena'
   | 'angushtha_yava'
   | 'yavamala'
-  | 'kakapada';
+  | 'kakapada'
+  | 'm_sign_palm'
+  | 'x_sign_palm';
 
 export type ThumbType = 'firm_balanced' | 'flexible_back' | 'short_impulsive' | 'paddle_will' | 'stiff_practical' | 'clubbed_intense';
 export type FingerRatioType = 'index_longer' | 'ring_longer' | 'balanced';
@@ -579,6 +581,22 @@ export const SAMUDRIKA_SIGNS: Array<{
     effectEn: 'Ghanshyam Das & Kara-Lakkhana: Advises caution against sudden disputes or scattered energy; steady mantra/charity stabilizes results.',
     effectHi: 'अंगूठे के मूल में काकपद: अनावश्यक विवाद व धन-क्षय से सावधानी; दान व संयम से शुभ फल मिलता है।',
     isAuspicious: false,
+  },
+  {
+    id: 'm_sign_palm',
+    labelEn: '‘M’ Sign on Palm (Heart+Head+Fate+Life)',
+    labelHi: 'हथेली में ‘M’ का निशान',
+    effectEn: 'Formed when Life, Head, Fate, and Heart lines connect cleanly: signals strong intuition, leadership, and steady rise after age 35 through self-discipline.',
+    effectHi: 'जीवन, मस्तिष्क, भाग्य व हृदय रेखाओं के जुड़ने से बना ‘M’ चिह्न: तीव्र अंतर्ज्ञान, नेतृत्व और ३५ वर्ष के बाद विशेष भाग्योदय।',
+    isAuspicious: true,
+  },
+  {
+    id: 'x_sign_palm',
+    labelEn: '‘X’ Sign Under Index / Quadrangle',
+    labelHi: 'हथेली में ‘X’ चिह्न (गुरु क्षेत्र / मध्य)',
+    effectEn: 'Under Jupiter Mount: devoted marriage & leadership; in the Quadrangle (Mystic Cross): sharp intuition, research depth, and spiritual protection.',
+    effectHi: 'गुरु पर्वत के नीचे सुखद दांपत्य व नेतृत्व; हथेली के मध्य (गूढ़ क्रॉस) में होने पर तीव्र अंतर्ज्ञान व शोध-शक्ति।',
+    isAuspicious: true,
   },
 ];
 
