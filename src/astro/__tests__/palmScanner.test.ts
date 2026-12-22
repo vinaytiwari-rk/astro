@@ -24,6 +24,27 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
     expect(report.samudrikaYogasIdentifiedEn).not.toContain('Mole on Palm / Mount');
   });
 
+  it('computes 7-type Cheiro hand, nails, minor formations, professions, and 7-year timing roadmap without fake scores', () => {
+    const report = computeComprehensiveSamudrikaReading(DEFAULT_PALMISTRY_ANSWERS, {
+      signs: ['matsya'],
+      thumbType: 'paddle_will',
+      fingerRatio: 'index_longer',
+      cheiroHandType: 'philosophic',
+      palmConsistency: 'elastic_firm',
+      nailType: 'fluted_ridged',
+      minorFormations: ['line_of_mars', 'ring_of_solomon', 'mystic_cross'],
+    });
+
+    expect(report.cheiroHandAnalysisEn).toContain('Philosophic');
+    expect(report.thumbAndFingersEn).toContain('Paddle-Shaped Will Thumb');
+    expect(report.nailHealthEn).toContain('Fluted / Vertically Ridged');
+    expect(report.minorFormationsSummaryEn).toHaveLength(3);
+    expect(report.professionsEn.some((p) => p.includes('Jyotish') || p.includes('Law'))).toBe(true);
+    expect(report.astroPalmistryEn).toContain('Active Right Hand');
+    expect(report.sevenYearTimeline).toHaveLength(4);
+    expect(report.classicalRemediesEn).toContain('Prana & Gyan Mudra');
+  });
+
   it('computes Kundali-Palmistry mount sync, dual-hand comparison, and minor lines summary', () => {
     const sync = computeKundaliPalmistrySync(
       [
@@ -41,6 +62,7 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
     );
     expect(sync).toHaveLength(7);
     expect(sync.find((s) => s.planet === 'Jupiter')?.alignmentStatus).toBe('Amplified (Both Strong)');
+    expect(sync.find((s) => s.planet === 'Jupiter')?.noteEn).not.toContain('/100');
     expect(sync.find((s) => s.planet === 'Saturn')?.alignmentStatus).toBe('Earned Through Karma');
     expect(sync.find((s) => s.planet === 'Venus')?.alignmentStatus).toBe('Latent Kundali Potential');
 

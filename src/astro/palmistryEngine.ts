@@ -236,8 +236,163 @@ export type SamudrikaSignId =
   | 'cross_saturn'
   | 'island_life';
 
-export type ThumbType = 'firm_balanced' | 'flexible_back' | 'short_impulsive';
+export type ThumbType = 'firm_balanced' | 'flexible_back' | 'short_impulsive' | 'paddle_will' | 'stiff_practical' | 'clubbed_intense';
 export type FingerRatioType = 'index_longer' | 'ring_longer' | 'balanced';
+export type CheiroHandType = 'auto' | 'elementary' | 'square' | 'spatulate' | 'philosophic' | 'conic' | 'psychic' | 'mixed';
+export type PalmConsistencyType = 'elastic_firm' | 'hard' | 'soft_flabby';
+export type NailType =
+  | 'smooth_pink'
+  | 'broad_short'
+  | 'long_narrow'
+  | 'fluted_ridged'
+  | 'white_spots'
+  | 'square_tapering'
+  | 'curved_almond'
+  | 'bulbous';
+export type MinorFormationId =
+  | 'line_of_mars'
+  | 'girdle_of_venus'
+  | 'line_of_intuition'
+  | 'ring_of_solomon'
+  | 'ring_of_saturn'
+  | 'mystic_cross'
+  | 'wide_quadrangle'
+  | 'narrow_quadrangle';
+
+export const MINOR_FORMATIONS: Array<{
+  id: MinorFormationId;
+  labelEn: string;
+  labelHi: string;
+  effectEn: string;
+  effectHi: string;
+}> = [
+  {
+    id: 'line_of_mars',
+    labelEn: 'Line of Mars (Sister Life Line)',
+    labelHi: 'मंगल रेखा (जीवन की रक्षक रेखा)',
+    effectEn: 'Runs parallel inside the Life Line: grants surplus vitality, strong immunity, and protection against physical crisis or breaks.',
+    effectHi: 'जीवन रेखा के भीतर समानांतर रेखा: अतिरिक्त जीवनी शक्ति, रोग-प्रतिरोधक क्षमता और संकट या रेखा-भंग से रक्षा।',
+  },
+  {
+    id: 'girdle_of_venus',
+    labelEn: 'Girdle of Venus',
+    labelHi: 'शुक्र मेखला (Girdle of Venus)',
+    effectEn: 'Heightens artistic sensitivity, emotional intensity, and intuition; if broken or crossed, indicates nervous restlessness.',
+    effectHi: 'अत्यधिक भावुकता, कलात्मक संवेदनशीलता और तीव्र अंतर्दृष्टि; खंडित होने पर मानसिक चंचलता से बचना चाहिए।',
+  },
+  {
+    id: 'line_of_intuition',
+    labelEn: 'Line of Intuition',
+    labelHi: 'अंतर्ज्ञान रेखा (चंद्र से बुध)',
+    effectEn: 'Curved arc from Moon to Mercury: sharp psychological insight, prophetic dreams, and accurate instinctive judgment.',
+    effectHi: 'चंद्र से बुध की ओर मुड़ती रेखा: सूक्ष्म मनोवैज्ञानिक समझ, पूर्वाभास और सटीक अंतर्ज्ञान।',
+  },
+  {
+    id: 'ring_of_solomon',
+    labelEn: 'Ring of Solomon (Jupiter)',
+    labelHi: 'सोलोमन वलय (गुरु मुद्रिका)',
+    effectEn: 'Arc below the Index finger: love of wisdom, occult/philosophical depth, teaching authority, and sharp discernment of people.',
+    effectHi: 'तर्जनी के नीचे अर्धवलय: गूढ़ शास्त्र-ज्ञान, आध्यात्मिक परिपक्वता और लोगों के स्वभाव की गहरी परख।',
+  },
+  {
+    id: 'ring_of_saturn',
+    labelEn: 'Ring of Saturn',
+    labelHi: 'शनि वलय (Ring of Saturn)',
+    effectEn: 'Arc circling the Middle finger: warns against scattered focus or frequent career shifts; a strong Head/Sun line overcomes it.',
+    effectHi: 'मध्यमा के नीचे वलय: एकाग्रता की कमी व बार-बार कार्य बदलने की प्रवृत्ति से सावधानी; मजबूत मस्तिष्क रेखा इसे संतुलित करती है।',
+  },
+  {
+    id: 'mystic_cross',
+    labelEn: 'La Croix Mystique (Mystic Cross)',
+    labelHi: 'गूढ़ विद्या क्रॉस (Mystic Cross)',
+    effectEn: 'Cross in the Quadrangle between Head and Heart lines: natural aptitude for Jyotish, philosophy, research, and spiritual insight.',
+    effectHi: 'हृदय व मस्तिष्क रेखा के बीच क्रॉस: ज्योतिष, दर्शन, अनुसंधान और आध्यात्मिक विषयों में असाधारण रुचि व सिद्धि।',
+  },
+  {
+    id: 'wide_quadrangle',
+    labelEn: 'Broad & Clear Quadrangle',
+    labelHi: 'विशाल व स्पष्ट चतुष्कोण क्षेत्र',
+    effectEn: 'Wide, uncrossed space between Heart and Head lines: broad-minded, loyal, fair-minded, and trustworthy character.',
+    effectHi: 'हृदय व मस्तिष्क रेखा के बीच खुला स्थान: उदार दृष्टिकोण, निष्ठावान, न्यायप्रिय और विश्वसनीय व्यक्तित्व।',
+  },
+  {
+    id: 'narrow_quadrangle',
+    labelEn: 'Narrow Quadrangle',
+    labelHi: 'संकरा चतुष्कोण क्षेत्र',
+    effectEn: 'Tight space between Head and Heart lines: cautious, calculating, and intensely protective of privacy and beliefs.',
+    effectHi: 'हृदय व मस्तिष्क रेखा के बीच कम दूरी: अत्यधिक सतर्क, व्यावहारिक और अपने विचारों को लेकर दृढ़।',
+  },
+];
+
+export const NAIL_DIAGNOSTICS: Record<
+  NailType,
+  { labelEn: string; labelHi: string; healthEn: string; healthHi: string; temperamentEn: string; temperamentHi: string }
+> = {
+  smooth_pink: {
+    labelEn: 'Smooth, Pliable & Pink',
+    labelHi: 'चिकने, लचीले व गुलाबी नाखून',
+    healthEn: 'Balanced circulation, steady nervous system, and good constitutional resilience.',
+    healthHi: 'उत्तम रक्त संचार, संतुलित स्नायु तंत्र और स्वस्थ शारीरिक संरचना।',
+    temperamentEn: 'Calm, even-tempered, and physically adaptable.',
+    temperamentHi: 'शांत, संतुलित स्वभाव व अच्छी सहनशक्ति।',
+  },
+  broad_short: {
+    labelEn: 'Broad & Short',
+    labelHi: 'चौड़े व छोटे नाखून',
+    healthEn: 'Classical indicator to monitor heart/blood-pressure health and avoid chronic stress.',
+    healthHi: 'शास्त्रीय मतानुसार हृदय व रक्तचाप के प्रति सजग रहें तथा अत्यधिक तनाव से बचें।',
+    temperamentEn: 'Critical, investigative, argumentative when provoked, and sharp-minded.',
+    temperamentHi: 'खोजी, तर्कशील, विश्लेषणात्मक और स्पष्टवादी स्वभाव।',
+  },
+  long_narrow: {
+    labelEn: 'Long & Narrow',
+    labelHi: 'लंबे व पतले नाखून',
+    healthEn: 'Runs on nervous energy rather than heavy muscular stamina; protect spine, chest, and sleep.',
+    healthHi: 'शारीरिक बल की अपेक्षा मानसिक/स्नायु ऊर्जा अधिक; रीढ़, छाती व नींद की नियमित देखभाल करें।',
+    temperamentEn: 'Refined, idealistic, sensitive, and imaginative.',
+    temperamentHi: 'संवेदनशील, कलाप्रिय और कल्पनाशील प्रकृति।',
+  },
+  fluted_ridged: {
+    labelEn: 'Fluted / Vertically Ridged',
+    labelHi: 'धारियों वाले (लकीरदार) नाखून',
+    healthEn: 'Indicates nervous exhaustion or mineral/absorption strain; prioritize rest and restorative nutrition.',
+    healthHi: 'स्नायु थकान या पाचन-अवशोषण कमजोरी का संकेत; विश्राम और पौष्टिक आहार आवश्यक।',
+    temperamentEn: 'High-strung perfectionist who carries mental tension.',
+    temperamentHi: 'अत्यधिक सोचने वाला और कार्य के प्रति संवेदनशील स्वभाव।',
+  },
+  white_spots: {
+    labelEn: 'White Flecks / Spots',
+    labelHi: 'नाखूनों पर सफेद धब्बे',
+    healthEn: 'Traditional warning of temporary nervous fatigue or trace mineral imbalance.',
+    healthHi: 'अस्थायी स्नायु थकान या सूक्ष्म पोषक तत्वों (Zinc/Calcium) की कमी का संकेत।',
+    temperamentEn: 'Mentally overactive during busy phases.',
+    temperamentHi: 'व्यस्त समय में अत्यधिक मानसिक सक्रियता।',
+  },
+  square_tapering: {
+    labelEn: 'Square-Ended Tapering at Base',
+    labelHi: 'आधार पर संकरे चौकोर नाखून',
+    healthEn: 'Often paired with delicate heart/circulatory constitution; steady aerobic routine helps.',
+    healthHi: 'हृदय व रक्त संचार की कोमल प्रकृति का संकेत; नियमित प्राणायाम व टहलना लाभकारी।',
+    temperamentEn: 'Methodical, orderly, and careful in expression.',
+    temperamentHi: 'व्यवस्थित, सटीक और मितभाषी व्यक्तित्व।',
+  },
+  curved_almond: {
+    labelEn: 'Curved / Almond-Shaped',
+    labelHi: 'मुड़े हुए / बादाम के आकार के नाखून',
+    healthEn: 'Sensitivity of throat, sinuses, and bronchial system; guard against cold/damp exposure.',
+    healthHi: 'गले, साइनस व श्वसन तंत्र की संवेदनशीलता; ठंड व मौसम परिवर्तन से बचाव रखें।',
+    temperamentEn: 'Warm, expressive, yet susceptible to mood shifts.',
+    temperamentHi: 'मिलनसार, भावुक किंतु मौसम व माहौल से शीघ्र प्रभावित।',
+  },
+  bulbous: {
+    labelEn: 'Bulbous / Clubbed Tips',
+    labelHi: 'उभरे हुए गोलाकार नाखून',
+    healthEn: 'Important classical marker to monitor respiratory/oxygenation and circulatory health medically.',
+    healthHi: 'श्वसन व रक्त संचार प्रणाली की नियमित चिकित्सकीय जांच कराना उचित रहता है।',
+    temperamentEn: 'Enduring and determined despite physical sensitivity.',
+    temperamentHi: 'सहनशील व दृढ़ निश्चयी स्वभाव।',
+  },
+};
 
 export const SAMUDRIKA_SIGNS: Array<{
   id: SamudrikaSignId;
@@ -333,6 +488,10 @@ export interface ExtendedSamudrikaInput {
   signs: SamudrikaSignId[];
   thumbType: ThumbType;
   fingerRatio: FingerRatioType;
+  cheiroHandType?: CheiroHandType;
+  palmConsistency?: PalmConsistencyType;
+  nailType?: NailType;
+  minorFormations?: MinorFormationId[];
 }
 
 export interface ExtendedSamudrikaReport extends PalmistryReport {
@@ -340,6 +499,157 @@ export interface ExtendedSamudrikaReport extends PalmistryReport {
   thumbAndFingersHi: string;
   signsSummaryEn: string[];
   signsSummaryHi: string[];
+  cheiroHandAnalysisEn: string;
+  cheiroHandAnalysisHi: string;
+  nailHealthEn: string;
+  nailHealthHi: string;
+  minorFormationsSummaryEn: string[];
+  minorFormationsSummaryHi: string[];
+  professionsEn: string[];
+  professionsHi: string[];
+  astroPalmistryEn: string;
+  astroPalmistryHi: string;
+  sevenYearTimeline: Array<{ ageBand: string; focusEn: string; focusHi: string }>;
+}
+
+function getThumbText(thumb: ThumbType): { en: string; hi: string } {
+  switch (thumb) {
+    case 'flexible_back':
+      return {
+        hi: 'लचीला अंगूठा: उदार, मिलनसार, कलाप्रिय और परिस्थितियों के अनुसार तुरंत ढल जाने वाला स्वभाव; जनसंपर्क में सफल।',
+        en: 'Flexible Back-Bending Thumb: Adaptable, generous, expressive, and socially versatile temperament.',
+      };
+    case 'short_impulsive':
+      return {
+        hi: 'छोटा/तीव्र अंगूठा: हृदय-प्रधान त्वरित निर्णय और भावुकता; बड़े निर्णयों में तर्क (द्वितीय पोर) का सहारा लेना लाभकारी।',
+        en: 'Short Decisive Thumb: Governed more by heart and quick instinct than cold calculation; pausing improves major decisions.',
+      };
+    case 'paddle_will':
+      return {
+        hi: 'पैडल-आकार (मजबूत इच्छा-पोर) अंगूठा: असाधारण संकल्प शक्ति व नेतृत्व; अपनी बात पर अडिग रहने की प्रवृत्ति — अति-हठ से बचें।',
+        en: 'Paddle-Shaped Will Thumb: Exceptional determination and leadership force; guard against stubbornness under opposition.',
+      };
+    case 'stiff_practical':
+      return {
+        hi: 'सीधा व दृढ़ अंगूठा: सतर्क, मितव्ययी, व्यावहारिक, विश्वसनीय और लक्ष्य के प्रति शांत किंतु अडिग समर्पण।',
+        en: 'Stiff Practical Thumb: Cautious, economical, dependable, steady, and grounded in common sense.',
+      };
+    case 'clubbed_intense':
+      return {
+        hi: 'गदाकार (मोटा प्रथम पोर) अंगूठा: प्रबल आवेग व तीव्र स्वभाव; योग, प्राणायाम और संयम से यह ऊर्जा महान सफलता देती है।',
+        en: 'Clubbed / Heavy-Tipped Thumb: Intense willpower and fiery temperament; channeling energy through discipline prevents impulsive clashes.',
+      };
+    case 'firm_balanced':
+    default:
+      return {
+        hi: 'संतुलित व दृढ़ अंगूठा: इच्छाशक्ति (प्रथम पोर) और तर्कशक्ति (द्वितीय पोर) का श्रेष्ठ संतुलन — जो ठानते हैं उसे योजनाबद्ध ढंग से पूर्ण करते हैं।',
+        en: 'Balanced Strong Thumb: Equal harmony between Willpower (1st phalange) and Logic (2nd phalange), giving diplomatic yet firm execution.',
+      };
+  }
+}
+
+function getCheiroHandDetails(
+  cheiro: CheiroHandType,
+  baseHand: PalmistryAnswers['handType'],
+  consistency: PalmConsistencyType,
+): { en: string; hi: string } {
+  const effective: Exclude<CheiroHandType, 'auto'> =
+    cheiro !== 'auto'
+      ? cheiro
+      : baseHand === 'earth'
+        ? 'square'
+        : baseHand === 'air'
+          ? 'philosophic'
+          : baseHand === 'fire'
+            ? 'spatulate'
+            : 'psychic';
+
+  const consEn =
+    consistency === 'hard'
+      ? 'Hard consistency shows tireless physical drive and love of direct action.'
+      : consistency === 'soft_flabby'
+        ? 'Soft consistency indicates comfort-loving ease; structured routine unlocks dormant talent.'
+        : 'Elastic, firm consistency confirms active energy, balanced nerves, and constructive execution.';
+  const consHi =
+    consistency === 'hard'
+      ? 'कठोर हथेली अदम्य परिश्रम व प्रत्यक्ष कर्मशक्ति दर्शाती है।'
+      : consistency === 'soft_flabby'
+        ? 'कोमल हथेली सुख-सुविधा की चाह दर्शाती है; नियमित अनुशासन से सुप्त प्रतिभा जाग्रत होगी।'
+        : 'लचीली व सुगठित हथेली सक्रिय ऊर्जा, संतुलित स्नायु तंत्र और सफल क्रियान्वयन का प्रमाण है।';
+
+  const map: Record<Exclude<CheiroHandType, 'auto'>, { en: string; hi: string }> = {
+    elementary: {
+      en: `Elementary Hand: Grounded, straightforward, endurance-focused nature valuing security, tradition, and concrete work. ${consEn}`,
+      hi: `प्रारंभिक (Elementary) हस्त: सरल, सीधा, सहनशील व सुरक्षा-प्रिय स्वभाव जो ठोस परिश्रम को महत्व देता है। ${consHi}`,
+    },
+    square: {
+      en: `Square (Useful) Hand: Methodical, logical, law-abiding, and organized; excels in administration, science, engineering, and structured business. ${consEn}`,
+      hi: `वर्गाकार (Square / उपयोगी) हस्त: व्यवस्थित, तर्कशील, नियमनिष्ठ व व्यावहारिक; प्रशासन, विज्ञान, इंजीनियरिंग व व्यापार में श्रेष्ठ। ${consHi}`,
+    },
+    spatulate: {
+      en: `Spatulate (Active) Hand: Independent, inventive, restless energy; thrives on original ventures, travel, exploration, and breaking old molds. ${consEn}`,
+      hi: `चपटाकार (Spatulate / कर्मशील) हस्त: स्वतंत्र, आविष्कारशील व साहसी ऊर्जा; नए प्रयोग, यात्रा और स्व-निर्मित उद्यम में सफलता। ${consHi}`,
+    },
+    philosophic: {
+      en: `Philosophic (Knotty) Hand: Analytical, scholarly, truth-seeking mind that probes deeper motives; suited to research, law, philosophy, and advisory roles. ${consEn}`,
+      hi: `दार्शनिक (Philosophic / ग्रंथियुक्त) हस्त: गहन विश्लेषक, जिज्ञासु व सत्य-अन्वेषी बुद्धि; शोध, न्याय, दर्शन व परामर्श में उत्कृष्ट। ${consHi}`,
+    },
+    conic: {
+      en: `Conic (Artistic) Hand: Graceful, instinctive, aesthetic, and socially charming; responds strongly to beauty, music, culture, and public warmth. ${consEn}`,
+      hi: `शंक्वाकार (Conic / कलात्मक) हस्त: सौंदर्यबोध, सहज अंतर्ज्ञान व आकर्षक व्यक्तित्व; कला, संगीत, जनसंपर्क व रचनात्मक क्षेत्र में सफलता। ${consHi}`,
+    },
+    psychic: {
+      en: `Psychic (Idealistic) Hand: Purely intuitive, visionary, and spiritually sensitive; thrives in healing, literature, spiritual counseling, and serene environments. ${consEn}`,
+      hi: `आदर्शवादी (Psychic) हस्त: सूक्ष्म अंतर्दृष्टि, आध्यात्मिक संवेदनशीलता व उच्च आदर्श; लेखन, चिकित्सा-सेवा व आध्यात्मिक मार्गदर्शन में श्रेष्ठ। ${consHi}`,
+    },
+    mixed: {
+      en: `Mixed Hand: Versatile, adaptable mind combining varied finger traits; capable of handling multiple roles, media, commerce, and diplomacy. ${consEn}`,
+      hi: `मिश्रित (Mixed) हस्त: बहुमुखी प्रतिभा व तीव्र अनुकूलन क्षमता; एक साथ अनेक क्षेत्रों, मीडिया, व्यापार व संवाद में कुशल। ${consHi}`,
+    },
+  };
+
+  return map[effective];
+}
+
+function deriveProfessions(
+  answers: PalmistryAnswers,
+  finger: FingerRatioType,
+  cheiro: CheiroHandType,
+  formations: MinorFormationId[],
+): { en: string[]; hi: string[] } {
+  const en: string[] = [];
+  const hi: string[] = [];
+
+  if (answers.headLine === 'straight_mars' || cheiro === 'square' || answers.handType === 'earth') {
+    en.push('Finance, Accounting, Operations & Engineering');
+    hi.push('वित्त, लेखा, प्रबंधन व इंजीनियरिंग');
+  }
+  if (finger === 'index_longer' || answers.mountVenusJupiter === 'jupiter_dominant' || answers.mountVenusJupiter === 'both_prominent') {
+    en.push('Law, Governance, Executive Leadership & Teaching');
+    hi.push('विधि (कानून), प्रशासन, उच्च नेतृत्व व शिक्षण');
+  }
+  if (answers.headLine === 'sloping_moon' || answers.headLine === 'writers_fork' || cheiro === 'conic' || answers.handType === 'water') {
+    en.push('Writing, Media, Design, Arts & Architecture');
+    hi.push('लेखन, मीडिया, डिज़ाइन, कला व वास्तुकला');
+  }
+  if (answers.fateLine === 'from_moon' || answers.sunLine === 'prominent_deep' || finger === 'ring_longer') {
+    en.push('Public Relations, Hospitality, Cinema/Stage & Brand Leadership');
+    hi.push('जनसंपर्क, आतिथ्य, मंच/कला व लोक-प्रतिष्ठा के कार्य');
+  }
+  if (formations.includes('line_of_intuition') || formations.includes('mystic_cross') || formations.includes('ring_of_solomon')) {
+    en.push('Jyotish, Psychology, Medical Diagnostics & Research Advisory');
+    hi.push('ज्योतिष, मनोविज्ञान, चिकित्सा-परामर्श व गहन अनुसंधान');
+  }
+  if (answers.fateLine === 'from_lifeline' || cheiro === 'spatulate' || answers.handType === 'fire') {
+    en.push('Independent Entrepreneurship, Venture Building & Defense/Action Roles');
+    hi.push('स्वतंत्र व्यवसाय, स्टार्टअप उद्यम व साहसिक नेतृत्व');
+  }
+
+  if (en.length === 0) {
+    en.push('Balanced Commerce, Advisory & Skilled Management');
+    hi.push('संतुलित व्यापार, परामर्श व कौशल प्रबंधन');
+  }
+  return { en: Array.from(new Set(en)), hi: Array.from(new Set(hi)) };
 }
 
 export function computeComprehensiveSamudrikaReading(
@@ -350,20 +660,12 @@ export function computeComprehensiveSamudrikaReading(
   const signs = extended?.signs ?? [];
   const thumb = extended?.thumbType ?? 'firm_balanced';
   const finger = extended?.fingerRatio ?? 'balanced';
+  const cheiro = extended?.cheiroHandType ?? 'auto';
+  const consistency = extended?.palmConsistency ?? 'elastic_firm';
+  const nailType = extended?.nailType ?? 'smooth_pink';
+  const formations = extended?.minorFormations ?? [];
 
-  const thumbHi =
-    thumb === 'firm_balanced'
-      ? 'संतुलित व दृढ़ अंगूठा: इच्छाशक्ति (प्रथम पोर) और तर्कशक्ति (द्वितीय पोर) का श्रेष्ठ संतुलन — आप जो ठानते हैं उसे योजनाबद्ध ढंग से पूर्ण करते हैं।'
-      : thumb === 'flexible_back'
-        ? 'लचीला अंगूठा: उदार, मिलनसार और परिस्थितियों के अनुसार तुरंत ढल जाने वाला स्वभाव; कला व जनसंपर्क में सफल।'
-        : 'छोटा/तीव्र अंगूठा: त्वरित प्रतिक्रिया व भावनात्मक निर्णय; बड़े फैसलों में धैर्य लाभदायक।';
-
-  const thumbEn =
-    thumb === 'firm_balanced'
-      ? 'Balanced Firm Thumb: Strong harmony between Willpower (1st phalange) and Logic (2nd phalange), giving steady execution.'
-      : thumb === 'flexible_back'
-        ? 'Supple Back-Bending Thumb: Adaptable, generous, and socially versatile temperament.'
-        : 'Short Decisive Thumb: Quick instinct and emotional drive; deliberate pausing improves outcomes.';
+  const thumbMeta = getThumbText(thumb);
 
   const fingerHi =
     finger === 'index_longer'
@@ -378,6 +680,10 @@ export function computeComprehensiveSamudrikaReading(
       : finger === 'ring_longer'
         ? 'Longer Ring (Apollo) Finger: Creative flair, calculated risk-taking, and public charisma.'
         : 'Balanced Finger Proportions: Even blend of leadership, creativity, and practical judgment.';
+
+  const cheiroMeta = getCheiroHandDetails(cheiro, answers.handType, consistency);
+  const nailMeta = NAIL_DIAGNOSTICS[nailType];
+  const profMeta = deriveProfessions(answers, finger, cheiro, formations);
 
   const signsSummaryEn: string[] = [];
   const signsSummaryHi: string[] = [];
@@ -395,14 +701,118 @@ export function computeComprehensiveSamudrikaReading(
     }
   }
 
+  const minorFormationsSummaryEn: string[] = [];
+  const minorFormationsSummaryHi: string[] = [];
+  for (const fId of formations) {
+    const meta = MINOR_FORMATIONS.find((f) => f.id === fId);
+    if (!meta) continue;
+    minorFormationsSummaryEn.push(`${meta.labelEn}: ${meta.effectEn}`);
+    minorFormationsSummaryHi.push(`${meta.labelHi}: ${meta.effectHi}`);
+    if (fId === 'line_of_mars' || fId === 'ring_of_solomon' || fId === 'mystic_cross' || fId === 'line_of_intuition') {
+      extraYogasEn.push(meta.labelEn);
+      extraYogasHi.push(meta.labelHi);
+    }
+  }
+
+  // Astro-Palmistry (Mihiracharya) Polarity & 4 Worlds Synthesis
+  const isRight = answers.activeHand === 'right';
+  const astroPalmistryEn = `${
+    isRight
+      ? 'Active Right Hand (Positive / Electric Zodiac Polarity): Reflects conscious karma, Sun/Mars action, and outward worldly execution.'
+      : 'Receptive Left Hand (Negative / Magnetic Zodiac Polarity): Reflects innate Moon/Venus blueprint, subconscious tendencies, and hereditary traits.'
+  } Four Worlds Focus: ${
+    finger !== 'balanced'
+      ? 'Mental World (Fingers) leads intellectual/ambitious direction;'
+      : 'Practical World (Upper Mounts) balances execution;'
+  } ${
+    answers.mountVenusJupiter === 'venus_dominant' || answers.headLine === 'sloping_moon'
+      ? 'Emotional World (Venus & Moon) strongly colors creativity and relationships.'
+      : 'Inspirational World (Mars & Head Line) drives resilience.'
+  }`;
+
+  const astroPalmistryHi = `${
+    isRight
+      ? 'दायां हाथ (सक्रिय / धनात्मक सूर्य-मंगल ध्रुव): यह वर्तमान पुरुषार्थ, बाह्य कर्म और अर्जित फल को दर्शाता है।'
+      : 'बायां हाथ (जन्मजात / ऋणात्मक चंद्र-शुक्र ध्रुव): यह अवचेतन मन, संचित प्रारब्ध और जन्मजात गुणों को दर्शाता है।'
+  } चतुर्विद हस्त-लोक: ${
+    finger !== 'balanced'
+      ? 'मानसिक लोक (उँगलियाँ) आपकी महत्वाकांक्षा व बुद्धि को दिशा दे रहा है,'
+      : 'व्यावहारिक लोक (ऊपरी पर्वत) कार्य-संतुलन बना रहा है,'
+  } ${
+    answers.mountVenusJupiter === 'venus_dominant' || answers.headLine === 'sloping_moon'
+      ? 'तथा भावनात्मक लोक (शुक्र-चंद्र) संबंधों व रचनात्मकता को गहरा कर रहा है।'
+      : 'तथा उत्साह लोक (मंगल व मस्तिष्क रेखा) संकटों से जूझने की शक्ति दे रहा है।'
+  }`;
+
+  // Classical 7-Year Timing + Scientific Palmistry Line Intersections
+  const sevenYearTimeline: Array<{ ageBand: string; focusEn: string; focusHi: string }> = [
+    {
+      ageBand: '0–21 Yrs',
+      focusEn: 'Early Life Line curve & Head Line separation from Life Line show childhood vitality and independent thinking onset.',
+      focusHi: 'प्रारंभिक जीवन रेखा व मस्तिष्क रेखा का अलगाव बचपन की ऊर्जा और स्वतंत्र सोच के उदय को दर्शाता है।',
+    },
+    {
+      ageBand: '21–35 Yrs',
+      focusEn:
+        answers.fateLine === 'starts_after_35'
+          ? 'Preparation & skill-building phase; Fate Line strengthens sharply at the Head Line intersection (~35 yrs).'
+          : `Active career foundation & Fate Line momentum (peak surge near age ${base.primeDestinyRiseAge}).`,
+      focusHi:
+        answers.fateLine === 'starts_after_35'
+          ? 'तैयारी व अनुभव संचय का काल; ३५ वर्ष के आसपास मस्तिष्क रेखा संगम पर भाग्य रेखा प्रबल होती है।'
+          : `कॅरियर स्थापना व भाग्योदय का सक्रिय काल (${base.primeDestinyRiseAge} वर्ष के आसपास विशेष उत्थान)।`,
+    },
+    {
+      ageBand: '35–50 Yrs',
+      focusEn: 'Head × Fate intersection (~35 yrs) to Heart × Fate intersection (~50 yrs): peak worldly authority, wealth consolidation & family responsibility.',
+      focusHi: 'मस्तिष्क×भाग्य संगम (~३५ वर्ष) से हृदय×भाग्य संगम (~५० वर्ष): कार्यक्षेत्र में शिखर, धन संचय व पारिवारिक दायित्व।',
+    },
+    {
+      ageBand: '50–70+ Yrs',
+      focusEn:
+        signs.includes('matsya') || formations.includes('line_of_mars')
+          ? 'Post-50 Heart-line horizon supported by auspicious Matsya/Mars protection — enduring status, wisdom & steady vitality.'
+          : 'Mature phase governed by Sun Line, upper Fate Line & Manibandha rings (each clear wrist bracelet spans ~28–30 years).',
+      focusHi:
+        signs.includes('matsya') || formations.includes('line_of_mars')
+          ? '५० वर्ष के उपरांत मत्स्य/मंगल रक्षा के साथ प्रतिष्ठा, मार्गदर्शन और उत्तम जीवनी शक्ति।'
+          : 'सूर्य रेखा, ऊपरी भाग्य रेखा व मणिबंध वलयों (प्रत्येक स्पष्ट वलय ~२८–३० वर्ष) द्वारा संचालित परिपक्व काल।',
+    },
+  ];
+
+  // Matched Remedies (adding nail/formation-specific Yogic Mudra & lifestyle remedies)
+  let remediesEn = base.classicalRemediesEn;
+  let remediesHi = base.classicalRemediesHi;
+  if (nailType === 'fluted_ridged' || nailType === 'white_spots' || formations.includes('girdle_of_venus')) {
+    remediesEn += ' Prana & Gyan Mudra (15 mins daily) calms nervous strain shown by nails/Girdle of Venus.';
+    remediesHi += ' नाखूनों व शुक्र मेखला की स्नायु संवेदनशीलता हेतु प्रतिदिन १५ मिनट ज्ञान/प्राण मुद्रा व प्राणायाम करें।';
+  }
+  if (formations.includes('ring_of_saturn') || signs.includes('cross_saturn')) {
+    remediesEn += ' Shani Mudra (Middle finger + Thumb) & Saturday charity stabilize focus.';
+    remediesHi += ' शनि वलय/क्रॉस के संतुलन हेतु शनि मुद्रा (मध्यमा+अंगूठा) और शनिवार को तिल/अन्न दान करें।';
+  }
+
   return {
     ...base,
     samudrikaYogasIdentifiedEn: extraYogasEn,
     samudrikaYogasIdentifiedHi: extraYogasHi,
-    thumbAndFingersEn: `${thumbEn} ${fingerEn}`,
-    thumbAndFingersHi: `${thumbHi} ${fingerHi}`,
+    thumbAndFingersEn: `${thumbMeta.en} ${fingerEn}`,
+    thumbAndFingersHi: `${thumbMeta.hi} ${fingerHi}`,
     signsSummaryEn,
     signsSummaryHi,
+    cheiroHandAnalysisEn: cheiroMeta.en,
+    cheiroHandAnalysisHi: cheiroMeta.hi,
+    nailHealthEn: `${nailMeta.labelEn}: ${nailMeta.healthEn} (${nailMeta.temperamentEn})`,
+    nailHealthHi: `${nailMeta.labelHi}: ${nailMeta.healthHi} (${nailMeta.temperamentHi})`,
+    minorFormationsSummaryEn,
+    minorFormationsSummaryHi,
+    professionsEn: profMeta.en,
+    professionsHi: profMeta.hi,
+    astroPalmistryEn,
+    astroPalmistryHi,
+    sevenYearTimeline,
+    classicalRemediesEn: remediesEn,
+    classicalRemediesHi: remediesHi,
   };
 }
 
@@ -433,6 +843,8 @@ export function computeKundaliPalmistrySync(
 
   return planetPairs.map((pair) => {
     const mountScore = mounts.find((m) => m.id === pair.mountId)?.score ?? 58;
+    const mountStateEn = mountScore >= 70 ? 'Prominent' : mountScore >= 50 ? 'Balanced' : 'Flat';
+    const mountStateHi = mountScore >= 70 ? 'उभरा हुआ' : mountScore >= 50 ? 'संतुलित' : 'दबा हुआ';
     const sb = chart.shadbala?.find((s) => s.planet === pair.planet);
     const ratio = sb ? Number(sb.ratio.toFixed(2)) : 1.0;
     const kundaliStrong = ratio >= 1.0;
@@ -440,24 +852,24 @@ export function computeKundaliPalmistrySync(
 
     let alignmentStatus: KundaliPalmSyncItem['alignmentStatus'] = 'Needs Balance';
     let alignmentStatusHi = 'संतुलन आवश्यक';
-    let noteEn = `Both ${pair.planet} in Kundali (${ratio}x) and Palm Mount (${mountScore}/100) call for steady remedial discipline.`;
-    let noteHi = `कुंडली (${ratio}x) व हथेली पर्वत (${mountScore}/100) दोनों में ${pair.planetHi} हेतु नियमित उपाय लाभकारी।`;
+    let noteEn = `Both ${pair.planet} in Kundali (${ratio}x Shadbala) and Palm Mount (${mountStateEn}) call for steady remedial discipline.`;
+    let noteHi = `कुंडली (${ratio}x षड्बल) व हथेली पर्वत (${mountStateHi}) दोनों में ${pair.planetHi} हेतु नियमित उपाय लाभकारी।`;
 
     if (kundaliStrong && palmStrong) {
       alignmentStatus = 'Amplified (Both Strong)';
       alignmentStatusHi = 'अति बली (कुंडली + हथेली दोनों श्रेष्ठ)';
-      noteEn = `${pair.planet} is strong in both Janam Kundli (${ratio}x Shadbala) and Palm Mount (${mountScore}/100) — high-confidence Yoga activation.`;
-      noteHi = `जन्म कुंडली (${ratio}x षड्बल) और हथेली पर्वत (${mountScore}/100) दोनों में ${pair.planetHi} प्रबल — पूर्ण राजयोग फल।`;
+      noteEn = `${pair.planet} is strong in both Janam Kundli (${ratio}x Shadbala) and Palm Mount (${mountStateEn}) — clear Yoga activation.`;
+      noteHi = `जन्म कुंडली (${ratio}x षड्बल) और हथेली पर्वत (${mountStateHi}) दोनों में ${pair.planetHi} प्रबल — पूर्ण राजयोग फल।`;
     } else if (!kundaliStrong && palmStrong) {
       alignmentStatus = 'Earned Through Karma';
       alignmentStatusHi = 'पुरुषार्थ से अर्जित बल';
-      noteEn = `Palm Mount (${mountScore}/100) has grown stronger than natal ${pair.planet} (${ratio}x) — self-effort is actively upgrading your destiny.`;
-      noteHi = `हथेली पर ${pair.planetHi} पर्वत (${mountScore}/100) कुंडली (${ratio}x) से अधिक विकसित है — आपके कर्म से भाग्य सुधरा है।`;
+      noteEn = `Palm Mount (${mountStateEn}) has grown stronger than natal ${pair.planet} (${ratio}x) — self-effort is actively upgrading your destiny.`;
+      noteHi = `हथेली पर ${pair.planetHi} पर्वत (${mountStateHi}) कुंडली (${ratio}x) से अधिक विकसित है — आपके कर्म से भाग्य सुधरा है।`;
     } else if (kundaliStrong && !palmStrong) {
       alignmentStatus = 'Latent Kundali Potential';
       alignmentStatusHi = 'सुप्त कुंडली शक्ति';
-      noteEn = `Strong natal ${pair.planet} (${ratio}x) is waiting for practical action to awaken its full potential on the palm (${mountScore}/100).`;
-      noteHi = `कुंडली में ${pair.planetHi} बली (${ratio}x) है, किंतु हथेली पर उभार मध्यम (${mountScore}/100) — सक्रिय प्रयास से लाभ बढ़ेगा।`;
+      noteEn = `Strong natal ${pair.planet} (${ratio}x) is waiting for practical action to awaken its full potential on the palm (${mountStateEn}).`;
+      noteHi = `कुंडली में ${pair.planetHi} बली (${ratio}x) है, किंतु हथेली पर उभार ${mountStateHi} है — सक्रिय प्रयास से लाभ बढ़ेगा।`;
     }
 
     return {

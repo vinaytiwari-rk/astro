@@ -1,15 +1,15 @@
 {
-  "version": "2.24.15",
-  "buildCode": 77,
+  "version": "2.24.16",
+  "buildCode": 78,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-22",
-  "title": "AV Astro Vibe v2.24.15",
+  "title": "AV Astro Vibe v2.24.16",
   "notes": [
-    "Add Dual-Hand Comparison, Kundali-Palmistry Mount Sync, Photo Zoom/Rotate Alignment, Tap-to-Highlight Overlay, Dhan Trikona & Manibandha",
-    "Add 100% free & offline Zero-AI Computer Vision Palm Scanner (Camera/Photo) + 9 Mounts, Thumb/Fingers & Samudrika Signs",
-    "Enforce Choghadiya, Hora, Lagna Lord, Kundali planets, Paap-Kartari & Panchaka Rahita for Excellent Muhurtas",
-    "Add Varshiki & Pitru Paksha Shraddha Tithi Calculator (Aparahna Kala, Kutap & Rohina Muhurta) replacing Antyeshti in UI"
+    "Classical Palmistry Prediction Upgrade: 7-Type Cheirognomy Hand Shapes, 6 Thumb Types, Nails Health Diagnostics, Minor Lines/Rings & Best-Suited Professions",
+    "Add Astro-Palmistry Polarity & Four Worlds + Classical Age-Timing Roadmap (Head/Heart/Fate intersections & 7-year cycles) + Yogic Mudra remedies",
+    "Replace arbitrary palm scores/percentages with authentic anatomical line clarity & mount prominence labels",
+    "Includes 100% offline Computer Vision Palm Scanner, Dual-Hand Comparison & Kundali-Palmistry Mount Cross-Check"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.15/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.15"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.16/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.16"
 }

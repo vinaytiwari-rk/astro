@@ -27,10 +27,16 @@ import {
   computeKundaliPalmistrySync,
   computeMinorLinesSummary,
   DEFAULT_PALMISTRY_ANSWERS,
+  MINOR_FORMATIONS,
+  NAIL_DIAGNOSTICS,
   SAMUDRIKA_SIGNS,
+  type CheiroHandType,
   type ExtendedSamudrikaReport,
   type FingerRatioType,
+  type MinorFormationId,
+  type NailType,
   type PalmistryAnswers,
+  type PalmConsistencyType,
   type SamudrikaSignId,
   type ThumbType,
 } from '../../astro/palmistryEngine';
@@ -414,6 +420,10 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   const [selectedSigns, setSelectedSigns] = useState<SamudrikaSignId[]>([]);
   const [thumbType, setThumbType] = useState<ThumbType>('firm_balanced');
   const [fingerRatio, setFingerRatio] = useState<FingerRatioType>('balanced');
+  const [cheiroHandType, setCheiroHandType] = useState<CheiroHandType>('auto');
+  const [palmConsistency, setPalmConsistency] = useState<PalmConsistencyType>('elastic_firm');
+  const [nailType, setNailType] = useState<NailType>('smooth_pink');
+  const [selectedFormations, setSelectedFormations] = useState<MinorFormationId[]>([]);
   const [scanResult, setScanResult] = useState<PalmCvScanResult | null>(null);
   const [rightScan, setRightScan] = useState<PalmCvScanResult | null>(null);
   const [leftScan, setLeftScan] = useState<PalmCvScanResult | null>(null);
@@ -526,14 +536,24 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     );
   };
 
+  const toggleFormation = (fId: MinorFormationId) => {
+    setSelectedFormations((prev) =>
+      prev.includes(fId) ? prev.filter((f) => f !== fId) : [...prev, fId]
+    );
+  };
+
   // Computed report + Dual-Hand + Kundali Sync
   const report: ExtendedSamudrikaReport = useMemo(() => {
     return computeComprehensiveSamudrikaReading(answers, {
       signs: selectedSigns,
       thumbType,
       fingerRatio,
+      cheiroHandType,
+      palmConsistency,
+      nailType,
+      minorFormations: selectedFormations,
     });
-  }, [answers, selectedSigns, thumbType, fingerRatio]);
+  }, [answers, selectedSigns, thumbType, fingerRatio, cheiroHandType, palmConsistency, nailType, selectedFormations]);
 
   const kundaliSync = useMemo(() => {
     if (!scanResult) return null;
@@ -566,6 +586,10 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     setSelectedSigns([]);
     setThumbType('firm_balanced');
     setFingerRatio('balanced');
+    setCheiroHandType('auto');
+    setPalmConsistency('elastic_firm');
+    setNailType('smooth_pink');
+    setSelectedFormations([]);
     setScanResult(null);
     setRightScan(null);
     setLeftScan(null);
@@ -1016,9 +1040,16 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                               <span style={{ width: 10, height: 10, borderRadius: '50%', background: ln.color, display: 'inline-block' }} />
                               {isHi ? ln.labelHi : ln.labelEn}
                             </span>
-                            <span style={{ fontSize: '10.5px', color: '#92400e' }}>{ln.confidence}%</span>
                           </div>
-                          <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{ln.strength}</div>
+                          <div style={{ fontSize: '11px', color: '#92400e', marginTop: '2px' }}>
+                            {isHi
+                              ? ln.strength === 'Deep & Clear'
+                                ? 'गहरी व स्पष्ट'
+                                : ln.strength === 'Moderate'
+                                  ? 'मध्यम स्पष्टता'
+                                  : 'हल्की / खंडित'
+                              : ln.strength}
+                          </div>
                         </button>
                       );
                     })}
@@ -1038,7 +1069,15 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                     {scanResult.mounts.map((m) => (
                       <div key={m.id} style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #fde68a', background: m.status === 'Prominent' ? '#fef3c7' : '#ffffff', fontSize: '11px' }}>
                         <div style={{ fontWeight: 700, color: '#78350f' }}>{isHi ? m.labelHi : m.labelEn}</div>
-                        <div style={{ color: '#92400e', fontSize: '10px' }}>{m.status} ({m.score})</div>
+                        <div style={{ color: '#92400e', fontSize: '10px' }}>
+                          {isHi
+                            ? m.status === 'Prominent'
+                              ? 'उभरा हुआ (प्रबल)'
+                              : m.status === 'Balanced'
+                                ? 'संतुलित'
+                                : 'दबा हुआ (सामान्य)'
+                            : m.status}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1059,9 +1098,12 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                     onChange={(e) => setThumbType(e.target.value as ThumbType)}
                     style={{ width: '100%' }}
                   >
-                    <option value="firm_balanced">{isHi ? 'दृढ़ व संतुलित (Firm & Balanced)' : 'Firm & Balanced'}</option>
+                    <option value="firm_balanced">{isHi ? 'दृढ़ व संतुलित (Firm & Balanced)' : 'Firm & Balanced (Strong Will & Logic)'}</option>
                     <option value="flexible_back">{isHi ? 'पीछे की ओर मुड़ने वाला लचीला (Flexible)' : 'Flexible / Back-Bending'}</option>
-                    <option value="short_impulsive">{isHi ? 'छोटा व तीव्र (Short / Decisive)' : 'Short / Impulsive'}</option>
+                    <option value="paddle_will">{isHi ? 'पैडल आकार (अत्यधिक संकल्प शक्ति)' : 'Paddle-Shaped (Strong Will)'}</option>
+                    <option value="stiff_practical">{isHi ? 'सीधा व सतर्क (Stiff Practical)' : 'Stiff / Straight & Practical'}</option>
+                    <option value="short_impulsive">{isHi ? 'छोटा व हृदय-प्रधान (Short / Instinctive)' : 'Short / Heart-Governed'}</option>
+                    <option value="clubbed_intense">{isHi ? 'गदाकार / मोटा पोर (Clubbed Intense)' : 'Clubbed / Intense Will'}</option>
                   </select>
                 </div>
                 <div>
@@ -1079,6 +1121,89 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                     <option value="ring_longer">{isHi ? 'अनामिका (सूर्य) लंबी — यश व कला' : 'Ring (Sun) Longer — Fame & Art'}</option>
                   </select>
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '6px' }}>
+                    {isHi ? '7-प्रकार हस्त आकृति (Cheirognomy):' : '7 Classical Hand Types:'}
+                  </label>
+                  <select
+                    className="oj-input"
+                    value={cheiroHandType}
+                    onChange={(e) => setCheiroHandType(e.target.value as CheiroHandType)}
+                    style={{ width: '100%' }}
+                  >
+                    <option value="auto">{isHi ? 'स्वचालित (रेखा/अनुपात से)' : 'Auto (From Palm Shape)'}</option>
+                    <option value="square">{isHi ? 'वर्गाकार (Square / उपयोगी)' : 'Square (Useful / Methodical)'}</option>
+                    <option value="spatulate">{isHi ? 'चपटाकार (Spatulate / कर्मशील)' : 'Spatulate (Active / Inventive)'}</option>
+                    <option value="philosophic">{isHi ? 'दार्शनिक (Philosophic / ग्रंथियुक्त)' : 'Philosophic (Knotty / Analytical)'}</option>
+                    <option value="conic">{isHi ? 'शंक्वाकार (Conic / कलात्मक)' : 'Conic (Artistic / Charming)'}</option>
+                    <option value="psychic">{isHi ? 'आदर्शवादी (Psychic / सूक्ष्म)' : 'Psychic (Idealistic / Intuitive)'}</option>
+                    <option value="elementary">{isHi ? 'प्रारंभिक (Elementary / सरल)' : 'Elementary (Grounded / Endurance)'}</option>
+                    <option value="mixed">{isHi ? 'मिश्रित (Mixed / बहुमुखी)' : 'Mixed (Versatile / Adaptable)'}</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '6px' }}>
+                    {isHi ? 'हथेली की बनावट (Consistency):' : 'Palm Consistency:'}
+                  </label>
+                  <select
+                    className="oj-input"
+                    value={palmConsistency}
+                    onChange={(e) => setPalmConsistency(e.target.value as PalmConsistencyType)}
+                    style={{ width: '100%' }}
+                  >
+                    <option value="elastic_firm">{isHi ? 'लचीली व सुगठित (Elastic / Balanced)' : 'Elastic & Firm (Balanced Energy)'}</option>
+                    <option value="hard">{isHi ? 'कठोर (Hard / परिश्रमी)' : 'Hard (Tireless Action)'}</option>
+                    <option value="soft_flabby">{isHi ? 'कोमल (Soft / आरामप्रिय)' : 'Soft / Pliable (Comfort-Loving)'}</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '6px' }}>
+                    {isHi ? 'नाखून व स्वास्थ्य लक्षण (Nails):' : 'Nails (Health & Temperament):'}
+                  </label>
+                  <select
+                    className="oj-input"
+                    value={nailType}
+                    onChange={(e) => setNailType(e.target.value as NailType)}
+                    style={{ width: '100%' }}
+                  >
+                    {(Object.keys(NAIL_DIAGNOSTICS) as NailType[]).map((nk) => (
+                      <option key={nk} value={nk}>
+                        {isHi ? NAIL_DIAGNOSTICS[nk].labelHi : NAIL_DIAGNOSTICS[nk].labelEn}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '8px' }}>
+                {isHi ? 'सूक्ष्म रेखाएँ, वलय व चतुष्कोण (Minor Lines & Rings):' : 'Minor Lines, Rings & Quadrangle (Optional):'}
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+                {MINOR_FORMATIONS.map((f) => {
+                  const active = selectedFormations.includes(f.id);
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => toggleFormation(f.id)}
+                      style={{
+                        padding: '5px 10px',
+                        borderRadius: '16px',
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        border: active ? '1.5px solid #92400e' : '1px solid #e2e8f0',
+                        background: active ? '#fed7aa' : '#ffffff',
+                        color: active ? '#7c2d12' : '#475569',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {active ? '✓ ' : ''}{isHi ? f.labelHi : f.labelEn}
+                    </button>
+                  );
+                })}
               </div>
 
               <div style={{ fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '8px' }}>
@@ -2105,14 +2230,46 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
           </div>
         </div>
 
-        {/* 4b. Thumb, Fingers & Special Samudrika Signs */}
+        {/* 4b. Thumb, Fingers, Nails, 7-Type Hand, Professions & Astro-Palmistry */}
         <div style={{ marginBottom: '20px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
           <h4 style={{ margin: '0 0 8px', fontSize: '13.5px', fontWeight: 'bold', color: '#78350f' }}>
-            {isHi ? 'अंगूठा, उँगलियाँ एवं विशेष सामुद्रिक चिह्न' : 'Thumb, Finger Proportions & Special Samudrika Signs'}
+            {isHi ? 'हस्त-आकृति (Cheiro), अंगूठा, उँगलियाँ व नाखून फलकथन' : '7-Type Hand Classification, Thumb, Fingers & Nails Analysis'}
           </h4>
-          <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+          <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'var(--text)', lineHeight: 1.6 }}>
+            <strong>{isHi ? 'हस्त-प्रकार व बनावट: ' : 'Hand Shape & Consistency: '}</strong>
+            {isHi ? report.cheiroHandAnalysisHi : report.cheiroHandAnalysisEn}
+          </p>
+          <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+            <strong>{isHi ? 'अंगूठा व उँगलियाँ: ' : 'Thumb & Fingers: '}</strong>
             {isHi ? report.thumbAndFingersHi : report.thumbAndFingersEn}
           </p>
+          <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+            <strong>{isHi ? 'नाखून स्वास्थ्य संकेत: ' : 'Nail Diagnostics: '}</strong>
+            {isHi ? report.nailHealthHi : report.nailHealthEn}
+          </p>
+          <p style={{ margin: '0 0 8px', fontSize: '12px', color: '#92400e', lineHeight: 1.6 }}>
+            <strong>{isHi ? 'एस्ट्रो-पामिस्ट्री (ध्रुव व चतुर्विद लोक): ' : 'Astro-Palmistry (Polarity & Four Worlds): '}</strong>
+            {isHi ? report.astroPalmistryHi : report.astroPalmistryEn}
+          </p>
+          <div style={{ marginTop: '10px', padding: '10px 12px', borderRadius: '6px', background: '#fffbeb', border: '1px solid #fde68a' }}>
+            <div style={{ fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '4px' }}>
+              {isHi ? 'हस्त रेखाओं के अनुसार सर्वश्रेष्ठ आजीविका / कार्यक्षेत्र:' : 'Best-Suited Professions & Vocations (From Palm):'}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+              {(isHi ? report.professionsHi : report.professionsEn).map((prof, idx) => (
+                <span key={idx} style={{ background: '#fef3c7', color: '#78350f', padding: '3px 9px', borderRadius: '12px', fontSize: '11px', fontWeight: 700, border: '1px solid #fcd34d' }}>
+                  {prof}
+                </span>
+              ))}
+            </div>
+          </div>
+          {(isHi ? report.minorFormationsSummaryHi : report.minorFormationsSummaryEn).length > 0 && (
+            <ul style={{ margin: '10px 0 0', paddingLeft: '18px', fontSize: '12px', color: '#7c2d12', lineHeight: 1.6 }}>
+              {(isHi ? report.minorFormationsSummaryHi : report.minorFormationsSummaryEn).map((txt, i) => (
+                <li key={i}>{txt}</li>
+              ))}
+            </ul>
+          )}
           {(isHi ? report.signsSummaryHi : report.signsSummaryEn).length > 0 && (
             <ul style={{ margin: '10px 0 0', paddingLeft: '18px', fontSize: '12px', color: '#78350f', lineHeight: 1.6 }}>
               {(isHi ? report.signsSummaryHi : report.signsSummaryEn).map((txt, i) => (
@@ -2120,6 +2277,23 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
               ))}
             </ul>
           )}
+        </div>
+
+        {/* 4b-2. Classical 7-Year & Line-Intersection Timing Map */}
+        <div style={{ marginBottom: '20px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
+          <h4 style={{ margin: '0 0 10px', fontSize: '13.5px', fontWeight: 'bold', color: '#78350f' }}>
+            {isHi ? 'शास्त्रीय काल-गणना: आयु व रेखा-संगम समय चक्र' : 'Classical Palm Age-Timing Roadmap (Line Intersections & 7-Year Cycles)'}
+          </h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {report.sevenYearTimeline.map((band, idx) => (
+              <div key={idx} style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #fde68a', background: '#fffdf7' }}>
+                <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#b45309' }}>{band.ageBand}</div>
+                <div style={{ fontSize: '11.5px', color: 'var(--text)', marginTop: '2px', lineHeight: 1.5 }}>
+                  {isHi ? band.focusHi : band.focusEn}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* 4c. Dual-Hand Comparison (Left Prarabdha vs Right Karma) */}
@@ -2130,7 +2304,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                 {isHi ? 'दोनों हाथों का तुलनात्मक विश्लेषण (बायां प्रारब्ध बनाम दायां कर्म)' : 'Dual-Hand Comparison (Left Prarabdha vs. Right Karma)'}
               </h4>
               <span style={{ background: '#d97706', color: '#fff', padding: '2px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 700 }}>
-                {isHi ? `सामंजस्य: ${dualHandReport.harmonyScore}%` : `Harmony: ${dualHandReport.harmonyScore}%`}
+                {isHi ? 'प्रारब्ध बनाम पुरुषार्थ' : 'Innate vs. Active'}
               </span>
             </div>
             <p style={{ margin: 0, fontSize: '12.5px', color: '#78350f', fontWeight: 600, lineHeight: 1.6 }}>
