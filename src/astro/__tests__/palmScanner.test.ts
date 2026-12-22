@@ -232,7 +232,8 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
       formations: ['line_of_mars', 'ring_of_solomon'],
     });
 
-    expect(checkers).toHaveLength(12);
+    expect(checkers).toHaveLength(13);
+    expect(checkers.find((c) => c.id === 'mars_mangal_remedy')).toBeDefined();
     expect(checkers.find((c) => c.id === 'govt_job_authority')?.tone).toBe('auspicious');
     expect(checkers.find((c) => c.id === 'wealth_debt_business')?.tone).toBe('auspicious');
     expect(checkers.find((c) => c.id === 'marriage_manglik_sync')?.tone).toBe('caution');

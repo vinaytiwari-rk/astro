@@ -1623,5 +1623,19 @@ export function analyzeKundaliPalmLifeCheckers(params: {
         'कठिन परिस्थिति में तंत्र-मंत्र या काले जादू के डर व ठगी में न पड़ें। गायत्री/हनुमान चालीसा/शिव आराधना, शुद्ध आचरण, और निरंतर कर्म से हर कमज़ोर समय पार होता है।',
       tone: ['Rahu', 'Ketu', 'Saturn'].includes(activeMdLord) ? 'caution' : 'auspicious',
     },
+    {
+      id: 'mars_mangal_remedy',
+      titleEn: 'Mars (Mangal) Vitality, Temper & Remedies',
+      titleHi: 'मंगल (Mangal) बल, क्रोध-नियंत्रण एवं उपाय',
+      verdictEn: (marSb?.ratio ?? 1) >= 1.0 && !isManglik ? 'Balanced Courage & Drive' : 'Channel Mars Energy Constructively',
+      verdictHi: (marSb?.ratio ?? 1) >= 1.0 && !isManglik ? 'संतुलित पराक्रम व ऊर्जा' : 'मंगल ऊर्जा का सकारात्मक उपयोग आवश्यक',
+      basisEn: `Mars in H${marsHouse || '?'} · Shadbala ${(marSb?.ratio ?? 1).toFixed(2)}x · Mars Mount: ${isMountProminent('mars_lower') || isMountProminent('mars_upper') ? 'Prominent' : 'Moderate'}`,
+      basisHi: `मंगल भाव ${marsHouse || '?'} · षड्बल ${(marSb?.ratio ?? 1).toFixed(2)}x · मंगल पर्वत`,
+      guidanceEn:
+        'Channel Mars into daily exercise/sports rather than anger, maintain respectful bonds with siblings, stay hydrated, and recite Hanuman Chalisa or donate red lentils on Tuesdays.',
+      guidanceHi:
+        'मंगल की ऊर्जा को क्रोध के बजाय नियमित व्यायाम/खेल में लगाएँ, भाई-बहनों से मधुर संबंध रखें और मंगलवार को हनुमान चालीसा पाठ या मसूर दान करें।',
+      tone: (marSb?.ratio ?? 1) < 1.0 || isManglik ? 'balanced' : 'auspicious',
+    },
   ];
 }
