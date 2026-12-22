@@ -234,7 +234,15 @@ export type SamudrikaSignId =
   | 'triangle'
   | 'til_jupiter'
   | 'cross_saturn'
-  | 'island_life';
+  | 'island_life'
+  | 'star_mount'
+  | 'grille_mount'
+  | 'temple_flag'
+  | 'ankush'
+  | 'chhatra'
+  | 'kalash'
+  | 'veena'
+  | 'angushtha_yava';
 
 export type ThumbType = 'firm_balanced' | 'flexible_back' | 'short_impulsive' | 'paddle_will' | 'stiff_practical' | 'clubbed_intense';
 export type FingerRatioType = 'index_longer' | 'ring_longer' | 'balanced';
@@ -257,7 +265,8 @@ export type MinorFormationId =
   | 'ring_of_saturn'
   | 'mystic_cross'
   | 'wide_quadrangle'
-  | 'narrow_quadrangle';
+  | 'narrow_quadrangle'
+  | 'via_lasciva';
 
 export const MINOR_FORMATIONS: Array<{
   id: MinorFormationId;
@@ -321,6 +330,13 @@ export const MINOR_FORMATIONS: Array<{
     labelHi: 'संकरा चतुष्कोण क्षेत्र',
     effectEn: 'Tight space between Head and Heart lines: cautious, calculating, and intensely protective of privacy and beliefs.',
     effectHi: 'हृदय व मस्तिष्क रेखा के बीच कम दूरी: अत्यधिक सतर्क, व्यावहारिक और अपने विचारों को लेकर दृढ़।',
+  },
+  {
+    id: 'via_lasciva',
+    labelEn: 'Via Lasciva (Restlessness / Passion Line)',
+    labelHi: 'भोग / वासना रेखा (Via Lasciva)',
+    effectEn: 'Arc near the base of Moon–Venus (Cheiro): intense vitality and sensory appetite; thrives with disciplined sleep and avoiding stimulants/allergens.',
+    effectHi: 'चंद्र-शुक्र के आधार के पास रेखा (कीरो/हस्त-रेखायन): तीव्र जीवन-ऊर्जा और चंचलता; नियमित दिनचर्या व संयम से यह रचनात्मक शक्ति बनती है।',
   },
 ];
 
@@ -482,7 +498,76 @@ export const SAMUDRIKA_SIGNS: Array<{
     effectHi: 'द्वीप/यव: रेखा पर द्वीप अस्थायी तनाव देता है, किंतु अंगूठे के जोड़ पर यव चिह्न अपार धनदायक होता है।',
     isAuspicious: false,
   },
+  {
+    id: 'star_mount',
+    labelEn: 'Star (Nakshatra) on Mount',
+    labelHi: 'पर्वत पर नक्षत्र (Star) चिह्न',
+    effectEn: 'Cheiro & Hast-Rekhayan: Sudden brilliance, fame, or peak recognition on Jupiter/Sun; demands humility on Saturn/Mars.',
+    effectHi: 'नक्षत्र चिह्न: गुरु या सूर्य पर्वत पर आकस्मिक यश व उच्च पद; शनि/मंगल पर होने पर धैर्य व संयम आवश्यक।',
+    isAuspicious: true,
+  },
+  {
+    id: 'grille_mount',
+    labelEn: 'Grille (Jaal) on Mount',
+    labelHi: 'पर्वत पर जाल (Grille) चिह्न',
+    effectEn: 'Grid of crossing lines: disperses the mount’s energy into restlessness, overthinking, or scattered focus until channeled.',
+    effectHi: 'जाल चिह्न: संबंधित पर्वत की ऊर्जा को बिखेरता है—अति-विचार या चंचलता से बचने हेतु एकाग्रता आवश्यक।',
+    isAuspicious: false,
+  },
+  {
+    id: 'temple_flag',
+    labelEn: 'Temple / Flag (Mandir / Pataka)',
+    labelHi: 'मन्दिर / पताका चिह्न',
+    effectEn: 'Classical Samudrika & Hast-Rekhayan Rajayoga: Spiritual renown, ethical leadership, and enduring social honor.',
+    effectHi: 'मन्दिर/पताका योग (हस्त-रेखायन): आध्यात्मिक ख्याति, निस्वार्थ सेवा से यश और स्थायी सम्मान।',
+    isAuspicious: true,
+  },
+  {
+    id: 'ankush',
+    labelEn: 'Elephant Goad (Ankush)',
+    labelHi: 'अंकुश चिह्न',
+    effectEn: 'Brihat Samudrika Rajachinha: Executive authority, disciplined command, and wealth through leadership.',
+    effectHi: 'बृहत्सामुद्रिक राजचिह्न: प्रशासनिक अधिकार, अनुशासित नेतृत्व और राज्य-तुल्य सम्मान।',
+    isAuspicious: true,
+  },
+  {
+    id: 'chhatra',
+    labelEn: 'Royal Umbrella (Chhatra)',
+    labelHi: 'छत्र चिह्न',
+    effectEn: 'Brihat Samudrika: Protects family lineage, brings high patronage, and elevates status in society.',
+    effectHi: 'बृहत्सामुद्रिक छत्र योग: उच्च पद, राजकीय संरक्षण और वंश-गौरव में वृद्धि।',
+    isAuspicious: true,
+  },
+  {
+    id: 'kalash',
+    labelEn: 'Sacred Pitcher (Kalash)',
+    labelHi: 'कलश चिह्न',
+    effectEn: 'Jain Samudrika (Bhagya-Pariksha): Keeper of treasures, pious charity, and steady abundance.',
+    effectHi: 'सामुद्रिक कलश योग: निधि-संपत्ति, धर्म-कर्म और स्थायी आर्थिक समृद्धि।',
+    isAuspicious: true,
+  },
+  {
+    id: 'veena',
+    labelEn: 'Sacred Lute (Veena)',
+    labelHi: 'वीणा चिह्न',
+    effectEn: 'Brihat Samudrika: Mastery of arts, eloquence, music/literature, and refined cultural fame.',
+    effectHi: 'बृहत्सामुद्रिक वीणा योग: वाक्-सिद्धि, संगीत/साहित्य में प्रवीणता और कलात्मक कीर्ति।',
+    isAuspicious: true,
+  },
+  {
+    id: 'angushtha_yava',
+    labelEn: 'Barley Grain on Thumb (Angushtha Yava)',
+    labelHi: 'अंगुष्ठ यव (अंगूठे के जोड़ पर जौ चिह्न)',
+    effectEn: 'Brihat Samudrika & Kara-Lakkhana: Famous Yava yoga granting scholarly renown, family prosperity, and lasting comfort.',
+    effectHi: 'बृहत्सामुद्रिक व कर-लक्खणं: प्रसिद्ध यव योग — यश, विद्या, वंश-सुख और ऐश्वर्य प्रदान करता है।',
+    isAuspicious: true,
+  },
 ];
+
+export type FingerGapType = 'tight_no_gap' | 'moderate_gap' | 'wide_gaps';
+export type LineDensityType = 'balanced_clear' | 'few_deep' | 'many_fine_network';
+export type LalaatRekhaType = 'not_checked' | 'one_clear' | 'two_clear' | 'three_clear' | 'four_plus';
+export type FingertipChakraId = 'thumb' | 'index' | 'middle' | 'ring' | 'little';
 
 export type HandColorType = 'pink' | 'white_pale' | 'red_ruddy' | 'yellow_bilious';
 export type FingerKnotsType = 'smooth' | 'mental_knot' | 'material_knot' | 'both_knots';

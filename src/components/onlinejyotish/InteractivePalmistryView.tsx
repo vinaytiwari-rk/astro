@@ -33,10 +33,14 @@ import {
   type CheiroHandType,
   type ChildrenLinesType,
   type ExtendedSamudrikaReport,
+  type FingerGapType,
   type FingerKnotsType,
   type FingerRatioType,
+  type FingertipChakraId,
   type HandColorType,
   type HeadLineOriginType,
+  type LalaatRekhaType,
+  type LineDensityType,
   type MinorFormationId,
   type NailType,
   type PalmistryAnswers,
@@ -47,6 +51,9 @@ import {
 import {
   analyzeAllNineMounts,
   analyzeAllPalmLinesDeep,
+  analyzeHastRekhayanYogasAndCautions,
+  analyzeMountSignMatrix,
+  analyzeVedicSamudrikaAndKaraLakkhana,
   CHEIRO_HAND_LABELS,
   FINGER_RATIO_LABELS,
   HAND_COLOR_LABELS,
@@ -441,6 +448,10 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   const [nailType, setNailType] = useState<NailType>('smooth_pink');
   const [handColor, setHandColor] = useState<HandColorType>('pink');
   const [fingerKnots, setFingerKnots] = useState<FingerKnotsType>('smooth');
+  const [fingertipChakras, setFingertipChakras] = useState<FingertipChakraId[]>([]);
+  const [fingerGap, setFingerGap] = useState<FingerGapType>('moderate_gap');
+  const [lineDensity, setLineDensity] = useState<LineDensityType>('balanced_clear');
+  const [lalaatRekha, setLalaatRekha] = useState<LalaatRekhaType>('not_checked');
   const [headLineOrigin, setHeadLineOrigin] = useState<HeadLineOriginType>('joined_life');
   const [childrenLines, setChildrenLines] = useState<ChildrenLinesType>('two');
   const [selectedFormations, setSelectedFormations] = useState<MinorFormationId[]>([]);
@@ -641,6 +652,33 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     );
   }, [answers, headLineOrigin, scanResult]);
 
+  const mountSignMatrix = useMemo(() => {
+    return analyzeMountSignMatrix(scanResult?.mounts, selectedSigns, selectedFormations);
+  }, [scanResult, selectedSigns, selectedFormations]);
+
+  const hastRekhayanSynthesis = useMemo(() => {
+    return analyzeHastRekhayanYogasAndCautions({
+      answers,
+      mounts: scanResult?.mounts,
+      signs: selectedSigns,
+      formations: selectedFormations,
+      fingerKnots,
+      manibandhaCount: scanResult?.manibandhaCount ?? 3,
+      moneyTriangleDetected: scanResult?.moneyTriangleDetected ?? false,
+    });
+  }, [answers, scanResult, selectedSigns, selectedFormations, fingerKnots]);
+
+  const vedicKaraLakkhana = useMemo(() => {
+    return analyzeVedicSamudrikaAndKaraLakkhana({
+      fingertipChakras,
+      fingerGap,
+      lineDensity,
+      lalaatRekha,
+      signs: selectedSigns,
+      formations: selectedFormations,
+    });
+  }, [fingertipChakras, fingerGap, lineDensity, lalaatRekha, selectedSigns, selectedFormations]);
+
   const handleUpdate = <K extends keyof PalmistryAnswers>(key: K, val: PalmistryAnswers[K]) => {
     setHasWizardInput(true);
     setAnswers((prev) => ({ ...prev, [key]: val }));
@@ -661,6 +699,10 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     setNailType('smooth_pink');
     setHandColor('pink');
     setFingerKnots('smooth');
+    setFingertipChakras([]);
+    setFingerGap('moderate_gap');
+    setLineDensity('balanced_clear');
+    setLalaatRekha('not_checked');
     setHeadLineOrigin('joined_life');
     setChildrenLines('two');
     setSelectedFormations([]);
@@ -1409,6 +1451,96 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                     </button>
                   );
                 })}
+              </div>
+
+              <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed #fde68a' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '6px' }}>
+                  {isHi
+                    ? 'अङ्गुलि चक्र (Whorl), छिद्र व ललाट रेखा (कर-लक्खणं एवं अङ्गविद्या):'
+                    : 'Fingertip Chakras, Finger Gaps & Forehead Lalaat-Rekha (Vedic Kara-Lakkhana):'}
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+                  {(
+                    [
+                      { id: 'thumb', en: 'Thumb Chakra', hi: 'अंगूठा चक्र' },
+                      { id: 'index', en: 'Index Chakra', hi: 'तर्जनी चक्र' },
+                      { id: 'middle', en: 'Middle Chakra', hi: 'मध्यमा चक्र' },
+                      { id: 'ring', en: 'Ring Chakra', hi: 'अनामिका चक्र' },
+                      { id: 'little', en: 'Little Chakra', hi: 'कनिष्ठा चक्र' },
+                    ] as Array<{ id: FingertipChakraId; en: string; hi: string }>
+                  ).map((fc) => {
+                    const active = fingertipChakras.includes(fc.id);
+                    return (
+                      <button
+                        key={fc.id}
+                        type="button"
+                        onClick={() =>
+                          setFingertipChakras((prev) =>
+                            prev.includes(fc.id) ? prev.filter((x) => x !== fc.id) : [...prev, fc.id],
+                          )
+                        }
+                        style={{
+                          padding: '4px 9px',
+                          borderRadius: '14px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          border: active ? '1.5px solid #047857' : '1px solid #e2e8f0',
+                          background: active ? '#d1fae5' : '#ffffff',
+                          color: active ? '#065f46' : '#475569',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {active ? '✓ ' : ''}{isHi ? fc.hi : fc.en}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>
+                      {isHi ? 'उँगलियों के बीच अंतर (छिद्र)' : 'Finger Gaps (When Closed)'}
+                    </label>
+                    <select
+                      value={fingerGap}
+                      onChange={(e) => setFingerGap(e.target.value as FingerGapType)}
+                      style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #fcd34d', background: '#fff', fontSize: '11.5px' }}
+                    >
+                      <option value="moderate_gap">{isHi ? 'सामान्य (संतुलित)' : 'Moderate (Balanced)'}</option>
+                      <option value="tight_no_gap">{isHi ? 'सटी हुई (बिना छिद्र — संचय)' : 'Tight / No Gaps (Savings)'}</option>
+                      <option value="wide_gaps">{isHi ? 'अधिक अंतराल (खर्चीला स्वभाव)' : 'Visible Gaps (Generous)'}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>
+                      {isHi ? 'रेखा घनत्व (कर-लक्खणं)' : 'Palm Line Density'}
+                    </label>
+                    <select
+                      value={lineDensity}
+                      onChange={(e) => setLineDensity(e.target.value as LineDensityType)}
+                      style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #fcd34d', background: '#fff', fontSize: '11.5px' }}
+                    >
+                      <option value="balanced_clear">{isHi ? 'संतुलित व स्पष्ट' : 'Balanced & Clear'}</option>
+                      <option value="few_deep">{isHi ? 'अल्प-रेखा (कम व गहरी)' : 'Few Deep Lines (Alpa-Rekha)'}</option>
+                      <option value="many_fine_network">{isHi ? 'अति-रेखा (सूक्ष्म जाल)' : 'Many Fine Lines (Bahu-Rekha)'}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>
+                      {isHi ? 'ललाट रेखा (कपाल-दर्शन)' : 'Forehead Lines (Lalaat-Rekha)'}
+                    </label>
+                    <select
+                      value={lalaatRekha}
+                      onChange={(e) => setLalaatRekha(e.target.value as LalaatRekhaType)}
+                      style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #fcd34d', background: '#fff', fontSize: '11.5px' }}
+                    >
+                      <option value="not_checked">{isHi ? 'चयनित नहीं' : 'Not Checked'}</option>
+                      <option value="one_clear">{isHi ? '१ स्पष्ट रेखा' : '1 Clear Line'}</option>
+                      <option value="two_clear">{isHi ? '२ स्पष्ट रेखाएँ' : '2 Clear Lines'}</option>
+                      <option value="three_clear">{isHi ? '३ रेखाएँ (त्रि-रेखा)' : '3 Lines (Tri-Rekha)'}</option>
+                      <option value="four_plus">{isHi ? '४ या अधिक रेखाएँ' : '4+ Fine Lines'}</option>
+                    </select>
+                  </div>
+                </div>
               </div>
               </div>
             </details>
@@ -2475,6 +2607,36 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                 </div>
               ))}
             </div>
+
+            {mountSignMatrix.length > 0 && (
+              <div style={{ marginTop: '14px', padding: '14px', borderRadius: '8px', background: '#fffdf7', border: '1px solid #f59e0b' }}>
+                <h4 style={{ margin: '0 0 8px', fontSize: '13px', fontWeight: 800, color: '#78350f' }}>
+                  {isHi
+                    ? 'पर्वत × चिह्न संयुक्त फल (कीरो एवं हस्त-रेखायन)'
+                    : 'Mount × Sign Classical Matrix (Cheiro & Hast-Rekhayan)'}
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {mountSignMatrix.map((item) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: '6px',
+                        background: item.tone === 'auspicious' ? '#f0fdf4' : '#fffbeb',
+                        border: `1px solid ${item.tone === 'auspicious' ? '#bbf7d0' : '#fde68a'}`,
+                      }}
+                    >
+                      <div style={{ fontSize: '12px', fontWeight: 800, color: item.tone === 'auspicious' ? '#166534' : '#92400e', marginBottom: '3px' }}>
+                        {isHi ? item.titleHi : item.titleEn}
+                      </div>
+                      <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--text)', lineHeight: 1.5 }}>
+                        {isHi ? item.effectHi : item.effectEn}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -2514,6 +2676,76 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                     <li key={`sg-${i}`}>{txt}</li>
                   ))}
                 </ul>
+              </div>
+            )}
+
+            {/* Indian Anubhav-Siddha Samudrika Yogas & Travel/Health Cautions */}
+            {(hastRekhayanSynthesis.yogas.length > 0 || hastRekhayanSynthesis.travelAndCautions.length > 0) && (
+              <div style={{ marginBottom: '16px', background: '#ffffff', padding: '14px', borderRadius: '8px', border: '1px solid #fde68a' }}>
+                <h4 style={{ margin: '0 0 10px', fontSize: '13px', fontWeight: 800, color: '#78350f' }}>
+                  {isHi
+                    ? 'हस्त-रेखायन अनुभव-सिद्ध योग एवं यात्रा/स्वास्थ्य संकेत'
+                    : 'Classical Samudrika Yogas, Overseas Travel & Health Cautions'}
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {[...hastRekhayanSynthesis.yogas, ...hastRekhayanSynthesis.travelAndCautions].map((yg) => (
+                    <div
+                      key={yg.id}
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: '6px',
+                        background: yg.tone === 'auspicious' ? '#f0fdf4' : '#fffbeb',
+                        border: `1px solid ${yg.tone === 'auspicious' ? '#bbf7d0' : '#fde68a'}`,
+                      }}
+                    >
+                      <div style={{ fontSize: '12px', fontWeight: 800, color: yg.tone === 'auspicious' ? '#166534' : '#92400e', marginBottom: '2px' }}>
+                        {isHi ? yg.nameHi : yg.nameEn}
+                      </div>
+                      <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#6b7280', marginBottom: '4px' }}>
+                        {isHi ? yg.basisHi : yg.basisEn}
+                      </div>
+                      <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--text)', lineHeight: 1.5 }}>
+                        {isHi ? yg.meaningHi : yg.meaningEn}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Vedic Samudrika & Kara-Lakkhana Synthesis */}
+            {vedicKaraLakkhana.length > 0 && (
+              <div style={{ marginBottom: '16px', background: '#fffdf7', padding: '14px', borderRadius: '8px', border: '1px solid #f59e0b' }}>
+                <h4 style={{ margin: '0 0 10px', fontSize: '13px', fontWeight: 800, color: '#78350f' }}>
+                  {isHi
+                    ? 'वैदिक सामुद्रिक शास्त्र, कर-लक्खणं एवं अङ्गविद्या फलादेश'
+                    : 'Vedic Samudrika Shastra, Kara-Lakkhana & Anga Vidya Findings'}
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {vedicKaraLakkhana.map((vk) => (
+                    <div
+                      key={vk.id}
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: '6px',
+                        background: vk.tone === 'auspicious' ? '#f0fdf4' : '#fffbeb',
+                        border: `1px solid ${vk.tone === 'auspicious' ? '#bbf7d0' : '#fde68a'}`,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '3px' }}>
+                        <span style={{ fontSize: '12px', fontWeight: 800, color: vk.tone === 'auspicious' ? '#166534' : '#92400e' }}>
+                          {isHi ? vk.titleHi : vk.titleEn}
+                        </span>
+                        <span style={{ fontSize: '10px', fontWeight: 700, color: '#6b7280' }}>
+                          {isHi ? vk.sourceHi : vk.sourceEn}
+                        </span>
+                      </div>
+                      <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--text)', lineHeight: 1.5 }}>
+                        {isHi ? vk.detailHi : vk.detailEn}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

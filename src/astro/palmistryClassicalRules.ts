@@ -6,12 +6,18 @@
 import type {
   CheiroHandType,
   ChildrenLinesType,
+  FingerGapType,
   FingerKnotsType,
   FingerRatioType,
+  FingertipChakraId,
   HandColorType,
   HeadLineOriginType,
+  LalaatRekhaType,
+  LineDensityType,
+  MinorFormationId,
   PalmConsistencyType,
   PalmistryAnswers,
+  SamudrikaSignId,
   ThumbType,
 } from './palmistryEngine';
 
@@ -518,4 +524,555 @@ export function analyzeAllPalmLinesDeep(
       } कलाई पर ${manibandhaCount} मणिबंध रेखाएँ (${manibandhaCount * 28}–${manibandhaCount * 30} वर्ष के जीवन-चक्र) शारीरिक बल व पारिवारिक सुख दर्शाती हैं।`,
     },
   ];
+}
+
+export interface MountSignInteraction {
+  id: string;
+  titleEn: string;
+  titleHi: string;
+  effectEn: string;
+  effectHi: string;
+  tone: 'auspicious' | 'caution';
+}
+
+/**
+ * Cheiro's Language of the Hand & Hast-Rekhayan:
+ * Evaluates how specific signs (Star, Cross, Square, Grille, Island, Temple/Flag)
+ * interact with prominent Mounts on the palm.
+ */
+export function analyzeMountSignMatrix(
+  mounts: Array<{ id: string; status: string }> | undefined,
+  signs: SamudrikaSignId[],
+  formations: MinorFormationId[],
+): MountSignInteraction[] {
+  const results: MountSignInteraction[] = [];
+  const isProminent = (id: string) =>
+    mounts?.find((m) => m.id === id)?.status === 'Prominent';
+  const hasSign = (s: SamudrikaSignId) => signs.includes(s);
+  const hasForm = (f: MinorFormationId) => formations.includes(f);
+
+  if (hasSign('star_mount')) {
+    if (isProminent('jupiter')) {
+      results.push({
+        id: 'star_jupiter',
+        titleEn: 'Star on Mount of Jupiter (Crown of Ambition)',
+        titleHi: 'गुरु पर्वत पर नक्षत्र (Star) चिह्न',
+        effectEn: 'Cheiro: Sudden rise to high authority, fulfilled ambition, and honored public standing.',
+        effectHi: 'कीरो व हस्त-रेखायन: उच्च पद, मान-प्रतिष्ठा, विवाह में समृद्धि और महत्वाकांक्षा की पूर्ति।',
+        tone: 'auspicious',
+      });
+    }
+    if (isProminent('sun')) {
+      results.push({
+        id: 'star_sun',
+        titleEn: 'Star on Mount of Sun (Apollo Brilliance)',
+        titleHi: 'सूर्य पर्वत पर नक्षत्र (Star) चिह्न',
+        effectEn: 'Cheiro: Exceptional fame, creative/public brilliance, and wealth gained through recognition.',
+        effectHi: 'असाधारण यश, कला या प्रशासन में कीर्ति और राज्य-सम्मान से धन लाभ।',
+        tone: 'auspicious',
+      });
+    }
+    if (isProminent('saturn') || isProminent('mars_lower') || isProminent('mars_upper')) {
+      results.push({
+        id: 'star_saturn_mars',
+        titleEn: 'Star on Saturn / Mars (High-Intensity Focus)',
+        titleHi: 'शनि / मंगल पर्वत पर नक्षत्र सावधानी',
+        effectEn: 'Hast-Rekhayan: Brings intense drive and fame through hard trials; avoid reckless haste and cultivate patience.',
+        effectHi: 'कठिन संघर्ष के बाद विशेष गौरव देता है, किंतु जल्दबाज़ी व क्रोध से बचाव आवश्यक है।',
+        tone: 'caution',
+      });
+    }
+  }
+
+  if (hasSign('grille_mount')) {
+    if (isProminent('venus') || isProminent('moon')) {
+      results.push({
+        id: 'grille_venus_moon',
+        titleEn: 'Grille (Jaal) on Venus / Moon',
+        titleHi: 'शुक्र / चंद्र पर्वत पर जाल (Grille)',
+        effectEn: 'Cheiro & Hast-Rekhayan: Heightened emotional restlessness and over-imagination; steady commitment brings peace.',
+        effectHi: 'हस्त-रेखायन: भावनात्मक अस्थिरता व काल्पनिक चिंताएँ; एकनिष्ठ संबंध व ध्यान से मन स्थिर रहता है।',
+        tone: 'caution',
+      });
+    } else {
+      results.push({
+        id: 'grille_general',
+        titleEn: 'Grille (Jaal) Formation on Mount',
+        titleHi: 'पर्वत पर जाल (Grille) चिह्न',
+        effectEn: 'Disperses the mount’s focus into minor obstacles; structured routine restores clarity.',
+        effectHi: 'संबंधित पर्वत के शुभ फल में बिखराव; नियमित दिनचर्या से ऊर्जा केंद्रित होती है।',
+        tone: 'caution',
+      });
+    }
+  }
+
+  if (hasSign('square')) {
+    results.push({
+      id: 'square_protection',
+      titleEn: 'Square (Rakshaka Varga) — Classical Shield',
+      titleHi: 'चतुर्भुज (रक्षक वर्ग) — सुरक्षा कवच',
+      effectEn: 'Cheiro: One of the finest protective marks — shields against accidents, financial ruin, and line breaks.',
+      effectHi: 'कीरो: यह रक्षा-कवच संकट, दुर्घटना और आर्थिक हानि से अद्भुत सुरक्षा प्रदान करता है।',
+      tone: 'auspicious',
+    });
+  }
+
+  if (hasSign('temple_flag')) {
+    results.push({
+      id: 'temple_flag_yoga',
+      titleEn: 'Temple / Flag (Mandir / Pataka) on Mount',
+      titleHi: 'मन्दिर / पताका चिह्न (विशिष्ट राजयोग)',
+      effectEn: 'Hast-Rekhayan (Dr. K.C. Sen): Marks selfless service, spiritual authority, and lasting public reverence.',
+      effectHi: 'हस्त-रेखायन: निस्वार्थ सेवा, उच्च नैतिक चरित्र और समाज में चिरस्थायी सम्मान का सूचक।',
+      tone: 'auspicious',
+    });
+  }
+
+  if (hasSign('cross_saturn') || hasForm('mystic_cross')) {
+    if (isProminent('jupiter') && hasForm('mystic_cross')) {
+      results.push({
+        id: 'cross_jupiter_mystic',
+        titleEn: 'Mystic Cross & Jupiter Harmony',
+        titleHi: 'गूढ़ विद्या क्रॉस व गुरु संयोग',
+        effectEn: 'Cheiro: Cross near Jupiter blesses harmonious partnership; Mystic Cross in Quadrangle grants occult insight.',
+        effectHi: 'गुरु क्षेत्र का संयोग सुखद दांपत्य और मध्य भाग का क्रॉस गूढ़ ज्योतिष-ज्ञान देता है।',
+        tone: 'auspicious',
+      });
+    }
+    if (hasSign('cross_saturn')) {
+      results.push({
+        id: 'cross_saturn_caution',
+        titleEn: 'Cross on Saturn / Sun Zone',
+        titleHi: 'शनि / सूर्य क्षेत्र पर क्रॉस चिह्न',
+        effectEn: 'Hast-Rekhayan: Advises avoiding speculative risk, sudden confrontations, and overwork.',
+        effectHi: 'सट्टा, जोखिम भरे निवेश और अनावश्यक विवादों से दूर रहने का स्पष्ट संकेत।',
+        tone: 'caution',
+      });
+    }
+  }
+
+  if (hasForm('via_lasciva')) {
+    results.push({
+      id: 'via_lasciva_matrix',
+      titleEn: 'Via Lasciva (Moon–Venus Base Arc)',
+      titleHi: 'भोग / वासना रेखा (Via Lasciva)',
+      effectEn: 'Cheiro: Signals intense sensory drive and sensitivity to stimulants/allergies; thrives with clean habits.',
+      effectHi: 'कीरो व हस्त-रेखायन: तीव्र संवेदनशीलता व चंचलता; व्यसनों से दूरी व नियमित विश्राम सर्वोत्तम।',
+      tone: 'caution',
+    });
+  }
+
+  return results;
+}
+
+export interface HastRekhayanYogaItem {
+  id: string;
+  nameEn: string;
+  nameHi: string;
+  basisEn: string;
+  basisHi: string;
+  meaningEn: string;
+  meaningHi: string;
+  tone: 'auspicious' | 'caution';
+}
+
+/**
+ * Indian Anubhav-Siddha Samudrika Yogas & Travel/Health Caution Markers
+ * from Hast-Rekhayan (हस्त-रेखाएँ बोलती हैं) & Cheiro's Language of the Hand.
+ */
+export function analyzeHastRekhayanYogasAndCautions(params: {
+  answers: PalmistryAnswers;
+  mounts?: Array<{ id: string; status: string }>;
+  signs: SamudrikaSignId[];
+  formations: MinorFormationId[];
+  fingerKnots: FingerKnotsType;
+  manibandhaCount: number;
+  moneyTriangleDetected: boolean;
+}): {
+  yogas: HastRekhayanYogaItem[];
+  travelAndCautions: HastRekhayanYogaItem[];
+} {
+  const { answers, mounts, signs, formations, fingerKnots, manibandhaCount, moneyTriangleDetected } = params;
+  const yogas: HastRekhayanYogaItem[] = [];
+  const travelAndCautions: HastRekhayanYogaItem[] = [];
+
+  const isProminent = (id: string) => mounts?.find((m) => m.id === id)?.status === 'Prominent';
+  const hasSign = (s: SamudrikaSignId) => signs.includes(s);
+  const hasForm = (f: MinorFormationId) => formations.includes(f);
+
+  // 1. Bhakti Yoga (भक्ति योग)
+  if (
+    (answers.heartLine === 'under_jupiter' || answers.heartLine === 'trident' || answers.heartLine === 'between_jupiter_saturn') &&
+    (isProminent('jupiter') || isProminent('moon') || hasForm('ring_of_solomon'))
+  ) {
+    yogas.push({
+      id: 'bhakti_yoga',
+      nameEn: 'Bhakti Yoga (Devotion & Spiritual Grace)',
+      nameHi: 'भक्ति योग',
+      basisEn: 'Clear Heart Line reaching Jupiter + Solomon Ring / Prominent Jupiter-Moon',
+      basisHi: 'बृहस्पति की ओर स्पष्ट हृदय रेखा व गुरु/चंद्र बल',
+      meaningEn: 'Deep spiritual devotion, ethical steadiness, and intuitive foresight.',
+      meaningHi: 'हस्त-रेखायन: ईश्वर-भक्ति में निष्ठा, शुद्ध आचरण और अंतर्मन से भविष्य का आभास।',
+      tone: 'auspicious',
+    });
+  }
+
+  // 2. Bhavishya-Vakta Yoga (भविष्य-वक्ता योग)
+  if ((isProminent('moon') && isProminent('mercury')) || hasForm('line_of_intuition') || hasForm('mystic_cross')) {
+    yogas.push({
+      id: 'bhavishya_vakta',
+      nameEn: 'Bhavishya-Vakta Yoga (Prophetic & Advisory Insight)',
+      nameHi: 'भविष्य-वक्ता योग',
+      basisEn: 'Prominent Moon & Mercury / Line of Intuition / Mystic Cross',
+      basisHi: 'चंद्र-बुध उभार, अंतर्ज्ञान रेखा या गूढ़ विद्या क्रॉस',
+      meaningEn: 'Sharp predictive intelligence, counseling gift, and accurate gut instincts.',
+      meaningHi: 'हस्त-रेखायन: चंद्र व बुध के समन्वय से दूरदर्शी बुद्धि, सटीक परामर्श और पूर्वाभास क्षमता।',
+      tone: 'auspicious',
+    });
+  }
+
+  // 3. Yogi / Trikal Gyan Yoga (योगी व त्रिकाल ज्ञान योग)
+  if (hasForm('ring_of_solomon') || (isProminent('saturn') && answers.fateLine === 'from_wrist_to_saturn' && answers.sunLine === 'prominent_deep')) {
+    yogas.push({
+      id: 'yogi_trikal_yoga',
+      nameEn: 'Yogi & Trikal-Gyan Yoga (Wisdom & Renown)',
+      nameHi: 'योगी व त्रिकाल ज्ञान योग',
+      basisEn: 'Ring of Solomon / Unbroken Fate to Saturn + Clear Sun Line',
+      basisHi: 'दीक्षा रेखा (बृहस्पति मुद्रिका) अथवा शनि-सूर्य सुयोग',
+      meaningEn: 'Classical yoga of philosophical mastery, self-discipline, and respected mentorship.',
+      meaningHi: 'हस्त-रेखायन: साधना, आत्मसंयम और ज्ञान के बल पर समाज में विशेष गौरव व प्रतिष्ठा।',
+      tone: 'auspicious',
+    });
+  }
+
+  // 4. Vidya Yoga (विद्या योग)
+  if (
+    (isProminent('mercury') || isProminent('jupiter') || isProminent('sun')) &&
+    (hasSign('triangle') || fingerKnots === 'mental_knot' || fingerKnots === 'both_knots')
+  ) {
+    yogas.push({
+      id: 'vidya_yoga',
+      nameEn: 'Vidya Yoga (Scholarly & Analytical Mastery)',
+      nameHi: 'विद्या योग',
+      basisEn: 'Mercury–Jupiter–Sun support + Triangle / Philosophic Knots',
+      basisHi: 'बुध-गुरु-सूर्य उभार एवं त्रिकोण/गाँठ संयोग',
+      meaningEn: 'Mastery in specialized knowledge, research, law, sciences, or teaching.',
+      meaningHi: 'हस्त-रेखायन: उच्च विद्या, शोध, शास्त्र या तकनीकी विषय में पारंगत होकर प्रतिष्ठा।',
+      tone: 'auspicious',
+    });
+  }
+
+  // 5. Shreshtha Pad Labh / Sampatti aur Sukh (श्रेष्ठ पद लाभ एवं सम्पत्ति-सुख योग)
+  if (answers.sunLine === 'prominent_deep' && (answers.heartLine === 'under_jupiter' || answers.heartLine === 'trident')) {
+    yogas.push({
+      id: 'sampatti_sukh',
+      nameEn: 'Shreshtha Pad & Sampatti-Sukh Yoga',
+      nameHi: 'श्रेष्ठ पद लाभ एवं सम्पत्ति-सुख योग',
+      basisEn: 'Prominent Sun Line + Heart Line reaching Jupiter',
+      basisHi: 'प्रबल सूर्य रेखा एवं गुरु क्षेत्र तक हृदय रेखा',
+      meaningEn: 'Overcomes rivals with dignity, attains executive/social authority and lasting domestic comfort.',
+      meaningHi: 'हस्त-रेखायन: प्रतिस्पर्धियों पर विजय, श्रेष्ठ पद की प्राप्ति और सुख-संपत्ति युक्त जीवन।',
+      tone: 'auspicious',
+    });
+  }
+
+  // 6. Vivah mein Dhan Prapti Yoga (विवाह में धन प्राप्ति योग)
+  if (answers.marriageLine === 'single_deep' && (isProminent('jupiter') || answers.mountVenusJupiter === 'both_prominent' || answers.mountVenusJupiter === 'jupiter_dominant')) {
+    yogas.push({
+      id: 'vivah_dhan_yoga',
+      nameEn: 'Vivah Dhan-Prapti & Dampatya Sukh Yoga',
+      nameHi: 'विवाह में धन प्राप्ति एवं सुखद दांपत्य योग',
+      basisEn: 'Single deep Marriage Line + Prominent Jupiter / Balanced Venus',
+      basisHi: 'स्पष्ट परिणय रेखा व गुरु-शुक्र का शुभ संतुलन',
+      meaningEn: 'Supportive, prosperous marriage alliance that uplifts financial and social stability.',
+      meaningHi: 'हस्त-रेखायन: उत्तम कुल में विवाह, जीवनसाथी का सहयोग और विवाह उपरांत आर्थिक उन्नति।',
+      tone: 'auspicious',
+    });
+  }
+
+  // 7. Bhagyodaya & Parakiya Sampatti Yoga (भाग्योदय व संपत्ति योग)
+  if (manibandhaCount >= 3 && answers.fateLine !== 'broken_faint') {
+    yogas.push({
+      id: 'bhagyodaya_yoga',
+      nameEn: 'Bhagyodaya Yoga (Manibandha + Strong Fate)',
+      nameHi: 'भाग्योदय योग',
+      basisEn: `${manibandhaCount} Manibandha bracelets + Steady Fate Line`,
+      basisHi: `${manibandhaCount} मणिबंध वलय एवं पुष्ट भाग्य रेखा`,
+      meaningEn: 'Sustained rise in fortune across prime decades with strong constitutional resilience.',
+      meaningHi: 'हस्त-रेखायन: मणिबंध व भाग्य रेखा के संयोग से निरंतर सौभाग्य और दीर्घायु सुख।',
+      tone: 'auspicious',
+    });
+  }
+
+  if (moneyTriangleDetected && (hasSign('matsya') || answers.sunLine === 'prominent_deep')) {
+    yogas.push({
+      id: 'parakiya_sampatti',
+      nameEn: 'Ancestral / Windfall Asset Yoga (Dhan Trikona)',
+      nameHi: 'संपत्ति व अप्रत्याशित लाभ योग',
+      basisEn: 'Closed Money Triangle + Sun / Matsya strength',
+      basisHi: 'पूर्ण धन त्रिकोण एवं सूर्य/मत्स्य संयोग',
+      meaningEn: 'Favorable for inheritance, real estate accumulation, and multi-source wealth.',
+      meaningHi: 'हस्त-रेखायन: अचल संपत्ति, पैतृक सहयोग या निवेश से स्थायी धन संचय।',
+      tone: 'auspicious',
+    });
+  }
+
+  // Travel, Voyages & Health-Safety Caution Markers
+  if (answers.lifeLine === 'forked_moon' || answers.fateLine === 'from_moon' || hasSign('shankha')) {
+    travelAndCautions.push({
+      id: 'foreign_voyages',
+      nameEn: 'Overseas Travel & Relocation Lines (Videsh Yatra)',
+      nameHi: 'विदेश यात्रा एवं दूरस्थ प्रवास योग',
+      basisEn: 'Life Line fork to Moon / Lunar Fate / Shankha',
+      basisHi: 'जीवन रेखा से चंद्र की ओर शाखा / चंद्र भाग्य / शंख',
+      meaningEn: 'Cheiro: Strong inclination for long-distance or overseas journeys, global work, and coastal/foreign residence.',
+      meaningHi: 'कीरो व हस्त-रेखायन: दूरस्थ यात्राएँ, विदेश प्रवास और घर से दूर विशेष भाग्योदय।',
+      tone: 'auspicious',
+    });
+  }
+
+  if (hasForm('line_of_mars')) {
+    travelAndCautions.push({
+      id: 'mars_guard',
+      nameEn: 'Line of Mars (Vitality & Crisis Guard)',
+      nameHi: 'मंगल रेखा (आंतरिक रक्षा कवच)',
+      basisEn: 'Inner sister line running parallel to Life Line',
+      basisHi: 'जीवन रेखा के भीतर समानांतर मंगल रेखा',
+      meaningEn: 'Cheiro: Supplements stamina and cushions the body against illness, fatigue, or sudden breaks.',
+      meaningHi: 'रोग-प्रतिरोधक शक्ति और संकट के समय अद्भुत शारीरिक व मानसिक सुरक्षा प्रदान करती है।',
+      tone: 'auspicious',
+    });
+  }
+
+  if (answers.lifeLine === 'chained_islands' || hasSign('island_life') || hasSign('cross_saturn') || hasForm('via_lasciva')) {
+    travelAndCautions.push({
+      id: 'health_travel_caution',
+      nameEn: 'Health, Stress & Travel Precaution (Hasta Sanjeevani)',
+      nameHi: 'स्वास्थ्य, तनाव एवं यात्रा सावधानी (हस्त संजीवनी)',
+      basisEn: hasSign('square') ? 'Chained/Cross marks cushioned by Protective Square' : 'Island / Chained Life / Cross / Via Lasciva',
+      basisHi: hasSign('square') ? 'चतुर्भुज रक्षा वर्ग द्वारा संतुलित सावधानी संकेत' : 'द्वीप / श्रृंखलाबद्ध रेखा / क्रॉस / भोग रेखा',
+      meaningEn: hasSign('square')
+        ? 'Temporary stress periods are indicated, yet the Protective Square shields against lasting harm; keep routine health checks.'
+        : 'Indicates periods requiring nervous-system rest, careful driving/travel, and avoiding overexertion or stimulants.',
+      meaningHi: hasSign('square')
+        ? 'अस्थायी तनाव के बावजूद रक्षक चतुर्भुज सुरक्षा देता है; नियमित स्वास्थ्य जांच व विश्राम रखें।'
+        : 'हस्त-संजीवनी संकेत: यात्रा व वाहन में अतिरिक्त सतर्कता, व्यसनों से दूरी और पर्याप्त विश्राम बनाए रखें।',
+      tone: 'caution',
+    });
+  }
+
+  return { yogas, travelAndCautions };
+}
+
+export interface VedicKaraLakkhanaInsight {
+  id: string;
+  titleEn: string;
+  titleHi: string;
+  sourceEn: string;
+  sourceHi: string;
+  detailEn: string;
+  detailHi: string;
+  tone: 'auspicious' | 'caution';
+}
+
+const FINGERTIP_CHAKRA_RULES: Record<
+  FingertipChakraId,
+  { nameEn: string; nameHi: string; effectEn: string; effectHi: string }
+> = {
+  thumb: {
+    nameEn: 'Chakra on Thumb (Angushtha)',
+    nameHi: 'अंगूठे पर चक्र चिह्न',
+    effectEn: 'Jain Samudrika: Rightful steward of ancestral heritage, strong willpower, and lasting family respect.',
+    effectHi: 'भाग्य-परीक्षा: पूर्वजों की संपत्ति व प्रतिष्ठा का अधिकारी, प्रबल इच्छाशक्ति।',
+  },
+  index: {
+    nameEn: 'Chakra on Index (Tarjani)',
+    nameHi: 'तर्जनी पर चक्र चिह्न',
+    effectEn: 'Kara-Lakkhana & Samudrika: Natural leadership, ethical command, and respect in advisory or administrative roles.',
+    effectHi: 'सामुद्रिक शास्त्र: स्वाभाविक नेतृत्व, उच्च पद और समाज में मार्गदर्शक की भूमिका।',
+  },
+  middle: {
+    nameEn: 'Chakra on Middle Finger (Madhyama)',
+    nameHi: 'मध्यमा पर चक्र चिह्न',
+    effectEn: 'Jain Samudrika: Blessed by divine grace with steady prosperity and resilience against sudden setbacks.',
+    effectHi: 'भाग्य-परीक्षा: ईश्वर कृपा से वैभव, धैर्य और विपत्तियों से सुरक्षा।',
+  },
+  ring: {
+    nameEn: 'Chakra on Ring Finger (Anamika)',
+    nameHi: 'अनामिका पर चक्र चिह्न',
+    effectEn: 'Jain Samudrika: Gains wealth and recognition through supportive friends, partnerships, and diverse skills.',
+    effectHi: 'भाग्य-परीक्षा: मित्रों के सहयोग और विविध उपायों से अर्थोपार्जन व यश।',
+  },
+  little: {
+    nameEn: 'Chakra on Little Finger (Kanishtha)',
+    nameHi: 'कनिष्ठा पर चक्र चिह्न',
+    effectEn: 'Jain Samudrika: Strong commercial acumen, persuasive speech, and profitable business/trade ventures.',
+    effectHi: 'भाग्य-परीक्षा: व्यापार, वाणिज्य और संवाद कौशल से विशेष धनलाभ।',
+  },
+};
+
+/**
+ * Pure Vedic Samudrika Shastra & Jain Kara-Lakkhana Synthesis
+ * Sources: Brihat Samudrika Shastra, Kara-Lakkhana (61 Prakrit Gathas),
+ * Jain Samudrika (Bhagya-Pariksha), and Anga Vidya (Varanasi).
+ */
+export function analyzeVedicSamudrikaAndKaraLakkhana(params: {
+  fingertipChakras: FingertipChakraId[];
+  fingerGap: FingerGapType;
+  lineDensity: LineDensityType;
+  lalaatRekha: LalaatRekhaType;
+  signs: SamudrikaSignId[];
+  formations: MinorFormationId[];
+}): VedicKaraLakkhanaInsight[] {
+  const { fingertipChakras, fingerGap, lineDensity, lalaatRekha, signs, formations } = params;
+  const insights: VedicKaraLakkhanaInsight[] = [];
+
+  // 1. Fingertip Chakra vs Shankha Matrix
+  if (fingertipChakras.length > 0) {
+    const summaryEn =
+      fingertipChakras.length === 5
+        ? 'All 5 Chakras (Sarva-Guna Sampanna): Exceptional versatility, leadership, and enduring capability across life.'
+        : `${fingertipChakras.length} Chakra(s) active: ${fingertipChakras.map((id) => FINGERTIP_CHAKRA_RULES[id].effectEn).join(' ')}`;
+    const summaryHi =
+      fingertipChakras.length === 5
+        ? 'सभी ५ उँगलियों में चक्र (सर्वगुण-संपन्न योग): असाधारण क्षमता, नेतृत्व और बहुमुखी सफलता।'
+        : `${fingertipChakras.length} चक्र चिह्न: ${fingertipChakras.map((id) => FINGERTIP_CHAKRA_RULES[id].effectHi).join(' ')}`;
+
+    insights.push({
+      id: 'fingertip_chakras',
+      titleEn: `Fingertip Chakras (${fingertipChakras.length}/5)`,
+      titleHi: `अङ्गुलि चक्र विचार (${fingertipChakras.length}/५)`,
+      sourceEn: 'Kara-Lakkhana & Bhagya-Pariksha',
+      sourceHi: 'कर-लक्खणं व भाग्य-परीक्षा',
+      detailEn: summaryEn,
+      detailHi: summaryHi,
+      tone: 'auspicious',
+    });
+  } else {
+    insights.push({
+      id: 'fingertip_shankha',
+      titleEn: 'Shankha (Loop) Predominance on Fingertips',
+      titleHi: 'अंगुलियों पर शंख (लूप) प्रधानता',
+      sourceEn: 'Kara-Lakkhana (v. 44)',
+      sourceHi: 'कर-लक्खणं (शंख विचार)',
+      detailEn: 'No Whirl/Chakra marked — Shankha (loop) patterns indicate a cooperative, adaptable, and peace-loving temperament.',
+      detailHi: 'शंख-प्रधान अंगुलियाँ सहयोगी, विनम्र, संतुलित और शांतिप्रिय स्वभाव की सूचक हैं।',
+      tone: 'auspicious',
+    });
+  }
+
+  // 2. Finger Gaps (Kara-Lakkhana vv. 4-5)
+  if (fingerGap === 'tight_no_gap') {
+    insights.push({
+      id: 'finger_gap_tight',
+      titleEn: 'Close-Set Fingers (No Gaps)',
+      titleHi: 'सटी हुई उँगलियाँ (बिना छिद्र)',
+      sourceEn: 'Kara-Lakkhana (vv. 4–5)',
+      sourceHi: 'कर-लक्खणं (गाथा ४-५)',
+      detailEn: 'Strong retention of earned wealth, disciplined budgeting, and thoughtful discretion.',
+      detailHi: 'अर्जित धन का उत्तम संचय, मितव्ययी स्वभाव और वाणी में संयम।',
+      tone: 'auspicious',
+    });
+  } else if (fingerGap === 'wide_gaps') {
+    insights.push({
+      id: 'finger_gap_wide',
+      titleEn: 'Visible Gaps Between Fingers',
+      titleHi: 'उँगलियों के बीच अंतराल (छिद्र)',
+      sourceEn: 'Kara-Lakkhana (vv. 4–5)',
+      sourceHi: 'कर-लक्खणं (गाथा ४-५)',
+      detailEn: 'Generous, free-spirited nature where money flows out easily; lock savings into fixed assets early.',
+      detailHi: 'उदार व मुक्त स्वभाव—धन टिकने हेतु नियमित बचत व अचल संपत्ति में निवेश लाभकारी।',
+      tone: 'caution',
+    });
+  }
+
+  // 3. Palm Line Density (Kara-Lakkhana v. 54)
+  if (lineDensity === 'few_deep') {
+    insights.push({
+      id: 'line_density_few',
+      titleEn: 'Alpa-Rekha (Few, Deep & Clear Lines)',
+      titleHi: 'अल्प-रेखा (कम व स्पष्ट गहरी रेखाएँ)',
+      sourceEn: 'Kara-Lakkhana (v. 54)',
+      sourceHi: 'कर-लक्खणं (गाथा ५४)',
+      detailEn: 'Calm temperament, uncluttered focus, and smooth execution without needless mental friction.',
+      detailHi: 'शांत चित्त, स्पष्ट लक्ष्य और अनावश्यक मानसिक उलझनों से मुक्त जीवन।',
+      tone: 'auspicious',
+    });
+  } else if (lineDensity === 'many_fine_network') {
+    insights.push({
+      id: 'line_density_many',
+      titleEn: 'Bahu-Rekha (Dense Fine Line Network)',
+      titleHi: 'अति-रेखा (सूक्ष्म रेखाओं का जाल)',
+      sourceEn: 'Kara-Lakkhana (v. 54)',
+      sourceHi: 'कर-लक्खणं (गाथा ५४)',
+      detailEn: 'Highly sensitive, active mind juggling many responsibilities; meditation and prioritizing single tasks restore peace.',
+      detailHi: 'अत्यंत संवेदनशील व क्रियाशील मन; ध्यान और प्राथमिकता तय करने से मानसिक शांति मिलती है।',
+      tone: 'caution',
+    });
+  }
+
+  // 4. Lalaat-Rekha (Forehead Lines — Anga Vidya / Kapal-Darshan)
+  if (lalaatRekha !== 'not_checked') {
+    const lalaatMap: Record<Exclude<LalaatRekhaType, 'not_checked'>, { en: string; hi: string }> = {
+      one_clear: {
+        en: '1 Clear Lalaat-Rekha: Focused single-minded leadership and self-reliance.',
+        hi: '१ स्पष्ट ललाट रेखा: एकाग्र नेतृत्व, स्वावलंबन और दृढ़ निश्चय।',
+      },
+      two_clear: {
+        en: '2 Clear Lalaat-Rekhas: Balanced family harmony, steady livelihood, and respected conduct.',
+        hi: '२ स्पष्ट ललाट रेखाएँ: संतुलित पारिवारिक सुख, स्थिर आजीविका और सम्मान।',
+      },
+      three_clear: {
+        en: 'Tri-Rekha on Forehead (3 Clear Lines): Classical Anga Vidya sign of wisdom, longevity, and noble dignity.',
+        hi: 'ललाट पर त्रि-रेखा: अङ्गविद्या के अनुसार ज्ञान, दीर्घायु और विशिष्ट प्रतिष्ठा का शुभ लक्षण।',
+      },
+      four_plus: {
+        en: '4+ Forehead Lines: Deep thinker with varied life experiences and strong analytical endurance.',
+        hi: '४+ ललाट रेखाएँ: गहन चिंतक, बहु-अनुभवी और सहनशील व्यक्तित्व।',
+      },
+    };
+    insights.push({
+      id: 'lalaat_rekha',
+      titleEn: 'Lalaat-Rekha (Kapal-Darshan)',
+      titleHi: 'ललाट रेखा (कपाल-दर्शन)',
+      sourceEn: 'Anga Vidya & Bhagya-Pariksha',
+      sourceHi: 'अङ्गविद्या व भाग्य-परीक्षा',
+      detailEn: lalaatMap[lalaatRekha].en,
+      detailHi: lalaatMap[lalaatRekha].hi,
+      tone: 'auspicious',
+    });
+  }
+
+  // 5. Vedic Anka-Koshthi Rajayoga Signs & Spiritual/Research Lines
+  const vedicSigns = signs.filter((s) =>
+    ['ankush', 'chhatra', 'kalash', 'veena', 'angushtha_yava', 'matsya', 'trishul', 'swastik', 'padma', 'shankha'].includes(s),
+  );
+  if (vedicSigns.length > 0 || formations.includes('ring_of_solomon') || formations.includes('mystic_cross')) {
+    const partsEn: string[] = [];
+    const partsHi: string[] = [];
+    if (vedicSigns.length > 0) {
+      partsEn.push(`Classical Anka-Koshthi marks observed (${vedicSigns.length}): brings Rajayoga patronage, dharma, and enduring prosperity.`);
+      partsHi.push(`हथेली में ${vedicSigns.length} शास्त्रीय अङ्क-कोष्ठी राजचिह्न उपस्थित — यश, धर्म व समृद्धि के प्रबल योग।`);
+    }
+    if (formations.includes('ring_of_solomon')) {
+      partsEn.push('Vrata-Rekha / Gurudev-Smarana (Kara-Lakkhana vv. 40–42): sincere spiritual discipline and reverence for wisdom.');
+      partsHi.push('व्रत-रेखा / गुरुदेव-स्मरण (कर-लक्खणं): आध्यात्मिक नियम, गुरु-भक्ति और सात्विक आचरण।');
+    }
+    if (formations.includes('mystic_cross')) {
+      partsEn.push('Margana-Rekha (Research & Seeking, Kara-Lakkhana v. 42): natural aptitude for deep inquiry and scriptural/scientific study.');
+      partsHi.push('मार्गण-रेखा (खोज व शोध प्रवृत्ति): गूढ़ शास्त्र, ज्योतिष या विज्ञान के गहन अध्ययन में रुचि।');
+    }
+    insights.push({
+      id: 'vedic_anka_koshthi',
+      titleEn: 'Vedic Anka-Koshthi & Vrata/Margana Lines',
+      titleHi: 'वैदिक अङ्क-कोष्ठी एवं व्रत/मार्गण रेखा',
+      sourceEn: 'Brihat Samudrika & Kara-Lakkhana',
+      sourceHi: 'बृहत्सामुद्रिक व कर-लक्खणं',
+      detailEn: partsEn.join(' '),
+      detailHi: partsHi.join(' '),
+      tone: 'auspicious',
+    });
+  }
+
+  return insights;
 }

@@ -6,7 +6,13 @@ import {
   computeMinorLinesSummary,
   DEFAULT_PALMISTRY_ANSWERS,
 } from '../palmistryEngine';
-import { analyzeAllNineMounts, analyzeAllPalmLinesDeep } from '../palmistryClassicalRules';
+import {
+  analyzeAllNineMounts,
+  analyzeAllPalmLinesDeep,
+  analyzeHastRekhayanYogasAndCautions,
+  analyzeMountSignMatrix,
+  analyzeVedicSamudrikaAndKaraLakkhana,
+} from '../palmistryClassicalRules';
 
 describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
   it('computes comprehensive Samudrika reading with thumb, finger ratios, and special signs', () => {
@@ -100,5 +106,74 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
     const linesDeep = analyzeAllPalmLinesDeep(DEFAULT_PALMISTRY_ANSWERS, 'separated_independent', true, 3);
     expect(linesDeep).toHaveLength(6);
     expect(linesDeep.find((l) => l.id === 'head')?.detailEn).toContain('Separated at origin');
+  });
+
+  it('evaluates Language of the Hand mount-sign matrix, Via Lasciva, and Hast-Rekhayan yogas', () => {
+    const matrix = analyzeMountSignMatrix(
+      [
+        { id: 'jupiter', status: 'Prominent' },
+        { id: 'sun', status: 'Prominent' },
+        { id: 'venus', status: 'Prominent' },
+      ],
+      ['star_mount', 'grille_mount', 'temple_flag', 'square'],
+      ['via_lasciva', 'mystic_cross'],
+    );
+    expect(matrix.some((m) => m.id === 'star_jupiter')).toBe(true);
+    expect(matrix.some((m) => m.id === 'star_sun')).toBe(true);
+    expect(matrix.some((m) => m.id === 'grille_venus_moon')).toBe(true);
+    expect(matrix.some((m) => m.id === 'temple_flag_yoga')).toBe(true);
+    expect(matrix.some((m) => m.id === 'via_lasciva_matrix')).toBe(true);
+
+    const synthesis = analyzeHastRekhayanYogasAndCautions({
+      answers: {
+        ...DEFAULT_PALMISTRY_ANSWERS,
+        lifeLine: 'forked_moon',
+        heartLine: 'under_jupiter',
+      },
+      mounts: [
+        { id: 'jupiter', status: 'Prominent' },
+        { id: 'moon', status: 'Prominent' },
+        { id: 'mercury', status: 'Prominent' },
+      ],
+      signs: ['matsya', 'triangle', 'shankha', 'square'],
+      formations: ['ring_of_solomon', 'line_of_mars', 'via_lasciva'],
+      fingerKnots: 'both_knots',
+      manibandhaCount: 3,
+      moneyTriangleDetected: true,
+    });
+    expect(synthesis.yogas.some((y) => y.id === 'bhakti_yoga')).toBe(true);
+    expect(synthesis.yogas.some((y) => y.id === 'vidya_yoga')).toBe(true);
+    expect(synthesis.yogas.some((y) => y.id === 'bhagyodaya_yoga')).toBe(true);
+    expect(synthesis.travelAndCautions.some((c) => c.id === 'foreign_voyages')).toBe(true);
+    expect(synthesis.travelAndCautions.some((c) => c.id === 'mars_guard')).toBe(true);
+    expect(synthesis.travelAndCautions.some((c) => c.id === 'health_travel_caution')).toBe(true);
+  });
+
+  it('evaluates Vedic Samudrika, Kara-Lakkhana fingertip chakras, finger gaps, line density, and Lalaat-Rekha', () => {
+    const insights = analyzeVedicSamudrikaAndKaraLakkhana({
+      fingertipChakras: ['thumb', 'little'],
+      fingerGap: 'tight_no_gap',
+      lineDensity: 'few_deep',
+      lalaatRekha: 'three_clear',
+      signs: ['ankush', 'angushtha_yava', 'veena'],
+      formations: ['ring_of_solomon', 'mystic_cross'],
+    });
+    expect(insights.some((i) => i.id === 'fingertip_chakras' && i.detailEn.includes('ancestral'))).toBe(true);
+    expect(insights.some((i) => i.id === 'finger_gap_tight')).toBe(true);
+    expect(insights.some((i) => i.id === 'line_density_few')).toBe(true);
+    expect(insights.some((i) => i.id === 'lalaat_rekha' && i.detailEn.includes('Tri-Rekha'))).toBe(true);
+    expect(insights.some((i) => i.id === 'vedic_anka_koshthi')).toBe(true);
+
+    const shankhaInsights = analyzeVedicSamudrikaAndKaraLakkhana({
+      fingertipChakras: [],
+      fingerGap: 'wide_gaps',
+      lineDensity: 'many_fine_network',
+      lalaatRekha: 'not_checked',
+      signs: [],
+      formations: [],
+    });
+    expect(shankhaInsights.some((i) => i.id === 'fingertip_shankha')).toBe(true);
+    expect(shankhaInsights.some((i) => i.id === 'finger_gap_wide')).toBe(true);
+    expect(shankhaInsights.some((i) => i.id === 'line_density_many')).toBe(true);
   });
 });
