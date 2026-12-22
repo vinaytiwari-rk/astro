@@ -622,6 +622,17 @@ export function analyzeMountSignMatrix(
     });
   }
 
+  if (hasSign('triangle')) {
+    results.push({
+      id: 'triangle_unbeatable',
+      titleEn: 'Auspicious Triangle (Aparajita Trikona)',
+      titleHi: 'हथेली में त्रिकोण — अपराजित योग',
+      effectEn: 'Samudrika & Cheiro: Independent Triangle on mount/center protects against defeat, sharpens strategy, and grants victory over rivals.',
+      effectHi: 'हथेली में स्पष्ट त्रिकोण जातक को कठिन परिस्थितियों में भी हारने नहीं देता — रणनीतिक बुद्धि व विजय दिलाता है।',
+      tone: 'auspicious',
+    });
+  }
+
   if (hasSign('temple_flag')) {
     results.push({
       id: 'temple_flag_yoga',
@@ -1326,6 +1337,7 @@ export function analyzeKundaliPalmLifeCheckers(params: {
   const getPlanet = (id: string) => chart.planets?.find((p) => p.id === id);
 
   const sunSb = getShadbala('Sun');
+  const moonSb = getShadbala('Moon');
   const jupSb = getShadbala('Jupiter');
   const satSb = getShadbala('Saturn');
   const marSb = getShadbala('Mars');
@@ -1378,6 +1390,11 @@ export function analyzeKundaliPalmLifeCheckers(params: {
   const marriagePalmSteady =
     answers.marriageLine === 'single_deep' &&
     (answers.heartLine === 'under_jupiter' || answers.heartLine === 'between_jupiter_saturn' || answers.heartLine === 'trident');
+  const loveTrustCaution =
+    answers.heartLine === 'drooping_head' ||
+    answers.marriageLine === 'forked_end' ||
+    answers.marriageLine === 'curved_down' ||
+    signs.includes('grille_mount');
 
   // 4. Property & House Construction Timing ("Kab Makan Banwayein / Kab Ruken")
   const fourthAfflicted = planetsIn4.some((p) => p.id === 'Rahu' || p.id === 'Ketu' || p.id === 'Saturn');
@@ -1420,16 +1437,16 @@ export function analyzeKundaliPalmLifeCheckers(params: {
       titleHi: 'सरकारी नौकरी एवं उच्च प्रशासनिक पद योग',
       verdictEn: govtTone === 'auspicious' ? 'Strong Dual Alignment' : govtTone === 'balanced' ? 'Moderate — Needs Focused Prep' : 'Self-Effort / Private Sector Favored',
       verdictHi: govtTone === 'auspicious' ? 'प्रबल योग (कुंडली + हथेली दोनों समर्थ)' : govtTone === 'balanced' ? 'मध्यम योग — निरंतर प्रयास से सिद्धि' : 'निजी/स्वतंत्र क्षेत्र अधिक अनुकूल',
-      basisEn: `Kundali Sun ${(sunSb?.ratio ?? 1).toFixed(2)}x, Jupiter ${(jupSb?.ratio ?? 1).toFixed(2)}x (${planetsIn10.length} planet(s) in H10) · Palm Sun Line: ${answers.sunLine.replace(/_/g, ' ')}`,
-      basisHi: `कुंडली सूर्य ${(sunSb?.ratio ?? 1).toFixed(2)}x, गुरु ${(jupSb?.ratio ?? 1).toFixed(2)}x (दशम भाव: ${planetsIn10.length} ग्रह) · हथेली सूर्य रेखा`,
+      basisEn: `Kundali Sun ${(sunSb?.ratio ?? 1).toFixed(2)}x, Moon ${(moonSb?.ratio ?? 1).toFixed(2)}x, Jupiter ${(jupSb?.ratio ?? 1).toFixed(2)}x (${planetsIn10.length} planet(s) in H10) · Palm Sun Line: ${answers.sunLine.replace(/_/g, ' ')}`,
+      basisHi: `कुंडली सूर्य ${(sunSb?.ratio ?? 1).toFixed(2)}x, चंद्र ${(moonSb?.ratio ?? 1).toFixed(2)}x, गुरु ${(jupSb?.ratio ?? 1).toFixed(2)}x (दशम भाव: ${planetsIn10.length} ग्रह)`,
       guidanceEn:
         govtTone === 'auspicious'
-          ? 'Both chart and palm back competitive exams, administration, or public-sector authority. Offer morning water to Sun (Surya Arghya) and stay disciplined.'
-          : 'Strengthen Sun & Jupiter via morning discipline, respectful conduct toward mentors/father, and consistent preparation.',
+          ? 'Both chart and palm back competitive exams, administration, or public-sector authority. Keep Moon calm (stay hydrated, respect mother, avoid late-night overthinking) alongside Surya Arghya.'
+          : 'Strengthen Sun, Jupiter & Moon (focus/memory) via morning discipline, respecting parents/mentors, and consistent exam practice.',
       guidanceHi:
         govtTone === 'auspicious'
-          ? 'प्रशासनिक सेवा, प्रतियोगी परीक्षा व उच्च पद के लिए उत्तम संयोग। प्रातः सूर्य को अर्घ्य दें और नियमित अभ्यास बनाए रखें।'
-          : 'सूर्य व गुरु को बली करने हेतु प्रातः जल्दी उठें, पिता/गुरु का सम्मान करें और एकाग्र तैयारी रखें।',
+          ? 'प्रशासनिक सेवा व प्रतियोगी परीक्षा हेतु उत्तम संयोग। सूर्य अर्घ्य के साथ चंद्रमा को शांत रखें (माता का सम्मान, पर्याप्त जल व शांत मन) जिससे एकाग्रता बनी रहे।'
+          : 'सूर्य, गुरु व चंद्र (एकाग्रता/स्मरण शक्ति) को बली करने हेतु प्रातः जल्दी उठें, माता-पिता/गुरु का सम्मान करें और नियमित अभ्यास रखें।',
       tone: govtTone,
     },
     {
@@ -1452,19 +1469,19 @@ export function analyzeKundaliPalmLifeCheckers(params: {
       id: 'marriage_manglik_sync',
       titleEn: 'Marriage Timing, Manglik & Vivah Rekha Sync',
       titleHi: 'विवाह विलंब, मांगलिक एवं विवाह रेखा मिलान',
-      verdictEn: isManglik || seventhAfflicted ? 'Patience & Proper Matching Needed' : marriagePalmSteady ? 'Harmonious Marriage Flow' : 'Balanced Partnership Path',
-      verdictHi: isManglik || seventhAfflicted ? 'धैर्य व कुंडली-मिलान आवश्यक' : marriagePalmSteady ? 'सुखद दांपत्य योग' : 'संतुलित वैवाहिक पथ',
+      verdictEn: isManglik || seventhAfflicted ? 'Patience & Proper Matching Needed' : loveTrustCaution ? 'Verify Trust & Avoid Blind Emotion' : marriagePalmSteady ? 'Harmonious Marriage Flow' : 'Balanced Partnership Path',
+      verdictHi: isManglik || seventhAfflicted ? 'धैर्य व कुंडली-मिलान आवश्यक' : loveTrustCaution ? 'प्रेम में विवेक व विश्वास-जाँच आवश्यक' : marriagePalmSteady ? 'सुखद दांपत्य योग' : 'संतुलित वैवाहिक पथ',
       basisEn: `Mars in H${marsHouse || '?'} (${isManglik ? 'Manglik Check' : 'Non-Manglik'}), H7 planets: ${planetsIn7.length} · Palm Marriage: ${answers.marriageLine.replace(/_/g, ' ')}`,
       basisHi: `मंगल भाव ${marsHouse || '?'} (${isManglik ? 'मांगलिक स्थिति' : 'अमांगलिक'}), सप्तम भाव: ${planetsIn7.length} ग्रह`,
       guidanceEn:
-        isManglik || seventhAfflicted
-          ? 'Do full Ashtakoota + Manglik cancellation before finalizing; avoid ego clashes and worship Maa Parvati / Lord Shiva together for domestic harmony.'
+        isManglik || seventhAfflicted || loveTrustCaution
+          ? 'Verify compatibility and emotional honesty before deep commitment; avoid blind trust on sweet words alone, and worship Maa Parvati / Lord Shiva for relationship harmony.'
           : 'Emotional maturity and clear communication sustain a steady, supportive married life.',
       guidanceHi:
-        isManglik || seventhAfflicted
-          ? 'विवाह से पूर्व अष्टकूट व मांगलिक परिहार अवश्य देखें; अनावश्यक क्रोध से बचें और शिव-पार्वती की संयुक्त आराधना करें।'
+        isManglik || seventhAfflicted || loveTrustCaution
+          ? 'प्रेम या विवाह में केवल मीठी बातों पर अंधविश्वास न करें—व्यवहार, कुंडली-मिलान और पारिवारिक पृष्ठभूमि की पूरी परख करें; शिव-पार्वती की आराधना से संबंध सुरक्षित रहते हैं।'
           : 'भावनात्मक परिपक्वता व आपसी संवाद से दांपत्य जीवन सुखमय व स्थायी रहेगा।',
-      tone: isManglik || seventhAfflicted ? 'caution' : 'auspicious',
+      tone: isManglik || seventhAfflicted || loveTrustCaution ? 'caution' : 'auspicious',
     },
     {
       id: 'property_construction_timing',
