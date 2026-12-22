@@ -9,6 +9,7 @@ import {
 import {
   analyzeAllNineMounts,
   analyzeAllPalmLinesDeep,
+  analyzeGhanshyamDasSamudrika,
   analyzeHastRekhayanYogasAndCautions,
   analyzeMountSignMatrix,
   analyzeVedicSamudrikaAndKaraLakkhana,
@@ -175,5 +176,22 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
     expect(shankhaInsights.some((i) => i.id === 'fingertip_shankha')).toBe(true);
     expect(shankhaInsights.some((i) => i.id === 'finger_gap_wide')).toBe(true);
     expect(shankhaInsights.some((i) => i.id === 'line_density_many')).toBe(true);
+  });
+
+  it('evaluates Ghanshyam Das Samudrika Shastra (Shashthanguli, Yavamala, Prakriti, Voice/Gait, Padatala)', () => {
+    const res = analyzeGhanshyamDasSamudrika({
+      answers: DEFAULT_PALMISTRY_ANSWERS,
+      sixFingers: 'six_fingers_shashthanguli',
+      prakriti: 'sattva_pradhan',
+      voiceGait: 'gambhir_hans',
+      padatala: 'padma_chakra_dhwaja',
+      signs: ['yavamala', 'kakapada'],
+    });
+    expect(res.some((r) => r.id === 'shashthanguli_yoga')).toBe(true);
+    expect(res.some((r) => r.id === 'yavamala_wrist')).toBe(true);
+    expect(res.some((r) => r.id === 'kakapada_caution')).toBe(true);
+    expect(res.some((r) => r.id === 'prakriti_sattva_pradhan')).toBe(true);
+    expect(res.some((r) => r.id === 'voice_gait_gambhir_hans')).toBe(true);
+    expect(res.some((r) => r.id === 'padatala_padma_chakra_dhwaja')).toBe(true);
   });
 });

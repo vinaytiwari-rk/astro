@@ -15,10 +15,14 @@ import type {
   LalaatRekhaType,
   LineDensityType,
   MinorFormationId,
+  PadatalaSignType,
   PalmConsistencyType,
   PalmistryAnswers,
+  SamudrikaPrakritiType,
   SamudrikaSignId,
+  SixFingerType,
   ThumbType,
+  VoiceGaitType,
 } from './palmistryEngine';
 
 export interface BilingualLabel {
@@ -1075,4 +1079,198 @@ export function analyzeVedicSamudrikaAndKaraLakkhana(params: {
   }
 
   return insights;
+}
+
+/**
+ * Ghanshyam Das & Radhakrishna Mishra Samudrika Shastra (Khemraj Shrikrishnadas, Mumbai):
+ * Evaluates Shashthanguli (6 fingers), Yavamala/Kakapada, Triguna/Panchamahabhuta Prakriti,
+ * and Anga-Samudrika (Voice, Gait & Padatala foot-sole marks).
+ */
+export function analyzeGhanshyamDasSamudrika(params: {
+  answers: PalmistryAnswers;
+  sixFingers: SixFingerType;
+  prakriti: SamudrikaPrakritiType;
+  voiceGait: VoiceGaitType;
+  padatala: PadatalaSignType;
+  signs: SamudrikaSignId[];
+}): VedicKaraLakkhanaInsight[] {
+  const { answers, sixFingers, prakriti, voiceGait, padatala, signs } = params;
+  const results: VedicKaraLakkhanaInsight[] = [];
+
+  // 1. Shashthanguli (Six Fingers), Yavamala & Kakapada
+  if (sixFingers === 'six_fingers_shashthanguli') {
+    results.push({
+      id: 'shashthanguli_yoga',
+      titleEn: 'Shashthanguli Yoga (6 Fingers)',
+      titleHi: 'षडंगुली योग (छः उँगलियाँ)',
+      sourceEn: 'Ghanshyam Das Samudrika',
+      sourceHi: 'सामुद्रिकशास्त्रम् (घनश्यामदास)',
+      detailEn: 'Classical Samudrika marks 6 fingers as a distinctive sign of sharp resourcefulness, fortunate breakthroughs, and unique distinction.',
+      detailHi: 'छः उँगलियों वाले जातक में विशिष्ट कार्य-कुशलता, आकस्मिक सौभाग्य और समाज में अलग पहचान बनाने का योग होता है।',
+      tone: 'auspicious',
+    });
+  }
+  if (signs.includes('yavamala')) {
+    results.push({
+      id: 'yavamala_wrist',
+      titleEn: 'Manibandha Yava-Mala (Barley Chain)',
+      titleHi: 'पहुँचे की यवमाला (तिलड़ी / दोहरी माला)',
+      sourceEn: 'Ghanshyam Das Samudrika',
+      sourceHi: 'सामुद्रिकशास्त्रम् (घनश्यामदास)',
+      detailEn: 'Barley-chain bracelets at the wrist strengthen wealth retention, lineage honor, and protected vitality.',
+      detailHi: 'कलाई पर स्पष्ट यवमाला (एकहरी/तिहरी) धन-समृद्धि, परिवार-प्रतिष्ठा और दीर्घायु सुख बढ़ाती है।',
+      tone: 'auspicious',
+    });
+  }
+  if (signs.includes('kakapada')) {
+    results.push({
+      id: 'kakapada_caution',
+      titleEn: 'Kakapada Sign at Thumb Base',
+      titleHi: 'अंगूठे के नीचे काकपद चिह्न',
+      sourceEn: 'Ghanshyam Das Samudrika',
+      sourceHi: 'सामुद्रिकशास्त्रम् (घनश्यामदास)',
+      detailEn: 'Advises avoiding impulsive quarrels or speculative lending; charitable discipline protects wealth.',
+      detailHi: 'अनावश्यक वाद-विवाद व जोखिम भरे लेन-देन से बचाव रखें; दान-पुण्य से शुभता बनी रहती है।',
+      tone: 'caution',
+    });
+  }
+
+  // 2. Triguna & Panchamahabhuta Prakriti (auto-derived from palm if 'auto_from_palm')
+  const resolvedPrakriti: Exclude<SamudrikaPrakritiType, 'auto_from_palm'> =
+    prakriti !== 'auto_from_palm'
+      ? prakriti
+      : answers.handType === 'fire'
+        ? 'rajas_pradhan'
+        : answers.handType === 'water'
+          ? 'sattva_pradhan'
+          : answers.handType === 'air'
+            ? 'agni_vayu_akasha'
+            : 'prithvi_jala';
+
+  const prakritiMap: Record<Exclude<SamudrikaPrakritiType, 'auto_from_palm'>, { en: string; hi: string; titleEn: string; titleHi: string }> = {
+    sattva_pradhan: {
+      titleEn: 'Sattva-Pradhana Samudrika Prakriti',
+      titleHi: 'सत्त्व-प्रधान सामुद्रिक प्रकृति',
+      en: 'Calm discernment, truthfulness, steady Lakshmi grace, and natural attraction to wisdom and dharma.',
+      hi: 'गंभीर सत्त्वगुण, सत्यनिष्ठा, स्थिर लक्ष्मी कृपा और ज्ञान-धर्म के प्रति स्वाभाविक झुकाव।',
+    },
+    rajas_pradhan: {
+      titleEn: 'Rajas-Pradhana Samudrika Prakriti',
+      titleHi: 'राजस-प्रधान सामुद्रिक प्रकृति',
+      en: 'Dynamic ambition, executive drive, leadership pride, and strong pursuit of status and material goals.',
+      hi: 'तीव्र कर्मशीलता, नेतृत्व व पद की महत्वाकांक्षा और पराक्रम से ऐश्वर्य अर्जन।',
+    },
+    tamas_pradhan: {
+      titleEn: 'Tamas-Pradhana (Grounded Endurance) Prakriti',
+      titleHi: 'तमस-प्रधान (दृढ़ सहनशील) प्रकृति',
+      en: 'Slow-moving but immense endurance; thrives when daily discipline and early-morning routine prevent inertia.',
+      hi: 'धीमी किंतु अडिग सहनशक्ति; प्रातःकालीन नियम और सक्रिय दिनचर्या से श्रेष्ठ उन्नति होती है।',
+    },
+    prithvi_jala: {
+      titleEn: 'Prithvi–Jala Panchamahabhuta Prakriti',
+      titleHi: 'पृथ्वी–जल पञ्चमहाभूत प्रकृति',
+      en: 'Grounded stability combined with emotional adaptability; strong for real estate, finance, family care, and steady wealth.',
+      hi: 'स्थिरता व संवेदनशीलता का संतुलन — भूमि-भवन, व्यापार और पारिवारिक समृद्धि के लिए उत्तम।',
+    },
+    agni_vayu_akasha: {
+      titleEn: 'Agni–Vayu–Akasha Panchamahabhuta Prakriti',
+      titleHi: 'अग्नि–वायु–आकाश पञ्चमहाभूत प्रकृति',
+      en: 'Fast intellect, expressive communication, creative innovation, and broad vision beyond narrow routines.',
+      hi: 'तीव्र बुद्धि, प्रभावी वाणी, नवाचार और व्यापक दूरदर्शी दृष्टिकोण।',
+    },
+  };
+
+  const pk = prakritiMap[resolvedPrakriti];
+  results.push({
+    id: `prakriti_${resolvedPrakriti}`,
+    titleEn: pk.titleEn,
+    titleHi: pk.titleHi,
+    sourceEn: 'Ghanshyam Das (32 Lakshanas & Prakriti)',
+    sourceHi: 'सामुद्रिकशास्त्रम् (प्रकृति-विवेचन)',
+    detailEn: pk.en,
+    detailHi: pk.hi,
+    tone: 'auspicious',
+  });
+
+  // 3. Anga-Samudrika: Voice & Gait (स्वर एवं चाल)
+  if (voiceGait !== 'not_checked') {
+    const vgMap: Record<Exclude<VoiceGaitType, 'not_checked'>, { titleEn: string; titleHi: string; en: string; hi: string; tone: 'auspicious' | 'caution' }> = {
+      gambhir_hans: {
+        titleEn: 'Gambhir Voice & Hans/Gaja Gait',
+        titleHi: 'गंभीर स्वर एवं हंस/गज तुल्य चाल',
+        en: 'Classical Samudrika Rajayoga: Resonant, unhurried voice and dignified gait signify authority, wealth, and steady respect.',
+        hi: 'राजयोग लक्षण: गंभीर वाणी व शांत-संतुलित चाल उच्च पद, स्थिर लक्ष्मी और सम्मान की सूचक है।',
+        tone: 'auspicious',
+      },
+      tejasvi_simha: {
+        titleEn: 'Commanding Voice & Simha (Lion) Stride',
+        titleHi: 'तेजस्वी वाणी एवं सिंह तुल्य चाल',
+        en: 'Fearless, decisive presence suited for administration, defense, entrepreneurship, and leadership.',
+        hi: 'निडर, प्रभावशाली व्यक्तित्व — प्रशासन, नेतृत्व व स्वतंत्र उद्यम में विशेष सफलता।',
+        tone: 'auspicious',
+      },
+      madhur_mayur: {
+        titleEn: 'Melodious Voice & Mayur (Graceful) Gait',
+        titleHi: 'मधुर वाणी एवं मयूर तुल्य चाल',
+        en: 'Charming, artistic expression favored in teaching, diplomacy, music/media, and harmonious relationships.',
+        hi: 'आकर्षक वाणी व सौम्य चाल — कला, शिक्षा, संवाद और मधुर संबंधों में सिद्धि।',
+        tone: 'auspicious',
+      },
+      chanchal_laghu: {
+        titleEn: 'Fast/Restless Speech & Hurried Gait',
+        titleHi: 'त्वरित वाणी एवं चंचल चाल',
+        en: 'High mental speed and restlessness; slowing down speech and breath improves focus and authority.',
+        hi: 'तीव्र मानसिक गति; वाणी व निर्णय में थोड़ा ठहराव लाने से प्रभाव और स्थिरता बढ़ती है।',
+        tone: 'caution',
+      },
+    };
+    const vg = vgMap[voiceGait];
+    results.push({
+      id: `voice_gait_${voiceGait}`,
+      titleEn: vg.titleEn,
+      titleHi: vg.titleHi,
+      sourceEn: 'Ghanshyam Das (Saptasara & Chaal)',
+      sourceHi: 'सामुद्रिकशास्त्रम् (स्वर व चाल)',
+      detailEn: vg.en,
+      detailHi: vg.hi,
+      tone: vg.tone,
+    });
+  }
+
+  // 4. Padatala (Foot-Sole) Signs
+  if (padatala !== 'not_checked') {
+    const padMap: Record<Exclude<PadatalaSignType, 'not_checked'>, { titleEn: string; titleHi: string; en: string; hi: string }> = {
+      padma_chakra_dhwaja: {
+        titleEn: 'Padatala Padma / Chakra / Dhwaja',
+        titleHi: 'पादतल में पद्म / चक्र / ध्वजा चिह्न',
+        en: 'Supreme Samudrika foot-sole sign: marks royal patronage, comfort of vehicles/property, and wide travels.',
+        hi: 'श्रेष्ठ पादतल चिह्न: वाहन-भवन सुख, दूरस्थ सम्मान और जीवन में ऐश्वर्य की प्राप्ति।',
+      },
+      matsya_ankush: {
+        titleEn: 'Padatala Matsya / Ankush',
+        titleHi: 'पादतल में मत्स्य / अंकुश चिह्न',
+        en: 'Prosperous journeys, steady income, and protection during long-distance travel.',
+        hi: 'शुभ यात्राएँ, आर्थिक स्थिरता और प्रवास में विशेष लाभ।',
+      },
+      plain_balanced: {
+        titleEn: 'Soft, Even & Warm Foot-Sole (Padatala)',
+        titleHi: 'कोमल, सम व रक्त-वर्णी पादतल',
+        en: 'Healthy circulation, domestic peace, and steady progress through consistent effort.',
+        hi: 'उत्तम स्वास्थ्य, पारिवारिक शांति और परिश्रम से क्रमिक उन्नति।',
+      },
+    };
+    const pd = padMap[padatala];
+    results.push({
+      id: `padatala_${padatala}`,
+      titleEn: pd.titleEn,
+      titleHi: pd.titleHi,
+      sourceEn: 'Ghanshyam Das (Padatala Lakshana)',
+      sourceHi: 'सामुद्रिकशास्त्रम् (पादतल लक्षण)',
+      detailEn: pd.en,
+      detailHi: pd.hi,
+      tone: 'auspicious',
+    });
+  }
+
+  return results;
 }

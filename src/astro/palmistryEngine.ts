@@ -242,7 +242,9 @@ export type SamudrikaSignId =
   | 'chhatra'
   | 'kalash'
   | 'veena'
-  | 'angushtha_yava';
+  | 'angushtha_yava'
+  | 'yavamala'
+  | 'kakapada';
 
 export type ThumbType = 'firm_balanced' | 'flexible_back' | 'short_impulsive' | 'paddle_will' | 'stiff_practical' | 'clubbed_intense';
 export type FingerRatioType = 'index_longer' | 'ring_longer' | 'balanced';
@@ -562,12 +564,47 @@ export const SAMUDRIKA_SIGNS: Array<{
     effectHi: 'बृहत्सामुद्रिक व कर-लक्खणं: प्रसिद्ध यव योग — यश, विद्या, वंश-सुख और ऐश्वर्य प्रदान करता है।',
     isAuspicious: true,
   },
+  {
+    id: 'yavamala',
+    labelEn: 'Wrist Yava-Mala (Barley Chain)',
+    labelHi: 'मणिबंध यवमाला (तिलड़ी / दोहरी-तिहरी माला)',
+    effectEn: 'Ghanshyam Das Samudrika: Clear barley-chain bracelets at the wrist signify enduring wealth, lineage honor, and protected vitality.',
+    effectHi: 'सामुद्रिकशास्त्रम् (घनश्यामदास): मणिबंध पर दोहरी-तिहरी यवमाला धन-धान्य, वंश-प्रतिष्ठा और दीर्घायु की सूचक है।',
+    isAuspicious: true,
+  },
+  {
+    id: 'kakapada',
+    labelEn: 'Kakapada (Crow-Foot at Thumb Base)',
+    labelHi: 'अंगूठे के नीचे काकपद चिह्न',
+    effectEn: 'Ghanshyam Das & Kara-Lakkhana: Advises caution against sudden disputes or scattered energy; steady mantra/charity stabilizes results.',
+    effectHi: 'अंगूठे के मूल में काकपद: अनावश्यक विवाद व धन-क्षय से सावधानी; दान व संयम से शुभ फल मिलता है।',
+    isAuspicious: false,
+  },
 ];
 
 export type FingerGapType = 'tight_no_gap' | 'moderate_gap' | 'wide_gaps';
 export type LineDensityType = 'balanced_clear' | 'few_deep' | 'many_fine_network';
 export type LalaatRekhaType = 'not_checked' | 'one_clear' | 'two_clear' | 'three_clear' | 'four_plus';
 export type FingertipChakraId = 'thumb' | 'index' | 'middle' | 'ring' | 'little';
+export type SixFingerType = 'standard_five' | 'six_fingers_shashthanguli';
+export type SamudrikaPrakritiType =
+  | 'auto_from_palm'
+  | 'sattva_pradhan'
+  | 'rajas_pradhan'
+  | 'tamas_pradhan'
+  | 'prithvi_jala'
+  | 'agni_vayu_akasha';
+export type VoiceGaitType =
+  | 'not_checked'
+  | 'gambhir_hans'
+  | 'tejasvi_simha'
+  | 'madhur_mayur'
+  | 'chanchal_laghu';
+export type PadatalaSignType =
+  | 'not_checked'
+  | 'padma_chakra_dhwaja'
+  | 'matsya_ankush'
+  | 'plain_balanced';
 
 export type HandColorType = 'pink' | 'white_pale' | 'red_ruddy' | 'yellow_bilious';
 export type FingerKnotsType = 'smooth' | 'mental_knot' | 'material_knot' | 'both_knots';

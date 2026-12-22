@@ -43,14 +43,19 @@ import {
   type LineDensityType,
   type MinorFormationId,
   type NailType,
+  type PadatalaSignType,
   type PalmistryAnswers,
   type PalmConsistencyType,
+  type SamudrikaPrakritiType,
   type SamudrikaSignId,
+  type SixFingerType,
   type ThumbType,
+  type VoiceGaitType,
 } from '../../astro/palmistryEngine';
 import {
   analyzeAllNineMounts,
   analyzeAllPalmLinesDeep,
+  analyzeGhanshyamDasSamudrika,
   analyzeHastRekhayanYogasAndCautions,
   analyzeMountSignMatrix,
   analyzeVedicSamudrikaAndKaraLakkhana,
@@ -452,6 +457,10 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   const [fingerGap, setFingerGap] = useState<FingerGapType>('moderate_gap');
   const [lineDensity, setLineDensity] = useState<LineDensityType>('balanced_clear');
   const [lalaatRekha, setLalaatRekha] = useState<LalaatRekhaType>('not_checked');
+  const [sixFingers, setSixFingers] = useState<SixFingerType>('standard_five');
+  const [samudrikaPrakriti, setSamudrikaPrakriti] = useState<SamudrikaPrakritiType>('auto_from_palm');
+  const [voiceGait, setVoiceGait] = useState<VoiceGaitType>('not_checked');
+  const [padatala, setPadatala] = useState<PadatalaSignType>('not_checked');
   const [headLineOrigin, setHeadLineOrigin] = useState<HeadLineOriginType>('joined_life');
   const [childrenLines, setChildrenLines] = useState<ChildrenLinesType>('two');
   const [selectedFormations, setSelectedFormations] = useState<MinorFormationId[]>([]);
@@ -669,15 +678,25 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   }, [answers, scanResult, selectedSigns, selectedFormations, fingerKnots]);
 
   const vedicKaraLakkhana = useMemo(() => {
-    return analyzeVedicSamudrikaAndKaraLakkhana({
-      fingertipChakras,
-      fingerGap,
-      lineDensity,
-      lalaatRekha,
-      signs: selectedSigns,
-      formations: selectedFormations,
-    });
-  }, [fingertipChakras, fingerGap, lineDensity, lalaatRekha, selectedSigns, selectedFormations]);
+    return [
+      ...analyzeVedicSamudrikaAndKaraLakkhana({
+        fingertipChakras,
+        fingerGap,
+        lineDensity,
+        lalaatRekha,
+        signs: selectedSigns,
+        formations: selectedFormations,
+      }),
+      ...analyzeGhanshyamDasSamudrika({
+        answers,
+        sixFingers,
+        prakriti: samudrikaPrakriti,
+        voiceGait,
+        padatala,
+        signs: selectedSigns,
+      }),
+    ];
+  }, [fingertipChakras, fingerGap, lineDensity, lalaatRekha, selectedSigns, selectedFormations, answers, sixFingers, samudrikaPrakriti, voiceGait, padatala]);
 
   const handleUpdate = <K extends keyof PalmistryAnswers>(key: K, val: PalmistryAnswers[K]) => {
     setHasWizardInput(true);
@@ -703,6 +722,10 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     setFingerGap('moderate_gap');
     setLineDensity('balanced_clear');
     setLalaatRekha('not_checked');
+    setSixFingers('standard_five');
+    setSamudrikaPrakriti('auto_from_palm');
+    setVoiceGait('not_checked');
+    setPadatala('not_checked');
     setHeadLineOrigin('joined_life');
     setChildrenLines('two');
     setSelectedFormations([]);
@@ -1538,6 +1561,69 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                       <option value="two_clear">{isHi ? '२ स्पष्ट रेखाएँ' : '2 Clear Lines'}</option>
                       <option value="three_clear">{isHi ? '३ रेखाएँ (त्रि-रेखा)' : '3 Lines (Tri-Rekha)'}</option>
                       <option value="four_plus">{isHi ? '४ या अधिक रेखाएँ' : '4+ Fine Lines'}</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mt-2.5">
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>
+                      {isHi ? 'अंगुली संख्या (षडंगुली)' : 'Finger Count (Shashthanguli)'}
+                    </label>
+                    <select
+                      value={sixFingers}
+                      onChange={(e) => setSixFingers(e.target.value as SixFingerType)}
+                      style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #fcd34d', background: '#fff', fontSize: '11.5px' }}
+                    >
+                      <option value="standard_five">{isHi ? '५ उँगलियाँ (सामान्य)' : '5 Fingers (Standard)'}</option>
+                      <option value="six_fingers_shashthanguli">{isHi ? '६ उँगलियाँ (षडंगुली योग)' : '6 Fingers (Shashthanguli)'}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>
+                      {isHi ? 'त्रिगुण / पञ्चमहाभूत प्रकृति' : 'Triguna / Mahabhuta Prakriti'}
+                    </label>
+                    <select
+                      value={samudrikaPrakriti}
+                      onChange={(e) => setSamudrikaPrakriti(e.target.value as SamudrikaPrakritiType)}
+                      style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #fcd34d', background: '#fff', fontSize: '11.5px' }}
+                    >
+                      <option value="auto_from_palm">{isHi ? 'हथेली से स्वचालित' : 'Auto from Palm'}</option>
+                      <option value="sattva_pradhan">{isHi ? 'सत्त्व-प्रधान' : 'Sattva-Pradhana'}</option>
+                      <option value="rajas_pradhan">{isHi ? 'राजस-प्रधान' : 'Rajas-Pradhana'}</option>
+                      <option value="tamas_pradhan">{isHi ? 'तमस-प्रधान (दृढ़ सहनशील)' : 'Tamas-Pradhana'}</option>
+                      <option value="prithvi_jala">{isHi ? 'पृथ्वी–जल प्रकृति' : 'Prithvi–Jala'}</option>
+                      <option value="agni_vayu_akasha">{isHi ? 'अग्नि–वायु–आकाश प्रकृति' : 'Agni–Vayu–Akasha'}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>
+                      {isHi ? 'स्वर एवं चाल (सप्तसार)' : 'Voice & Gait (Anga-Samudrika)'}
+                    </label>
+                    <select
+                      value={voiceGait}
+                      onChange={(e) => setVoiceGait(e.target.value as VoiceGaitType)}
+                      style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #fcd34d', background: '#fff', fontSize: '11.5px' }}
+                    >
+                      <option value="not_checked">{isHi ? 'चयनित नहीं' : 'Not Checked'}</option>
+                      <option value="gambhir_hans">{isHi ? 'गंभीर स्वर व हंस/गज चाल' : 'Gambhir Voice & Hans/Gaja Gait'}</option>
+                      <option value="tejasvi_simha">{isHi ? 'तेजस्वी स्वर व सिंह चाल' : 'Commanding Voice & Simha Gait'}</option>
+                      <option value="madhur_mayur">{isHi ? 'मधुर स्वर व मयूर चाल' : 'Melodious Voice & Mayur Gait'}</option>
+                      <option value="chanchal_laghu">{isHi ? 'त्वरित वाणी व चंचल चाल' : 'Fast Speech & Hurried Gait'}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>
+                      {isHi ? 'पादतल चिह्न (पैर के तलवे)' : 'Foot-Sole (Padatala Signs)'}
+                    </label>
+                    <select
+                      value={padatala}
+                      onChange={(e) => setPadatala(e.target.value as PadatalaSignType)}
+                      style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #fcd34d', background: '#fff', fontSize: '11.5px' }}
+                    >
+                      <option value="not_checked">{isHi ? 'चयनित नहीं' : 'Not Checked'}</option>
+                      <option value="padma_chakra_dhwaja">{isHi ? 'पद्म / चक्र / ध्वजा' : 'Padma / Chakra / Dhwaja'}</option>
+                      <option value="matsya_ankush">{isHi ? 'मत्स्य / अंकुश' : 'Matsya / Ankush'}</option>
+                      <option value="plain_balanced">{isHi ? 'कोमल व सम तलवा' : 'Soft, Even & Warm Sole'}</option>
                     </select>
                   </div>
                 </div>
