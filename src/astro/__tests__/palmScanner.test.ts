@@ -15,6 +15,7 @@ import {
   analyzeMountSignMatrix,
   analyzeVedicSamudrikaAndKaraLakkhana,
 } from '../palmistryClassicalRules';
+import { scanPalmImageOffline } from '../palmScannerCv';
 import type { ChartData } from '../types';
 
 describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
@@ -241,5 +242,91 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
     expect(checkers.find((c) => c.id === 'retrograde_saturn_effect')?.verdictEn).toContain('Retrograde Saturn');
     expect(checkers.find((c) => c.id === 'children_success_sync')?.tone).toBe('auspicious');
     expect(checkers.find((c) => c.id === 'resilience_anti_superstition')).toBeDefined();
+  });
+
+  it('rejects plain white paper and aligns Left Hand thumb left vs Right Hand thumb right', () => {
+    const w = 280;
+    const h = 280;
+    const makeCanvas = (fillPixel: (x: number, y: number) => [number, number, number, number]) => {
+      const data = new Uint8ClampedArray(w * h * 4);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const [r, g, b, a] = fillPixel(x, y);
+          const p = (y * w + x) * 4;
+          data[p] = r;
+          data[p + 1] = g;
+          data[p + 2] = b;
+          data[p + 3] = a;
+        }
+      }
+      const fakeCtx = {
+        fillStyle: '',
+        strokeStyle: '',
+        lineWidth: 1,
+        lineCap: 'round',
+        lineJoin: 'round',
+        fillRect: () => {},
+        save: () => {},
+        restore: () => {},
+        translate: () => {},
+        rotate: () => {},
+        scale: () => {},
+        drawImage: () => {},
+        beginPath: () => {},
+        arc: () => {},
+        fill: () => {},
+        stroke: () => {},
+        moveTo: () => {},
+        lineTo: () => {},
+        setLineDash: () => {},
+        getImageData: () => ({ data, width: w, height: h }),
+      };
+      return {
+        width: w,
+        height: h,
+        getContext: () => fakeCtx,
+        toDataURL: () => 'data:image/png;base64,test',
+      } as unknown as HTMLCanvasElement;
+    };
+
+    const origDoc = (globalThis as { document?: unknown }).document;
+    const origVideo = (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement;
+    if (!origVideo) {
+      (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement = class {};
+    }
+    const whiteCanvas = makeCanvas(() => [245, 245, 245, 255]);
+    (globalThis as { document?: unknown }).document = { createElement: () => whiteCanvas };
+    try {
+      const plainPaperRes = scanPalmImageOffline(whiteCanvas, 'right');
+      expect(plainPaperRes.quality.isUsable).toBe(false);
+      expect(plainPaperRes.lines).toHaveLength(0);
+      expect(plainPaperRes.mounts).toHaveLength(0);
+    } finally {
+      (globalThis as { document?: unknown }).document = origDoc;
+    }
+
+    const palmCanvas = makeCanvas((x, y) => {
+      const nx = x / w;
+      const ny = y / h;
+      const inPalm = nx >= 0.2 && nx <= 0.8 && ny >= 0.15 && ny <= 0.9;
+      if (!inPalm) return [240, 240, 240, 255];
+      const onHeart = Math.abs(ny - 0.36) < 0.015;
+      const onHead = Math.abs(ny - (0.45 + (nx - 0.3) * 0.3)) < 0.015;
+      const onLife = Math.abs(nx - 0.38) < 0.015 && ny > 0.45;
+      if (onHeart || onHead || onLife) return [95, 65, 55, 255];
+      return [210, 165, 138, 255];
+    });
+    (globalThis as { document?: unknown }).document = { createElement: () => palmCanvas };
+    try {
+      const leftRes = scanPalmImageOffline(palmCanvas, 'left');
+      const rightRes = scanPalmImageOffline(palmCanvas, 'right');
+      expect(leftRes.quality.isUsable).toBe(true);
+      expect(rightRes.quality.isUsable).toBe(true);
+      expect(leftRes.mounts.find((m) => m.id === 'venus')!.x).toBeLessThan(0.5);
+      expect(rightRes.mounts.find((m) => m.id === 'venus')!.x).toBeGreaterThan(0.5);
+    } finally {
+      (globalThis as { document?: unknown }).document = origDoc;
+      (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement = origVideo;
+    }
   });
 });

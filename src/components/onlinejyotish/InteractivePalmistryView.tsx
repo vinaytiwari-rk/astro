@@ -477,7 +477,17 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const storeHandScan = (res: PalmCvScanResult) => {
+  const storeHandScan = (res: PalmCvScanResult): boolean => {
+    if (!res.quality.isUsable) {
+      setScanResult(null);
+      setScanError(
+        isHi
+          ? (res.quality.warningHi ?? 'हथेली स्पष्ट नहीं मिली। कृपया खुली हथेली गाइड के अंदर रखकर दोबारा स्कैन करें।')
+          : (res.quality.warningEn ?? 'No clear open palm detected. Align your palm inside the guide in bright light and retry.'),
+      );
+      return false;
+    }
+    setScanError(null);
     setScanResult(res);
     setAnswers(res.answers);
     setHandColor(res.autoDetected.handColor);
@@ -492,6 +502,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     setSelectedSigns(res.autoDetected.signs);
     if (res.activeHand === 'right') setRightScan(res);
     else setLeftScan(res);
+    return true;
   };
 
   const stopCamera = () => {
@@ -539,8 +550,9 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     try {
       setUploadedImg(null);
       const res = scanPalmImageOffline(videoRef.current, answers.activeHand);
-      storeHandScan(res);
-      stopCamera();
+      if (storeHandScan(res)) {
+        stopCamera();
+      }
     } catch {
       setScanError(isHi ? 'कैमरा फ्रेम स्कैन करने में त्रुटि हुई।' : 'Could not analyze camera frame.');
     }
@@ -1073,7 +1085,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                     stroke="#fbbf24"
                     strokeWidth="2"
                     strokeDasharray="4 3"
-                    transform={answers.activeHand === 'left' ? 'translate(120, 0) scale(-1, 1)' : undefined}
+                    transform={answers.activeHand === 'right' ? 'translate(120, 0) scale(-1, 1)' : undefined}
                   />
                 </svg>
               </div>
@@ -1104,6 +1116,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                         />
                       ))}
                       {scanResult.lines.map((ln) => {
+                        if (ln.strength === 'Not Clearly Visible' || ln.points.length < 2) return null;
                         const isHiLine = highlightedLineId === ln.id;
                         const dimmed = highlightedLineId !== null && !isHiLine;
                         const d = ln.points.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(3)} ${pt.y.toFixed(3)}`).join(' ');

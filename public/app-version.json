@@ -1,14 +1,13 @@
 {
-  "version": "2.24.21",
-  "buildCode": 83,
+  "version": "2.24.22",
+  "buildCode": 84,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-22",
-  "title": "AV Astro Vibe v2.24.21",
+  "title": "AV Astro Vibe v2.24.22",
   "notes": [
-    "Added Cheiro's Language of the Hand & Hast-Rekhayan (Mount x Sign Matrix, Via Lasciva, Anubhav-Siddha Yogas, Travel & Health Cautions)",
-    "Added Pure Vedic Samudrika Shastra, Kara-Lakkhana & Ghanshyam Das rules (Fingertip Chakras, Finger Gaps, Line Density, Lalaat-Rekha, Shashthanguli, Yavamala, Triguna Prakriti, Voice/Gait & Padatala)",
-    "Added M & X Palm Signs + 13-Card Live Kundali + Palm Life Checkers (Govt Job, Wealth/Debt, Marriage/Manglik, Property Timing, Vakri Shani, Mangal, Rahu-Ketu, Color & Home Prosperity)"
+    "Fixed Left vs Right Hand thumb alignment in both Live Camera overlay and CV line/mount mapping (Left Hand thumb on left, Right Hand thumb on right)",
+    "Strictly rejects plain paper, blank walls, or dark/no-crease photos — never draws fake colored lines or predictions without a real open palm"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.21/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.21"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.22/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.22"
 }

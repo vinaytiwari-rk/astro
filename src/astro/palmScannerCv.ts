@@ -98,11 +98,13 @@ function clamp(v: number, lo: number, hi: number): number {
 }
 
 function isSkinPixel(r: number, g: number, b: number): boolean {
-  // Classic YCbCr skin-tone rules (Kovac / Chai-Ngan) — pure math, works across skin tones
+  // Classic YCbCr skin-tone rules + chroma check so white/gray/plain paper never matches as skin
+  const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+  if (chroma < 18) return false;
   const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
   const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
   const y = 0.299 * r + 0.587 * g + 0.114 * b;
-  return y > 40 && cb >= 74 && cb <= 132 && cr >= 130 && cr <= 178 && r > b;
+  return y > 45 && cb >= 74 && cb <= 130 && cr >= 132 && cr <= 178 && r > b + 12;
 }
 
 /**
@@ -161,7 +163,7 @@ function traceZoneCurve(
   searchRadiusNorm: number,
   isRightHand: boolean,
 ): { points: PalmPoint[]; meanEnergy: number; continuity: number } {
-  const mirrorX = (nx: number) => (isRightHand ? nx : 1 - nx);
+  const mirrorX = (nx: number) => (isRightHand ? 1 - nx : nx);
   const traced: PalmPoint[] = [];
   let totalEnergy = 0;
   let strongHits = 0;
@@ -235,7 +237,7 @@ function measureMountProminence(
   ny: number,
   isRightHand: boolean,
 ): number {
-  const cx = clamp(Math.round((isRightHand ? nx : 1 - nx) * w), 8, w - 9);
+  const cx = clamp(Math.round((isRightHand ? 1 - nx : nx) * w), 8, w - 9);
   const cy = clamp(Math.round(ny * h), 8, h - 9);
   let lumSum = 0;
   let creaseSum = 0;
@@ -360,32 +362,61 @@ export function scanPalmImageOffline(
   let warningEn: string | undefined;
   let warningHi: string | undefined;
   if (skinCoveragePct < 18) {
-    warningEn = 'Palm skin area is low. Align your open palm inside the guide frame in bright, even light.';
-    warningHi = 'हथेली ठीक से फ्रेम में नहीं आई है। कृपया अच्छी रोशनी में खुली हथेली गाइड के अंदर रखें।';
-  } else if (meanLum < 55) {
+    warningEn = 'No open palm detected (plain paper or background). Place your open palm inside the hand guide in bright light.';
+    warningHi = 'हथेली नहीं मिली (सादा कागज़ या खाली बैकग्राउंड)। कृपया अच्छी रोशनी में अपनी खुली हथेली गाइड के अंदर रखें।';
+  } else if (meanLum < 45) {
     warningEn = 'Photo is too dark for clear crease detection. Use brighter lighting.';
     warningHi = 'फोटो में रोशनी कम है जिससे बारीक रेखाएँ स्पष्ट नहीं दिख रहीं।';
-  } else if (contrast < 22) {
-    warningEn = 'Low contrast / slight blur detected. Hold steady and retry or fine-tune below.';
-    warningHi = 'फोटो में कंट्रास्ट कम है। बेहतर परिणाम के लिए नीचे दिए विकल्पों से रेखा की पुष्टि करें।';
+  } else if (contrast < 14) {
+    warningEn = 'Surface has too little contrast/detail (plain or blurry). Hold steady in clear light.';
+    warningHi = 'सतह में पर्याप्त रेखाएँ/कंट्रास्ट नहीं मिला। कृपया स्पष्ट रोशनी में हथेली की फोटो लें।';
   }
 
-  const quality: PalmScanQuality = {
-    brightness: Math.round(meanLum),
-    contrast,
-    skinCoveragePct,
-    isUsable: skinCoveragePct >= 15 && meanLum >= 40,
-    warningEn,
-    warningHi,
-  };
-
-  // Fallback skin mask to central palm region if background interfered
-  if (skinCount < totalPx * 0.15) {
-    for (let y = Math.round(h * 0.15); y < Math.round(h * 0.9); y++) {
-      for (let x = Math.round(w * 0.18); x < Math.round(w * 0.82); x++) {
-        skin[y * w + x] = 1;
-      }
-    }
+  // Never fake skin mask when no palm is present; return empty lines immediately
+  if (skinCoveragePct < 18 || meanLum < 45 || contrast < 14) {
+    const emptyQuality: PalmScanQuality = {
+      brightness: Math.round(meanLum),
+      contrast,
+      skinCoveragePct,
+      isUsable: false,
+      warningEn,
+      warningHi,
+    };
+    return {
+      activeHand,
+      answers: {
+        activeHand,
+        handType: 'earth',
+        lifeLine: 'deep_long',
+        heartLine: 'between_jupiter_saturn',
+        headLine: 'sloping_moon',
+        fateLine: 'from_wrist_to_saturn',
+        sunLine: 'subtle_absent',
+        mountVenusJupiter: 'flat_moderate',
+        marriageLine: 'single_deep',
+      },
+      autoDetected: {
+        cheiroHandType: 'square',
+        palmConsistency: 'elastic_firm',
+        thumbType: 'firm_balanced',
+        fingerRatio: 'balanced',
+        handColor,
+        fingerKnots: 'smooth',
+        headLineOrigin: 'joined_life',
+        childrenLines: 'none',
+        minorFormations: [],
+        signs: [],
+      },
+      lines: [],
+      mounts: [],
+      quality: emptyQuality,
+      palmAspectRatio: 1,
+      handColor,
+      moneyTriangleDetected: false,
+      manibandhaCount: 0,
+      cleanDataUrl,
+      annotatedDataUrl: cleanDataUrl,
+    };
   }
 
   const skinWidth = Math.max(40, maxSkinX - minSkinX);
@@ -509,7 +540,7 @@ export function scanPalmImageOffline(
       labelHi: m.labelHi,
       planetEn: m.planetEn,
       planetHi: m.planetHi,
-      x: isRightHand ? m.nx : 1 - m.nx,
+      x: isRightHand ? 1 - m.nx : m.nx,
       y: m.ny,
       score,
       status,
@@ -600,8 +631,8 @@ export function scanPalmImageOffline(
   // --- Full Automatic Feature Extraction from Palm Geometry & Creases ---
   // 1. Finger Ratio: compare topmost skin pixel Y in Index column vs Ring column
   const measureColumnTopY = (normXStart: number, normXEnd: number): number => {
-    const xA = Math.round((isRightHand ? normXStart : 1 - normXEnd) * w);
-    const xB = Math.round((isRightHand ? normXEnd : 1 - normXStart) * w);
+    const xA = Math.round((isRightHand ? 1 - normXEnd : normXStart) * w);
+    const xB = Math.round((isRightHand ? 1 - normXStart : normXEnd) * w);
     let minY = h;
     for (let y = 2; y < Math.round(h * 0.45); y++) {
       for (let x = clamp(xA, 1, w - 2); x <= clamp(xB, 1, w - 2); x++) {
@@ -620,8 +651,8 @@ export function scanPalmImageOffline(
   // 2. Thumb Geometry: width & spread in thumb zone
   let thumbSkinPx = 0;
   let thumbZonePx = 0;
-  const txA = Math.round((isRightHand ? 0.06 : 0.72) * w);
-  const txB = Math.round((isRightHand ? 0.28 : 0.94) * w);
+  const txA = Math.round((isRightHand ? 0.72 : 0.06) * w);
+  const txB = Math.round((isRightHand ? 0.94 : 0.28) * w);
   for (let y = Math.round(h * 0.40); y < Math.round(h * 0.72); y++) {
     for (let x = txA; x <= txB; x++) {
       thumbZonePx++;
@@ -733,7 +764,7 @@ export function scanPalmImageOffline(
   else if (quadMidGap <= 0.085) minorFormations.push('narrow_quadrangle');
 
   // Mystic Cross energy in Quadrangle center
-  const mysticX = Math.round((isRightHand ? 0.52 : 0.48) * w);
+  const mysticX = Math.round((isRightHand ? 0.48 : 0.52) * w);
   const mysticY = Math.round(0.43 * h);
   if (skin[mysticY * w + mysticX] && crease[mysticY * w + mysticX] >= 9.0) {
     minorFormations.push('mystic_cross');
@@ -759,6 +790,66 @@ export function scanPalmImageOffline(
     minorFormations,
     signs,
   };
+
+  const visibleMajorLines = [lifeTrace, headTrace, heartTrace, fateTrace].filter(
+    (tr) => tr.continuity >= 0.22 && tr.meanEnergy >= 3.2,
+  ).length;
+  const quality: PalmScanQuality = {
+    brightness: Math.round(meanLum),
+    contrast,
+    skinCoveragePct,
+    isUsable: visibleMajorLines >= 2,
+    warningEn:
+      visibleMajorLines < 2
+        ? 'No clear palm lines detected (smooth/blank surface or blur). Place your open palm clearly in bright light.'
+        : contrast < 22
+          ? 'Low contrast / slight blur detected. Hold steady and retry for sharper lines.'
+          : undefined,
+    warningHi:
+      visibleMajorLines < 2
+        ? 'स्पष्ट हस्तरेखाएँ नहीं मिलीं (सादा पृष्ठ या धुंधली फोटो)। कृपया तेज रोशनी में हथेली की स्पष्ट फोटो लें।'
+        : contrast < 22
+          ? 'फोटो में कंट्रास्ट कम है। बेहतर परिणाम के लिए स्पष्ट रोशनी में दोबारा प्रयास करें।'
+          : undefined,
+  };
+
+  if (!quality.isUsable) {
+    return {
+      activeHand,
+      answers: {
+        activeHand,
+        handType,
+        lifeLine: 'deep_long',
+        heartLine: 'between_jupiter_saturn',
+        headLine: 'sloping_moon',
+        fateLine: 'from_wrist_to_saturn',
+        sunLine: 'subtle_absent',
+        mountVenusJupiter: 'flat_moderate',
+        marriageLine: 'single_deep',
+      },
+      autoDetected: {
+        cheiroHandType: 'square',
+        palmConsistency: 'elastic_firm',
+        thumbType: 'firm_balanced',
+        fingerRatio: 'balanced',
+        handColor,
+        fingerKnots: 'smooth',
+        headLineOrigin: 'joined_life',
+        childrenLines: 'none',
+        minorFormations: [],
+        signs: [],
+      },
+      lines: [],
+      mounts: [],
+      quality,
+      palmAspectRatio,
+      handColor,
+      moneyTriangleDetected: false,
+      manibandhaCount: 0,
+      cleanDataUrl,
+      annotatedDataUrl: cleanDataUrl,
+    };
+  }
 
   // Draw annotated overlay onto canvas for immediate visual verification
   ctx.lineCap = 'round';
