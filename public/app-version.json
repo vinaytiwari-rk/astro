@@ -1,14 +1,14 @@
 {
-  "version": "2.24.17",
-  "buildCode": 79,
+  "version": "2.24.18",
+  "buildCode": 80,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-22",
-  "title": "AV Astro Vibe v2.24.17",
+  "title": "AV Astro Vibe v2.24.18",
   "notes": [
-    "Integrate William G. Benham (The Laws of Scientific Hand Reading) + Vedic Samudrika 12-Domain Life Analysis covering every aspect of life",
-    "Add real CV Palm Color detection (Pink/White/Red/Yellow), Finger Knots, Head Line Origin, Children Lines & Benham Age Timeline (4-70+ yrs)",
-    "Stop CV scanner from faking undetected lines: honestly marks faint/missing lines as Not Clearly Visible"
+    "Fully Automatic Palm Photo Feature Extraction: auto-detects Hand Type, Thumb Shape, Finger Ratio, Palm Consistency, Knots, Head Origin, Children Lines, Minor Formations & Samudrika Signs directly from the photo",
+    "Fix hardcoded age 24: Prime Destiny Rise Age now computes dynamically from Fate Line, Sun Line, Head Origin, Mounts & Thumb Willpower",
+    "Streamlined Auto-First Scanner UI with optional collapsed Advanced Fine-Tuning & deeper 12-Domain Western + Vedic predictions"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.17/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.17"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.18/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.18"
 }

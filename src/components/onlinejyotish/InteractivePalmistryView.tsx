@@ -447,7 +447,16 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   const storeHandScan = (res: PalmCvScanResult) => {
     setScanResult(res);
     setAnswers(res.answers);
-    setHandColor(res.handColor);
+    setHandColor(res.autoDetected.handColor);
+    setCheiroHandType(res.autoDetected.cheiroHandType);
+    setPalmConsistency(res.autoDetected.palmConsistency);
+    setThumbType(res.autoDetected.thumbType);
+    setFingerRatio(res.autoDetected.fingerRatio);
+    setFingerKnots(res.autoDetected.fingerKnots);
+    setHeadLineOrigin(res.autoDetected.headLineOrigin);
+    setChildrenLines(res.autoDetected.childrenLines);
+    setSelectedFormations(res.autoDetected.minorFormations);
+    setSelectedSigns(res.autoDetected.signs);
     if (res.activeHand === 'right') setRightScan(res);
     else setLeftScan(res);
   };
@@ -1120,8 +1129,51 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
               </div>
             )}
 
-            {/* Thumb, Fingers & Classical Samudrika Special Signs */}
-            <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px dashed #fcd34d' }}>
+            {/* Auto-Detected Summary + Optional Collapsed Manual Fine-Tuning */}
+            {scanResult && (
+              <div style={{ marginTop: '14px', padding: '12px', borderRadius: '8px', background: '#fffbeb', border: '1px solid #fcd34d', fontSize: '12px', color: '#78350f' }}>
+                <div style={{ fontWeight: 800, marginBottom: '6px' }}>
+                  {isHi
+                    ? '✓ फोटो से स्वचालित पहचाने गए हस्त-लक्षण (Auto-Detected):'
+                    : '✓ Auto-Detected From Your Palm Photo:'}
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '11px' }}>
+                  <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
+                    {isHi ? `हस्त प्रकार: ${scanResult.autoDetected.cheiroHandType}` : `Hand: ${scanResult.autoDetected.cheiroHandType}`}
+                  </span>
+                  <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
+                    {isHi ? `अंगूठा: ${scanResult.autoDetected.thumbType}` : `Thumb: ${scanResult.autoDetected.thumbType}`}
+                  </span>
+                  <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
+                    {isHi ? `उँगलियाँ: ${scanResult.autoDetected.fingerRatio}` : `Fingers: ${scanResult.autoDetected.fingerRatio}`}
+                  </span>
+                  <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
+                    {isHi ? `हथेली रंग: ${scanResult.autoDetected.handColor}` : `Color: ${scanResult.autoDetected.handColor}`}
+                  </span>
+                  <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
+                    {isHi ? `गाँठें: ${scanResult.autoDetected.fingerKnots}` : `Knots: ${scanResult.autoDetected.fingerKnots}`}
+                  </span>
+                  <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
+                    {isHi ? `मस्तिष्क उद्गम: ${scanResult.autoDetected.headLineOrigin}` : `Head Origin: ${scanResult.autoDetected.headLineOrigin}`}
+                  </span>
+                  <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
+                    {isHi ? `गौण रेखाएँ: ${scanResult.autoDetected.minorFormations.length}` : `Minor Formations: ${scanResult.autoDetected.minorFormations.length}`}
+                  </span>
+                  <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
+                    {isHi ? `विशेष चिह्न: ${scanResult.autoDetected.signs.length}` : `Signs: ${scanResult.autoDetected.signs.length}`}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Optional Advanced Manual Override & Back-of-Hand Nails Check */}
+            <details style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed #fcd34d' }}>
+              <summary style={{ cursor: 'pointer', fontSize: '12.5px', fontWeight: 800, color: '#78350f', marginBottom: '10px' }}>
+                {isHi
+                  ? 'वैकल्पिक: सूक्ष्म हस्त-सुधार एवं नाखून जाँच (Advanced Manual Adjustment)'
+                  : 'Optional: Manual Fine-Tuning & Back-of-Hand Nails Check (Advanced)'}
+              </summary>
+              <div style={{ marginTop: '10px' }}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '6px' }}>
@@ -1314,7 +1366,8 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                   );
                 })}
               </div>
-            </div>
+              </div>
+            </details>
           </section>
         </div>
       )}

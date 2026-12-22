@@ -53,6 +53,7 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
     expect(report.lifeDomains.find((d) => d.id === 'intellect')?.predictionEn).toContain('Both Knots');
     expect(report.lifeDomains.find((d) => d.id === 'wealth')?.predictionEn).toContain('Money Triangle');
     expect(report.classicalRemediesEn).toContain('Prana & Gyan Mudra');
+    expect(report.primeDestinyRiseAge).not.toBe(24);
   });
 
   it('computes Kundali-Palmistry mount sync, dual-hand comparison, and minor lines summary', () => {

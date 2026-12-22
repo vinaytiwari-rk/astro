@@ -6,7 +6,19 @@
  * zero external APIs, zero internet required.
  */
 
-import type { PalmistryAnswers } from './palmistryEngine';
+import type {
+  CheiroHandType,
+  ChildrenLinesType,
+  FingerKnotsType,
+  FingerRatioType,
+  HandColorType,
+  HeadLineOriginType,
+  MinorFormationId,
+  PalmConsistencyType,
+  PalmistryAnswers,
+  SamudrikaSignId,
+  ThumbType,
+} from './palmistryEngine';
 
 export interface PalmPoint {
   x: number; // normalized 0..1 within cropped/aligned palm frame
@@ -51,9 +63,23 @@ export interface PalmScanQuality {
   warningHi?: string;
 }
 
+export interface PalmCvAutoDetected {
+  cheiroHandType: Exclude<CheiroHandType, 'auto'>;
+  palmConsistency: PalmConsistencyType;
+  thumbType: ThumbType;
+  fingerRatio: FingerRatioType;
+  handColor: HandColorType;
+  fingerKnots: FingerKnotsType;
+  headLineOrigin: HeadLineOriginType;
+  childrenLines: ChildrenLinesType;
+  minorFormations: MinorFormationId[];
+  signs: SamudrikaSignId[];
+}
+
 export interface PalmCvScanResult {
   activeHand: 'right' | 'left';
   answers: PalmistryAnswers;
+  autoDetected: PalmCvAutoDetected;
   lines: DetectedPalmLine[];
   mounts: DetectedMountMetric[];
   quality: PalmScanQuality;
@@ -426,10 +452,24 @@ export function scanPalmImageOffline(
     heartEndX < 0.45 ? 'between_jupiter_saturn' :
     heartTrace.meanEnergy > 11 ? 'trident' : 'under_saturn';
 
+  // Improved Fate Line classification: distinguish wrist, Moon, Life-branch, after-35, and faint/broken
+  const fateBaseX = isRightHand ? fateTrace.points[0].x : 1 - fateTrace.points[0].x;
+  const fateLowerEnergy = fateTrace.points.slice(0, 6).reduce((acc, pt) => {
+    const px = clamp(Math.round(pt.x * w), 1, w - 2);
+    const py = clamp(Math.round(pt.y * h), 1, h - 2);
+    return acc + crease[py * w + px];
+  }, 0) / 6;
+  const fateUpperEnergy = fateTrace.points.slice(10).reduce((acc, pt) => {
+    const px = clamp(Math.round(pt.x * w), 1, w - 2);
+    const py = clamp(Math.round(pt.y * h), 1, h - 2);
+    return acc + crease[py * w + px];
+  }, 0) / Math.max(1, fateTrace.points.length - 10);
+
   const fateLine: PalmistryAnswers['fateLine'] =
-    fateTrace.continuity < 0.3 ? 'broken_faint' :
-    fateTrace.points[0].y < 0.72 ? 'starts_after_35' :
-    fateTrace.meanEnergy > 8.5 ? 'from_wrist_to_saturn' : 'from_moon';
+    fateTrace.continuity < 0.28 ? 'broken_faint' :
+    fateLowerEnergy < 3.5 && fateUpperEnergy >= 4.5 ? 'starts_after_35' :
+    fateBaseX > 0.55 ? 'from_moon' :
+    fateBaseX < 0.47 ? 'from_lifeline' : 'from_wrist_to_saturn';
 
   const sunLine: PalmistryAnswers['sunLine'] =
     sunTrace.continuity >= 0.55 && sunTrace.meanEnergy >= 7.5 ? 'prominent_deep' :
@@ -557,6 +597,169 @@ export function scanPalmImageOffline(
 
   const manibandhaCount = wristTrace.meanEnergy >= 11 ? 3 : wristTrace.meanEnergy >= 6.5 ? 2 : 1;
 
+  // --- Full Automatic Feature Extraction from Palm Geometry & Creases ---
+  // 1. Finger Ratio: compare topmost skin pixel Y in Index column vs Ring column
+  const measureColumnTopY = (normXStart: number, normXEnd: number): number => {
+    const xA = Math.round((isRightHand ? normXStart : 1 - normXEnd) * w);
+    const xB = Math.round((isRightHand ? normXEnd : 1 - normXStart) * w);
+    let minY = h;
+    for (let y = 2; y < Math.round(h * 0.45); y++) {
+      for (let x = clamp(xA, 1, w - 2); x <= clamp(xB, 1, w - 2); x++) {
+        if (skin[y * w + x]) {
+          if (y < minY) minY = y;
+        }
+      }
+    }
+    return minY;
+  };
+  const indexTopY = measureColumnTopY(0.28, 0.40);
+  const ringTopY = measureColumnTopY(0.57, 0.69);
+  const fingerRatio: FingerRatioType =
+    indexTopY < ringTopY - 4 ? 'index_longer' : ringTopY < indexTopY - 4 ? 'ring_longer' : 'balanced';
+
+  // 2. Thumb Geometry: width & spread in thumb zone
+  let thumbSkinPx = 0;
+  let thumbZonePx = 0;
+  const txA = Math.round((isRightHand ? 0.06 : 0.72) * w);
+  const txB = Math.round((isRightHand ? 0.28 : 0.94) * w);
+  for (let y = Math.round(h * 0.40); y < Math.round(h * 0.72); y++) {
+    for (let x = txA; x <= txB; x++) {
+      thumbZonePx++;
+      if (skin[y * w + x]) thumbSkinPx++;
+    }
+  }
+  const thumbFill = thumbZonePx > 0 ? thumbSkinPx / thumbZonePx : 0.35;
+  const thumbType: ThumbType =
+    thumbFill > 0.58 ? 'paddle_will' :
+    thumbFill > 0.45 ? 'firm_balanced' :
+    thumbFill > 0.32 ? 'stiff_practical' :
+    thumbFill > 0.20 ? 'flexible_back' : 'short_impulsive';
+
+  // 3. Palm Consistency & Crease Density
+  let palmCreaseSum = 0;
+  let palmSkinPx = 0;
+  for (let y = Math.round(h * 0.36); y < Math.round(h * 0.76); y++) {
+    for (let x = Math.round(w * 0.30); x < Math.round(w * 0.70); x++) {
+      const idx = y * w + x;
+      if (skin[idx]) {
+        palmSkinPx++;
+        palmCreaseSum += crease[idx];
+      }
+    }
+  }
+  const avgPalmCrease = palmSkinPx > 0 ? palmCreaseSum / palmSkinPx : 3.0;
+  const palmConsistency: PalmConsistencyType =
+    avgPalmCrease >= 4.2 ? 'hard' : avgPalmCrease >= 2.2 ? 'elastic_firm' : 'soft_flabby';
+
+  // 4. Finger Knots (joint crease energy at upper & middle phalange bands)
+  const measureBandEnergy = (yA: number, yB: number): number => {
+    let sum = 0;
+    let cnt = 0;
+    for (let y = Math.round(h * yA); y < Math.round(h * yB); y++) {
+      for (let x = Math.round(w * 0.28); x < Math.round(w * 0.74); x++) {
+        if (skin[y * w + x]) {
+          sum += crease[y * w + x];
+          cnt++;
+        }
+      }
+    }
+    return cnt > 10 ? sum / cnt : 0;
+  };
+  const upperJointE = measureBandEnergy(0.13, 0.19);
+  const midJointE = measureBandEnergy(0.20, 0.26);
+  const fingerKnots: FingerKnotsType =
+    upperJointE >= 3.8 && midJointE >= 3.8 ? 'both_knots' :
+    upperJointE >= 3.8 ? 'mental_knot' :
+    midJointE >= 3.8 ? 'material_knot' : 'smooth';
+
+  // 5. 7-Type Cheiro Hand Classification
+  const cheiroHandType: Exclude<CheiroHandType, 'auto'> =
+    palmAspectRatio >= 1.40 ? 'psychic' :
+    palmAspectRatio >= 1.28 ? 'conic' :
+    fingerKnots !== 'smooth' && palmAspectRatio >= 1.15 ? 'philosophic' :
+    palmAspectRatio >= 1.16 ? 'spatulate' :
+    avgPalmCrease < 2.0 ? 'elementary' : 'square';
+
+  // 6. Head Line Origin relative to Life Line start
+  const originGap = Math.abs(headTrace.points[0].y - lifeTrace.points[0].y);
+  const headLineOrigin: HeadLineOriginType =
+    originGap > 0.055 ? 'wide_gap' : originGap > 0.025 ? 'separated_independent' : 'joined_life';
+
+  // 7. Children Lines above Marriage zone
+  const childTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.73, y: 0.28 }, { x: 0.73, y: 0.33 }],
+    0.03, isRightHand,
+  );
+  const childrenLines: ChildrenLinesType =
+    childTrace.meanEnergy >= 7.5 ? 'three_plus' :
+    childTrace.meanEnergy >= 5.0 ? 'two' :
+    childTrace.meanEnergy >= 3.2 ? 'one' : 'none';
+
+  // 8. Minor Lines, Rings & Quadrangle (CV-verified)
+  const marsLineTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.28, y: 0.48 }, { x: 0.36, y: 0.62 }, { x: 0.38, y: 0.78 }],
+    0.045, isRightHand,
+  );
+  const girdleTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.38, y: 0.29 }, { x: 0.54, y: 0.31 }, { x: 0.68, y: 0.29 }],
+    0.04, isRightHand,
+  );
+  const intuitionTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.76, y: 0.70 }, { x: 0.71, y: 0.54 }, { x: 0.74, y: 0.38 }],
+    0.045, isRightHand,
+  );
+  const solomonTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.29, y: 0.27 }, { x: 0.35, y: 0.29 }, { x: 0.40, y: 0.27 }],
+    0.035, isRightHand,
+  );
+  const saturnRingTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.44, y: 0.24 }, { x: 0.50, y: 0.26 }, { x: 0.55, y: 0.24 }],
+    0.035, isRightHand,
+  );
+  const quadMidGap = headTrace.points[1].y - heartTrace.points[1].y;
+  const minorFormations: MinorFormationId[] = [];
+  if (marsLineTrace.continuity >= 0.40 && marsLineTrace.meanEnergy >= 5.5) minorFormations.push('line_of_mars');
+  if (girdleTrace.continuity >= 0.38 && girdleTrace.meanEnergy >= 5.5) minorFormations.push('girdle_of_venus');
+  if (intuitionTrace.continuity >= 0.40 && intuitionTrace.meanEnergy >= 5.5) minorFormations.push('line_of_intuition');
+  if (solomonTrace.continuity >= 0.44 && solomonTrace.meanEnergy >= 6.0) minorFormations.push('ring_of_solomon');
+  if (saturnRingTrace.continuity >= 0.44 && saturnRingTrace.meanEnergy >= 6.0) minorFormations.push('ring_of_saturn');
+  if (quadMidGap >= 0.145) minorFormations.push('wide_quadrangle');
+  else if (quadMidGap <= 0.085) minorFormations.push('narrow_quadrangle');
+
+  // Mystic Cross energy in Quadrangle center
+  const mysticX = Math.round((isRightHand ? 0.52 : 0.48) * w);
+  const mysticY = Math.round(0.43 * h);
+  if (skin[mysticY * w + mysticX] && crease[mysticY * w + mysticX] >= 9.0) {
+    minorFormations.push('mystic_cross');
+  }
+
+  // 9. Samudrika Signs auto-detected
+  const signs: SamudrikaSignId[] = [];
+  if (moneyTriangleDetected) signs.push('triangle');
+  const saturnMount = mounts.find((m) => m.id === 'saturn');
+  if (saturnMount && saturnMount.score >= 76 && crease[Math.round(saturnMount.y * h) * w + Math.round(saturnMount.x * w)] >= 9.5) {
+    signs.push('cross_saturn');
+  }
+
+  const autoDetected: PalmCvAutoDetected = {
+    cheiroHandType,
+    palmConsistency,
+    thumbType,
+    fingerRatio,
+    handColor,
+    fingerKnots,
+    headLineOrigin,
+    childrenLines,
+    minorFormations,
+    signs,
+  };
+
   // Draw annotated overlay onto canvas for immediate visual verification
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -596,6 +799,7 @@ export function scanPalmImageOffline(
       mountVenusJupiter,
       marriageLine,
     },
+    autoDetected,
     lines,
     mounts,
     quality,

@@ -918,8 +918,20 @@ export function computeComprehensiveSamudrikaReading(
       titleHi: '४. आजीविका, नौकरी बनाम व्यापार व पद',
       palmBasisEn: `Fate (${answers.fateLine.replace(/_/g, ' ')}) · Sun (${answers.sunLine.replace(/_/g, ' ')})`,
       palmBasisHi: `भाग्य रेखा (${answers.fateLine}) · सूर्य रेखा (${answers.sunLine})`,
-      predictionEn: `${base.careerAndDestinyEn} Best-suited fields: ${profMeta.en.join('; ')}.`,
-      predictionHi: `${base.careerAndDestinyHi} उपयुक्त क्षेत्र: ${profMeta.hi.join(', ')}।`,
+      predictionEn: `${base.careerAndDestinyEn} ${
+        cheiro === 'square' || fingerKnots === 'both_knots'
+          ? 'Structured execution suits management, law, engineering, or organized enterprise.'
+          : cheiro === 'spatulate' || headOrigin === 'wide_gap'
+            ? 'Independent entrepreneurial ventures or dynamic leadership suit you far better than routine desk work.'
+            : 'Creative, advisory, or people-facing roles amplify your natural charisma.'
+      } Best-suited fields: ${profMeta.en.join('; ')}.`,
+      predictionHi: `${base.careerAndDestinyHi} ${
+        cheiro === 'square' || fingerKnots === 'both_knots'
+          ? 'आपकी व्यवस्थित कार्यशैली प्रबंधन, विधि, प्रशासन या संगठित व्यापार में बड़ी सफलता दिलाती है।'
+          : cheiro === 'spatulate' || headOrigin === 'wide_gap'
+            ? 'बँधी-बँधाई नौकरी की अपेक्षा स्वतंत्र उद्यम, व्यवसाय या नेतृत्व वाले कार्य आपके लिए अधिक फलदायी हैं।'
+            : 'रचनात्मक, परामर्श और जनसंपर्क वाले कार्यों में आपकी प्रतिभा तेजी से चमकती है।'
+      } उपयुक्त क्षेत्र: ${profMeta.hi.join(', ')}।`,
     },
     {
       id: 'wealth',
@@ -940,8 +952,20 @@ export function computeComprehensiveSamudrikaReading(
       titleHi: '६. प्रेम, विवाह व जीवनसाथी का स्वभाव',
       palmBasisEn: `Heart (${answers.heartLine.replace(/_/g, ' ')}) · Marriage (${answers.marriageLine.replace(/_/g, ' ')}) · ${formations.includes('girdle_of_venus') ? 'Girdle of Venus' : answers.mountVenusJupiter}`,
       palmBasisHi: `हृदय रेखा (${answers.heartLine}) · विवाह रेखा (${answers.marriageLine}) · ${formations.includes('girdle_of_venus') ? 'शुक्र मेखला' : answers.mountVenusJupiter}`,
-      predictionEn: base.loveAndMaritalDestinyEn,
-      predictionHi: base.loveAndMaritalDestinyHi,
+      predictionEn: `${base.loveAndMaritalDestinyEn} ${
+        formations.includes('wide_quadrangle')
+          ? 'A broad Quadrangle grants generosity, loyalty, and forgiveness in partnership.'
+          : formations.includes('narrow_quadrangle')
+            ? 'A narrow Quadrangle indicates high personal standards and guardedness — conscious openness deepens intimacy.'
+            : 'Balanced emotional-practical rhythm sustains long-term harmony.'
+      }`,
+      predictionHi: `${base.loveAndMaritalDestinyHi} ${
+        formations.includes('wide_quadrangle')
+          ? 'हथेली का विशाल चतुष्कोण दांपत्य में उदारता, विश्वास और क्षमाशीलता प्रदान करता है।'
+          : formations.includes('narrow_quadrangle')
+            ? 'संकरा चतुष्कोण अपेक्षाकृत संकोच व सतर्कता देता है; जीवनसाथी से खुलकर संवाद संबंध को मधुर रखेगा।'
+            : 'भावना और व्यवहार का संतुलन वैवाहिक सुख को दीर्घकाल तक बनाए रखता है।'
+      }`,
     },
     {
       id: 'children',
@@ -1011,6 +1035,50 @@ export function computeComprehensiveSamudrikaReading(
     },
   ];
 
+  // Dynamic Prime Destiny Rise Age (synthesized from Fate + Sun + Head Origin + Mounts + Thumb)
+  let computedPrimeAge =
+    answers.fateLine === 'from_wrist_to_saturn' ? 25 :
+    answers.fateLine === 'from_moon' ? 28 :
+    answers.fateLine === 'from_lifeline' ? 31 :
+    answers.fateLine === 'starts_after_35' ? 36 : 33;
+
+  if (headOrigin === 'joined_life' && fingerKnots !== 'smooth') computedPrimeAge += 2;
+  else if (headOrigin === 'separated_independent' || headOrigin === 'wide_gap') computedPrimeAge -= 1;
+  if (answers.sunLine === 'prominent_deep') computedPrimeAge -= 1;
+  else if (answers.sunLine === 'subtle_absent') computedPrimeAge += 2;
+  if (answers.mountVenusJupiter === 'jupiter_dominant' || answers.mountVenusJupiter === 'both_prominent') computedPrimeAge -= 1;
+  if (thumb === 'short_impulsive' || consistency === 'soft_flabby') computedPrimeAge += 2;
+  computedPrimeAge = Math.max(22, Math.min(42, computedPrimeAge));
+
+  const dynamicTurningPoints = [
+    {
+      age: headOrigin === 'separated_independent' || headOrigin === 'wide_gap' ? 19 : 22,
+      predictionHi:
+        headOrigin === 'separated_independent' || headOrigin === 'wide_gap'
+          ? '१९–२० वर्ष: जीवन रेखा से अलग मस्तिष्क रेखा के कारण कम आयु में ही स्वतंत्र विचार, स्व-निर्णय और अलग राह चुनने का मोड़।'
+          : '२१–२२ वर्ष: मस्तिष्क व जीवन रेखा के जुड़ाव से पारिवारिक मार्गदर्शन में शिक्षा पूर्ण होकर कॅरियर की नींव पड़ती है।',
+      predictionEn:
+        headOrigin === 'separated_independent' || headOrigin === 'wide_gap'
+          ? 'Age 19–20: Independent Head Line origin triggers early self-reliance and choosing your own distinct path.'
+          : 'Age 21–22: Joined Head-Life origin brings steady education completion and family-backed career foundation.',
+    },
+    {
+      age: computedPrimeAge,
+      predictionHi: `आयु ${computedPrimeAge} वर्ष: हथेली की भाग्य रेखा, सूर्य रेखा व पर्वत बल के समन्वय से मुख्य भाग्योदय — पदोन्नति, स्वतंत्र कार्य या बड़ा आर्थिक उछाल।`,
+      predictionEn: `Age ${computedPrimeAge}: Combined Fate, Sun & Mount convergence triggers your primary career breakthrough or major financial leap.`,
+    },
+    {
+      age: answers.fateLine === 'starts_after_35' ? 36 : 35,
+      predictionHi: 'आयु ३५–३६ वर्ष (बेनहम मध्य-बिंदु व मस्तिष्क×भाग्य संगम): बौद्धिक परिपक्वता, बड़ा कार्य-परिवर्तन और अचल संपत्ति/मकान का प्रबल योग।',
+      predictionEn: 'Age 35–36 (Benham Midpoint & Head×Fate intersection): Major intellectual clarity, strategic expansion, and real-estate/asset consolidation.',
+    },
+    {
+      age: 50,
+      predictionHi: `आयु ५०–५१ वर्ष (हृदय×भाग्य संगम): सामाजिक प्रतिष्ठा की पूर्णता, संतान की उन्नति और ${manibandha} मणिबंध वलयों के अनुसार स्थिर उत्तरायण सुख।`,
+      predictionEn: `Age 50–51 (Heart×Fate intersection): Consolidation of social eminence, family maturity, and enduring stability across ${manibandha} Manibandha cycles.`,
+    },
+  ];
+
   // Matched Remedies (adding nail/formation-specific Yogic Mudra & lifestyle remedies)
   let remediesEn = base.classicalRemediesEn;
   let remediesHi = base.classicalRemediesHi;
@@ -1025,6 +1093,8 @@ export function computeComprehensiveSamudrikaReading(
 
   return {
     ...base,
+    primeDestinyRiseAge: computedPrimeAge,
+    majorTurningPoints: dynamicTurningPoints,
     samudrikaYogasIdentifiedEn: extraYogasEn,
     samudrikaYogasIdentifiedHi: extraYogasHi,
     thumbAndFingersEn: `${thumbMeta.en} ${fingerEn}`,
