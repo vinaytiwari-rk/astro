@@ -405,3 +405,162 @@ export function computeComprehensiveSamudrikaReading(
     signsSummaryHi,
   };
 }
+
+export interface KundaliPalmSyncItem {
+  planet: string;
+  planetHi: string;
+  mountScore: number;
+  shadbalaRatio: number;
+  alignmentStatus: 'Amplified (Both Strong)' | 'Earned Through Karma' | 'Latent Kundali Potential' | 'Needs Balance';
+  alignmentStatusHi: string;
+  noteEn: string;
+  noteHi: string;
+}
+
+export function computeKundaliPalmistrySync(
+  mounts: Array<{ id: string; planetEn: string; planetHi: string; score: number }>,
+  chart: { shadbala?: Array<{ planet: string; ratio: number; isStrong: boolean }> },
+): KundaliPalmSyncItem[] {
+  const planetPairs: Array<{ mountId: string; planet: string; planetHi: string }> = [
+    { mountId: 'jupiter', planet: 'Jupiter', planetHi: 'बृहस्पति' },
+    { mountId: 'saturn', planet: 'Saturn', planetHi: 'शनि' },
+    { mountId: 'sun', planet: 'Sun', planetHi: 'सूर्य' },
+    { mountId: 'mercury', planet: 'Mercury', planetHi: 'बुध' },
+    { mountId: 'mars_upper', planet: 'Mars', planetHi: 'मंगल' },
+    { mountId: 'venus', planet: 'Venus', planetHi: 'शुक्र' },
+    { mountId: 'moon', planet: 'Moon', planetHi: 'चंद्र' },
+  ];
+
+  return planetPairs.map((pair) => {
+    const mountScore = mounts.find((m) => m.id === pair.mountId)?.score ?? 58;
+    const sb = chart.shadbala?.find((s) => s.planet === pair.planet);
+    const ratio = sb ? Number(sb.ratio.toFixed(2)) : 1.0;
+    const kundaliStrong = ratio >= 1.0;
+    const palmStrong = mountScore >= 65;
+
+    let alignmentStatus: KundaliPalmSyncItem['alignmentStatus'] = 'Needs Balance';
+    let alignmentStatusHi = 'संतुलन आवश्यक';
+    let noteEn = `Both ${pair.planet} in Kundali (${ratio}x) and Palm Mount (${mountScore}/100) call for steady remedial discipline.`;
+    let noteHi = `कुंडली (${ratio}x) व हथेली पर्वत (${mountScore}/100) दोनों में ${pair.planetHi} हेतु नियमित उपाय लाभकारी।`;
+
+    if (kundaliStrong && palmStrong) {
+      alignmentStatus = 'Amplified (Both Strong)';
+      alignmentStatusHi = 'अति बली (कुंडली + हथेली दोनों श्रेष्ठ)';
+      noteEn = `${pair.planet} is strong in both Janam Kundli (${ratio}x Shadbala) and Palm Mount (${mountScore}/100) — high-confidence Yoga activation.`;
+      noteHi = `जन्म कुंडली (${ratio}x षड्बल) और हथेली पर्वत (${mountScore}/100) दोनों में ${pair.planetHi} प्रबल — पूर्ण राजयोग फल।`;
+    } else if (!kundaliStrong && palmStrong) {
+      alignmentStatus = 'Earned Through Karma';
+      alignmentStatusHi = 'पुरुषार्थ से अर्जित बल';
+      noteEn = `Palm Mount (${mountScore}/100) has grown stronger than natal ${pair.planet} (${ratio}x) — self-effort is actively upgrading your destiny.`;
+      noteHi = `हथेली पर ${pair.planetHi} पर्वत (${mountScore}/100) कुंडली (${ratio}x) से अधिक विकसित है — आपके कर्म से भाग्य सुधरा है।`;
+    } else if (kundaliStrong && !palmStrong) {
+      alignmentStatus = 'Latent Kundali Potential';
+      alignmentStatusHi = 'सुप्त कुंडली शक्ति';
+      noteEn = `Strong natal ${pair.planet} (${ratio}x) is waiting for practical action to awaken its full potential on the palm (${mountScore}/100).`;
+      noteHi = `कुंडली में ${pair.planetHi} बली (${ratio}x) है, किंतु हथेली पर उभार मध्यम (${mountScore}/100) — सक्रिय प्रयास से लाभ बढ़ेगा।`;
+    }
+
+    return {
+      planet: pair.planet,
+      planetHi: pair.planetHi,
+      mountScore,
+      shadbalaRatio: ratio,
+      alignmentStatus,
+      alignmentStatusHi,
+      noteEn,
+      noteHi,
+    };
+  });
+}
+
+export interface DualHandComparisonResult {
+  harmonyScore: number; // 0..100
+  verdictEn: string;
+  verdictHi: string;
+  highlightsEn: string[];
+  highlightsHi: string[];
+}
+
+export function computeDualHandComparison(
+  leftLines: Array<{ id: string; labelEn: string; labelHi: string; confidence: number }>,
+  rightLines: Array<{ id: string; labelEn: string; labelHi: string; confidence: number }>,
+): DualHandComparisonResult {
+  const highlightsEn: string[] = [];
+  const highlightsHi: string[] = [];
+  let diffSum = 0;
+  let compared = 0;
+
+  for (const r of rightLines) {
+    const l = leftLines.find((x) => x.id === r.id);
+    if (!l) continue;
+    compared++;
+    const delta = r.confidence - l.confidence;
+    diffSum += Math.abs(delta);
+    if (delta >= 12) {
+      highlightsEn.push(`${r.labelEn}: Stronger on Right Hand (+${delta}%) — self-made improvement over birth potential.`);
+      highlightsHi.push(`${r.labelHi}: दाएं हाथ में अधिक प्रबल (+${delta}%) — कर्म और प्रयास से उन्नति।`);
+    } else if (delta <= -12) {
+      highlightsEn.push(`${r.labelEn}: Stronger on Left Hand (${delta}%) — untapped innate talent needs conscious focus.`);
+      highlightsHi.push(`${r.labelHi}: बाएं हाथ में अधिक प्रबल (${delta}%) — जन्मजात प्रतिभा को जाग्रत करना शेष।`);
+    }
+  }
+
+  const avgDiff = compared > 0 ? diffSum / compared : 10;
+  const harmonyScore = Math.max(40, Math.min(98, Math.round(100 - avgDiff * 1.1)));
+  const rightAvg = rightLines.reduce((s, x) => s + x.confidence, 0) / Math.max(1, rightLines.length);
+  const leftAvg = leftLines.reduce((s, x) => s + x.confidence, 0) / Math.max(1, leftLines.length);
+
+  const verdictEn =
+    rightAvg >= leftAvg + 4
+      ? 'Karma Exceeds Prarabdha: Your active Right Hand lines are stronger than your Left Hand — disciplined effort is elevating your life trajectory.'
+      : leftAvg >= rightAvg + 4
+        ? 'Rich Innate Prarabdha: Your Left Hand carries deep hereditary gifts; conscious focus and routine will unlock them in your active life.'
+        : 'Balanced Destiny & Karma: Your Left (Innate) and Right (Active) palms operate in close Samudrika harmony.';
+
+  const verdictHi =
+    rightAvg >= leftAvg + 4
+      ? 'पुरुषार्थ से भाग्योदय: आपका दायां (कर्म) हाथ बाएं (प्रारब्ध) से अधिक बली है — आपके स्वयं के प्रयासों ने भाग्य को ऊँचा उठाया है।'
+      : leftAvg >= rightAvg + 4
+        ? 'समृद्ध जन्मजात प्रारब्ध: बाएं हाथ में गहरे शुभ योग हैं; निरंतर एकाग्रता से वे वर्तमान जीवन में फलित होंगे।'
+        : 'संतुलित प्रारब्ध व कर्म: आपके दोनों हाथों में उत्तम सामंजस्य है।';
+
+  return {
+    harmonyScore,
+    verdictEn,
+    verdictHi,
+    highlightsEn,
+    highlightsHi,
+  };
+}
+
+export function computeMinorLinesSummary(params: {
+  moneyTriangleDetected: boolean;
+  manibandhaCount: number;
+  healthStrength?: string;
+  travelStrength?: string;
+}) {
+  const moneyEn = params.moneyTriangleDetected
+    ? 'Dhan Trikona (Money Triangle) Detected: Strong wealth retention, asset accumulation & steady savings flow.'
+    : 'Money Triangle Open/Faint: Focus on structured savings & avoid impulsive financial leaks.';
+  const moneyHi = params.moneyTriangleDetected
+    ? 'धन त्रिकोण (Money Triangle) उपस्थित: धन संचय, अचल संपत्ति और स्थिर आर्थिक समृद्धि का प्रबल योग।'
+    : 'धन त्रिकोण अपूर्ण/हल्का: आय के साथ-साथ सुनियोजित बचत पर विशेष ध्यान दें।';
+
+  const manibandhaEn = `${params.manibandhaCount} Manibandha (Wrist Bracelet${params.manibandhaCount > 1 ? 's' : ''}): ${
+    params.manibandhaCount >= 3
+      ? 'Classical Tri-Rekha Manibandha indicating longevity, prosperity & domestic happiness.'
+      : 'Moderate vitality bracelets; balanced routine strengthens stamina.'
+  }`;
+  const manibandhaHi = `${params.manibandhaCount} मणिबंध रेखाएँ: ${
+    params.manibandhaCount >= 3
+      ? 'उत्तम त्रि-मणिबंध योग — दीर्घायु, सुख-समृद्धि व पारिवारिक उन्नति।'
+      : 'मध्यम मणिबंध — नियमित योग व दिनचर्या से बल बढ़ेगा।'
+  }`;
+
+  return {
+    moneyEn,
+    moneyHi,
+    manibandhaEn,
+    manibandhaHi,
+  };
+}

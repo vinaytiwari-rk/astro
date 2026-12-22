@@ -14,13 +14,20 @@ export interface PalmPoint {
 }
 
 export interface DetectedPalmLine {
-  id: 'life' | 'head' | 'heart' | 'fate' | 'sun' | 'marriage';
+  id: 'life' | 'head' | 'heart' | 'fate' | 'sun' | 'marriage' | 'health' | 'travel';
   labelEn: string;
   labelHi: string;
   color: string;
   confidence: number; // 0..100
   strength: 'Deep & Clear' | 'Moderate' | 'Faint / Broken';
   points: PalmPoint[];
+}
+
+export interface PalmTransformOptions {
+  zoom?: number; // 0.6..2.2
+  rotateDeg?: number; // -180..180
+  offsetX?: number; // -0.5..0.5
+  offsetY?: number; // -0.5..0.5
 }
 
 export interface DetectedMountMetric {
@@ -51,6 +58,9 @@ export interface PalmCvScanResult {
   mounts: DetectedMountMetric[];
   quality: PalmScanQuality;
   palmAspectRatio: number; // height / width of detected palm skin region
+  moneyTriangleDetected: boolean;
+  manibandhaCount: number; // 1..4 wrist bracelets
+  cleanDataUrl: string;
   annotatedDataUrl: string;
 }
 
@@ -226,6 +236,7 @@ function measureMountProminence(
 export function scanPalmImageOffline(
   source: HTMLImageElement | HTMLCanvasElement | HTMLVideoElement,
   activeHand: 'right' | 'left',
+  transform?: PalmTransformOptions,
 ): PalmCvScanResult {
   const w = ANALYSIS_SIZE;
   const h = ANALYSIS_SIZE;
@@ -237,13 +248,27 @@ export function scanPalmImageOffline(
     throw new Error('Canvas 2D context unavailable');
   }
 
-  // Center-crop square from source so aspect ratio stays uniform
+  // Center-crop square with optional user Zoom / Rotate / Pan alignment
   const srcW = source instanceof HTMLVideoElement ? source.videoWidth : source.width;
   const srcH = source instanceof HTMLVideoElement ? source.videoHeight : source.height;
   const side = Math.min(srcW || w, srcH || h);
   const sx = Math.max(0, ((srcW || w) - side) / 2);
   const sy = Math.max(0, ((srcH || h) - side) / 2);
-  ctx.drawImage(source, sx, sy, side, side, 0, 0, w, h);
+  const zoom = clamp(transform?.zoom ?? 1, 0.6, 2.2);
+  const rotateRad = ((transform?.rotateDeg ?? 0) * Math.PI) / 180;
+  const offsetX = clamp(transform?.offsetX ?? 0, -0.5, 0.5);
+  const offsetY = clamp(transform?.offsetY ?? 0, -0.5, 0.5);
+
+  ctx.save();
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, w, h);
+  ctx.translate(w / 2 + offsetX * w, h / 2 + offsetY * h);
+  ctx.rotate(rotateRad);
+  ctx.scale(zoom, zoom);
+  ctx.drawImage(source, sx, sy, side, side, -w / 2, -h / 2, w, h);
+  ctx.restore();
+
+  const cleanDataUrl = canvas.toDataURL('image/png');
 
   const imgData = ctx.getImageData(0, 0, w, h);
   const data = imgData.data;
@@ -475,6 +500,44 @@ export function scanPalmImageOffline(
     },
   ];
 
+  // Health (Mercury) Line, Travel Lines & Manibandha (Wrist Bracelets)
+  const healthTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.45, y: 0.78 }, { x: 0.59, y: 0.61 }, { x: 0.73, y: 0.37 }],
+    0.055, isRightHand,
+  );
+  const travelTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.77, y: 0.72 }, { x: 0.67, y: 0.74 }],
+    0.045, isRightHand,
+  );
+  const wristTrace = traceZoneCurve(
+    crease, skin, w, h,
+    [{ x: 0.36, y: 0.90 }, { x: 0.52, y: 0.91 }, { x: 0.66, y: 0.90 }],
+    0.04, isRightHand,
+  );
+
+  lines.push(
+    {
+      id: 'health', labelEn: 'Health (Mercury) Line', labelHi: 'स्वास्थ्य (बुध) रेखा', color: '#0891b2',
+      confidence: Math.round(clamp(healthTrace.continuity * 100, 28, 92)),
+      strength: toStrength(healthTrace.continuity), points: healthTrace.points,
+    },
+    {
+      id: 'travel', labelEn: 'Travel Lines (Moon)', labelHi: 'विदेश यात्रा रेखा', color: '#ea580c',
+      confidence: Math.round(clamp(travelTrace.continuity * 100, 28, 90)),
+      strength: toStrength(travelTrace.continuity), points: travelTrace.points,
+    },
+  );
+
+  // Money Triangle (Dhan Trikona) formed by Head + Fate + Health/Mercury intersection
+  const moneyTriangleDetected =
+    headTrace.continuity >= 0.4 &&
+    fateTrace.continuity >= 0.4 &&
+    healthTrace.continuity >= 0.35;
+
+  const manibandhaCount = wristTrace.meanEnergy >= 11 ? 3 : wristTrace.meanEnergy >= 6.5 ? 2 : 1;
+
   // Draw annotated overlay onto canvas for immediate visual verification
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -518,6 +581,9 @@ export function scanPalmImageOffline(
     mounts,
     quality,
     palmAspectRatio,
+    moneyTriangleDetected,
+    manibandhaCount,
+    cleanDataUrl,
     annotatedDataUrl: canvas.toDataURL('image/png'),
   };
 }

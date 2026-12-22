@@ -23,6 +23,9 @@ import {
 } from 'lucide-react';
 import {
   computeComprehensiveSamudrikaReading,
+  computeDualHandComparison,
+  computeKundaliPalmistrySync,
+  computeMinorLinesSummary,
   DEFAULT_PALMISTRY_ANSWERS,
   SAMUDRIKA_SIGNS,
   type ExtendedSamudrikaReport,
@@ -31,7 +34,7 @@ import {
   type SamudrikaSignId,
   type ThumbType,
 } from '../../astro/palmistryEngine';
-import { scanPalmImageOffline, type PalmCvScanResult } from '../../astro/palmScannerCv';
+import { scanPalmImageOffline, type DetectedPalmLine, type PalmCvScanResult, type PalmTransformOptions } from '../../astro/palmScannerCv';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { triggerAppPrint } from '../../utils/printHelper';
@@ -412,11 +415,23 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   const [thumbType, setThumbType] = useState<ThumbType>('firm_balanced');
   const [fingerRatio, setFingerRatio] = useState<FingerRatioType>('balanced');
   const [scanResult, setScanResult] = useState<PalmCvScanResult | null>(null);
+  const [rightScan, setRightScan] = useState<PalmCvScanResult | null>(null);
+  const [leftScan, setLeftScan] = useState<PalmCvScanResult | null>(null);
+  const [uploadedImg, setUploadedImg] = useState<HTMLImageElement | null>(null);
+  const [photoTransform, setPhotoTransform] = useState<PalmTransformOptions>({ zoom: 1, rotateDeg: 0, offsetX: 0, offsetY: 0 });
+  const [highlightedLineId, setHighlightedLineId] = useState<DetectedPalmLine['id'] | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const storeHandScan = (res: PalmCvScanResult) => {
+    setScanResult(res);
+    setAnswers(res.answers);
+    if (res.activeHand === 'right') setRightScan(res);
+    else setLeftScan(res);
+  };
 
   const stopCamera = () => {
     if (streamRef.current) {
@@ -461,9 +476,9 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   const captureFromCamera = () => {
     if (!videoRef.current) return;
     try {
+      setUploadedImg(null);
       const res = scanPalmImageOffline(videoRef.current, answers.activeHand);
-      setScanResult(res);
-      setAnswers(res.answers);
+      storeHandScan(res);
       stopCamera();
     } catch {
       setScanError(isHi ? 'कैमरा फ्रेम स्कैन करने में त्रुटि हुई।' : 'Could not analyze camera frame.');
@@ -479,9 +494,11 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
       const img = new Image();
       img.onload = () => {
         try {
-          const res = scanPalmImageOffline(img, answers.activeHand);
-          setScanResult(res);
-          setAnswers(res.answers);
+          const resetTf: PalmTransformOptions = { zoom: 1, rotateDeg: 0, offsetX: 0, offsetY: 0 };
+          setUploadedImg(img);
+          setPhotoTransform(resetTf);
+          const res = scanPalmImageOffline(img, answers.activeHand, resetTf);
+          storeHandScan(res);
         } catch {
           setScanError(isHi ? 'फोटो स्कैन करने में त्रुटि हुई।' : 'Failed to process palm image.');
         }
@@ -492,13 +509,24 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     e.target.value = '';
   };
 
+  const applyTransformAndRescan = (nextTf: PalmTransformOptions) => {
+    setPhotoTransform(nextTf);
+    if (!uploadedImg) return;
+    try {
+      const res = scanPalmImageOffline(uploadedImg, answers.activeHand, nextTf);
+      storeHandScan(res);
+    } catch {
+      /* ignore transient canvas transform error */
+    }
+  };
+
   const toggleSign = (signId: SamudrikaSignId) => {
     setSelectedSigns((prev) =>
       prev.includes(signId) ? prev.filter((s) => s !== signId) : [...prev, signId]
     );
   };
 
-  // Computed report
+  // Computed report + Dual-Hand + Kundali Sync
   const report: ExtendedSamudrikaReport = useMemo(() => {
     return computeComprehensiveSamudrikaReading(answers, {
       signs: selectedSigns,
@@ -506,6 +534,24 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
       fingerRatio,
     });
   }, [answers, selectedSigns, thumbType, fingerRatio]);
+
+  const kundaliSync = useMemo(() => {
+    if (!scanResult) return null;
+    return computeKundaliPalmistrySync(scanResult.mounts, chart);
+  }, [scanResult, chart]);
+
+  const dualHandReport = useMemo(() => {
+    if (!leftScan || !rightScan) return null;
+    return computeDualHandComparison(leftScan.lines, rightScan.lines);
+  }, [leftScan, rightScan]);
+
+  const minorLinesReport = useMemo(() => {
+    if (!scanResult) return null;
+    return computeMinorLinesSummary({
+      moneyTriangleDetected: scanResult.moneyTriangleDetected,
+      manibandhaCount: scanResult.manibandhaCount,
+    });
+  }, [scanResult]);
 
   const handleUpdate = <K extends keyof PalmistryAnswers>(key: K, val: PalmistryAnswers[K]) => {
     setAnswers((prev) => ({ ...prev, [key]: val }));
@@ -521,6 +567,10 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     setThumbType('firm_balanced');
     setFingerRatio('balanced');
     setScanResult(null);
+    setRightScan(null);
+    setLeftScan(null);
+    setUploadedImg(null);
+    setHighlightedLineId(null);
     setScanError(null);
   };
 
@@ -722,25 +772,31 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  onClick={() => handleUpdate('activeHand', 'right')}
+                  onClick={() => {
+                    handleUpdate('activeHand', 'right');
+                    if (rightScan) setScanResult(rightScan);
+                  }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
                     answers.activeHand === 'right'
                       ? 'bg-amber-600 text-white border-amber-700'
                       : 'bg-white text-slate-700 border-slate-300'
                   }`}
                 >
-                  {isHi ? 'दायां हाथ (Right)' : 'Right Hand'}
+                  {isHi ? 'दायां हाथ (Right)' : 'Right Hand'} {rightScan ? '✓' : ''}
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleUpdate('activeHand', 'left')}
+                  onClick={() => {
+                    handleUpdate('activeHand', 'left');
+                    if (leftScan) setScanResult(leftScan);
+                  }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
                     answers.activeHand === 'left'
                       ? 'bg-amber-600 text-white border-amber-700'
                       : 'bg-white text-slate-700 border-slate-300'
                   }`}
                 >
-                  {isHi ? 'बायां हाथ (Left)' : 'Left Hand'}
+                  {isHi ? 'बायां हाथ (Left)' : 'Left Hand'} {leftScan ? '✓' : ''}
                 </button>
               </div>
             </div>
@@ -849,13 +905,79 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4">
                 <div>
                   <div style={{ fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '6px' }}>
-                    {isHi ? 'स्कैन की गई हथेली व चिह्नित रेखाएँ:' : 'Scanned Palm & Detected Line Overlay:'}
+                    {isHi ? 'स्कैन की गई हथेली (किसी भी रेखा पर टैप कर हाईलाइट देखें):' : 'Scanned Palm (Tap any line pill to highlight):'}
                   </div>
-                  <img
-                    src={scanResult.annotatedDataUrl}
-                    alt="Scanned palm overlay"
-                    style={{ width: '100%', maxWidth: '300px', borderRadius: '10px', border: '2px solid #d97706', display: 'block' }}
-                  />
+                  <div style={{ position: 'relative', width: '100%', maxWidth: '300px', borderRadius: '10px', overflow: 'hidden', border: '2px solid #d97706' }}>
+                    <img
+                      src={scanResult.cleanDataUrl}
+                      alt="Scanned palm"
+                      style={{ width: '100%', display: 'block' }}
+                    />
+                    <svg viewBox="0 0 1 1" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+                      {scanResult.mounts.map((m) => (
+                        <circle
+                          key={m.id}
+                          cx={m.x}
+                          cy={m.y}
+                          r={0.04}
+                          fill={m.status === 'Prominent' ? 'rgba(245, 158, 11, 0.25)' : 'rgba(148, 163, 184, 0.14)'}
+                          stroke={m.status === 'Prominent' ? '#f59e0b' : 'rgba(255,255,255,0.55)'}
+                          strokeWidth={0.004}
+                        />
+                      ))}
+                      {scanResult.lines.map((ln) => {
+                        const isHiLine = highlightedLineId === ln.id;
+                        const dimmed = highlightedLineId !== null && !isHiLine;
+                        const d = ln.points.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(3)} ${pt.y.toFixed(3)}`).join(' ');
+                        return (
+                          <path
+                            key={ln.id}
+                            d={d}
+                            fill="none"
+                            stroke={ln.color}
+                            strokeWidth={isHiLine ? 0.018 : 0.009}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            opacity={dimmed ? 0.28 : 0.95}
+                            strokeDasharray={ln.strength === 'Faint / Broken' ? '0.015 0.012' : undefined}
+                          />
+                        );
+                      })}
+                    </svg>
+                  </div>
+
+                  {uploadedImg && (
+                    <div style={{ marginTop: '10px', padding: '10px', borderRadius: '8px', background: '#fffbeb', border: '1px solid #fde68a', maxWidth: '300px' }}>
+                      <div style={{ fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '6px' }}>
+                        {isHi ? 'फोटो संरेखण (Zoom / Rotate):' : 'Photo Alignment (Zoom / Rotate):'}
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '11px' }}>
+                        <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                          <span>{isHi ? 'ज़ूम:' : 'Zoom:'} {(photoTransform.zoom ?? 1).toFixed(1)}x</span>
+                          <input
+                            type="range"
+                            min={0.7}
+                            max={2.0}
+                            step={0.1}
+                            value={photoTransform.zoom ?? 1}
+                            onChange={(e) => applyTransformAndRescan({ ...photoTransform, zoom: Number(e.target.value) })}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                          <span>{isHi ? 'घुमाएँ:' : 'Rotate:'} {photoTransform.rotateDeg ?? 0}°</span>
+                          <input
+                            type="range"
+                            min={-180}
+                            max={180}
+                            step={15}
+                            value={photoTransform.rotateDeg ?? 0}
+                            onChange={(e) => applyTransformAndRescan({ ...photoTransform, rotateDeg: Number(e.target.value) })}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  )}
+
                   <div style={{ marginTop: '8px', fontSize: '11px', color: 'var(--text-muted)' }}>
                     {isHi
                       ? `रोशनी: ${scanResult.quality.brightness}/255 · कंट्रास्ट: ${scanResult.quality.contrast}% · त्वचा क्षेत्र: ${scanResult.quality.skinCoveragePct}% · अनुपात: ${scanResult.palmAspectRatio}`
@@ -870,22 +992,44 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
 
                 <div className="space-y-3">
                   <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#78350f' }}>
-                    {isHi ? 'पता चलीं प्रमुख रेखाएँ (कन्फर्म / संशोधित करें):' : 'Detected Major Lines (1-Tap Verify):'}
+                    {isHi ? 'पता चलीं प्रमुख व सूक्ष्म रेखाएँ (टैप कर हाईलाइट करें):' : 'Detected Major & Minor Lines (Tap to Highlight):'}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {scanResult.lines.map((ln) => (
-                      <div key={ln.id} style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #fde68a', background: '#fffdf7' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700 }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            <span style={{ width: 10, height: 10, borderRadius: '50%', background: ln.color, display: 'inline-block' }} />
-                            {isHi ? ln.labelHi : ln.labelEn}
-                          </span>
-                          <span style={{ fontSize: '10.5px', color: '#92400e' }}>{ln.confidence}%</span>
-                        </div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{ln.strength}</div>
-                      </div>
-                    ))}
+                    {scanResult.lines.map((ln) => {
+                      const active = highlightedLineId === ln.id;
+                      return (
+                        <button
+                          key={ln.id}
+                          type="button"
+                          onClick={() => setHighlightedLineId(active ? null : ln.id)}
+                          style={{
+                            padding: '8px 10px',
+                            borderRadius: '8px',
+                            border: active ? `2px solid ${ln.color}` : '1px solid #fde68a',
+                            background: active ? '#fef3c7' : '#fffdf7',
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700 }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                              <span style={{ width: 10, height: 10, borderRadius: '50%', background: ln.color, display: 'inline-block' }} />
+                              {isHi ? ln.labelHi : ln.labelEn}
+                            </span>
+                            <span style={{ fontSize: '10.5px', color: '#92400e' }}>{ln.confidence}%</span>
+                          </div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{ln.strength}</div>
+                        </button>
+                      );
+                    })}
                   </div>
+
+                  {minorLinesReport && (
+                    <div style={{ padding: '8px 10px', borderRadius: '8px', background: '#ecfdf5', border: '1px solid #6ee7b7', fontSize: '11.5px', color: '#065f46' }}>
+                      <div><strong>{isHi ? minorLinesReport.moneyHi : minorLinesReport.moneyEn}</strong></div>
+                      <div style={{ marginTop: '3px' }}>{isHi ? minorLinesReport.manibandhaHi : minorLinesReport.manibandhaEn}</div>
+                    </div>
+                  )}
 
                   <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#78350f', marginTop: '10px' }}>
                     {isHi ? '9 सामुद्रिक पर्वत (ग्रह बल स्थिति):' : '9 Samudrika Mounts (Planetary Prominence):'}
@@ -1977,6 +2121,54 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             </ul>
           )}
         </div>
+
+        {/* 4c. Dual-Hand Comparison (Left Prarabdha vs Right Karma) */}
+        {dualHandReport && (
+          <div style={{ marginBottom: '20px', background: '#fffbeb', padding: '16px', borderRadius: '8px', border: '1.5px solid #d97706' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 'bold', color: '#78350f' }}>
+                {isHi ? 'दोनों हाथों का तुलनात्मक विश्लेषण (बायां प्रारब्ध बनाम दायां कर्म)' : 'Dual-Hand Comparison (Left Prarabdha vs. Right Karma)'}
+              </h4>
+              <span style={{ background: '#d97706', color: '#fff', padding: '2px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 700 }}>
+                {isHi ? `सामंजस्य: ${dualHandReport.harmonyScore}%` : `Harmony: ${dualHandReport.harmonyScore}%`}
+              </span>
+            </div>
+            <p style={{ margin: 0, fontSize: '12.5px', color: '#78350f', fontWeight: 600, lineHeight: 1.6 }}>
+              {isHi ? dualHandReport.verdictHi : dualHandReport.verdictEn}
+            </p>
+            {(isHi ? dualHandReport.highlightsHi : dualHandReport.highlightsEn).length > 0 && (
+              <ul style={{ margin: '8px 0 0', paddingLeft: '18px', fontSize: '12px', color: '#92400e' }}>
+                {(isHi ? dualHandReport.highlightsHi : dualHandReport.highlightsEn).map((h, i) => (
+                  <li key={i}>{h}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {/* 4d. Kundali + Hastarekha Cross-Verification Matrix */}
+        {kundaliSync && (
+          <div style={{ marginBottom: '20px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1.5px solid #f59e0b' }}>
+            <h4 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: 'bold', color: '#78350f' }}>
+              {isHi ? `जन्म कुंडली × हस्तरेखा पर्वत मिलान (${nativeName})` : `Janam Kundli × Palm Mounts Cross-Check (${nativeName})`}
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {kundaliSync.map((item) => (
+                <div key={item.planet} style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #fde68a', background: '#fffdf7' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, color: '#78350f' }}>
+                    <span>{isHi ? item.planetHi : item.planet}</span>
+                    <span style={{ fontSize: '11px', color: '#b45309' }}>
+                      {isHi ? item.alignmentStatusHi : item.alignmentStatus}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px', lineHeight: 1.45 }}>
+                    {isHi ? item.noteHi : item.noteEn}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* 5. Classical Remedies */}
         <div style={{ background: '#fef3c7', padding: '14px 18px', borderRadius: '8px', border: '1px solid #f59e0b' }}>
