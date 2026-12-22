@@ -1,13 +1,14 @@
 {
-  "version": "2.24.22",
-  "buildCode": 84,
+  "version": "2.24.23",
+  "buildCode": 85,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-22",
-  "title": "AV Astro Vibe v2.24.22",
+  "title": "AV Astro Vibe v2.24.23",
   "notes": [
-    "Fixed Left vs Right Hand thumb alignment in both Live Camera overlay and CV line/mount mapping (Left Hand thumb on left, Right Hand thumb on right)",
-    "Strictly rejects plain paper, blank walls, or dark/no-crease photos — never draws fake colored lines or predictions without a real open palm"
+    "Realistic 5-finger open-palm alignment outline for both Left and Right hands in Live Camera",
+    "Tap once to select Right/Left Hand, tap again to unselect, plus dedicated Recapture (Camera) & Retake Upload buttons",
+    "Upgraded CV Palm Scanner with Gaussian denoising, multi-scale valley crease detection, and real palm bounding-box fitting"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.22/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.22"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.23/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.23"
 }

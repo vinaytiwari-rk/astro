@@ -108,43 +108,66 @@ function isSkinPixel(r: number, g: number, b: number): boolean {
 }
 
 /**
- * Computes crease energy map from grayscale luminance:
- * dark narrow valleys (palm lines) relative to local neighborhood produce higher crease score.
+ * Computes multi-scale crease energy map from Gaussian-denoised luminance:
+ * dark narrow valleys (palm lines) relative to local neighborhood produce higher crease score,
+ * while 3x3 smoothing suppresses skin pore noise.
  */
 function buildCreaseMap(gray: Float32Array, skin: Uint8Array, w: number, h: number): Float32Array {
+  const smooth = new Float32Array(w * h);
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const idx = y * w + x;
+      smooth[idx] =
+        (gray[(y - 1) * w + (x - 1)] + 2 * gray[(y - 1) * w + x] + gray[(y - 1) * w + (x + 1)] +
+          2 * gray[y * w + (x - 1)] + 4 * gray[idx] + 2 * gray[y * w + (x + 1)] +
+          gray[(y + 1) * w + (x - 1)] + 2 * gray[(y + 1) * w + x] + gray[(y + 1) * w + (x + 1)]) / 16;
+    }
+  }
+
   const crease = new Float32Array(w * h);
-  const r = 4; // local neighborhood radius (~4px on 280px grid)
-  for (let y = r + 1; y < h - r - 1; y++) {
-    for (let x = r + 1; x < w - r - 1; x++) {
+  const rInner = 3;
+  const rOuter = 6;
+  for (let y = rOuter + 1; y < h - rOuter - 1; y++) {
+    for (let x = rOuter + 1; x < w - rOuter - 1; x++) {
       const idx = y * w + x;
       if (!skin[idx]) continue;
 
-      let sum = 0;
-      let cnt = 0;
-      for (let dy = -r; dy <= r; dy += 2) {
-        for (let dx = -r; dx <= r; dx += 2) {
+      let sumInner = 0;
+      let cntInner = 0;
+      for (let dy = -rInner; dy <= rInner; dy += 2) {
+        for (let dx = -rInner; dx <= rInner; dx += 2) {
           const nIdx = (y + dy) * w + (x + dx);
           if (skin[nIdx]) {
-            sum += gray[nIdx];
-            cnt++;
+            sumInner += smooth[nIdx];
+            cntInner++;
           }
         }
       }
-      if (cnt < 6) continue;
-      const localMean = sum / cnt;
-      const valley = Math.max(0, localMean - gray[idx]);
+      let sumOuter = 0;
+      let cntOuter = 0;
+      for (let dy = -rOuter; dy <= rOuter; dy += 3) {
+        for (let dx = -rOuter; dx <= rOuter; dx += 3) {
+          const nIdx = (y + dy) * w + (x + dx);
+          if (skin[nIdx]) {
+            sumOuter += smooth[nIdx];
+            cntOuter++;
+          }
+        }
+      }
+      if (cntInner < 4 || cntOuter < 6) continue;
+      const valleyFine = Math.max(0, sumInner / cntInner - smooth[idx]);
+      const valleyDeep = Math.max(0, sumOuter / cntOuter - smooth[idx]);
 
-      // Directional Sobel gradient magnitude for line sharpness
       const gx =
-        -gray[(y - 1) * w + (x - 1)] + gray[(y - 1) * w + (x + 1)]
-        - 2 * gray[y * w + (x - 1)] + 2 * gray[y * w + (x + 1)]
-        - gray[(y + 1) * w + (x - 1)] + gray[(y + 1) * w + (x + 1)];
+        -smooth[(y - 1) * w + (x - 1)] + smooth[(y - 1) * w + (x + 1)]
+        - 2 * smooth[y * w + (x - 1)] + 2 * smooth[y * w + (x + 1)]
+        - smooth[(y + 1) * w + (x - 1)] + smooth[(y + 1) * w + (x + 1)];
       const gy =
-        -gray[(y - 1) * w + (x - 1)] - 2 * gray[(y - 1) * w + x] - gray[(y - 1) * w + (x + 1)]
-        + gray[(y + 1) * w + (x - 1)] + 2 * gray[(y + 1) * w + x] + gray[(y + 1) * w + (x + 1)];
-      const grad = Math.sqrt(gx * gx + gy * gy) * 0.18;
+        -smooth[(y - 1) * w + (x - 1)] - 2 * smooth[(y - 1) * w + x] - smooth[(y - 1) * w + (x + 1)]
+        + smooth[(y + 1) * w + (x - 1)] + 2 * smooth[(y + 1) * w + x] + smooth[(y + 1) * w + (x + 1)];
+      const grad = Math.sqrt(gx * gx + gy * gy) * 0.20;
 
-      crease[idx] = valley * 1.4 + grad * 0.45;
+      crease[idx] = valleyFine * 0.9 + valleyDeep * 0.85 + grad * 0.4;
     }
   }
   return crease;
@@ -430,26 +453,37 @@ export function scanPalmImageOffline(
   const crease = buildCreaseMap(gray, skin, w, h);
   const isRightHand = activeHand === 'right';
 
-  // Classical Samudrika Anatomical Guide Curves (normalized for Right Hand; mirrored for Left)
+  // Normalize guide coordinates to the actual detected palm bounding box when the hand doesn't fill 100% of frame
+  const bx0 = clamp(minSkinX / w, 0, 0.35);
+  const by0 = clamp(minSkinY / h, 0, 0.35);
+  const bw = clamp(skinWidth / w, 0.45, 1 - bx0);
+  const bh = clamp(skinHeight / h, 0.45, 1 - by0);
+  const fitBox = (pts: PalmPoint[]): PalmPoint[] =>
+    pts.map((pt) => ({
+      x: clamp(bx0 + pt.x * bw, 0.04, 0.96),
+      y: clamp(by0 + pt.y * bh, 0.04, 0.96),
+    }));
+
+  // Classical Samudrika Anatomical Guide Curves fitted to actual palm bounding box
   const lifeTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.30, y: 0.44 }, { x: 0.42, y: 0.56 }, { x: 0.46, y: 0.71 }, { x: 0.41, y: 0.85 }],
-    0.07, isRightHand,
+    fitBox([{ x: 0.30, y: 0.44 }, { x: 0.42, y: 0.56 }, { x: 0.46, y: 0.71 }, { x: 0.41, y: 0.85 }]),
+    0.075, isRightHand,
   );
   const headTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.31, y: 0.45 }, { x: 0.48, y: 0.49 }, { x: 0.64, y: 0.55 }, { x: 0.74, y: 0.62 }],
-    0.06, isRightHand,
+    fitBox([{ x: 0.31, y: 0.45 }, { x: 0.48, y: 0.49 }, { x: 0.64, y: 0.55 }, { x: 0.74, y: 0.62 }]),
+    0.065, isRightHand,
   );
   const heartTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.76, y: 0.39 }, { x: 0.61, y: 0.37 }, { x: 0.46, y: 0.35 }, { x: 0.34, y: 0.31 }],
-    0.06, isRightHand,
+    fitBox([{ x: 0.76, y: 0.39 }, { x: 0.61, y: 0.37 }, { x: 0.46, y: 0.35 }, { x: 0.34, y: 0.31 }]),
+    0.065, isRightHand,
   );
   const fateTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.52, y: 0.86 }, { x: 0.52, y: 0.68 }, { x: 0.51, y: 0.50 }, { x: 0.50, y: 0.31 }],
-    0.065, isRightHand,
+    fitBox([{ x: 0.52, y: 0.86 }, { x: 0.52, y: 0.68 }, { x: 0.51, y: 0.50 }, { x: 0.50, y: 0.31 }]),
+    0.07, isRightHand,
   );
   const sunTrace = traceZoneCurve(
     crease, skin, w, h,

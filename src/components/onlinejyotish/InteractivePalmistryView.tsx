@@ -443,6 +443,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
 
   // Questionnaire & Scanner state
   const [palmMode, setPalmMode] = useState<'scanner' | 'wizard'>('scanner');
+  const [selectedHand, setSelectedHand] = useState<'right' | 'left' | null>(null);
   const [hasWizardInput, setHasWizardInput] = useState(false);
   const [reportTab, setReportTab] = useState<'domains' | 'mounts' | 'lines' | 'sync'>('domains');
   const [answers, setAnswers] = useState<PalmistryAnswers>(DEFAULT_PALMISTRY_ANSWERS);
@@ -523,6 +524,14 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
 
   const startLiveCamera = async () => {
     setScanError(null);
+    if (!selectedHand) {
+      setScanError(
+        isHi
+          ? 'कृपया पहले दायां (Right) या बायां (Left) हाथ चुनें। (दोबारा टैप करके unselect भी कर सकते हैं।)'
+          : 'Please tap Right Hand or Left Hand first (tap again to unselect).',
+      );
+      return;
+    }
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
         setScanError(isHi ? 'इस ब्राउज़र में लाइव कैमरा उपलब्ध नहीं है। कृपया फोटो अपलोड का उपयोग करें।' : 'Live camera API unavailable here. Please use Upload Palm Photo.');
@@ -735,6 +744,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   };
 
   const handleReset = () => {
+    setSelectedHand(null);
     setHasWizardInput(false);
     setAnswers(DEFAULT_PALMISTRY_ANSWERS);
     setSelectedSigns([]);
@@ -963,11 +973,18 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                 <button
                   type="button"
                   onClick={() => {
-                    handleUpdate('activeHand', 'right');
-                    if (rightScan) setScanResult(rightScan);
+                    if (selectedHand === 'right') {
+                      setSelectedHand(null);
+                      if (cameraOpen) stopCamera();
+                      return;
+                    }
+                    setScanError(null);
+                    setSelectedHand('right');
+                    setAnswers((prev) => ({ ...prev, activeHand: 'right' }));
+                    setScanResult(rightScan ?? null);
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
-                    answers.activeHand === 'right'
+                    selectedHand === 'right'
                       ? 'bg-amber-600 text-white border-amber-700'
                       : 'bg-white text-slate-700 border-slate-300'
                   }`}
@@ -977,11 +994,18 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                 <button
                   type="button"
                   onClick={() => {
-                    handleUpdate('activeHand', 'left');
-                    if (leftScan) setScanResult(leftScan);
+                    if (selectedHand === 'left') {
+                      setSelectedHand(null);
+                      if (cameraOpen) stopCamera();
+                      return;
+                    }
+                    setScanError(null);
+                    setSelectedHand('left');
+                    setAnswers((prev) => ({ ...prev, activeHand: 'left' }));
+                    setScanResult(leftScan ?? null);
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
-                    answers.activeHand === 'left'
+                    selectedHand === 'left'
                       ? 'bg-amber-600 text-white border-amber-700'
                       : 'bg-white text-slate-700 border-slate-300'
                   }`}
@@ -1040,7 +1064,17 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
               )}
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => {
+                  if (!selectedHand) {
+                    setScanError(
+                      isHi
+                        ? 'कृपया पहले दायां (Right) या बायां (Left) हाथ चुनें। (दोबारा टैप करके unselect भी कर सकते हैं।)'
+                        : 'Please tap Right Hand or Left Hand first (tap again to unselect).',
+                    );
+                    return;
+                  }
+                  fileInputRef.current?.click();
+                }}
                 style={{
                   background: '#fffbeb',
                   color: '#78350f',
@@ -1077,16 +1111,23 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             {cameraOpen && (
               <div style={{ position: 'relative', maxWidth: '340px', margin: '0 auto 16px', borderRadius: '12px', overflow: 'hidden', border: '2px solid #d97706', background: '#000' }}>
                 <video ref={videoRef} playsInline muted style={{ width: '100%', display: 'block', aspectRatio: '1 / 1', objectFit: 'cover' }} />
-                {/* Translucent Hand Alignment Guide */}
-                <svg viewBox="0 0 120 145" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', opacity: 0.72 }}>
-                  <path
-                    d="M 45 135 C 30 132, 28 115, 28 98 C 25 90, 14 78, 12 68 C 10 58, 20 54, 25 62 C 28 68, 32 78, 35 75 L 35 45 C 35 34, 45 34, 46 45 L 47 42 C 48 30, 59 30, 60 42 L 61 44 C 62 33, 73 33, 74 44 L 75 52 C 76 43, 87 45, 87 56 C 87 75, 88 95, 84 110 C 81 125, 75 135, 45 135 Z"
-                    fill="none"
-                    stroke="#fbbf24"
-                    strokeWidth="2"
-                    strokeDasharray="4 3"
-                    transform={answers.activeHand === 'right' ? 'translate(120, 0) scale(-1, 1)' : undefined}
-                  />
+                {/* Realistic 5-Finger Open-Palm Alignment Guide (Left = thumb left, Right = thumb right) */}
+                <svg viewBox="0 0 240 300" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', opacity: 0.85 }}>
+                  <g transform={(selectedHand ?? answers.activeHand) === 'right' ? 'translate(240, 0) scale(-1, 1)' : undefined}>
+                    <path
+                      d="M 102 272 L 100 242 C 94 234, 80 218, 68 192 C 58 171, 44 156, 38 144 C 33 133, 41 124, 51 128 C 61 132, 74 148, 86 164 C 87 148, 86 125, 84 98 C 82 74, 81 58, 87 54 C 94 51, 100 62, 103 86 L 107 115 C 109 86, 110 52, 114 38 C 117 30, 127 30, 130 39 C 133 54, 132 88, 132 114 C 136 86, 141 56, 145 45 C 149 37, 159 38, 161 48 C 163 64, 158 96, 155 119 C 162 96, 170 72, 175 64 C 180 57, 189 60, 189 70 C 189 88, 180 124, 177 148 C 174 176, 172 204, 160 226 L 154 242 L 154 272"
+                      fill="none"
+                      stroke="#fbbf24"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeDasharray="6 4"
+                    />
+                    <path d="M 106 248 Q 127 245 148 249" fill="none" stroke="#fbbf24" strokeWidth="1.4" strokeDasharray="3 3" opacity="0.7" />
+                    <path d="M 108 134 Q 134 140 164 150" fill="none" stroke="#fbbf24" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.55" />
+                    <path d="M 96 146 Q 125 156 154 172" fill="none" stroke="#fbbf24" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.55" />
+                    <path d="M 96 146 Q 122 178 124 222" fill="none" stroke="#fbbf24" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.55" />
+                  </g>
                 </svg>
               </div>
             )}
@@ -1135,6 +1176,53 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                         );
                       })}
                     </svg>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px', maxWidth: '300px' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setScanResult(null);
+                        setHighlightedLineId(null);
+                        void startLiveCamera();
+                      }}
+                      style={{
+                        background: '#b45309',
+                        color: '#ffffff',
+                        border: 'none',
+                        padding: '7px 12px',
+                        borderRadius: '7px',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <RotateCcw size={13} />
+                      <span>{isHi ? 'दोबारा कैप्चर करें (Recapture)' : 'Recapture (Camera)'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      style={{
+                        background: '#fffbeb',
+                        color: '#78350f',
+                        border: '1px solid #d97706',
+                        padding: '7px 12px',
+                        borderRadius: '7px',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Upload size={13} />
+                      <span>{isHi ? 'नई फोटो चुनें' : 'Retake Upload'}</span>
+                    </button>
                   </div>
 
                   {uploadedImg && (
