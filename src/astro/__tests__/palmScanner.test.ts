@@ -6,6 +6,7 @@ import {
   computeMinorLinesSummary,
   DEFAULT_PALMISTRY_ANSWERS,
 } from '../palmistryEngine';
+import { analyzeAllNineMounts, analyzeAllPalmLinesDeep } from '../palmistryClassicalRules';
 
 describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
   it('computes comprehensive Samudrika reading with thumb, finger ratios, and special signs', () => {
@@ -87,5 +88,17 @@ describe('Offline Samudrika Shastra & Palm Scanner Engine', () => {
     const minor = computeMinorLinesSummary({ moneyTriangleDetected: true, manibandhaCount: 3 });
     expect(minor.moneyEn).toContain('Dhan Trikona');
     expect(minor.manibandhaEn).toContain('3 Manibandha');
+
+    const mountsDeep = analyzeAllNineMounts([
+      { id: 'jupiter', status: 'Prominent' },
+      { id: 'mars_lower', status: 'Prominent' },
+      { id: 'moon', status: 'Flat' },
+    ]);
+    expect(mountsDeep.items).toHaveLength(9);
+    expect(mountsDeep.radialVsUlnarEn).toContain('Radial Side Dominant');
+
+    const linesDeep = analyzeAllPalmLinesDeep(DEFAULT_PALMISTRY_ANSWERS, 'separated_independent', true, 3);
+    expect(linesDeep).toHaveLength(6);
+    expect(linesDeep.find((l) => l.id === 'head')?.detailEn).toContain('Separated at origin');
   });
 });

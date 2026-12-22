@@ -44,6 +44,16 @@ import {
   type SamudrikaSignId,
   type ThumbType,
 } from '../../astro/palmistryEngine';
+import {
+  analyzeAllNineMounts,
+  analyzeAllPalmLinesDeep,
+  CHEIRO_HAND_LABELS,
+  FINGER_RATIO_LABELS,
+  HAND_COLOR_LABELS,
+  HEAD_ORIGIN_LABELS,
+  KNOTS_LABELS,
+  THUMB_LABELS,
+} from '../../astro/palmistryClassicalRules';
 import { scanPalmImageOffline, type DetectedPalmLine, type PalmCvScanResult, type PalmTransformOptions } from '../../astro/palmScannerCv';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -420,6 +430,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
 
   // Questionnaire & Scanner state
   const [palmMode, setPalmMode] = useState<'scanner' | 'wizard'>('scanner');
+  const [reportTab, setReportTab] = useState<'domains' | 'mounts' | 'lines' | 'sync'>('domains');
   const [answers, setAnswers] = useState<PalmistryAnswers>(DEFAULT_PALMISTRY_ANSWERS);
   const [selectedSigns, setSelectedSigns] = useState<SamudrikaSignId[]>([]);
   const [thumbType, setThumbType] = useState<ThumbType>('firm_balanced');
@@ -610,6 +621,24 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
       manibandhaCount: scanResult.manibandhaCount,
     });
   }, [scanResult]);
+
+  const mountsDeep = useMemo(() => {
+    return analyzeAllNineMounts(scanResult?.mounts);
+  }, [scanResult]);
+
+  const linesDeep = useMemo(() => {
+    const strengths: Record<string, string> = {};
+    if (scanResult) {
+      for (const ln of scanResult.lines) strengths[ln.id] = ln.strength;
+    }
+    return analyzeAllPalmLinesDeep(
+      answers,
+      headLineOrigin,
+      scanResult?.moneyTriangleDetected ?? false,
+      scanResult?.manibandhaCount ?? 3,
+      scanResult ? strengths : undefined,
+    );
+  }, [answers, headLineOrigin, scanResult]);
 
   const handleUpdate = <K extends keyof PalmistryAnswers>(key: K, val: PalmistryAnswers[K]) => {
     setAnswers((prev) => ({ ...prev, [key]: val }));
@@ -1139,22 +1168,34 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '11px' }}>
                   <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
-                    {isHi ? `हस्त प्रकार: ${scanResult.autoDetected.cheiroHandType}` : `Hand: ${scanResult.autoDetected.cheiroHandType}`}
+                    {isHi
+                      ? `हस्त: ${CHEIRO_HAND_LABELS[scanResult.autoDetected.cheiroHandType].hi}`
+                      : `Hand: ${CHEIRO_HAND_LABELS[scanResult.autoDetected.cheiroHandType].en}`}
                   </span>
                   <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
-                    {isHi ? `अंगूठा: ${scanResult.autoDetected.thumbType}` : `Thumb: ${scanResult.autoDetected.thumbType}`}
+                    {isHi
+                      ? `अंगूठा: ${THUMB_LABELS[scanResult.autoDetected.thumbType].hi}`
+                      : `Thumb: ${THUMB_LABELS[scanResult.autoDetected.thumbType].en}`}
                   </span>
                   <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
-                    {isHi ? `उँगलियाँ: ${scanResult.autoDetected.fingerRatio}` : `Fingers: ${scanResult.autoDetected.fingerRatio}`}
+                    {isHi
+                      ? `उँगलियाँ: ${FINGER_RATIO_LABELS[scanResult.autoDetected.fingerRatio].hi}`
+                      : `Fingers: ${FINGER_RATIO_LABELS[scanResult.autoDetected.fingerRatio].en}`}
                   </span>
                   <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
-                    {isHi ? `हथेली रंग: ${scanResult.autoDetected.handColor}` : `Color: ${scanResult.autoDetected.handColor}`}
+                    {isHi
+                      ? `रंग: ${HAND_COLOR_LABELS[scanResult.autoDetected.handColor].hi}`
+                      : `Color: ${HAND_COLOR_LABELS[scanResult.autoDetected.handColor].en}`}
                   </span>
                   <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
-                    {isHi ? `गाँठें: ${scanResult.autoDetected.fingerKnots}` : `Knots: ${scanResult.autoDetected.fingerKnots}`}
+                    {isHi
+                      ? `गाँठें: ${KNOTS_LABELS[scanResult.autoDetected.fingerKnots].hi}`
+                      : `Knots: ${KNOTS_LABELS[scanResult.autoDetected.fingerKnots].en}`}
                   </span>
                   <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
-                    {isHi ? `मस्तिष्क उद्गम: ${scanResult.autoDetected.headLineOrigin}` : `Head Origin: ${scanResult.autoDetected.headLineOrigin}`}
+                    {isHi
+                      ? `मस्तिष्क उद्गम: ${HEAD_ORIGIN_LABELS[scanResult.autoDetected.headLineOrigin].hi}`
+                      : `Head Origin: ${HEAD_ORIGIN_LABELS[scanResult.autoDetected.headLineOrigin].en}`}
                   </span>
                   <span style={{ background: '#fef3c7', padding: '3px 8px', borderRadius: '10px', border: '1px solid #fde68a' }}>
                     {isHi ? `गौण रेखाएँ: ${scanResult.autoDetected.minorFormations.length}` : `Minor Formations: ${scanResult.autoDetected.minorFormations.length}`}
@@ -2281,247 +2322,258 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
           </div>
         )}
 
-        {/* 3. Three Pillars: Career, Love, Health */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div style={{ background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-              <Zap size={15} className="text-amber-600" />
-              <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 'bold', color: '#78350f' }}>
-                {isHi ? 'कॅरियर, आजीविका व धन' : 'Career & Wealth Trajectory'}
-              </h4>
-            </div>
-            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-              {isHi ? report.careerAndDestinyHi : report.careerAndDestinyEn}
-            </p>
-          </div>
-
-          <div style={{ background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-              <Heart size={15} className="text-rose-600" />
-              <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 'bold', color: '#78350f' }}>
-                {isHi ? 'प्रेम व वैवाहिक जीवन' : 'Love & Marriage Destiny'}
-              </h4>
-            </div>
-            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-              {isHi ? report.loveAndMaritalDestinyHi : report.loveAndMaritalDestinyEn}
-            </p>
-          </div>
-
-          <div style={{ background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-              <Shield size={15} className="text-emerald-600" />
-              <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 'bold', color: '#78350f' }}>
-                {isHi ? 'स्वास्थ्य व जीवनी शक्ति' : 'Health & Vitality Index'}
-              </h4>
-            </div>
-            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-              {isHi ? report.healthAndVitalityIndexHi : report.healthAndVitalityIndexEn}
-            </p>
-          </div>
-        </div>
-
-        {/* 4. 4 Major Turning Points */}
-        <div style={{ marginBottom: '20px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
-            <Calendar size={15} className="text-amber-600" />
-            <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 'bold', color: '#78350f' }}>
-              {isHi ? 'जीवन के ४ प्रमुख भाग्य मोड़ एवं पड़ाव' : '4 Major Life Turning Points'}
-            </h4>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {report.majorTurningPoints.map((tp, idx) => (
-              <div
-                key={idx}
+        {/* Clean 4-Tab Navigation for Detailed Palmistry Report */}
+        <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }}>
+          {[
+            { id: 'domains', labelHi: '१. सभी १२ जीवन क्षेत्र (विस्तृत)', labelEn: '1. All 12 Life Domains' },
+            { id: 'mounts', labelHi: '२. ९ ग्रह पर्वत व एस्ट्रो-पामिस्ट्री', labelEn: '2. 9 Mounts & Astro-Palmistry' },
+            { id: 'lines', labelHi: '३. रेखाएँ व आयु-चक्र (४–७०+)', labelEn: '3. Lines & Age Timeline' },
+            { id: 'sync', labelHi: '४. बायां × दायां × जन्म कुंडली', labelEn: '4. Dual-Hand & Kundali Sync' },
+          ].map((tb) => {
+            const active = reportTab === tb.id;
+            return (
+              <button
+                key={tb.id}
+                type="button"
+                onClick={() => setReportTab(tb.id as 'domains' | 'mounts' | 'lines' | 'sync')}
                 style={{
-                  background: '#fffdf5',
-                  border: '1px solid #fde68a',
-                  padding: '10px 12px',
-                  borderRadius: '6px',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '10px',
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  fontSize: '12.5px',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  border: active ? '2px solid #b45309' : '1px solid #fde68a',
+                  background: active ? '#d97706' : '#ffffff',
+                  color: active ? '#ffffff' : '#78350f',
                 }}
               >
-                <span
+                {isHi ? tb.labelHi : tb.labelEn}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* TAB 1: ALL 12 LIFE DOMAINS + PROFESSIONS + REMEDIES */}
+        {reportTab === 'domains' && (
+          <div>
+            <div style={{ marginBottom: '16px', background: '#fffbeb', padding: '12px 14px', borderRadius: '8px', border: '1px solid #fde68a' }}>
+              <div style={{ fontSize: '12px', fontWeight: 800, color: '#78350f', marginBottom: '6px' }}>
+                {isHi ? 'हस्त रेखाओं के अनुसार सर्वश्रेष्ठ आजीविका / कार्यक्षेत्र:' : 'Best-Suited Professions & Vocations (From Your Palm):'}
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {(isHi ? report.professionsHi : report.professionsEn).map((prof, idx) => (
+                  <span key={idx} style={{ background: '#fef3c7', color: '#78350f', padding: '4px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #fcd34d' }}>
+                    {prof}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+              {report.lifeDomains.map((dom) => (
+                <div
+                  key={dom.id}
                   style={{
-                    background: '#d97706',
-                    color: '#ffffff',
-                    padding: '2px 8px',
-                    borderRadius: '4px',
-                    fontSize: '11px',
-                    fontWeight: 'bold',
-                    fontFamily: 'monospace',
-                    whiteSpace: 'nowrap',
+                    background: '#ffffff',
+                    border: '1px solid #fde68a',
+                    borderRadius: '8px',
+                    padding: '14px',
                   }}
                 >
-                  {tp.age} {isHi ? 'वर्ष' : 'Yrs'}
-                </span>
-                <p style={{ margin: 0, fontSize: '12px', color: 'var(--text)', lineHeight: 1.5 }}>
-                  {isHi ? tp.predictionHi : tp.predictionEn}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 4b. Thumb, Fingers, Nails, 7-Type Hand, Professions & Astro-Palmistry */}
-        <div style={{ marginBottom: '20px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
-          <h4 style={{ margin: '0 0 8px', fontSize: '13.5px', fontWeight: 'bold', color: '#78350f' }}>
-            {isHi ? 'हस्त-आकृति (Cheiro), अंगूठा, उँगलियाँ व नाखून फलकथन' : '7-Type Hand Classification, Thumb, Fingers & Nails Analysis'}
-          </h4>
-          <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'var(--text)', lineHeight: 1.6 }}>
-            <strong>{isHi ? 'हस्त-प्रकार व बनावट: ' : 'Hand Shape & Consistency: '}</strong>
-            {isHi ? report.cheiroHandAnalysisHi : report.cheiroHandAnalysisEn}
-          </p>
-          <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-            <strong>{isHi ? 'अंगूठा व उँगलियाँ: ' : 'Thumb & Fingers: '}</strong>
-            {isHi ? report.thumbAndFingersHi : report.thumbAndFingersEn}
-          </p>
-          <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-            <strong>{isHi ? 'नाखून स्वास्थ्य संकेत: ' : 'Nail Diagnostics: '}</strong>
-            {isHi ? report.nailHealthHi : report.nailHealthEn}
-          </p>
-          <p style={{ margin: '0 0 8px', fontSize: '12px', color: '#92400e', lineHeight: 1.6 }}>
-            <strong>{isHi ? 'एस्ट्रो-पामिस्ट्री (ध्रुव व चतुर्विद लोक): ' : 'Astro-Palmistry (Polarity & Four Worlds): '}</strong>
-            {isHi ? report.astroPalmistryHi : report.astroPalmistryEn}
-          </p>
-          <div style={{ marginTop: '10px', padding: '10px 12px', borderRadius: '6px', background: '#fffbeb', border: '1px solid #fde68a' }}>
-            <div style={{ fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '4px' }}>
-              {isHi ? 'हस्त रेखाओं के अनुसार सर्वश्रेष्ठ आजीविका / कार्यक्षेत्र:' : 'Best-Suited Professions & Vocations (From Palm):'}
+                  <div style={{ fontSize: '13px', fontWeight: 800, color: '#78350f', marginBottom: '5px' }}>
+                    {isHi ? dom.titleHi : dom.titleEn}
+                  </div>
+                  <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--text)', lineHeight: 1.6 }}>
+                    {isHi ? dom.predictionHi : dom.predictionEn}
+                  </p>
+                </div>
+              ))}
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-              {(isHi ? report.professionsHi : report.professionsEn).map((prof, idx) => (
-                <span key={idx} style={{ background: '#fef3c7', color: '#78350f', padding: '3px 9px', borderRadius: '12px', fontSize: '11px', fontWeight: 700, border: '1px solid #fcd34d' }}>
-                  {prof}
-                </span>
+
+            {/* Matched Classical Remedies & Yogic Mudras */}
+            <div style={{ background: '#fef3c7', padding: '14px 18px', borderRadius: '8px', border: '1px solid #f59e0b' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                <Sparkles size={15} className="text-amber-700" />
+                <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 'bold', color: '#78350f' }}>
+                  {isHi ? 'सामुद्रिक शास्त्रीय उपाय एवं योग-मुद्रा' : 'Classical Samudrika Remedies & Yogic Mudras'}
+                </h4>
+              </div>
+              <p style={{ margin: 0, fontSize: '12.5px', color: '#78350f', lineHeight: 1.6 }}>
+                {isHi ? report.classicalRemediesHi : report.classicalRemediesEn}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: ALL 9 MOUNTS + RADIAL/ULNAR + ASTRO-PALMISTRY */}
+        {reportTab === 'mounts' && (
+          <div>
+            <div style={{ marginBottom: '14px', padding: '12px 14px', borderRadius: '8px', background: '#fffbeb', border: '1px solid #f59e0b' }}>
+              <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#78350f', marginBottom: '4px' }}>
+                {isHi ? 'रेडियल बनाम अलनर हस्त-पक्ष एवं एस्ट्रो-पामिस्ट्री' : 'Radial vs. Ulnar Balance & Astro-Palmistry Polarity'}
+              </div>
+              <p style={{ margin: '0 0 6px', fontSize: '12px', color: 'var(--text)', lineHeight: 1.55 }}>
+                {isHi ? mountsDeep.radialVsUlnarHi : mountsDeep.radialVsUlnarEn}
+              </p>
+              <p style={{ margin: 0, fontSize: '12px', color: '#92400e', lineHeight: 1.55 }}>
+                {isHi ? report.astroPalmistryHi : report.astroPalmistryEn}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {mountsDeep.items.map((mt) => (
+                <div key={mt.id} style={{ background: '#ffffff', border: '1px solid #fde68a', borderRadius: '8px', padding: '12px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                    <span style={{ fontSize: '12.5px', fontWeight: 800, color: '#78350f' }}>
+                      {isHi ? mt.nameHi : mt.nameEn}
+                    </span>
+                    <span style={{ fontSize: '10.5px', fontWeight: 700, padding: '2px 8px', borderRadius: '10px', background: mt.statusEn === 'Prominent' ? '#fef3c7' : '#f8fafc', color: '#92400e', border: '1px solid #fde68a' }}>
+                      {isHi ? mt.statusHi : mt.statusEn}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '10.5px', color: '#b45309', fontWeight: 700, marginBottom: '5px' }}>
+                    {isHi ? `राशि/तत्व: ${mt.zodiacHi}` : `Zodiac/Element: ${mt.zodiacEn}`}
+                  </div>
+                  <p style={{ margin: 0, fontSize: '12px', color: 'var(--text)', lineHeight: 1.55 }}>
+                    {isHi ? mt.readingHi : mt.readingEn}
+                  </p>
+                </div>
               ))}
             </div>
           </div>
-          {(isHi ? report.minorFormationsSummaryHi : report.minorFormationsSummaryEn).length > 0 && (
-            <ul style={{ margin: '10px 0 0', paddingLeft: '18px', fontSize: '12px', color: '#7c2d12', lineHeight: 1.6 }}>
-              {(isHi ? report.minorFormationsSummaryHi : report.minorFormationsSummaryEn).map((txt, i) => (
-                <li key={i}>{txt}</li>
+        )}
+
+        {/* TAB 3: LINE-BY-LINE DEEP ANALYSIS + MINOR FORMATIONS + BENHAM AGE TIMELINE */}
+        {reportTab === 'lines' && (
+          <div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+              {linesDeep.map((ln) => (
+                <div key={ln.id} style={{ background: '#ffffff', border: '1px solid #fde68a', borderRadius: '8px', padding: '12px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
+                    <span style={{ fontSize: '12.5px', fontWeight: 800, color: '#78350f' }}>
+                      {isHi ? ln.nameHi : ln.nameEn}
+                    </span>
+                    <span style={{ fontSize: '10.5px', fontWeight: 700, padding: '2px 8px', borderRadius: '10px', background: '#fef3c7', color: '#92400e' }}>
+                      {isHi ? ln.observedHi : ln.observedEn}
+                    </span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: '12px', color: 'var(--text)', lineHeight: 1.55 }}>
+                    {isHi ? ln.detailHi : ln.detailEn}
+                  </p>
+                </div>
               ))}
-            </ul>
-          )}
-          {(isHi ? report.signsSummaryHi : report.signsSummaryEn).length > 0 && (
-            <ul style={{ margin: '10px 0 0', paddingLeft: '18px', fontSize: '12px', color: '#78350f', lineHeight: 1.6 }}>
-              {(isHi ? report.signsSummaryHi : report.signsSummaryEn).map((txt, i) => (
-                <li key={i}>{txt}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {/* 4b-2. Classical Age-Timing Map & Complete 12-Domain Life Analysis */}
-        <div style={{ marginBottom: '20px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid #fef08a' }}>
-          <h4 style={{ margin: '0 0 10px', fontSize: '13.5px', fontWeight: 'bold', color: '#78350f' }}>
-            {isHi ? 'शास्त्रीय काल-गणना: आयु व रेखा-संगम समय चक्र' : 'Classical Palm Age-Timing Roadmap (Benham Scale & Intersections)'}
-          </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {report.sevenYearTimeline.map((band, idx) => (
-              <div key={idx} style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #fde68a', background: '#fffdf7' }}>
-                <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#b45309' }}>{band.ageBand}</div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text)', marginTop: '2px', lineHeight: 1.5 }}>
-                  {isHi ? band.focusHi : band.focusEn}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 4b-3. Complete 12-Life-Domain Western + Vedic Palm Predictions */}
-        <div style={{ marginBottom: '20px', background: '#fffdf7', padding: '16px', borderRadius: '10px', border: '1.5px solid #f59e0b' }}>
-          <h4 style={{ margin: '0 0 12px', fontSize: '14.5px', fontWeight: 'bold', color: '#78350f' }}>
-            {isHi
-              ? 'जीवन के सभी १२ पहलुओं का प्रामाणिक हस्तरेखा फलकथन (बेनहम + कीरो + सामुद्रिक शास्त्र)'
-              : 'Complete 12-Domain Life Analysis (100% Western & Vedic Palmistry Rules)'}
-          </h4>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {report.lifeDomains.map((dom) => (
-              <div
-                key={dom.id}
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid #fde68a',
-                  borderRadius: '8px',
-                  padding: '12px',
-                }}
-              >
-                <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#78350f', marginBottom: '4px' }}>
-                  {isHi ? dom.titleHi : dom.titleEn}
-                </div>
-                <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#b45309', background: '#fef3c7', display: 'inline-block', padding: '2px 7px', borderRadius: '4px', marginBottom: '6px' }}>
-                  {isHi ? `आधार: ${dom.palmBasisHi}` : `Basis: ${dom.palmBasisEn}`}
-                </div>
-                <p style={{ margin: 0, fontSize: '12px', color: 'var(--text)', lineHeight: 1.55 }}>
-                  {isHi ? dom.predictionHi : dom.predictionEn}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 4c. Dual-Hand Comparison (Left Prarabdha vs Right Karma) */}
-        {dualHandReport && (
-          <div style={{ marginBottom: '20px', background: '#fffbeb', padding: '16px', borderRadius: '8px', border: '1.5px solid #d97706' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 'bold', color: '#78350f' }}>
-                {isHi ? 'दोनों हाथों का तुलनात्मक विश्लेषण (बायां प्रारब्ध बनाम दायां कर्म)' : 'Dual-Hand Comparison (Left Prarabdha vs. Right Karma)'}
-              </h4>
-              <span style={{ background: '#d97706', color: '#fff', padding: '2px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 700 }}>
-                {isHi ? 'प्रारब्ध बनाम पुरुषार्थ' : 'Innate vs. Active'}
-              </span>
             </div>
-            <p style={{ margin: 0, fontSize: '12.5px', color: '#78350f', fontWeight: 600, lineHeight: 1.6 }}>
-              {isHi ? dualHandReport.verdictHi : dualHandReport.verdictEn}
-            </p>
-            {(isHi ? dualHandReport.highlightsHi : dualHandReport.highlightsEn).length > 0 && (
-              <ul style={{ margin: '8px 0 0', paddingLeft: '18px', fontSize: '12px', color: '#92400e' }}>
-                {(isHi ? dualHandReport.highlightsHi : dualHandReport.highlightsEn).map((h, i) => (
-                  <li key={i}>{h}</li>
+
+            {/* Minor Lines, Rings & Special Signs */}
+            {((isHi ? report.minorFormationsSummaryHi : report.minorFormationsSummaryEn).length > 0 ||
+              (isHi ? report.signsSummaryHi : report.signsSummaryEn).length > 0) && (
+              <div style={{ marginBottom: '16px', background: '#fffbeb', padding: '14px', borderRadius: '8px', border: '1px solid #fde68a' }}>
+                <h4 style={{ margin: '0 0 8px', fontSize: '13px', fontWeight: 800, color: '#78350f' }}>
+                  {isHi ? 'गौण रेखाएँ, वलय एवं विशेष सामुद्रिक चिह्न' : 'Minor Lines, Rings & Special Samudrika Marks'}
+                </h4>
+                <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#78350f', lineHeight: 1.6 }}>
+                  {(isHi ? report.minorFormationsSummaryHi : report.minorFormationsSummaryEn).map((txt, i) => (
+                    <li key={`mf-${i}`}>{txt}</li>
+                  ))}
+                  {(isHi ? report.signsSummaryHi : report.signsSummaryEn).map((txt, i) => (
+                    <li key={`sg-${i}`}>{txt}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Benham Age-Timing Roadmap */}
+            <div style={{ background: 'var(--bg-card)', padding: '14px', borderRadius: '8px', border: '1px solid #fef08a' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
+                <Calendar size={15} className="text-amber-600" />
+                <h4 style={{ margin: 0, fontSize: '13.5px', fontWeight: 'bold', color: '#78350f' }}>
+                  {isHi ? 'बेनहम काल-गणना: आयु-वार जीवन घटनाएँ (४ से ७०+ वर्ष)' : 'Benham & Vedic Age-Timing Roadmap (4–70+ Years)'}
+                </h4>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                {report.sevenYearTimeline.map((band, idx) => (
+                  <div key={idx} style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #fde68a', background: '#fffdf7' }}>
+                    <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#b45309' }}>{band.ageBand}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text)', marginTop: '2px', lineHeight: 1.5 }}>
+                      {isHi ? band.focusHi : band.focusEn}
+                    </div>
+                  </div>
                 ))}
-              </ul>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {report.majorTurningPoints.map((tp, idx) => (
+                  <div key={`tp-${idx}`} style={{ background: '#fffdf5', border: '1px solid #fde68a', padding: '8px 10px', borderRadius: '6px', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                    <span style={{ background: '#d97706', color: '#ffffff', padding: '2px 7px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
+                      {tp.age} {isHi ? 'वर्ष' : 'Yrs'}
+                    </span>
+                    <p style={{ margin: 0, fontSize: '12px', color: 'var(--text)', lineHeight: 1.5 }}>
+                      {isHi ? tp.predictionHi : tp.predictionEn}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: DUAL-HAND & KUNDALI SYNC */}
+        {reportTab === 'sync' && (
+          <div>
+            {!dualHandReport && !kundaliSync && (
+              <div style={{ padding: '16px', borderRadius: '8px', background: '#fffbeb', border: '1px solid #fde68a', fontSize: '12.5px', color: '#78350f' }}>
+                {isHi
+                  ? 'दोनों हाथों (बायां व दायां) और जन्म कुंडली के मिलान हेतु ऊपर कैमरा/फोटो स्कैनर से अपने बाएं और दाएं दोनों हाथों की फोटो स्कैन करें।'
+                  : 'Scan both your Left and Right palm photos above to unlock Dual-Hand Prarabdha vs. Karma comparison and Janam Kundli × Palm Mounts cross-verification.'}
+              </div>
+            )}
+
+            {dualHandReport && (
+              <div style={{ marginBottom: '16px', background: '#fffbeb', padding: '16px', borderRadius: '8px', border: '1.5px solid #d97706' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 'bold', color: '#78350f' }}>
+                    {isHi ? 'दोनों हाथों का तुलनात्मक विश्लेषण (बायां प्रारब्ध बनाम दायां कर्म)' : 'Dual-Hand Comparison (Left Prarabdha vs. Right Karma)'}
+                  </h4>
+                  <span style={{ background: '#d97706', color: '#fff', padding: '2px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 700 }}>
+                    {isHi ? 'प्रारब्ध बनाम पुरुषार्थ' : 'Innate vs. Active'}
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: '12.5px', color: '#78350f', fontWeight: 600, lineHeight: 1.6 }}>
+                  {isHi ? dualHandReport.verdictHi : dualHandReport.verdictEn}
+                </p>
+                {(isHi ? dualHandReport.highlightsHi : dualHandReport.highlightsEn).length > 0 && (
+                  <ul style={{ margin: '8px 0 0', paddingLeft: '18px', fontSize: '12px', color: '#92400e' }}>
+                    {(isHi ? dualHandReport.highlightsHi : dualHandReport.highlightsEn).map((h, i) => (
+                      <li key={i}>{h}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {kundaliSync && (
+              <div style={{ background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1.5px solid #f59e0b' }}>
+                <h4 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: 'bold', color: '#78350f' }}>
+                  {isHi ? `जन्म कुंडली × हस्तरेखा पर्वत मिलान (${nativeName})` : `Janam Kundli × Palm Mounts Cross-Check (${nativeName})`}
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {kundaliSync.map((item) => (
+                    <div key={item.planet} style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #fde68a', background: '#fffdf7' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, color: '#78350f' }}>
+                        <span>{isHi ? item.planetHi : item.planet}</span>
+                        <span style={{ fontSize: '11px', color: '#b45309' }}>
+                          {isHi ? item.alignmentStatusHi : item.alignmentStatus}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px', lineHeight: 1.45 }}>
+                        {isHi ? item.noteHi : item.noteEn}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
         )}
-
-        {/* 4d. Kundali + Hastarekha Cross-Verification Matrix */}
-        {kundaliSync && (
-          <div style={{ marginBottom: '20px', background: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1.5px solid #f59e0b' }}>
-            <h4 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: 'bold', color: '#78350f' }}>
-              {isHi ? `जन्म कुंडली × हस्तरेखा पर्वत मिलान (${nativeName})` : `Janam Kundli × Palm Mounts Cross-Check (${nativeName})`}
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {kundaliSync.map((item) => (
-                <div key={item.planet} style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #fde68a', background: '#fffdf7' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, color: '#78350f' }}>
-                    <span>{isHi ? item.planetHi : item.planet}</span>
-                    <span style={{ fontSize: '11px', color: '#b45309' }}>
-                      {isHi ? item.alignmentStatusHi : item.alignmentStatus}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px', lineHeight: 1.45 }}>
-                    {isHi ? item.noteHi : item.noteEn}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 5. Classical Remedies */}
-        <div style={{ background: '#fef3c7', padding: '14px 18px', borderRadius: '8px', border: '1px solid #f59e0b' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-            <Sparkles size={15} className="text-amber-700" />
-            <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 'bold', color: '#78350f' }}>
-              {isHi ? 'सामुद्रिक शास्त्रीय उपाय व संतुलन' : 'Classical Samudrika Balancing Remedies'}
-            </h4>
-          </div>
-          <p style={{ margin: 0, fontSize: '12px', color: '#78350f', lineHeight: 1.6 }}>
-            {isHi ? report.classicalRemediesHi : report.classicalRemediesEn}
-          </p>
-        </div>
       </div>
     </div>
   );

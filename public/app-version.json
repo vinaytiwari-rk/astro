@@ -1,14 +1,14 @@
 {
-  "version": "2.24.18",
-  "buildCode": 80,
+  "version": "2.24.19",
+  "buildCode": 81,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-22",
-  "title": "AV Astro Vibe v2.24.18",
+  "title": "AV Astro Vibe v2.24.19",
   "notes": [
-    "Fully Automatic Palm Photo Feature Extraction: auto-detects Hand Type, Thumb Shape, Finger Ratio, Palm Consistency, Knots, Head Origin, Children Lines, Minor Formations & Samudrika Signs directly from the photo",
-    "Fix hardcoded age 24: Prime Destiny Rise Age now computes dynamically from Fate Line, Sun Line, Head Origin, Mounts & Thumb Willpower",
-    "Streamlined Auto-First Scanner UI with optional collapsed Advanced Fine-Tuning & deeper 12-Domain Western + Vedic predictions"
+    "Deep Classical Palmistry Upgrade (palmistryClassicalRules.ts): Detailed 9-Mount & Radial/Ulnar analysis, Zodiac/Nakshatra links & Line-by-Line breakdown",
+    "Clean 4-Tab Report Layout (12 Life Domains, 9 Mounts & Astro-Palmistry, Lines & Benham Age Timeline, Dual-Hand & Kundali Sync)",
+    "Human-readable bilingual labels everywhere (removed raw enum keys & overlapping boxes)"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.18/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.18"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.19/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.19"
 }
