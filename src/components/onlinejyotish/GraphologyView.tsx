@@ -649,6 +649,7 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
               <option value="arcades">{isHi ? 'आर्केड (मेहराब — औपचारिक)' : 'Arcades (Formal)'}</option>
               <option value="angles">{isHi ? 'कोणीय (तीव्र/विश्लेषक)' : 'Angles (Analytical)'}</option>
               <option value="threading">{isHi ? 'थ्रेडिंग (तेज गति)' : 'Threading (Fast)'}</option>
+              <option value="wavyline">{isHi ? 'वेवीलाइन (परिपक्व व लचीला मिश्रण)' : 'Wavyline (Versatile Mix)'}</option>
               <option value="print_cursive_mix">{isHi ? 'प्रिंट-कर्सिव मिश्रित' : 'Print–Cursive Mix'}</option>
             </select>
           </div>

@@ -42,6 +42,7 @@ export type ConnectingStrokeType =
   | 'arcades'
   | 'angles'
   | 'threading'
+  | 'wavyline'
   | 'print_cursive_mix';
 
 export type LetterTraitId =
@@ -56,7 +57,9 @@ export type LetterTraitId =
   | 'open_o_a'
   | 'double_loop_o'
   | 'full_lower_y_g'
-  | 'retracted_y_g';
+  | 'retracted_y_g'
+  | 'upper_retraced'
+  | 'lower_cradle';
 
 export type SignatureStyleType =
   | 'matches_writing'
@@ -246,6 +249,18 @@ export const LETTER_TRAIT_LABELS: Record<LetterTraitId, { en: string; hi: string
     effectEn: 'Selective trust, self-reliant loner tendency, or restrained expression.',
     effectHi: 'चुनिंदा लोगों पर विश्वास, एकांतप्रियता और संयत अभिव्यक्ति।',
   },
+  upper_retraced: {
+    en: 'Retraced Upper Strokes (l / t / h)',
+    hi: 'दोहराए गए ऊपरी अक्षर (l / t / h)',
+    effectEn: 'Squeezes out daydreaming to stay focused on practical execution (Quigley).',
+    effectHi: 'अतिरिक्त कल्पना छोड़कर केवल व्यावहारिक कार्य पूरा करने पर ध्यान।',
+  },
+  lower_cradle: {
+    en: 'Cradle Lower Strokes (g / y)',
+    hi: 'पालने जैसा निचला घुमाव (Cradle g / y)',
+    effectEn: 'Avoids aggression and direct confrontation; seeks peaceful compromise (Quigley).',
+    effectHi: 'टकराव और आक्रामकता से बचाव; शांतिपूर्ण समाधान की प्रवृत्ति।',
+  },
 };
 
 export function computeGraphologyReading(input: GraphologyInput): GraphologyReport {
@@ -367,6 +382,10 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
     threading: {
       en: 'Threaded Connectors: Fast-thinking, diplomatic, adaptable, though sometimes impatient with routine.',
       hi: 'थ्रेडिंग (लहरदार जोड़): अत्यंत तेज सोच, कूटनीतिक और बहुमुखी।',
+    },
+    wavyline: {
+      en: 'Wavyline Connectors (Mixed Amalgam): Mental maturity, versatility, and resourceful adaptation across changing situations (Quigley).',
+      hi: 'वेवीलाइन (मिश्रित जोड़): मानसिक परिपक्वता, बहुमुखी अनुकूलन और परिस्थिति के अनुसार लचीलापन।',
     },
     print_cursive_mix: {
       en: 'Print–Cursive Hybrid: Efficient, independent thinker who blends logic with creativity.',
@@ -490,8 +509,8 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
       titleHi: '४. सामाजिक छवि बनाम आंतरिक स्वभाव (हस्ताक्षर)',
       basisEn: input.signatureStyle.replace(/_/g, ' '),
       basisHi: 'हस्ताक्षर विश्लेषण',
-      analysisEn: `${sg.en} ${extrasNotesEn.join(' ')}`.trim(),
-      analysisHi: `${sg.hi} ${extrasNotesHi.join(' ')}`.trim(),
+      analysisEn: `${sg.en} ${extrasNotesEn.join(' ')}${(input.signatureStyle === 'illegible_sig' || input.signatureStyle === 'larger_than_writing') && (input.baseline === 'descending_fatigued' || input.slant === 'leftward_fa') ? ' Public-vs-Private Gap: Your signature projects a sharply bolder or more guarded image than your everyday handwriting.' : ''}`.trim(),
+      analysisHi: `${sg.hi} ${extrasNotesHi.join(' ')}${(input.signatureStyle === 'illegible_sig' || input.signatureStyle === 'larger_than_writing') && (input.baseline === 'descending_fatigued' || input.slant === 'leftward_fa') ? ' बाहरी-आंतरिक अंतर: आपका हस्ताक्षर सामान्य लिखावट की तुलना में काफी भिन्न व अधिक सुरक्षित/प्रभावशाली छवि दर्शाता है।' : ''}`.trim(),
     },
     {
       id: 'communication',
@@ -508,8 +527,8 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
       titleHi: '६. मानसिक संतुलन एवं तनाव-संकेत',
       basisEn: input.baseline.replace(/_/g, ' '),
       basisHi: 'आधार-रेखा विश्लेषण',
-      analysisEn: bs.en,
-      analysisHi: bs.hi,
+      analysisEn: `${bs.en} Note: Sudden handwriting changes, uneven pressure, or tremor can reflect temporary physical fatigue, medication, or nervous strain rather than fixed traits.`,
+      analysisHi: `${bs.hi} (नोट: लिखावट में अचानक गिरावट, कंपन या असमान दबाव स्थायी स्वभाव के बजाय अस्थायी थकान या शारीरिक/मानसिक तनाव का संकेत हो सकता है।)`,
     },
   ];
 

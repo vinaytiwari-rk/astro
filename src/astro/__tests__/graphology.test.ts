@@ -123,4 +123,20 @@ describe('Graphology, Signature & Graphotherapy Engine', () => {
       (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement = origVideo;
     }
   });
+
+  it('handles wavyline connectors, upper_retraced/lower_cradle traits, and signature discrepancy warnings', () => {
+    const report = computeGraphologyReading({
+      ...DEFAULT_GRAPHOLOGY_INPUT,
+      connectingStrokes: 'wavyline',
+      letterTraits: ['upper_retraced', 'lower_cradle'],
+      signatureStyle: 'illegible_sig',
+      baseline: 'descending_fatigued',
+    });
+
+    expect(report.domains[0]?.analysisEn).toContain('Wavyline Connectors');
+    expect(report.letterInsightsEn.some((s) => s.includes('Retraced Upper Strokes'))).toBe(true);
+    expect(report.letterInsightsEn.some((s) => s.includes('Cradle Lower Strokes'))).toBe(true);
+    expect(report.domains[3]?.analysisEn).toContain('Public-vs-Private Gap');
+    expect(report.domains[5]?.analysisEn).toContain('temporary physical fatigue');
+  });
 });
