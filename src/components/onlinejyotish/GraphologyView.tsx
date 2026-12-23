@@ -20,12 +20,15 @@ import {
   type ConnectingStrokeType,
   type GraphologyInput,
   type LetterTraitId,
+  type LetterWidthType,
+  type LineSpacingType,
   type MarginType,
   type PenPressureType,
   type SignatureExtraId,
   type SignatureStyleType,
   type SlantType,
   type SpacingType,
+  type WordEndingType,
   type WritingSizeType,
   type ZoneDominanceType,
 } from '../../astro/graphologyEngine';
@@ -648,6 +651,34 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
               <option value="print_cursive_mix">{isHi ? 'प्रिंट-कर्सिव मिश्रित' : 'Print–Cursive Mix'}</option>
             </select>
           </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>{isHi ? 'अक्षर चौड़ाई (Width)' : 'Letter Width'}</label>
+            <select value={input.letterWidth ?? 'normal'} onChange={(e) => updateInput('letterWidth', e.target.value as LetterWidthType)} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #fcd34d', fontSize: '12px' }}>
+              <option value="normal">{isHi ? 'सामान्य (संतुलित)' : 'Normal (Balanced)'}</option>
+              <option value="wide">{isHi ? 'चौड़े अक्षर (महत्वाकांक्षा)' : 'Wide Letters (Open/Ambitious)'}</option>
+              <option value="narrow">{isHi ? 'संकुचित अक्षर (संयम/एकाग्रता)' : 'Narrow Letters (Caution/Focus)'}</option>
+              <option value="alternating">{isHi ? 'परिवर्तनशील चौड़ाई' : 'Alternating Width'}</option>
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>{isHi ? 'पंक्तियों के बीच दूरी' : 'Line Spacing'}</label>
+            <select value={input.lineSpacing ?? 'normal'} onChange={(e) => updateInput('lineSpacing', e.target.value as LineSpacingType)} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #fcd34d', fontSize: '12px' }}>
+              <option value="normal">{isHi ? 'सामान्य (व्यवस्थित सोच)' : 'Normal (Clear Thinking)'}</option>
+              <option value="crowded_tangled">{isHi ? 'सटी / उलझी पंक्तियाँ' : 'Crowded / Tangled Lines'}</option>
+              <option value="far_apart">{isHi ? 'अधिक दूर पंक्तियाँ' : 'Far-Apart Lines (Isolated)'}</option>
+              <option value="irregular">{isHi ? 'असमान दूरी' : 'Irregular Line Spacing'}</option>
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>{isHi ? 'शब्दों का अंत (Word Ending)' : 'Word-Ending Trend'}</label>
+            <select value={input.wordEnding ?? 'steady'} onChange={(e) => updateInput('wordEnding', e.target.value as WordEndingType)} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #fcd34d', fontSize: '12px' }}>
+              <option value="steady">{isHi ? 'स्थिर आकार' : 'Steady Size'}</option>
+              <option value="decreasing">{isHi ? 'अंत में छोटा होना (कूटनीति)' : 'Decreasing (Tact / Waning)'}</option>
+              <option value="increasing">{isHi ? 'अंत में बड़ा होना (प्रभाव)' : 'Increasing (Self-Assertion)'}</option>
+              <option value="widening">{isHi ? 'अंत में चौड़ा होना' : 'Widening Endings'}</option>
+              <option value="narrowing">{isHi ? 'अंत में संकुचित होना' : 'Narrowing (Restraint)'}</option>
+            </select>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
@@ -789,7 +820,44 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
           </div>
 
           {reportTab === 'profile' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="space-y-4">
+              <div style={{ background: '#fffdf7', border: '1.5px solid #f59e0b', borderRadius: '8px', padding: '14px' }}>
+                <div style={{ fontSize: '13px', fontWeight: 800, color: '#78350f', marginBottom: '8px' }}>
+                  {isHi
+                    ? 'शास्त्रीय ग्राफोलॉजी के ३ स्तंभ: सामान्य लक्षण, विशिष्ट लक्षण एवं संयुक्त परिणाम'
+                    : 'Three Pillars of Graphology: General Signs, Particular Signs & Resultants'}
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                  <div style={{ padding: '10px', borderRadius: '6px', background: '#fffbeb', border: '1px solid #fde68a' }}>
+                    <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#92400e', marginBottom: '4px' }}>
+                      {isHi ? '१. सामान्य लक्षण (General Signs)' : '1. General Signs'}
+                    </div>
+                    <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--text)', lineHeight: 1.5 }}>
+                      {isHi ? report.threeSections.generalSignsHi : report.threeSections.generalSignsEn}
+                    </p>
+                  </div>
+                  <div style={{ padding: '10px', borderRadius: '6px', background: '#fffbeb', border: '1px solid #fde68a' }}>
+                    <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#92400e', marginBottom: '4px' }}>
+                      {isHi ? '२. विशिष्ट लक्षण (Particular Signs)' : '2. Particular Signs'}
+                    </div>
+                    <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--text)', lineHeight: 1.5 }}>
+                      {isHi ? report.threeSections.particularSignsHi : report.threeSections.particularSignsEn}
+                    </p>
+                  </div>
+                  <div style={{ padding: '10px', borderRadius: '6px', background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
+                    <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#166534', marginBottom: '4px' }}>
+                      {isHi ? '३. संयुक्त परिणाम (Resultants)' : '3. Resultants'}
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '11.5px', color: '#1e293b', lineHeight: 1.5 }}>
+                      {(isHi ? report.threeSections.resultantsHi : report.threeSections.resultantsEn).map((r, i) => (
+                        <li key={i}>{r}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {report.domains.map((dm) => (
                 <div key={dm.id} style={{ background: '#ffffff', border: '1px solid #fde68a', borderRadius: '8px', padding: '14px' }}>
                   <div style={{ fontSize: '13px', fontWeight: 800, color: '#78350f', marginBottom: '3px' }}>
@@ -803,6 +871,7 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
                   </p>
                 </div>
               ))}
+              </div>
             </div>
           )}
 

@@ -17,9 +17,16 @@ describe('Graphology, Signature & Graphotherapy Engine', () => {
       letterTraits: ['low_t_bar', 'double_loop_o', 'close_i_dots'],
       signatureStyle: 'descending_sig',
       signatureExtras: ['strikethrough_slash'],
+      letterWidth: 'wide',
+      lineSpacing: 'crowded_tangled',
+      wordEnding: 'decreasing',
     });
 
     expect(report.domains).toHaveLength(6);
+    expect(report.threeSections.generalSignsEn).toContain('Inclined (Right) Slant');
+    expect(report.threeSections.generalSignsEn).toContain('Crowded/Tangled Lines');
+    expect(report.threeSections.particularSignsEn).toContain('Decreasing word endings');
+    expect(report.threeSections.resultantsEn.some((r) => r.includes('Wide Letters + Right Slant'))).toBe(true);
     expect(report.emotionalGaugeEn).toContain('DE / E+');
     expect(report.signatureVerdictEn).toContain('Slash/strikethrough');
     expect(report.graphotherapyPlan.some((g) => g.id === 'gt_t_bar')).toBe(true);

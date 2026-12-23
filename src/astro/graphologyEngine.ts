@@ -75,6 +75,10 @@ export type SignatureExtraId =
   | 'large_capitals'
   | 'creative_flourish';
 
+export type LetterWidthType = 'normal' | 'wide' | 'narrow' | 'alternating';
+export type LineSpacingType = 'normal' | 'crowded_tangled' | 'far_apart' | 'irregular';
+export type WordEndingType = 'steady' | 'decreasing' | 'increasing' | 'widening' | 'narrowing';
+
 export interface GraphologyInput {
   sampleType: 'handwriting' | 'signature';
   baseline: BaselineType;
@@ -88,6 +92,9 @@ export interface GraphologyInput {
   letterTraits: LetterTraitId[];
   signatureStyle: SignatureStyleType;
   signatureExtras: SignatureExtraId[];
+  letterWidth?: LetterWidthType;
+  lineSpacing?: LineSpacingType;
+  wordEnding?: WordEndingType;
 }
 
 export const DEFAULT_GRAPHOLOGY_INPUT: GraphologyInput = {
@@ -103,6 +110,9 @@ export const DEFAULT_GRAPHOLOGY_INPUT: GraphologyInput = {
   letterTraits: ['high_t_bar', 'close_i_dots'],
   signatureStyle: 'matches_writing',
   signatureExtras: ['underscored'],
+  letterWidth: 'normal',
+  lineSpacing: 'normal',
+  wordEnding: 'steady',
 };
 
 export interface GraphologyDomain {
@@ -137,6 +147,15 @@ export interface KundaliGraphologySyncItem {
   statusHi: string;
 }
 
+export interface GraphologyThreeSections {
+  generalSignsEn: string;
+  generalSignsHi: string;
+  particularSignsEn: string;
+  particularSignsHi: string;
+  resultantsEn: string[];
+  resultantsHi: string[];
+}
+
 export interface GraphologyReport {
   archetypeEn: string;
   archetypeHi: string;
@@ -148,6 +167,7 @@ export interface GraphologyReport {
   signatureVerdictEn: string;
   signatureVerdictHi: string;
   graphotherapyPlan: GraphotherapyExercise[];
+  threeSections: GraphologyThreeSections;
 }
 
 export const LETTER_TRAIT_LABELS: Record<LetterTraitId, { en: string; hi: string; effectEn: string; effectHi: string }> = {
@@ -558,6 +578,76 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
     });
   }
 
+  // Three Classical Sections: General Signs, Particular Signs, and Resultants
+  const letterWidth = input.letterWidth ?? 'normal';
+  const lineSpacing = input.lineSpacing ?? 'normal';
+  const wordEnding = input.wordEnding ?? 'steady';
+
+  const slantDimensionEn =
+    input.slant === 'leftward_fa'
+      ? 'Reclined (Left) Slant: Oriented toward Past, Mother influence, Caution, Self-absorption & Introversion.'
+      : input.slant === 'vertical_ab'
+        ? 'Vertical (90°) Slant: Anchored in Present, Independence, Inner Strength, Self-reliance & Self-control.'
+        : input.slant === 'moderate_right_cd' || input.slant === 'strong_right_de'
+          ? 'Inclined (Right) Slant: Oriented toward Future, Goals/Father influence, Courage, Compassion & Expansion.'
+          : 'Mixed Slant: Shifting emotional orientation between Past caution and Future expansion.';
+  const slantDimensionHi =
+    input.slant === 'leftward_fa'
+      ? 'बायाँ झुकाव (Reclined): अतीत, मातृ-प्रभाव, सतर्कता और अंतर्मुखी आत्म-चिंतन का सूचक।'
+      : input.slant === 'vertical_ab'
+        ? 'सीधा झुकाव (90° Vertical): वर्तमान में स्थिरता, आत्मनिर्भरता, आंतरिक बल और आत्म-नियंत्रण।'
+        : input.slant === 'moderate_right_cd' || input.slant === 'strong_right_de'
+          ? 'दायाँ झुकाव (Inclined): भविष्य-उन्मुख लक्ष्य, साहस, करुणा, बहिर्मुखी विस्तार।'
+          : 'मिश्रित झुकाव: भावनात्मक और तार्किक प्रतिक्रियाओं में बदलाव।';
+
+  const lineSpaceEn =
+    lineSpacing === 'crowded_tangled'
+      ? 'Crowded/Tangled Lines: Lively, creative energy that needs clearer mental boundaries to avoid jumbled priorities.'
+      : lineSpacing === 'far_apart'
+        ? 'Far-Apart Lines: Deliberate psychological distance, caution, and guardedness against closeness.'
+        : lineSpacing === 'irregular'
+          ? 'Irregular Line Spacing: Fluctuating organization and inner restlessness.'
+          : 'Normal Line Spacing: Clear, orderly thinking and harmonious interaction with environment.';
+  const lineSpaceHi =
+    lineSpacing === 'crowded_tangled'
+      ? 'सटी/उलझी पंक्तियाँ: रचनात्मक व ऊर्जावान मन, किंतु प्राथमिकताओं में स्पष्टता आवश्यक।'
+      : lineSpacing === 'far_apart'
+        ? 'अधिक दूर पंक्तियाँ: सामाजिक व मानसिक दूरी, सतर्कता और गोपनीयता।'
+        : lineSpacing === 'irregular'
+          ? 'असमान पंक्ति-दूरी: अस्थिर व्यवस्था और आंतरिक चंचलता।'
+          : 'सामान्य पंक्ति-दूरी: व्यवस्थित विचार और वातावरण से संतुलित तालमेल।';
+
+  const wordEndMap: Record<WordEndingType, { en: string; hi: string }> = {
+    steady: { en: 'Steady word endings: consistent follow-through.', hi: 'स्थिर शब्द-अंत: निरंतर व विश्वसनीय कार्य-शैली।' },
+    decreasing: { en: 'Decreasing word endings: diplomatic adaptation, tact, or waning effort.', hi: 'छोटे होते शब्द-अंत: कूटनीतिक समायोजन या कार्य के अंत में ऊर्जा घटना।' },
+    increasing: { en: 'Increasing word endings: rising self-assertion and urge for influence.', hi: 'बड़े होते शब्द-अंत: बढ़ता आत्म-प्रभाव और मुखरता।' },
+    widening: { en: 'Widening word endings: generous spontaneity, watch stamina/consistency.', hi: 'चौड़े होते शब्द-अंत: मुक्त सहजता, निरंतरता बनाए रखें।' },
+    narrowing: { en: 'Narrowing word endings: caution and restraint learned through experience.', hi: 'संकुचित होते शब्द-अंत: अनुभव से प्राप्त सतर्कता व संयम।' },
+  };
+
+  const resultantsEn: string[] = [];
+  const resultantsHi: string[] = [];
+  if (letterWidth === 'wide' && (input.slant === 'moderate_right_cd' || input.slant === 'strong_right_de')) {
+    resultantsEn.push('Wide Letters + Right Slant: Strong determination, ambition, and open engagement with the world.');
+    resultantsHi.push('चौड़े अक्षर + दायाँ झुकाव: प्रबल दृढ़-संकल्प, महत्वाकांक्षा और बाहरी जगत से सक्रिय जुड़ाव।');
+  }
+  if (letterWidth === 'narrow' && input.spacing === 'narrow_cramped') {
+    resultantsEn.push('Narrow Letters + Cramped Word Spacing: Fearful/dependent need for closeness; practice personal space.');
+    resultantsHi.push('संकुचित अक्षर + सटी शब्द-दूरी: असुरक्षा या अत्यधिक निकटता की चाह — आत्म-विश्वास व संतुलन बढ़ाएँ।');
+  }
+  if (letterWidth === 'wide' && input.spacing === 'wide_words') {
+    resultantsEn.push('Wide Letters + Wide Word Spacing: High need for recognition and dramatic presence.');
+    resultantsHi.push('चौड़े अक्षर + अधिक शब्द-दूरी: विशेष पहचान और ध्यान आकर्षित करने की प्रबल प्रवृत्ति।');
+  }
+  if (letterWidth === 'narrow' && input.spacing === 'wide_letters') {
+    resultantsEn.push('Secondary Width (Narrow Letters + Wide Letter Spacing): Striving for order, forced concentration & formalistic clarity.');
+    resultantsHi.push('द्वितीयक चौड़ाई (संकुचित अक्षर + खुली अक्षर-दूरी): व्यवस्थित अनुशासन और सचेत एकाग्रता।');
+  }
+  if (resultantsEn.length === 0) {
+    resultantsEn.push('Balanced General & Particular Resultant: Social maturity, objective judgment, and inner organization.');
+    resultantsHi.push('संतुलित संयुक्त परिणाम (Resultant): सामाजिक परिपक्वता, निष्पक्ष निर्णय और आंतरिक व्यवस्था।');
+  }
+
   return {
     archetypeEn: `${slantMap[input.slant].gaugeEn.split('—')[0].trim()} · ${input.connectingStrokes.replace(/_/g, ' ')}`,
     archetypeHi: `${slantMap[input.slant].gaugeHi.split('—')[0].trim()}`,
@@ -569,6 +659,14 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
     signatureVerdictEn: `${sg.en}${extrasNotesEn.length ? ' ' + extrasNotesEn.join(' ') : ''}`,
     signatureVerdictHi: `${sg.hi}${extrasNotesHi.length ? ' ' + extrasNotesHi.join(' ') : ''}`,
     graphotherapyPlan,
+    threeSections: {
+      generalSignsEn: `${slantDimensionEn} ${lineSpaceEn} Width: ${letterWidth}.`,
+      generalSignsHi: `${slantDimensionHi} ${lineSpaceHi} अक्षर चौड़ाई: ${letterWidth}।`,
+      particularSignsEn: `${wordEndMap[wordEnding].en} ${letterInsightsEn.slice(0, 2).join(' ')}`.trim(),
+      particularSignsHi: `${wordEndMap[wordEnding].hi} ${letterInsightsHi.slice(0, 2).join(' ')}`.trim(),
+      resultantsEn,
+      resultantsHi,
+    },
   };
 }
 
