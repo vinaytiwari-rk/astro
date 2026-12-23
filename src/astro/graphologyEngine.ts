@@ -78,6 +78,7 @@ export type SignatureExtraId =
 export type LetterWidthType = 'normal' | 'wide' | 'narrow' | 'alternating';
 export type LineSpacingType = 'normal' | 'crowded_tangled' | 'far_apart' | 'irregular';
 export type WordEndingType = 'steady' | 'decreasing' | 'increasing' | 'widening' | 'narrowing';
+export type WritingSpeedType = 'average_calm' | 'fast_mind' | 'slow_deliberate';
 
 export interface GraphologyInput {
   sampleType: 'handwriting' | 'signature';
@@ -95,6 +96,7 @@ export interface GraphologyInput {
   letterWidth?: LetterWidthType;
   lineSpacing?: LineSpacingType;
   wordEnding?: WordEndingType;
+  writingSpeed?: WritingSpeedType;
 }
 
 export const DEFAULT_GRAPHOLOGY_INPUT: GraphologyInput = {
@@ -113,6 +115,7 @@ export const DEFAULT_GRAPHOLOGY_INPUT: GraphologyInput = {
   letterWidth: 'normal',
   lineSpacing: 'normal',
   wordEnding: 'steady',
+  writingSpeed: 'average_calm',
 };
 
 export interface GraphologyDomain {
@@ -582,6 +585,20 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
   const letterWidth = input.letterWidth ?? 'normal';
   const lineSpacing = input.lineSpacing ?? 'normal';
   const wordEnding = input.wordEnding ?? 'steady';
+  const writingSpeed = input.writingSpeed ?? 'average_calm';
+
+  const speedTextEn =
+    writingSpeed === 'fast_mind'
+      ? 'Fast Writing Speed: Quick-thinking, spontaneous mind that races ahead of routine details.'
+      : writingSpeed === 'slow_deliberate'
+        ? 'Slow/Deliberate Speed: Careful, methodical pace valuing accuracy, caution, and composure.'
+        : 'Average/Balanced Speed: Calm, steady mental tempo with harmonious clarity.';
+  const speedTextHi =
+    writingSpeed === 'fast_mind'
+      ? 'तेज लेखन गति: तीव्र विचार-प्रवाह, त्वरित समझ और स्वतःस्फूर्त ऊर्जा।'
+      : writingSpeed === 'slow_deliberate'
+        ? 'धीमी/सचेत लेखन गति: सतर्क, क्रमबद्ध और सटीकता को प्राथमिकता देने वाला मन।'
+        : 'मध्यम लेखन गति: शांत, संतुलित और स्पष्ट मानसिक लय।';
 
   const slantDimensionEn =
     input.slant === 'leftward_fa'
@@ -660,8 +677,8 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
     signatureVerdictHi: `${sg.hi}${extrasNotesHi.length ? ' ' + extrasNotesHi.join(' ') : ''}`,
     graphotherapyPlan,
     threeSections: {
-      generalSignsEn: `${slantDimensionEn} ${lineSpaceEn} Width: ${letterWidth}.`,
-      generalSignsHi: `${slantDimensionHi} ${lineSpaceHi} अक्षर चौड़ाई: ${letterWidth}।`,
+      generalSignsEn: `${slantDimensionEn} ${lineSpaceEn} ${speedTextEn} Width: ${letterWidth}.`,
+      generalSignsHi: `${slantDimensionHi} ${lineSpaceHi} ${speedTextHi} अक्षर चौड़ाई: ${letterWidth}।`,
       particularSignsEn: `${wordEndMap[wordEnding].en} ${letterInsightsEn.slice(0, 2).join(' ')}`.trim(),
       particularSignsHi: `${wordEndMap[wordEnding].hi} ${letterInsightsHi.slice(0, 2).join(' ')}`.trim(),
       resultantsEn,

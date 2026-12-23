@@ -20,11 +20,13 @@ describe('Graphology, Signature & Graphotherapy Engine', () => {
       letterWidth: 'wide',
       lineSpacing: 'crowded_tangled',
       wordEnding: 'decreasing',
+      writingSpeed: 'fast_mind',
     });
 
     expect(report.domains).toHaveLength(6);
     expect(report.threeSections.generalSignsEn).toContain('Inclined (Right) Slant');
     expect(report.threeSections.generalSignsEn).toContain('Crowded/Tangled Lines');
+    expect(report.threeSections.generalSignsEn).toContain('Fast Writing Speed');
     expect(report.threeSections.particularSignsEn).toContain('Decreasing word endings');
     expect(report.threeSections.resultantsEn.some((r) => r.includes('Wide Letters + Right Slant'))).toBe(true);
     expect(report.emotionalGaugeEn).toContain('DE / E+');

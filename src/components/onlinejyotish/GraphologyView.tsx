@@ -30,6 +30,7 @@ import {
   type SpacingType,
   type WordEndingType,
   type WritingSizeType,
+  type WritingSpeedType,
   type ZoneDominanceType,
 } from '../../astro/graphologyEngine';
 import type { ChartData } from '../../astro/types';
@@ -677,6 +678,14 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
               <option value="increasing">{isHi ? 'अंत में बड़ा होना (प्रभाव)' : 'Increasing (Self-Assertion)'}</option>
               <option value="widening">{isHi ? 'अंत में चौड़ा होना' : 'Widening Endings'}</option>
               <option value="narrowing">{isHi ? 'अंत में संकुचित होना' : 'Narrowing (Restraint)'}</option>
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>{isHi ? 'लेखन गति (Speed)' : 'Writing Speed'}</label>
+            <select value={input.writingSpeed ?? 'average_calm'} onChange={(e) => updateInput('writingSpeed', e.target.value as WritingSpeedType)} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #fcd34d', fontSize: '12px' }}>
+              <option value="average_calm">{isHi ? 'मध्यम (शांत व संतुलित मन)' : 'Average (Calm & Balanced)'}</option>
+              <option value="fast_mind">{isHi ? 'तेज गति (तीव्र विचार)' : 'Fast (Quick Mind)'}</option>
+              <option value="slow_deliberate">{isHi ? 'धीमी / सचेत (सतर्क व सटीक)' : 'Slow (Careful & Methodical)'}</option>
             </select>
           </div>
         </div>
