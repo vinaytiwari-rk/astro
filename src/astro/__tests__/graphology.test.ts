@@ -140,42 +140,22 @@ describe('Graphology, Signature & Graphotherapy Engine', () => {
     expect(report.domains[5]?.analysisEn).toContain('temporary physical fatigue');
   });
 
-  it('calibrates forensic context for writing position (Kumari et al.) and writing instrument (ACE-V)', () => {
+  it('calibrates predictions cleanly without researcher or standard-code jargon', () => {
     const report = computeGraphologyReading({
       ...DEFAULT_GRAPHOLOGY_INPUT,
       writingPosition: 'standing_unsupported',
       writingInstrument: 'marker_felt',
-    });
-
-    expect(report.forensicContext.postureAndToolNoteEn).toContain('Kumari et al. 2024');
-    expect(report.forensicContext.postureAndToolNoteEn).toContain('Marker / Felt-Tip Pen');
-    expect(report.forensicContext.classVsIndividualEn).toContain('F–V–C–R');
-    expect(report.forensicContext.lineQualityCaveatEn).toContain('ASB 070:2022');
-  });
-
-  it('includes ENFSI movement/5S/ratio profile, photo caveat, and supportive emotional care note', () => {
-    const report = computeGraphologyReading({
-      ...DEFAULT_GRAPHOLOGY_INPUT,
       movementType: 'finger_restricted',
       tallShortRatio: 'high_tall_ratio',
+      penLiftsQuality: 'patching_retouching',
       baseline: 'descending_fatigued',
       size: 'small',
       pressure: 'uneven',
     });
 
-    expect(report.forensicContext.movementAnd5SEn).toContain('Finger Movement');
-    expect(report.forensicContext.movementAnd5SEn).toContain('High Tall-to-Short Ratio');
-    expect(report.forensicContext.reproductionNoticeEn).toContain('Original vs. Photo Limitation');
+    expect(report.domains[2]?.analysisEn).toContain('without a desk');
+    expect(report.domains[5]?.analysisEn).toContain('Overwriting or retouching strokes');
     expect(report.domains[5]?.analysisEn).toContain('Emotional Care Note');
-  });
-
-  it('evaluates pen lifts / patching segmentation and 3-branch umbrella context', () => {
-    const report = computeGraphologyReading({
-      ...DEFAULT_GRAPHOLOGY_INPUT,
-      penLiftsQuality: 'patching_retouching',
-    });
-
-    expect(report.forensicContext.penLiftAndSegmentationEn).toContain('Patching / Retouching');
-    expect(report.forensicContext.umbrellaLanesEn).toContain('ANSI/ASB 011 & 070');
+    expect(report.forensicContext.postureAndToolNoteEn).not.toMatch(/Kumari|Mayther|ASB|ACE-V|Quigley|Baggett|Cohen|Martin/i);
   });
 });

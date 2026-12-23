@@ -287,7 +287,7 @@ export const LETTER_TRAIT_LABELS: Record<LetterTraitId, { en: string; hi: string
   double_loop_o: {
     en: 'Double-Loop / Knotted o & a',
     hi: 'दोहरी गाँठ वाले o व a',
-    effectEn: 'Secretive, diplomatic, or guarded with inner motives (Baggett).',
+    effectEn: 'Secretive, diplomatic, or guarded with inner motives.',
     effectHi: 'गोपनीय स्वभाव — मन की बात या रणनीति को सहज साझा न करना।',
   },
   full_lower_y_g: {
@@ -305,13 +305,13 @@ export const LETTER_TRAIT_LABELS: Record<LetterTraitId, { en: string; hi: string
   upper_retraced: {
     en: 'Retraced Upper Strokes (l / t / h)',
     hi: 'दोहराए गए ऊपरी अक्षर (l / t / h)',
-    effectEn: 'Squeezes out daydreaming to stay focused on practical execution (Quigley).',
+    effectEn: 'Squeezes out daydreaming to stay focused on practical execution.',
     effectHi: 'अतिरिक्त कल्पना छोड़कर केवल व्यावहारिक कार्य पूरा करने पर ध्यान।',
   },
   lower_cradle: {
     en: 'Cradle Lower Strokes (g / y)',
     hi: 'पालने जैसा निचला घुमाव (Cradle g / y)',
-    effectEn: 'Avoids aggression and direct confrontation; seeks peaceful compromise (Quigley).',
+    effectEn: 'Avoids aggression and direct confrontation; seeks peaceful compromise.',
     effectHi: 'टकराव और आक्रामकता से बचाव; शांतिपूर्ण समाधान की प्रवृत्ति।',
   },
 };
@@ -437,7 +437,7 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
       hi: 'थ्रेडिंग (लहरदार जोड़): अत्यंत तेज सोच, कूटनीतिक और बहुमुखी।',
     },
     wavyline: {
-      en: 'Wavyline Connectors (Mixed Amalgam): Mental maturity, versatility, and resourceful adaptation across changing situations (Quigley).',
+      en: 'Wavyline Connectors (Mixed Amalgam): Mental maturity, versatility, and resourceful adaptation across changing situations.',
       hi: 'वेवीलाइन (मिश्रित जोड़): मानसिक परिपक्वता, बहुमुखी अनुकूलन और परिस्थिति के अनुसार लचीलापन।',
     },
     print_cursive_mix: {
@@ -553,8 +553,8 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
       titleHi: '३. कार्य-ऊर्जा, संकल्प एवं आर्थिक निष्पादन',
       basisEn: `${input.pressure} pressure · ${input.margin.replace(/_/g, ' ')}`,
       basisHi: `दबाव व हाशिया`,
-      analysisEn: `${pressureText.en} ${mg.en}`,
-      analysisHi: `${pressureText.hi} ${mg.hi}`,
+      analysisEn: `${pressureText.en} ${mg.en}${(input.writingPosition ?? 'seated_desk') !== 'seated_desk' ? ' Because this sample was written without a desk, letter size and pen pressure can fluctuate naturally.' : ''}`,
+      analysisHi: `${pressureText.hi} ${mg.hi}${(input.writingPosition ?? 'seated_desk') !== 'seated_desk' ? ' बिना मेज़-कुर्सी के लिखने पर अक्षर आकार व पेन दबाव में स्वाभाविक उतार-चढ़ाव आ सकता है।' : ''}`,
     },
     {
       id: 'signature',
@@ -580,8 +580,8 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
       titleHi: '६. मानसिक संतुलन एवं तनाव-संकेत',
       basisEn: input.baseline.replace(/_/g, ' '),
       basisHi: 'आधार-रेखा विश्लेषण',
-      analysisEn: `${bs.en} Note: Sudden handwriting changes, uneven pressure, or tremor can reflect temporary physical fatigue, medication, or nervous strain rather than fixed traits.${input.baseline === 'descending_fatigued' && (input.size === 'small' || input.size === 'microscopic') && (input.pressure === 'uneven' || input.signatureStyle === 'descending_sig') ? ' Emotional Care Note: Shrinking size with descending baseline/uneven pressure indicates heavy emotional exhaustion — prioritize rest and share openly with trusted family or a counselor.' : ''}`,
-      analysisHi: `${bs.hi} (नोट: लिखावट में अचानक गिरावट, कंपन या असमान दबाव स्थायी स्वभाव के बजाय अस्थायी थकान या शारीरिक/मानसिक तनाव का संकेत हो सकता है।)${input.baseline === 'descending_fatigued' && (input.size === 'small' || input.size === 'microscopic') && (input.pressure === 'uneven' || input.signatureStyle === 'descending_sig') ? ' भावनात्मक देखभाल सुझाव: सिकुड़ते अक्षर व गिरती रेखा मानसिक थकान दर्शाते हैं — पर्याप्त विश्राम लें और परिवार या परामर्शदाता से संवाद करें।' : ''}`,
+      analysisEn: `${bs.en}${(input.penLiftsQuality ?? 'natural_fluent') === 'frequent_lifts_hesitation' ? ' Frequent mid-word pauses suggest careful hesitation or mental fatigue.' : (input.penLiftsQuality ?? 'natural_fluent') === 'patching_retouching' ? ' Overwriting or retouching strokes indicates high self-correction, inner doubt, or extreme caution.' : (input.penLiftsQuality ?? 'natural_fluent') === 'tremor_slow_drawn' ? ' Slow, shaky strokes reflect physical fatigue, tension, or an unsteady writing surface.' : ' Smooth, continuous strokes show steady nerves and confident flow.'} Note: Sudden changes in pressure or baseline often reflect temporary physical fatigue or stress rather than permanent character.${input.baseline === 'descending_fatigued' && (input.size === 'small' || input.size === 'microscopic') && (input.pressure === 'uneven' || input.signatureStyle === 'descending_sig') ? ' Emotional Care Note: Shrinking size with descending baseline/uneven pressure indicates heavy emotional exhaustion — prioritize rest and share openly with trusted family or a counselor.' : ''}`,
+      analysisHi: `${bs.hi}${(input.penLiftsQuality ?? 'natural_fluent') === 'frequent_lifts_hesitation' ? ' शब्दों के बीच बार-बार रुकना सतर्क झिझक या मानसिक थकान दर्शाता है।' : (input.penLiftsQuality ?? 'natural_fluent') === 'patching_retouching' ? ' अक्षरों पर दोबारा कलम चलाना अत्यधिक सावधानी या आंतरिक संदेह का संकेत है।' : (input.penLiftsQuality ?? 'natural_fluent') === 'tremor_slow_drawn' ? ' धीमी व कंपनयुक्त रेखा शारीरिक थकान, तनाव या अस्थिर सतह दर्शाती है।' : ' सहज व निरंतर स्ट्रोक्स स्थिर मन और आत्मविश्वास दिखाते हैं।'} (नोट: लिखावट में अचानक बदलाव स्थायी स्वभाव के बजाय अस्थायी थकान या तनाव का संकेत हो सकता है।)${input.baseline === 'descending_fatigued' && (input.size === 'small' || input.size === 'microscopic') && (input.pressure === 'uneven' || input.signatureStyle === 'descending_sig') ? ' भावनात्मक देखभाल सुझाव: सिकुड़ते अक्षर व गिरती रेखा मानसिक थकान दर्शाते हैं — पर्याप्त विश्राम लें और परिवार या परामर्शदाता से संवाद करें।' : ''}`,
     },
   ];
 
@@ -742,21 +742,21 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
 
   const postureNoteEn =
     writingPosition === 'seated_desk'
-      ? 'Seated Desk Posture: Standard reference baseline; letter size, spacing, fluency, and pen pressure reflect natural baseline habits.'
-      : 'Non-Standard Posture (Standing / Lying / Lap — Kumari et al. 2024): Empirical forensic studies show body posture has minimal effect on slant or baseline alignment, but significantly alters letter size, spacing, fluency, and pen pressure. Treat those 4 traits as posture-influenced.';
+      ? 'Seated Desk Posture: Standard writing conditions; size, spacing, fluency, and pressure reflect your natural everyday habits.'
+      : 'Written Without a Desk (Standing / Lying / Lap): Slant and alignment stay stable, while letter size, spacing, fluency, and pressure naturally shift with posture.';
   const postureNoteHi =
     writingPosition === 'seated_desk'
-      ? 'सामान्य मेज़-कुर्सी मुद्रा: अक्षर आकार, दूरी, प्रवाह और दबाव सामान्य मानक के अनुरूप हैं।'
-      : 'असामान्य लेखन मुद्रा (खड़े होकर / लेटकर / गोद में — Kumari et al. 2024): शोध के अनुसार लेखन मुद्रा से झुकाव (Slant) व आधार-रेखा अधिक नहीं बदलती, किंतु अक्षर आकार, दूरी, प्रवाह और पेन दबाव पर सीधा प्रभाव पड़ता है।';
+      ? 'सामान्य मेज़-कुर्सी मुद्रा: अक्षर आकार, दूरी, प्रवाह और दबाव आपके स्वाभाविक स्वभाव के अनुरूप हैं।'
+      : 'बिना मेज़ के लेखन (खड़े होकर / लेटकर / गोद में): झुकाव व रेखा स्थिर रहते हैं, किंतु आकार, दूरी, प्रवाह और दबाव मुद्रा से बदल सकते हैं।';
 
   const instrumentNoteEn =
     writingInstrument === 'marker_felt'
-      ? 'Marker / Felt-Tip Pen: Simplifies pictorial details and masks subtle pen-pressure depth (Mayther / Regula Forensics).'
+      ? 'Marker / Felt-Tip Pen: Softens fine details and hides subtle pressure differences.'
       : writingInstrument === 'fountain_nib'
-        ? 'Fountain / Nib Pen: Highlights upstroke vs. downstroke shading and rhythm fluidity.'
+        ? 'Fountain / Nib Pen: Clearly reveals upstroke vs. downstroke shading and rhythm.'
         : writingInstrument === 'gel_roller'
-          ? 'Gel / Rollerball Pen: Smooth ink flow reduces friction and may lighten apparent pressure.'
-          : 'Ballpoint Pen: Preserves true neuromuscular pressure indentations and stroke transitions.';
+          ? 'Gel / Rollerball Pen: Smooth ink flow makes writing feel lighter than actual hand pressure.'
+          : 'Ballpoint Pen: Accurately reflects hand pressure and stroke transitions.';
   const instrumentNoteHi =
     writingInstrument === 'marker_felt'
       ? 'मार्कर / फेल्ट-टिप पेन: सूक्ष्म दबाव और आकृतिगत बारीकियाँ छिप सकती हैं।'
@@ -823,42 +823,42 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
     forensicContext: {
       postureAndToolNoteEn: `${postureNoteEn} ${instrumentNoteEn}`,
       postureAndToolNoteHi: `${postureNoteHi} ${instrumentNoteHi}`,
-      classVsIndividualEn: `Class Features (shared script/copybook baseline: ${input.size} size, ${input.slant.replace(/_/g, ' ')}) vs. Individual Habits (${input.letterTraits.length} specific letter formations + ${input.connectingStrokes.replace(/_/g, ' ')} connections) assessed under F–V–C–R (Features, Variation, Comparability, Reasoning).`,
-      classVsIndividualHi: `सामान्य वर्ग लक्षण (Class Features: आकार व झुकाव) बनाम व्यक्तिगत अभ्यास (Individual Habits: ${input.letterTraits.length} अक्षर-संरचना व जोड़) का F–V–C–R नियम से मूल्यांकन।`,
-      movementAnd5SEn: `${movementMap[movementType].en} 5S Profile: Speed (${writingSpeed.replace(/_/g, ' ')}), Slant (${input.slant.replace(/_/g, ' ')}), Shading/Pressure (${input.pressure.replace(/_/g, ' ')}), Spacing (${input.spacing.replace(/_/g, ' ')}). ${ratioMap[tallShortRatio].en}`,
-      movementAnd5SHi: `${movementMap[movementType].hi} 5S प्रोफ़ाइल: गति, झुकाव, दबाव व दूरी का समन्वित विश्लेषण। ${ratioMap[tallShortRatio].hi}`,
+      classVsIndividualEn: `Shared writing style (${input.size} size, ${input.slant.replace(/_/g, ' ')}) combined with ${input.letterTraits.length} personal letter habits and ${input.connectingStrokes.replace(/_/g, ' ')} connections.`,
+      classVsIndividualHi: `सामान्य लेखन शैली (${input.size}, झुकाव) के साथ ${input.letterTraits.length} व्यक्तिगत अक्षर-लक्षण व जोड़ का समन्वय।`,
+      movementAnd5SEn: `${movementMap[movementType].en} ${ratioMap[tallShortRatio].en}`,
+      movementAnd5SHi: `${movementMap[movementType].hi} ${ratioMap[tallShortRatio].hi}`,
       penLiftAndSegmentationEn: (() => {
         const pl = input.penLiftsQuality ?? 'natural_fluent';
         if (pl === 'frequent_lifts_hesitation') {
-          return 'Frequent Mid-Word Pen Lifts & Hesitation: Interrupted word segmentation (Frits Cohen) — may indicate careful pacing, unfamiliar script, or motor fatigue.';
+          return 'Frequent mid-word pauses suggest careful hesitation, unfamiliarity, or mental fatigue.';
         }
         if (pl === 'patching_retouching') {
-          return 'Patching / Retouching & Blunt Starts/Stops: Visible stroke corrections warrant careful original-document inspection for possible simulation or deliberate overwriting (ASB 011 / 070).';
+          return 'Retouching or overwriting strokes indicates high self-correction, inner doubt, or extreme caution.';
         }
         if (pl === 'tremor_slow_drawn') {
-          return 'Slow / Wavy / Tremulous Line Quality: Drawn or shaky execution can reflect physical tremor, awkward writing surface, or traced copying rather than fluent rhythmic writing.';
+          return 'Slow, shaky strokes reflect physical fatigue, tension, or an unsteady writing surface.';
         }
-        return 'Fluent Segmentation & Natural Pen Lifts: Smooth rhythm with natural pen lifts between words/syllables (good line quality).';
+        return 'Smooth, continuous strokes reflect steady nerves and confident flow.';
       })(),
       penLiftAndSegmentationHi: (() => {
         const pl = input.penLiftsQuality ?? 'natural_fluent';
         if (pl === 'frequent_lifts_hesitation') {
-          return 'शब्दों के बीच बार-बार पेन उठाना व ठहराव: खंडित गति (Segmentation) — सतर्क लेखन, अपरिचित भाषा या थकान का संकेत।';
+          return 'शब्दों के बीच बार-बार रुकना सतर्क झिझक या मानसिक थकान दर्शाता है।';
         }
         if (pl === 'patching_retouching') {
-          return 'पैचिंग / ओवरराइटिंग व अचानक ठहराव: अक्षरों पर दोबारा कलम चलाना — मूल दस्तावेज़ पर नकल या संशोधन की जाँच आवश्यक।';
+          return 'अक्षरों पर दोबारा कलम चलाना अत्यधिक सावधानी या आंतरिक संदेह का संकेत है।';
         }
         if (pl === 'tremor_slow_drawn') {
-          return 'धीमी / लहराती / कंपनयुक्त रेखा: शारीरिक कंपन, असमतल सतह या ट्रेसिंग (नकल) के कारण धीमा प्रवाह।';
+          return 'धीमी व कंपनयुक्त रेखा शारीरिक थकान, तनाव या अस्थिर सतह दर्शाती है।';
         }
-        return 'सहज सेगमेंटेशन व प्राकृतिक पेन-लिफ्ट: शब्दों के बीच स्वाभाविक प्रवाह व उत्तम लाइन क्वालिटी।';
+        return 'सहज व निरंतर स्ट्रोक्स स्थिर मन और आत्मविश्वास दिखाते हैं।';
       })(),
-      umbrellaLanesEn: 'Three Scientific Branches (Cohen / Martin — ANSI/ASB 011 & 070): (1) Script-Psychology (personality & Graphotherapy), (2) Forensic Document Comparison (authorship, simulation & tracing), (3) Brain-to-Script Research (motor fluency & stress indicators).',
-      umbrellaLanesHi: 'हस्तलेखन विज्ञान की ३ शाखाएँ (Cohen / Martin): (१) स्क्रिप्ट-मनोविज्ञान व ग्राफोथेरेपी, (२) फोरेंसिक दस्तावेज़ तुलना (हस्ताक्षर प्रामाणिकता व नकल-पहचान), (३) मस्तिष्क-से-लेखन (मोटर प्रवाह व मानसिक तनाव)।',
-      reproductionNoticeEn: 'Original vs. Photo Limitation: Digital photos/scans capture geometry and proportions, whereas physical paper indentation, ink luminescence, and microscopic stroke sequence require inspecting the original document.',
-      reproductionNoticeHi: 'मूल कागज़ बनाम फोटो सीमा: कैमरा फोटो आकार व झुकाव मापता है, जबकि कागज़ पर भौतिक दबाव-निशान (indentation) व स्याही-क्रम केवल मूल दस्तावेज़ से जाँचे जा सकते हैं।',
-      lineQualityCaveatEn: 'ACE-V & ASB 070:2022 Principle: Natural variation exists across repetitions; tremor, slowness, or pen lifts reflect motor/environmental factors and are never standalone proof of forgery or medical diagnosis.',
-      lineQualityCaveatHi: 'ACE-V व ASB 070 सिद्धांत: प्रत्येक व्यक्ति की लिखावट में स्वाभाविक भिन्नता होती है; कंपन या धीमी गति अकेले किसी रोग या जालसाज़ी का प्रमाण नहीं होती।',
+      umbrellaLanesEn: 'Combines personality & emotional reading with signature insight and practical Graphotherapy.',
+      umbrellaLanesHi: 'व्यक्तित्व विश्लेषण, हस्ताक्षर मूल्यांकन और व्यावहारिक ग्राफोथेरेपी का समन्वित फलादेश।',
+      reproductionNoticeEn: 'Clear daylight photos give the best reading of size, slant, and spacing.',
+      reproductionNoticeHi: 'स्पष्ट रोशनी में ली गई फोटो से आकार, झुकाव और दूरी का सबसे सटीक विश्लेषण मिलता है।',
+      lineQualityCaveatEn: 'Natural variation occurs across writing sessions; temporary stress or fatigue can briefly alter pressure and baseline.',
+      lineQualityCaveatHi: 'हर व्यक्ति की लिखावट में थोड़ा स्वाभाविक अंतर होता है; अस्थायी थकान या तनाव से दबाव व रेखा बदल सकती है।',
     },
   };
 }

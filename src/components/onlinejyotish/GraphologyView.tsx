@@ -229,7 +229,7 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
           </div>
           <p style={{ margin: 0, fontSize: '12.5px', color: '#92400e' }}>
             {isHi
-              ? `जातक: ${nativeName} | 100% ऑफलाइन विश्लेषण (Bart Baggett, D. John Antony & Sheila Lowe के शास्त्रीय नियमों पर आधारित)`
+              ? `जातक: ${nativeName} | 100% ऑफलाइन विश्लेषण (आधार-रेखा, झुकाव, क्षेत्र, हस्ताक्षर एवं ग्राफोथेरेपी)`
               : `Native: ${nativeName} | 100% Offline Analysis (Baseline, Slant, Zones, Signature & 21–66 Day Graphotherapy)`}
           </p>
         </div>
@@ -913,40 +913,6 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
                       ))}
                     </ul>
                   </div>
-                </div>
-              </div>
-
-              <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '12px 14px', fontSize: '12px', color: '#334155', lineHeight: 1.55 }}>
-                <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#1e293b', marginBottom: '6px' }}>
-                  {isHi
-                    ? 'फोरेंसिक संदर्भ, लेखन मुद्रा व उपकरण संतुलन (ACE-V / ASB 070)'
-                    : 'Forensic Context, Posture & Instrument Calibration (ACE-V / ASB 070)'}
-                </div>
-                <div style={{ marginBottom: '4px' }}>
-                  <strong>{isHi ? 'मुद्रा व पेन प्रभाव: ' : 'Posture & Pen Impact: '}</strong>
-                  {isHi ? report.forensicContext.postureAndToolNoteHi : report.forensicContext.postureAndToolNoteEn}
-                </div>
-                <div style={{ marginBottom: '4px' }}>
-                  <strong>{isHi ? 'वर्ग बनाम व्यक्तिगत लक्षण: ' : 'Class vs. Individual (F-V-C-R): '}</strong>
-                  {isHi ? report.forensicContext.classVsIndividualHi : report.forensicContext.classVsIndividualEn}
-                </div>
-                <div style={{ marginBottom: '4px' }}>
-                  <strong>{isHi ? 'गति व 5S प्रोफ़ाइल: ' : 'Movement & 5S Profile: '}</strong>
-                  {isHi ? report.forensicContext.movementAnd5SHi : report.forensicContext.movementAnd5SEn}
-                </div>
-                <div style={{ marginBottom: '4px' }}>
-                  <strong>{isHi ? 'पेन-लिफ्ट व सेगमेंटेशन: ' : 'Pen Lifts & Segmentation: '}</strong>
-                  {isHi ? report.forensicContext.penLiftAndSegmentationHi : report.forensicContext.penLiftAndSegmentationEn}
-                </div>
-                <div style={{ marginBottom: '4px' }}>
-                  <strong>{isHi ? '३ वैज्ञानिक शाखाएँ: ' : '3 Scientific Branches: '}</strong>
-                  {isHi ? report.forensicContext.umbrellaLanesHi : report.forensicContext.umbrellaLanesEn}
-                </div>
-                <div style={{ marginBottom: '4px', color: '#475569' }}>
-                  {isHi ? report.forensicContext.reproductionNoticeHi : report.forensicContext.reproductionNoticeEn}
-                </div>
-                <div style={{ color: '#475569' }}>
-                  {isHi ? report.forensicContext.lineQualityCaveatHi : report.forensicContext.lineQualityCaveatEn}
                 </div>
               </div>
 
