@@ -168,4 +168,14 @@ describe('Graphology, Signature & Graphotherapy Engine', () => {
     expect(report.forensicContext.reproductionNoticeEn).toContain('Original vs. Photo Limitation');
     expect(report.domains[5]?.analysisEn).toContain('Emotional Care Note');
   });
+
+  it('evaluates pen lifts / patching segmentation and 3-branch umbrella context', () => {
+    const report = computeGraphologyReading({
+      ...DEFAULT_GRAPHOLOGY_INPUT,
+      penLiftsQuality: 'patching_retouching',
+    });
+
+    expect(report.forensicContext.penLiftAndSegmentationEn).toContain('Patching / Retouching');
+    expect(report.forensicContext.umbrellaLanesEn).toContain('ANSI/ASB 011 & 070');
+  });
 });

@@ -123,7 +123,14 @@ export interface GraphologyInput {
   writingInstrument?: WritingInstrumentType;
   movementType?: MovementType;
   tallShortRatio?: TallShortRatioType;
+  penLiftsQuality?: PenLiftsQualityType;
 }
+
+export type PenLiftsQualityType =
+  | 'natural_fluent'
+  | 'frequent_lifts_hesitation'
+  | 'patching_retouching'
+  | 'tremor_slow_drawn';
 
 export const DEFAULT_GRAPHOLOGY_INPUT: GraphologyInput = {
   sampleType: 'handwriting',
@@ -146,6 +153,7 @@ export const DEFAULT_GRAPHOLOGY_INPUT: GraphologyInput = {
   writingInstrument: 'ballpoint',
   movementType: 'forearm_smooth',
   tallShortRatio: 'normal_copybook',
+  penLiftsQuality: 'natural_fluent',
 };
 
 export interface GraphologyDomain {
@@ -196,6 +204,10 @@ export interface GraphologyForensicContext {
   classVsIndividualHi: string;
   movementAnd5SEn: string;
   movementAnd5SHi: string;
+  penLiftAndSegmentationEn: string;
+  penLiftAndSegmentationHi: string;
+  umbrellaLanesEn: string;
+  umbrellaLanesHi: string;
   reproductionNoticeEn: string;
   reproductionNoticeHi: string;
   lineQualityCaveatEn: string;
@@ -815,6 +827,34 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
       classVsIndividualHi: `सामान्य वर्ग लक्षण (Class Features: आकार व झुकाव) बनाम व्यक्तिगत अभ्यास (Individual Habits: ${input.letterTraits.length} अक्षर-संरचना व जोड़) का F–V–C–R नियम से मूल्यांकन।`,
       movementAnd5SEn: `${movementMap[movementType].en} 5S Profile: Speed (${writingSpeed.replace(/_/g, ' ')}), Slant (${input.slant.replace(/_/g, ' ')}), Shading/Pressure (${input.pressure.replace(/_/g, ' ')}), Spacing (${input.spacing.replace(/_/g, ' ')}). ${ratioMap[tallShortRatio].en}`,
       movementAnd5SHi: `${movementMap[movementType].hi} 5S प्रोफ़ाइल: गति, झुकाव, दबाव व दूरी का समन्वित विश्लेषण। ${ratioMap[tallShortRatio].hi}`,
+      penLiftAndSegmentationEn: (() => {
+        const pl = input.penLiftsQuality ?? 'natural_fluent';
+        if (pl === 'frequent_lifts_hesitation') {
+          return 'Frequent Mid-Word Pen Lifts & Hesitation: Interrupted word segmentation (Frits Cohen) — may indicate careful pacing, unfamiliar script, or motor fatigue.';
+        }
+        if (pl === 'patching_retouching') {
+          return 'Patching / Retouching & Blunt Starts/Stops: Visible stroke corrections warrant careful original-document inspection for possible simulation or deliberate overwriting (ASB 011 / 070).';
+        }
+        if (pl === 'tremor_slow_drawn') {
+          return 'Slow / Wavy / Tremulous Line Quality: Drawn or shaky execution can reflect physical tremor, awkward writing surface, or traced copying rather than fluent rhythmic writing.';
+        }
+        return 'Fluent Segmentation & Natural Pen Lifts: Smooth rhythm with natural pen lifts between words/syllables (good line quality).';
+      })(),
+      penLiftAndSegmentationHi: (() => {
+        const pl = input.penLiftsQuality ?? 'natural_fluent';
+        if (pl === 'frequent_lifts_hesitation') {
+          return 'शब्दों के बीच बार-बार पेन उठाना व ठहराव: खंडित गति (Segmentation) — सतर्क लेखन, अपरिचित भाषा या थकान का संकेत।';
+        }
+        if (pl === 'patching_retouching') {
+          return 'पैचिंग / ओवरराइटिंग व अचानक ठहराव: अक्षरों पर दोबारा कलम चलाना — मूल दस्तावेज़ पर नकल या संशोधन की जाँच आवश्यक।';
+        }
+        if (pl === 'tremor_slow_drawn') {
+          return 'धीमी / लहराती / कंपनयुक्त रेखा: शारीरिक कंपन, असमतल सतह या ट्रेसिंग (नकल) के कारण धीमा प्रवाह।';
+        }
+        return 'सहज सेगमेंटेशन व प्राकृतिक पेन-लिफ्ट: शब्दों के बीच स्वाभाविक प्रवाह व उत्तम लाइन क्वालिटी।';
+      })(),
+      umbrellaLanesEn: 'Three Scientific Branches (Cohen / Martin — ANSI/ASB 011 & 070): (1) Script-Psychology (personality & Graphotherapy), (2) Forensic Document Comparison (authorship, simulation & tracing), (3) Brain-to-Script Research (motor fluency & stress indicators).',
+      umbrellaLanesHi: 'हस्तलेखन विज्ञान की ३ शाखाएँ (Cohen / Martin): (१) स्क्रिप्ट-मनोविज्ञान व ग्राफोथेरेपी, (२) फोरेंसिक दस्तावेज़ तुलना (हस्ताक्षर प्रामाणिकता व नकल-पहचान), (३) मस्तिष्क-से-लेखन (मोटर प्रवाह व मानसिक तनाव)।',
       reproductionNoticeEn: 'Original vs. Photo Limitation: Digital photos/scans capture geometry and proportions, whereas physical paper indentation, ink luminescence, and microscopic stroke sequence require inspecting the original document.',
       reproductionNoticeHi: 'मूल कागज़ बनाम फोटो सीमा: कैमरा फोटो आकार व झुकाव मापता है, जबकि कागज़ पर भौतिक दबाव-निशान (indentation) व स्याही-क्रम केवल मूल दस्तावेज़ से जाँचे जा सकते हैं।',
       lineQualityCaveatEn: 'ACE-V & ASB 070:2022 Principle: Natural variation exists across repetitions; tremor, slowness, or pen lifts reflect motor/environmental factors and are never standalone proof of forgery or medical diagnosis.',

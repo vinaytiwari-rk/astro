@@ -24,6 +24,7 @@ import {
   type LineSpacingType,
   type MarginType,
   type MovementType,
+  type PenLiftsQualityType,
   type PenPressureType,
   type SignatureExtraId,
   type SignatureStyleType,
@@ -728,6 +729,15 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
               <option value="low_compact_ratio">{isHi ? 'संकुचित अनुपात (व्यावहारिक)' : 'Low / Compact Ratio'}</option>
             </select>
           </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>{isHi ? 'पेन-लिफ्ट व लाइन गुणवत्ता' : 'Pen Lifts & Line Quality'}</label>
+            <select value={input.penLiftsQuality ?? 'natural_fluent'} onChange={(e) => updateInput('penLiftsQuality', e.target.value as PenLiftsQualityType)} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #fcd34d', fontSize: '12px' }}>
+              <option value="natural_fluent">{isHi ? 'सहज व प्रवाहमय (Natural Fluent)' : 'Natural & Fluent'}</option>
+              <option value="frequent_lifts_hesitation">{isHi ? 'बार-बार पेन उठाना / ठहराव' : 'Frequent Pen Lifts / Hesitation'}</option>
+              <option value="patching_retouching">{isHi ? 'पैचिंग / दोबारा कलम चलाना' : 'Patching / Retouching'}</option>
+              <option value="tremor_slow_drawn">{isHi ? 'धीमी / कंपनयुक्त / खींची रेखा' : 'Slow / Tremulous / Drawn'}</option>
+            </select>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
@@ -923,6 +933,14 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
                 <div style={{ marginBottom: '4px' }}>
                   <strong>{isHi ? 'गति व 5S प्रोफ़ाइल: ' : 'Movement & 5S Profile: '}</strong>
                   {isHi ? report.forensicContext.movementAnd5SHi : report.forensicContext.movementAnd5SEn}
+                </div>
+                <div style={{ marginBottom: '4px' }}>
+                  <strong>{isHi ? 'पेन-लिफ्ट व सेगमेंटेशन: ' : 'Pen Lifts & Segmentation: '}</strong>
+                  {isHi ? report.forensicContext.penLiftAndSegmentationHi : report.forensicContext.penLiftAndSegmentationEn}
+                </div>
+                <div style={{ marginBottom: '4px' }}>
+                  <strong>{isHi ? '३ वैज्ञानिक शाखाएँ: ' : '3 Scientific Branches: '}</strong>
+                  {isHi ? report.forensicContext.umbrellaLanesHi : report.forensicContext.umbrellaLanesEn}
                 </div>
                 <div style={{ marginBottom: '4px', color: '#475569' }}>
                   {isHi ? report.forensicContext.reproductionNoticeHi : report.forensicContext.reproductionNoticeEn}
