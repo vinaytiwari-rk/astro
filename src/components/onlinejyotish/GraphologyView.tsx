@@ -23,11 +23,13 @@ import {
   type LetterWidthType,
   type LineSpacingType,
   type MarginType,
+  type MovementType,
   type PenPressureType,
   type SignatureExtraId,
   type SignatureStyleType,
   type SlantType,
   type SpacingType,
+  type TallShortRatioType,
   type WordEndingType,
   type WritingInstrumentType,
   type WritingPositionType,
@@ -709,6 +711,23 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
               <option value="marker_felt">{isHi ? 'मार्कर / फेल्ट-टिप' : 'Marker / Felt-Tip'}</option>
             </select>
           </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>{isHi ? 'लेखन गति-तंत्र (Movement)' : 'Writing Movement'}</label>
+            <select value={input.movementType ?? 'forearm_smooth'} onChange={(e) => updateInput('movementType', e.target.value as MovementType)} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #fcd34d', fontSize: '12px' }}>
+              <option value="forearm_smooth">{isHi ? 'अग्रबाहु/कोहनी गति (सहज व तेज)' : 'Forearm / Elbow (Smooth & Rapid)'}</option>
+              <option value="wrist_inclined">{isHi ? 'कलाई गति (झुकी व तेज)' : 'Wrist Movement (Inclined)'}</option>
+              <option value="finger_restricted">{isHi ? 'उँगली गति (सीमित व ठहराव)' : 'Finger Movement (Restricted)'}</option>
+              <option value="shoulder_broad">{isHi ? 'कंधे की गति (बड़े स्ट्रोक्स)' : 'Shoulder / Full-Arm'}</option>
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>{isHi ? 'लंबाई अनुपात (Tall/Short Ratio)' : 'Tall / Short Letter Ratio'}</label>
+            <select value={input.tallShortRatio ?? 'normal_copybook'} onChange={(e) => updateInput('tallShortRatio', e.target.value as TallShortRatioType)} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #fcd34d', fontSize: '12px' }}>
+              <option value="normal_copybook">{isHi ? 'सामान्य अनुपात (संतुलित)' : 'Normal Copybook Ratio'}</option>
+              <option value="high_tall_ratio">{isHi ? 'उच्च अनुपात (ऊँचे लूप्स)' : 'High Ratio (Extended Loops)'}</option>
+              <option value="low_compact_ratio">{isHi ? 'संकुचित अनुपात (व्यावहारिक)' : 'Low / Compact Ratio'}</option>
+            </select>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
@@ -900,6 +919,13 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
                 <div style={{ marginBottom: '4px' }}>
                   <strong>{isHi ? 'वर्ग बनाम व्यक्तिगत लक्षण: ' : 'Class vs. Individual (F-V-C-R): '}</strong>
                   {isHi ? report.forensicContext.classVsIndividualHi : report.forensicContext.classVsIndividualEn}
+                </div>
+                <div style={{ marginBottom: '4px' }}>
+                  <strong>{isHi ? 'गति व 5S प्रोफ़ाइल: ' : 'Movement & 5S Profile: '}</strong>
+                  {isHi ? report.forensicContext.movementAnd5SHi : report.forensicContext.movementAnd5SEn}
+                </div>
+                <div style={{ marginBottom: '4px', color: '#475569' }}>
+                  {isHi ? report.forensicContext.reproductionNoticeHi : report.forensicContext.reproductionNoticeEn}
                 </div>
                 <div style={{ color: '#475569' }}>
                   {isHi ? report.forensicContext.lineQualityCaveatHi : report.forensicContext.lineQualityCaveatEn}

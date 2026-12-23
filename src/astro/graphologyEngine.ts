@@ -92,6 +92,15 @@ export type WritingInstrumentType =
   | 'gel_roller'
   | 'fountain_nib'
   | 'marker_felt';
+export type MovementType =
+  | 'forearm_smooth'
+  | 'wrist_inclined'
+  | 'finger_restricted'
+  | 'shoulder_broad';
+export type TallShortRatioType =
+  | 'normal_copybook'
+  | 'high_tall_ratio'
+  | 'low_compact_ratio';
 
 export interface GraphologyInput {
   sampleType: 'handwriting' | 'signature';
@@ -112,6 +121,8 @@ export interface GraphologyInput {
   writingSpeed?: WritingSpeedType;
   writingPosition?: WritingPositionType;
   writingInstrument?: WritingInstrumentType;
+  movementType?: MovementType;
+  tallShortRatio?: TallShortRatioType;
 }
 
 export const DEFAULT_GRAPHOLOGY_INPUT: GraphologyInput = {
@@ -133,6 +144,8 @@ export const DEFAULT_GRAPHOLOGY_INPUT: GraphologyInput = {
   writingSpeed: 'average_calm',
   writingPosition: 'seated_desk',
   writingInstrument: 'ballpoint',
+  movementType: 'forearm_smooth',
+  tallShortRatio: 'normal_copybook',
 };
 
 export interface GraphologyDomain {
@@ -181,6 +194,10 @@ export interface GraphologyForensicContext {
   postureAndToolNoteHi: string;
   classVsIndividualEn: string;
   classVsIndividualHi: string;
+  movementAnd5SEn: string;
+  movementAnd5SHi: string;
+  reproductionNoticeEn: string;
+  reproductionNoticeHi: string;
   lineQualityCaveatEn: string;
   lineQualityCaveatHi: string;
 }
@@ -551,8 +568,8 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
       titleHi: '६. मानसिक संतुलन एवं तनाव-संकेत',
       basisEn: input.baseline.replace(/_/g, ' '),
       basisHi: 'आधार-रेखा विश्लेषण',
-      analysisEn: `${bs.en} Note: Sudden handwriting changes, uneven pressure, or tremor can reflect temporary physical fatigue, medication, or nervous strain rather than fixed traits.`,
-      analysisHi: `${bs.hi} (नोट: लिखावट में अचानक गिरावट, कंपन या असमान दबाव स्थायी स्वभाव के बजाय अस्थायी थकान या शारीरिक/मानसिक तनाव का संकेत हो सकता है।)`,
+      analysisEn: `${bs.en} Note: Sudden handwriting changes, uneven pressure, or tremor can reflect temporary physical fatigue, medication, or nervous strain rather than fixed traits.${input.baseline === 'descending_fatigued' && (input.size === 'small' || input.size === 'microscopic') && (input.pressure === 'uneven' || input.signatureStyle === 'descending_sig') ? ' Emotional Care Note: Shrinking size with descending baseline/uneven pressure indicates heavy emotional exhaustion — prioritize rest and share openly with trusted family or a counselor.' : ''}`,
+      analysisHi: `${bs.hi} (नोट: लिखावट में अचानक गिरावट, कंपन या असमान दबाव स्थायी स्वभाव के बजाय अस्थायी थकान या शारीरिक/मानसिक तनाव का संकेत हो सकता है।)${input.baseline === 'descending_fatigued' && (input.size === 'small' || input.size === 'microscopic') && (input.pressure === 'uneven' || input.signatureStyle === 'descending_sig') ? ' भावनात्मक देखभाल सुझाव: सिकुड़ते अक्षर व गिरती रेखा मानसिक थकान दर्शाते हैं — पर्याप्त विश्राम लें और परिवार या परामर्शदाता से संवाद करें।' : ''}`,
     },
   ];
 
@@ -737,6 +754,41 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
           ? 'जेल / रोलर पेन: सहज स्याही प्रवाह के कारण दबाव वास्तविक से हल्का प्रतीत हो सकता है।'
           : 'बॉलपॉइंट पेन: वास्तविक पेन दबाव और स्ट्रोक्स की स्पष्ट पहचान देता है।';
 
+  const movementType = input.movementType ?? 'forearm_smooth';
+  const tallShortRatio = input.tallShortRatio ?? 'normal_copybook';
+  const movementMap: Record<MovementType, { en: string; hi: string }> = {
+    forearm_smooth: {
+      en: 'Forearm/Elbow Movement: Smooth, rapid execution with clear-cut strokes and lateral freedom.',
+      hi: 'कोहनी/अग्रबाहु गति (Forearm): सहज, तीव्र और स्पष्ट स्ट्रोक्स।',
+    },
+    wrist_inclined: {
+      en: 'Wrist Movement: Inclined, agile strokes with compact spacing.',
+      hi: 'कलाई गति (Wrist): झुके हुए, तेज और संक्षिप्त अक्षर।',
+    },
+    finger_restricted: {
+      en: 'Finger Movement: Vertical, tight motion with frequent stops/re-adjustments.',
+      hi: 'उँगली गति (Finger): सीधी व सीमित गति जिसमें बीच-बीच में ठहराव दिखता है।',
+    },
+    shoulder_broad: {
+      en: 'Full-Arm/Shoulder Movement: Broad, detached strokes suited to wide surfaces.',
+      hi: 'कंधे की पूर्ण गति: बड़े व खुले स्ट्रोक्स।',
+    },
+  };
+  const ratioMap: Record<TallShortRatioType, { en: string; hi: string }> = {
+    normal_copybook: {
+      en: 'Normal Tall-to-Short Ratio: Balanced proportion between middle-zone and loop letters.',
+      hi: 'संतुलित लंबाई अनुपात (Ratio): मध्य व ऊपरी-निचले अक्षरों में सामान्य संतुलन।',
+    },
+    high_tall_ratio: {
+      en: 'High Tall-to-Short Ratio: Extended loops/stems reflect ambitious reach (stable personal habit).',
+      hi: 'उच्च लंबाई अनुपात: ऊँचे लूप्स व बड़े लक्ष्य (स्थिर व्यक्तिगत अभ्यास)।',
+    },
+    low_compact_ratio: {
+      en: 'Low/Compact Ratio: Short extensions keep focus grounded in practical everyday reality.',
+      hi: 'संकुचित अनुपात: व्यावहारिक व यथार्थवादी दृष्टिकोण।',
+    },
+  };
+
   return {
     archetypeEn: `${slantMap[input.slant].gaugeEn.split('—')[0].trim()} · ${input.connectingStrokes.replace(/_/g, ' ')}`,
     archetypeHi: `${slantMap[input.slant].gaugeHi.split('—')[0].trim()}`,
@@ -761,6 +813,10 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
       postureAndToolNoteHi: `${postureNoteHi} ${instrumentNoteHi}`,
       classVsIndividualEn: `Class Features (shared script/copybook baseline: ${input.size} size, ${input.slant.replace(/_/g, ' ')}) vs. Individual Habits (${input.letterTraits.length} specific letter formations + ${input.connectingStrokes.replace(/_/g, ' ')} connections) assessed under F–V–C–R (Features, Variation, Comparability, Reasoning).`,
       classVsIndividualHi: `सामान्य वर्ग लक्षण (Class Features: आकार व झुकाव) बनाम व्यक्तिगत अभ्यास (Individual Habits: ${input.letterTraits.length} अक्षर-संरचना व जोड़) का F–V–C–R नियम से मूल्यांकन।`,
+      movementAnd5SEn: `${movementMap[movementType].en} 5S Profile: Speed (${writingSpeed.replace(/_/g, ' ')}), Slant (${input.slant.replace(/_/g, ' ')}), Shading/Pressure (${input.pressure.replace(/_/g, ' ')}), Spacing (${input.spacing.replace(/_/g, ' ')}). ${ratioMap[tallShortRatio].en}`,
+      movementAnd5SHi: `${movementMap[movementType].hi} 5S प्रोफ़ाइल: गति, झुकाव, दबाव व दूरी का समन्वित विश्लेषण। ${ratioMap[tallShortRatio].hi}`,
+      reproductionNoticeEn: 'Original vs. Photo Limitation: Digital photos/scans capture geometry and proportions, whereas physical paper indentation, ink luminescence, and microscopic stroke sequence require inspecting the original document.',
+      reproductionNoticeHi: 'मूल कागज़ बनाम फोटो सीमा: कैमरा फोटो आकार व झुकाव मापता है, जबकि कागज़ पर भौतिक दबाव-निशान (indentation) व स्याही-क्रम केवल मूल दस्तावेज़ से जाँचे जा सकते हैं।',
       lineQualityCaveatEn: 'ACE-V & ASB 070:2022 Principle: Natural variation exists across repetitions; tremor, slowness, or pen lifts reflect motor/environmental factors and are never standalone proof of forgery or medical diagnosis.',
       lineQualityCaveatHi: 'ACE-V व ASB 070 सिद्धांत: प्रत्येक व्यक्ति की लिखावट में स्वाभाविक भिन्नता होती है; कंपन या धीमी गति अकेले किसी रोग या जालसाज़ी का प्रमाण नहीं होती।',
     },

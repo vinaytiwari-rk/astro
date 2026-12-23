@@ -152,4 +152,20 @@ describe('Graphology, Signature & Graphotherapy Engine', () => {
     expect(report.forensicContext.classVsIndividualEn).toContain('F–V–C–R');
     expect(report.forensicContext.lineQualityCaveatEn).toContain('ASB 070:2022');
   });
+
+  it('includes ENFSI movement/5S/ratio profile, photo caveat, and supportive emotional care note', () => {
+    const report = computeGraphologyReading({
+      ...DEFAULT_GRAPHOLOGY_INPUT,
+      movementType: 'finger_restricted',
+      tallShortRatio: 'high_tall_ratio',
+      baseline: 'descending_fatigued',
+      size: 'small',
+      pressure: 'uneven',
+    });
+
+    expect(report.forensicContext.movementAnd5SEn).toContain('Finger Movement');
+    expect(report.forensicContext.movementAnd5SEn).toContain('High Tall-to-Short Ratio');
+    expect(report.forensicContext.reproductionNoticeEn).toContain('Original vs. Photo Limitation');
+    expect(report.domains[5]?.analysisEn).toContain('Emotional Care Note');
+  });
 });
