@@ -29,6 +29,8 @@ import {
   type SlantType,
   type SpacingType,
   type WordEndingType,
+  type WritingInstrumentType,
+  type WritingPositionType,
   type WritingSizeType,
   type WritingSpeedType,
   type ZoneDominanceType,
@@ -689,6 +691,24 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
               <option value="slow_deliberate">{isHi ? 'धीमी / सचेत (सतर्क व सटीक)' : 'Slow (Careful & Methodical)'}</option>
             </select>
           </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>{isHi ? 'लेखन मुद्रा (Posture)' : 'Writing Position (Posture)'}</label>
+            <select value={input.writingPosition ?? 'seated_desk'} onChange={(e) => updateInput('writingPosition', e.target.value as WritingPositionType)} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #fcd34d', fontSize: '12px' }}>
+              <option value="seated_desk">{isHi ? 'मेज़-कुर्सी पर बैठकर (मानक)' : 'Seated at Desk (Standard)'}</option>
+              <option value="standing_unsupported">{isHi ? 'खड़े होकर / बिना सहारे' : 'Standing / Unsupported'}</option>
+              <option value="lying_reclined">{isHi ? 'लेटकर / झुककर' : 'Lying / Reclined'}</option>
+              <option value="hurried_on_lap">{isHi ? 'गोद में रखकर / जल्दबाज़ी में' : 'On Lap / Hurried'}</option>
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#78350f', marginBottom: '3px' }}>{isHi ? 'लेखन उपकरण (Pen Type)' : 'Writing Instrument'}</label>
+            <select value={input.writingInstrument ?? 'ballpoint'} onChange={(e) => updateInput('writingInstrument', e.target.value as WritingInstrumentType)} style={{ width: '100%', padding: '6px', borderRadius: '6px', border: '1px solid #fcd34d', fontSize: '12px' }}>
+              <option value="ballpoint">{isHi ? 'बॉलपॉइंट पेन' : 'Ballpoint Pen'}</option>
+              <option value="gel_roller">{isHi ? 'जेल / रोलरबॉल पेन' : 'Gel / Rollerball Pen'}</option>
+              <option value="fountain_nib">{isHi ? 'फाउंटेन / निब पेन' : 'Fountain / Nib Pen'}</option>
+              <option value="marker_felt">{isHi ? 'मार्कर / फेल्ट-टिप' : 'Marker / Felt-Tip'}</option>
+            </select>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
@@ -864,6 +884,25 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
                       ))}
                     </ul>
                   </div>
+                </div>
+              </div>
+
+              <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '12px 14px', fontSize: '12px', color: '#334155', lineHeight: 1.55 }}>
+                <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#1e293b', marginBottom: '6px' }}>
+                  {isHi
+                    ? 'फोरेंसिक संदर्भ, लेखन मुद्रा व उपकरण संतुलन (ACE-V / ASB 070)'
+                    : 'Forensic Context, Posture & Instrument Calibration (ACE-V / ASB 070)'}
+                </div>
+                <div style={{ marginBottom: '4px' }}>
+                  <strong>{isHi ? 'मुद्रा व पेन प्रभाव: ' : 'Posture & Pen Impact: '}</strong>
+                  {isHi ? report.forensicContext.postureAndToolNoteHi : report.forensicContext.postureAndToolNoteEn}
+                </div>
+                <div style={{ marginBottom: '4px' }}>
+                  <strong>{isHi ? 'वर्ग बनाम व्यक्तिगत लक्षण: ' : 'Class vs. Individual (F-V-C-R): '}</strong>
+                  {isHi ? report.forensicContext.classVsIndividualHi : report.forensicContext.classVsIndividualEn}
+                </div>
+                <div style={{ color: '#475569' }}>
+                  {isHi ? report.forensicContext.lineQualityCaveatHi : report.forensicContext.lineQualityCaveatEn}
                 </div>
               </div>
 

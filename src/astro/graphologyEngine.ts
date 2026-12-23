@@ -82,6 +82,16 @@ export type LetterWidthType = 'normal' | 'wide' | 'narrow' | 'alternating';
 export type LineSpacingType = 'normal' | 'crowded_tangled' | 'far_apart' | 'irregular';
 export type WordEndingType = 'steady' | 'decreasing' | 'increasing' | 'widening' | 'narrowing';
 export type WritingSpeedType = 'average_calm' | 'fast_mind' | 'slow_deliberate';
+export type WritingPositionType =
+  | 'seated_desk'
+  | 'standing_unsupported'
+  | 'lying_reclined'
+  | 'hurried_on_lap';
+export type WritingInstrumentType =
+  | 'ballpoint'
+  | 'gel_roller'
+  | 'fountain_nib'
+  | 'marker_felt';
 
 export interface GraphologyInput {
   sampleType: 'handwriting' | 'signature';
@@ -100,6 +110,8 @@ export interface GraphologyInput {
   lineSpacing?: LineSpacingType;
   wordEnding?: WordEndingType;
   writingSpeed?: WritingSpeedType;
+  writingPosition?: WritingPositionType;
+  writingInstrument?: WritingInstrumentType;
 }
 
 export const DEFAULT_GRAPHOLOGY_INPUT: GraphologyInput = {
@@ -119,6 +131,8 @@ export const DEFAULT_GRAPHOLOGY_INPUT: GraphologyInput = {
   lineSpacing: 'normal',
   wordEnding: 'steady',
   writingSpeed: 'average_calm',
+  writingPosition: 'seated_desk',
+  writingInstrument: 'ballpoint',
 };
 
 export interface GraphologyDomain {
@@ -162,6 +176,15 @@ export interface GraphologyThreeSections {
   resultantsHi: string[];
 }
 
+export interface GraphologyForensicContext {
+  postureAndToolNoteEn: string;
+  postureAndToolNoteHi: string;
+  classVsIndividualEn: string;
+  classVsIndividualHi: string;
+  lineQualityCaveatEn: string;
+  lineQualityCaveatHi: string;
+}
+
 export interface GraphologyReport {
   archetypeEn: string;
   archetypeHi: string;
@@ -174,6 +197,7 @@ export interface GraphologyReport {
   signatureVerdictHi: string;
   graphotherapyPlan: GraphotherapyExercise[];
   threeSections: GraphologyThreeSections;
+  forensicContext: GraphologyForensicContext;
 }
 
 export const LETTER_TRAIT_LABELS: Record<LetterTraitId, { en: string; hi: string; effectEn: string; effectHi: string }> = {
@@ -684,6 +708,35 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
     resultantsHi.push('संतुलित संयुक्त परिणाम (Resultant): सामाजिक परिपक्वता, निष्पक्ष निर्णय और आंतरिक व्यवस्था।');
   }
 
+  const writingPosition = input.writingPosition ?? 'seated_desk';
+  const writingInstrument = input.writingInstrument ?? 'ballpoint';
+
+  const postureNoteEn =
+    writingPosition === 'seated_desk'
+      ? 'Seated Desk Posture: Standard reference baseline; letter size, spacing, fluency, and pen pressure reflect natural baseline habits.'
+      : 'Non-Standard Posture (Standing / Lying / Lap — Kumari et al. 2024): Empirical forensic studies show body posture has minimal effect on slant or baseline alignment, but significantly alters letter size, spacing, fluency, and pen pressure. Treat those 4 traits as posture-influenced.';
+  const postureNoteHi =
+    writingPosition === 'seated_desk'
+      ? 'सामान्य मेज़-कुर्सी मुद्रा: अक्षर आकार, दूरी, प्रवाह और दबाव सामान्य मानक के अनुरूप हैं।'
+      : 'असामान्य लेखन मुद्रा (खड़े होकर / लेटकर / गोद में — Kumari et al. 2024): शोध के अनुसार लेखन मुद्रा से झुकाव (Slant) व आधार-रेखा अधिक नहीं बदलती, किंतु अक्षर आकार, दूरी, प्रवाह और पेन दबाव पर सीधा प्रभाव पड़ता है।';
+
+  const instrumentNoteEn =
+    writingInstrument === 'marker_felt'
+      ? 'Marker / Felt-Tip Pen: Simplifies pictorial details and masks subtle pen-pressure depth (Mayther / Regula Forensics).'
+      : writingInstrument === 'fountain_nib'
+        ? 'Fountain / Nib Pen: Highlights upstroke vs. downstroke shading and rhythm fluidity.'
+        : writingInstrument === 'gel_roller'
+          ? 'Gel / Rollerball Pen: Smooth ink flow reduces friction and may lighten apparent pressure.'
+          : 'Ballpoint Pen: Preserves true neuromuscular pressure indentations and stroke transitions.';
+  const instrumentNoteHi =
+    writingInstrument === 'marker_felt'
+      ? 'मार्कर / फेल्ट-टिप पेन: सूक्ष्म दबाव और आकृतिगत बारीकियाँ छिप सकती हैं।'
+      : writingInstrument === 'fountain_nib'
+        ? 'फाउंटेन / निब पेन: ऊपर व नीचे के स्ट्रोक्स में दबाव का अंतर स्पष्ट दिखता है।'
+        : writingInstrument === 'gel_roller'
+          ? 'जेल / रोलर पेन: सहज स्याही प्रवाह के कारण दबाव वास्तविक से हल्का प्रतीत हो सकता है।'
+          : 'बॉलपॉइंट पेन: वास्तविक पेन दबाव और स्ट्रोक्स की स्पष्ट पहचान देता है।';
+
   return {
     archetypeEn: `${slantMap[input.slant].gaugeEn.split('—')[0].trim()} · ${input.connectingStrokes.replace(/_/g, ' ')}`,
     archetypeHi: `${slantMap[input.slant].gaugeHi.split('—')[0].trim()}`,
@@ -702,6 +755,14 @@ export function computeGraphologyReading(input: GraphologyInput): GraphologyRepo
       particularSignsHi: `${wordEndMap[wordEnding].hi} ${letterInsightsHi.slice(0, 2).join(' ')}`.trim(),
       resultantsEn,
       resultantsHi,
+    },
+    forensicContext: {
+      postureAndToolNoteEn: `${postureNoteEn} ${instrumentNoteEn}`,
+      postureAndToolNoteHi: `${postureNoteHi} ${instrumentNoteHi}`,
+      classVsIndividualEn: `Class Features (shared script/copybook baseline: ${input.size} size, ${input.slant.replace(/_/g, ' ')}) vs. Individual Habits (${input.letterTraits.length} specific letter formations + ${input.connectingStrokes.replace(/_/g, ' ')} connections) assessed under F–V–C–R (Features, Variation, Comparability, Reasoning).`,
+      classVsIndividualHi: `सामान्य वर्ग लक्षण (Class Features: आकार व झुकाव) बनाम व्यक्तिगत अभ्यास (Individual Habits: ${input.letterTraits.length} अक्षर-संरचना व जोड़) का F–V–C–R नियम से मूल्यांकन।`,
+      lineQualityCaveatEn: 'ACE-V & ASB 070:2022 Principle: Natural variation exists across repetitions; tremor, slowness, or pen lifts reflect motor/environmental factors and are never standalone proof of forgery or medical diagnosis.',
+      lineQualityCaveatHi: 'ACE-V व ASB 070 सिद्धांत: प्रत्येक व्यक्ति की लिखावट में स्वाभाविक भिन्नता होती है; कंपन या धीमी गति अकेले किसी रोग या जालसाज़ी का प्रमाण नहीं होती।',
     },
   };
 }
