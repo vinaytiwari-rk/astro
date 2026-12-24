@@ -67,7 +67,17 @@ import {
   KNOTS_LABELS,
   THUMB_LABELS,
 } from '../../astro/palmistryClassicalRules';
-import { scanPalmImageOffline, type DetectedPalmLine, type PalmCvScanResult, type PalmTransformOptions } from '../../astro/palmScannerCv';
+import {
+  analyzeLivePalmReadiness,
+  getEditableDefaultLinePoints,
+  reclassifyFromEditedGeometry,
+  scanPalmImageOffline,
+  simplifyLineControlPoints,
+  type DetectedPalmLine,
+  type LivePalmReadiness,
+  type PalmCvScanResult,
+  type PalmTransformOptions,
+} from '../../astro/palmScannerCv';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { triggerAppPrint } from '../../utils/printHelper';
@@ -467,30 +477,43 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   const [childrenLines, setChildrenLines] = useState<ChildrenLinesType>('two');
   const [selectedFormations, setSelectedFormations] = useState<MinorFormationId[]>([]);
   const [scanResult, setScanResult] = useState<PalmCvScanResult | null>(null);
+  const [autoScanBackup, setAutoScanBackup] = useState<PalmCvScanResult | null>(null);
   const [rightScan, setRightScan] = useState<PalmCvScanResult | null>(null);
   const [leftScan, setLeftScan] = useState<PalmCvScanResult | null>(null);
   const [uploadedImg, setUploadedImg] = useState<HTMLImageElement | null>(null);
   const [photoTransform, setPhotoTransform] = useState<PalmTransformOptions>({ zoom: 1, rotateDeg: 0, offsetX: 0, offsetY: 0 });
   const [highlightedLineId, setHighlightedLineId] = useState<DetectedPalmLine['id'] | null>(null);
   const [showOverlay, setShowOverlay] = useState(true);
+  const [editOverlay, setEditOverlay] = useState(false);
+  const [dragTarget, setDragTarget] = useState<
+    | { kind: 'mount'; mountId: string }
+    | { kind: 'line'; lineId: DetectedPalmLine['id']; pointIdx: number }
+    | null
+  >(null);
+  const [liveReadiness, setLiveReadiness] = useState<LivePalmReadiness | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const liveScratchCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const overlaySvgRef = useRef<SVGSVGElement | null>(null);
 
   const storeHandScan = (res: PalmCvScanResult): boolean => {
     if (!res.quality.isUsable) {
       setScanResult(null);
+      setAutoScanBackup(null);
       setScanError(
         isHi
-          ? (res.quality.warningHi ?? 'हथेली स्पष्ट नहीं मिली। कृपया खुली हथेली गाइड के अंदर रखकर दोबारा स्कैन करें।')
-          : (res.quality.warningEn ?? 'No clear open palm detected. Align your palm inside the guide in bright light and retry.'),
+          ? (res.quality.warningHi ?? 'हथेली स्पष्ट नहीं मिली। कृपया खुली हथेली फ्रेम के अंदर रखकर दोबारा स्कैन करें।')
+          : (res.quality.warningEn ?? 'No clear open palm detected. Align your palm inside the frame in bright light and retry.'),
       );
       return false;
     }
     setScanError(null);
     setScanResult(res);
+    setAutoScanBackup(res);
+    setEditOverlay(false);
     setAnswers(res.answers);
     setHandColor(res.autoDetected.handColor);
     setCheiroHandType(res.autoDetected.cheiroHandType);
@@ -507,13 +530,103 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     return true;
   };
 
+  const commitEditedScan = (next: PalmCvScanResult) => {
+    const reclassified = reclassifyFromEditedGeometry(next, next.lines, next.mounts);
+    setScanResult(reclassified);
+    setAnswers(reclassified.answers);
+    setHeadLineOrigin(reclassified.autoDetected.headLineOrigin);
+    if (reclassified.activeHand === 'right') setRightScan(reclassified);
+    else setLeftScan(reclassified);
+  };
+
+  const getNormalizedSvgPoint = (clientX: number, clientY: number): { x: number; y: number } | null => {
+    const svg = overlaySvgRef.current;
+    if (!svg) return null;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    return {
+      x: Math.max(0.02, Math.min(0.98, (clientX - rect.left) / rect.width)),
+      y: Math.max(0.02, Math.min(0.98, (clientY - rect.top) / rect.height)),
+    };
+  };
+
+  const handleOverlayPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!dragTarget || !scanResult) return;
+    const pt = getNormalizedSvgPoint(e.clientX, e.clientY);
+    if (!pt) return;
+    if (dragTarget.kind === 'mount') {
+      const nextMounts = scanResult.mounts.map((m) =>
+        m.id === dragTarget.mountId ? { ...m, x: pt.x, y: pt.y } : m
+      );
+      setScanResult({ ...scanResult, mounts: nextMounts });
+    } else {
+      const nextLines = scanResult.lines.map((ln) => {
+        if (ln.id !== dragTarget.lineId) return ln;
+        const pts = ln.points.map((p, idx) => (idx === dragTarget.pointIdx ? pt : p));
+        return { ...ln, points: pts, strength: ln.strength === 'Not Clearly Visible' ? 'Moderate' as const : ln.strength, featureStatus: 'observed' as const };
+      });
+      setScanResult({ ...scanResult, lines: nextLines });
+    }
+  };
+
+  const handleOverlayPointerUp = () => {
+    if (!dragTarget || !scanResult) {
+      setDragTarget(null);
+      return;
+    }
+    setDragTarget(null);
+    commitEditedScan(scanResult);
+  };
+
+  const toggleEditOverlay = () => {
+    if (!scanResult) return;
+    if (!editOverlay) {
+      // Simplify traced curves to clean draggable control points (up to 5 per line)
+      const simplifiedLines = scanResult.lines.map((ln) => ({
+        ...ln,
+        points: ln.points.length > 5 ? simplifyLineControlPoints(ln.points, 5) : ln.points,
+      }));
+      setScanResult({ ...scanResult, lines: simplifiedLines });
+      setShowOverlay(true);
+      setEditOverlay(true);
+    } else {
+      setEditOverlay(false);
+    }
+  };
+
+  const addMissingLineForDrag = (lineId: DetectedPalmLine['id']) => {
+    if (!scanResult) return;
+    const pts = getEditableDefaultLinePoints(lineId, scanResult.activeHand);
+    const nextLines = scanResult.lines.map((ln) =>
+      ln.id === lineId
+        ? { ...ln, points: pts, strength: 'Moderate' as const, featureStatus: 'observed' as const, confidence: Math.max(ln.confidence, 60) }
+        : ln
+    );
+    commitEditedScan({ ...scanResult, lines: nextLines });
+    setHighlightedLineId(lineId);
+  };
+
   const stopCamera = () => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((tr) => tr.stop());
       streamRef.current = null;
     }
     setCameraOpen(false);
+    setLiveReadiness(null);
   };
+
+  useEffect(() => {
+    if (!cameraOpen) return;
+    if (!liveScratchCanvasRef.current) {
+      liveScratchCanvasRef.current = document.createElement('canvas');
+    }
+    const id = window.setInterval(() => {
+      if (!videoRef.current || !liveScratchCanvasRef.current) return;
+      const r = analyzeLivePalmReadiness(videoRef.current, liveScratchCanvasRef.current);
+      setLiveReadiness(r);
+    }, 240);
+    return () => window.clearInterval(id);
+  }, [cameraOpen]);
 
   useEffect(() => {
     return () => {
@@ -1109,26 +1222,194 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             )}
 
             {cameraOpen && (
-              <div style={{ position: 'relative', maxWidth: '340px', margin: '0 auto 16px', borderRadius: '12px', overflow: 'hidden', border: '2px solid #d97706', background: '#000' }}>
-                <video ref={videoRef} playsInline muted style={{ width: '100%', display: 'block', aspectRatio: '1 / 1', objectFit: 'cover' }} />
-                {/* Realistic 5-Finger Open-Palm Alignment Guide (Left = thumb left, Right = thumb right) */}
-                <svg viewBox="0 0 240 300" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', opacity: 0.85 }}>
-                  <g transform={(selectedHand ?? answers.activeHand) === 'right' ? 'translate(240, 0) scale(-1, 1)' : undefined}>
-                    <path
-                      d="M 102 272 L 100 242 C 94 234, 80 218, 68 192 C 58 171, 44 156, 38 144 C 33 133, 41 124, 51 128 C 61 132, 74 148, 86 164 C 87 148, 86 125, 84 98 C 82 74, 81 58, 87 54 C 94 51, 100 62, 103 86 L 107 115 C 109 86, 110 52, 114 38 C 117 30, 127 30, 130 39 C 133 54, 132 88, 132 114 C 136 86, 141 56, 145 45 C 149 37, 159 38, 161 48 C 163 64, 158 96, 155 119 C 162 96, 170 72, 175 64 C 180 57, 189 60, 189 70 C 189 88, 180 124, 177 148 C 174 176, 172 204, 160 226 L 154 242 L 154 272"
-                      fill="none"
-                      stroke="#fbbf24"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeDasharray="6 4"
+              <div
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  zIndex: 9999,
+                  background: '#000',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  overflow: 'hidden',
+                }}
+              >
+                <video
+                  ref={videoRef}
+                  playsInline
+                  muted
+                  autoPlay
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                  }}
+                />
+
+                {/* Clean Full-Screen Red/Green Palm Readiness Outline — NO fake hand or fake lines */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: '84px 18px 140px 18px',
+                    borderRadius: '24px',
+                    border: `4px solid ${liveReadiness?.isReady ? '#22c55e' : '#ef4444'}`,
+                    boxShadow: liveReadiness?.isReady
+                      ? '0 0 28px rgba(34, 197, 94, 0.55), inset 0 0 0 1px rgba(34, 197, 94, 0.4)'
+                      : '0 0 24px rgba(239, 68, 68, 0.45), inset 0 0 0 1px rgba(239, 68, 68, 0.35)',
+                    pointerEvents: 'none',
+                    transition: 'border-color 180ms ease, box-shadow 180ms ease',
+                  }}
+                />
+
+                {/* Top Camera Controls */}
+                <div
+                  style={{
+                    position: 'relative',
+                    zIndex: 2,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '18px 16px 12px',
+                    background: 'linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 100%)',
+                  }}
+                >
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedHand('right');
+                        setAnswers((prev) => ({ ...prev, activeHand: 'right' }));
+                      }}
+                      style={{
+                        padding: '7px 12px',
+                        borderRadius: '999px',
+                        border: '1.5px solid rgba(255,255,255,0.65)',
+                        background: (selectedHand ?? answers.activeHand) === 'right' ? '#d97706' : 'rgba(0,0,0,0.45)',
+                        color: '#fff',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {isHi ? 'दायां' : 'Right'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedHand('left');
+                        setAnswers((prev) => ({ ...prev, activeHand: 'left' }));
+                      }}
+                      style={{
+                        padding: '7px 12px',
+                        borderRadius: '999px',
+                        border: '1.5px solid rgba(255,255,255,0.65)',
+                        background: (selectedHand ?? answers.activeHand) === 'left' ? '#d97706' : 'rgba(0,0,0,0.45)',
+                        color: '#fff',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {isHi ? 'बायां' : 'Left'}
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={stopCamera}
+                    aria-label={isHi ? 'कैमरा बंद करें' : 'Close camera'}
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      borderRadius: '999px',
+                      border: '1.5px solid rgba(255,255,255,0.6)',
+                      background: 'rgba(0,0,0,0.55)',
+                      color: '#fff',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+
+                {/* Bottom Status + Shutter Bar */}
+                <div
+                  style={{
+                    position: 'relative',
+                    zIndex: 2,
+                    marginTop: 'auto',
+                    padding: '14px 16px 28px',
+                    background: 'linear-gradient(0deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0) 100%)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '12px',
+                  }}
+                >
+                  <div
+                    style={{
+                      padding: '6px 14px',
+                      borderRadius: '999px',
+                      background: liveReadiness?.isReady ? 'rgba(22, 163, 74, 0.92)' : 'rgba(220, 38, 38, 0.92)',
+                      color: '#fff',
+                      fontSize: '13px',
+                      fontWeight: 800,
+                      letterSpacing: '0.2px',
+                      textAlign: 'center',
+                      maxWidth: '92vw',
+                    }}
+                  >
+                    {isHi
+                      ? (liveReadiness?.reasonHi ?? 'अपनी खुली हथेली फ्रेम के अंदर रखें')
+                      : (liveReadiness?.reasonEn ?? 'Place your open palm inside the frame')}
+                  </div>
+
+                  {scanError && (
+                    <div
+                      style={{
+                        padding: '5px 12px',
+                        borderRadius: '8px',
+                        background: 'rgba(127, 29, 29, 0.9)',
+                        color: '#fecaca',
+                        fontSize: '11px',
+                        textAlign: 'center',
+                        maxWidth: '90vw',
+                      }}
+                    >
+                      {scanError}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={captureFromCamera}
+                    aria-label={isHi ? 'फोटो कैप्चर करें' : 'Capture palm photo'}
+                    style={{
+                      width: '74px',
+                      height: '74px',
+                      borderRadius: '999px',
+                      border: `4px solid ${liveReadiness?.isReady ? '#22c55e' : '#ffffff'}`,
+                      background: liveReadiness?.isReady ? 'rgba(34, 197, 94, 0.25)' : 'rgba(255,255,255,0.2)',
+                      padding: '5px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        borderRadius: '999px',
+                        background: liveReadiness?.isReady ? '#22c55e' : '#ffffff',
+                        display: 'block',
+                      }}
                     />
-                    <path d="M 106 248 Q 127 245 148 249" fill="none" stroke="#fbbf24" strokeWidth="1.4" strokeDasharray="3 3" opacity="0.7" />
-                    <path d="M 108 134 Q 134 140 164 150" fill="none" stroke="#fbbf24" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.55" />
-                    <path d="M 96 146 Q 125 156 154 172" fill="none" stroke="#fbbf24" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.55" />
-                    <path d="M 96 146 Q 122 178 124 222" fill="none" stroke="#fbbf24" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.55" />
-                  </g>
-                </svg>
+                  </button>
+                </div>
               </div>
             )}
 
@@ -1137,68 +1418,195 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '6px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '12px', fontWeight: 700, color: '#78350f' }}>
-                      {isHi ? 'स्कैन की गई हथेली (टैप कर हाईलाइट देखें):' : 'Scanned Palm (Tap line pill to highlight):'}
+                      {editOverlay
+                        ? (isHi ? 'पर्वत/रेखा बिंदु को उंगली से खींचकर सही जगह रखें:' : 'Drag mount circles or line dots to adjust:')
+                        : (isHi ? 'स्कैन की गई हथेली (टैप कर हाईलाइट देखें):' : 'Scanned Palm (Tap line pill to highlight):')}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowOverlay((v) => !v)}
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: '6px',
-                        border: '1px solid #d97706',
-                        background: showOverlay ? '#fef3c7' : '#ffffff',
-                        color: '#78350f',
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {showOverlay
-                        ? (isHi ? 'मूल फोटो देखें (Hide Overlay)' : 'Show Original Photo')
-                        : (isHi ? 'ओवरले दिखाएँ (Show Overlay)' : 'Show Detection Overlay')}
-                    </button>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={toggleEditOverlay}
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: '6px',
+                          border: editOverlay ? '1.5px solid #15803d' : '1px solid #d97706',
+                          background: editOverlay ? '#dcfce7' : '#ffffff',
+                          color: editOverlay ? '#166534' : '#78350f',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {editOverlay
+                          ? (isHi ? '✓ समायोजन पूर्ण' : '✓ Done Adjusting')
+                          : (isHi ? 'रेखा व पर्वत खींचकर सुधारें' : 'Drag & Adjust')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowOverlay((v) => !v)}
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: '6px',
+                          border: '1px solid #d97706',
+                          background: showOverlay ? '#fef3c7' : '#ffffff',
+                          color: '#78350f',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {showOverlay
+                          ? (isHi ? 'मूल फोटो' : 'Original Photo')
+                          : (isHi ? 'ओवरले दिखाएँ' : 'Show Overlay')}
+                      </button>
+                    </div>
                   </div>
-                  <div style={{ position: 'relative', width: '100%', maxWidth: '300px', borderRadius: '10px', overflow: 'hidden', border: '2px solid #d97706' }}>
+                  <div style={{ position: 'relative', width: '100%', maxWidth: '340px', borderRadius: '10px', overflow: 'hidden', border: editOverlay ? '2px solid #16a34a' : '2px solid #d97706', touchAction: editOverlay ? 'none' : 'auto' }}>
                     <img
                       src={scanResult.cleanDataUrl}
                       alt="Scanned palm"
-                      style={{ width: '100%', display: 'block' }}
+                      draggable={false}
+                      style={{ width: '100%', display: 'block', userSelect: 'none' }}
                     />
                     {showOverlay && (
-                    <svg viewBox="0 0 1 1" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+                    <svg
+                      ref={overlaySvgRef}
+                      viewBox="0 0 1 1"
+                      preserveAspectRatio="none"
+                      onPointerMove={handleOverlayPointerMove}
+                      onPointerUp={handleOverlayPointerUp}
+                      onPointerCancel={handleOverlayPointerUp}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        width: '100%',
+                        height: '100%',
+                        pointerEvents: editOverlay ? 'auto' : 'none',
+                        touchAction: editOverlay ? 'none' : 'auto',
+                        cursor: editOverlay ? 'grab' : 'default',
+                      }}
+                    >
                       {scanResult.mounts.map((m) => (
-                        <circle
-                          key={m.id}
-                          cx={m.x}
-                          cy={m.y}
-                          r={0.04}
-                          fill={m.status === 'Prominent' ? 'rgba(245, 158, 11, 0.25)' : 'rgba(148, 163, 184, 0.14)'}
-                          stroke={m.status === 'Prominent' ? '#f59e0b' : 'rgba(255,255,255,0.55)'}
-                          strokeWidth={0.004}
-                        />
+                        <g key={m.id}>
+                          <circle
+                            cx={m.x}
+                            cy={m.y}
+                            r={editOverlay ? 0.048 : 0.04}
+                            fill={m.status === 'Prominent' ? 'rgba(245, 158, 11, 0.30)' : 'rgba(148, 163, 184, 0.18)'}
+                            stroke={editOverlay ? '#16a34a' : m.status === 'Prominent' ? '#f59e0b' : 'rgba(255,255,255,0.55)'}
+                            strokeWidth={editOverlay ? 0.006 : 0.004}
+                            onPointerDown={(e) => {
+                              if (!editOverlay) return;
+                              e.stopPropagation();
+                              overlaySvgRef.current?.setPointerCapture(e.pointerId);
+                              setDragTarget({ kind: 'mount', mountId: m.id });
+                            }}
+                          />
+                          {editOverlay && (
+                            <text
+                              x={m.x}
+                              y={m.y + 0.012}
+                              fontSize="0.028"
+                              fontWeight="700"
+                              textAnchor="middle"
+                              fill="#ffffff"
+                              style={{ pointerEvents: 'none', textShadow: '0 0 3px #000' }}
+                            >
+                              {isHi ? m.planetHi.slice(0, 2) : m.planetEn.slice(0, 2)}
+                            </text>
+                          )}
+                        </g>
                       ))}
                       {scanResult.lines.map((ln) => {
-                        if (ln.strength === 'Not Clearly Visible' || ln.points.length < 2) return null;
+                        if (ln.points.length < 2 || (!editOverlay && ln.strength === 'Not Clearly Visible')) return null;
                         const isHiLine = highlightedLineId === ln.id;
                         const dimmed = highlightedLineId !== null && !isHiLine;
                         const d = ln.points.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(3)} ${pt.y.toFixed(3)}`).join(' ');
                         return (
-                          <path
-                            key={ln.id}
-                            d={d}
-                            fill="none"
-                            stroke={ln.color}
-                            strokeWidth={isHiLine ? 0.018 : 0.009}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            opacity={dimmed ? 0.28 : 0.95}
-                            strokeDasharray={ln.strength === 'Faint / Broken' ? '0.015 0.012' : undefined}
-                          />
+                          <g key={ln.id}>
+                            <path
+                              d={d}
+                              fill="none"
+                              stroke={ln.color}
+                              strokeWidth={isHiLine ? 0.018 : 0.01}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              opacity={dimmed ? 0.3 : 0.95}
+                              strokeDasharray={ln.strength === 'Faint / Broken' ? '0.015 0.012' : undefined}
+                            />
+                            {editOverlay && ln.points.map((pt, pIdx) => (
+                              <circle
+                                key={`${ln.id}-${pIdx}`}
+                                cx={pt.x}
+                                cy={pt.y}
+                                r={0.022}
+                                fill="#ffffff"
+                                stroke={ln.color}
+                                strokeWidth={0.007}
+                                style={{ cursor: 'grab' }}
+                                onPointerDown={(e) => {
+                                  e.stopPropagation();
+                                  overlaySvgRef.current?.setPointerCapture(e.pointerId);
+                                  setHighlightedLineId(ln.id);
+                                  setDragTarget({ kind: 'line', lineId: ln.id, pointIdx: pIdx });
+                                }}
+                              />
+                            ))}
+                          </g>
                         );
                       })}
                     </svg>
                     )}
                   </div>
+
+                  {editOverlay && (
+                    <div style={{ marginTop: '8px', maxWidth: '340px' }}>
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                        {scanResult.lines
+                          .filter((ln) => ln.points.length < 2)
+                          .map((ln) => (
+                            <button
+                              key={`add-${ln.id}`}
+                              type="button"
+                              onClick={() => addMissingLineForDrag(ln.id)}
+                              style={{
+                                padding: '3px 8px',
+                                borderRadius: '999px',
+                                border: `1px dashed ${ln.color}`,
+                                background: '#fff',
+                                color: ln.color,
+                                fontSize: '11px',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              + {isHi ? ln.labelHi : ln.labelEn}
+                            </button>
+                          ))}
+                      </div>
+                      {autoScanBackup && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            commitEditedScan(autoScanBackup);
+                            setEditOverlay(false);
+                          }}
+                          style={{
+                            padding: '4px 10px',
+                            borderRadius: '6px',
+                            border: '1px solid #cbd5e1',
+                            background: '#f8fafc',
+                            color: '#475569',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {isHi ? 'ऑटो स्कैन पर रीसेट करें' : 'Reset to Auto-Detect'}
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px', maxWidth: '300px' }}>
                     <button

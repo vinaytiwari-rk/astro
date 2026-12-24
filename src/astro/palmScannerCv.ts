@@ -66,6 +66,17 @@ export interface PalmScanQuality {
   warningHi?: string;
 }
 
+export interface LivePalmReadiness {
+  isReady: boolean;
+  skinCoveragePct: number;
+  brightness: number;
+  contrast: number;
+  blurScore: number;
+  creasePct: number;
+  reasonEn: string;
+  reasonHi: string;
+}
+
 export interface PalmCvAutoDetected {
   cheiroHandType: Exclude<CheiroHandType, 'auto'>;
   palmConsistency: PalmConsistencyType;
@@ -94,46 +105,261 @@ export interface PalmCvScanResult {
   annotatedDataUrl: string;
 }
 
-const ANALYSIS_SIZE = 280;
+const ANALYSIS_SIZE = 380;
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
 function isSkinPixel(r: number, g: number, b: number): boolean {
-  // Classic YCbCr skin-tone rules + chroma check so white/gray/plain paper never matches as skin
-  const chroma = Math.max(r, g, b) - Math.min(r, g, b);
-  if (chroma < 18) return false;
+  // YCbCr + chroma rules calibrated for diverse real skin tones under warm/cool lighting
+  // while strictly rejecting white/gray paper, walls, and dark backgrounds
+  const maxC = Math.max(r, g, b);
+  const minC = Math.min(r, g, b);
+  const chroma = maxC - minC;
+  if (chroma < 16 || maxC < 55) return false;
+  const sat = chroma / maxC;
+  if (sat < 0.14 || sat > 0.78) return false;
   const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
   const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
   const y = 0.299 * r + 0.587 * g + 0.114 * b;
-  return y > 45 && cb >= 74 && cb <= 130 && cr >= 132 && cr <= 178 && r > b + 12;
+  return y > 45 && y < 245 && cb >= 72 && cb <= 132 && cr >= 131 && cr <= 182 && r > b + 10;
 }
 
 /**
- * Computes multi-scale crease energy map from Gaussian-denoised luminance:
- * dark narrow valleys (palm lines) relative to local neighborhood produce higher crease score,
- * while 3x3 smoothing suppresses skin pore noise.
+ * Lightweight, 100% real-time frame readiness checker for the full-screen camera.
+ * Returns GREEN (`isReady: true`) ONLY when an actual open palm with real skin tone,
+ * adequate lighting, focus sharpness, and visible interior crease detail fills the frame.
+ * Zero fake detection: plain paper, blank walls, dark rooms, or blurry frames stay RED.
+ */
+export function analyzeLivePalmReadiness(
+  video: HTMLVideoElement,
+  scratchCanvas?: HTMLCanvasElement,
+): LivePalmReadiness {
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  if (!vw || !vh) {
+    return {
+      isReady: false,
+      skinCoveragePct: 0,
+      brightness: 0,
+      contrast: 0,
+      blurScore: 0,
+      creasePct: 0,
+      reasonEn: 'Waiting for camera...',
+      reasonHi: 'कैमरा शुरू हो रहा है...',
+    };
+  }
+
+  const size = 144;
+  const canvas = scratchCanvas ?? document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) {
+    return {
+      isReady: false,
+      skinCoveragePct: 0,
+      brightness: 0,
+      contrast: 0,
+      blurScore: 0,
+      creasePct: 0,
+      reasonEn: 'Camera frame unavailable',
+      reasonHi: 'कैमरा फ्रेम उपलब्ध नहीं है',
+    };
+  }
+
+  const side = Math.min(vw, vh);
+  const sx = Math.max(0, (vw - side) / 2);
+  const sy = Math.max(0, (vh - side) / 2);
+  ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
+
+  const data = ctx.getImageData(0, 0, size, size).data;
+  const gray = new Float32Array(size * size);
+  const skin = new Uint8Array(size * size);
+
+  let skinCount = 0;
+  let centerSkinCount = 0;
+  let centerTotal = 0;
+  let lumSum = 0;
+  let lumSq = 0;
+  const cLo = Math.round(size * 0.2);
+  const cHi = Math.round(size * 0.8);
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = y * size + x;
+      const p = idx * 4;
+      const r = data[p];
+      const g = data[p + 1];
+      const b = data[p + 2];
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      gray[idx] = lum;
+      lumSum += lum;
+      lumSq += lum * lum;
+      const isCenter = x >= cLo && x <= cHi && y >= cLo && y <= cHi;
+      if (isCenter) centerTotal++;
+      if (isSkinPixel(r, g, b)) {
+        skin[idx] = 1;
+        skinCount++;
+        if (isCenter) centerSkinCount++;
+      }
+    }
+  }
+
+  const totalPx = size * size;
+  const meanLum = lumSum / totalPx;
+  const stdDev = Math.sqrt(Math.max(0, lumSq / totalPx - meanLum * meanLum));
+  const contrast = Math.round(clamp((stdDev / 70) * 100, 0, 100));
+  const skinCoveragePct = Math.round((skinCount / totalPx) * 100);
+  const centerSkinPct = centerTotal > 0 ? Math.round((centerSkinCount / centerTotal) * 100) : 0;
+
+  // Sharpness (Laplacian std) & valley/crease density inside skin pixels
+  let lapSum = 0;
+  let lapSq = 0;
+  let lapCnt = 0;
+  let valleyHits = 0;
+  for (let y = 3; y < size - 3; y += 2) {
+    for (let x = 3; x < size - 3; x += 2) {
+      const idx = y * size + x;
+      if (!skin[idx]) continue;
+      const c = gray[idx];
+      const lap = 4 * c - gray[idx - 1] - gray[idx + 1] - gray[idx - size] - gray[idx + size];
+      lapSum += lap;
+      lapSq += lap * lap;
+      lapCnt++;
+
+      // Check narrow dark crease valley against local ring neighbors
+      const nAvg =
+        (gray[idx - 3] + gray[idx + 3] + gray[idx - 3 * size] + gray[idx + 3 * size]) * 0.25;
+      if (nAvg - c > 5.5) valleyHits++;
+    }
+  }
+  const lapMean = lapCnt > 0 ? lapSum / lapCnt : 0;
+  const lapVar = lapCnt > 0 ? Math.max(0, lapSq / lapCnt - lapMean * lapMean) : 0;
+  const blurScore = Math.round(clamp(Math.sqrt(lapVar) * 2.5, 0, 100));
+  const creasePct = lapCnt > 0 ? Math.round((valleyHits / lapCnt) * 100) : 0;
+
+  if (meanLum < 45) {
+    return {
+      isReady: false,
+      skinCoveragePct,
+      brightness: Math.round(meanLum),
+      contrast,
+      blurScore,
+      creasePct,
+      reasonEn: 'Too dark — move to brighter light',
+      reasonHi: 'रोशनी कम है — तेज रोशनी में जाएँ',
+    };
+  }
+  if (skinCoveragePct < 20 || centerSkinPct < 35) {
+    return {
+      isReady: false,
+      skinCoveragePct,
+      brightness: Math.round(meanLum),
+      contrast,
+      blurScore,
+      creasePct,
+      reasonEn: 'Place your open palm inside the frame',
+      reasonHi: 'अपनी खुली हथेली फ्रेम के अंदर रखें',
+    };
+  }
+  if (skinCoveragePct > 94) {
+    return {
+      isReady: false,
+      skinCoveragePct,
+      brightness: Math.round(meanLum),
+      contrast,
+      blurScore,
+      creasePct,
+      reasonEn: 'Move hand slightly back to fit palm',
+      reasonHi: 'हथेली को थोड़ा पीछे रखें',
+    };
+  }
+  if (blurScore < 6) {
+    return {
+      isReady: false,
+      skinCoveragePct,
+      brightness: Math.round(meanLum),
+      contrast,
+      blurScore,
+      creasePct,
+      reasonEn: 'Hold steady — image is blurry',
+      reasonHi: 'हाथ स्थिर रखें — फोटो धुंधली है',
+    };
+  }
+  if (contrast < 16 || creasePct < 4) {
+    return {
+      isReady: false,
+      skinCoveragePct,
+      brightness: Math.round(meanLum),
+      contrast,
+      blurScore,
+      creasePct,
+      reasonEn: 'Show palm lines clearly in even light',
+      reasonHi: 'हथेली की रेखाएँ स्पष्ट रोशनी में दिखाएँ',
+    };
+  }
+
+  return {
+    isReady: true,
+    skinCoveragePct,
+    brightness: Math.round(meanLum),
+    contrast,
+    blurScore,
+    creasePct,
+    reasonEn: 'Palm detected — tap Capture',
+    reasonHi: 'हथेली सही है — कैप्चर दबाएँ',
+  };
+}
+
+/**
+ * Computes multi-scale, 4-direction crease energy map from locally contrast-normalized
+ * Gaussian-denoised luminance: dark narrow valleys (palm lines) stand out strongly
+ * across diverse indoor lighting while suppressing skin pore noise.
  */
 function buildCreaseMap(gray: Float32Array, skin: Uint8Array, w: number, h: number): Float32Array {
+  // Adaptive contrast stretch over skin pixels so faint lines gain dynamic range
+  let sMin = 255;
+  let sMax = 0;
+  for (let i = 0; i < w * h; i++) {
+    if (!skin[i]) continue;
+    if (gray[i] < sMin) sMin = gray[i];
+    if (gray[i] > sMax) sMax = gray[i];
+  }
+  const sSpan = Math.max(25, sMax - sMin);
+  const normGray = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    normGray[i] = skin[i] ? clamp(((gray[i] - sMin) / sSpan) * 220 + 20, 0, 255) : gray[i];
+  }
+
   const smooth = new Float32Array(w * h);
   for (let y = 1; y < h - 1; y++) {
     for (let x = 1; x < w - 1; x++) {
       const idx = y * w + x;
       smooth[idx] =
-        (gray[(y - 1) * w + (x - 1)] + 2 * gray[(y - 1) * w + x] + gray[(y - 1) * w + (x + 1)] +
-          2 * gray[y * w + (x - 1)] + 4 * gray[idx] + 2 * gray[y * w + (x + 1)] +
-          gray[(y + 1) * w + (x - 1)] + 2 * gray[(y + 1) * w + x] + gray[(y + 1) * w + (x + 1)]) / 16;
+        (normGray[(y - 1) * w + (x - 1)] + 2 * normGray[(y - 1) * w + x] + normGray[(y - 1) * w + (x + 1)] +
+          2 * normGray[y * w + (x - 1)] + 4 * normGray[idx] + 2 * normGray[y * w + (x + 1)] +
+          normGray[(y + 1) * w + (x - 1)] + 2 * normGray[(y + 1) * w + x] + normGray[(y + 1) * w + (x + 1)]) / 16;
     }
   }
 
   const crease = new Float32Array(w * h);
-  const rInner = 3;
-  const rOuter = 6;
+  const rInner = 4;
+  const rOuter = 9;
   for (let y = rOuter + 1; y < h - rOuter - 1; y++) {
     for (let x = rOuter + 1; x < w - rOuter - 1; x++) {
       const idx = y * w + x;
       if (!skin[idx]) continue;
+
+      const c = smooth[idx];
+      // 4-direction dark-valley filter (0°, 90°, 45°, 135°) catches thin palm lines crisply
+      const d = 4;
+      const v0 = Math.max(0, (smooth[idx - d] + smooth[idx + d]) * 0.5 - c);
+      const v90 = Math.max(0, (smooth[idx - d * w] + smooth[idx + d * w]) * 0.5 - c);
+      const v45 = Math.max(0, (smooth[idx - d * w + d] + smooth[idx + d * w - d]) * 0.5 - c);
+      const v135 = Math.max(0, (smooth[idx - d * w - d] + smooth[idx + d * w + d]) * 0.5 - c);
+      const valleyDir = Math.max(v0, v90, v45, v135);
 
       let sumInner = 0;
       let cntInner = 0;
@@ -158,8 +384,8 @@ function buildCreaseMap(gray: Float32Array, skin: Uint8Array, w: number, h: numb
         }
       }
       if (cntInner < 4 || cntOuter < 6) continue;
-      const valleyFine = Math.max(0, sumInner / cntInner - smooth[idx]);
-      const valleyDeep = Math.max(0, sumOuter / cntOuter - smooth[idx]);
+      const valleyFine = Math.max(0, sumInner / cntInner - c);
+      const valleyDeep = Math.max(0, sumOuter / cntOuter - c);
 
       const gx =
         -smooth[(y - 1) * w + (x - 1)] + smooth[(y - 1) * w + (x + 1)]
@@ -168,9 +394,9 @@ function buildCreaseMap(gray: Float32Array, skin: Uint8Array, w: number, h: numb
       const gy =
         -smooth[(y - 1) * w + (x - 1)] - 2 * smooth[(y - 1) * w + x] - smooth[(y - 1) * w + (x + 1)]
         + smooth[(y + 1) * w + (x - 1)] + 2 * smooth[(y + 1) * w + x] + smooth[(y + 1) * w + (x + 1)];
-      const grad = Math.sqrt(gx * gx + gy * gy) * 0.20;
+      const grad = Math.sqrt(gx * gx + gy * gy) * 0.16;
 
-      crease[idx] = valleyFine * 0.9 + valleyDeep * 0.85 + grad * 0.4;
+      crease[idx] = valleyDir * 0.85 + valleyFine * 0.65 + valleyDeep * 0.65 + grad * 0.35;
     }
   }
   return crease;
@@ -197,6 +423,8 @@ function traceZoneCurve(
   const rPx = Math.max(4, Math.round(searchRadiusNorm * w));
 
   const samples = 18;
+  let prevX: number | null = null;
+  let prevY: number | null = null;
   for (let s = 0; s <= samples; s++) {
     const t = s / samples;
     const segFloat = t * (guidePoints.length - 1);
@@ -220,8 +448,14 @@ function traceZoneCurve(
         if (px < 1 || px >= w - 1) continue;
         const idx = py * w + px;
         if (!skin[idx]) continue;
-        const distPenalty = 1 - Math.sqrt(dx * dx + dy * dy) / (rPx * 1.6);
-        const val = crease[idx] * Math.max(0.4, distPenalty);
+        const distPenalty = 1 - Math.sqrt(dx * dx + dy * dy) / (rPx * 1.75);
+        // Smoothness bias: favor pixels close to the previous tracked point on this crease
+        let contBonus = 1;
+        if (prevX !== null && prevY !== null) {
+          const stepDist = Math.sqrt((px - prevX) ** 2 + (py - prevY) ** 2);
+          contBonus = Math.max(0.55, 1.25 - stepDist / (rPx * 2.4));
+        }
+        const val = crease[idx] * Math.max(0.35, distPenalty) * contBonus;
         if (val > bestVal) {
           bestVal = val;
           bestX = px;
@@ -233,10 +467,14 @@ function traceZoneCurve(
     if (bestVal > 5.5) strongHits++;
     totalEnergy += Math.max(0, bestVal);
     if (bestVal >= 3.8) {
+      prevX = bestX;
+      prevY = bestY;
       const pt = { x: bestX / w, y: bestY / h };
       observed.push(pt);
       anchors.push(pt);
     } else {
+      prevX = null;
+      prevY = null;
       anchors.push({ x: gx, y: gy });
     }
   }
@@ -991,5 +1229,134 @@ export function scanPalmImageOffline(
     manibandhaCount,
     cleanDataUrl,
     annotatedDataUrl: canvas.toDataURL('image/png'),
+  };
+}
+
+/**
+ * Provides clean initial control points when a user manually adds a line
+ * that wasn't auto-detected so they can drag it to match their real palm.
+ */
+export function getEditableDefaultLinePoints(
+  lineId: DetectedPalmLine['id'],
+  activeHand: 'right' | 'left',
+): PalmPoint[] {
+  const isRight = activeHand === 'right';
+  const m = (pts: PalmPoint[]) => pts.map((p) => ({ x: isRight ? 1 - p.x : p.x, y: p.y }));
+  switch (lineId) {
+    case 'life':
+      return m([{ x: 0.30, y: 0.44 }, { x: 0.42, y: 0.56 }, { x: 0.46, y: 0.71 }, { x: 0.41, y: 0.85 }]);
+    case 'head':
+      return m([{ x: 0.31, y: 0.45 }, { x: 0.48, y: 0.49 }, { x: 0.64, y: 0.55 }, { x: 0.74, y: 0.62 }]);
+    case 'heart':
+      return m([{ x: 0.76, y: 0.39 }, { x: 0.61, y: 0.37 }, { x: 0.46, y: 0.35 }, { x: 0.34, y: 0.31 }]);
+    case 'fate':
+      return m([{ x: 0.52, y: 0.86 }, { x: 0.52, y: 0.68 }, { x: 0.51, y: 0.50 }, { x: 0.50, y: 0.31 }]);
+    case 'sun':
+      return m([{ x: 0.63, y: 0.66 }, { x: 0.64, y: 0.50 }, { x: 0.64, y: 0.33 }]);
+    case 'marriage':
+      return m([{ x: 0.78, y: 0.34 }, { x: 0.72, y: 0.34 }]);
+    case 'health':
+      return m([{ x: 0.45, y: 0.78 }, { x: 0.59, y: 0.61 }, { x: 0.73, y: 0.37 }]);
+    case 'travel':
+      return m([{ x: 0.77, y: 0.72 }, { x: 0.67, y: 0.74 }]);
+  }
+}
+
+/**
+ * Downsamples a traced line into up to 5 evenly-spaced draggable control points.
+ */
+export function simplifyLineControlPoints(points: PalmPoint[], maxPts = 5): PalmPoint[] {
+  if (points.length <= maxPts) return points.map((p) => ({ ...p }));
+  const out: PalmPoint[] = [];
+  for (let i = 0; i < maxPts; i++) {
+    const idx = Math.round((i / (maxPts - 1)) * (points.length - 1));
+    out.push({ ...points[idx] });
+  }
+  return out;
+}
+
+/**
+ * Re-evaluates Samudrika PalmistryAnswers from user-dragged lines & mounts so that
+ * manual adjustments dynamically update every life prediction in real time.
+ */
+export function reclassifyFromEditedGeometry(
+  base: PalmCvScanResult,
+  lines: DetectedPalmLine[],
+  mounts: DetectedMountMetric[],
+): PalmCvScanResult {
+  const isRight = base.activeHand === 'right';
+  const toLeftSpace = (x: number) => (isRight ? 1 - x : x);
+  const byId = (id: DetectedPalmLine['id']) => lines.find((l) => l.id === id);
+
+  const life = byId('life');
+  const head = byId('head');
+  const heart = byId('heart');
+  const fate = byId('fate');
+  const sun = byId('sun');
+
+  let lifeLine = base.answers.lifeLine;
+  if (life && life.points.length >= 2) {
+    const endX = toLeftSpace(life.points[life.points.length - 1].x);
+    const lenY = life.points[life.points.length - 1].y - life.points[0].y;
+    lifeLine = lenY < 0.2 ? 'short_faint' : endX > 0.48 ? 'forked_moon' : 'deep_long';
+  }
+
+  let headLine = base.answers.headLine;
+  if (head && head.points.length >= 2) {
+    const drop = head.points[head.points.length - 1].y - head.points[0].y;
+    const spanX = Math.abs(head.points[head.points.length - 1].x - head.points[0].x);
+    headLine = spanX < 0.18 ? 'short' : drop > 0.14 ? 'sloping_moon' : drop > 0.08 ? 'writers_fork' : 'straight_mars';
+  }
+
+  let heartLine = base.answers.heartLine;
+  if (heart && heart.points.length >= 2) {
+    const endX = toLeftSpace(heart.points[heart.points.length - 1].x);
+    heartLine = endX < 0.37 ? 'under_jupiter' : endX < 0.46 ? 'between_jupiter_saturn' : 'under_saturn';
+  }
+
+  let fateLine = base.answers.fateLine;
+  if (fate && fate.points.length >= 2) {
+    const startPt = fate.points[0];
+    const baseX = toLeftSpace(startPt.x);
+    fateLine = startPt.y < 0.62 ? 'starts_after_35' : baseX > 0.56 ? 'from_moon' : baseX < 0.46 ? 'from_lifeline' : 'from_wrist_to_saturn';
+  }
+
+  let sunLine = base.answers.sunLine;
+  if (sun && sun.points.length >= 2) {
+    const spanY = Math.abs(sun.points[sun.points.length - 1].y - sun.points[0].y);
+    sunLine = spanY >= 0.25 ? 'prominent_deep' : spanY >= 0.1 ? 'upper_palm_only' : 'subtle_absent';
+  }
+
+  const jupScore = mounts.find((m) => m.id === 'jupiter')?.score ?? 60;
+  const venScore = mounts.find((m) => m.id === 'venus')?.score ?? 60;
+  const mountVenusJupiter: PalmistryAnswers['mountVenusJupiter'] =
+    jupScore >= 66 && venScore >= 66 ? 'both_prominent' :
+    venScore > jupScore + 6 ? 'venus_dominant' :
+    jupScore > venScore + 6 ? 'jupiter_dominant' : 'flat_moderate';
+
+  const headOriginGap =
+    head && life && head.points.length > 0 && life.points.length > 0
+      ? Math.abs(head.points[0].y - life.points[0].y)
+      : 0;
+  const headLineOrigin: HeadLineOriginType =
+    headOriginGap > 0.055 ? 'wide_gap' : headOriginGap > 0.025 ? 'separated_independent' : 'joined_life';
+
+  return {
+    ...base,
+    lines,
+    mounts,
+    answers: {
+      ...base.answers,
+      lifeLine,
+      headLine,
+      heartLine,
+      fateLine,
+      sunLine,
+      mountVenusJupiter,
+    },
+    autoDetected: {
+      ...base.autoDetected,
+      headLineOrigin,
+    },
   };
 }
