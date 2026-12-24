@@ -31,7 +31,7 @@
 
 ---
 
-## 4. Final Reconciliation Status (PR #13 @ `6effd95` — 104/104 test files, 629/629 tests passing)
+## 4. Final Reconciliation Status (PR #13 — Code @ `6effd95`, Docs @ `7bbe594`+, 104/104 test files, 629/629 tests passing)
 
 | ID | Status | Implementation Proof | Regression Test Proof | Remaining Gap / Limitation |
 |---|---|---|---|---|
