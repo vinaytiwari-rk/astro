@@ -24,9 +24,9 @@
 ## 2. Fixed Issues
 | File | Fix Applied | Verification |
 |---|---|---|
-| `src/astro/predictions/predictionRuleRegistry.ts` | Created central `PREDICTION_RULE_REGISTRY` (16 rules) and `validateProvenanceIntegrity()` enforcing 1:1 `ruleIds`↔`executedRules` mapping, registry kind match, non-empty evidence, and no interpretive template labelled `executed`. | `phase2IndependentValidation.test.ts` (Test 2 & 3) |
+| `src/astro/predictions/predictionRuleRegistry.ts` | Created central `PREDICTION_RULE_REGISTRY` (16 rules) and `validateProvenanceIntegrity()` enforcing strict 1:1 `ruleIds`↔`executedRules` set equality (rejecting duplicate `ruleIds`, duplicate `executedRules`, extra unlisted `executedRules`, missing `executedRules`, unregistered IDs, registry kind mismatches, empty evidence, invalid outcomes, and interpretive templates labelled `executed`). | `phase2IndependentValidation.test.ts` (Test 2 & 3 — all 5 negative failure modes tested) |
 | `src/astro/predictions/types.ts` | Added `executedRules?: ExecutedRuleRecord[]` and `sourceVerified?: boolean` to `PredictionProvenance`. | TypeScript + Vitest |
-| `src/astro/predictions/classicalYogasKb.ts` | Implemented full MD, AD (under all MDs), and PD (under all relevant ADs across `past`/`current`/`future` — not limited to active AD) extraction from `chart.vimshottari` with `dashaActivationStatus: 'active_now' \| 'upcoming' \| 'historical_only' \| 'unavailable'` and explicit `hasD9` missing-D9 handling. | `phase2IndependentValidation.test.ts` (Test 1 & 7) |
+| `src/astro/predictions/classicalYogasKb.ts` | Implemented independent MD, AD (under every MD), and PD (under every MD & AD — not gated by parent MD/AD participation or active AD) extraction from `chart.vimshottari` across `past`/`current`/`future` with `dashaActivationStatus: 'active_now' \| 'upcoming' \| 'historical_only' \| 'unavailable'` and explicit `hasD9` missing-D9 handling. | `phase2IndependentValidation.test.ts` (Test 1 & 7, incl. PD-only regression) |
 | `src/astro/predictions/propheticPlanetPredictor.ts` | Wired registered `GRAHA_BHAVA_TEMPLATE` & `GRAHA_DIGNITY_LORDSHIP_MODIFIER`, `executedRules`, and `sourceVerified: false` (template-based interpretation). | `phase2IndependentValidation.test.ts` (Test 2, 3, 5 & 6) |
 | `src/astro/predictions/engine.ts` | Added `options.targetAtMs` deterministic timestamp API on `generatePredictionReport`, wired registered `ruleIds`, `executedRules`, `sourceVerified`, invalid-date normalization, empty `vimshottari` / `shadbala` / missing varga guards, and `buildRemedies` guard for `'Unavailable'` Dasha lord. | `phase2IndependentValidation.test.ts` (Test 2, 3, 4, 8) |
 | `src/astro/predictions/gocharDeep.ts` | Guarded missing `D9` (`natalChart.divisionalCharts?.D9?.lagnaSignIndex ?? lagnaSign`). | `phase2IndependentValidation.test.ts` (Test 8) |
@@ -64,7 +64,7 @@ Executed after the final code edit:
 - **Complete Vitest Suite (`npx vitest run --testTimeout=30000`):** 104 test files passed (104), 628 tests passed (628), 0 failed.
 - **Lint (`npm run lint` / `oxlint --quiet src`):** 0 errors (1,257 pre-existing warnings).
 - **TypeScript (`npx tsc --noEmit`):** 0 errors.
-- **Production Build (`npm run build` / `tsc --noEmit && vite build`):** Passed (built in 15.94s).
+- **Production Build (`npm run build` / `tsc --noEmit && vite build`):** Passed (built in 17.41s).
 
 ---
 

@@ -193,15 +193,35 @@ export function validateProvenanceIntegrity(provenance: {
   limitations?: string;
 }): ProvenanceValidationResult {
   const errors: string[] = [];
-  if (!provenance.ruleIds || provenance.ruleIds.length === 0) {
+  const rawRuleIds = provenance.ruleIds ?? [];
+  if (rawRuleIds.length === 0) {
     errors.push('ruleIds must be non-empty');
   }
   const executedRules = provenance.executedRules ?? [];
   if (executedRules.length === 0) {
     errors.push('executedRules must be non-empty');
   }
+
+  const ruleIdSet = new Set<string>();
+  for (const rid of rawRuleIds) {
+    if (ruleIdSet.has(rid)) {
+      errors.push(`Duplicate ruleId in ruleIds: ${rid}`);
+    } else {
+      ruleIdSet.add(rid);
+    }
+    if (!isRegisteredRuleId(rid)) {
+      errors.push(`Unregistered ruleId: ${rid}`);
+    }
+  }
+
   const recordById = new Map<string, ExecutedRuleRecord>();
   for (const er of executedRules) {
+    if (recordById.has(er.ruleId)) {
+      errors.push(`Duplicate executedRules record for ruleId: ${er.ruleId}`);
+    }
+    if (!ruleIdSet.has(er.ruleId)) {
+      errors.push(`Extra executedRules record not listed in ruleIds: ${er.ruleId}`);
+    }
     if (!isRegisteredRuleId(er.ruleId)) {
       errors.push(`Unregistered executedRule ruleId: ${er.ruleId}`);
       continue;
@@ -221,10 +241,9 @@ export function validateProvenanceIntegrity(provenance: {
     }
     recordById.set(er.ruleId, er);
   }
-  for (const rid of provenance.ruleIds ?? []) {
-    if (!isRegisteredRuleId(rid)) {
-      errors.push(`Unregistered ruleId: ${rid}`);
-    } else if (!recordById.has(rid)) {
+
+  for (const rid of ruleIdSet) {
+    if (isRegisteredRuleId(rid) && !recordById.has(rid)) {
       errors.push(`Missing executedRules record for ruleId: ${rid}`);
     }
   }

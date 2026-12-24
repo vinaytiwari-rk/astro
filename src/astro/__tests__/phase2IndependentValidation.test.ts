@@ -46,6 +46,16 @@ describe('PR #13 — Second & Final Independent Validation (Sections 1–8)', ()
       }
     }
 
+    // Regression: PD-only participation (neither parent MD nor AD lord participates in the Yoga)
+    const pdOnlyYoga = yogas.find((y) =>
+      (y.dashaPeriods ?? []).some((p) => {
+        if (p.level !== 'PD') return false;
+        const [mdLord, adLord, pdLord] = p.lord.split('/');
+        return !y.planets.includes(mdLord!) && !y.planets.includes(adLord!) && y.planets.includes(pdLord!);
+      })
+    );
+    expect(pdOnlyYoga).toBeDefined();
+
     // Far-future reference after all 120y timeline ends -> must report historical_only, never active/verified
     const lastMdEnd = chart.vimshottari[chart.vimshottari.length - 1]!.endMs;
     const postTimelineYogas = detectClassicalYogas(chart, lastMdEnd + 86_400_000 * 365);
@@ -91,8 +101,45 @@ describe('PR #13 — Second & Final Independent Validation (Sections 1–8)', ()
       }
     }
 
-    // Negative integrity tests: deliberately removing a rule record or mislabelling an interpretive template must fail
+    // Negative integrity tests: all 5 strict 1:1 failure modes must fail validation
     const sampleProv = structuredClone(report.planetPlacements[0]!.provenance!);
+
+    // 1. Duplicate ruleIds
+    const dupRuleIdsProv = {
+      ...sampleProv,
+      ruleIds: [...sampleProv.ruleIds, sampleProv.ruleIds[0]!],
+    };
+    const dupRuleIdsCheck = validateProvenanceIntegrity(dupRuleIdsProv);
+    expect(dupRuleIdsCheck.valid).toBe(false);
+    expect(dupRuleIdsCheck.errors.some((e) => e.includes('Duplicate ruleId in ruleIds'))).toBe(true);
+
+    // 2. Duplicate executedRules records
+    const dupExecProv = {
+      ...sampleProv,
+      executedRules: [...sampleProv.executedRules!, sampleProv.executedRules![0]!],
+    };
+    const dupExecCheck = validateProvenanceIntegrity(dupExecProv);
+    expect(dupExecCheck.valid).toBe(false);
+    expect(dupExecCheck.errors.some((e) => e.includes('Duplicate executedRules record'))).toBe(true);
+
+    // 3. Extra executedRules record not listed in ruleIds
+    const extraExecProv = {
+      ...sampleProv,
+      executedRules: [
+        ...sampleProv.executedRules!,
+        {
+          ruleId: 'DASHA_VIMSHOTTARI_PATH',
+          kind: 'executed' as const,
+          outcome: 'passed' as const,
+          evidence: 'Unlisted extra rule record',
+        },
+      ],
+    };
+    const extraExecCheck = validateProvenanceIntegrity(extraExecProv);
+    expect(extraExecCheck.valid).toBe(false);
+    expect(extraExecCheck.errors.some((e) => e.includes('Extra executedRules record not listed in ruleIds'))).toBe(true);
+
+    // 4. Missing executedRules record
     const removedRecordProv = {
       ...sampleProv,
       executedRules: sampleProv.executedRules!.slice(1),
@@ -101,6 +148,7 @@ describe('PR #13 — Second & Final Independent Validation (Sections 1–8)', ()
     expect(missingCheck.valid).toBe(false);
     expect(missingCheck.errors.some((e) => e.includes('Missing executedRules record'))).toBe(true);
 
+    // 5. Incorrect rule kind (interpretive template labelled as executed)
     const mislabelledTemplateProv = {
       ...sampleProv,
       executedRules: sampleProv.executedRules!.map((r) =>

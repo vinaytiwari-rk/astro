@@ -4290,17 +4290,15 @@ export function detectClassicalYogas(chart: ChartData, referenceMs?: number): De
             phase: phaseOf(ad.startMs, ad.endMs),
           });
         }
-        if (mdRelevant || adRelevant) {
-          for (const pd of ad.children ?? []) {
-            if (participatingPlanets.includes(pd.lord)) {
-              dashaPeriods.push({
-                level: 'PD',
-                lord: `${md.lord}/${ad.lord}/${pd.lord}`,
-                startDate: formatEpochMsToLocalIso(pd.startMs, offsetMin),
-                endDate: formatEpochMsToLocalIso(pd.endMs, offsetMin),
-                phase: phaseOf(pd.startMs, pd.endMs),
-              });
-            }
+        for (const pd of ad.children ?? []) {
+          if (participatingPlanets.includes(pd.lord)) {
+            dashaPeriods.push({
+              level: 'PD',
+              lord: `${md.lord}/${ad.lord}/${pd.lord}`,
+              startDate: formatEpochMsToLocalIso(pd.startMs, offsetMin),
+              endDate: formatEpochMsToLocalIso(pd.endMs, offsetMin),
+              phase: phaseOf(pd.startMs, pd.endMs),
+            });
           }
         }
       }
