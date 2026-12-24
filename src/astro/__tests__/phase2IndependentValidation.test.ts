@@ -3,6 +3,8 @@ import { calculateChart } from '../calculator';
 import { findActiveDashaPath } from '../dasha';
 import { detectClassicalYogas } from '../predictions/classicalYogasKb';
 import { generatePredictionReport } from '../predictions/engine';
+import { computeFamilyAndChildhood } from '../predictions/familyDoshas';
+import { computeGeneralPrediction } from '../predictions/generalPrediction';
 import {
   isRegisteredRuleId,
   PREDICTION_RULE_REGISTRY,
@@ -352,5 +354,41 @@ describe('PR #13 — Second & Final Independent Validation (Sections 1–8)', ()
       expect(rep.transitForecast.sadeSatiStatus, activeTab).toBeDefined();
       expect(Array.isArray(rep.deepGochar.doubleTransitHouses), activeTab).toBe(true);
     }
+  });
+
+  it('10. P2-G1 & P2-G2 & P2-G3: sub-engines and generalPrediction emit strict 1:1 provenance and familyDoshas handles missing vargas without unsafe casts', () => {
+    const chart = calculateChart(BASE_BIRTH);
+    const fullRep = generatePredictionReport(chart, '2026-12-24');
+
+    const subProvs = [
+      ...fullRep.houseWisePredictions.map((h) => h.provenance!),
+      ...fullRep.planetInSigns.map((p) => p.provenance!),
+      ...fullRep.planetInNakshatras.map((n) => n.provenance!),
+      ...fullRep.degreePredictions.map((d) => d.provenance!),
+    ];
+    expect(subProvs.length).toBe(12 + 10 + 10 + 10);
+    for (const prov of subProvs) {
+      const check = validateProvenanceIntegrity(prov);
+      expect(check.valid, `${prov.predictionId}: ${check.errors.join('; ')}`).toBe(true);
+      expect(prov.sourceVerified).toBe(false);
+    }
+
+    const genRep = computeGeneralPrediction(chart);
+    expect(genRep.domains.length).toBeGreaterThan(0);
+    for (const dom of genRep.domains) {
+      const check = validateProvenanceIntegrity(dom.provenance!);
+      expect(check.valid, `${dom.id}: ${check.errors.join('; ')}`).toBe(true);
+      expect(dom.provenance?.sourceVerified).toBe(false);
+      expect(dom.provenance?.chartEvidence.length).toBeGreaterThan(0);
+    }
+
+    // Missing divisionalCharts -> generalPrediction discloses unavailable varga & familyDoshas stays safe
+    const noVargaChart = { ...chart, divisionalCharts: {} } as unknown as ChartData;
+    const partialGen = computeGeneralPrediction(noVargaChart);
+    expect(
+      partialGen.domains.some((d) => d.evidence.some((e) => e.detailEn.includes('unavailable')))
+    ).toBe(true);
+    const fam = computeFamilyAndChildhood(noVargaChart);
+    expect(fam.childhood).toBeDefined();
   });
 });

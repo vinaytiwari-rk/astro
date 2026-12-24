@@ -1,5 +1,5 @@
 import { DEBILITATION_SIGN, EXALTATION_SIGN, OWN_SIGNS, SIGNS } from '../../astro/constants';
-import { computeCharaDasha } from '../../astro/jaimini';
+import { computeCharaDasha, type CharaDashaChartInput } from '../../astro/jaimini';
 import type { BodyPosition, ChartData, PlanetId, SevenPlanetId } from '../../astro/types';
 import type { MediniMomentCalculation } from '../astronomy/mediniCalculationEngine';
 
@@ -276,8 +276,7 @@ function computeJaiminiMundaneSummary(chart: MediniMomentCalculation, utcMs: num
       dignity: 'Neutral',
     }));
 
-    const fakeChartData = {
-      utcIso: new Date(utcMs).toISOString(),
+    const fakeChartData: CharaDashaChartInput = {
       utcMs,
       ascendant: {
         id: 'Asc',
@@ -304,9 +303,9 @@ function computeJaiminiMundaneSummary(chart: MediniMomentCalculation, utcMs: num
         houseNumber: 1,
         rasiHouseNumber: 1,
         dignity: 'Neutral',
-      } as BodyPosition,
+      },
       planets: planetsList,
-    } as unknown as ChartData;
+    };
 
     const periods = computeCharaDasha(fakeChartData);
     const nowMs = Date.now();

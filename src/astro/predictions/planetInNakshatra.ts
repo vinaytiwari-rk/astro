@@ -2,6 +2,8 @@ import { NAKSHATRAS, NINE_GRAHAS, SIGNS } from '../constants';
 import { formatDateDmy, formatLocalDateTimeFromUtc } from '../time';
 import type { BodyPosition, ChartData } from '../types';
 import type { PredictionBodyId } from './planetInSign';
+import { areAllRulesSourceVerified } from './predictionRuleRegistry';
+import type { PredictionProvenance } from './types';
 
 export interface PlanetInNakshatraPrediction {
   planet: PredictionBodyId;
@@ -38,6 +40,7 @@ export interface PlanetInNakshatraPrediction {
   nakshatraDoshaHi?: string;
   dashaWindowEn?: string;
   dashaWindowHi?: string;
+  provenance?: PredictionProvenance;
 }
 
 const NAK_HI = [
@@ -331,6 +334,36 @@ function buildOne(
     nakshatraDoshaHi,
     dashaWindowEn,
     dashaWindowHi,
+    provenance: {
+      predictionId: `planet_nak_${body.id}_${nakInfo.name}_P${pada}`,
+      system: 'Parashari Nakshatra Pada',
+      chartEvidence: [
+        `${body.id} in ${nakInfo.name} Pada ${pada} (Lord: ${nakInfo.lord})`,
+        `Tara from Moon: ${tara.en}`,
+        ...(padaNavamshaSignEn ? [`D9 Pada Sign: ${padaNavamshaSignEn}`] : []),
+      ],
+      planetaryFactors: [body.id, nakInfo.lord],
+      ruleIds: ['PLANET_IN_NAKSHATRA_INTERPRETATION'],
+      executedRules: [
+        {
+          ruleId: 'PLANET_IN_NAKSHATRA_INTERPRETATION',
+          kind: 'interpretive_template',
+          outcome: 'passed',
+          evidence: `${body.id} in ${nakInfo.name} Pada ${pada} (Tara: ${tara.en})`,
+        },
+      ],
+      classicalSource: 'Phaladeepika Ch. 11 / Brihat Samhita compilation (verse attribution unverified)',
+      sourceVerified: areAllRulesSourceVerified(['PLANET_IN_NAKSHATRA_INTERPRETATION']),
+      dashaActivation: dashaWindowEn ?? null,
+      transitActivation: null,
+      supportingIndications: tara.ok ? [`Auspicious Tarabala (${tara.en})`] : [],
+      contradictoryIndications: [
+        ...(!tara.ok ? [`Challenging Tarabala (${tara.en})`] : []),
+        ...(nakshatraDoshaEn ? [nakshatraDoshaEn] : []),
+      ],
+      timing: dashaWindowEn ?? `Activation ages: ${actAges.join(', ')}`,
+      limitations: 'Nakshatra Pada nuances depend on the Nakshatra lord’s natal dignity and Dasha.',
+    },
   };
 }
 

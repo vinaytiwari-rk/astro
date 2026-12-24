@@ -2,6 +2,8 @@ import type { ChartData, DivisionalChartId, NineGrahaId, SevenPlanetId } from '.
 import { SIGNS } from '../constants';
 import { getFunctionalLordship } from './functionalLordship';
 import { CLASSICAL_YOGAS_KB, detectClassicalYogas } from './classicalYogasKb';
+import { areAllRulesSourceVerified } from './predictionRuleRegistry';
+import type { PredictionProvenance } from './types';
 
 export type GeneralEvidenceKind = 'supportive' | 'caution' | 'context';
 export interface GeneralPredictionEvidence {
@@ -27,6 +29,7 @@ export interface GeneralPredictionDomain {
   synthesisHi: string;
   evidence: GeneralPredictionEvidence[];
   dataCompleteness: 'complete' | 'partial' | 'limited';
+  provenance?: PredictionProvenance;
 }
 export interface GeneralPredictionReport {
   titleEn: string;
@@ -527,6 +530,32 @@ function analyzeDomain(chart: ChartData, domain: DomainDefinition, detectedYogas
     synthesisHi,
     evidence,
     dataCompleteness: completeness,
+    provenance: {
+      predictionId: `general_${domain.id}`,
+      system: 'Parashari General Domain Synthesis',
+      chartEvidence: evidence.slice(0, 6).map((ev) => `${ev.source}: ${ev.detailEn}`),
+      planetaryFactors: Array.from(relatedPlanets),
+      ruleIds: ['GENERAL_DOMAIN_SYNTHESIS'],
+      executedRules: [
+        {
+          ruleId: 'GENERAL_DOMAIN_SYNTHESIS',
+          kind: 'executed',
+          outcome: completeness === 'limited' ? 'unavailable' : 'passed',
+          evidence: `${domain.id}: completeness=${completeness}, supportive=${supportive}, caution=${caution}, yogas=${matchingYogaNames.length}`,
+        },
+      ],
+      classicalSource: 'Classical Jyotisha multi-domain synthesis (composite weighting unverified)',
+      sourceVerified: areAllRulesSourceVerified(['GENERAL_DOMAIN_SYNTHESIS']),
+      dashaActivation: null,
+      transitActivation: null,
+      supportingIndications: evidence.filter((e) => e.kind === 'supportive').map((e) => e.detailEn),
+      contradictoryIndications: evidence.filter((e) => e.kind === 'caution').map((e) => e.detailEn),
+      timing: 'Natal domain baseline; event timing requires Dasha and Gochar',
+      limitations:
+        completeness === 'complete'
+          ? 'Natal synthesis only; Dasha and Gochar transits govern timing.'
+          : `Data completeness is ${completeness}; missing chart factors are disclosed above.`,
+    },
   };
 }
 

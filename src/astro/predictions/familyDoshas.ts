@@ -105,9 +105,12 @@ export function computeFamilyAndChildhood(chart: ChartData): FamilyChildhoodRepo
 
   const getLord = (h: number) => byId.get(SIGNS[(ascSign + h - 1) % 12].lord)!;
   const savAt = (h: number) => chart.ashtakavarga.sarva[(ascSign + h - 1) % 12];
-  const fallbackVarga = { dignity: 'Unavailable', signName: 'Unavailable', houseFromVargaLagna: 0 } as unknown as ChartData['divisionalCharts']['D12']['placements'][number];
-  const d12Pl = (id: string) => chart.divisionalCharts?.D12?.placements?.find((p) => p.id === id) ?? fallbackVarga;
-  const d3Pl = (id: string) => chart.divisionalCharts?.D3?.placements?.find((p) => p.id === id) ?? fallbackVarga;
+  type VargaPlacementSummary = { dignity: string; signName: string; houseFromVargaLagna: number };
+  const fallbackVarga: VargaPlacementSummary = { dignity: 'Unavailable', signName: 'Unavailable', houseFromVargaLagna: 0 };
+  const d12Pl = (id: string): VargaPlacementSummary =>
+    chart.divisionalCharts?.D12?.placements?.find((p) => p.id === id) ?? fallbackVarga;
+  const d3Pl = (id: string): VargaPlacementSummary =>
+    chart.divisionalCharts?.D3?.placements?.find((p) => p.id === id) ?? fallbackVarga;
 
   const l1 = getLord(1);
   const l2 = getLord(2);

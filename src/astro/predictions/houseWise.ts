@@ -9,6 +9,8 @@ import { getFunctionalLordship } from './functionalLordship';
 import { evaluatePvrArgalaOnHouse, type PvrArgalaItem } from './pvrNarasimhaRaoKb';
 import { buildAuthenticHousePrediction } from './authenticHousePredictor';
 import { evaluateBhangaAndD9Gate } from './classicalVerificationGate';
+import { areAllRulesSourceVerified } from './predictionRuleRegistry';
+import type { PredictionProvenance } from './types';
 
 export interface HouseWisePrediction {
   houseNumber: number; // 1..12
@@ -97,6 +99,7 @@ export interface HouseWisePrediction {
   bhavaBalaRank?: number;
   neechabhangaNoteEn?: string;
   neechabhangaNoteHi?: string;
+  provenance?: PredictionProvenance;
 }
 
 const SIGN_HI = [
@@ -593,6 +596,41 @@ ${decisiveVerdictEn}${relevantBhanga.length ? `\n\nBhanga / D-9 Verification Adj
       bhavaBalaRank: bhavaBalaRow?.rank,
       neechabhangaNoteEn,
       neechabhangaNoteHi,
+      provenance: {
+        predictionId: `house_${h}_${lordPlanet}`,
+        system: 'Parashari Bhava Synthesis',
+        chartEvidence: [
+          `H${h} (${signInfo.name}) Lord ${lordPlanet} in H${lordPos.rasiHouseNumber} (${lordPos.dignity})`,
+          `SAV H${h}=${savBindus}, Karaka ${meta.karaka} (${karakaPos.dignity})`,
+          ...(occupants.length > 0 ? [`Occupants: ${occupants.join(', ')}`] : []),
+        ],
+        planetaryFactors: Array.from(new Set<string>([lordPlanet, meta.karaka, ...occupants, ...aspectingPlanets])),
+        ruleIds: ['HOUSE_WISE_BHAVA_SYNTHESIS'],
+        executedRules: [
+          {
+            ruleId: 'HOUSE_WISE_BHAVA_SYNTHESIS',
+            kind: 'executed',
+            outcome: 'passed',
+            evidence: `H${h} (${signInfo.name}) Lord ${lordPlanet} in H${lordPos.rasiHouseNumber} (${lordPos.dignity}), SAV=${savBindus}, score=${finalScore}`,
+          },
+        ],
+        classicalSource: 'BPHS Ch. 11–24 & Sarvashtakavarga (composite synthesis unverified)',
+        sourceVerified: areAllRulesSourceVerified(['HOUSE_WISE_BHAVA_SYNTHESIS']),
+        dashaActivation: null,
+        transitActivation: null,
+        supportingIndications: [
+          ...(savBindus >= 28 ? [`Strong SAV H${h} (${savBindus} bindus)`] : []),
+          ...(kartariYoga === 'Subhakartari' ? ['Subhakartari Yoga flanking house'] : []),
+          ...(neechabhangaNoteEn ? [neechabhangaNoteEn] : []),
+        ],
+        contradictoryIndications: [
+          ...(savBindus < 25 ? [`Low SAV H${h} (${savBindus} bindus)`] : []),
+          ...(kartariYoga === 'Papakartari' ? ['Papakartari Yoga flanking house'] : []),
+          ...(combustion.isCombust ? [`House lord ${lordPlanet} is combust`] : []),
+        ],
+        timing: `Activates during ${lordPlanet} or ${meta.karaka} Dasha/Antardasha`,
+        limitations: 'Composite house synthesis requires Dasha and Gochar confirmation for event timing.',
+      },
     };
   });
 }

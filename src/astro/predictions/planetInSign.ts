@@ -1,6 +1,8 @@
 import { NINE_GRAHAS, SEVEN_PLANETS, SIGNS } from '../constants';
 import type { BodyPosition, ChartData, NineGrahaId, SevenPlanetId } from '../types';
 import { getFunctionalLordship } from './functionalLordship';
+import { areAllRulesSourceVerified } from './predictionRuleRegistry';
+import type { PredictionProvenance } from './types';
 
 export type PredictionBodyId = NineGrahaId | 'Asc';
 
@@ -41,6 +43,7 @@ export interface PlanetInSignPrediction {
   functionalRoleHi?: string;
   dispositorNoteEn?: string;
   dispositorNoteHi?: string;
+  provenance?: PredictionProvenance;
 }
 
 const SIGN_HI = [
@@ -379,6 +382,40 @@ function getPlanetInSignEntry(
     functionalRoleHi,
     dispositorNoteEn,
     dispositorNoteHi,
+    provenance: {
+      predictionId: `planet_sign_${pId}_${sInfo.name}`,
+      system: 'Parashari Rashi Phala',
+      chartEvidence: [
+        `${pId} in ${sInfo.name} (H${body.rasiHouseNumber}, ${body.dignity})`,
+        ...(d9SignNameEn ? [`D9 Sign: ${d9SignNameEn}`] : []),
+        ...(dispositorNoteEn ? [dispositorNoteEn] : []),
+      ],
+      planetaryFactors: [pId, sInfo.lord],
+      ruleIds: ['PLANET_IN_SIGN_INTERPRETATION'],
+      executedRules: [
+        {
+          ruleId: 'PLANET_IN_SIGN_INTERPRETATION',
+          kind: 'interpretive_template',
+          outcome: 'passed',
+          evidence: `${pId} in ${sInfo.name} (H${body.rasiHouseNumber}, ${body.dignity})`,
+        },
+      ],
+      classicalSource: 'Saravali / Brihat Jataka / Phaladeepika compilation (verse attribution unverified)',
+      sourceVerified: areAllRulesSourceVerified(['PLANET_IN_SIGN_INTERPRETATION']),
+      dashaActivation: null,
+      transitActivation: null,
+      supportingIndications: [
+        ...(body.isVargottama ? ['Vargottama (D1 = D9)'] : []),
+        ...(hasDigbala ? ['Directional strength (Digbala)'] : []),
+        ...(isPushkaraNavamsha ? ['Pushkara Navamsha'] : []),
+      ],
+      contradictoryIndications: [
+        ...(body.isCombust ? [`${pId} is combust`] : []),
+        ...(body.dignity === 'Debilitated' ? [`${pId} is debilitated in ${sInfo.name}`] : []),
+      ],
+      timing: `Fruition age ~${fruition.age} (${fruition.decade})`,
+      limitations: 'Sign placement is modified by house lordship, aspects, Shadbala, and Dasha.',
+    },
   };
 }
 

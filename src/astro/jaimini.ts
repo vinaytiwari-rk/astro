@@ -137,14 +137,14 @@ const ARUDHA_SIGNIFICANCE_EN: Record<number, { en: string; hi: string }> = {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function planetsInSign(chart: ChartData, signIdx: number): NineGrahaId[] {
+function planetsInSign(chart: CharaDashaChartInput, signIdx: number): NineGrahaId[] {
   return NINE_GRAHAS.filter((g) => {
     const p = chart.planets.find((x) => x.id === g);
     return p?.signIndex === signIdx;
   });
 }
 
-function signLordSignIndex(chart: ChartData, signIdx: number): number {
+function signLordSignIndex(chart: CharaDashaChartInput, signIdx: number): number {
   const lord = SIGNS[signIdx].lord;
   const p = chart.planets.find((x) => x.id === lord);
   return p?.signIndex ?? signIdx;
@@ -427,7 +427,7 @@ export function computeArgala(chart: ChartData): ArgalaEntry[] {
 
 // ─── 6. Jaimini Chara Dasha ──────────────────────────────────────────────────
 
-function getCharaDashaDuration(chart: ChartData, signIdx: number): number {
+function getCharaDashaDuration(chart: CharaDashaChartInput, signIdx: number): number {
   // Duration = count of planets in sign + 1
   // If sign lord is in own sign, add 1 more
   const planetsHere = planetsInSign(chart, signIdx);
@@ -445,7 +445,7 @@ function getCharaDashaDuration(chart: ChartData, signIdx: number): number {
   return years;
 }
 
-function getCharaDashaOrder(chart: ChartData): number[] {
+function getCharaDashaOrder(chart: CharaDashaChartInput): number[] {
   // K.N. Rao: direction depends on lagna sign
   const lagnaSignIndex = chart.ascendant.signIndex;
   const modality = SIGNS[lagnaSignIndex].modality;
@@ -463,7 +463,7 @@ function getCharaDashaOrder(chart: ChartData): number[] {
 }
 
 function computeAntardashas(
-  chart: ChartData,
+  chart: CharaDashaChartInput,
   mahaSignOrder: number[],
   mhIdx: number,
   mdStart: number,
@@ -509,7 +509,13 @@ function computeAntardashas(
   return ads;
 }
 
-export function computeCharaDasha(chart: ChartData): JaiminiCharaDashaPeriod[] {
+export type CharaDashaChartInput = Pick<ChartData, 'ascendant' | 'planets' | 'utcMs'> & {
+  offsetMinutesUsed?: number;
+  settings?: ChartData['settings'];
+  divisionalCharts?: ChartData['divisionalCharts'];
+};
+
+export function computeCharaDasha(chart: CharaDashaChartInput): JaiminiCharaDashaPeriod[] {
   const nowMs = Date.now();
   const offsetMin = chart.offsetMinutesUsed ?? 330;
   const yearMs = 365.2425 * 86_400_000;

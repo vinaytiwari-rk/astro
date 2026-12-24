@@ -2,6 +2,8 @@ import { EXALTATION_DEG, NINE_GRAHAS, SIGNS } from '../constants';
 import { angularDiffDeg } from '../time';
 import type { BodyPosition, ChartData } from '../types';
 import type { PredictionBodyId } from './planetInSign';
+import { areAllRulesSourceVerified } from './predictionRuleRegistry';
+import type { PredictionProvenance } from './types';
 
 export interface DegreePredictionItem {
   planet: PredictionBodyId;
@@ -26,6 +28,7 @@ export interface DegreePredictionItem {
   readingEn: string;
   readingHi: string;
   source: string;
+  provenance?: PredictionProvenance;
 }
 
 const SIGN_HI = [
@@ -223,6 +226,38 @@ export function analyzeBodyDegree(
     readingEn,
     readingHi,
     source: 'BPHS Avasthadhyaya · Jataka Parijata · Pushkara Rules',
+    provenance: {
+      predictionId: `degree_${planet}_${sInfo.name}`,
+      system: 'Parashari Degree & Avastha',
+      chartEvidence: [
+        `${planet} at ${dms} in ${sInfo.name} (${bal.avasthaEn})`,
+        `Drekkana ${drekNum}, strength ${adjPct}%`,
+      ],
+      planetaryFactors: [planet],
+      ruleIds: ['DEGREE_AVASTHA_ANALYSIS'],
+      executedRules: [
+        {
+          ruleId: 'DEGREE_AVASTHA_ANALYSIS',
+          kind: 'executed',
+          outcome: 'passed',
+          evidence: `${planet} ${degInSign.toFixed(2)}° ${sInfo.name} (${bal.avasthaEn}, Drek=${drekNum})`,
+        },
+      ],
+      classicalSource: 'BPHS Avasthadhyaya & Pushkara rules (composite strength % unverified)',
+      sourceVerified: areAllRulesSourceVerified(['DEGREE_AVASTHA_ANALYSIS']),
+      dashaActivation: null,
+      transitActivation: null,
+      supportingIndications: [
+        ...(pNav ? ['Pushkara Navamsha degree'] : []),
+        ...(pBhaga ? ['Pushkara Bhaga degree'] : []),
+      ],
+      contradictoryIndications: [
+        ...(gandanta ? ['Gandanta junction degree'] : []),
+        ...(sandhi ? ['Rashi Sandhi edge degree'] : []),
+      ],
+      timing: 'Natal degree condition active across entire lifespan',
+      limitations: 'Degree sensitivity is high near cusp boundaries when birth time is approximate.',
+    },
   };
 }
 
