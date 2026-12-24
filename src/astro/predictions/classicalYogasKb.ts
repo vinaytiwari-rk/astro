@@ -42,6 +42,11 @@ export interface DetectedClassicalYoga {
   resultEn: string;
   resultHi: string;
   bhangaStatus?: 'Full' | 'Partial' | 'Bhanga' | 'Neechabhanga';
+  bhangaVerificationStatus?: 'participant_gate_only' | 'unverified' | 'unavailable';
+  bhangaClassicalSource?: string;
+  bhangaRuleEvidence?: string[];
+  bhangaVerificationNoteEn?: string;
+  bhangaVerificationNoteHi?: string;
   bhangaReasonEn?: string;
   bhangaReasonHi?: string;
   supportingIndications?: string[];
@@ -4254,14 +4259,41 @@ export function detectClassicalYogas(chart: ChartData, referenceMs?: number): De
       }
     }
 
+    const bhangaRuleEvidence: string[] = [];
     if (!hasD9) {
       contradictoryIndications.push('D9 Navamsha data unavailable — divisional confirmation not evaluated.');
     } else {
       for (const pb of participantBodies) {
-        const d9Check = bhangaChecks.find((b) => b.planet === pb.id && b.status === 'd9_weakened');
-        if (d9Check) contradictoryIndications.push(d9Check.noteEn);
+        const pbChecks = bhangaChecks.filter((b) => b.planet === pb.id);
+        for (const chk of pbChecks) {
+          bhangaRuleEvidence.push(`${chk.planet} [${chk.status}]: ${chk.noteEn}`);
+          if (chk.status === 'd9_weakened') {
+            contradictoryIndications.push(chk.noteEn);
+          }
+        }
       }
     }
+
+    const bhangaVerificationStatus: DetectedClassicalYoga['bhangaVerificationStatus'] = !hasD9
+      ? 'unavailable'
+      : bhangaRuleEvidence.length > 0
+        ? 'participant_gate_only'
+        : 'unverified';
+    const bhangaClassicalSource = !hasD9
+      ? 'Unavailable (D9 Navamsha missing; BPHS Neechabhanga & Navamsha gate not evaluated)'
+      : bhangaRuleEvidence.length > 0
+        ? 'BPHS Neechabhanga & Navamsha participant gate (yoga-specific cancellation sutra unverified)'
+        : 'Unverified: no yoga-specific classical Bhanga/cancellation sutra encoded';
+    const bhangaVerificationNoteEn = !hasD9
+      ? 'Unavailable: D9 Navamsha data missing; participant-level Bhanga/D9 gate not evaluated and yoga-specific cancellation verdict unavailable.'
+      : bhangaRuleEvidence.length > 0
+        ? 'Participant-level D1/D9 gate evidence recorded; yoga-specific classical cancellation verdict remains unverified.'
+        : 'Unverified: no yoga-specific classical cancellation sutra is encoded for this yoga.';
+    const bhangaVerificationNoteHi = !hasD9
+      ? 'अनुपलब्ध: D9 नवांश डेटा उपलब्ध नहीं है; सहभागी ग्रह स्तर की भंग/D9 जांच और योग-विशिष्ट भंग निर्णय अनुपलब्ध हैं।'
+      : bhangaRuleEvidence.length > 0
+        ? 'सहभागी ग्रह स्तर के D1/D9 साक्ष्य दर्ज हैं; योग-विशिष्ट शास्त्रीय भंग निर्णय अभी अप्रमाणित (unverified) है।'
+        : 'अप्रमाणित: इस योग के लिए कोई योग-विशिष्ट शास्त्रीय भंग-सूत्र संकलित नहीं है।';
 
     const dashaPeriods: NonNullable<DetectedClassicalYoga['dashaPeriods']> = [];
     const timeline = chart.vimshottari ?? [];
@@ -4342,6 +4374,11 @@ export function detectClassicalYogas(chart: ChartData, referenceMs?: number): De
       conditionEn: def.conditionEn,
       resultEn: customResultEn || def.resultEn,
       resultHi,
+      bhangaVerificationStatus,
+      bhangaClassicalSource,
+      bhangaRuleEvidence,
+      bhangaVerificationNoteEn,
+      bhangaVerificationNoteHi,
       supportingIndications,
       contradictoryIndications,
       dashaActivation,

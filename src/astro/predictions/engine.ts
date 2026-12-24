@@ -45,6 +45,18 @@ import { computeLalKitabSystemReport } from './lalKitabSystem';
 import { computeBhavarthaRatnakaraReport } from './bhavarthaRatnakara';
 import { computeDashaBhuktiMutualAxis } from './dashaAnalysis';
 import { areAllRulesSourceVerified } from './predictionRuleRegistry';
+import {
+  defaultAdvancedTechniquesReport,
+  defaultBhavatBhavamReport,
+  defaultBhavarthaRatnakaraReport,
+  defaultBhriguNandiNadiReport,
+  defaultDrishtiReport,
+  defaultKpFourStepReport,
+  defaultLalKitabSystemReport,
+  defaultLifeEventsLedger,
+  defaultPastFutureLifeReport,
+  defaultYutiReport,
+} from './skippedTabDefaults';
 import type {
   DashaPrediction,
   DivisionalPredictionItem,
@@ -1515,24 +1527,20 @@ export function generatePredictionReport(
   const degreePredictions = want('degreeWise') ? computeDegreePredictions(chart) : [];
   const yutiReport = want('yutiWise', 'yogaWise', 'active_yogas_yuti')
     ? computeChartYutiReport(chart)
-    : ({
-        groups: [],
-        maxConjunctionCount: 0,
-        soloPlanets: [],
-        summaryEn: '',
-        summaryHi: '',
-      } as ReturnType<typeof computeChartYutiReport>);
-  const lifeEventsLedger = want('eventsLedger') ? computeLifeEventsAndLedger(chart) : ({} as ReturnType<typeof computeLifeEventsAndLedger>);
-  const bhavatBhavamReport = want('bhavatBhavam') ? computeBhavatBhavamReport(chart) : ({} as ReturnType<typeof computeBhavatBhavamReport>);
-  const drishtiReport = want('drishtiWise') ? computeDrishtiPredictions(chart) : ({} as ReturnType<typeof computeDrishtiPredictions>);
-  const bhriguNandiNadi = want('bhriguNadi') ? computeBhriguNandiNadi(chart) : ({} as ReturnType<typeof computeBhriguNandiNadi>);
-  const pastFutureLife = want('pastFuture') ? computePastFutureLifeReading(chart) : ({} as ReturnType<typeof computePastFutureLifeReading>);
-  const advancedTechniques = want('advancedTechniques') ? computeAdvancedPredictiveTechniques(chart, dateStr) : ({} as ReturnType<typeof computeAdvancedPredictiveTechniques>);
+    : defaultYutiReport();
+  const lifeEventsLedger = want('eventsLedger') ? computeLifeEventsAndLedger(chart) : defaultLifeEventsLedger();
+  const bhavatBhavamReport = want('bhavatBhavam') ? computeBhavatBhavamReport(chart) : defaultBhavatBhavamReport();
+  const drishtiReport = want('drishtiWise') ? computeDrishtiPredictions(chart) : defaultDrishtiReport();
+  const bhriguNandiNadi = want('bhriguNadi') ? computeBhriguNandiNadi(chart) : defaultBhriguNandiNadiReport();
+  const pastFutureLife = want('pastFuture') ? computePastFutureLifeReading(chart) : defaultPastFutureLifeReport();
+  const advancedTechniques = want('advancedTechniques')
+    ? computeAdvancedPredictiveTechniques(chart, dateStr)
+    : defaultAdvancedTechniquesReport(dateStr);
   const classicalYogas = want('yogaWise', 'active_yogas_yuti', 'parashara_interpretations') ? detectClassicalYogas(chart, targetAtMs) : [];
   const bhriguSaralPaddhati = want('bhriguNadi') ? computeBhriguSaralPaddhati(chart) : undefined;
-  const kpFourStepReport = want('branchesNumerology') ? computeKpFourStepReport(chart) : ({} as ReturnType<typeof computeKpFourStepReport>);
-  const lalKitabSystemReport = want('branchesNumerology') ? computeLalKitabSystemReport(chart) : ({} as ReturnType<typeof computeLalKitabSystemReport>);
-  const bhavarthaRatnakaraReport = want('branchesNumerology') ? computeBhavarthaRatnakaraReport(chart) : ({} as ReturnType<typeof computeBhavarthaRatnakaraReport>);
+  const kpFourStepReport = want('branchesNumerology') ? computeKpFourStepReport(chart) : defaultKpFourStepReport();
+  const lalKitabSystemReport = want('branchesNumerology') ? computeLalKitabSystemReport(chart) : defaultLalKitabSystemReport();
+  const bhavarthaRatnakaraReport = want('branchesNumerology') ? computeBhavarthaRatnakaraReport(chart) : defaultBhavarthaRatnakaraReport();
 
   return {
     paramayus,

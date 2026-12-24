@@ -30,6 +30,13 @@ describe('PR #13 — Second & Final Independent Validation (Sections 1–8)', ()
     expect(yogas.length).toBeGreaterThan(0);
 
     for (const y of yogas) {
+      expect(y.bhangaStatus).toBeUndefined();
+      expect(['participant_gate_only', 'unverified']).toContain(y.bhangaVerificationStatus);
+      expect(y.bhangaClassicalSource).toBeTruthy();
+      expect(y.bhangaVerificationNoteEn).toBeTruthy();
+      if (y.bhangaVerificationStatus === 'participant_gate_only') {
+        expect((y.bhangaRuleEvidence?.length ?? 0)).toBeGreaterThan(0);
+      }
       expect(['active_now', 'upcoming', 'historical_only']).toContain(y.dashaActivationStatus);
       expect(y.dashaActivation).not.toContain('Activates during Antardasha/Pratyantardasha of');
       const periods = y.dashaPeriods ?? [];
@@ -72,9 +79,13 @@ describe('PR #13 — Second & Final Independent Validation (Sections 1–8)', ()
       expect(y.dashaActivation).toContain('Unavailable');
     }
 
-    // Missing D9 -> explicit D9 unavailability recorded in contradictoryIndications
+    // Missing D9 -> explicit unavailable Bhanga status & D9 unavailability recorded
     const noD9Chart = { ...chart, divisionalCharts: {} } as unknown as ChartData;
     const noD9Yogas = detectClassicalYogas(noD9Chart, refMs);
+    expect(noD9Yogas[0]?.bhangaStatus).toBeUndefined();
+    expect(noD9Yogas[0]?.bhangaVerificationStatus).toBe('unavailable');
+    expect(noD9Yogas[0]?.bhangaClassicalSource).toContain('Unavailable');
+    expect(noD9Yogas[0]?.bhangaVerificationNoteEn).toContain('Unavailable');
     expect(noD9Yogas[0]?.contradictoryIndications?.some((c) => c.includes('D9 Navamsha data unavailable'))).toBe(true);
   });
 
@@ -288,5 +299,58 @@ describe('PR #13 — Second & Final Independent Validation (Sections 1–8)', ()
     expect(rep.dashaForecast.provenance?.executedRules?.[0]?.outcome).toBe('unavailable');
     expect(rep.divisionalPredictions).toEqual([]);
     expect(rep.lifeDomains.find((d) => d.id === 'career')?.provenance?.executedRules?.[0]?.outcome).toBe('unavailable');
+  });
+
+  it('9. PE-03 All activeTab Combinations: skipped tabs always return complete typed defaults with zero undefined crashes', () => {
+    const chart = calculateChart(BASE_BIRTH);
+    const allTabs = [
+      'planetInHouse',
+      'dashaWise',
+      'gocharWise',
+      'divisional',
+      'deep_life',
+      'planetInSign',
+      'planetInNakshatra',
+      'houseWise',
+      'degreeWise',
+      'yutiWise',
+      'yogaWise',
+      'eventsLedger',
+      'bhavatBhavam',
+      'drishtiWise',
+      'bhriguNadi',
+      'pastFuture',
+      'advancedTechniques',
+      'branchesNumerology',
+      'bhavesha144',
+    ];
+
+    for (const activeTab of allTabs) {
+      const rep = generatePredictionReport(chart, '2026-12-24', { activeTab });
+      expect(Array.isArray(rep.yutiReport.groups), activeTab).toBe(true);
+      expect(Array.isArray(rep.lifeEventsLedger.timelineEvents), activeTab).toBe(true);
+      expect(Array.isArray(rep.lifeEventsLedger.qaLedger), activeTab).toBe(true);
+      expect(rep.lifeEventsLedger.payaAndGandmool, activeTab).toBeDefined();
+      expect(rep.lifeEventsLedger.longevity, activeTab).toBeDefined();
+      expect(rep.lifeEventsLedger.deityAndMainPlanet, activeTab).toBeDefined();
+      expect(Array.isArray(rep.bhavatBhavamReport.houses), activeTab).toBe(true);
+      expect(Array.isArray(rep.bhavatBhavamReport.keyDerivatives), activeTab).toBe(true);
+      expect(Array.isArray(rep.drishtiReport.planetaryDrishtis), activeTab).toBe(true);
+      expect(Array.isArray(rep.drishtiReport.houseDrishtis), activeTab).toBe(true);
+      expect(Array.isArray(rep.bhriguNandiNadi.directionLines), activeTab).toBe(true);
+      expect(Array.isArray(rep.bhriguNandiNadi.specialRules), activeTab).toBe(true);
+      expect(Array.isArray(rep.pastFutureLife?.pastLife.chartFactors), activeTab).toBe(true);
+      expect(Array.isArray(rep.pastFutureLife?.futureBecoming.chartFactors), activeTab).toBe(true);
+      expect(Array.isArray(rep.advancedTechniques?.functionalProfiles), activeTab).toBe(true);
+      expect(Array.isArray(rep.advancedTechniques?.triggeredRules), activeTab).toBe(true);
+      expect(rep.advancedTechniques?.domainCounts, activeTab).toBeDefined();
+      expect(Array.isArray(rep.kpFourStepReport?.planetSignifications), activeTab).toBe(true);
+      expect(rep.kpFourStepReport?.activeDashaEvaluation, activeTab).toBeDefined();
+      expect(Array.isArray(rep.lalKitabSystemReport?.karmicDebts), activeTab).toBe(true);
+      expect(Array.isArray(rep.lalKitabSystemReport?.sleepingHouses), activeTab).toBe(true);
+      expect(Array.isArray(rep.bhavarthaRatnakaraReport?.rulesEvaluated), activeTab).toBe(true);
+      expect(rep.transitForecast.sadeSatiStatus, activeTab).toBeDefined();
+      expect(Array.isArray(rep.deepGochar.doubleTransitHouses), activeTab).toBe(true);
+    }
   });
 });

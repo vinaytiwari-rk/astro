@@ -60,20 +60,20 @@ Verified in `src/astro/__tests__/phase2IndependentValidation.test.ts` (Section 4
 
 ## 6. Test, Lint & Build Verification
 Executed after the final code edit:
-- **Phase 2 Tests (`npx vitest run src/astro/__tests__/phase2PredictionEngine.test.ts src/astro/__tests__/phase2IndependentValidation.test.ts --testTimeout=20000`):** 2 test files passed, 8 tests passed.
-- **Complete Vitest Suite (`npx vitest run --testTimeout=30000`):** 104 test files passed (104), 628 tests passed (628), 0 failed.
+- **Phase 2 Tests (`npx vitest run src/astro/__tests__/classicalNabhasaYogas.test.ts src/astro/__tests__/phase2PredictionEngine.test.ts src/astro/__tests__/phase2IndependentValidation.test.ts --testTimeout=20000`):** 3 test files passed, 16 tests passed.
+- **Complete Vitest Suite (`npx vitest run --testTimeout=30000`):** 104 test files passed (104), 629 tests passed (629), 0 failed.
 - **Lint (`npm run lint` / `oxlint --quiet src`):** 0 errors (1,257 pre-existing warnings).
 - **TypeScript (`npx tsc --noEmit`):** 0 errors.
-- **Production Build (`npm run build` / `tsc --noEmit && vite build`):** Passed (built in 14.83s).
+- **Production Build (`npm run build` / `tsc --noEmit && vite build`):** Passed (built in 15.79s).
 
 ---
 
 ## 7. Remaining Gaps & P1 Reconciliation (PE-01 to PE-05)
 - **PE-01 (`FIXED`):** `getPropheticPlanetReading` and `twelvePlanetsPredictions.ts` integrate dignity, lordship, functional role, aspects, conjunctions, Shadbala, BAV, and provenance.
 - **PE-02 (`FIXED`):** `buildDashaPrediction` uses timezone-adjusted `targetAtMs` / `options.targetAtMs` and remains independent of Gochar.
-- **PE-03 (`PARTIALLY FIXED`):** `transitForecast` and `deepGochar` stubs in `engine.ts` were replaced with complete default objects, but 10 other tab-gated sub-reports (`yutiReport`, `lifeEventsLedger`, `bhavatBhavamReport`, `drishtiReport`, `bhriguNandiNadi`, `pastFutureLife`, `advancedTechniques`, `kpFourStepReport`, `lalKitabSystemReport`, `bhavarthaRatnakaraReport` at `engine.ts:1524–1535`) still use `{} as ReturnType<...>` casts when skipped.
+- **PE-03 (`FIXED`):** All 10 remaining `{}` / `as ReturnType<...>` casts in `engine.ts` (`yutiReport`, `lifeEventsLedger`, `bhavatBhavamReport`, `drishtiReport`, `bhriguNandiNadi`, `pastFutureLife`, `advancedTechniques`, `kpFourStepReport`, `lalKitabSystemReport`, `bhavarthaRatnakaraReport`) were replaced with typed default builders in `src/astro/predictions/skippedTabDefaults.ts` and verified across all 19 `activeTab` combinations (`phase2IndependentValidation.test.ts` Test 9).
 - **PE-04 (`FIXED`):** `PredictionProvenance` + strict 1:1 `PREDICTION_RULE_REGISTRY` + `areAllRulesSourceVerified()` are enforced across `lifeDomains`, `planetPlacements`, `dashaForecast`, `transitForecast`, `divisionalPredictions`, and `getPropheticPlanetReading`. (Sub-engines outside PE-04 scope such as `houseWisePredictions`, `planetInSigns`, `planetInNakshatras`, `degreePredictions`, and `houseLordships` do not yet emit `PredictionProvenance`.)
-- **PE-05 (`PARTIALLY FIXED`):** `detectClassicalYogas` integrates participant-level `evaluateBhangaAndD9Gate` notes (`supportingIndications` / `contradictoryIndications`, missing-D9 handling) and independent MD/AD/PD `dashaPeriods` (`active_now` / `upcoming` / `historical_only` / `unavailable`), while yoga-specific classical cancellation verdicts (`bhangaStatus`, `bhangaReasonEn`, `bhangaReasonHi`) remain intentionally unset (`undefined`) until individual yoga-cancellation sutras are encoded.
+- **PE-05 (`PARTIALLY FIXED`):** `detectClassicalYogas` integrates participant-level `evaluateBhangaAndD9Gate` notes with explicit `bhangaVerificationStatus` (`'participant_gate_only' | 'unverified' | 'unavailable'`), `bhangaClassicalSource`, `bhangaRuleEvidence`, `bhangaVerificationNoteEn`/`Hi` (leaving `bhangaStatus` unset), missing-D9 handling, and independent MD/AD/PD `dashaPeriods` (`active_now` / `upcoming` / `historical_only` / `unavailable`). Yoga-specific classical cancellation verdicts (`bhangaStatus`, `bhangaReasonEn`, `bhangaReasonHi`) remain intentionally unset (`undefined`) until individual yoga-cancellation sutras are encoded.
 - Interpretive narrative templates (`GRAHA_BHAVA_TEMPLATE`, `GOCHAR_SADE_SATI`, `DASHA_MD_AD_MUTUAL_AXIS`, and domain summaries) remain `sourceVerified: false` until verse-level classical text citations are independently verified.
 - `pastFutureLife.ts` falls back to D1 placements when `D60`/`D12`/`D20`/`D10`/`D9` are omitted on synthetic/incomplete charts.
 
