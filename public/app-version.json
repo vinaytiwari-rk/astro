@@ -1,13 +1,14 @@
 {
-  "version": "2.24.25",
-  "buildCode": 87,
+  "version": "2.24.26",
+  "buildCode": 88,
   "minSupportedBuild": 1,
   "releasedAt": "2026-12-24",
-  "title": "AV Astro Vibe v2.24.25",
+  "title": "AV Astro Vibe v2.24.26",
   "notes": [
+    "AV Astro Vibe v2.24.26 Android release build",
     "Phase 2 Prediction Engine: Evidence-linked PredictionProvenance with 16-rule PREDICTION_RULE_REGISTRY, strict 1:1 ruleIds↔executedRules integrity, and registry-derived sourceVerified tracking",
     "Planetary Differentiation, Timezone-Aware Vimshottari Dasha, Independent Yoga MD/AD/PD Activation & Typed Skipped-Tab Defaults"
   ],
-  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.25/av-astro-vibe.apk",
-  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.25"
+  "apkUrl": "https://github.com/vinaytiwari-rk/astro/releases/download/v2.24.26/av-astro-vibe.apk",
+  "releasePageUrl": "https://github.com/vinaytiwari-rk/astro/releases/tag/v2.24.26"
 }
