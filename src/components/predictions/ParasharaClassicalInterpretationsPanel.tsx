@@ -457,26 +457,61 @@ export const ParasharaClassicalInterpretationsPanel: React.FC<ParasharaClassical
             <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '14px', color: 'var(--accent, #b45309)' }}>
               {userYogasReport.dashaPredictions.title}
             </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {userYogasReport.dashaPredictions.items.map((item, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    padding: '14px 16px',
-                    borderRadius: '8px',
-                    background: 'rgba(217, 119, 6, 0.05)',
-                    border: '1px solid rgba(217, 119, 6, 0.3)',
-                  }}
-                >
-                  <div style={{ fontWeight: 700, fontSize: '14px', marginBottom: '4px', color: 'var(--accent, #b45309)' }}>
-                    {item.title}
-                  </div>
-                  <div style={{ fontSize: '13px', lineHeight: '1.6', color: 'var(--text, #1e293b)' }}>
-                    {item.text}
-                  </div>
+            {userYogasReport.dashaPredictions.items.length === 0 ? (
+              <div
+                style={{
+                  padding: '16px 18px',
+                  borderRadius: '8px',
+                  background: 'var(--bg-subtle, #f8fafc)',
+                  border: '1px solid var(--border, #e2e8f0)',
+                }}
+              >
+                <div style={{ fontWeight: 700, fontSize: '14px', marginBottom: '6px', color: 'var(--accent, #b45309)' }}>
+                  {isHi ? 'दशा फलित उपलब्ध नहीं है (Dasha Phala Unavailable)' : 'Dasha Phala Unavailable'}
                 </div>
-              ))}
-            </div>
+                <div style={{ fontSize: '13px', lineHeight: '1.6', color: 'var(--text-secondary, #334155)' }}>
+                  {isHi
+                    ? 'इस कुंडली के लिए विंशोत्तरी दशा समय-सारिणी या ग्रह स्थिति डेटा अपूर्ण होने के कारण दशा फलित तैयार नहीं किया जा सका। कृपया जन्म दिनांक, समय और स्थान सत्यापित करें।'
+                    : 'Chart-specific Vimshottari Dasha Phala cannot be generated because the Dasha timeline or required planetary placement data is missing for this chart. Please verify birth date, time, and location.'}
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {userYogasReport.dashaPredictions.items.map((item, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      padding: '14px 16px',
+                      borderRadius: '8px',
+                      background: item.highlight ? 'rgba(217, 119, 6, 0.05)' : 'var(--bg-subtle, #f8fafc)',
+                      border: item.highlight ? '1px solid rgba(217, 119, 6, 0.3)' : '1px solid var(--border, #e2e8f0)',
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, fontSize: '14px', marginBottom: '4px', color: 'var(--accent, #b45309)' }}>
+                      {item.title}
+                    </div>
+                    <div style={{ fontSize: '13px', lineHeight: '1.6', color: 'var(--text, #1e293b)' }}>
+                      {item.text}
+                    </div>
+                    {item.ruleTrace && (
+                      <details style={{ marginTop: '8px', fontSize: '11.5px', color: 'var(--text-muted, #64748b)' }}>
+                        <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#b45309' }}>
+                          {isHi ? 'यह फलित क्यों? (Rule & Chart Trace)' : 'Why this prediction? (Rule & Chart Trace)'}
+                        </summary>
+                        <div style={{ marginTop: '4px', padding: '6px 8px', borderRadius: '6px', background: 'rgba(180, 83, 9, 0.06)' }}>
+                          <div>
+                            <strong>{isHi ? 'आधार:' : 'Basis:'}</strong> {item.ruleTrace.basis}
+                          </div>
+                          <div>
+                            <strong>{isHi ? 'चार्ट कारक:' : 'Chart Factor:'}</strong> {item.ruleTrace.chartFactor}
+                          </div>
+                        </div>
+                      </details>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

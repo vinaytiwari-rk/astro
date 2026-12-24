@@ -239,9 +239,27 @@ export function predictDashaDetail(params: {
 
   const ascSign = chart.ascendant.signIndex;
   const lagnaExt = LAGNA_EXTENDED_KB[ascSign];
-  const mdBody = chart.planets.find((p) => p.id === mdId)!;
-  const adBody = adId ? chart.planets.find((p) => p.id === adId) : undefined;
-  const pdBody = pdId ? chart.planets.find((p) => p.id === pdId) : undefined;
+  const mdBody = chart.planets?.find((p) => p.id === mdId);
+  const adBody = adId ? chart.planets?.find((p) => p.id === adId) : undefined;
+  const pdBody = pdId ? chart.planets?.find((p) => p.id === pdId) : undefined;
+
+  if (!mdBody) {
+    return {
+      title: adLordRaw ? `${mdLordRaw} / ${adLordRaw}` : `${mdLordRaw} Mahadasha`,
+      mdLord: mdLordRaw,
+      adLord: adLordRaw,
+      pdLord: pdLordRaw,
+      startDate,
+      endDate,
+      favorability: 'Mixed / Transformative',
+      score: 0,
+      mdSummary: `Planetary placement data for ${mdId} is unavailable in this chart.`,
+      activatedHouses: [],
+      d9AndD10Note: 'Divisional chart evaluation unavailable without D1 placement.',
+      keyEffects: [],
+      guidance: 'Ensure complete planetary birth data is computed before reading Dasha Phala.',
+    };
+  }
 
   const mdRuled = SEVEN_PLANETS.includes(mdId as SevenPlanetId)
     ? ruledHouses(mdId as SevenPlanetId, ascSign)
@@ -251,8 +269,8 @@ export function predictDashaDetail(params: {
       ? ruledHouses(adId as SevenPlanetId, ascSign)
       : [];
 
-  const mdSav = chart.ashtakavarga.sarva[mdBody.signIndex];
-  const mdShadbala = chart.shadbala.find((s) => s.planet === mdId)?.ratio ?? 1;
+  const mdSav = chart.ashtakavarga?.sarva?.[mdBody.signIndex] ?? 28;
+  const mdShadbala = chart.shadbala?.find((s) => s.planet === mdId)?.ratio ?? 1;
 
   const isMdBenefic = lagnaExt.beneficList.includes(mdId as SevenPlanetId);
   const isMdMalefic = lagnaExt.maleficList.includes(mdId as SevenPlanetId);
@@ -370,9 +388,14 @@ export function predictDashaDetail(params: {
     pdSummary = `Pratyantardasha ruler ${pdId} in House ${pdBody.rasiHouseNumber} (${pdBody.signName}, ${pdBody.dignity}) sets day-to-day trigger timing around ${PLANET_ARCHETYPE[pdId]}.`;
   }
 
-  const d9Md = chart.divisionalCharts.D9.placements.find((p) => p.id === mdId)!;
-  const d10Md = chart.divisionalCharts.D10.placements.find((p) => p.id === mdId)!;
-  const d9AndD10Note = `In D9 Navamsa, ${mdId} sits in ${d9Md.signName} (H${d9Md.houseFromVargaLagna}, ${d9Md.dignity}); in D10 Dasamsa, ${mdId} occupies ${d10Md.signName} (H${d10Md.houseFromVargaLagna}, ${d10Md.dignity}).`;
+  const d9Md = chart.divisionalCharts?.D9?.placements?.find((p) => p.id === mdId);
+  const d10Md = chart.divisionalCharts?.D10?.placements?.find((p) => p.id === mdId);
+  const d9AndD10Note =
+    d9Md && d10Md
+      ? `In D9 Navamsa, ${mdId} sits in ${d9Md.signName} (H${d9Md.houseFromVargaLagna}, ${d9Md.dignity}); in D10 Dasamsa, ${mdId} occupies ${d10Md.signName} (H${d10Md.houseFromVargaLagna}, ${d10Md.dignity}).`
+      : d9Md
+        ? `In D9 Navamsa, ${mdId} sits in ${d9Md.signName} (H${d9Md.houseFromVargaLagna}, ${d9Md.dignity}); D10 Dasamsa unavailable.`
+        : 'D9 Navamsa and D10 Dasamsa placements unavailable for this chart.';
 
   const activatedHouses = Array.from(
     new Set([

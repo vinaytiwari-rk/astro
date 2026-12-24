@@ -6,8 +6,10 @@
 
 import userYogasData from '../../data/parashara_user_yogas.json';
 import healthData from '../../data/parashara_health.json';
-import dashaEffData from '../../data/parashara_dashaeff.json';
-import type { ChartData, DashaPeriod } from '../types';
+import { findActiveDashaPath } from '../dasha';
+import { formatEpochMsToLocalIso } from '../time';
+import type { ChartData } from '../types';
+import { predictDashaDetail } from './dashaAnalysis';
 
 export interface InterpretationSection {
   id: string;
@@ -19,6 +21,11 @@ export interface InterpretationSection {
     ruleCode?: string;
     chapter?: number;
     highlight?: boolean;
+    ruleTrace?: {
+      basis: string;
+      chartFactor: string;
+      sourceVerified: boolean;
+    };
   }>;
 }
 
@@ -248,7 +255,8 @@ function extractCleanRuleTitle(text: string, code: string): string {
 /**
  * Main function: Evaluates all 5,794 Parashara user yoga rules on the chart.
  */
-export function evaluateParasharaUserInterpretations(chart: ChartData): EvaluatedParasharaReport {
+export function evaluateParasharaUserInterpretations(chart: ChartData, referenceMs?: number): EvaluatedParasharaReport {
+  const refMs = typeof referenceMs === 'number' && Number.isFinite(referenceMs) ? referenceMs : Date.now();
   const lagnaSign = (chart.ascendant.signIndex ?? 0) + 1; // 1 to 12
   const d9LagnaSign = ((chart.divisionalCharts?.D9?.lagnaSignIndex ?? chart.ascendant.signIndex ?? 0) + 1);
   const planetHouse: Record<number, number> = {};
@@ -458,35 +466,97 @@ export function evaluateParasharaUserInterpretations(chart: ChartData): Evaluate
     });
   }
 
-  // 9. Dasha Predictions (from parashara_dashaeff.json)
+  // 9. Vimshottari Dasha Phala (chart-specific MD/AD/PD synthesis; never silently fabricates missing data)
   const dashaItems: InterpretationSection['items'] = [];
-  const dashaObj = (dashaEffData as any) || {};
-  let activeLord = 'Jupiter';
-  let activeAntar = 'Saturn';
+  let dashaSectionTitle = 'Vimshottari Dasha Phala (Unavailable)';
+  const offsetMin = chart.offsetMinutesUsed ?? 0;
+
   if (Array.isArray(chart.vimshottari) && chart.vimshottari.length > 0) {
-    const now = Date.now();
-    const curMaha = chart.vimshottari.find((m) => now >= m.startMs && now <= m.endMs) || chart.vimshottari[0];
+    const activePath = findActiveDashaPath(chart.vimshottari, refMs);
+    const curMaha = activePath[0];
+    const curAntar = activePath[1];
+    const curPratyantar = activePath[2];
+
     if (curMaha) {
-      activeLord = curMaha.lord as string;
-      const curAntar = curMaha.children?.find((a: DashaPeriod) => now >= a.startMs && now <= a.endMs) || curMaha.children?.[0];
-      if (curAntar) {
-        activeAntar = curAntar.lord as string;
+      const activeLord = curMaha.lord as string;
+      const activeAntar = (curAntar?.lord as string) ?? '';
+      const activePratyantar = (curPratyantar?.lord as string) ?? '';
+      dashaSectionTitle = activeAntar
+        ? `Vimshottari Dasha Phala (${activeLord} - ${activeAntar})`
+        : `Vimshottari Dasha Phala (${activeLord})`;
+
+      const mdBody = chart.planets?.find((p) => p.id === activeLord);
+      const adBody = activeAntar ? chart.planets?.find((p) => p.id === activeAntar) : undefined;
+
+      if (mdBody && (!activeAntar || adBody)) {
+        const detail = predictDashaDetail({
+          chart,
+          system: 'vimshottari',
+          mdLordRaw: activeLord,
+          startMs: curAntar?.startMs ?? curMaha.startMs,
+          endMs: curAntar?.endMs ?? curMaha.endMs,
+          adLordRaw: activeAntar || undefined,
+          pdLordRaw: activePratyantar || undefined,
+        });
+
+        const mdStartIso = formatEpochMsToLocalIso(curMaha.startMs, offsetMin);
+        const mdEndIso = formatEpochMsToLocalIso(curMaha.endMs, offsetMin);
+        dashaItems.push({
+          title: `Mahadasha: ${activeLord} (${mdStartIso} – ${mdEndIso})`,
+          text: `${detail.mdSummary} ${detail.d9AndD10Note}`,
+          highlight: true,
+          ruleTrace: {
+            basis: 'BPHS Ch. 46 (Vimshottari Dasha); Lagna lordship & D1/D9/D10 chart synthesis (composite narrative sourceVerified: false)',
+            chartFactor: `${activeLord} in H${mdBody.rasiHouseNumber} (${mdBody.signName}, ${mdBody.dignity}) · ${SIGN_NAMES[lagnaSign]} Lagna`,
+            sourceVerified: false,
+          },
+        });
+
+        if (curAntar && detail.adSummary) {
+          const adStartIso = formatEpochMsToLocalIso(curAntar.startMs, offsetMin);
+          const adEndIso = formatEpochMsToLocalIso(curAntar.endMs, offsetMin);
+          const axisNote = detail.mutualAxis
+            ? ` Mutual MD–AD Disposition (${detail.mutualAxis.axisType}): ${detail.mutualAxis.verdictEn}`
+            : '';
+          dashaItems.push({
+            title: `Antardasha: ${activeLord} – ${activeAntar} (${adStartIso} – ${adEndIso})`,
+            text: `${detail.adSummary}${axisNote}`,
+            highlight: true,
+            ruleTrace: {
+              basis: 'Phaladeepika Ch. 19–22 (MD–AD mutual disposition principles; composite scoring sourceVerified: false)',
+              chartFactor: `MD ${activeLord} H${mdBody.rasiHouseNumber} vs AD ${activeAntar} H${adBody!.rasiHouseNumber}${detail.mutualAxis ? ` (${detail.mutualAxis.axisType})` : ''}`,
+              sourceVerified: false,
+            },
+          });
+        }
+
+        if (curPratyantar && detail.pdSummary) {
+          const pdStartIso = formatEpochMsToLocalIso(curPratyantar.startMs, offsetMin);
+          const pdEndIso = formatEpochMsToLocalIso(curPratyantar.endMs, offsetMin);
+          dashaItems.push({
+            title: `Pratyantardasha: ${activePratyantar} (${pdStartIso} – ${pdEndIso})`,
+            text: detail.pdSummary,
+            ruleTrace: {
+              basis: 'BPHS Ch. 46 (Vimshottari Pratyantardasha timing); interpretive PD narrative is software-derived (sourceVerified: false)',
+              chartFactor: `PD ${activePratyantar} (${pdStartIso} – ${pdEndIso})`,
+              sourceVerified: false,
+            },
+          });
+        }
+
+        if (detail.keyEffects.length > 0 || detail.guidance) {
+          dashaItems.push({
+            title: `Activated Houses (${detail.activatedHouses.map((h) => `H${h}`).join(', ')}) & Guidance — ${detail.favorability}`,
+            text: `${detail.keyEffects.join(' ')} Guidance: ${detail.guidance}`,
+            ruleTrace: {
+              basis: 'Chart-specific Ashtakavarga, Shadbala, Badhaka & Kendradhipatya synthesis (sourceVerified: false)',
+              chartFactor: `Activated Houses: ${detail.activatedHouses.map((h) => `H${h}`).join(', ')}`,
+              sourceVerified: false,
+            },
+          });
+        }
       }
     }
-  }
-  if (dashaObj.mahadashas && dashaObj.mahadashas[activeLord]) {
-    dashaItems.push({
-      title: `Current Mahadasha: ${activeLord}`,
-      text: dashaObj.mahadashas[activeLord].text || `Favorable results of ${activeLord} according to house placement and dignity.`,
-      highlight: true,
-    });
-  }
-  if (dashaObj.antardashas && dashaObj.antardashas[`${activeLord}_${activeAntar}`]) {
-    dashaItems.push({
-      title: `Current Antardasha: ${activeLord} - ${activeAntar}`,
-      text: dashaObj.antardashas[`${activeLord}_${activeAntar}`].text,
-      highlight: true,
-    });
   }
 
   // 10. Shadvarga strength (Chapter 12)
@@ -578,7 +648,7 @@ export function evaluateParasharaUserInterpretations(chart: ChartData): Evaluate
   const dashaPredictions: InterpretationSection = {
     id: 'dasha',
     category: 'Dasha Phala',
-    title: `Vimshottari Dasha Phala (${activeLord} - ${activeAntar})`,
+    title: dashaSectionTitle,
     items: dashaItems,
   };
 

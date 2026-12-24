@@ -66,4 +66,74 @@ describe('Parashara User Yogas & 5,794 Interpretations Engine', () => {
     expect(pradoshEvents.length).toBeGreaterThanOrEqual(22);
     expect(pradoshEvents.every((e) => e.nameHi.includes('प्रदोष'))).toBe(true);
   });
+
+  const dashaChart = calculateChart({
+    id: 'dasha_native',
+    name: 'Dasha Native',
+    gender: 'male',
+    date: '1990-05-15',
+    time: '09:30:00',
+    city: 'New Delhi',
+    latitude: 28.6139,
+    longitude: 77.209,
+    timezone: 'Asia/Kolkata',
+  });
+
+  it('1. generates chart-specific Saturn-Saturn MD/AD Dasha Phala', () => {
+    const saturnMd = dashaChart.vimshottari.find((m) => m.lord === 'Saturn')!;
+    const saturnAd = saturnMd.children!.find((a) => a.lord === 'Saturn')!;
+    const midMs = Math.floor((saturnAd.startMs + saturnAd.endMs) / 2);
+    const report = evaluateParasharaUserInterpretations(dashaChart, midMs);
+
+    expect(report.dashaPredictions.title).toBe('Vimshottari Dasha Phala (Saturn - Saturn)');
+    expect(report.dashaPredictions.items.length).toBeGreaterThanOrEqual(3);
+    expect(report.dashaPredictions.items[0].title).toContain('Mahadasha: Saturn');
+    expect(report.dashaPredictions.items[0].text).toContain('Saturn');
+    expect(report.dashaPredictions.items[1].title).toContain('Antardasha: Saturn – Saturn');
+    expect(report.dashaPredictions.items[1].text).toContain('1/1');
+  });
+
+  it('2. differentiates other MD/AD combinations cleanly', () => {
+    const jupMd = dashaChart.vimshottari.find((m) => m.lord === 'Jupiter')!;
+    const venAd = jupMd.children!.find((a) => a.lord === 'Venus')!;
+    const midMs = Math.floor((venAd.startMs + venAd.endMs) / 2);
+    const report = evaluateParasharaUserInterpretations(dashaChart, midMs);
+
+    expect(report.dashaPredictions.title).toBe('Vimshottari Dasha Phala (Jupiter - Venus)');
+    expect(report.dashaPredictions.items.length).toBeGreaterThanOrEqual(3);
+    expect(report.dashaPredictions.items[0].title).toContain('Mahadasha: Jupiter');
+    expect(report.dashaPredictions.items[1].title).toContain('Antardasha: Jupiter – Venus');
+  });
+
+  it('3. handles missing Dasha data without fabricating Saturn/Jupiter text', () => {
+    const noDasha = { ...dashaChart, vimshottari: [] };
+    const report = evaluateParasharaUserInterpretations(noDasha);
+    expect(report.dashaPredictions.title).toBe('Vimshottari Dasha Phala (Unavailable)');
+    expect(report.dashaPredictions.items).toEqual([]);
+  });
+
+  it('4 & 5 & 6. handles missing planetary placement data and incomplete divisional charts safely', () => {
+    const saturnMd = dashaChart.vimshottari.find((m) => m.lord === 'Saturn')!;
+    const saturnAd = saturnMd.children!.find((a) => a.lord === 'Saturn')!;
+    const midMs = Math.floor((saturnAd.startMs + saturnAd.endMs) / 2);
+
+    // Missing MD planet placement -> empty items (no crash, no fake text)
+    const missingSaturn = {
+      ...dashaChart,
+      planets: dashaChart.planets.filter((p) => p.id !== 'Saturn'),
+    };
+    const missingPlanetReport = evaluateParasharaUserInterpretations(missingSaturn, midMs);
+    expect(missingPlanetReport.dashaPredictions.items).toEqual([]);
+
+    // Incomplete chart (missing D9/D10/Ashtakavarga/Shadbala) -> still generates D1-based Dasha Phala with explicit D9/D10 note
+    const incompleteChart = {
+      ...dashaChart,
+      divisionalCharts: {},
+      shadbala: [],
+      ashtakavarga: { ...dashaChart.ashtakavarga, sarva: [] },
+    } as unknown as typeof dashaChart;
+    const incompleteReport = evaluateParasharaUserInterpretations(incompleteChart, midMs);
+    expect(incompleteReport.dashaPredictions.items.length).toBeGreaterThanOrEqual(2);
+    expect(incompleteReport.dashaPredictions.items[0].text).toContain('unavailable');
+  });
 });
