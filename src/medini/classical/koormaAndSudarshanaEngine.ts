@@ -10,6 +10,7 @@ import type { AyanamsaId, NodeMode, PlanetId, SevenPlanetId } from '../../astro/
 import {
   computeMediniSamvatsara,
   computeMediniSnapshot,
+  findSolarReturnMs,
   type MediniMomentCalculation,
 } from '../astronomy/mediniCalculationEngine';
 
@@ -552,11 +553,18 @@ export function computeSudarshanaDashaReport(params: {
     nodeMode: params.nodeMode,
   });
 
-  // Dasha Pravesha Chakra (~solar return / annual entry approximation on targetYear anniversary UTC)
-  const praveshaDate = new Date(safeBaseMs);
-  praveshaDate.setUTCFullYear(params.targetYear);
+  // Dasha Pravesha Chakra: exact Solar Return to foundation Sun sidereal longitude in targetYear
+  const baseSunSidereal = baseChart.planets.find((p) => p.id === 'Sun')?.siderealLongitude ?? 0;
+  const praveshaMs = findSolarReturnMs(
+    baseSunSidereal,
+    params.targetYear,
+    params.ayanamsha,
+    baseDate.getUTCMonth(),
+    baseDate.getUTCDate()
+  );
+  const praveshaDate = new Date(praveshaMs);
   const pravesha = computeMediniSnapshot({
-    utcMs: praveshaDate.getTime(),
+    utcMs: praveshaMs,
     latitude: params.latitude,
     longitude: params.longitude,
     timezone: params.timezone,

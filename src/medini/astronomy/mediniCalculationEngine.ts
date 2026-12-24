@@ -511,6 +511,73 @@ export function computeYearlySankrantis(params: {
 }
 
 /**
+ * Finds the exact UTC timestamp of the first local sunrise after `afterMs`
+ * using `astronomy-engine`. Falls back to +14h only in polar day/night edge cases.
+ */
+export function findLocalSunriseAfterMs(
+  afterMs: number,
+  latitude = 28.6139,
+  longitude = 77.209
+): number {
+  try {
+    const observer = new Astronomy.Observer(latitude, longitude, 0);
+    const rise = Astronomy.SearchRiseSet(
+      Astronomy.Body.Sun,
+      observer,
+      +1,
+      new Astronomy.AstroTime(new Date(afterMs)),
+      2
+    );
+    if (rise) {
+      return rise.date.getTime();
+    }
+  } catch {
+    // Polar edge case fallback below
+  }
+  return afterMs + 14 * 3600_000;
+}
+
+/**
+ * Solves for the exact Solar Return UTC timestamp in `targetYear` where the
+ * sidereal Sun returns to `targetSunSiderealLon`.
+ */
+export function findSolarReturnMs(
+  targetSunSiderealLon: number,
+  targetYear: number,
+  ayanamsha: AyanamsaId,
+  approxMonth = 0,
+  approxDay = 1
+): number {
+  const target = normalizeDeg(targetSunSiderealLon);
+  const signedDiff = (tMs: number) => {
+    const sunLon = getSiderealAndTropicalBody('Sun', tMs, ayanamsha, 'mean').siderealLon;
+    return ((sunLon - target + 540) % 360) - 180;
+  };
+  const centerMs = Date.UTC(targetYear, approxMonth, approxDay, 12, 0, 0);
+  const dayMs = 86_400_000;
+  let lo = centerMs - 15 * dayMs;
+  let hi = centerMs + 15 * dayMs;
+  let prevT = lo;
+  let prevD = signedDiff(prevT);
+  for (let t = lo + dayMs; t <= hi; t += dayMs) {
+    const d = signedDiff(t);
+    if (prevD <= 0 && d >= 0 && Math.abs(d - prevD) < 180) {
+      lo = prevT;
+      hi = t;
+      break;
+    }
+    prevT = t;
+    prevD = d;
+  }
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (signedDiff(mid) < 0) lo = mid;
+    else hi = mid;
+  }
+  return Math.round((lo + hi) / 2);
+}
+
+/**
  * Computes traditional 60-year Samvatsara & Year-Lord (Chaitra Shukla Pratipada + Mesha Sankranti)
  * for a given year, ayanamsha, and observer timezone offset.
  */
@@ -518,6 +585,8 @@ export function computeMediniSamvatsara(params: {
   year: number;
   ayanamsha: AyanamsaId;
   offsetMinutes: number;
+  latitude?: number;
+  longitude?: number;
 }): MediniSamvatsaraInfo {
   const sankrantis = computeYearlySankrantis(params);
   const mesha = sankrantis.find((s) => s.signIndex === 0) ?? sankrantis[0];
@@ -533,7 +602,11 @@ export function computeMediniSamvatsara(params: {
     nm = Astronomy.SearchMoonPhase(0, nm.AddDays(1), 35);
   }
   // Pratipada Sunrise following Amavasya:
-  const pratipadaMs = lastNewMoonMs + 14 * 3600_000;
+  const pratipadaMs = findLocalSunriseAfterMs(
+    lastNewMoonMs,
+    params.latitude ?? 28.6139,
+    params.longitude ?? 77.209
+  );
 
   const sakaYear = params.year - 78;
   const vikramaYear = params.year + 57;
@@ -753,12 +826,13 @@ export function computeConjunctionsAndWarsForYear(params: {
     let bestLocalSep = 999;
     let bestLocalMs = 0;
 
-    for (let t = startMs; t <= endMs; t += stepMs) {
-      const posA = getSiderealAndTropicalBody(pA, t, params.ayanamsha, params.nodeMode);
-      const posB = getSiderealAndTropicalBody(pB, t, params.ayanamsha, params.nodeMode);
-      const sep = circularDistanceDeg(posA.siderealLon, posB.siderealLon);
+    for (let t = startMs; t <= endMs + stepMs; t += stepMs) {
+      const inBounds = t <= endMs;
+      const posA = inBounds ? getSiderealAndTropicalBody(pA, t, params.ayanamsha, params.nodeMode) : null;
+      const posB = inBounds ? getSiderealAndTropicalBody(pB, t, params.ayanamsha, params.nodeMode) : null;
+      const sep = posA && posB ? circularDistanceDeg(posA.siderealLon, posB.siderealLon) : 999;
 
-      if (sep <= threshold) {
+      if (inBounds && sep <= threshold) {
         if (sep < bestLocalSep) {
           bestLocalSep = sep;
           bestLocalMs = t;

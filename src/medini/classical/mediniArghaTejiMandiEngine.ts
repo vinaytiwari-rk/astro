@@ -109,7 +109,7 @@ export const NAKSHATRA_28_COMMODITIES: Readonly<Record<string, { en: string; hi:
 
 // Exact Ch. 9 Narapati Jayacharya Sarvatobhadra Vedha Map (indices in 28-Nakshatra order)
 // Format: { right (Dakshina/Vakri), left (Vama/Atichari), opposite (Sammukha/Normal) }
-const SBC_28_VEDHA_TABLE: Readonly<
+export const SBC_28_VEDHA_TABLE: Readonly<
   Record<number, { right: number; left: number; opposite: number }>
 > = {
   0: { right: 17, left: 3, opposite: 10 }, // Ashwini -> Jyeshtha (18->17), Rohini(3), P.Phalguni(10)

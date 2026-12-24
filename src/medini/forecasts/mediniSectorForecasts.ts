@@ -1,5 +1,6 @@
 import type { computeMediniSnapshot } from '../astronomy/mediniCalculationEngine';
 import type { LiveSkyRadarReport } from '../classical/liveSkyRadarEngine';
+import { get28NakshatraName, SAPTA_NADI_DEFS } from '../classical/mediniMeteorologyEngine';
 import type { SarvatobhadraReport } from '../classical/sarvatobhadraEngine';
 import type { PredictionPolarity } from './countryOutlookEngine';
 
@@ -11,6 +12,7 @@ export interface DetailedPredictionItem {
   textEn: string;
   textHi: string;
   polarity?: PredictionPolarity;
+  provenanceNote?: string;
 }
 
 export interface SectorForecastBundle {
@@ -85,25 +87,24 @@ export function evaluateSeasonalWeatherAndHazards(
   const heatTrigger = isFireSign(sun?.signIndex) || isFireSign(mars?.signIndex) || (mars && [1, 4, 10].includes(houseOf(snapshot, 'Mars')));
   const coldTrigger = saturn && (houseOf(snapshot, 'Saturn') === 4 || houseOf(snapshot, 'Saturn') === 1 || isWaterSign(saturn.signIndex) || moon?.signIndex === 9 || moon?.signIndex === 10);
 
-  // Classical Sapta-Nadi Chakra from Moon's Nakshatra (0..26 -> 7 Nadis)
-  const SAPTA_NADIS = [
-    { en: 'Prachanda Nadi (Gale / High Wind)', hi: 'प्रचंड नाड़ी (तीव्र पवन/आँधी)', pol: 'negative' as const },
-    { en: 'Pavana Nadi (Breezy / Dry Wind)', hi: 'पवन नाड़ी (तेज हवा व शुष्कता)', pol: 'mixed' as const },
-    { en: 'Dahana Nadi (Heat / Fire / Dryness)', hi: 'दहन नाड़ी (ऊष्मा व शुष्कता)', pol: 'negative' as const },
-    { en: 'Saumya Nadi (Mild / Balanced Sky)', hi: 'सौम्य नाड़ी (संतुलित व अनुकूल मौसम)', pol: 'positive' as const },
-    { en: 'Neera Nadi (Light / Scattered Showers)', hi: 'नीर नाड़ी (हल्की/छिटपुट वर्षा)', pol: 'positive' as const },
-    { en: 'Jala Nadi (Steady Rain / Moisture)', hi: 'जल नाड़ी (अच्छी वर्षा व नमी)', pol: 'positive' as const },
-    { en: 'Amrita Nadi (Abundant Rain & Crop Fertility)', hi: 'अमृत नाड़ी (उत्तम वृष्टि व कृषि समृद्धि)', pol: 'positive' as const },
-  ];
-  const nadi = SAPTA_NADIS[(moon?.nakshatraIndex ?? 0) % 7];
+  // Classical 28-Nakshatra Sapta-Nadi Chakra aligned with mediniMeteorologyEngine.ts
+  const moonNak28 = moon ? get28NakshatraName(moon.siderealLongitude) : 'Ashwini';
+  const saptaDef = SAPTA_NADI_DEFS.find((d) => d.nakshatras.includes(moonNak28)) ?? SAPTA_NADI_DEFS[3];
+  const nadiPolarity: PredictionPolarity =
+    saptaDef.nadi === 'Chanda' || saptaDef.nadi === 'Dahana'
+      ? 'negative'
+      : saptaDef.nadi === 'Vayu'
+        ? 'mixed'
+        : 'positive';
 
   const items: DetailedPredictionItem[] = [
     {
-      labelEn: `Sapta-Nadi Chakra (${moon?.nakshatraName || 'Moon'})`,
-      labelHi: `सप्त-नाड़ी चक्र (${moon?.nakshatraName || 'चंद्र नक्षत्र'})`,
-      polarity: nadi.pol,
-      textEn: `${nadi.en}: Moon in ${moon?.nakshatraName || '—'} (${moon?.signName || '—'}) sets the classical Brihat Samhita rainfall/wind tone for this ${horizon.toLowerCase()} window.`,
-      textHi: `${nadi.hi}: ${moon?.nakshatraName || '—'} (${moon?.signName || '—'}) में चंद्र स्थिति इस अवधि के वर्षा व वायु प्रवाह का शास्त्रीय संकेत दे रही है।`,
+      labelEn: `Sapta-Nadi Chakra (${moonNak28})`,
+      labelHi: `सप्त-नाड़ी चक्र (${moonNak28})`,
+      polarity: nadiPolarity,
+      provenanceNote: 'Computed from 28-Nakshatra Sapta-Nadi table (Brihat Samhita / Mediniya Jyotisha).',
+      textEn: `${saptaDef.nadi} Nadi (${saptaDef.ruler}): Moon in ${moonNak28} (${moon?.signName || '—'}) sets the classical rainfall/wind tone for this ${horizon.toLowerCase()} window.`,
+      textHi: `${saptaDef.nadiHi} (${saptaDef.ruler}): ${moonNak28} (${moon?.signName || '—'}) में चंद्र स्थिति इस अवधि के वर्षा व वायु प्रवाह का शास्त्रीय संकेत दे रही है।`,
     },
   ];
 
@@ -113,6 +114,7 @@ export function evaluateSeasonalWeatherAndHazards(
         labelEn: 'Winter, Cold Wave & Dense Fog (Where & When)',
         labelHi: 'शीत लहर व घना कोहरा (कहाँ और कब)',
         polarity: coldTrigger || wetTrigger ? 'negative' : 'mixed',
+        provenanceNote: 'Contextual regional baseline (unverified against IMD station data).',
         textEn: `${seasonNameEn} (${horizon}): Saturn in ${saturn?.signName || '—'} & Moon in ${moon?.signName || '—'} trigger dense morning fog and cold-wave pockets across Punjab, Haryana, Delhi (NCT), Uttar Pradesh, Bihar, and North Rajasthan, especially during early mornings and around New/Full Moon (${radar.sunMoonElongationDeg}° elongation).`,
         textHi: `${seasonNameHi}: शनि (${saturn?.signName || '—'}) व चंद्र (${moon?.signName || '—'}) के प्रभाव से पंजाब, हरियाणा, दिल्ली, उत्तर प्रदेश, बिहार व उत्तरी राजस्थान में सुबह घने कोहरे व शीत लहर का प्रकोप (विशेषकर प्रातःकाल व अमावस्या/पूर्णिमा के आसपास) संभावित है।`,
       });

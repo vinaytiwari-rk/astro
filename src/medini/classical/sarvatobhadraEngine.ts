@@ -1,5 +1,6 @@
 import type { AyanamsaId, NodeMode } from '../../astro/types';
 import { computeMediniSnapshot, type MediniPlanetaryBody } from '../astronomy/mediniCalculationEngine';
+import { SBC_28_VEDHA_TABLE } from './mediniArghaTejiMandiEngine';
 
 export interface SbcNakshatra28 {
   index: number; // 0..27 (including Abhijit at 21)
@@ -119,20 +120,24 @@ export function computeSarvatobhadraReport(params: {
   utcMs?: number;
   ayanamsha?: AyanamsaId;
   nodeMode?: NodeMode;
+  latitude?: number;
+  longitude?: number;
+  timezone?: string;
+  offsetMinutes?: number;
 }): SarvatobhadraReport {
   const utcMs = params.utcMs ?? Date.now();
   const snap = computeMediniSnapshot({
     utcMs,
-    latitude: 28.6139,
-    longitude: 77.209,
-    timezone: 'Asia/Kolkata',
-    utcOffsetMinutes: 330,
+    latitude: params.latitude ?? 28.6139,
+    longitude: params.longitude ?? 77.209,
+    timezone: params.timezone ?? 'Asia/Kolkata',
+    utcOffsetMinutes: params.offsetMinutes ?? 330,
     ayanamsha: params.ayanamsha || 'lahiri',
     nodeMode: params.nodeMode || 'mean',
   });
 
   const transitBodies = snap.planets.filter((p: MediniPlanetaryBody) =>
-    ['Saturn', 'Mars', 'Rahu', 'Ketu', 'Jupiter', 'Sun', 'Mercury', 'Venus'].includes(p.id)
+    ['Saturn', 'Mars', 'Rahu', 'Ketu', 'Jupiter', 'Sun', 'Moon', 'Mercury', 'Venus'].includes(p.id)
   );
 
   const hits: SbcVedhaHit[] = [];
@@ -141,11 +146,17 @@ export function computeSarvatobhadraReport(params: {
     for (const p of transitBodies) {
       const pIdx = siderealLonToSbc28Index(p.siderealLongitude);
       const nak = SBC_28_NAKSHATRAS[pIdx];
+      const canonical = SBC_28_VEDHA_TABLE[pIdx] ?? {
+        right: nak.vedhaTargets[2],
+        left: nak.vedhaTargets[1],
+        opposite: nak.vedhaTargets[0],
+      };
+      // Narapati Jayacharya velocity-aware Vedha: retrograde activates right (Dakshina), direct activates left (Vama) & opposite (Sammukha)
       let vedhaType: SbcVedhaHit['vedhaType'] | null = null;
       if (pIdx === targetIdx) vedhaType = 'direct_occupation';
-      else if (nak.vedhaTargets[0] === targetIdx) vedhaType = 'sammukha_front';
-      else if (nak.vedhaTargets[1] === targetIdx) vedhaType = 'vama_left';
-      else if (nak.vedhaTargets[2] === targetIdx) vedhaType = 'dakshina_right';
+      else if (canonical.opposite === targetIdx) vedhaType = 'sammukha_front';
+      else if (p.isRetrograde && canonical.right === targetIdx) vedhaType = 'dakshina_right';
+      else if (!p.isRetrograde && canonical.left === targetIdx) vedhaType = 'vama_left';
 
       if (!vedhaType) continue;
       const isMalefic = MALEFICS.has(p.id);

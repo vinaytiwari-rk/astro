@@ -116,9 +116,9 @@ export function evaluateMediniBookRulebook(params: {
 
   const byId = new Map<string, MediniPlanetaryBody>(snap.planets.map((p) => [p.id, p]));
 
-  // M1-004: 20-20 Samvatsara Group Lord (Vikram + 9 mod 60)
-  const vikramEst = year + 57;
-  const samIndex = ((vikramEst + 9) % 60) + 1;
+  // M1-004: 20-20 Samvatsara Group Lord aligned with Shaka Prabhava standard (Saka 1948 = 2026 CE -> #40 Parabhava, Vishnu group 21-40)
+  const sakaYear = year - 78;
+  const samIndex = (((sakaYear + 11) % 60) + 60) % 60 + 1;
   const samvatsaraGroupLord =
     samIndex <= 20
       ? { group: '1–20 (प्रभव–व्यय)', lord: 'ब्रह्मा (Brahma)', ruleId: 'M1-004' }

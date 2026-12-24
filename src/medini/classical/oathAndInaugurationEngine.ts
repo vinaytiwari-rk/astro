@@ -252,6 +252,10 @@ export function evaluateOathOrInaugurationChart(params: {
   ayanamsha: AyanamsaId;
   nodeMode: NodeMode;
   nationalFoundationUtcIso?: string;
+  nationalLatitude?: number;
+  nationalLongitude?: number;
+  nationalTimezone?: string;
+  nationalUtcOffsetMinutes?: number;
 }): OathAnalysisReport {
   const utcMs = localToUtcMs(params.eventDateIso, params.localTimeHms, params.utcOffsetMinutes);
   const chart = computeMediniSnapshot({
@@ -339,10 +343,10 @@ export function evaluateOathOrInaugurationChart(params: {
   if (params.nationalFoundationUtcIso && Number.isFinite(Date.parse(params.nationalFoundationUtcIso))) {
     const natChart = computeMediniSnapshot({
       utcMs: Date.parse(params.nationalFoundationUtcIso),
-      latitude: params.latitude,
-      longitude: params.longitude,
-      timezone: params.timezone,
-      utcOffsetMinutes: params.utcOffsetMinutes,
+      latitude: params.nationalLatitude ?? params.latitude,
+      longitude: params.nationalLongitude ?? params.longitude,
+      timezone: params.nationalTimezone ?? params.timezone,
+      utcOffsetMinutes: params.nationalUtcOffsetMinutes ?? params.utcOffsetMinutes,
       ayanamsha: params.ayanamsha,
       nodeMode: params.nodeMode,
     });

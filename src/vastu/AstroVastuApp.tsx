@@ -277,6 +277,8 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
         <div className="av-vastu-tabbar" role="tablist" aria-label="Vastu Studio Tabs">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'chakra'}
             className={`av-vastu-tab ${activeTab === 'chakra' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('chakra')}
           >
@@ -285,6 +287,8 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'reference'}
             className={`av-vastu-tab ${activeTab === 'reference' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('reference')}
           >
@@ -293,6 +297,8 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'tarot'}
             className={`av-vastu-tab ${activeTab === 'tarot' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('tarot')}
           >
@@ -301,6 +307,8 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'residential'}
             className={`av-vastu-tab ${activeTab === 'residential' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('residential')}
           >
@@ -309,6 +317,8 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'commercial'}
             className={`av-vastu-tab ${activeTab === 'commercial' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('commercial')}
           >
@@ -317,6 +327,8 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'daily_life'}
             className={`av-vastu-tab ${activeTab === 'daily_life' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('daily_life')}
           >
@@ -325,6 +337,8 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'gallery'}
             className={`av-vastu-tab ${activeTab === 'gallery' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('gallery')}
           >
@@ -336,7 +350,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
         {activeTab === 'chakra' && (
           <div className="av-medini-stack">
             {/* Vastu Chakra + Zone Inspector */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 14 }}>
               <section className="av-medini-card">
                 <h2 style={{ marginTop: 0 }}>
                   {isHi ? '16-क्षेत्रीय वास्तु चक्र (Vastu Chakra)' : 'Interactive 16-Zone Vastu Chakra'}

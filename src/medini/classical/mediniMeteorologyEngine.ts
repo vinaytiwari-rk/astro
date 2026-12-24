@@ -7,6 +7,7 @@ import {
   computeMediniSamvatsara,
   computeMediniSnapshot,
   computeYearlySankrantis,
+  findLocalSunriseAfterMs,
   formatLocalIsoParts,
 } from '../astronomy/mediniCalculationEngine';
 import { findSunSiderealDegreeUtcMs } from './navVarshCabinetEngine';
@@ -138,16 +139,20 @@ function getSiderealBodyLon(id: PlanetId, utcMs: number, ayanamsha: AyanamsaId, 
   return normalizeDeg(trop - ayan);
 }
 
-function findNextShuklaPratipadaFromMs(startSearchMs: number, ayanamsha: AyanamsaId): number {
+function findNextShuklaPratipadaFromMs(
+  startSearchMs: number,
+  ayanamsha: AyanamsaId,
+  latitude = 28.6139,
+  longitude = 77.209
+): number {
   const start = new Astronomy.AstroTime(new Date(startSearchMs));
   const nm = Astronomy.SearchMoonPhase(0, start, 35);
   const nmMs = nm ? nm.date.getTime() : startSearchMs;
-  // Approximate Pratipada mid-window (+14h after Amavasya)
   void ayanamsha;
-  return nmMs + 14 * 3600_000;
+  return findLocalSunriseAfterMs(nmMs, latitude, longitude);
 }
 
-function get28NakshatraName(siderealLon: number): string {
+export function get28NakshatraName(siderealLon: number): string {
   const lon = normalizeDeg(siderealLon);
   // Abhijit Classical Span: 276°40' (276.6667°) to 280°53'20" (280.8889°)
   if (lon >= 276 + 40 / 60 && lon <= 280 + 53.3333 / 60) {
@@ -195,7 +200,7 @@ const TRI_NADI_ROWS = {
   patala: ['Krittika', 'Rohini', 'Ashlesha', 'Magha', 'Swati', 'Vishakha', 'Uttara Ashadha', 'Shravana', 'Revati'],
 };
 
-const SAPTA_NADI_DEFS: ReadonlyArray<{
+export const SAPTA_NADI_DEFS: ReadonlyArray<{
   nadi: SaptaNadiName;
   nadiHi: string;
   ruler: SevenPlanetId;

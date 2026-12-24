@@ -17495,6 +17495,21 @@ body,
   color: #831843;
   border-bottom: 1.5px solid #F9A8D4;
 }
+.av-vastu-studio[data-theme="dark"] {
+  background: #140b12;
+  color: #fce7f3;
+}
+.av-vastu-studio[data-theme="dark"] .av-medini-topbar,
+.av-vastu-studio[data-theme="dark"] .av-vastu-hero-strip {
+  background: #23121d;
+  color: #fbcfe8;
+  border-bottom-color: #831843;
+}
+.av-vastu-studio[data-theme="dark"] .av-medini-card {
+  background: #1f121b;
+  color: #fce7f3;
+  border-color: #6b1d42;
+}
 .av-vastu-hero-strip {
   background: #FFF0F6;
   color: #831843;
@@ -18659,7 +18674,22 @@ button:hover .av-cartoon-svg,
     padding-right: 10px !important;
   }
   .av-medini-header,
-  .av-vastu-hero-strip {
+  .av-vastu-studio[data-theme="dark"] {
+  background: #140b12;
+  color: #fce7f3;
+}
+.av-vastu-studio[data-theme="dark"] .av-medini-topbar,
+.av-vastu-studio[data-theme="dark"] .av-vastu-hero-strip {
+  background: #23121d;
+  color: #fbcfe8;
+  border-bottom-color: #831843;
+}
+.av-vastu-studio[data-theme="dark"] .av-medini-card {
+  background: #1f121b;
+  color: #fce7f3;
+  border-color: #6b1d42;
+}
+.av-vastu-hero-strip {
     padding: 10px 12px !important;
   }
   .av-vastu-tabbar {

@@ -212,7 +212,55 @@ export function auditPropertyVastu(
     });
   }
 
-  // 6. External Vedha
+  // 6. Study / Desk Zone (when specified)
+  if (input.studyOrDeskZone) {
+    if (['W', 'WSW', 'NE', 'E', 'N'].includes(input.studyOrDeskZone)) {
+      findings.push({
+        id: 'study-good',
+        severity: 'good',
+        titleEn: `Focused Study / Desk Zone (${input.studyOrDeskZone})`,
+        titleHi: `उत्तम अध्ययन / कार्य-मेज स्थान (${input.studyOrDeskZone})`,
+        remedyEn: 'Face North or East while studying/working for clarity.',
+        remedyHi: 'अध्ययन व कार्य करते समय उत्तर या पूर्व की ओर मुख रखें।',
+      });
+    } else if (['SSW', 'ESE', 'WNW'].includes(input.studyOrDeskZone)) {
+      score -= 8;
+      findings.push({
+        id: 'study-watch',
+        severity: 'watch',
+        titleEn: `Distracted Study / Desk Zone (${input.studyOrDeskZone})`,
+        titleHi: `${input.studyOrDeskZone} में अध्ययन स्थान से एकाग्रता में कमी`,
+        remedyEn: 'Relocate desk to WSW/NE/E or keep desk surface clutter-free with green/brass accent.',
+        remedyHi: 'मेज को WSW/ईशान/पूर्व में रखें अथवा कार्य-स्थल को व्यवस्थित रखें।',
+      });
+    }
+  }
+
+  // 7. Cash Safe / Treasury Zone (when specified)
+  if (input.cashSafeZone) {
+    if (['SW', 'N', 'NE'].includes(input.cashSafeZone)) {
+      findings.push({
+        id: 'safe-good',
+        severity: 'good',
+        titleEn: `Stable Treasury / Cash Safe Zone (${input.cashSafeZone})`,
+        titleHi: `स्थिर तिजोरी / धन स्थान (${input.cashSafeZone})`,
+        remedyEn: 'Keep safe opening toward North (Kubera direction).',
+        remedyHi: 'तिजोरी का मुख उत्तर (कुबेर दिशा) की ओर खुलना शुभ है।',
+      });
+    } else if (['SE', 'SSW', 'NW'].includes(input.cashSafeZone)) {
+      score -= 10;
+      findings.push({
+        id: 'safe-watch',
+        severity: 'watch',
+        titleEn: `Outflow Risk: Cash Safe in ${input.cashSafeZone}`,
+        titleHi: `${input.cashSafeZone} में तिजोरी से धन-व्यय की संभावना`,
+        remedyEn: 'Shift safe to South-West (opening North) or North zone.',
+        remedyHi: 'तिजोरी को नैऋत्य (उत्तर की ओर खुलती हुई) या उत्तर में स्थानांतरित करें।',
+      });
+    }
+  }
+
+  // 8. External Vedha
   if (input.hasExternalVedha) {
     score -= 12;
     findings.push({
@@ -226,8 +274,6 @@ export function auditPropertyVastu(
   }
 
   score = Math.max(20, Math.min(100, score));
-  const grade: VastuAuditReport['grade'] =
-    score >= 80 ? 'Excellent' : score >= 55 ? 'Balanced' : 'Needs Remedies';
 
   // Astro-Vastu Birth Chart Overlay (accurate affliction check + chart-matched dosha weighting)
   const astroVastuLinks: AstroVastuChartLink[] = [];
@@ -278,6 +324,9 @@ export function auditPropertyVastu(
       }
     }
   }
+
+  const grade: VastuAuditReport['grade'] =
+    score >= 80 ? 'Excellent' : score >= 55 ? 'Balanced' : 'Needs Remedies';
 
   return {
     score,

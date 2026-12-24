@@ -102,7 +102,7 @@ const PalmIllustrationSvg: React.FC<PalmSvgProps> = ({ type, variant, isRightHan
     <svg
       viewBox="0 0 120 145"
       className="w-24 h-28 mx-auto filter drop-shadow-sm transition-transform duration-200 group-hover:scale-105"
-      style={{ overflow: 'visible' }}
+      style={{ overflow: 'visible', transform: isRightHand ? 'scaleX(-1)' : undefined }}
     >
       {/* Palm & Hand Outline */}
       <path
@@ -1096,7 +1096,6 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
-                capture="environment"
                 onChange={handlePhotoUpload}
                 style={{ display: 'none' }}
               />

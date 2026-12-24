@@ -30,7 +30,13 @@ export interface PalmMountAnalysis {
 export interface AuspiciousMarkAnalysis {
   symbolName: string;
   symbolNameHi: string;
-  presenceProbability: 'Strongly Present' | 'Partially Formed' | 'Latent';
+  presenceProbability:
+    | 'Strongly Present'
+    | 'Partially Formed'
+    | 'Latent'
+    | 'Indicative (Chart-Based — Requires Physical Palm Verification)'
+    | 'Indicative (Kendra Alignment — Verify on Palm)'
+    | 'Uncertain (Verify on Physical Palm)';
   presenceProbabilityHi: string;
   locationOnPalm: string;
   locationOnPalmHi: string;
@@ -233,8 +239,8 @@ export function computeSamudrikaShastra(chart: ChartData): SamudrikaShastraRepor
     {
       symbolName: 'Matsya Rekha (Fish Symbol)',
       symbolNameHi: 'मत्स्य चिन्ह (मछली का शुभ चिन्ह)',
-      presenceProbability: 'Strongly Present',
-      presenceProbabilityHi: 'प्रबल संभावना',
+      presenceProbability: 'Indicative (Chart-Based — Requires Physical Palm Verification)',
+      presenceProbabilityHi: 'सांकेतिक (कुंडली आधारित — प्रत्यक्ष हथेली परीक्षण आवश्यक)',
       locationOnPalm: 'Base of Palm / Life Line termination or Mount of Ketu',
       locationOnPalmHi: 'केतु पर्वत अथवा जीवन रेखा के अंत (मणिबंध के निकट)',
       astrologicalSourceYoga: `Moon (${moon.signName}) + Jupiter Trinal Harmony`,
@@ -244,8 +250,10 @@ export function computeSamudrikaShastra(chart: ChartData): SamudrikaShastraRepor
     {
       symbolName: 'Trishula (Trident of Lord Shiva)',
       symbolNameHi: 'त्रिशूल चिन्ह (विजय व संरक्षा)',
-      presenceProbability: [1, 4, 7, 10].includes(saturn.houseNumber) || [1, 4, 7, 10].includes(jupiter.houseNumber) ? 'Strongly Present' : 'Partially Formed',
-      presenceProbabilityHi: 'स्पष्ट उपस्थिति',
+      presenceProbability: [1, 4, 7, 10].includes(saturn.houseNumber) || [1, 4, 7, 10].includes(jupiter.houseNumber)
+        ? 'Indicative (Kendra Alignment — Verify on Palm)'
+        : 'Uncertain (Verify on Physical Palm)',
+      presenceProbabilityHi: 'सांकेतिक (केंद्र योग — हथेली पर सत्यापन आवश्यक)',
       locationOnPalm: 'Apex of Fate Line on Mount of Saturn or Mount of Jupiter',
       locationOnPalmHi: 'भाग्य रेखा के शीर्ष (शनि पर्वत) अथवा बृहस्पति पर्वत पर',
       astrologicalSourceYoga: 'Kendra-Adhipati Royal Alignment',
@@ -255,8 +263,8 @@ export function computeSamudrikaShastra(chart: ChartData): SamudrikaShastraRepor
     {
       symbolName: 'Padma / Kamal (Lotus Symbol)',
       symbolNameHi: 'पद्म / कमल चिन्ह (महालक्ष्मी कृपा)',
-      presenceProbability: 'Strongly Present',
-      presenceProbabilityHi: 'प्रबल उपस्थिति',
+      presenceProbability: 'Indicative (Chart-Based — Requires Physical Palm Verification)',
+      presenceProbabilityHi: 'सांकेतिक (कुंडली आधारित — प्रत्यक्ष हथेली परीक्षण आवश्यक)',
       locationOnPalm: 'Mount of Venus or Plain of Mars',
       locationOnPalmHi: 'शुक्र पर्वत अथवा मध्य हथेली',
       astrologicalSourceYoga: 'Venus-Moon Aesthetic Nexus',
@@ -277,9 +285,9 @@ export function computeSamudrikaShastra(chart: ChartData): SamudrikaShastraRepor
     overallCompatibilitySummaryHi: `सामुद्रिक शास्त्र अनुसार आपकी हथेली का स्वरूप "${handTypeHi}" है। कुंडली के प्रमुख ग्रह लग्न, सूर्य व गुरु का सीधा प्रतिबिंब जीवन रेखा व भाग्य रेखा की सुदृढ़ता में दिखाई देता है।`,
     overallCompatibilitySummaryEn: `Samudrika Shastra corroborates native's chart with "${handType}" hand geometry. The strength of Lagna, Sun and Jupiter directly mirrors in unbroken, deep contours across the Life and Fate lines.`,
     sources: [
-      'सामुद्रिक रहस्य (महर्षि भृगु व वराहमिहिर)',
+      'बृहत्संहिता — पुरुषलक्षण एवं स्त्रीलक्षण (वराहमिहिर)',
       'हस्तरेखा शास्त्र (हस्त संजीवनी)',
-      'भारतीय हस्तरेखा विज्ञान (डॉ. बी.वी. रमन)',
+      'पारंपरिक सामुद्रिक शास्त्र (कुंडली-आधारित सांकेतिक मिलान)',
     ],
   };
 }

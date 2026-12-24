@@ -40,6 +40,7 @@ export interface PalmTransformOptions {
   rotateDeg?: number; // -180..180
   offsetX?: number; // -0.5..0.5
   offsetY?: number; // -0.5..0.5
+  mirrorHorizontal?: boolean;
 }
 
 export interface DetectedMountMetric {
@@ -58,6 +59,7 @@ export interface PalmScanQuality {
   brightness: number; // 0..255
   contrast: number; // 0..100
   skinCoveragePct: number; // 0..100
+  blurScore?: number; // 0..100 Laplacian sharpness score on skin region
   isUsable: boolean;
   warningEn?: string;
   warningHi?: string;
@@ -311,12 +313,14 @@ export function scanPalmImageOffline(
   const offsetX = clamp(transform?.offsetX ?? 0, -0.5, 0.5);
   const offsetY = clamp(transform?.offsetY ?? 0, -0.5, 0.5);
 
+  const mirrorH = transform?.mirrorHorizontal ? -1 : 1;
+
   ctx.save();
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, 0, w, h);
   ctx.translate(w / 2 + offsetX * w, h / 2 + offsetY * h);
   ctx.rotate(rotateRad);
-  ctx.scale(zoom, zoom);
+  ctx.scale(mirrorH * zoom, zoom);
   ctx.drawImage(source, sx, sy, side, side, -w / 2, -h / 2, w, h);
   ctx.restore();
 
@@ -487,12 +491,12 @@ export function scanPalmImageOffline(
   );
   const sunTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.63, y: 0.66 }, { x: 0.64, y: 0.50 }, { x: 0.64, y: 0.33 }],
+    fitBox([{ x: 0.63, y: 0.66 }, { x: 0.64, y: 0.50 }, { x: 0.64, y: 0.33 }]),
     0.055, isRightHand,
   );
   const marriageTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.78, y: 0.34 }, { x: 0.72, y: 0.34 }],
+    fitBox([{ x: 0.78, y: 0.34 }, { x: 0.72, y: 0.34 }]),
     0.04, isRightHand,
   );
 
@@ -566,7 +570,8 @@ export function scanPalmImageOffline(
   ];
 
   const mounts: DetectedMountMetric[] = mountDefs.map((m) => {
-    const score = measureMountProminence(gray, crease, skin, w, h, m.nx, m.ny, isRightHand);
+    const fitted = fitBox([{ x: m.nx, y: m.ny }])[0];
+    const score = measureMountProminence(gray, crease, skin, w, h, fitted.x, fitted.y, isRightHand);
     const status: DetectedMountMetric['status'] = score >= 70 ? 'Prominent' : score >= 50 ? 'Balanced' : 'Flat';
     return {
       id: m.id,
@@ -574,8 +579,8 @@ export function scanPalmImageOffline(
       labelHi: m.labelHi,
       planetEn: m.planetEn,
       planetHi: m.planetHi,
-      x: isRightHand ? 1 - m.nx : m.nx,
-      y: m.ny,
+      x: isRightHand ? 1 - fitted.x : fitted.x,
+      y: fitted.y,
       score,
       status,
     };
@@ -627,17 +632,17 @@ export function scanPalmImageOffline(
   // Health (Mercury) Line, Travel Lines & Manibandha (Wrist Bracelets)
   const healthTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.45, y: 0.78 }, { x: 0.59, y: 0.61 }, { x: 0.73, y: 0.37 }],
+    fitBox([{ x: 0.45, y: 0.78 }, { x: 0.59, y: 0.61 }, { x: 0.73, y: 0.37 }]),
     0.055, isRightHand,
   );
   const travelTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.77, y: 0.72 }, { x: 0.67, y: 0.74 }],
+    fitBox([{ x: 0.77, y: 0.72 }, { x: 0.67, y: 0.74 }]),
     0.045, isRightHand,
   );
   const wristTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.36, y: 0.90 }, { x: 0.52, y: 0.91 }, { x: 0.66, y: 0.90 }],
+    fitBox([{ x: 0.36, y: 0.90 }, { x: 0.52, y: 0.91 }, { x: 0.66, y: 0.90 }]),
     0.04, isRightHand,
   );
 
