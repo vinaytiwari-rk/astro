@@ -472,6 +472,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   const [uploadedImg, setUploadedImg] = useState<HTMLImageElement | null>(null);
   const [photoTransform, setPhotoTransform] = useState<PalmTransformOptions>({ zoom: 1, rotateDeg: 0, offsetX: 0, offsetY: 0 });
   const [highlightedLineId, setHighlightedLineId] = useState<DetectedPalmLine['id'] | null>(null);
+  const [showOverlay, setShowOverlay] = useState(true);
   const [scanError, setScanError] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -1134,8 +1135,28 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             {scanResult && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4">
                 <div>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#78350f', marginBottom: '6px' }}>
-                    {isHi ? 'स्कैन की गई हथेली (किसी भी रेखा पर टैप कर हाईलाइट देखें):' : 'Scanned Palm (Tap any line pill to highlight):'}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '6px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#78350f' }}>
+                      {isHi ? 'स्कैन की गई हथेली (टैप कर हाईलाइट देखें):' : 'Scanned Palm (Tap line pill to highlight):'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowOverlay((v) => !v)}
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        border: '1px solid #d97706',
+                        background: showOverlay ? '#fef3c7' : '#ffffff',
+                        color: '#78350f',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {showOverlay
+                        ? (isHi ? 'मूल फोटो देखें (Hide Overlay)' : 'Show Original Photo')
+                        : (isHi ? 'ओवरले दिखाएँ (Show Overlay)' : 'Show Detection Overlay')}
+                    </button>
                   </div>
                   <div style={{ position: 'relative', width: '100%', maxWidth: '300px', borderRadius: '10px', overflow: 'hidden', border: '2px solid #d97706' }}>
                     <img
@@ -1143,6 +1164,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                       alt="Scanned palm"
                       style={{ width: '100%', display: 'block' }}
                     />
+                    {showOverlay && (
                     <svg viewBox="0 0 1 1" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
                       {scanResult.mounts.map((m) => (
                         <circle
@@ -1175,6 +1197,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                         );
                       })}
                     </svg>
+                    )}
                   </div>
 
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px', maxWidth: '300px' }}>

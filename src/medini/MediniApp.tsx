@@ -480,6 +480,7 @@ export const MediniApp: React.FC<MediniAppProps> = ({
         <section className="av-medini-main" aria-label="AV Medini Workspace">
           {/* AstroFusion-style 5-Tab Core Navigation Bar */}
           <div
+            className="av-medini-core-tabbar"
             style={{
               display: 'flex',
               flexWrap: 'wrap',

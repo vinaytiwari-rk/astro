@@ -18702,10 +18702,26 @@ button:hover .av-cartoon-svg,
   .av-mobile-nav-tab {
     min-height: 44px;
   }
-  .av-vastu-tabbar {
-    flex-wrap: nowrap;
+  .av-vastu-tabbar,
+  .av-medini-core-tabbar {
+    flex-wrap: nowrap !important;
     overflow-x: auto;
     scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .av-medini-core-tabbar {
+    position: sticky;
+    top: 56px;
+    z-index: 20;
+    background: #fffbf2 !important;
+  }
+  .av-medini-core-tabbar > button {
+    flex: 0 0 auto;
+    min-height: 38px;
+  }
+  .av-vastu-tabbar::-webkit-scrollbar,
+  .av-medini-core-tabbar::-webkit-scrollbar {
+    display: none;
   }
   .av-vastu-tab {
     flex-shrink: 0;

@@ -192,8 +192,31 @@ export const VastuFloorPlanMapper: React.FC<{ isHi: boolean }> = ({ isHi }) => {
       {markers.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {markers.map((m) => (
-            <span key={m.id} className="av-medini-pill" style={{ fontSize: 11.5 }}>
+            <span
+              key={m.id}
+              className="av-medini-pill"
+              style={{ fontSize: 11.5, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            >
               <strong>{m.roomName}</strong> → {m.zoneId} ({m.bearingDeg}°)
+              <button
+                type="button"
+                aria-label={`Remove ${m.roomName}`}
+                onClick={() => {
+                  const next = markers.filter((x) => x.id !== m.id);
+                  setMarkers(next);
+                  persist(imageUrl, next);
+                }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  color: '#991b1b',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  padding: '0 2px',
+                }}
+              >
+                ×
+              </button>
             </span>
           ))}
         </div>

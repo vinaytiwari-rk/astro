@@ -138,6 +138,7 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
 
   const activeChart = externalChart ?? localChart;
   const [compassStatus, setCompassStatus] = useState<string | null>(null);
+  const [declinationDeg, setDeclinationDeg] = useState<number>(0);
   const handleReadDeviceCompass = async () => {
     if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {
       setCompassStatus(isHi ? 'इस डिवाइस पर कम्पास सेंसर उपलब्ध नहीं है — मैन्युअल डिग्री चुनें।' : 'Device compass sensor unavailable — use manual degree slider.');
@@ -160,8 +161,13 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
             ? (360 - ev.alpha) % 360
             : null;
         if (rawHeading !== null && Number.isFinite(rawHeading)) {
-          setFacingDegrees(Math.round(((rawHeading % 360) + 360) % 360));
-          setCompassStatus(isHi ? 'चुंबकीय उत्तर से पढ़ा गया (True North हेतु स्थानीय डिक्लिनेशन जांचें)।' : 'Read from Magnetic North sensor (check local declination for True North).');
+          const trueNorthDeg = Math.round(((rawHeading + declinationDeg) % 360 + 360) % 360);
+          setFacingDegrees(trueNorthDeg);
+          setCompassStatus(
+            isHi
+              ? `चुंबकीय ${Math.round(rawHeading)}° + डिक्लिनेशन ${declinationDeg}° = ${trueNorthDeg}° (True North)`
+              : `Magnetic ${Math.round(rawHeading)}° + Declination ${declinationDeg}° = ${trueNorthDeg}° (True North)`,
+          );
         }
         window.removeEventListener('deviceorientation', onOrient);
       };
@@ -600,6 +606,19 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                     <button type="button" className="av-medini-pill" onClick={() => void handleReadDeviceCompass()}>
                       {isHi ? 'डिवाइस कम्पास पढ़ें' : 'Use Device Compass'}
                     </button>
+                    <label style={{ fontSize: 11.5, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      <span>{isHi ? 'डिक्लिनेशन°:' : 'Declination°:'}</span>
+                      <input
+                        type="number"
+                        min={-30}
+                        max={30}
+                        step={0.5}
+                        className="av-medini-input"
+                        style={{ width: 64 }}
+                        value={declinationDeg}
+                        onChange={(e) => setDeclinationDeg(Number(e.target.value) || 0)}
+                      />
+                    </label>
                   </div>
                   {compassStatus && (
                     <div className="av-medini-muted" style={{ fontSize: 11.5, marginBottom: 8 }}>
