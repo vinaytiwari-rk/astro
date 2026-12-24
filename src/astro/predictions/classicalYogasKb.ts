@@ -4113,6 +4113,18 @@ export const CLASSICAL_YOGAS_KB: ClassicalYogaDefinition[] = [
     conditionHi: "सप्तमेश की राशि से चतुर्थ, नवम और अष्टम स्थानों में शुभ ग्रह हों।",
     resultEn: "Happiness, learning and resources are traditional indications in the Trimurti yoga group.",
     resultHi: "त्रिमूर्ति योग समूह में सुख, विद्या और संसाधन इसके पारंपरिक संकेत हैं।",
+  },
+  {
+    id: 340,
+    name: "Dharma-Karmadhipati Raja Yoga",
+    nameHi: "धर्म-कर्माधिपति राजयोग",
+    quality: 'Positive',
+    category: 'Raja',
+    source: "Brihat Parashara Hora Shastra (Raja Yoga: 9th & 10th lord association)",
+    conditionEn: "The lords of the 9th (Dharma) and 10th (Karma) houses conjoin or mutually aspect each other.",
+    conditionHi: "नवमेश (धर्म) और दशमेश (कर्म) की युति अथवा परस्पर सप्तम दृष्टि हो।",
+    resultEn: "Dharma-Karmadhipati Raja Yoga: Conjunction/Aspect of 9th (Dharma) & 10th (Karma) lords generates authority, recognition, and virtuous deeds.",
+    resultHi: "धर्म-कर्माधिपति राजयोग: नवमेश और दशमेश का योग जातक को उच्च पद, सामाजिक सम्मान और पुण्य कर्मों का नेतृत्व दिलाता है।",
   }
 ];
 
@@ -4366,7 +4378,7 @@ export function detectClassicalYogas(chart: ChartData): DetectedClassicalYoga[] 
     }
   }
 
-  // 11. Lakshmi Yoga (Dhana Yoga): Lagna lord strong + 9th lord in Kendra/Trikona in exalted/own sign
+  // 11. Lakshmi Yoga (Dhana Yoga, ID 27): Lagna lord strong + 9th lord in Kendra/Trikona in exalted/own sign
   const l1 = signLordOf(1);
   const l9 = signLordOf(9);
   const pL1 = byId.get(l1 as PlanetId);
@@ -4374,18 +4386,18 @@ export function detectClassicalYogas(chart: ChartData): DetectedClassicalYoga[] 
   if (pL1 && pL9) {
     const h9 = houseBetween(ascSign, pL9.signIndex);
     if ((isKendra(h9) || isTrikona(h9)) && ['Exalted', 'Moolatrikona', 'Own Sign'].includes(pL9.dignity)) {
-      addYoga(14, 'Supreme', [l1, l9], [1, h9], 'Lakshmi Yoga: Divine wealth, spiritual grace, and lasting prosperity.', 'लक्ष्मी योग: धन-धान्य, भगवत कृपा और निरंतर समृद्धि का आशीर्वाद।');
+      addYoga(27, 'Supreme', [l1, l9], [1, h9], 'Lakshmi Yoga: Divine wealth, spiritual grace, and lasting prosperity.', 'लक्ष्मी योग: धन-धान्य, भगवत कृपा और निरंतर समृद्धि का आशीर्वाद।');
     }
   }
 
-  // 12. Dharma-Karmadhipati Raja Yoga (9th + 10th lords together or mutual aspect)
+  // 12. Dharma-Karmadhipati Raja Yoga (ID 340: 9th + 10th lords together or mutual aspect)
   const l10 = signLordOf(10);
   const pL10 = byId.get(l10 as PlanetId);
   if (pL9 && pL10) {
     const together = pL9.signIndex === pL10.signIndex;
     const opp = houseBetween(pL9.signIndex, pL10.signIndex) === 7;
     if (together || opp) {
-      addYoga(251, 'Supreme', [l9, l10], [houseBetween(ascSign, pL9.signIndex), houseBetween(ascSign, pL10.signIndex)], 'Dharma-Karmadhipati Raja Yoga: Conjunction/Aspect of 9th (Dharma) & 10th (Karma) lords generates monumental authority and virtuous deeds.', 'धर्म-कर्माधिपति राजयोग: नवमेश और दशमेश का योग जातक को उच्च पद, सामाजिक सम्मान और पुण्य कर्मों का नेतृत्व दिलाता है।');
+      addYoga(340, 'Supreme', [l9, l10], [houseBetween(ascSign, pL9.signIndex), houseBetween(ascSign, pL10.signIndex)], 'Dharma-Karmadhipati Raja Yoga: Conjunction/Aspect of 9th (Dharma) & 10th (Karma) lords generates monumental authority and virtuous deeds.', 'धर्म-कर्माधिपति राजयोग: नवमेश और दशमेश का योग जातक को उच्च पद, सामाजिक सम्मान और पुण्य कर्मों का नेतृत्व दिलाता है।');
     }
   }
 
