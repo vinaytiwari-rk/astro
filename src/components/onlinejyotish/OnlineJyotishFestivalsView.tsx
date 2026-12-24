@@ -30,9 +30,21 @@ export const OnlineJyotishFestivalsView: React.FC<OnlineJyotishFestivalsViewProp
   const [selectedYear, setSelectedYear] = useState<number>(() => yearCtx.featuredYear);
   const [regionCode, setRegionCode] = useState<'IN' | 'US' | 'UK' | 'AU' | 'CA'>('IN');
 
+  const REGION_LOCATIONS: Record<
+    'IN' | 'US' | 'UK' | 'AU' | 'CA',
+    { offsetMinutes: number; latitude: number; longitude: number; cityLabelEn: string; cityLabelHi: string; tzLabel: string }
+  > = {
+    IN: { offsetMinutes: 330, latitude: 28.6139, longitude: 77.209, cityLabelEn: 'New Delhi', cityLabelHi: 'नई दिल्ली', tzLabel: 'IST UTC+5:30' },
+    US: { offsetMinutes: -300, latitude: 40.7128, longitude: -74.006, cityLabelEn: 'New York', cityLabelHi: 'न्यूयॉर्क', tzLabel: 'Fixed EST UTC-5:00' },
+    UK: { offsetMinutes: 0, latitude: 51.5072, longitude: -0.1276, cityLabelEn: 'London', cityLabelHi: 'लंदन', tzLabel: 'Fixed GMT UTC+0:00' },
+    AU: { offsetMinutes: 600, latitude: -33.8688, longitude: 151.2093, cityLabelEn: 'Sydney', cityLabelHi: 'सिडनी', tzLabel: 'Fixed AEST UTC+10:00' },
+    CA: { offsetMinutes: -300, latitude: 43.6532, longitude: -79.3832, cityLabelEn: 'Toronto', cityLabelHi: 'टोरंटो', tzLabel: 'Fixed EST UTC-5:00' },
+  };
+
   const annualEvents = useMemo(() => {
-    return computeAnnualHinduCalendar(selectedYear, 'lahiri');
-  }, [selectedYear]);
+    const loc = REGION_LOCATIONS[regionCode];
+    return computeAnnualHinduCalendar(selectedYear, 'lahiri', loc.offsetMinutes, loc.latitude, loc.longitude);
+  }, [selectedYear, regionCode]);
 
   const filteredFestivals = useMemo(() => {
     return annualEvents.filter((f) => {
@@ -44,7 +56,7 @@ export const OnlineJyotishFestivalsView: React.FC<OnlineJyotishFestivalsViewProp
         return f.nameEn.toLowerCase().includes('pradosh') || f.nameHi.includes('प्रदोष');
       }
       if (selectedFilter === 'sankashti') {
-        return f.nameEn.toLowerCase().includes('chaturthi') || f.nameHi.includes('चतुर्थी');
+        return f.category === 'sankashti' || f.nameEn.toLowerCase().includes('chaturthi') || f.nameHi.includes('चतुर्थी');
       }
       if (selectedFilter === 'purnima') {
         return f.nameEn.toLowerCase().includes('purnima') || f.nameHi.includes('पूर्णिमा');
@@ -176,11 +188,11 @@ export const OnlineJyotishFestivalsView: React.FC<OnlineJyotishFestivalsViewProp
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, flexWrap: 'wrap', fontSize: 12 }}>
             <strong>{isHi ? 'कैलेंडर क्षेत्र (Calendar Region):' : 'Calendar Region:'}</strong>
             {([
-              ['IN', 'India (IST)'],
-              ['US', 'US (EST/PST)'],
-              ['UK', 'UK (GMT/BST)'],
-              ['AU', 'Australia (AEST)'],
-              ['CA', 'Canada (EST)'],
+              ['IN', 'India (New Delhi · IST)'],
+              ['US', 'US (New York · Fixed EST)'],
+              ['UK', 'UK (London · Fixed GMT)'],
+              ['AU', 'Australia (Sydney · Fixed AEST)'],
+              ['CA', 'Canada (Toronto · Fixed EST)'],
             ] as const).map(([code, label]) => (
               <button
                 key={code}
@@ -192,6 +204,11 @@ export const OnlineJyotishFestivalsView: React.FC<OnlineJyotishFestivalsViewProp
               </button>
             ))}
           </div>
+          <p style={{ margin: '6px 0 0 0', fontSize: '11.5px', color: 'var(--text-muted, #64748b)' }}>
+            {isHi
+              ? `नोट: यह तालिका प्रतिनिधि शहर (${REGION_LOCATIONS[regionCode].cityLabelHi}, ${REGION_LOCATIONS[regionCode].tzLabel}) के निश्चित मानक समय पर आधारित है — डेलाइट सेविंग (DST) या देश के अन्य शहरों के लिए स्थानीय समायोजन लागू नहीं है।`
+              : `Note: Dates and moonrise/tithi timings are calculated for a single representative city (${REGION_LOCATIONS[regionCode].cityLabelEn}, ${REGION_LOCATIONS[regionCode].tzLabel}) using a fixed standard-time offset (not DST-adjusted and not city-specific across other timezones).`}
+          </p>
         </div>
       </div>
 

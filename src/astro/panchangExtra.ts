@@ -42,7 +42,7 @@ export interface DailyMuhurtaSuite {
 
 export interface HinduCalendarEvent {
   date: string;
-  category: 'festival' | 'ekadashi' | 'pradosham' | 'purnima_amavasya' | 'sankranti';
+  category: 'festival' | 'ekadashi' | 'pradosham' | 'sankashti' | 'purnima_amavasya' | 'sankranti';
   nameEn: string;
   nameHi: string;
   tithiNoteEn: string;
@@ -361,6 +361,7 @@ export function computeAnnualHinduCalendar(
       ss: number;
       nextSr: number;
       mr: number;
+      mrMs: number | null;
       madhyahnaStart: number;
       madhyahnaEnd: number;
       aparahnaStart: number;
@@ -390,6 +391,7 @@ export function computeAnnualHinduCalendar(
       ss,
       nextSr,
       mr: st.moonriseMs ?? ss + 2.5 * 3600_000,
+      mrMs: st.moonriseMs,
       madhyahnaStart: sr + daySpan * 0.4,
       madhyahnaEnd: sr + daySpan * 0.6,
       aparahnaStart: sr + daySpan * 0.6,
@@ -506,7 +508,7 @@ export function computeAnnualHinduCalendar(
       else if (kaal === 'aparahna') s = overlapMs(w.aparahnaStart, w.aparahnaEnd, tStart, tEnd);
       else if (kaal === 'pradosh') s = overlapMs(w.pradoshStart, w.pradoshEnd, tStart, tEnd);
       else if (kaal === 'nishita') s = overlapMs(w.nishitaStart, w.nishitaEnd, tStart, tEnd);
-      else if (kaal === 'moonrise') s = w.mr >= tStart && w.mr < tEnd ? 1 : 0;
+      else if (kaal === 'moonrise') s = w.mrMs !== null && w.mrMs >= tStart && w.mrMs < tEnd ? 1 : 0;
 
       if (s > bestScore) {
         bestScore = s;
@@ -605,6 +607,30 @@ export function computeAnnualHinduCalendar(
           tithiNoteEn: `${pakshaEn} Trayodashi (Pradosh Kaal) · ends ${endTimeNote}`,
           tithiNoteHi: `${pakshaHi} त्रयोदशी (प्रदोष काल) · समाप्त ${endTimeNote}`,
         });
+      }
+
+      if (t === 19) {
+        const d = pickFestivalDay(tw.start, tw.end, 'moonrise');
+        const dedupeKey = `sankashti-${d}`;
+        if (!seenFestKeys.has(dedupeKey)) {
+          seenFestKeys.add(dedupeKey);
+          const dw = getDayWin(d);
+          const hasExactMoonriseMatch = dw.mrMs !== null && dw.mrMs >= tw.start && dw.mrMs < tw.end;
+          const moonriseLabelEn = dw.mrMs !== null
+            ? `Moonrise ${formatLocalTimeFromUtc(dw.mrMs, offsetMinutes, false)}${hasExactMoonriseMatch ? '' : ' (outside Tithi; evening fallback)'}`
+            : 'Moonrise unavailable (evening fallback)';
+          const moonriseLabelHi = dw.mrMs !== null
+            ? `चंद्रोदय ${formatLocalTimeFromUtc(dw.mrMs, offsetMinutes, false)}${hasExactMoonriseMatch ? '' : ' (तिथि-बाह्य; सायं विकल्प)'}`
+            : 'चंद्रोदय अनुपलब्ध (सायं विकल्प)';
+          pushIfInYear({
+            date: d,
+            category: 'sankashti',
+            nameEn: `${monthMeta.en}${isAdhika ? ' (Adhika)' : ''} Sankashti Chaturthi`,
+            nameHi: `${isAdhika ? 'अधिक ' : ''}${monthMeta.hi} संकष्टी चतुर्थी`,
+            tithiNoteEn: `Krishna 4 · ${moonriseLabelEn} · ends ${endTimeNote}`,
+            tithiNoteHi: `कृष्ण चतुर्थी · ${moonriseLabelHi} · समाप्त ${endTimeNote}`,
+          });
+        }
       }
 
       if (t === 15) {
