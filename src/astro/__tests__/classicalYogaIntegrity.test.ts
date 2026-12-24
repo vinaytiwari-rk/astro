@@ -1,11 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { calculateChart } from '../calculator';
+import { RESEARCH_BENCHMARK_CHARTS } from '../../data/researchCharts';
 import { CLASSICAL_YOGAS_KB, detectClassicalYogas } from '../predictions/classicalYogasKb';
 
 describe('Classical Yogas KB & Detector Integrity (P0-2 Regression)', () => {
-  it('has unique IDs in CLASSICAL_YOGAS_KB', () => {
+  it('has unique IDs in CLASSICAL_YOGAS_KB and matches every detected yoga name/condition to its KB entry', () => {
     const ids = CLASSICAL_YOGAS_KB.map((y) => y.id);
     expect(new Set(ids).size).toBe(ids.length);
+    const kbById = new Map(CLASSICAL_YOGAS_KB.map((y) => [y.id, y]));
+
+    for (const entry of RESEARCH_BENCHMARK_CHARTS.slice(0, 12)) {
+      const chart = calculateChart(entry.birthInput);
+      const detected = detectClassicalYogas(chart);
+      for (const d of detected) {
+        const kb = kbById.get(d.id);
+        expect(kb, `Missing KB entry for ID ${d.id}`).toBeDefined();
+        expect(d.name).toBe(kb!.name);
+        expect(d.nameHi).toBe(kb!.nameHi);
+        expect(d.conditionEn).toBe(kb!.conditionEn);
+      }
+    }
   });
 
   it('maps Lakshmi Yoga and Dharma-Karmadhipati Raja Yoga to their true definitions (not Parvata or Moon-Kendra Raja Yoga)', () => {

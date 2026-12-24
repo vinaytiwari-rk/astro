@@ -132,6 +132,10 @@ export const ModeRouter: React.FC = () => {
         savePreferredMode('vastu');
         setSavedMode('vastu');
         setScreenState('vastu');
+      } else if (h) {
+        savePreferredMode('personal');
+        setSavedMode('personal');
+        setScreenState('personal');
       }
     };
     window.addEventListener('hashchange', onHash);

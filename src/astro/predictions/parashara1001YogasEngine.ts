@@ -156,6 +156,7 @@ export function evaluateRuleCode(
   // Handle OR '+' blocks first
   const orBlocks = clean.split('+');
   const unsupportedTokens: string[] = [];
+  let matchedReason = '';
 
   for (const block of orBlocks) {
     const andTerms = block.split('*').map((s) => s.trim()).filter(Boolean);
@@ -374,21 +375,33 @@ export function evaluateRuleCode(
       }
     }
 
-    if (blockMatches && andTerms.length > 0) {
-      return {
-        matched: true,
-        reason: reasons.join(', '),
-        evalStatus: 'evaluated',
-        ...(unsupportedTokens.length > 0 ? { unsupportedTokens } : {}),
-      };
+    if (blockMatches && andTerms.length > 0 && !matchedReason) {
+      matchedReason = reasons.join(', ');
     }
+  }
+
+  // Partially parsed rules (containing any unsupported token) must never return matched: true
+  if (unsupportedTokens.length > 0) {
+    return {
+      matched: false,
+      reason: '',
+      evalStatus: 'unsupported',
+      unsupportedTokens,
+    };
+  }
+
+  if (matchedReason) {
+    return {
+      matched: true,
+      reason: matchedReason,
+      evalStatus: 'evaluated',
+    };
   }
 
   return {
     matched: false,
     reason: '',
-    evalStatus: unsupportedTokens.length > 0 ? 'unsupported' : 'evaluated',
-    ...(unsupportedTokens.length > 0 ? { unsupportedTokens } : {}),
+    evalStatus: 'evaluated',
   };
 }
 

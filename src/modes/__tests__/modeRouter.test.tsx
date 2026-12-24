@@ -19,6 +19,7 @@ vi.mock('../AstrologyModeSelector', () => ({
   AstrologyModeSelector: () => <div data-testid="mock-mode-selector">ModeSelector</div>,
 }));
 
+import { DUAL_MODE_STORAGE_KEYS, loadPreferredMode } from '../ModePreferenceService';
 import { ModeRouter } from '../ModeRouter';
 
 function createMemoryStorage(): Storage {
@@ -72,5 +73,18 @@ describe('ModeRouter Screen Switching (P0-3 Regression)', () => {
     const html = renderToStaticMarkup(<ModeRouter />);
     expect(html).toContain('mock-mode-selector');
     expect(html).not.toContain('mock-personal-app');
+  });
+
+  it('persists and restores vastu, world, and personal modes across refresh', () => {
+    const storage = (globalThis as { localStorage: Storage }).localStorage;
+    storage.setItem(DUAL_MODE_STORAGE_KEYS.preferredMode, 'vastu');
+    expect(loadPreferredMode()).toBe('vastu');
+    const vastuHtml = renderToStaticMarkup(<ModeRouter />);
+    expect(vastuHtml).toContain('mock-vastu-app');
+
+    storage.setItem(DUAL_MODE_STORAGE_KEYS.preferredMode, 'personal');
+    expect(loadPreferredMode()).toBe('personal');
+    const personalHtml = renderToStaticMarkup(<ModeRouter />);
+    expect(personalHtml).toContain('mock-personal-app');
   });
 });

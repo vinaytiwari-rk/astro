@@ -70,7 +70,7 @@ export function loadPreferredMode(): AstrologyMode | null {
 
   try {
     const direct = storage.getItem(DUAL_MODE_STORAGE_KEYS.preferredMode);
-    if (direct === 'personal' || direct === 'world') {
+    if (direct === 'personal' || direct === 'world' || direct === 'vastu') {
       return direct;
     }
   } catch {
