@@ -1,4 +1,6 @@
 import type { PlanetId } from '../types';
+import { areAllRulesSourceVerified } from './predictionRuleRegistry';
+import type { PredictionProvenance } from './types';
 
 export interface PropheticPlanetInput {
   planetId: PlanetId;
@@ -9,6 +11,13 @@ export interface PropheticPlanetInput {
   isRetrograde: boolean;
   isCombust: boolean;
   isOuterPlanet: boolean;
+  ownedHouses?: number[];
+  functionalRoleEn?: string;
+  functionalRoleHi?: string;
+  conjoinedPlanets?: PlanetId[];
+  aspectingPlanets?: PlanetId[];
+  shadbalaRatio?: number;
+  bavBindus?: number;
 }
 
 export interface PropheticPlanetReading {
@@ -16,6 +25,7 @@ export interface PropheticPlanetReading {
   propheticReadingHi: string;
   lifeImpactHeadlineEn: string;
   lifeImpactHeadlineHi: string;
+  provenance?: PredictionProvenance;
 }
 
 function getOrdinalSuffix(n: number): string {
@@ -695,8 +705,89 @@ const VEDIC_PROPHETIC_MATRIX: Record<string, Record<number, { en: string; hi: st
 };
 
 export function getPropheticPlanetReading(input: PropheticPlanetInput): PropheticPlanetReading {
-  const { planetId, houseNumber: h, signNameEn, signNameHi, dignity, isRetrograde, isCombust, isOuterPlanet } = input;
+  const {
+    planetId,
+    houseNumber: h,
+    signNameEn,
+    signNameHi,
+    dignity,
+    isRetrograde,
+    isCombust,
+    isOuterPlanet,
+    ownedHouses = [],
+    functionalRoleEn,
+    functionalRoleHi,
+    conjoinedPlanets = [],
+    aspectingPlanets = [],
+    shadbalaRatio,
+    bavBindus,
+  } = input;
   const ord = getOrdinalSuffix(h);
+
+  const supportingIndications: string[] = [];
+  const contradictoryIndications: string[] = [];
+
+  if (['Exalted', 'Moolatrikona', 'Own Sign', 'Great Friend', 'Friend'].includes(dignity)) {
+    supportingIndications.push(`${planetId} holds ${dignity} dignity in ${signNameEn}.`);
+  } else if (['Debilitated', 'Enemy', 'Great Enemy'].includes(dignity)) {
+    contradictoryIndications.push(`${planetId} holds ${dignity} dignity in ${signNameEn}, introducing friction or effort.`);
+  }
+  if (typeof shadbalaRatio === 'number') {
+    if (shadbalaRatio >= 1.0) supportingIndications.push(`Shadbala ratio ${shadbalaRatio.toFixed(2)}× meets/exceeds required strength.`);
+    else contradictoryIndications.push(`Shadbala ratio ${shadbalaRatio.toFixed(2)}× is below 1.0× minimum strength.`);
+  }
+  if (typeof bavBindus === 'number') {
+    if (bavBindus >= 5) supportingIndications.push(`Strong BAV support (${bavBindus} bindus).`);
+    else if (bavBindus <= 2) contradictoryIndications.push(`Low BAV bindu support (${bavBindus} bindus).`);
+  }
+  if (isCombust) contradictoryIndications.push(`${planetId} is combust near the Sun.`);
+  if (isRetrograde) supportingIndications.push(`${planetId} is retrograde (deepened Cheshta Bala / internal focus).`);
+
+  const chartEvidence: string[] = [
+    `${planetId} in House ${h} (${signNameEn}), Dignity: ${dignity}`,
+    ...(ownedHouses.length ? [`Rules House(s): ${ownedHouses.join(', ')}`] : []),
+    ...(functionalRoleEn ? [`Functional Role: ${functionalRoleEn}`] : []),
+    ...(conjoinedPlanets.length ? [`Conjoined: ${conjoinedPlanets.join(', ')}`] : []),
+    ...(aspectingPlanets.length ? [`Aspected by: ${aspectingPlanets.join(', ')}`] : []),
+  ];
+
+  const provenance: PredictionProvenance = {
+    predictionId: `planet_${planetId}_H${h}`,
+    system: 'Parashari Natal (D1)',
+    chartEvidence,
+    planetaryFactors: [planetId, ...conjoinedPlanets, ...aspectingPlanets],
+    ruleIds: isOuterPlanet
+      ? ['GRAHA_BHAVA_TEMPLATE']
+      : ['GRAHA_BHAVA_TEMPLATE', 'GRAHA_DIGNITY_LORDSHIP_MODIFIER'],
+    executedRules: [
+      {
+        ruleId: 'GRAHA_BHAVA_TEMPLATE',
+        kind: 'interpretive_template',
+        outcome: VEDIC_PROPHETIC_MATRIX[planetId]?.[h] ? 'passed' : 'unavailable',
+        evidence: `${planetId} in House ${h}`,
+      },
+      {
+        ruleId: 'GRAHA_DIGNITY_LORDSHIP_MODIFIER',
+        kind: 'executed',
+        outcome: isOuterPlanet ? 'unavailable' : 'passed',
+        evidence: `dignity=${dignity}, owned=[${ownedHouses.join(',')}], shadbala=${typeof shadbalaRatio === 'number' ? shadbalaRatio.toFixed(2) : 'unavailable'}`,
+      },
+    ],
+    classicalSource: isOuterPlanet
+      ? 'Modern Outer-Planet Synthesis (non-classical)'
+      : 'Traditional Graha-Bhava compilation (specific chapter/verse unverified)',
+    sourceVerified: areAllRulesSourceVerified(
+      isOuterPlanet
+        ? ['GRAHA_BHAVA_TEMPLATE']
+        : ['GRAHA_BHAVA_TEMPLATE', 'GRAHA_DIGNITY_LORDSHIP_MODIFIER']
+    ),
+    dashaActivation: null,
+    transitActivation: null,
+    supportingIndications,
+    contradictoryIndications,
+    timing: 'Natal placement; actual timing requires independent Dasha/Transit evaluation',
+    limitations: 'Interpretive Vedic synthesis; actual fruition depends on Dasha/Transit activation and D9 confirmation.',
+  };
 
   if (isOuterPlanet) {
     const outerDescEn: Record<string, string> = {
@@ -715,12 +806,13 @@ export function getPropheticPlanetReading(input: PropheticPlanetInput): Propheti
       lifeImpactHeadlineHi: `${planetId} का ${h}वें भाव में रूपांतरणकारी प्रभाव`,
       propheticReadingEn: outerDescEn[planetId] || `${planetId} exercises subtle generational influences over your ${ord} house.`,
       propheticReadingHi: outerDescHi[planetId] || `${planetId} आपके ${h}वें भाव पर सूक्ष्म दूरगामी प्रभाव डालता है।`,
+      provenance,
     };
   }
 
   const pData = VEDIC_PROPHETIC_MATRIX[planetId]?.[h];
-  let headlineEn = pData?.headlineEn || `${planetId} Influences in ${ord} House`;
-  let headlineHi = pData?.headlineHi || `${planetId} का ${h}वें भाव में फल`;
+  const headlineEn = pData?.headlineEn || `${planetId} Influences in ${ord} House`;
+  const headlineHi = pData?.headlineHi || `${planetId} का ${h}वें भाव में फल`;
   let readingEn = pData?.en;
   let readingHi = pData?.hi;
 
@@ -729,20 +821,57 @@ export function getPropheticPlanetReading(input: PropheticPlanetInput): Propheti
     readingHi = `${planetId} का आपकी कुंडली के ${h}वें भाव (${signNameHi}) में स्थित होना इस क्षेत्र को विशिष्ट ऊर्जा प्रदान करता है। ग्रह की ${dignity} स्थिति के अनुसार आपके प्रयास अनुकूल फल प्रदान करेंगे।`;
   }
 
-  // Modifiers for retrograde or combust
+  // Evidence-linked modifiers for Dignity, Lordship, Aspects, Shadbala, Retrograde & Combustion
+  const modEn: string[] = [];
+  const modHi: string[] = [];
+
+  if (functionalRoleEn || ownedHouses.length > 0) {
+    const housesStr = ownedHouses.length > 0 ? `House${ownedHouses.length > 1 ? 's' : ''} ${ownedHouses.join(' & ')}` : '';
+    modEn.push(`In your chart (${signNameEn}, ${dignity} dignity)${functionalRoleEn ? ` as ${functionalRoleEn}` : ''}${housesStr ? ` ruling ${housesStr}` : ''}, these results specifically govern those life areas.`);
+    modHi.push(`आपकी कुंडली में ${signNameHi} राशि (${dignity} अवस्था)${functionalRoleHi ? ` तथा ${functionalRoleHi}` : ''}${ownedHouses.length ? ` (भाव ${ownedHouses.join(', ')} का स्वामित्व)` : ''} के कारण इसका प्रभाव इन्हीं क्षेत्रों पर केंद्रित रहेगा।`);
+  } else if (dignity && dignity !== '-') {
+    modEn.push(`Placed in ${signNameEn} with ${dignity} dignity.`);
+    modHi.push(`${signNameHi} राशि में ${dignity} अवस्था में स्थित।`);
+  }
+
+  if (conjoinedPlanets.length > 0 || aspectingPlanets.length > 0) {
+    const conjStr = conjoinedPlanets.length > 0 ? `conjoined with ${conjoinedPlanets.join(', ')}` : '';
+    const aspStr = aspectingPlanets.length > 0 ? `aspected by ${aspectingPlanets.join(', ')}` : '';
+    const combined = [conjStr, aspStr].filter(Boolean).join(' and ');
+    modEn.push(`Modified by being ${combined}.`);
+    modHi.push(`${conjoinedPlanets.length ? `${conjoinedPlanets.join(', ')} के साथ युति` : ''}${conjoinedPlanets.length && aspectingPlanets.length ? ' एवं ' : ''}${aspectingPlanets.length ? `${aspectingPlanets.join(', ')} की दृष्टि` : ''} से फल में विशेष परिवर्तन आता है।`);
+  }
+
+  if (typeof shadbalaRatio === 'number') {
+    modEn.push(
+      shadbalaRatio >= 1.0
+        ? `Strong Shadbala (${shadbalaRatio.toFixed(2)}×) supports reliable manifestation.`
+        : `Moderate/low Shadbala (${shadbalaRatio.toFixed(2)}×) requires steady effort to unlock full promise.`
+    );
+    modHi.push(
+      shadbalaRatio >= 1.0
+        ? `सबल षड्बल (${shadbalaRatio.toFixed(2)}×) शुभ फलों की पुष्टि करता है।`
+        : `कम षड्बल (${shadbalaRatio.toFixed(2)}×) के कारण पूर्ण फल हेतु निरंतर प्रयास आवश्यक है।`
+    );
+  }
+
   if (isRetrograde) {
-    readingEn += ` Being in retrograde motion, its internal psychological drive is heightened, urging you to review and master these themes through self-reflection.`;
-    readingHi += ` ग्रह के वक्री होने से इसका आंतरिक प्रभाव गहरा होता है, जिससे आपको इस क्षेत्र में आत्म-मंथन से विशेष लाभ होगा।`;
+    modEn.push(`Being in retrograde motion, its internal psychological drive is heightened, urging you to review and master these themes through self-reflection.`);
+    modHi.push(`ग्रह के वक्री होने से इसका आंतरिक प्रभाव गहरा होता है, जिससे आपको इस क्षेत्र में आत्म-मंथन से विशेष लाभ होगा।`);
   }
   if (isCombust) {
-    readingEn += ` Proximity to the Sun calls for patient maturity, refining your motives through hard-earned experience before material rewards mature.`;
-    readingHi += ` सूर्य के सान्निध्य में होने से इस ग्रह के फलों में प्रारंभिक परिश्रम के बाद ही पूर्ण लाभ प्राप्त होगा।`;
+    modEn.push(`Proximity to the Sun (combust) calls for patient maturity, refining your motives through hard-earned experience before outward rewards mature.`);
+    modHi.push(`सूर्य के सान्निध्य (अस्त) में होने से प्रारंभिक परिश्रम के बाद ही पूर्ण लाभ प्राप्त होगा।`);
   }
+
+  if (modEn.length > 0) readingEn += ` ${modEn.join(' ')}`;
+  if (modHi.length > 0) readingHi += ` ${modHi.join(' ')}`;
 
   return {
     lifeImpactHeadlineEn: headlineEn,
     lifeImpactHeadlineHi: headlineHi,
     propheticReadingEn: readingEn,
     propheticReadingHi: readingHi,
+    provenance,
   };
 }

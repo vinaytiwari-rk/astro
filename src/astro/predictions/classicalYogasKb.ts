@@ -1,5 +1,7 @@
 import { NINE_GRAHAS, SEVEN_PLANETS, SIGNS } from '../constants';
+import { formatEpochMsToLocalIso } from '../time';
 import type { BodyPosition, ChartData, NineGrahaId, PlanetId, SevenPlanetId } from '../types';
+import { evaluateBhangaAndD9Gate } from './classicalVerificationGate';
 
 export type ClassicalYogaQuality = 'Positive' | 'Negative' | 'Both' | 'Neutral';
 export type ClassicalYogaCategory =
@@ -40,8 +42,24 @@ export interface DetectedClassicalYoga {
   resultEn: string;
   resultHi: string;
   bhangaStatus?: 'Full' | 'Partial' | 'Bhanga' | 'Neechabhanga';
+  bhangaVerificationStatus?: 'participant_gate_only' | 'unverified' | 'unavailable';
+  bhangaClassicalSource?: string;
+  bhangaRuleEvidence?: string[];
+  bhangaVerificationNoteEn?: string;
+  bhangaVerificationNoteHi?: string;
   bhangaReasonEn?: string;
   bhangaReasonHi?: string;
+  supportingIndications?: string[];
+  contradictoryIndications?: string[];
+  dashaActivation?: string;
+  dashaActivationStatus?: 'active_now' | 'upcoming' | 'historical_only' | 'unavailable';
+  dashaPeriods?: Array<{
+    level: 'MD' | 'AD' | 'PD';
+    lord: string;
+    startDate: string;
+    endDate: string;
+    phase: 'current' | 'future' | 'past';
+  }>;
 }
 
 export const CLASSICAL_YOGAS_KB: ClassicalYogaDefinition[] = [
@@ -4145,10 +4163,14 @@ function isDusthana(h: number): boolean {
   return h === 6 || h === 8 || h === 12;
 }
 
-export function detectClassicalYogas(chart: ChartData): DetectedClassicalYoga[] {
+export function detectClassicalYogas(chart: ChartData, referenceMs?: number): DetectedClassicalYoga[] {
   const detected: DetectedClassicalYoga[] = [];
   const asc = chart.ascendant;
   const ascSign = asc.signIndex;
+  const hasD9 = Boolean(chart.divisionalCharts?.D9?.placements?.length);
+  const bhangaChecks = hasD9 ? evaluateBhangaAndD9Gate(chart) : [];
+  const refMs = typeof referenceMs === 'number' && Number.isFinite(referenceMs) ? referenceMs : Date.now();
+  const offsetMin = chart.offsetMinutesUsed ?? 0;
   
   const byId = new Map<PlanetId, BodyPosition>();
   for (const p of chart.planets) byId.set(p.id as PlanetId, p);
@@ -4211,6 +4233,134 @@ export function detectClassicalYogas(chart: ChartData): DetectedClassicalYoga[] 
       ? `${def.nameHi}: ${categoryReadingHi[def.category]} संबंधित ग्रह ${participatingPlanets.join(', ')} तथा भाव ${participatingHouses.join(', ')} इसके फल का क्षेत्र स्पष्ट करते हैं।`
       : def.resultHi);
 
+    const participantBodies = participatingPlanets
+      .map((pid) => byId.get(pid as PlanetId))
+      .filter(Boolean) as BodyPosition[];
+    const supportingIndications: string[] = [];
+    const contradictoryIndications: string[] = [];
+
+    for (const pb of participantBodies) {
+      if (['Exalted', 'Moolatrikona', 'Own Sign'].includes(pb.dignity)) {
+        supportingIndications.push(`${pb.id} is strong (${pb.dignity} in ${pb.signName}).`);
+      }
+      if (pb.isVargottama) {
+        supportingIndications.push(`${pb.id} is Vargottama (D1 = D9).`);
+      }
+      if (pb.isCombust) {
+        contradictoryIndications.push(`${pb.id} is combust near the Sun, moderating outward expression.`);
+      }
+      if (pb.dignity === 'Debilitated') {
+        const nb = bhangaChecks.find((b) => b.planet === pb.id);
+        if (nb && nb.status === 'neechabhanga') {
+          supportingIndications.push(nb.noteEn);
+        } else {
+          contradictoryIndications.push(`${pb.id} is debilitated (${pb.signName}) without clear Neechabhanga cancellation.`);
+        }
+      }
+    }
+
+    const bhangaRuleEvidence: string[] = [];
+    if (!hasD9) {
+      contradictoryIndications.push('D9 Navamsha data unavailable — divisional confirmation not evaluated.');
+    } else {
+      for (const pb of participantBodies) {
+        const pbChecks = bhangaChecks.filter((b) => b.planet === pb.id);
+        for (const chk of pbChecks) {
+          bhangaRuleEvidence.push(`${chk.planet} [${chk.status}]: ${chk.noteEn}`);
+          if (chk.status === 'd9_weakened') {
+            contradictoryIndications.push(chk.noteEn);
+          }
+        }
+      }
+    }
+
+    const bhangaVerificationStatus: DetectedClassicalYoga['bhangaVerificationStatus'] = !hasD9
+      ? 'unavailable'
+      : bhangaRuleEvidence.length > 0
+        ? 'participant_gate_only'
+        : 'unverified';
+    const bhangaClassicalSource = !hasD9
+      ? 'Unavailable (D9 Navamsha missing; BPHS Neechabhanga & Navamsha gate not evaluated)'
+      : bhangaRuleEvidence.length > 0
+        ? 'BPHS Neechabhanga & Navamsha participant gate (yoga-specific cancellation sutra unverified)'
+        : 'Unverified: no yoga-specific classical Bhanga/cancellation sutra encoded';
+    const bhangaVerificationNoteEn = !hasD9
+      ? 'Unavailable: D9 Navamsha data missing; participant-level Bhanga/D9 gate not evaluated and yoga-specific cancellation verdict unavailable.'
+      : bhangaRuleEvidence.length > 0
+        ? 'Participant-level D1/D9 gate evidence recorded; yoga-specific classical cancellation verdict remains unverified.'
+        : 'Unverified: no yoga-specific classical cancellation sutra is encoded for this yoga.';
+    const bhangaVerificationNoteHi = !hasD9
+      ? 'अनुपलब्ध: D9 नवांश डेटा उपलब्ध नहीं है; सहभागी ग्रह स्तर की भंग/D9 जांच और योग-विशिष्ट भंग निर्णय अनुपलब्ध हैं।'
+      : bhangaRuleEvidence.length > 0
+        ? 'सहभागी ग्रह स्तर के D1/D9 साक्ष्य दर्ज हैं; योग-विशिष्ट शास्त्रीय भंग निर्णय अभी अप्रमाणित (unverified) है।'
+        : 'अप्रमाणित: इस योग के लिए कोई योग-विशिष्ट शास्त्रीय भंग-सूत्र संकलित नहीं है।';
+
+    const dashaPeriods: NonNullable<DetectedClassicalYoga['dashaPeriods']> = [];
+    const timeline = chart.vimshottari ?? [];
+    const phaseOf = (s: number, e: number): 'current' | 'future' | 'past' =>
+      refMs >= s && refMs <= e ? 'current' : refMs < s ? 'future' : 'past';
+
+    for (const md of timeline) {
+      const mdRelevant = participatingPlanets.includes(md.lord);
+      if (mdRelevant) {
+        dashaPeriods.push({
+          level: 'MD',
+          lord: md.lord,
+          startDate: formatEpochMsToLocalIso(md.startMs, offsetMin),
+          endDate: formatEpochMsToLocalIso(md.endMs, offsetMin),
+          phase: phaseOf(md.startMs, md.endMs),
+        });
+      }
+      for (const ad of md.children ?? []) {
+        const adRelevant = participatingPlanets.includes(ad.lord);
+        if (adRelevant) {
+          dashaPeriods.push({
+            level: 'AD',
+            lord: `${md.lord}/${ad.lord}`,
+            startDate: formatEpochMsToLocalIso(ad.startMs, offsetMin),
+            endDate: formatEpochMsToLocalIso(ad.endMs, offsetMin),
+            phase: phaseOf(ad.startMs, ad.endMs),
+          });
+        }
+        for (const pd of ad.children ?? []) {
+          if (participatingPlanets.includes(pd.lord)) {
+            dashaPeriods.push({
+              level: 'PD',
+              lord: `${md.lord}/${ad.lord}/${pd.lord}`,
+              startDate: formatEpochMsToLocalIso(pd.startMs, offsetMin),
+              endDate: formatEpochMsToLocalIso(pd.endMs, offsetMin),
+              phase: phaseOf(pd.startMs, pd.endMs),
+            });
+          }
+        }
+      }
+    }
+
+    const currentMatches = dashaPeriods.filter((p) => p.phase === 'current');
+    const upcomingMatches = dashaPeriods.filter((p) => p.phase === 'future');
+    const pastMatches = dashaPeriods.filter((p) => p.phase === 'past');
+
+    const dashaActivationStatus: DetectedClassicalYoga['dashaActivationStatus'] =
+      timeline.length === 0 || dashaPeriods.length === 0
+        ? 'unavailable'
+        : currentMatches.length > 0
+          ? 'active_now'
+          : upcomingMatches.length > 0
+            ? 'upcoming'
+            : 'historical_only';
+
+    const formatPeriods = (items: typeof dashaPeriods) =>
+      items.map((p) => `${p.level} ${p.lord} [${p.phase}] (${p.startDate} – ${p.endDate})`).join('; ');
+
+    const dashaActivation =
+      dashaActivationStatus === 'active_now'
+        ? `Current Activation: ${formatPeriods([...currentMatches.slice(0, 4), ...upcomingMatches.slice(0, 2)])}`
+        : dashaActivationStatus === 'upcoming'
+          ? `Future Activation: ${formatPeriods(upcomingMatches.slice(0, 4))}`
+          : dashaActivationStatus === 'historical_only'
+            ? `Historical Activation Only (no current or future window): ${formatPeriods(pastMatches.slice(0, 4))}`
+            : 'Unavailable: Vimshottari Dasha timeline missing or no participating planet period computed';
+
     detected.push({
       id: def.id,
       name: def.name,
@@ -4224,6 +4374,16 @@ export function detectClassicalYogas(chart: ChartData): DetectedClassicalYoga[] 
       conditionEn: def.conditionEn,
       resultEn: customResultEn || def.resultEn,
       resultHi,
+      bhangaVerificationStatus,
+      bhangaClassicalSource,
+      bhangaRuleEvidence,
+      bhangaVerificationNoteEn,
+      bhangaVerificationNoteHi,
+      supportingIndications,
+      contradictoryIndications,
+      dashaActivation,
+      dashaActivationStatus,
+      dashaPeriods,
     });
   };
 

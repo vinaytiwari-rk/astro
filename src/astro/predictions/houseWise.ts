@@ -267,7 +267,7 @@ export function computeHouseWisePredictions(chart: ChartData): HouseWisePredicti
     const lordPada = lordPos.pada || 1;
     const lordStarLord = lordNak.lord;
     const starLordPos = byId.get(lordStarLord);
-    const lordD9 = chart.divisionalCharts.D9.placements.find((placement) => placement.id === lordPlanet);
+    const lordD9 = chart.divisionalCharts?.D9?.placements?.find((placement) => placement.id === lordPlanet);
     const lordShadbala = chart.shadbala.find((row) => row.planet === lordPlanet);
 
     // 2. Lord's Baladi Avastha and Degree

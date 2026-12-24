@@ -498,23 +498,25 @@ export function computeLifeEventsAndLedger(chart: ChartData): LifeEventsAndLedge
   }
 
   // Ensure Education & Early event around age 15–22 and Senior pivot if needed
-  if (timelineEvents.length < 4) {
+  if (timelineEvents.length < 4 && chart.vimshottari.length > 0) {
     const firstAdultMd = chart.vimshottari.find((m) => {
       const y = parseInt(formatLocalDateTimeFromUtc(m.endMs, chart.offsetMinutesUsed).slice(0, 4), 10);
       return y - birthYear >= 18;
-    }) ?? chart.vimshottari[1];
-    const fy = parseInt(formatLocalDateTimeFromUtc(firstAdultMd.startMs, chart.offsetMinutesUsed).slice(0, 4), 10);
-    timelineEvents.push({
-      ageRange: `Age ${Math.max(12, fy - birthYear)}–${Math.max(22, fy - birthYear + 6)}`,
-      yearRange: `${Math.max(birthYear + 12, fy)}–${Math.max(birthYear + 22, fy + 6)}`,
-      categoryEn: 'Life Direction Shift',
-      categoryHi: 'जीवन दिशा परिवर्तन',
-      tone: 'mixed',
-      titleEn: `${firstAdultMd.lord} Chapter — Education, Relocation & Career Initiation`,
-      titleHi: `${PLANET_HI[firstAdultMd.lord] ?? firstAdultMd.lord} दशा — शिक्षा, स्थान परिवर्तन व करियर आरंभ`,
-      detailEn: `Shifting Mahadasha brings change of city/campus, competitive exams, and early financial independence lessons.`,
-      detailHi: `महादशा परिवर्तन से शहर/शिक्षा संस्थान बदलाव, प्रतियोगी परीक्षा व करियर निर्माण की घटनाएँ घटित होती हैं।`,
-    });
+    }) ?? chart.vimshottari[1] ?? chart.vimshottari[0];
+    if (firstAdultMd) {
+      const fy = parseInt(formatLocalDateTimeFromUtc(firstAdultMd.startMs, chart.offsetMinutesUsed).slice(0, 4), 10);
+      timelineEvents.push({
+        ageRange: `Age ${Math.max(12, fy - birthYear)}–${Math.max(22, fy - birthYear + 6)}`,
+        yearRange: `${Math.max(birthYear + 12, fy)}–${Math.max(birthYear + 22, fy + 6)}`,
+        categoryEn: 'Life Direction Shift',
+        categoryHi: 'जीवन दिशा परिवर्तन',
+        tone: 'mixed',
+        titleEn: `${firstAdultMd.lord} Chapter — Education, Relocation & Career Initiation`,
+        titleHi: `${PLANET_HI[firstAdultMd.lord] ?? firstAdultMd.lord} दशा — शिक्षा, स्थान परिवर्तन व करियर आरंभ`,
+        detailEn: `Shifting Mahadasha brings change of city/campus, competitive exams, and early financial independence lessons.`,
+        detailHi: `महादशा परिवर्तन से शहर/शिक्षा संस्थान बदलाव, प्रतियोगी परीक्षा व करियर निर्माण की घटनाएँ घटित होती हैं।`,
+      });
+    }
   }
   timelineEvents.sort((a, b) => parseInt(a.yearRange, 10) - parseInt(b.yearRange, 10));
 
@@ -834,9 +836,10 @@ export function computeLifeEventsAndLedger(chart: ChartData): LifeEventsAndLedge
   const akBody =
     chart.planets.find((p) => p.charaKaraka === 'AK') ??
     [...chart.planets].filter((p) => SEVEN_PLANETS.includes(p.id as SevenPlanetId)).sort((a, b) => b.degreeInSign - a.degreeInSign)[0];
-  const akD9 = chart.divisionalCharts.D9.placements.find((p) => p.id === akBody.id)!;
-  const h12FromAkD9Sign = (akD9.signIndex + 11) % 12;
-  const h12OccD9 = chart.divisionalCharts.D9.placements.filter(
+  const akD9 = chart.divisionalCharts?.D9?.placements?.find((p) => p.id === akBody.id);
+  const akD9SignIndex = akD9?.signIndex ?? akBody.signIndex;
+  const h12FromAkD9Sign = (akD9SignIndex + 11) % 12;
+  const h12OccD9 = (chart.divisionalCharts?.D9?.placements ?? []).filter(
     (p) => p.id !== 'Asc' && p.signIndex === h12FromAkD9Sign
   );
   const ishtaDeterminant: NineGrahaId =
@@ -846,7 +849,8 @@ export function computeLifeEventsAndLedger(chart: ChartData): LifeEventsAndLedge
   const ishtaInfo = ISHTA_DEITY_MAP[ishtaDeterminant];
 
   const mainPlanetBody = l1;
-  const topShad = [...chart.shadbala].sort((a, b) => b.ratio - a.ratio)[0];
+  const topShad = [...(chart.shadbala ?? [])].sort((a, b) => b.ratio - a.ratio)[0];
+  const topShadPlanet = topShad?.planet ?? mainPlanetBody.id;
 
   // 5. Comprehensive Specific Questions Ledger (Both Positive & Negative!)
   const birthDateLedger = new Date(chart.input.date);
@@ -856,7 +860,7 @@ export function computeLifeEventsAndLedger(chart: ChartData): LifeEventsAndLedge
   const mHealthBad = [6, 8, 12].includes(moon.rasiHouseNumber) || [6, 8, 12].includes(l4.rasiHouseNumber) || moon.signIndex === saturn.signIndex || moon.signIndex === rahu.signIndex;
 
   // Sibling estimate
-  const d3Occ = chart.divisionalCharts.D3.placements.filter(
+  const d3Occ = (chart.divisionalCharts?.D3?.placements ?? []).filter(
     (p) => p.id !== 'Asc' && [3, 11].includes(p.houseFromVargaLagna)
   );
   const h3Count = chart.planets.filter((p) => p.rasiHouseNumber === 3).length;
@@ -937,7 +941,7 @@ export function computeLifeEventsAndLedger(chart: ChartData): LifeEventsAndLedge
   // Number of Marriages
   const occ7 = chart.planets.filter((p) => p.rasiHouseNumber === 7);
   const h7MaleficCount = occ7.filter((p) => [saturn, mars, rahu, ketu, sun].includes(p)).length;
-  const d9L7 = chart.divisionalCharts.D9.placements.find((p) => p.id === l7.id)!;
+  const d9L7 = chart.divisionalCharts?.D9?.placements?.find((p) => p.id === l7.id);
   const ulPoint = chart.specialPoints.find((s) => s.id === 'UL');
   const h2FromUlMal = ulPoint
     ? chart.planets.filter((p) => hDist(ulPoint.signIndex, p.signIndex) === 2 && [mars, saturn, rahu, ketu].includes(p)).length
@@ -945,7 +949,7 @@ export function computeLifeEventsAndLedger(chart: ChartData): LifeEventsAndLedge
   const multiMarrTriggers =
     (occ7.length >= 2 && h7MaleficCount >= 1 ? 1 : 0) +
     (SIGNS[(ascSign + 6) % 12].modality === 'Dual' && [6, 8, 12].includes(l7.rasiHouseNumber) ? 1 : 0) +
-    (venus.isCombust || venus.dignity === 'Debilitated' || d9L7.dignity === 'Debilitated' ? 1 : 0) +
+    (venus.isCombust || venus.dignity === 'Debilitated' || d9L7?.dignity === 'Debilitated' ? 1 : 0) +
     (h2FromUlMal >= 1 && !jupSaves7 ? 1 : 0);
 
   const marrCountEn =
@@ -962,7 +966,7 @@ export function computeLifeEventsAndLedger(chart: ChartData): LifeEventsAndLedge
         : '1 स्थायी विवाह (एकनिष्ठ व दीर्घकालीन वैवाहिक जीवन प्रबल)';
 
   // Children: Yoga, Count, Health
-  const d7Occ5 = chart.divisionalCharts.D7.placements.filter((p) => p.id !== 'Asc' && p.houseFromVargaLagna === 5);
+  const d7Occ5 = (chart.divisionalCharts?.D7?.placements ?? []).filter((p) => p.id !== 'Asc' && p.houseFromVargaLagna === 5);
   const childBlocked =
     ([6, 8, 12].includes(l5.rasiHouseNumber) && jupiter.dignity === 'Debilitated' && !isAspecting(jupiter, (ascSign + 4) % 12)) ||
     (chart.planets.filter((p) => p.rasiHouseNumber === 5 && [saturn, rahu, ketu, mars].includes(p)).length >= 2 && [6, 8, 12].includes(l5.rasiHouseNumber));
@@ -1019,7 +1023,7 @@ export function computeLifeEventsAndLedger(chart: ChartData): LifeEventsAndLedge
   const sectorInfo = SEVEN_PLANETS.includes(l10.id as SevenPlanetId)
     ? CAREER_NICHE[l10.id as SevenPlanetId]
     : CAREER_NICHE.Mercury;
-  const altSectorInfo = SEVEN_PLANETS.includes(topShad.planet) ? CAREER_NICHE[topShad.planet] : CAREER_NICHE.Jupiter;
+  const altSectorInfo = topShad && SEVEN_PLANETS.includes(topShad.planet) ? CAREER_NICHE[topShad.planet] : CAREER_NICHE.Jupiter;
 
   // Wealth status
   const dhanaScore =
@@ -1122,8 +1126,8 @@ export function computeLifeEventsAndLedger(chart: ChartData): LifeEventsAndLedge
       tone: dhanaScore >= 60 ? 'positive' : 'mixed',
       answerEn: `Job vs Business: ${workVerdictEn}. Govt vs Private: ${govtVerdictEn}. Best Professions: ${sectorInfo.jobEn} | ${sectorInfo.bizEn} (Also ${altSectorInfo.bizEn}). Wealth Tier: ${wealthTierEn}.`,
       answerHi: `नौकरी बनाम व्यापार: ${workVerdictHi}। सरकारी बनाम प्राइवेट: ${govtVerdictHi}। उपयुक्त कार्यक्षेत्र: ${sectorInfo.jobHi} / ${sectorInfo.bizHi}। धन स्थिति: ${wealthTierHi}।`,
-      positiveEn: `2nd/11th/10th houses show strong earning potential when you specialize in ${l10.id}/${topShad.planet} industries.`,
-      positiveHi: `${PLANET_HI[l10.id]} व ${PLANET_HI[topShad.planet]} के क्षेत्रों में विशेषज्ञता लेने से धन, पद व अचल संपत्ति में श्रेष्ठ वृद्धि होती है।`,
+      positiveEn: `2nd/11th/10th houses show strong earning potential when you specialize in ${l10.id}/${topShadPlanet} industries.`,
+      positiveHi: `${PLANET_HI[l10.id]} व ${PLANET_HI[topShadPlanet]} के क्षेत्रों में विशेषज्ञता लेने से धन, पद व अचल संपत्ति में श्रेष्ठ वृद्धि होती है।`,
       negativeEn: dhanaScore < 60 ? 'Beware sudden speculative/crypto losses, trusted partner embezzlement, or loan over-leverage.' : 'Avoid office politics (6th lord) and impulsive luxury debt in Rahu/Venus sub-periods.',
       negativeHi: dhanaScore < 60 ? 'सावधानी: सट्टा/शेयर में बिना जांच निवेश, साझेदार द्वारा धोखा या भारी कर्ज लेने से बचें।' : 'कार्यस्थल राजनीति व अनावश्यक दिखावे के खर्च से धन बचाएँ।',
     },
@@ -1148,13 +1152,21 @@ export function computeLifeEventsAndLedger(chart: ChartData): LifeEventsAndLedge
     deityAndMainPlanet: {
       ishtaDevataEn: ishtaInfo.en,
       ishtaDevataHi: ishtaInfo.hi,
-      ishtaBasisEn: `12th sign from Atmakaraka ${akBody.id} in Navamsa (D9 ${SIGNS[akD9.signIndex].name} → 12th sign ${SIGNS[h12FromAkD9Sign].name}, ruled/occupied by ${ishtaDeterminant}).`,
-      ishtaBasisHi: `नवांश कुंडली (D9) में आत्मकारक ${PLANET_HI[akBody.id]} (${SIGN_HI[akD9.signIndex]}) से 12वें भाव (${SIGN_HI[h12FromAkD9Sign]}) के ग्रह/स्वामी ${PLANET_HI[ishtaDeterminant]} द्वारा निर्धारित इष्टदेव।`,
+      ishtaBasisEn: akD9
+        ? `12th sign from Atmakaraka ${akBody.id} in Navamsa (D9 ${SIGNS[akD9SignIndex].name} → 12th sign ${SIGNS[h12FromAkD9Sign].name}, ruled/occupied by ${ishtaDeterminant}).`
+        : `Navamsa (D9) unavailable — fallback from Atmakaraka ${akBody.id} in D1 (${SIGNS[akD9SignIndex].name} → 12th sign ${SIGNS[h12FromAkD9Sign].name}).`,
+      ishtaBasisHi: akD9
+        ? `नवांश कुंडली (D9) में आत्मकारक ${PLANET_HI[akBody.id]} (${SIGN_HI[akD9SignIndex]}) से 12वें भाव (${SIGN_HI[h12FromAkD9Sign]}) के ग्रह/स्वामी ${PLANET_HI[ishtaDeterminant]} द्वारा निर्धारित इष्टदेव।`
+        : `नवांश (D9) अनुपलब्ध — लग्न कुंडली में आत्मकारक ${PLANET_HI[akBody.id]} (${SIGN_HI[akD9SignIndex]}) से 12वें भाव (${SIGN_HI[h12FromAkD9Sign]}) का आंशिक संकेत।`,
       ishtaMantra: ishtaInfo.mantra,
       mainPlanetEn: `${mainPlanetBody.id} (Lagna Lord, H${mainPlanetBody.rasiHouseNumber} in ${mainPlanetBody.signName}) & ${akBody.id} (Atmakaraka Soul Ruler)`,
       mainPlanetHi: `${PLANET_HI[mainPlanetBody.id]} (लग्नेश — ${mainPlanetBody.rasiHouseNumber}वें भाव ${SIGN_HI[mainPlanetBody.signIndex]}) एवं आत्मकारक ${PLANET_HI[akBody.id]}`,
-      supportingKingsEn: `Moon Rashi Lord: ${SIGNS[moon.signIndex].lord} | Strongest Shadbala Planet: ${topShad.planet} (${topShad.ratio.toFixed(2)}x)`,
-      supportingKingsHi: `राशि स्वामी: ${PLANET_HI[SIGNS[moon.signIndex].lord]} | षड्बल में सर्वाधिक बली: ${PLANET_HI[topShad.planet]} (${topShad.ratio.toFixed(2)}x)`,
+      supportingKingsEn: topShad
+        ? `Moon Rashi Lord: ${SIGNS[moon.signIndex].lord} | Strongest Shadbala Planet: ${topShad.planet} (${topShad.ratio.toFixed(2)}x)`
+        : `Moon Rashi Lord: ${SIGNS[moon.signIndex].lord} | Shadbala data unavailable`,
+      supportingKingsHi: topShad
+        ? `राशि स्वामी: ${PLANET_HI[SIGNS[moon.signIndex].lord]} | षड्बल में सर्वाधिक बली: ${PLANET_HI[topShad.planet]} (${topShad.ratio.toFixed(2)}x)`
+        : `राशि स्वामी: ${PLANET_HI[SIGNS[moon.signIndex].lord]} | षड्बल डेटा अनुपलब्ध`,
     },
     qaLedger,
   };

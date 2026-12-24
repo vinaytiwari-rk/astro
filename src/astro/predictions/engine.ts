@@ -10,7 +10,7 @@ import type {
   NineGrahaId,
   SevenPlanetId,
 } from '../types';
-import { getLocalTodayIso } from '../time';
+import { formatEpochMsToLocalIso, getLocalTodayIso } from '../time';
 import { computeVarshaphala } from '../varshaphala';
 import {
   buildHouseLordReading,
@@ -44,6 +44,19 @@ import { computeKpFourStepReport } from './kpFourStepEngine';
 import { computeLalKitabSystemReport } from './lalKitabSystem';
 import { computeBhavarthaRatnakaraReport } from './bhavarthaRatnakara';
 import { computeDashaBhuktiMutualAxis } from './dashaAnalysis';
+import { areAllRulesSourceVerified } from './predictionRuleRegistry';
+import {
+  defaultAdvancedTechniquesReport,
+  defaultBhavatBhavamReport,
+  defaultBhavarthaRatnakaraReport,
+  defaultBhriguNandiNadiReport,
+  defaultDrishtiReport,
+  defaultKpFourStepReport,
+  defaultLalKitabSystemReport,
+  defaultLifeEventsLedger,
+  defaultPastFutureLifeReport,
+  defaultYutiReport,
+} from './skippedTabDefaults';
 import type {
   DashaPrediction,
   DivisionalPredictionItem,
@@ -136,12 +149,12 @@ function getHouseLordPlanet(chart: ChartData, houseNum: number): BodyPosition {
 
 function getVargaDignity(chart: ChartData, varga: DivisionalChartId, planetId: string): string {
   return (
-    chart.divisionalCharts[varga].placements.find((x) => x.id === planetId)?.dignity ?? '-'
+    chart.divisionalCharts?.[varga]?.placements?.find((x) => x.id === planetId)?.dignity ?? 'Unavailable'
   );
 }
 
 function getShadbalaRatio(chart: ChartData, planetId: string): number {
-  return chart.shadbala.find((s) => s.planet === planetId)?.ratio ?? 1;
+  return chart.shadbala?.find((s) => s.planet === planetId)?.ratio ?? 1;
 }
 
 function buildLifeDomains(chart: ChartData): LifeDomainPrediction[] {
@@ -224,6 +237,35 @@ function buildLifeDomains(chart: ChartData): LifeDomainPrediction[] {
         `Moon: ${moon.signName} (${moon.nakshatraName})`,
       ],
       sources: ['Brihat Parashara Hora Shastra (Lagna and Bhava Phala)', 'Phaladeepika (Lagna Phala)', 'Saravali'],
+      provenance: {
+        predictionId: 'domain_personality',
+        system: 'Parashari (D1 + D9 Vargottama + Shadbala + SAV)',
+        chartEvidence: [`${chart.ascendant.signName} Lagna ${chart.ascendant.shortDms}`, `Lagna Lord ${l1.id} in H${l1.rasiHouseNumber} (${l1.dignity})`, `SAV H1: ${savAtHouse(1)}`],
+        planetaryFactors: [l1.id, 'Sun', 'Moon'],
+        ruleIds: ['DOMAIN_H1_LAGNA_STRENGTH'],
+        executedRules: [
+          {
+            ruleId: 'DOMAIN_H1_LAGNA_STRENGTH',
+            kind: 'executed',
+            outcome: chart.shadbala?.length ? 'passed' : 'unavailable',
+            evidence: `Lagna ${chart.ascendant.signName}, L1 ${l1.id} (${l1.dignity}), SAV H1=${savAtHouse(1)}`,
+          },
+        ],
+        classicalSource: 'BPHS Ch. 27 (Shadbala); Ashtakavarga Adhyaya (composite weighting unverified)',
+        sourceVerified: false,
+        dashaActivation: null,
+        transitActivation: null,
+        supportingIndications: [
+          ...(getShadbalaRatio(chart, l1.id) >= 1.0 ? [`Lagna lord Shadbala ${getShadbalaRatio(chart, l1.id).toFixed(2)}× >= 1.0×`] : []),
+          ...(chart.ascendant.isVargottama ? ['Vargottama Lagna (D1 = D9)'] : []),
+        ],
+        contradictoryIndications: [
+          ...(getShadbalaRatio(chart, l1.id) < 1.0 ? [`Lagna lord Shadbala ${getShadbalaRatio(chart, l1.id).toFixed(2)}× < 1.0×`] : []),
+          ...(['Debilitated', 'Enemy', 'Great Enemy'].includes(l1.dignity) ? [`Lagna lord ${l1.id} in ${l1.dignity} dignity`] : []),
+        ],
+        timing: 'Lifelong constitutional baseline; shifts during Lagna lord Dasha',
+        limitations: 'General constitutional synthesis; verify birth-time sensitivity near sign/nakshatra cusps.',
+      },
     },
     {
       id: 'wealth',
@@ -245,6 +287,35 @@ function buildLifeDomains(chart: ChartData): LifeDomainPrediction[] {
         `SAV H2/H11: ${savAtHouse(2)} / ${savAtHouse(11)}`,
       ],
       sources: ['Phaladeepika', 'BPHS Ch. 13 & 22'],
+      provenance: {
+        predictionId: 'domain_wealth',
+        system: 'Parashari (D1 H2/H11 + D2 Hora + SAV)',
+        chartEvidence: [`H2 Lord ${l2.id} in H${l2.rasiHouseNumber}`, `H11 Lord ${l11.id} in H${l11.rasiHouseNumber}`, `SAV H2/H11: ${savAtHouse(2)}/${savAtHouse(11)}`, `D2 Jupiter: ${d2Jupiter}`],
+        planetaryFactors: [l2.id, l11.id, 'Jupiter'],
+        ruleIds: ['DOMAIN_H2_H11_DHANA'],
+        executedRules: [
+          {
+            ruleId: 'DOMAIN_H2_H11_DHANA',
+            kind: 'executed',
+            outcome: d2Jupiter !== 'Unavailable' ? 'passed' : 'unavailable',
+            evidence: `L2 ${l2.id} H${l2.rasiHouseNumber}, L11 ${l11.id} H${l11.rasiHouseNumber}, D2 Jup=${d2Jupiter}`,
+          },
+        ],
+        classicalSource: 'Traditional Parashari Dhana Bhava synthesis (specific verse unverified)',
+        sourceVerified: false,
+        dashaActivation: null,
+        transitActivation: null,
+        supportingIndications: [
+          ...(savAtHouse(2) >= 28 ? [`H2 SAV ${savAtHouse(2)} >= 28`] : []),
+          ...(savAtHouse(11) >= 28 ? [`H11 SAV ${savAtHouse(11)} >= 28`] : []),
+        ],
+        contradictoryIndications: [
+          ...(['Debilitated', 'Enemy'].includes(l2.dignity) ? [`2nd lord ${l2.id} in ${l2.dignity} dignity`] : []),
+          ...([6, 8, 12].includes(l2.rasiHouseNumber) ? [`2nd lord placed in Dusthana H${l2.rasiHouseNumber}`] : []),
+        ],
+        timing: 'Peaks during Dashas/Antardashas of H2, H5, H9, and H11 lords',
+        limitations: 'Natal wealth potential requires active Dasha/Gochar trigger to manifest.',
+      },
     },
     {
       id: 'career',
@@ -252,7 +323,9 @@ function buildLifeDomains(chart: ChartData): LifeDomainPrediction[] {
       sanskritFocus: 'Karma Bhava (H10) & Dasamsa (D10)',
       rating: cScore,
       verdict: getVerdict(cScore),
-      summary: `10th lord ${l10.id} in House ${l10.rasiHouseNumber} (${l10.signName}) paired with ${strongestShadbala.planet} as your strongest Shadbala planet (${strongestShadbala.ratio.toFixed(2)}×).`,
+      summary: strongestShadbala
+        ? `10th lord ${l10.id} in House ${l10.rasiHouseNumber} (${l10.signName}) paired with ${strongestShadbala.planet} as your strongest Shadbala planet (${strongestShadbala.ratio.toFixed(2)}×).`
+        : `10th lord ${l10.id} in House ${l10.rasiHouseNumber} (${l10.signName}); Shadbala strength unavailable.`,
       details: [
         `10th lord ${l10.id} holds ${l10.dignity} dignity in Rasi (D1) and ${d10L10} dignity in Dasamsa (D10).`,
         `10th house carries ${savAtHouse(10)} SAV bindus (${savAtHouse(10) >= 28 ? 'above-average public backing and professional stability' : 'rewards specialized skill over sheer crowd-pleasing'}).`,
@@ -263,9 +336,38 @@ function buildLifeDomains(chart: ChartData): LifeDomainPrediction[] {
       keyFactors: [
         `10th Lord: ${l10.id} (${l10.dignity})`,
         `D10 Status: ${d10L10}`,
-        `Top Shadbala: ${strongestShadbala.planet}`,
+        `Top Shadbala: ${strongestShadbala?.planet ?? 'Unavailable'}`,
       ],
       sources: ['BPHS', 'Saravali', 'Uttara Kalamrita'],
+      provenance: {
+        predictionId: 'domain_career',
+        system: 'Parashari (D1 H10 + D10 Dasamsa + Shadbala + SAV)',
+        chartEvidence: [`H10 Lord ${l10.id} in H${l10.rasiHouseNumber} (${l10.dignity})`, `D10 Status: ${d10L10}`, `SAV H10: ${savAtHouse(10)}`, `Top Shadbala: ${strongestShadbala?.planet ?? 'Unavailable'}`],
+        planetaryFactors: [l10.id, ...(strongestShadbala ? [strongestShadbala.planet] : []), 'Sun', 'Saturn'],
+        ruleIds: ['DOMAIN_H10_KARMA_D10'],
+        executedRules: [
+          {
+            ruleId: 'DOMAIN_H10_KARMA_D10',
+            kind: 'executed',
+            outcome: d10L10 !== 'Unavailable' && chart.shadbala?.length ? 'passed' : 'unavailable',
+            evidence: `L10 ${l10.id} (${l10.dignity}), D10=${d10L10}, SAV H10=${savAtHouse(10)}`,
+          },
+        ],
+        classicalSource: 'BPHS Shodashavarga (D10); Ashtakavarga (composite weighting unverified)',
+        sourceVerified: false,
+        dashaActivation: null,
+        transitActivation: null,
+        supportingIndications: [
+          ...(savAtHouse(10) >= 28 ? [`H10 SAV ${savAtHouse(10)} >= 28`] : []),
+          ...(['Exalted', 'Moolatrikona', 'Own Sign'].includes(d10L10) ? [`D10 confirms ${l10.id} (${d10L10})`] : []),
+        ],
+        contradictoryIndications: [
+          ...(['Debilitated', 'Enemy', 'Great Enemy'].includes(d10L10) ? [`D10 shows friction for ${l10.id} (${d10L10}) despite D1 standing`] : []),
+          ...([6, 8, 12].includes(l10.rasiHouseNumber) ? [`10th lord in Dusthana H${l10.rasiHouseNumber}`] : []),
+        ],
+        timing: 'Career inflection points align with H10 lord & D10 strong-planet Dashas',
+        limitations: 'Static chart strength does not specify exact job changes without Dasha/Transit timing.',
+      },
     },
     {
       id: 'marriage',
@@ -289,6 +391,35 @@ function buildLifeDomains(chart: ChartData): LifeDomainPrediction[] {
         `SAV H7: ${savAtHouse(7)} bindus`,
       ],
       sources: ['Brihat Jataka', 'Phaladeepika', 'Jaimini Sutras'],
+      provenance: {
+        predictionId: 'domain_marriage',
+        system: 'Parashari + Jaimini (D1 H7 + D9 Navamsa + UL/DK)',
+        chartEvidence: [`H7 Lord ${l7.id} in H${l7.rasiHouseNumber}`, `D9 H7 Lord: ${getVargaDignity(chart, 'D9', l7.id)}`, `Venus: ${venus.dignity}`, `SAV H7: ${savAtHouse(7)}`],
+        planetaryFactors: [l7.id, 'Venus', ...(darakaraka ? [darakaraka.id] : [])],
+        ruleIds: ['DOMAIN_H7_KALATRA_D9'],
+        executedRules: [
+          {
+            ruleId: 'DOMAIN_H7_KALATRA_D9',
+            kind: 'executed',
+            outcome: getVargaDignity(chart, 'D9', l7.id) !== 'Unavailable' ? 'passed' : 'unavailable',
+            evidence: `L7 ${l7.id} H${l7.rasiHouseNumber}, D9=${getVargaDignity(chart, 'D9', l7.id)}, Venus=${venus.dignity}`,
+          },
+        ],
+        classicalSource: 'Traditional Parashari D9 + Jaimini UL/DK synthesis (specific verse unverified)',
+        sourceVerified: false,
+        dashaActivation: null,
+        transitActivation: null,
+        supportingIndications: [
+          ...(savAtHouse(7) >= 28 ? [`H7 SAV ${savAtHouse(7)} >= 28`] : []),
+          ...(['Exalted', 'Own Sign', 'Moolatrikona'].includes(venus.dignity) ? [`Venus strong (${venus.dignity})`] : []),
+        ],
+        contradictoryIndications: [
+          ...(['Debilitated', 'Enemy', 'Great Enemy'].includes(getVargaDignity(chart, 'D9', l7.id)) ? [`D9 weakens 7th lord ${l7.id} (${getVargaDignity(chart, 'D9', l7.id)})`] : []),
+          ...(venus.isCombust ? ['Relationship Karaka Venus is combust'] : []),
+        ],
+        timing: 'Relationship milestones activate in H7 lord, Venus, or Darakaraka Dashas',
+        limitations: 'Single-chart analysis excludes partner synastry (use Matchmaking for compatibility).',
+      },
     },
     {
       id: 'education',
@@ -308,6 +439,34 @@ function buildLifeDomains(chart: ChartData): LifeDomainPrediction[] {
         `D7 Jupiter: ${d7Jup}`,
       ],
       sources: ['BPHS', 'Saravali'],
+      provenance: {
+        predictionId: 'domain_education',
+        system: 'Parashari (D1 H4/H5 + D24 + D7)',
+        chartEvidence: [`H4 Lord ${l4.id} in H${l4.rasiHouseNumber}`, `H5 Lord ${l5.id} in H${l5.rasiHouseNumber}`, `D24 Mercury: ${d24Merc}`, `D7 Jupiter: ${d7Jup}`],
+        planetaryFactors: [l4.id, l5.id, 'Mercury', 'Jupiter'],
+        ruleIds: ['DOMAIN_H4_H5_VIDYA_D24_D7'],
+        executedRules: [
+          {
+            ruleId: 'DOMAIN_H4_H5_VIDYA_D24_D7',
+            kind: 'executed',
+            outcome: d24Merc !== 'Unavailable' && d7Jup !== 'Unavailable' ? 'passed' : 'unavailable',
+            evidence: `D24 Merc=${d24Merc}, D7 Jup=${d7Jup}, SAV H4/H5=${savAtHouse(4)}/${savAtHouse(5)}`,
+          },
+        ],
+        classicalSource: 'BPHS Shodashavarga (D7, D24); specific composite thresholds unverified',
+        sourceVerified: false,
+        dashaActivation: null,
+        transitActivation: null,
+        supportingIndications: [
+          ...(['Exalted', 'Own Sign', 'Moolatrikona'].includes(d24Merc) ? [`D24 Mercury strong (${d24Merc})`] : []),
+        ],
+        contradictoryIndications: [
+          ...(mercury.isCombust ? ['Mercury is combust in D1'] : []),
+          ...(['Debilitated', 'Enemy'].includes(d7Jup) ? [`D7 Jupiter (${d7Jup}) requires patience in progeny/creative matters`] : []),
+        ],
+        timing: 'Academic/creative breakthroughs align with H4/H5/Mercury/Jupiter Dashas',
+        limitations: 'Traditional interpretive synthesis; not an aptitude test.',
+      },
     },
     {
       id: 'health',
@@ -327,6 +486,34 @@ function buildLifeDomains(chart: ChartData): LifeDomainPrediction[] {
         `SAV H6/H8: ${savAtHouse(6)} / ${savAtHouse(8)}`,
       ],
       sources: ['Phaladeepika', 'Brihat Jataka'],
+      provenance: {
+        predictionId: 'domain_health',
+        system: 'Parashari (D1 H1/H6/H8 + Sun/Moon)',
+        chartEvidence: [`Sun: ${sun.dignity}`, `Moon: ${moon.dignity}`, `H6 Lord ${l6.id} in H${l6.rasiHouseNumber}`, `SAV H6/H8: ${savAtHouse(6)}/${savAtHouse(8)}`],
+        planetaryFactors: [l1.id, l6.id, l8.id, 'Sun', 'Moon'],
+        ruleIds: ['DOMAIN_H1_H6_H8_HEALTH'],
+        executedRules: [
+          {
+            ruleId: 'DOMAIN_H1_H6_H8_HEALTH',
+            kind: 'executed',
+            outcome: chart.shadbala?.length ? 'passed' : 'unavailable',
+            evidence: `Sun=${sun.dignity}, Moon=${moon.dignity}, L6=${l6.id} H${l6.rasiHouseNumber}`,
+          },
+        ],
+        classicalSource: 'Traditional Jyotisha constitution synthesis (non-medical; specific verse unverified)',
+        sourceVerified: false,
+        dashaActivation: null,
+        transitActivation: null,
+        supportingIndications: [
+          ...(getShadbalaRatio(chart, 'Sun') >= 1.0 ? ['Sun Shadbala >= 1.0× supports physical vitality'] : []),
+        ],
+        contradictoryIndications: [
+          ...(getShadbalaRatio(chart, 'Moon') < 1.0 ? [`Moon Shadbala ${getShadbalaRatio(chart, 'Moon').toFixed(2)}× < 1.0×`] : []),
+          ...(['Debilitated', 'Enemy'].includes(sun.dignity) ? [`Sun dignity (${sun.dignity}) advises steady rest`] : []),
+        ],
+        timing: 'Sensitive during Dusthana lord (H6/H8) Dashas & adverse Saturn/Rahu Gochar',
+        limitations: 'Traditional Jyotisha constitution reading — never a medical diagnosis.',
+      },
     },
     {
       id: 'fortune',
@@ -347,6 +534,33 @@ function buildLifeDomains(chart: ChartData): LifeDomainPrediction[] {
         `SAV H9: ${savAtHouse(9)} bindus`,
       ],
       sources: ['BPHS', 'Jataka Parijata'],
+      provenance: {
+        predictionId: 'domain_fortune',
+        system: 'Parashari (D1 H9 + Jupiter + D9)',
+        chartEvidence: [`H9 Lord ${l9.id} in H${l9.rasiHouseNumber} (${l9.dignity})`, `SAV H9: ${savAtHouse(9)}`, `Jupiter in H${jupiter.rasiHouseNumber}`],
+        planetaryFactors: [l9.id, 'Jupiter', 'Sun'],
+        ruleIds: ['DOMAIN_H9_BHAGYA'],
+        executedRules: [
+          {
+            ruleId: 'DOMAIN_H9_BHAGYA',
+            kind: 'executed',
+            outcome: 'passed',
+            evidence: `L9 ${l9.id} H${l9.rasiHouseNumber} (${l9.dignity}), SAV H9=${savAtHouse(9)}`,
+          },
+        ],
+        classicalSource: 'Traditional Parashari Bhagya Bhava synthesis (specific verse unverified)',
+        sourceVerified: false,
+        dashaActivation: null,
+        transitActivation: null,
+        supportingIndications: [
+          ...(savAtHouse(9) >= 28 ? [`H9 SAV ${savAtHouse(9)} >= 28`] : []),
+        ],
+        contradictoryIndications: [
+          ...([6, 8, 12].includes(l9.rasiHouseNumber) ? [`9th lord ${l9.id} placed in Dusthana H${l9.rasiHouseNumber}`] : []),
+        ],
+        timing: 'Peaks in 9th lord and Jupiter Dashas',
+        limitations: 'Requires ethical effort and supportive Dasha timing.',
+      },
     },
     {
       id: 'spirituality',
@@ -365,12 +579,94 @@ function buildLifeDomains(chart: ChartData): LifeDomainPrediction[] {
         `D20 Jupiter: ${d20Jup}`,
       ],
       sources: ['BPHS', 'Jaimini Sutras', 'Phaladeepika'],
+      provenance: {
+        predictionId: 'domain_spirituality',
+        system: 'Parashari (D1 H12/Ketu + D20 Vimsamsa)',
+        chartEvidence: [`H12 Lord ${l12.id} in H${l12.rasiHouseNumber}`, `Ketu in H${byId.get('Ketu')!.rasiHouseNumber}`, `D20 Jupiter: ${d20Jup}`],
+        planetaryFactors: [l12.id, 'Ketu', 'Jupiter'],
+        ruleIds: ['DOMAIN_H12_MOKSHA_D20'],
+        executedRules: [
+          {
+            ruleId: 'DOMAIN_H12_MOKSHA_D20',
+            kind: 'executed',
+            outcome: d20Jup !== 'Unavailable' ? 'passed' : 'unavailable',
+            evidence: `L12 ${l12.id} H${l12.rasiHouseNumber}, D20 Jup=${d20Jup}`,
+          },
+        ],
+        classicalSource: 'BPHS Shodashavarga (D20); interpretive narrative unverified',
+        sourceVerified: false,
+        dashaActivation: null,
+        transitActivation: null,
+        supportingIndications: [
+          ...(['Exalted', 'Own Sign', 'Moolatrikona'].includes(d20Jup) ? [`D20 Jupiter strong (${d20Jup})`] : []),
+        ],
+        contradictoryIndications: [
+          ...(byId.get('Rahu')!.rasiHouseNumber === 12 ? ['Rahu in 12th amplifies worldly/foreign restlessness alongside spiritual search'] : []),
+        ],
+        timing: 'Deepens during Ketu, Jupiter, or 12th-lord Dashas',
+        limitations: 'Spiritual inclination is interpretive and depends on personal practice.',
+      },
     },
   ];
 }
 
-function buildDashaPrediction(chart: ChartData, targetDate: string): DashaPrediction {
-  const targetMs = Date.parse(`${targetDate}T12:00:00Z`) || Date.now();
+function buildDashaPrediction(
+  chart: ChartData,
+  targetDate: string,
+  targetAtMsOverride?: number
+): DashaPrediction {
+  const parsedDateMs = Date.parse(`${targetDate}T12:00:00.000Z`);
+  const offsetMs = (chart.offsetMinutesUsed ?? 0) * 60_000;
+  const targetMs =
+    typeof targetAtMsOverride === 'number' && Number.isFinite(targetAtMsOverride)
+      ? targetAtMsOverride
+      : Number.isFinite(parsedDateMs)
+        ? parsedDateMs - offsetMs
+        : Date.now();
+
+  if (!chart.vimshottari || chart.vimshottari.length === 0) {
+    return {
+      targetDate,
+      mahadashaLord: 'Unavailable',
+      antardashaLord: 'Unavailable',
+      pratyantardashaLord: 'Unavailable',
+      mdHousesRuled: [],
+      adHousesRuled: [],
+      mdPlacedHouse: 0,
+      adPlacedHouse: 0,
+      mutualRelation: 'Unavailable',
+      favorability: 'Mixed / Transformative',
+      summary: 'Vimshottari Dasha timeline is unavailable for this chart.',
+      mahadashaReading: 'Unavailable: birth Nakshatra or Dasha timeline missing.',
+      antardashaReading: 'Unavailable.',
+      guidance: 'Provide valid birth date, time, and Moon longitude to compute Vimshottari periods.',
+      sources: ['Brihat Parashara Hora Shastra, Ch. 46 (Vimshottari Dasha)'],
+      provenance: {
+        predictionId: 'dasha_unavailable',
+        system: 'Vimshottari Dasha (Natal Period Engine — Independent of Gochar)',
+        chartEvidence: ['Vimshottari timeline empty or missing'],
+        planetaryFactors: [],
+        ruleIds: ['DASHA_VIMSHOTTARI_PATH'],
+        executedRules: [
+          {
+            ruleId: 'DASHA_VIMSHOTTARI_PATH',
+            kind: 'executed',
+            outcome: 'unavailable',
+            evidence: 'chart.vimshottari is empty',
+          },
+        ],
+        classicalSource: 'Brihat Parashara Hora Shastra, Ch. 46 (Vimshottari Dasha)',
+        sourceVerified: areAllRulesSourceVerified(['DASHA_VIMSHOTTARI_PATH']),
+        dashaActivation: null,
+        transitActivation: null,
+        supportingIndications: [],
+        contradictoryIndications: ['Vimshottari Dasha timeline unavailable'],
+        timing: 'Unavailable',
+        limitations: 'Cannot determine Dasha periods without a computed Vimshottari timeline.',
+      },
+    };
+  }
+
   const path = findActiveDashaPath(chart.vimshottari, targetMs);
   const md = path[0] ?? chart.vimshottari[0];
   const ad = path[1] ?? md.children?.[0] ?? md;
@@ -415,6 +711,10 @@ function buildDashaPrediction(chart: ChartData, targetDate: string): DashaPredic
   const mdTheme = PLANET_IN_HOUSE_KB[mdId][mdBody.rasiHouseNumber - 1];
   const adTheme = PLANET_IN_HOUSE_KB[adId][adBody.rasiHouseNumber - 1];
 
+  const mdTiming = `${formatEpochMsToLocalIso(md.startMs, chart.offsetMinutesUsed)} – ${formatEpochMsToLocalIso(md.endMs, chart.offsetMinutesUsed)}`;
+  const adTiming = `${formatEpochMsToLocalIso(ad.startMs, chart.offsetMinutesUsed)} – ${formatEpochMsToLocalIso(ad.endMs, chart.offsetMinutesUsed)}`;
+  const pdTiming = `${formatEpochMsToLocalIso(pd.startMs, chart.offsetMinutesUsed)} – ${formatEpochMsToLocalIso(pd.endMs, chart.offsetMinutesUsed)}`;
+
   return {
     targetDate,
     mahadashaLord: mdId,
@@ -435,6 +735,45 @@ function buildDashaPrediction(chart: ChartData, targetDate: string): DashaPredic
         ? `Because ${mdId} and ${adId} lie in a ${rel.label} angle, pace major commitments carefully, double-check communications, and lean on patient consistency.`
         : `Their ${rel.label} geometry supports constructive coordination between Houses ${mdBody.rasiHouseNumber} and ${adBody.rasiHouseNumber}; lean into decisive action during Pratyantardashas of friendly benefics.`,
     sources: ['BPHS Dasha Phala', 'Phaladeepika Ch. 19–22'],
+    provenance: {
+      predictionId: `dasha_${mdId}_${adId}_${pd.lord}`,
+      system: 'Vimshottari Dasha (Natal Period Engine — Independent of Gochar)',
+      chartEvidence: [
+        `MD ${mdId} in H${mdBody.rasiHouseNumber} (${mdBody.dignity}), ruling ${mdHouses.join(',') || 'Node'}`,
+        `AD ${adId} in H${adBody.rasiHouseNumber} (${adBody.dignity}), ruling ${adHouses.join(',') || 'Node'}`,
+        `MD–AD Mutual Angle: ${rel.label}`,
+      ],
+      planetaryFactors: [mdId, adId, pd.lord],
+      ruleIds: ['DASHA_VIMSHOTTARI_PATH', 'DASHA_MD_AD_MUTUAL_AXIS'],
+      executedRules: [
+        {
+          ruleId: 'DASHA_VIMSHOTTARI_PATH',
+          kind: 'executed',
+          outcome: 'passed',
+          evidence: `MD ${mdId} (${mdTiming}), AD ${adId} (${adTiming}), PD ${pd.lord} (${pdTiming})`,
+        },
+        {
+          ruleId: 'DASHA_MD_AD_MUTUAL_AXIS',
+          kind: 'executed',
+          outcome: 'passed',
+          evidence: `${mdId} H${mdBody.rasiHouseNumber} vs ${adId} H${adBody.rasiHouseNumber} => ${mutualAxis.axisType} (${rel.label})`,
+        },
+      ],
+      classicalSource: 'BPHS Ch. 46 (Vimshottari); Phaladeepika Ch. 19–22 (mutual disposition)',
+      sourceVerified: areAllRulesSourceVerified(['DASHA_VIMSHOTTARI_PATH', 'DASHA_MD_AD_MUTUAL_AXIS']),
+      dashaActivation: `MD ${mdId} (${mdTiming}) / AD ${adId} (${adTiming}) / PD ${pd.lord} (${pdTiming})`,
+      transitActivation: null,
+      supportingIndications: [
+        ...(rel.delta > 0 ? [`Favorable MD–AD geometry (${rel.label})`] : []),
+        ...(['Exalted', 'Moolatrikona', 'Own Sign'].includes(mdBody.dignity) ? [`Strong MD lord ${mdId} (${mdBody.dignity})`] : []),
+      ],
+      contradictoryIndications: [
+        ...(rel.delta < 0 ? [`Challenging MD–AD angle (${rel.label})`] : []),
+        ...(['Debilitated', 'Enemy', 'Great Enemy'].includes(adBody.dignity) ? [`AD lord ${adId} in ${adBody.dignity} dignity`] : []),
+      ],
+      timing: `AD ${adTiming} (PD ${pdTiming})`,
+      limitations: 'Natal Dasha timing only; actual daily/monthly triggers require independent Gochar transit confirmation.',
+    },
   };
 }
 
@@ -561,6 +900,38 @@ function buildTransitForecast(chart: ChartData, targetDate: string): TransitFore
     jupiterTransitNote,
     items,
     sources: ['Phaladeepika Ch. 26 (Gochara Phala)', 'Brihat Samhita'],
+    provenance: {
+      predictionId: `transit_${targetDate}`,
+      system: 'Gochara & Ashtakavarga Transit Engine (Independent of Dasha)',
+      chartEvidence: items.slice(0, 5).map((it) => `${it.planet} in ${it.transitSign} (H${it.houseFromMoon} from Moon, ${it.savBindus} SAV)`),
+      planetaryFactors: items.map((it) => it.planet),
+      ruleIds: ['GOCHAR_CHANDRA_VEDHA', 'GOCHAR_SADE_SATI'],
+      executedRules: [
+        {
+          ruleId: 'GOCHAR_CHANDRA_VEDHA',
+          kind: 'executed',
+          outcome: 'passed',
+          evidence: `${items.filter((i) => i.verdict === 'Auspicious').length} auspicious, ${items.filter((i) => i.hasVedha).length} Vedha-obstructed from ${natalMoon.signName}`,
+        },
+        {
+          ruleId: 'GOCHAR_SADE_SATI',
+          kind: 'executed',
+          outcome: 'passed',
+          evidence: `Saturn H${saturnTransit.houseFromMoon} from Moon (${sadeSatiStatus.phase})`,
+        },
+      ],
+      classicalSource: 'Phaladeepika Ch. 26 (Gochara Phala); Traditional Sade Sati',
+      sourceVerified: areAllRulesSourceVerified(['GOCHAR_CHANDRA_VEDHA', 'GOCHAR_SADE_SATI']),
+      dashaActivation: null,
+      transitActivation: `${targetDate} Gochar from Janma Rasi ${natalMoon.signName} (Sade Sati: ${sadeSatiStatus.phase})`,
+      supportingIndications: items.filter((i) => i.verdict === 'Auspicious').map((i) => `${i.planet} auspicious in H${i.houseFromMoon} (${i.savBindus} SAV)`),
+      contradictoryIndications: [
+        ...items.filter((i) => i.hasVedha).map((i) => `${i.planet} in H${i.houseFromMoon} obstructed by Vedha from ${i.vedhaPlanet}`),
+        ...(sadeSatiStatus.active ? [`Sade Sati / Shani transit active: ${sadeSatiStatus.phase}`] : []),
+      ],
+      timing: `Snapshot for ${targetDate} (12:00 local)`,
+      limitations: 'Transits modulate natal promise and require cross-checking against active Dasha periods.',
+    },
   };
 }
 
@@ -584,7 +955,7 @@ function buildRemedies(chart: ChartData, dasha: DashaPrediction): RemedyItem[] {
   }
 
   const mdLord = dasha.mahadashaLord as NineGrahaId;
-  if (!seen.has(mdLord)) {
+  if (mdLord in REMEDY_KB && !seen.has(mdLord)) {
     targets.push({
       planet: mdLord,
       reason: `Currently active Mahadasha ruler (${dasha.mahadashaLord} MD / ${dasha.antardashaLord} AD).`,
@@ -592,8 +963,8 @@ function buildRemedies(chart: ChartData, dasha: DashaPrediction): RemedyItem[] {
     seen.add(mdLord);
   }
 
-  const moon = chart.planets.find((p) => p.id === 'Moon')!;
-  if (!seen.has('Moon') && (moon.dignity === 'Debilitated' || moon.dignity === 'Enemy')) {
+  const moon = chart.planets.find((p) => p.id === 'Moon');
+  if (moon && !seen.has('Moon') && (moon.dignity === 'Debilitated' || moon.dignity === 'Enemy')) {
     targets.push({
       planet: 'Moon',
       reason: `Moon in ${moon.signName} (${moon.dignity}) benefits from calming lunar alignment.`,
@@ -608,16 +979,17 @@ function buildRemedies(chart: ChartData, dasha: DashaPrediction): RemedyItem[] {
     });
   }
 
-  return targets.slice(0, 3).map(({ planet, reason }) => {
+  return targets.slice(0, 3).flatMap(({ planet, reason }) => {
     const kb = REMEDY_KB[planet];
-    return {
+    if (!kb) return [];
+    return [{
       planet,
       reason,
       mantra: kb.mantra,
       dana: kb.dana,
       lifestyle: kb.lifestyle,
       gemNote: kb.gemWarning,
-    };
+    }];
   });
 }
 
@@ -638,8 +1010,11 @@ function buildDivisionalPredictions(chart: ChartData): DivisionalPredictionItem[
     { id: 'D60', domain: 'Past-Life Karma & Subtle Root', focusHouse: 1, karaka: 'Jupiter' },
   ];
 
-  return specs.map((spec) => {
-    const dc = chart.divisionalCharts[spec.id];
+  return specs.flatMap((spec) => {
+    const dc = chart.divisionalCharts?.[spec.id];
+    if (!dc || !dc.placements?.length) {
+      return [];
+    }
     const vLagnaSign = SIGNS[dc.lagnaSignIndex].name;
     const keyHouseSignIdx = (dc.lagnaSignIndex + spec.focusHouse - 1) % 12;
     const keyLordId = SIGNS[keyHouseSignIdx].lord;
@@ -676,6 +1051,29 @@ function buildDivisionalPredictions(chart: ChartData): DivisionalPredictionItem[
             ? focusOccupants.join(', ')
             : `Karaka ${spec.karaka} in H${karakaPl.houseFromVargaLagna}`,
       prediction,
+      provenance: {
+        predictionId: `varga_${spec.id}`,
+        system: `Parashari Divisional (${spec.id} ${dc.name})`,
+        chartEvidence: [`${spec.id} Lagna: ${vLagnaSign}`, `H${spec.focusHouse} Lord ${keyLordId} in H${keyLordPl.houseFromVargaLagna} (${keyLordPl.dignity})`, `Karaka ${spec.karaka} in ${karakaPl.signName}`],
+        planetaryFactors: [keyLordId, spec.karaka],
+        ruleIds: ['VARGA_LORD_AND_KARAKA'],
+        executedRules: [
+          {
+            ruleId: 'VARGA_LORD_AND_KARAKA',
+            kind: 'executed',
+            outcome: 'passed',
+            evidence: `${spec.id} Lagna=${vLagnaSign}, H${spec.focusHouse} Lord=${keyLordId} (${keyLordPl.dignity})`,
+          },
+        ],
+        classicalSource: 'Brihat Parashara Hora Shastra (Shodashavarga Adhyaya)',
+        sourceVerified: areAllRulesSourceVerified(['VARGA_LORD_AND_KARAKA']),
+        dashaActivation: null,
+        transitActivation: null,
+        supportingIndications: keyLordGood ? [`Key lord ${keyLordId} well-placed in ${spec.id}`] : [],
+        contradictoryIndications: !keyLordGood ? [`Key lord ${keyLordId} (${keyLordPl.dignity}) in H${keyLordPl.houseFromVargaLagna} faces ${spec.id} friction`] : [],
+        timing: `Fruition peaks during ${keyLordId} or ${spec.karaka} Dashas`,
+        limitations: 'Higher divisional charts (especially D30/D60) are highly sensitive to exact birth time.',
+      },
     };
   });
 }
@@ -971,15 +1369,24 @@ function buildParamayusLockedReport(
 export function generatePredictionReport(
   chart: ChartData,
   targetDate?: string,
-  options?: { activeTab?: string },
+  options?: { activeTab?: string; targetAtMs?: number },
 ): PredictionReport {
-  const dateStr = targetDate || getLocalTodayIso(chart.input.timezone);
+  const hasExplicitTargetMs = typeof options?.targetAtMs === 'number' && Number.isFinite(options.targetAtMs);
+  const offsetMin = chart.offsetMinutesUsed ?? 0;
+  const dateStr =
+    targetDate && /^\d{4}-\d{2}-\d{2}$/.test(targetDate)
+      ? targetDate
+      : hasExplicitTargetMs
+        ? new Date(options!.targetAtMs! + offsetMin * 60_000).toISOString().slice(0, 10)
+        : getLocalTodayIso(chart.input.timezone);
   const tab = options?.activeTab;
   const needAll = !tab;
   const want = (...tabs: string[]) => needAll || tabs.includes(tab!);
-  // Interpret the selected calendar date at local noon in the chart's recorded
-  // timezone, then convert it to UTC for dasha interval comparisons.
-  const targetAtMs = Date.parse(`${dateStr}T12:00:00.000Z`) - chart.offsetMinutesUsed * 60_000;
+  // Use explicit targetAtMs when provided; otherwise interpret the selected calendar date
+  // at local noon in the chart's recorded timezone and convert to UTC.
+  const targetAtMs = hasExplicitTargetMs
+    ? options!.targetAtMs!
+    : Date.parse(`${dateStr}T12:00:00.000Z`) - offsetMin * 60_000;
   const targetYear = parseInt(dateStr.slice(0, 4), 10) || new Date().getFullYear();
   const paramayus = evaluateParamayusStatus(chart, dateStr);
   if (paramayus.exceeded) {
@@ -1019,6 +1426,41 @@ export function generatePredictionReport(
           classicalReading: kb.reading,
           dignityModifier: bhangaNotes.length > 0 ? `${baseMod} · ${bhangaNotes.join(' · ')}` : baseMod,
           sources: kb.sources,
+          provenance: {
+            predictionId: `planet_${g}_H${body.rasiHouseNumber}`,
+            system: 'Parashari Natal (D1 + D9 Gate)',
+            chartEvidence: [`${g} in H${body.rasiHouseNumber} (${body.signName}, ${body.dignity})`, ...(ruled.length ? [`Rules H${ruled.join(', H')}`] : [])],
+            planetaryFactors: [g],
+            ruleIds: ['GRAHA_BHAVA_TEMPLATE', 'CLASSICAL_BHANGA_D9_GATE'],
+            executedRules: [
+              {
+                ruleId: 'GRAHA_BHAVA_TEMPLATE',
+                kind: 'interpretive_template',
+                outcome: 'passed',
+                evidence: `${g} in H${body.rasiHouseNumber} (${body.signName})`,
+              },
+              {
+                ruleId: 'CLASSICAL_BHANGA_D9_GATE',
+                kind: 'executed',
+                outcome: chart.divisionalCharts?.D9 ? 'passed' : 'unavailable',
+                evidence: bhangaNotes.length ? bhangaNotes.join('; ') : `${g} dignity=${body.dignity}`,
+              },
+            ],
+            classicalSource: 'Traditional Graha-Bhava compilation (specific verse unverified)',
+            sourceVerified: areAllRulesSourceVerified(['GRAHA_BHAVA_TEMPLATE', 'CLASSICAL_BHANGA_D9_GATE']),
+            dashaActivation: null,
+            transitActivation: null,
+            supportingIndications: [
+              ...(['Exalted', 'Moolatrikona', 'Own Sign', 'Great Friend', 'Friend'].includes(body.dignity) ? [`${g} holds ${body.dignity} dignity`] : []),
+              ...bhangaNotes.filter((n) => n.includes('confirmed') || n.includes('Neechabhanga')),
+            ],
+            contradictoryIndications: [
+              ...(body.isCombust ? [`${g} is combust`] : []),
+              ...bhangaNotes.filter((n) => n.includes('weakened') || n.includes('Caution')),
+            ],
+            timing: `Prominent during ${g} Dasha/Antardasha`,
+            limitations: 'Must be weighed alongside Shadbala, aspects, and Dasha activation.',
+          },
         };
       })
     : [];
@@ -1048,9 +1490,28 @@ export function generatePredictionReport(
       })
     : [];
 
-  const dashaForecast = buildDashaPrediction(chart, dateStr);
-  const transitForecast = want('gocharWise', 'deep_life') ? buildTransitForecast(chart, dateStr) : ({ targetDate: dateStr, summary: '', items: [], vedhaSummary: '' } as unknown as TransitForecast);
-  const deepGochar = want('gocharWise') ? computeDeepGochar(chart, dateStr) : ({ targetDate: dateStr, items: [], savOverview: [], summaryEn: '', summaryHi: '' } as unknown as ReturnType<typeof computeDeepGochar>);
+  const dashaForecast = buildDashaPrediction(chart, dateStr, targetAtMs);
+  const natalMoonSignName = chart.planets.find((p) => p.id === 'Moon')?.signName ?? '';
+  const transitForecast: TransitForecast = want('gocharWise', 'deep_life')
+    ? buildTransitForecast(chart, dateStr)
+    : {
+        targetDate: dateStr,
+        janmaRasi: natalMoonSignName,
+        sadeSatiStatus: { active: false, phase: 'Not Evaluated (Tab Skipped)', description: '' },
+        jupiterTransitNote: '',
+        items: [],
+        sources: ['Phaladeepika Ch. 26 (Gochara Phala)', 'Brihat Samhita'],
+      };
+  const deepGochar: ReturnType<typeof computeDeepGochar> = want('gocharWise')
+    ? computeDeepGochar(chart, dateStr)
+    : {
+        targetDate: dateStr,
+        transitChart: chart,
+        items: [],
+        doubleTransitHouses: [],
+        overallSummary: '',
+        overallSummaryHi: '',
+      };
   const divisionalPredictions = want('divisional', 'deep_life') ? buildDivisionalPredictions(chart) : [];
   const lifeDomains = want('deep_life') ? buildLifeDomains(chart) : [];
   const kpReport = computeKpReport(chart);
@@ -1066,24 +1527,20 @@ export function generatePredictionReport(
   const degreePredictions = want('degreeWise') ? computeDegreePredictions(chart) : [];
   const yutiReport = want('yutiWise', 'yogaWise', 'active_yogas_yuti')
     ? computeChartYutiReport(chart)
-    : ({
-        groups: [],
-        maxConjunctionCount: 0,
-        soloPlanets: [],
-        summaryEn: '',
-        summaryHi: '',
-      } as ReturnType<typeof computeChartYutiReport>);
-  const lifeEventsLedger = want('eventsLedger') ? computeLifeEventsAndLedger(chart) : ({} as ReturnType<typeof computeLifeEventsAndLedger>);
-  const bhavatBhavamReport = want('bhavatBhavam') ? computeBhavatBhavamReport(chart) : ({} as ReturnType<typeof computeBhavatBhavamReport>);
-  const drishtiReport = want('drishtiWise') ? computeDrishtiPredictions(chart) : ({} as ReturnType<typeof computeDrishtiPredictions>);
-  const bhriguNandiNadi = want('bhriguNadi') ? computeBhriguNandiNadi(chart) : ({} as ReturnType<typeof computeBhriguNandiNadi>);
-  const pastFutureLife = want('pastFuture') ? computePastFutureLifeReading(chart) : ({} as ReturnType<typeof computePastFutureLifeReading>);
-  const advancedTechniques = want('advancedTechniques') ? computeAdvancedPredictiveTechniques(chart, dateStr) : ({} as ReturnType<typeof computeAdvancedPredictiveTechniques>);
-  const classicalYogas = want('yogaWise', 'active_yogas_yuti', 'parashara_interpretations') ? detectClassicalYogas(chart) : [];
+    : defaultYutiReport();
+  const lifeEventsLedger = want('eventsLedger') ? computeLifeEventsAndLedger(chart) : defaultLifeEventsLedger();
+  const bhavatBhavamReport = want('bhavatBhavam') ? computeBhavatBhavamReport(chart) : defaultBhavatBhavamReport();
+  const drishtiReport = want('drishtiWise') ? computeDrishtiPredictions(chart) : defaultDrishtiReport();
+  const bhriguNandiNadi = want('bhriguNadi') ? computeBhriguNandiNadi(chart) : defaultBhriguNandiNadiReport();
+  const pastFutureLife = want('pastFuture') ? computePastFutureLifeReading(chart) : defaultPastFutureLifeReport();
+  const advancedTechniques = want('advancedTechniques')
+    ? computeAdvancedPredictiveTechniques(chart, dateStr)
+    : defaultAdvancedTechniquesReport(dateStr);
+  const classicalYogas = want('yogaWise', 'active_yogas_yuti', 'parashara_interpretations') ? detectClassicalYogas(chart, targetAtMs) : [];
   const bhriguSaralPaddhati = want('bhriguNadi') ? computeBhriguSaralPaddhati(chart) : undefined;
-  const kpFourStepReport = want('branchesNumerology') ? computeKpFourStepReport(chart) : ({} as ReturnType<typeof computeKpFourStepReport>);
-  const lalKitabSystemReport = want('branchesNumerology') ? computeLalKitabSystemReport(chart) : ({} as ReturnType<typeof computeLalKitabSystemReport>);
-  const bhavarthaRatnakaraReport = want('branchesNumerology') ? computeBhavarthaRatnakaraReport(chart) : ({} as ReturnType<typeof computeBhavarthaRatnakaraReport>);
+  const kpFourStepReport = want('branchesNumerology') ? computeKpFourStepReport(chart) : defaultKpFourStepReport();
+  const lalKitabSystemReport = want('branchesNumerology') ? computeLalKitabSystemReport(chart) : defaultLalKitabSystemReport();
+  const bhavarthaRatnakaraReport = want('branchesNumerology') ? computeBhavarthaRatnakaraReport(chart) : defaultBhavarthaRatnakaraReport();
 
   return {
     paramayus,
