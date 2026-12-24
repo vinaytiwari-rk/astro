@@ -114,6 +114,9 @@ export function evaluateRuleCode(
   // Map planets to house and sign
   const planetHouse: Record<number, number> = {};
   const planetSign: Record<number, number> = {};
+  const planetD9Sign: Record<number, number> = {};
+  const planetDignity: Record<number, string> = {};
+  const planetVargottama: Record<number, boolean> = {};
   const houseOccupants: Record<number, number[]> = {
     1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: []
   };
@@ -128,6 +131,8 @@ export function evaluateRuleCode(
       const s = p.signIndex + 1;
       planetHouse[num] = h;
       planetSign[num] = s;
+      planetDignity[num] = p.dignity;
+      planetVargottama[num] = Boolean(p.isVargottama);
       if (houseOccupants[h]) houseOccupants[h].push(num);
 
       // Mercury benefic if not combust or afflicted
@@ -143,6 +148,14 @@ export function evaluateRuleCode(
           naturalBenefics.add(2);
         }
       }
+    }
+  }
+
+  const hasD9 = Boolean(chart.divisionalCharts?.D9?.placements?.length);
+  if (hasD9) {
+    for (const dp of chart.divisionalCharts.D9.placements) {
+      const num = PLANET_NAME_TO_NUM[dp.id.toLowerCase()];
+      if (num) planetD9Sign[num] = dp.signIndex + 1;
     }
   }
 
@@ -332,13 +345,56 @@ export function evaluateRuleCode(
         termMatch = planetHouse[p1] !== undefined && planetHouse[p1] === planetHouse[p2];
         termDesc = `${PLANET_ID_MAP[p1]} conjunct ${PLANET_ID_MAP[p2]}`;
       }
-      // 11. Sign: <p>R<r>
-      else if (/^(\d)R(\d+)$/.test(term)) {
-        const m = term.match(/^(\d)R(\d+)$/)!;
+      // 11. Sign: <p>R<r> or <p>IR<r>
+      else if (/^(\d)I?R(\d+)$/.test(term)) {
+        const m = term.match(/^(\d)I?R(\d+)$/)!;
         const pNum = parseInt(m[1], 10);
         const sNum = parseInt(m[2], 10);
         termMatch = planetSign[pNum] === sNum;
         termDesc = `${PLANET_ID_MAP[pNum]} in Sign ${sNum}`;
+      }
+      // 11b. Navamsha D9 Sign: N<p>IR<r> (fails closed if D9 unavailable)
+      else if (/^N(\d)IR(\d+)$/.test(term)) {
+        const m = term.match(/^N(\d)IR(\d+)$/)!;
+        const pNum = parseInt(m[1], 10);
+        const sNum = parseInt(m[2], 10);
+        if (!hasD9 || planetD9Sign[pNum] === undefined) {
+          isKnownToken = false;
+          unsupportedTokens.push(term);
+        } else {
+          termMatch = planetD9Sign[pNum] === sNum;
+          termDesc = `${PLANET_ID_MAP[pNum]} in D9 Sign ${sNum}`;
+        }
+      }
+      // 11c. Female chart marker: @W
+      else if (term === '@W') {
+        termMatch = chart.input?.gender === 'female';
+        termDesc = 'Female chart';
+      }
+      // 11d. Planet dignity/vargottama: <p>E, <p>O, <p>d, <p>v
+      else if (/^(\d)([EOdv])$/.test(term)) {
+        const m = term.match(/^(\d)([EOdv])$/)!;
+        const pNum = parseInt(m[1], 10);
+        const flag = m[2];
+        const dig = planetDignity[pNum];
+        if (flag === 'E') termMatch = dig === 'Exalted';
+        else if (flag === 'O') termMatch = dig === 'Own Sign' || dig === 'Moolatrikona';
+        else if (flag === 'd') termMatch = dig === 'Debilitated';
+        else termMatch = Boolean(planetVargottama[pNum]);
+        termDesc = `${PLANET_ID_MAP[pNum]} (${flag === 'E' ? 'Exalted' : flag === 'O' ? 'Own Sign' : flag === 'd' ? 'Debilitated' : 'Vargottama'})`;
+      }
+      // 11e. House lord dignity/vargottama: L<h>E, L<h>O, L<h>d, L<h>v
+      else if (/^L(\d+)([EOdv])$/.test(term)) {
+        const m = term.match(/^L(\d+)([EOdv])$/)!;
+        const h1 = parseInt(m[1], 10);
+        const flag = m[2];
+        const lordP = houseLord[h1];
+        const dig = planetDignity[lordP];
+        if (flag === 'E') termMatch = dig === 'Exalted';
+        else if (flag === 'O') termMatch = dig === 'Own Sign' || dig === 'Moolatrikona';
+        else if (flag === 'd') termMatch = dig === 'Debilitated';
+        else termMatch = Boolean(planetVargottama[lordP]);
+        termDesc = `H${h1} Lord (${PLANET_ID_MAP[lordP]}) ${flag === 'E' ? 'Exalted' : flag === 'O' ? 'Own Sign' : flag === 'd' ? 'Debilitated' : 'Vargottama'}`;
       }
       // 12. Aspect: <p>D<p2> (p2 aspects p)
       else if (/^(\d)D(\d)$/.test(term)) {

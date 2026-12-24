@@ -32,8 +32,13 @@ describe('PR #13 — Second & Final Independent Validation (Sections 1–8)', ()
     expect(yogas.length).toBeGreaterThan(0);
 
     for (const y of yogas) {
-      expect(y.bhangaStatus).toBeUndefined();
-      expect(['participant_gate_only', 'unverified']).toContain(y.bhangaVerificationStatus);
+      if (y.bhangaVerificationStatus === 'verified') {
+        expect(['Full', 'Partial', 'Bhanga']).toContain(y.bhangaStatus);
+        expect((y.bhangaRuleEvidence?.length ?? 0)).toBeGreaterThan(0);
+      } else {
+        expect(y.bhangaStatus).toBeUndefined();
+        expect(['participant_gate_only', 'unverified']).toContain(y.bhangaVerificationStatus);
+      }
       expect(y.bhangaClassicalSource).toBeTruthy();
       expect(y.bhangaVerificationNoteEn).toBeTruthy();
       if (y.bhangaVerificationStatus === 'participant_gate_only') {

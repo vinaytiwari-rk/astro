@@ -74,10 +74,11 @@ describe('Parashara 1001 Yogas Engine', () => {
     expect(partialOr.matched).toBe(false);
     expect(partialOr.evalStatus).toBe('unsupported');
 
-    // Supported rules retain their original behaviour
+    // Supported rules retain their original behaviour (Phase 3 Batch 3A expanded support from 304 -> 504 rules)
     const res = evaluate1001ParasharaYogas(chart);
     expect(res.totalActive).toBeGreaterThan(0);
-    expect(res.unsupportedCount).toBeGreaterThan(600);
+    expect(res.unsupportedCount).toBeGreaterThan(400);
+    expect(res.unsupportedCount).toBeLessThan(550);
     expect(res.activeYogas.every((y) => y.evalStatus === 'evaluated')).toBe(true);
   });
 

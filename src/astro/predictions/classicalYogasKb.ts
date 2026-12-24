@@ -42,7 +42,7 @@ export interface DetectedClassicalYoga {
   resultEn: string;
   resultHi: string;
   bhangaStatus?: 'Full' | 'Partial' | 'Bhanga' | 'Neechabhanga';
-  bhangaVerificationStatus?: 'participant_gate_only' | 'unverified' | 'unavailable';
+  bhangaVerificationStatus?: 'verified' | 'participant_gate_only' | 'unverified' | 'unavailable';
   bhangaClassicalSource?: string;
   bhangaRuleEvidence?: string[];
   bhangaVerificationNoteEn?: string;
@@ -286,7 +286,7 @@ export const CLASSICAL_YOGAS_KB: ClassicalYogaDefinition[] = [
     nameHi: "हंस महापुरुष योग",
     quality: "Positive",
     category: "Mahapurusha",
-    source: "Classical Vedic Shastra Ch. 75 / Saravali Ch. 37",
+    source: "Brihat Parashara Hora Shastra, Ch. 75 (Pancha Mahapurusha); Saravali, Ch. 37",
     conditionEn: "Jupiter occupies a Kendra of his own house or exaltation sign.",
     conditionHi: "Jupiter occupies a Kendra of his own house or exaltation sign.",
     resultEn: "The person having the Hamsa Yoga denotes that they will be having a lot of fascinating physical attributes. Your legs will be indicating four different styles such as the conch, lotus, fish and ankusa. You will be having a handsome body. As mentioned earlier, you will be slightly more attractive than the rest of the people. Everyone around you will absolutely love you and your personality. Your morals will be strictly ethical and decent. Also, your mind will be pure and you are quite innocent when compared to others.",
@@ -298,7 +298,7 @@ export const CLASSICAL_YOGAS_KB: ClassicalYogaDefinition[] = [
     nameHi: "मालव्य महापुरुष योग",
     quality: "Positive",
     category: "Mahapurusha",
-    source: "Classical Vedic Shastra Ch. 75 / Saravali Ch. 37",
+    source: "Brihat Parashara Hora Shastra, Ch. 75 (Pancha Mahapurusha); Saravali, Ch. 37",
     conditionEn: "Venus occupies a quadrant of his own house or exaltation sign.",
     conditionHi: "Venus occupies a quadrant of his own house or exaltation sign.",
     resultEn: "The Malavya Yoga points out at your dignified version of life and happiness. Your body would be a well-maintained and have a proportioned physique. Your mind is very strong and you do not get easily distracted if you are determined to concentrate at something. You will have a simple yet elegant life who will be extremely wealthy along with a wife and children. Your organs will be favored by sterility and purity. Your life morals are very much renowned and you are well developed.",
@@ -310,7 +310,7 @@ export const CLASSICAL_YOGAS_KB: ClassicalYogaDefinition[] = [
     nameHi: "शश महापुरुष योग",
     quality: "Both",
     category: "Mahapurusha",
-    source: "Classical Vedic Shastra Ch. 75 / Saravali Ch. 37",
+    source: "Brihat Parashara Hora Shastra, Ch. 75 (Pancha Mahapurusha); Saravali, Ch. 37",
     conditionEn: "Saturn occupies a Kendra of his own house or exaltation sign.",
     conditionHi: "Saturn occupies a Kendra of his own house or exaltation sign.",
     resultEn: "The Sasa Yoga indicates absolute superiority over others. If you are born with the Sasa Yoga, you will have a strict command over your servant. Yet, you will have a questionable character and people might frown upon that. You are most likely to rule over a village or a town. Or you can even be a King. But you will be the sort of King who desires and fancies for other's wealth and money. You have an extreme temperament which leads you to rage upon the first person you see.",
@@ -322,7 +322,7 @@ export const CLASSICAL_YOGAS_KB: ClassicalYogaDefinition[] = [
     nameHi: "रुचक महापुरुष योग",
     quality: "Positive",
     category: "Mahapurusha",
-    source: "Classical Vedic Shastra Ch. 75 / Saravali Ch. 37",
+    source: "Brihat Parashara Hora Shastra, Ch. 75 (Pancha Mahapurusha); Saravali, Ch. 37",
     conditionEn: "Mars exalted in a Kendra or occupy a Kendra of his own sign.",
     conditionHi: "Mars exalted in a Kendra or occupy a Kendra of his own sign.",
     resultEn: "The Ruchaka Yoga overpowers many majestic and distinguished characteristics. You will have a very strong physique, just like a great leader. You will be very much famous over a long period of time. You also tend to be naturally fluent with some ancient lores. Regardless of whether or not you are a King, you make sure to attempt to conform to all the traditions and customs. You will have a ruddy complexion matched with an excellent physique, and charitable disposition. You will be gaining loads of wealth and will have a long and healthy life.",
@@ -334,7 +334,7 @@ export const CLASSICAL_YOGAS_KB: ClassicalYogaDefinition[] = [
     nameHi: "भद्र महापुरुष योग",
     quality: "Positive",
     category: "Mahapurusha",
-    source: "Classical Vedic Shastra Ch. 75 / Saravali Ch. 37",
+    source: "Brihat Parashara Hora Shastra, Ch. 75 (Pancha Mahapurusha); Saravali, Ch. 37",
     conditionEn: "Disposition of Mercury in a Kendra which is identical to the native's own exaltation sign.",
     conditionHi: "Disposition of Mercury in a Kendra which is identical to the native's own exaltation sign.",
     resultEn: "Bhadra Yoga indicates that the native will have a strong physique. In terms of your appearance, your face will have the intricacies of a lion which will make you appear strong as well. You will have a well-developed chest along with well-proportioned limbs. When it comes to your personality, you are reserved and mostly taciturn. However, you are extremely helpful to your relatives. Further, you will also live a long life.",
@@ -4274,26 +4274,85 @@ export function detectClassicalYogas(chart: ChartData, referenceMs?: number): De
       }
     }
 
-    const bhangaVerificationStatus: DetectedClassicalYoga['bhangaVerificationStatus'] = !hasD9
+    let bhangaStatus: DetectedClassicalYoga['bhangaStatus'];
+    let bhangaVerificationStatus: DetectedClassicalYoga['bhangaVerificationStatus'] = !hasD9
       ? 'unavailable'
       : bhangaRuleEvidence.length > 0
         ? 'participant_gate_only'
         : 'unverified';
-    const bhangaClassicalSource = !hasD9
+    let bhangaClassicalSource = !hasD9
       ? 'Unavailable (D9 Navamsha missing; BPHS Neechabhanga & Navamsha gate not evaluated)'
       : bhangaRuleEvidence.length > 0
         ? 'BPHS Neechabhanga & Navamsha participant gate (yoga-specific cancellation sutra unverified)'
         : 'Unverified: no yoga-specific classical Bhanga/cancellation sutra encoded';
-    const bhangaVerificationNoteEn = !hasD9
+    let bhangaReasonEn: string | undefined;
+    let bhangaReasonHi: string | undefined;
+
+    // Yoga-specific Bhanga / cancellation sutras (encoded only where classical rule is unambiguous)
+    if (hasD9 && [19, 20, 21, 22, 23].includes(def.id) && participantBodies.length === 1) {
+      const pb = participantBodies[0];
+      const d9Weak = bhangaChecks.some((b) => b.planet === pb.id && b.status === 'd9_weakened');
+      if (pb.isCombust || d9Weak) {
+        bhangaStatus = 'Partial';
+        bhangaVerificationStatus = 'verified';
+        bhangaClassicalSource = 'Phaladeepika Ch. 6 / Saravali Ch. 37 (Mahapurusha Yoga combustion & Navamsha strength)';
+        bhangaReasonEn = pb.isCombust
+          ? `${pb.id} forms ${def.name} but is combust near the Sun, reducing full Mahapurusha manifestation.`
+          : `${pb.id} forms ${def.name} in D1 but is weakened in D9 Navamsha, giving partial manifestation.`;
+        bhangaReasonHi = pb.isCombust
+          ? `${pb.id} द्वारा ${def.nameHi} बनता है, किंतु सूर्य से अस्त होने के कारण पूर्ण फल में कमी आती है।`
+          : `${pb.id} D1 में ${def.nameHi} बनाता है, किंतु D9 नवांश में कमजोर होने से आंशिक फल प्राप्त होता है।`;
+        bhangaRuleEvidence.push(`Mahapurusha check (${def.name}): ${bhangaReasonEn}`);
+      } else {
+        bhangaStatus = 'Full';
+        bhangaVerificationStatus = 'verified';
+        bhangaClassicalSource = 'Brihat Parashara Hora Shastra, Ch. 75; Phaladeepika, Ch. 6';
+        bhangaReasonEn = `${pb.id} is non-combust and unweakened in D9 Navamsha — ${def.name} manifests cleanly.`;
+        bhangaReasonHi = `${pb.id} अस्त नहीं है और D9 नवांश में भी सुरक्षित है — ${def.nameHi} का पूर्ण फल संभावित है।`;
+        bhangaRuleEvidence.push(`Mahapurusha check (${def.name}): ${bhangaReasonEn}`);
+      }
+    } else if (def.id === 5) {
+      // Kemadruma Bhanga (Phaladeepika Ch. 13; Brihat Jataka Ch. 12):
+      // Cancelled if any planet (Mars..Saturn) occupies a Kendra from Lagna or Moon, or Jupiter aspects Moon.
+      const kendraPlanets = [mars, mercury, jupiter, venus, saturn].filter(
+        (p) => isKendra(houseBetween(ascSign, p.signIndex)) || isKendra(houseBetween(moon.signIndex, p.signIndex))
+      );
+      const jupAspectsMoon = [1, 5, 7, 9].includes(houseBetween(jupiter.signIndex, moon.signIndex));
+      if (kendraPlanets.length > 0 || jupAspectsMoon) {
+        bhangaStatus = 'Bhanga';
+        bhangaVerificationStatus = 'verified';
+        bhangaClassicalSource = 'Phaladeepika, Ch. 13 (Kemadruma Bhanga); Brihat Jataka, Ch. 12';
+        bhangaReasonEn = kendraPlanets.length > 0
+          ? `Kemadruma Bhanga: ${kendraPlanets.map((p) => p.id).join(', ')} in Kendra from Lagna/Moon cancels Kemadruma poverty effects.`
+          : 'Kemadruma Bhanga: Jupiter aspects/conjoins Moon, neutralizing Kemadruma Yoga.';
+        bhangaReasonHi = kendraPlanets.length > 0
+          ? `केमद्रुम भंग: लग्न/चंद्र से केंद्र में ${kendraPlanets.map((p) => p.id).join(', ')} की स्थिति केमद्रुम दोष को भंग करती है।`
+          : 'केमद्रुम भंग: चंद्र पर बृहस्पति की शुभ दृष्टि/युति केमद्रुम दोष को शांत करती है।';
+        bhangaRuleEvidence.push(bhangaReasonEn);
+      } else {
+        bhangaStatus = 'Full';
+        bhangaVerificationStatus = 'verified';
+        bhangaClassicalSource = 'Phaladeepika, Ch. 13; Brihat Jataka, Ch. 12';
+        bhangaReasonEn = 'No Kendra planet from Lagna/Moon or Jupiter aspect cancels Kemadruma Yoga.';
+        bhangaReasonHi = 'लग्न/चंद्र से केंद्र में ग्रह या गुरु दृष्टि न होने से केमद्रुम योग प्रभावी रहता है।';
+        bhangaRuleEvidence.push(bhangaReasonEn);
+      }
+    }
+
+    const bhangaVerificationNoteEn = !hasD9 && bhangaVerificationStatus === 'unavailable'
       ? 'Unavailable: D9 Navamsha data missing; participant-level Bhanga/D9 gate not evaluated and yoga-specific cancellation verdict unavailable.'
-      : bhangaRuleEvidence.length > 0
-        ? 'Participant-level D1/D9 gate evidence recorded; yoga-specific classical cancellation verdict remains unverified.'
-        : 'Unverified: no yoga-specific classical cancellation sutra is encoded for this yoga.';
-    const bhangaVerificationNoteHi = !hasD9
+      : bhangaVerificationStatus === 'verified'
+        ? bhangaReasonEn!
+        : bhangaRuleEvidence.length > 0
+          ? 'Participant-level D1/D9 gate evidence recorded; yoga-specific classical cancellation verdict remains unverified.'
+          : 'Unverified: no yoga-specific classical cancellation sutra is encoded for this yoga.';
+    const bhangaVerificationNoteHi = !hasD9 && bhangaVerificationStatus === 'unavailable'
       ? 'अनुपलब्ध: D9 नवांश डेटा उपलब्ध नहीं है; सहभागी ग्रह स्तर की भंग/D9 जांच और योग-विशिष्ट भंग निर्णय अनुपलब्ध हैं।'
-      : bhangaRuleEvidence.length > 0
-        ? 'सहभागी ग्रह स्तर के D1/D9 साक्ष्य दर्ज हैं; योग-विशिष्ट शास्त्रीय भंग निर्णय अभी अप्रमाणित (unverified) है।'
-        : 'अप्रमाणित: इस योग के लिए कोई योग-विशिष्ट शास्त्रीय भंग-सूत्र संकलित नहीं है।';
+      : bhangaVerificationStatus === 'verified'
+        ? bhangaReasonHi!
+        : bhangaRuleEvidence.length > 0
+          ? 'सहभागी ग्रह स्तर के D1/D9 साक्ष्य दर्ज हैं; योग-विशिष्ट शास्त्रीय भंग निर्णय अभी अप्रमाणित (unverified) है।'
+          : 'अप्रमाणित: इस योग के लिए कोई योग-विशिष्ट शास्त्रीय भंग-सूत्र संकलित नहीं है।';
 
     const dashaPeriods: NonNullable<DetectedClassicalYoga['dashaPeriods']> = [];
     const timeline = chart.vimshottari ?? [];
@@ -4374,9 +4433,12 @@ export function detectClassicalYogas(chart: ChartData, referenceMs?: number): De
       conditionEn: def.conditionEn,
       resultEn: customResultEn || def.resultEn,
       resultHi,
+      bhangaStatus,
       bhangaVerificationStatus,
       bhangaClassicalSource,
       bhangaRuleEvidence,
+      bhangaReasonEn,
+      bhangaReasonHi,
       bhangaVerificationNoteEn,
       bhangaVerificationNoteHi,
       supportingIndications,
