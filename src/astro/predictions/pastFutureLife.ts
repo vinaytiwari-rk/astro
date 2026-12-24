@@ -368,12 +368,19 @@ export function computePastFutureLifeReading(chart: ChartData): PastFutureLifeRe
   const l10 = getHouseLord(chart, 10);
   const l12 = getHouseLord(chart, 12);
 
-  // Varga Placements
-  const d60 = chart.divisionalCharts.D60;
-  const d12 = chart.divisionalCharts.D12;
-  const d20 = chart.divisionalCharts.D20;
-  const d10 = chart.divisionalCharts.D10;
-  const d9 = chart.divisionalCharts.D9;
+  // Varga Placements (fallback to D1 if divisional charts are unavailable)
+  const fallbackVarga = {
+    lagnaSignIndex: ascSign,
+    placements: chart.planets.map((p) => ({
+      ...p,
+      houseFromVargaLagna: p.rasiHouseNumber,
+    })),
+  };
+  const d60 = chart.divisionalCharts?.D60 ?? fallbackVarga;
+  const d12 = chart.divisionalCharts?.D12 ?? fallbackVarga;
+  const d20 = chart.divisionalCharts?.D20 ?? fallbackVarga;
+  const d10 = chart.divisionalCharts?.D10 ?? fallbackVarga;
+  const d9 = chart.divisionalCharts?.D9 ?? fallbackVarga;
 
   const d60LagnaDeity = getShashtiamsaDeity(chart.ascendant.longitude);
   const d60KetuDeity = getShashtiamsaDeity(ketu.longitude);

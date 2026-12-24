@@ -1,4 +1,5 @@
 import { NINE_GRAHAS, SEVEN_PLANETS, SIGNS } from '../constants';
+import { formatEpochMsToLocalIso } from '../time';
 import type { BodyPosition, ChartData, NineGrahaId, PlanetId, SevenPlanetId } from '../types';
 import { evaluateBhangaAndD9Gate } from './classicalVerificationGate';
 
@@ -46,6 +47,14 @@ export interface DetectedClassicalYoga {
   supportingIndications?: string[];
   contradictoryIndications?: string[];
   dashaActivation?: string;
+  dashaActivationStatus?: 'verified' | 'unavailable';
+  dashaPeriods?: Array<{
+    level: 'MD' | 'AD' | 'PD';
+    lord: string;
+    startDate: string;
+    endDate: string;
+    phase: 'current' | 'future' | 'past';
+  }>;
 }
 
 export const CLASSICAL_YOGAS_KB: ClassicalYogaDefinition[] = [
@@ -4149,11 +4158,14 @@ function isDusthana(h: number): boolean {
   return h === 6 || h === 8 || h === 12;
 }
 
-export function detectClassicalYogas(chart: ChartData): DetectedClassicalYoga[] {
+export function detectClassicalYogas(chart: ChartData, referenceMs?: number): DetectedClassicalYoga[] {
   const detected: DetectedClassicalYoga[] = [];
   const asc = chart.ascendant;
   const ascSign = asc.signIndex;
-  const bhangaChecks = evaluateBhangaAndD9Gate(chart);
+  const hasD9 = Boolean(chart.divisionalCharts?.D9?.placements?.length);
+  const bhangaChecks = hasD9 ? evaluateBhangaAndD9Gate(chart) : [];
+  const refMs = typeof referenceMs === 'number' && Number.isFinite(referenceMs) ? referenceMs : Date.now();
+  const offsetMin = chart.offsetMinutesUsed ?? 0;
   
   const byId = new Map<PlanetId, BodyPosition>();
   for (const p of chart.planets) byId.set(p.id as PlanetId, p);
@@ -4242,13 +4254,71 @@ export function detectClassicalYogas(chart: ChartData): DetectedClassicalYoga[] 
       }
     }
 
-    const mdMatches = (chart.vimshottari ?? [])
-      .filter((md) => participatingPlanets.includes(md.lord))
-      .map((md) => `${md.lord} MD (${new Date(md.startMs).getUTCFullYear()}–${new Date(md.endMs).getUTCFullYear()})`);
+    if (!hasD9) {
+      contradictoryIndications.push('D9 Navamsha data unavailable — divisional confirmation not evaluated.');
+    } else {
+      for (const pb of participantBodies) {
+        const d9Check = bhangaChecks.find((b) => b.planet === pb.id && b.status === 'd9_weakened');
+        if (d9Check) contradictoryIndications.push(d9Check.noteEn);
+      }
+    }
+
+    const dashaPeriods: NonNullable<DetectedClassicalYoga['dashaPeriods']> = [];
+    const timeline = chart.vimshottari ?? [];
+    const phaseOf = (s: number, e: number): 'current' | 'future' | 'past' =>
+      refMs >= s && refMs <= e ? 'current' : refMs < s ? 'future' : 'past';
+
+    for (const md of timeline) {
+      if (participatingPlanets.includes(md.lord)) {
+        dashaPeriods.push({
+          level: 'MD',
+          lord: md.lord,
+          startDate: formatEpochMsToLocalIso(md.startMs, offsetMin),
+          endDate: formatEpochMsToLocalIso(md.endMs, offsetMin),
+          phase: phaseOf(md.startMs, md.endMs),
+        });
+      }
+      for (const ad of md.children ?? []) {
+        if (participatingPlanets.includes(ad.lord)) {
+          const adPhase = phaseOf(ad.startMs, ad.endMs);
+          if (adPhase === 'current' || (adPhase === 'future' && dashaPeriods.filter((x) => x.level === 'AD').length < 3)) {
+            dashaPeriods.push({
+              level: 'AD',
+              lord: `${md.lord}/${ad.lord}`,
+              startDate: formatEpochMsToLocalIso(ad.startMs, offsetMin),
+              endDate: formatEpochMsToLocalIso(ad.endMs, offsetMin),
+              phase: adPhase,
+            });
+          }
+        }
+        if (refMs >= ad.startMs && refMs <= ad.endMs) {
+          for (const pd of ad.children ?? []) {
+            if (participatingPlanets.includes(pd.lord)) {
+              dashaPeriods.push({
+                level: 'PD',
+                lord: `${md.lord}/${ad.lord}/${pd.lord}`,
+                startDate: formatEpochMsToLocalIso(pd.startMs, offsetMin),
+                endDate: formatEpochMsToLocalIso(pd.endMs, offsetMin),
+                phase: phaseOf(pd.startMs, pd.endMs),
+              });
+            }
+          }
+        }
+      }
+    }
+
+    const dashaActivationStatus: 'verified' | 'unavailable' =
+      timeline.length > 0 && dashaPeriods.length > 0 ? 'verified' : 'unavailable';
+
+    const currentMatches = dashaPeriods.filter((p) => p.phase === 'current');
+    const upcomingMatches = dashaPeriods.filter((p) => p.phase === 'future').slice(0, 3);
+    const pastMatches = dashaPeriods.filter((p) => p.phase === 'past').slice(0, 2);
+    const chosen = [...currentMatches, ...upcomingMatches, ...(currentMatches.length === 0 && upcomingMatches.length === 0 ? pastMatches : [])];
+
     const dashaActivation =
-      mdMatches.length > 0
-        ? `Activates in ${mdMatches.slice(0, 3).join(', ')}`
-        : `Activates during Antardasha/Pratyantardasha of ${participatingPlanets.join(', ')}`;
+      dashaActivationStatus === 'verified'
+        ? chosen.map((p) => `${p.level} ${p.lord} [${p.phase}] (${p.startDate} – ${p.endDate})`).join('; ')
+        : 'Unavailable: Vimshottari Dasha timeline missing or no participating planet period computed';
 
     detected.push({
       id: def.id,
@@ -4266,6 +4336,8 @@ export function detectClassicalYogas(chart: ChartData): DetectedClassicalYoga[] 
       supportingIndications,
       contradictoryIndications,
       dashaActivation,
+      dashaActivationStatus,
+      dashaPeriods,
     });
   };
 

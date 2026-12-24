@@ -169,7 +169,7 @@ export function computeDeepGochar(natalChart: ChartData, targetDate: string): De
   const natalMoon = natalChart.planets.find((p) => p.id === 'Moon')!;
   const moonSign = natalMoon.signIndex;
   const lagnaSign = natalChart.ascendant.signIndex;
-  const natalD9Lagna = natalChart.divisionalCharts.D9.lagnaSignIndex;
+  const natalD9Lagna = natalChart.divisionalCharts?.D9?.lagnaSignIndex ?? lagnaSign;
 
   // Occupants by house from Moon for Vedha checks
   const occupantsFromMoon = new Map<number, NineGrahaId[]>();

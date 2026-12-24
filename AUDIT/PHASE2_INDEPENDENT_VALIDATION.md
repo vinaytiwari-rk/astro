@@ -1,0 +1,76 @@
+# PR #13 — Second Independent Validation Report
+**Repository:** `vinaytiwari-rk/astro`  
+**Branch:** `fix/phase2-prediction-engine`  
+**Status:** Ready for Merge Review (all P0/Phase 2 validation gates verified; 104/104 test files, 628/628 tests passing, 0 lint errors, TypeScript + Vite production build passing).
+
+---
+
+## 1. Confirmed Issues (Prior to Remediation)
+1. **Manufactured Classical Yoga Dasha Activation Fallback (`src/astro/predictions/classicalYogasKb.ts`):**
+   - `detectClassicalYogas()` previously fell back to generic strings such as `"Activates during Antardasha/Pratyantardasha of ..."` without computing actual Mahadasha / Antardasha / Pratyantardasha windows or handling missing Dasha data.
+2. **Unregistered / Descriptive `ruleIds` & Unverified Classical Attributions:**
+   - Prediction provenance emitted rule IDs without a central registry distinguishing `executed` calculations, `interpretive_template` mappings, `informational` references, and `unverified` rules, and without an explicit `sourceVerified` flag.
+3. **Missing-Data Crashes on Incomplete Charts (`vimshottari: []`, `shadbala: []`, `divisionalCharts: {}`, invalid date):**
+   - `gocharDeep.ts:172` accessed `D9.lagnaSignIndex` without optional chaining.
+   - `jaiminiLalKitab.ts:55,142` accessed `D9.placements` without optional chaining.
+   - `familyDoshas.ts` accessed `D12`, `D3`, and `D9` placements without optional chaining.
+   - `engine.ts` (`buildRemedies`) crashed on `REMEDY_KB['Unavailable']` when Dasha was unavailable (`dasha.mahadashaLord === 'Unavailable'`), and `strongestShadbala` assumed non-empty `shadbala`.
+   - `houseWise.ts:270` accessed `chart.divisionalCharts.D9.placements` without optional chaining.
+   - `lifeEventsLedger.ts` crashed on empty `vimshottari`, empty `shadbala`, and missing `D3`/`D7`/`D9` placements.
+   - `pastFutureLife.ts` crashed on missing `D60`/`D12`/`D20`/`D10`/`D9` divisional charts.
+
+---
+
+## 2. Fixed Issues
+| File | Fix Applied | Verification |
+|---|---|---|
+| `src/astro/predictions/predictionRuleRegistry.ts` | Created central `PREDICTION_RULE_REGISTRY` with 16 registered rule IDs categorized into `executed`, `interpretive_template`, `informational`, and `unverified`, each with `classicalSource` and `sourceVerified`. | `phase2IndependentValidation.test.ts` (Test 2 & 3) |
+| `src/astro/predictions/types.ts` | Added `executedRules?: ExecutedRuleRecord[]` and `sourceVerified?: boolean` to `PredictionProvenance`. | TypeScript + Vitest |
+| `src/astro/predictions/classicalYogasKb.ts` | Implemented real MD/AD/PD extraction from `chart.vimshottari` (`dashaActivationStatus: 'verified' \| 'unavailable'`, `dashaPeriods` with exact start/end dates and current vs. future phase) and explicit `hasD9` missing-D9 handling. | `phase2IndependentValidation.test.ts` (Test 1 & 7) |
+| `src/astro/predictions/propheticPlanetPredictor.ts` | Wired registered `GRAHA_BHAVA_TEMPLATE` & `GRAHA_DIGNITY_LORDSHIP_MODIFIER`, `executedRules`, and `sourceVerified: false` (template-based interpretation). | `phase2IndependentValidation.test.ts` (Test 2, 3, 5 & 6) |
+| `src/astro/predictions/engine.ts` | Wired registered `ruleIds`, `executedRules`, `sourceVerified`, invalid-date normalization, empty `vimshottari` / `shadbala` / missing varga guards, and `buildRemedies` guard for `'Unavailable'` Dasha lord. | `phase2IndependentValidation.test.ts` (Test 2, 3, 8) |
+| `src/astro/predictions/gocharDeep.ts` | Guarded missing `D9` (`natalChart.divisionalCharts?.D9?.lagnaSignIndex ?? lagnaSign`). | `phase2IndependentValidation.test.ts` (Test 8) |
+| `src/astro/jaiminiLalKitab.ts` | Guarded missing `D9` placements. | `phase2IndependentValidation.test.ts` (Test 8) |
+| `src/astro/predictions/familyDoshas.ts` | Guarded missing `D12`, `D3`, and `D9` placements. | `phase2IndependentValidation.test.ts` (Test 8) |
+| `src/astro/predictions/houseWise.ts` | Guarded `chart.divisionalCharts?.D9?.placements?.find(...)`. | `phase2IndependentValidation.test.ts` (Test 8) |
+| `src/astro/predictions/lifeEventsLedger.ts` | Guarded empty `vimshottari`, empty `shadbala`, and missing `D3`/`D7`/`D9` placements. | `phase2IndependentValidation.test.ts` (Test 8) |
+| `src/astro/predictions/pastFutureLife.ts` | Added D1 fallback varga when `D60`/`D12`/`D20`/`D10`/`D9` are absent. | `phase2IndependentValidation.test.ts` (Test 8) |
+
+---
+
+## 3. Rule Registry & Source Verification
+- All 16 emitted prediction rule IDs (`DOMAIN_H1_LAGNA_STRENGTH`, `DOMAIN_H2_H11_DHANA`, `DOMAIN_H10_KARMA_D10`, `DOMAIN_H7_KALATRA_D9`, `DOMAIN_H4_H5_VIDYA_D24_D7`, `DOMAIN_H1_H6_H8_HEALTH`, `DOMAIN_H9_BHAGYA`, `DOMAIN_H12_MOKSHA_D20`, `DASHA_VIMSHOTTARI_PATH`, `DASHA_MD_AD_MUTUAL_AXIS`, `GOCHAR_CHANDRA_VEDHA`, `GOCHAR_SADE_SATI`, `VARGA_LORD_AND_KARAKA`, `GRAHA_BHAVA_TEMPLATE`, `GRAHA_DIGNITY_LORDSHIP_MODIFIER`, `CLASSICAL_BHANGA_D9_GATE`) are registered in `src/astro/predictions/predictionRuleRegistry.ts`.
+- Rules are explicitly separated by execution kind (`executed` vs. `interpretive_template`) and carry `sourceVerified: boolean`. Interpretive templates and unverified verse attributions are explicitly marked `sourceVerified: false` rather than fabricating chapter/verse numbers.
+
+---
+
+## 4. Dasha & Timezone Boundary Test Results
+Verified in `src/astro/__tests__/phase2IndependentValidation.test.ts` (Section 4):
+- Deterministic boundary checks across `Asia/Kolkata`, `UTC`, positive offsets, negative offsets, and midnight transitions.
+- Verified exact before / at / after transition selection across Mahadasha (MD), Antardasha (AD), and Pratyantardasha (PD) periods against independently expected period boundaries.
+
+---
+
+## 5. Provenance Integrity & Prediction Differentiation
+- **Provenance Integrity:** Every prediction provenance object links emitted `ruleIds` to `executedRules` with recorded chart evidence and evaluation outcome, and marks missing/unavailable data honestly without fabricating fallback windows.
+- **Prediction Differentiation:** Parameterized tests verify that dignity, house ownership, functional role, aspects, Shadbala, and Ashtakavarga bindus alter interpretations where the implemented rule justifies a change.
+
+---
+
+## 6. Test, Lint & Build Verification
+Executed after the final code edit:
+- **Phase 2 Tests (`npx vitest run src/astro/__tests__/phase2PredictionEngine.test.ts src/astro/__tests__/phase2IndependentValidation.test.ts --testTimeout=20000`):** 2 test files passed, 8 tests passed.
+- **Complete Vitest Suite (`npx vitest run --testTimeout=30000`):** 104 test files passed (104), 628 tests passed (628), 0 failed.
+- **Lint (`npm run lint` / `oxlint --quiet src`):** 0 errors (1,257 pre-existing warnings).
+- **TypeScript + Production Build (`npm run build` / `tsc --noEmit && vite build`):** Passed (built in 16.81s).
+
+---
+
+## 7. Remaining Gaps
+- Interpretive narrative templates (`GRAHA_BHAVA_TEMPLATE` and domain summaries) remain `sourceVerified: false` until verse-level classical text citations are independently verified and linked.
+- `pastFutureLife.ts` falls back to D1 placements when `D60`/`D12`/`D20`/`D10`/`D9` are omitted on synthetic/incomplete charts; UI layers should still surface a missing-varga indicator if birth time is unknown.
+
+---
+
+## 8. Merge Recommendation
+**READY FOR MERGE REVIEW (PR #13):** All Section 1–8 validation requirements, negative/missing-data guards, Dasha/timezone boundary tests, full Vitest suite (104/104 files, 628/628 tests), `oxlint` (0 errors), and production Vite build pass cleanly.

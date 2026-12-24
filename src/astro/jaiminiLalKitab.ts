@@ -52,11 +52,14 @@ export interface LalKitabReport {
 export function computeJaiminiReport(chart: ChartData): JaiminiReport {
   const ascSign = chart.ascendant.signIndex;
   const ak = chart.planets.find((p) => p.charaKaraka === 'AK') ?? chart.planets[0];
-  const akD9 = chart.divisionalCharts.D9.placements.find((p) => p.id === ak.id)!;
-  const swamsaSign = SIGNS[akD9.signIndex].name;
-  const karakamshaHouse = ((akD9.signIndex - ascSign + 12) % 12) + 1;
+  const akD9 = chart.divisionalCharts?.D9?.placements?.find((p) => p.id === ak.id);
+  const swamsaSignIdx = akD9 ? akD9.signIndex : ak.signIndex;
+  const swamsaSign = SIGNS[swamsaSignIdx].name;
+  const karakamshaHouse = ((swamsaSignIdx - ascSign + 12) % 12) + 1;
 
-  const karakamshaReading = `Atmakaraka ${ak.id} occupies ${akD9.signName} in Navamsa (Karakamsha), activating House ${karakamshaHouse} from your Lagna. In *Jaimini Sutras*, this links spiritual growth and enduring vocation with ${ak.id} qualities expressed through ${akD9.signName}.`;
+  const karakamshaReading = akD9
+    ? `Atmakaraka ${ak.id} occupies ${akD9.signName} in Navamsa (Karakamsha), activating House ${karakamshaHouse} from your Lagna. In *Jaimini Sutras*, this links spiritual growth and enduring vocation with ${ak.id} qualities expressed through ${akD9.signName}.`
+    : `Atmakaraka ${ak.id} in ${ak.signName} (D9 Navamsa unavailable — Karakamsha unverified).`;
 
   // 12 Arudha Padas (A1..A12)
   const arudhaPadas: JaiminiArudhaPada[] = Array.from({ length: 12 }, (_, idx) => {
@@ -136,7 +139,7 @@ export function computeJaiminiReport(chart: ChartData): JaiminiReport {
   }
 
   return {
-    karakamshaSign: akD9.signName,
+    karakamshaSign: akD9?.signName ?? 'Unavailable',
     swamsaSign,
     karakamshaReading,
     arudhaPadas,

@@ -755,13 +755,32 @@ export function getPropheticPlanetReading(input: PropheticPlanetInput): Propheti
     system: 'Parashari Natal (D1)',
     chartEvidence,
     planetaryFactors: [planetId, ...conjoinedPlanets, ...aspectingPlanets],
-    ruleIds: [`PLANET_${planetId.toUpperCase()}_H${h}`],
-    classicalSource: isOuterPlanet ? 'Modern Outer-Planet Synthesis' : 'BPHS / Phaladeepika / Saravali (Graha Bhava Phala)',
-    dashaActivation: `Activated primarily during ${planetId} Mahadasha / Antardasha`,
+    ruleIds: isOuterPlanet
+      ? ['GRAHA_BHAVA_TEMPLATE']
+      : ['GRAHA_BHAVA_TEMPLATE', 'GRAHA_DIGNITY_LORDSHIP_MODIFIER'],
+    executedRules: [
+      {
+        ruleId: 'GRAHA_BHAVA_TEMPLATE',
+        kind: 'interpretive_template',
+        outcome: VEDIC_PROPHETIC_MATRIX[planetId]?.[h] ? 'passed' : 'unavailable',
+        evidence: `${planetId} in House ${h}`,
+      },
+      {
+        ruleId: 'GRAHA_DIGNITY_LORDSHIP_MODIFIER',
+        kind: 'executed',
+        outcome: isOuterPlanet ? 'unavailable' : 'passed',
+        evidence: `dignity=${dignity}, owned=[${ownedHouses.join(',')}], shadbala=${typeof shadbalaRatio === 'number' ? shadbalaRatio.toFixed(2) : 'unavailable'}`,
+      },
+    ],
+    classicalSource: isOuterPlanet
+      ? 'Modern Outer-Planet Synthesis (non-classical)'
+      : 'Traditional Graha-Bhava compilation (specific chapter/verse unverified)',
+    sourceVerified: false,
+    dashaActivation: null,
     transitActivation: null,
     supportingIndications,
     contradictoryIndications,
-    timing: `Natal placement active lifelong; peaks in ${planetId} Dasha periods`,
+    timing: 'Natal placement; actual timing requires independent Dasha/Transit evaluation',
     limitations: 'Interpretive Vedic synthesis; actual fruition depends on Dasha/Transit activation and D9 confirmation.',
   };
 

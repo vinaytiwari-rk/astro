@@ -105,8 +105,9 @@ export function computeFamilyAndChildhood(chart: ChartData): FamilyChildhoodRepo
 
   const getLord = (h: number) => byId.get(SIGNS[(ascSign + h - 1) % 12].lord)!;
   const savAt = (h: number) => chart.ashtakavarga.sarva[(ascSign + h - 1) % 12];
-  const d12Pl = (id: string) => chart.divisionalCharts.D12.placements.find((p) => p.id === id)!;
-  const d3Pl = (id: string) => chart.divisionalCharts.D3.placements.find((p) => p.id === id)!;
+  const fallbackVarga = { dignity: 'Unavailable', signName: 'Unavailable', houseFromVargaLagna: 0 } as unknown as ChartData['divisionalCharts']['D12']['placements'][number];
+  const d12Pl = (id: string) => chart.divisionalCharts?.D12?.placements?.find((p) => p.id === id) ?? fallbackVarga;
+  const d3Pl = (id: string) => chart.divisionalCharts?.D3?.placements?.find((p) => p.id === id) ?? fallbackVarga;
 
   const l1 = getLord(1);
   const l2 = getLord(2);
@@ -233,7 +234,9 @@ export function computeFamilyAndChildhood(chart: ChartData): FamilyChildhoodRepo
     score: extScore,
     keyIndicators: `2nd Lord: ${l2.id} (H${l2.rasiHouseNumber}) · 6th Lord: ${l6.id} (H${l6.rasiHouseNumber}) · Mercury: H${mercury.rasiHouseNumber}`,
     reading: `Kutumba Bhava (2nd house, ${savAt(2)} SAV${h2Occ.length ? `, hosting ${h2Occ.join(', ')}` : ''}) reflects extended family culture, shared gatherings, and lineage traditions. Maternal uncles/aunts and broader relatives appear via the 6th house & Mercury (${mercury.dignity} in ${mercury.signName}).`,
-    vargaNote: `D12 Lagna sits in ${SIGNS[chart.divisionalCharts.D12.lagnaSignIndex].name}; 2nd lord ${l2.id} holds ${d12Pl(l2.id).dignity} dignity in D12.`,
+    vargaNote: chart.divisionalCharts?.D12
+      ? `D12 Lagna sits in ${SIGNS[chart.divisionalCharts.D12.lagnaSignIndex].name}; 2nd lord ${l2.id} holds ${d12Pl(l2.id).dignity} dignity in D12.`
+      : 'D12 Dwadasamsa unavailable.',
   };
 
   // In-Laws (8th House = 2nd from 7th)
@@ -248,7 +251,9 @@ export function computeFamilyAndChildhood(chart: ChartData): FamilyChildhoodRepo
         ? 'Supportive connection with in-laws, potential joint family resources, and respectful mutual boundaries.'
         : 'Diplomatic boundaries and clear financial/domestic communication keep in-law ties smooth.'
     }`,
-    vargaNote: `In D9 Navamsa, Venus occupies ${chart.divisionalCharts.D9.placements.find((p) => p.id === 'Venus')!.signName} and 8th lord ${l8.id} is in ${chart.divisionalCharts.D9.placements.find((p) => p.id === l8.id)!.signName}.`,
+    vargaNote: chart.divisionalCharts?.D9?.placements?.length
+      ? `In D9 Navamsa, Venus occupies ${chart.divisionalCharts.D9.placements.find((p) => p.id === 'Venus')?.signName ?? 'Unavailable'} and 8th lord ${l8.id} is in ${chart.divisionalCharts.D9.placements.find((p) => p.id === l8.id)?.signName ?? 'Unavailable'}.`
+      : 'D9 Navamsa unavailable.',
   };
 
   return {

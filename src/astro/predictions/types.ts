@@ -17,13 +17,17 @@ import type { ParamayusStatus } from './paramayus';
 import type { PastFutureLifeReport } from './pastFutureLife';
 import type { YutiReport } from './yutiPredictions';
 
+import type { ExecutedRuleRecord } from './predictionRuleRegistry';
+
 export interface PredictionProvenance {
   predictionId: string;
   system: string;
   chartEvidence: string[];
   planetaryFactors: string[];
   ruleIds: string[];
+  executedRules?: ExecutedRuleRecord[];
   classicalSource: string;
+  sourceVerified?: boolean;
   dashaActivation: string | null;
   transitActivation: string | null;
   supportingIndications: string[];

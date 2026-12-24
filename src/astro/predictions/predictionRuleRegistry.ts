@@ -1,0 +1,181 @@
+/**
+ * Auditable Prediction Rule Registry
+ * Separates executed calculation rules, interpretive templates, informational references,
+ * and unverified rules so PredictionProvenance never cites unregistered or fabricated IDs.
+ */
+
+export type PredictionRuleKind =
+  | 'executed'
+  | 'interpretive_template'
+  | 'informational'
+  | 'unverified';
+
+export type RuleEvaluationOutcome = 'passed' | 'failed' | 'unavailable';
+
+export interface ExecutedRuleRecord {
+  ruleId: string;
+  kind: PredictionRuleKind;
+  outcome: RuleEvaluationOutcome;
+  evidence: string;
+}
+
+export interface PredictionRuleDefinition {
+  ruleId: string;
+  kind: PredictionRuleKind;
+  system: string;
+  module: string;
+  description: string;
+  classicalSource: string;
+  sourceVerified: boolean;
+}
+
+export const PREDICTION_RULE_REGISTRY: Record<string, PredictionRuleDefinition> = {
+  DOMAIN_H1_LAGNA_STRENGTH: {
+    ruleId: 'DOMAIN_H1_LAGNA_STRENGTH',
+    kind: 'executed',
+    system: 'Parashari',
+    module: 'src/astro/predictions/engine.ts',
+    description: 'Evaluates Lagna lord Shadbala ratio, dignity, Vargottama status, and H1 SAV bindus.',
+    classicalSource: 'BPHS Ch. 27 (Shadbala); Ashtakavarga Adhyaya (verse attribution unverified for composite score)',
+    sourceVerified: false,
+  },
+  DOMAIN_H2_H11_DHANA: {
+    ruleId: 'DOMAIN_H2_H11_DHANA',
+    kind: 'executed',
+    system: 'Parashari',
+    module: 'src/astro/predictions/engine.ts',
+    description: 'Evaluates 2nd & 11th lord placements, SAV bindus, and D2 Hora Jupiter dignity.',
+    classicalSource: 'Traditional Parashari Dhana Bhava synthesis (specific verse unverified)',
+    sourceVerified: false,
+  },
+  DOMAIN_H10_KARMA_D10: {
+    ruleId: 'DOMAIN_H10_KARMA_D10',
+    kind: 'executed',
+    system: 'Parashari',
+    module: 'src/astro/predictions/engine.ts',
+    description: 'Evaluates 10th lord Rasi & D10 Dasamsa dignity, H10 SAV bindus, and peak Shadbala planet.',
+    classicalSource: 'BPHS Shodashavarga (D10); Ashtakavarga (composite weighting unverified)',
+    sourceVerified: false,
+  },
+  DOMAIN_H7_KALATRA_D9: {
+    ruleId: 'DOMAIN_H7_KALATRA_D9',
+    kind: 'executed',
+    system: 'Parashari + Jaimini',
+    module: 'src/astro/predictions/engine.ts',
+    description: 'Evaluates 7th lord D1 & D9 Navamsha dignity, Venus dignity/combustion, H7 SAV, DK, and UL.',
+    classicalSource: 'Traditional Parashari D9 + Jaimini UL/DK synthesis (specific verse unverified)',
+    sourceVerified: false,
+  },
+  DOMAIN_H4_H5_VIDYA_D24_D7: {
+    ruleId: 'DOMAIN_H4_H5_VIDYA_D24_D7',
+    kind: 'executed',
+    system: 'Parashari',
+    module: 'src/astro/predictions/engine.ts',
+    description: 'Evaluates 4th/5th lords, D24 Mercury dignity, D7 Jupiter dignity, and H4/H5 SAV bindus.',
+    classicalSource: 'BPHS Shodashavarga (D7, D24); specific composite thresholds unverified',
+    sourceVerified: false,
+  },
+  DOMAIN_H1_H6_H8_HEALTH: {
+    ruleId: 'DOMAIN_H1_H6_H8_HEALTH',
+    kind: 'executed',
+    system: 'Parashari',
+    module: 'src/astro/predictions/engine.ts',
+    description: 'Evaluates Sun/Moon Shadbala & dignity, H6/H8 lord placements, and H6/H8 SAV bindus.',
+    classicalSource: 'Traditional Jyotisha constitution synthesis (non-medical; specific verse unverified)',
+    sourceVerified: false,
+  },
+  DOMAIN_H9_BHAGYA: {
+    ruleId: 'DOMAIN_H9_BHAGYA',
+    kind: 'executed',
+    system: 'Parashari',
+    module: 'src/astro/predictions/engine.ts',
+    description: 'Evaluates 9th lord placement/dignity, H9 SAV bindus, and Jupiter placement.',
+    classicalSource: 'Traditional Parashari Bhagya Bhava synthesis (specific verse unverified)',
+    sourceVerified: false,
+  },
+  DOMAIN_H12_MOKSHA_D20: {
+    ruleId: 'DOMAIN_H12_MOKSHA_D20',
+    kind: 'executed',
+    system: 'Parashari',
+    module: 'src/astro/predictions/engine.ts',
+    description: 'Evaluates 12th lord placement, Rahu/Ketu nodal axis, H12 SAV, and D20 Jupiter dignity.',
+    classicalSource: 'BPHS Shodashavarga (D20); interpretive narrative unverified',
+    sourceVerified: false,
+  },
+  DASHA_VIMSHOTTARI_PATH: {
+    ruleId: 'DASHA_VIMSHOTTARI_PATH',
+    kind: 'executed',
+    system: 'Vimshottari Dasha',
+    module: 'src/astro/dasha.ts',
+    description: 'Resolves active MD/AD/PD periods from Moon birth Nakshatra balance at timezone-adjusted targetMs.',
+    classicalSource: 'Brihat Parashara Hora Shastra, Ch. 46 (Vimshottari Dasha)',
+    sourceVerified: true,
+  },
+  DASHA_MD_AD_MUTUAL_AXIS: {
+    ruleId: 'DASHA_MD_AD_MUTUAL_AXIS',
+    kind: 'executed',
+    system: 'Vimshottari Dasha',
+    module: 'src/astro/predictions/dashaAnalysis.ts',
+    description: 'Computes 1/1, 1/7, 5/9, 3/11, 4/10, 2/12, or 6/8 mutual house distance between MD and AD lords.',
+    classicalSource: 'Phaladeepika Ch. 19–22 (Dasha mutual disposition principles; scoring delta is software-derived)',
+    sourceVerified: false,
+  },
+  GOCHAR_CHANDRA_VEDHA: {
+    ruleId: 'GOCHAR_CHANDRA_VEDHA',
+    kind: 'executed',
+    system: 'Gochara Transit',
+    module: 'src/astro/predictions/engine.ts',
+    description: 'Computes planetary transits from Natal Moon with classical Vedha obstruction & exceptions.',
+    classicalSource: 'Phaladeepika Ch. 26 (Gochara Phala)',
+    sourceVerified: true,
+  },
+  GOCHAR_SADE_SATI: {
+    ruleId: 'GOCHAR_SADE_SATI',
+    kind: 'executed',
+    system: 'Gochara Transit',
+    module: 'src/astro/predictions/engine.ts',
+    description: 'Evaluates Saturn transit in 12th, 1st, 2nd, 4th, or 8th house from Natal Moon.',
+    classicalSource: 'Traditional Gochara (Sade Sati / Ashtama Shani; specific verse unverified)',
+    sourceVerified: false,
+  },
+  VARGA_LORD_AND_KARAKA: {
+    ruleId: 'VARGA_LORD_AND_KARAKA',
+    kind: 'executed',
+    system: 'Parashari Shodashavarga',
+    module: 'src/astro/predictions/engine.ts',
+    description: 'Evaluates focus-house lord and natural Karaka dignity/placement inside D2–D60.',
+    classicalSource: 'Brihat Parashara Hora Shastra (Shodashavarga Adhyaya)',
+    sourceVerified: true,
+  },
+  GRAHA_BHAVA_TEMPLATE: {
+    ruleId: 'GRAHA_BHAVA_TEMPLATE',
+    kind: 'interpretive_template',
+    system: 'Parashari Natal',
+    module: 'src/astro/predictions/propheticPlanetPredictor.ts',
+    description: 'Selects planet-in-house interpretive template keyed by (planetId, houseNumber).',
+    classicalSource: 'Traditional Graha-Bhava compilation (specific verse unverified)',
+    sourceVerified: false,
+  },
+  GRAHA_DIGNITY_LORDSHIP_MODIFIER: {
+    ruleId: 'GRAHA_DIGNITY_LORDSHIP_MODIFIER',
+    kind: 'executed',
+    system: 'Parashari Natal',
+    module: 'src/astro/predictions/propheticPlanetPredictor.ts',
+    description: 'Modifies planet reading by dignity, house ownership, functional role, aspects, conjunctions, Shadbala, and BAV.',
+    classicalSource: 'Traditional Parashari dignity & Shadbala principles (composite text unverified)',
+    sourceVerified: false,
+  },
+  CLASSICAL_BHANGA_D9_GATE: {
+    ruleId: 'CLASSICAL_BHANGA_D9_GATE',
+    kind: 'executed',
+    system: 'Parashari Verification Gate',
+    module: 'src/astro/predictions/classicalVerificationGate.ts',
+    description: 'Evaluates Neechabhanga cancellation, D1–D9 confirmation/weakening, and combustion.',
+    classicalSource: 'BPHS Neechabhanga & Navamsha principles (specific verse unverified)',
+    sourceVerified: false,
+  },
+};
+
+export function isRegisteredRuleId(ruleId: string): boolean {
+  return Object.prototype.hasOwnProperty.call(PREDICTION_RULE_REGISTRY, ruleId);
+}
