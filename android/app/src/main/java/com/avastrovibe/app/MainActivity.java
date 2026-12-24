@@ -17,6 +17,7 @@ import android.provider.Settings;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -69,6 +70,24 @@ public class MainActivity extends BridgeActivity {
             webView.addJavascriptInterface(new AndroidAppUpdater(), "AndroidAppUpdater");
             webView.addJavascriptInterface(new AndroidAppShareBridge(), "AndroidAppShareBridge");
         }
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getBridge() != null && getBridge().getWebView() != null) {
+                    getBridge().getWebView().evaluateJavascript(
+                        "(function(){try{return window.__avHandleAndroidBack ? window.__avHandleAndroidBack() : 'exit';}catch(e){return 'exit';}})()",
+                        value -> {
+                            if (value == null || !value.contains("handled")) {
+                                moveTaskToBack(true);
+                            }
+                        }
+                    );
+                } else {
+                    moveTaskToBack(true);
+                }
+            }
+        });
     }
 
     private static final Set<String> ALLOWED_UPDATE_HOSTS = new HashSet<>(Arrays.asList(

@@ -3,6 +3,7 @@ import { LanguageProvider } from '../i18n/LanguageContext';
 import { type AppLanguage, LANGUAGE_LABELS } from '../i18n/translations';
 import { ParasharaThemeProvider } from '../theme/ParasharaThemeContext';
 import { ViewErrorBoundary } from '../components/common/ViewErrorBoundary';
+import { resolveModeRouterBackAction } from '../utils/androidBackHandler';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { AstrologyModeSelector } from './AstrologyModeSelector';
 import {
@@ -142,6 +143,23 @@ export const ModeRouter: React.FC = () => {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
+  useEffect(() => {
+    const win = window as Window & { __avHandleAndroidBack?: () => 'handled' | 'exit' };
+    if (screenState === 'personal') return;
+    win.__avHandleAndroidBack = () =>
+      resolveModeRouterBackAction({
+        screenState,
+        hasDomDialog: Boolean(document.querySelector('[role="dialog"], .av-modal-backdrop')),
+        closeDomDialog: () => {
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        },
+        goToSelector: () => switchScreen('selector'),
+      });
+    return () => {
+      delete win.__avHandleAndroidBack;
+    };
+  }, [screenState, switchScreen]);
 
   return (
     <LanguageProvider lang={language} setLang={setLanguage}>

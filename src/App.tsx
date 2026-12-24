@@ -23,6 +23,7 @@ import { CosmicAliveBackdrop } from './components/common/CosmicAliveBackdrop';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { BugReportModal } from './components/common/BugReportModal';
 import { AppUpdateModal } from './components/common/AppUpdateModal';
+import { resolveAppBackAction } from './utils/androidBackHandler';
 import { checkForAppUpdate, type UpdateCheckResult } from './utils/appUpdater';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { ParasharaClassicalTextsModal } from './components/workstation/ParasharaClassicalTextsModal';
@@ -722,6 +723,52 @@ export function App({
     applyHash();
     window.addEventListener('hashchange', applyHash);
     return () => window.removeEventListener('hashchange', applyHash);
+  }, []);
+
+  const androidBackRef = useRef<() => 'handled' | 'exit'>(() => 'exit');
+  useEffect(() => {
+    androidBackRef.current = () => {
+      const hasOpenModal =
+        isCommandPaletteOpen ||
+        updateModalOpen ||
+        bugReportOpen ||
+        backupRestoreOpen ||
+        editorOpen ||
+        settingsOpen ||
+        bookletOpen ||
+        classicalModalOpen ||
+        drawerOpen;
+
+      return resolveAppBackAction({
+        hasOpenModal,
+        hasDomDialog: Boolean(document.querySelector('[role="dialog"], .av-modal-backdrop')),
+        hasHistory: viewHistoryRef.current.length > 0,
+        currentView,
+        closeTopModal: () => {
+          if (isCommandPaletteOpen) setIsCommandPaletteOpen(false);
+          else if (updateModalOpen) setUpdateModalOpen(false);
+          else if (bugReportOpen) setBugReportOpen(false);
+          else if (backupRestoreOpen) setBackupRestoreOpen(false);
+          else if (editorOpen) setEditorOpen(false);
+          else if (settingsOpen) setSettingsOpen(false);
+          else if (bookletOpen) setBookletOpen(false);
+          else if (classicalModalOpen) setClassicalModalOpen(false);
+          else if (drawerOpen) setDrawerOpen(false);
+        },
+        closeDomDialog: () => {
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        },
+        goBack: handleGoBack,
+      });
+    };
+  });
+
+  useEffect(() => {
+    const win = window as Window & { __avHandleAndroidBack?: () => 'handled' | 'exit' };
+    win.__avHandleAndroidBack = () => androidBackRef.current();
+    return () => {
+      delete win.__avHandleAndroidBack;
+    };
   }, []);
 
   const handleApplyBirth = (updated: BirthInput, saveAsNew: boolean) => {
