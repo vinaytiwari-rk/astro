@@ -1,4 +1,5 @@
 import type { PlanetId } from '../types';
+import { areAllRulesSourceVerified } from './predictionRuleRegistry';
 import type { PredictionProvenance } from './types';
 
 export interface PropheticPlanetInput {
@@ -775,7 +776,11 @@ export function getPropheticPlanetReading(input: PropheticPlanetInput): Propheti
     classicalSource: isOuterPlanet
       ? 'Modern Outer-Planet Synthesis (non-classical)'
       : 'Traditional Graha-Bhava compilation (specific chapter/verse unverified)',
-    sourceVerified: false,
+    sourceVerified: areAllRulesSourceVerified(
+      isOuterPlanet
+        ? ['GRAHA_BHAVA_TEMPLATE']
+        : ['GRAHA_BHAVA_TEMPLATE', 'GRAHA_DIGNITY_LORDSHIP_MODIFIER']
+    ),
     dashaActivation: null,
     transitActivation: null,
     supportingIndications,

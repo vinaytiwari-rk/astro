@@ -180,6 +180,13 @@ export function isRegisteredRuleId(ruleId: string): boolean {
   return Object.prototype.hasOwnProperty.call(PREDICTION_RULE_REGISTRY, ruleId);
 }
 
+export function areAllRulesSourceVerified(ruleIds: string[]): boolean {
+  return (
+    ruleIds.length > 0 &&
+    ruleIds.every((rid) => isRegisteredRuleId(rid) && PREDICTION_RULE_REGISTRY[rid].sourceVerified)
+  );
+}
+
 export interface ProvenanceValidationResult {
   valid: boolean;
   errors: string[];
@@ -189,6 +196,7 @@ export function validateProvenanceIntegrity(provenance: {
   predictionId?: string;
   ruleIds: string[];
   executedRules?: ExecutedRuleRecord[];
+  sourceVerified?: boolean;
   chartEvidence?: string[];
   limitations?: string;
 }): ProvenanceValidationResult {
@@ -247,5 +255,10 @@ export function validateProvenanceIntegrity(provenance: {
       errors.push(`Missing executedRules record for ruleId: ${rid}`);
     }
   }
+
+  if (provenance.sourceVerified === true && !areAllRulesSourceVerified(Array.from(ruleIdSet))) {
+    errors.push('sourceVerified cannot be true when any included rule has sourceVerified: false');
+  }
+
   return { valid: errors.length === 0, errors };
 }

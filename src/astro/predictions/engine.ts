@@ -44,6 +44,7 @@ import { computeKpFourStepReport } from './kpFourStepEngine';
 import { computeLalKitabSystemReport } from './lalKitabSystem';
 import { computeBhavarthaRatnakaraReport } from './bhavarthaRatnakara';
 import { computeDashaBhuktiMutualAxis } from './dashaAnalysis';
+import { areAllRulesSourceVerified } from './predictionRuleRegistry';
 import type {
   DashaPrediction,
   DivisionalPredictionItem,
@@ -643,7 +644,7 @@ function buildDashaPrediction(
           },
         ],
         classicalSource: 'Brihat Parashara Hora Shastra, Ch. 46 (Vimshottari Dasha)',
-        sourceVerified: true,
+        sourceVerified: areAllRulesSourceVerified(['DASHA_VIMSHOTTARI_PATH']),
         dashaActivation: null,
         transitActivation: null,
         supportingIndications: [],
@@ -747,7 +748,7 @@ function buildDashaPrediction(
         },
       ],
       classicalSource: 'BPHS Ch. 46 (Vimshottari); Phaladeepika Ch. 19–22 (mutual disposition)',
-      sourceVerified: true,
+      sourceVerified: areAllRulesSourceVerified(['DASHA_VIMSHOTTARI_PATH', 'DASHA_MD_AD_MUTUAL_AXIS']),
       dashaActivation: `MD ${mdId} (${mdTiming}) / AD ${adId} (${adTiming}) / PD ${pd.lord} (${pdTiming})`,
       transitActivation: null,
       supportingIndications: [
@@ -908,7 +909,7 @@ function buildTransitForecast(chart: ChartData, targetDate: string): TransitFore
         },
       ],
       classicalSource: 'Phaladeepika Ch. 26 (Gochara Phala); Traditional Sade Sati',
-      sourceVerified: true,
+      sourceVerified: areAllRulesSourceVerified(['GOCHAR_CHANDRA_VEDHA', 'GOCHAR_SADE_SATI']),
       dashaActivation: null,
       transitActivation: `${targetDate} Gochar from Janma Rasi ${natalMoon.signName} (Sade Sati: ${sadeSatiStatus.phase})`,
       supportingIndications: items.filter((i) => i.verdict === 'Auspicious').map((i) => `${i.planet} auspicious in H${i.houseFromMoon} (${i.savBindus} SAV)`),
@@ -1053,7 +1054,7 @@ function buildDivisionalPredictions(chart: ChartData): DivisionalPredictionItem[
           },
         ],
         classicalSource: 'Brihat Parashara Hora Shastra (Shodashavarga Adhyaya)',
-        sourceVerified: true,
+        sourceVerified: areAllRulesSourceVerified(['VARGA_LORD_AND_KARAKA']),
         dashaActivation: null,
         transitActivation: null,
         supportingIndications: keyLordGood ? [`Key lord ${keyLordId} well-placed in ${spec.id}`] : [],
@@ -1434,7 +1435,7 @@ export function generatePredictionReport(
               },
             ],
             classicalSource: 'Traditional Graha-Bhava compilation (specific verse unverified)',
-            sourceVerified: false,
+            sourceVerified: areAllRulesSourceVerified(['GRAHA_BHAVA_TEMPLATE', 'CLASSICAL_BHANGA_D9_GATE']),
             dashaActivation: null,
             transitActivation: null,
             supportingIndications: [

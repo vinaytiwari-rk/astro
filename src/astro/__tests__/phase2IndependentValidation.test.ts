@@ -159,8 +159,20 @@ describe('PR #13 — Second & Final Independent Validation (Sections 1–8)', ()
     expect(mislabelCheck.valid).toBe(false);
     expect(mislabelCheck.errors.some((e) => e.includes('must never be labelled as executed'))).toBe(true);
 
-    expect(report.dashaForecast.provenance?.sourceVerified).toBe(true);
+    // Combined provenance sourceVerified must be false whenever any included rule has sourceVerified: false
+    expect(report.dashaForecast.provenance?.ruleIds).toEqual(['DASHA_VIMSHOTTARI_PATH', 'DASHA_MD_AD_MUTUAL_AXIS']);
+    expect(report.dashaForecast.provenance?.sourceVerified).toBe(false);
+    expect(report.transitForecast.provenance?.sourceVerified).toBe(false);
+    expect(report.divisionalPredictions[0]?.provenance?.sourceVerified).toBe(true);
     expect(report.lifeDomains[0]?.provenance?.sourceVerified).toBe(false);
+
+    // 6. Marking sourceVerified: true when an included rule is unverified must fail integrity validation
+    const falseVerifiedDashaCheck = validateProvenanceIntegrity({
+      ...report.dashaForecast.provenance!,
+      sourceVerified: true,
+    });
+    expect(falseVerifiedDashaCheck.valid).toBe(false);
+    expect(falseVerifiedDashaCheck.errors.some((e) => e.includes('sourceVerified cannot be true'))).toBe(true);
   });
 
   it('4. Dasha & Timezone Boundaries: generates actual reports at -1s, exact, +1s across MD/AD/PD and local midnight', () => {
