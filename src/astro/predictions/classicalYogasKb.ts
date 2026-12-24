@@ -1,5 +1,6 @@
 import { NINE_GRAHAS, SEVEN_PLANETS, SIGNS } from '../constants';
 import type { BodyPosition, ChartData, NineGrahaId, PlanetId, SevenPlanetId } from '../types';
+import { evaluateBhangaAndD9Gate } from './classicalVerificationGate';
 
 export type ClassicalYogaQuality = 'Positive' | 'Negative' | 'Both' | 'Neutral';
 export type ClassicalYogaCategory =
@@ -42,6 +43,9 @@ export interface DetectedClassicalYoga {
   bhangaStatus?: 'Full' | 'Partial' | 'Bhanga' | 'Neechabhanga';
   bhangaReasonEn?: string;
   bhangaReasonHi?: string;
+  supportingIndications?: string[];
+  contradictoryIndications?: string[];
+  dashaActivation?: string;
 }
 
 export const CLASSICAL_YOGAS_KB: ClassicalYogaDefinition[] = [
@@ -4149,6 +4153,7 @@ export function detectClassicalYogas(chart: ChartData): DetectedClassicalYoga[] 
   const detected: DetectedClassicalYoga[] = [];
   const asc = chart.ascendant;
   const ascSign = asc.signIndex;
+  const bhangaChecks = evaluateBhangaAndD9Gate(chart);
   
   const byId = new Map<PlanetId, BodyPosition>();
   for (const p of chart.planets) byId.set(p.id as PlanetId, p);
@@ -4211,6 +4216,40 @@ export function detectClassicalYogas(chart: ChartData): DetectedClassicalYoga[] 
       ? `${def.nameHi}: ${categoryReadingHi[def.category]} संबंधित ग्रह ${participatingPlanets.join(', ')} तथा भाव ${participatingHouses.join(', ')} इसके फल का क्षेत्र स्पष्ट करते हैं।`
       : def.resultHi);
 
+    const participantBodies = participatingPlanets
+      .map((pid) => byId.get(pid as PlanetId))
+      .filter(Boolean) as BodyPosition[];
+    const supportingIndications: string[] = [];
+    const contradictoryIndications: string[] = [];
+
+    for (const pb of participantBodies) {
+      if (['Exalted', 'Moolatrikona', 'Own Sign'].includes(pb.dignity)) {
+        supportingIndications.push(`${pb.id} is strong (${pb.dignity} in ${pb.signName}).`);
+      }
+      if (pb.isVargottama) {
+        supportingIndications.push(`${pb.id} is Vargottama (D1 = D9).`);
+      }
+      if (pb.isCombust) {
+        contradictoryIndications.push(`${pb.id} is combust near the Sun, moderating outward expression.`);
+      }
+      if (pb.dignity === 'Debilitated') {
+        const nb = bhangaChecks.find((b) => b.planet === pb.id);
+        if (nb && nb.status === 'neechabhanga') {
+          supportingIndications.push(nb.noteEn);
+        } else {
+          contradictoryIndications.push(`${pb.id} is debilitated (${pb.signName}) without clear Neechabhanga cancellation.`);
+        }
+      }
+    }
+
+    const mdMatches = (chart.vimshottari ?? [])
+      .filter((md) => participatingPlanets.includes(md.lord))
+      .map((md) => `${md.lord} MD (${new Date(md.startMs).getUTCFullYear()}–${new Date(md.endMs).getUTCFullYear()})`);
+    const dashaActivation =
+      mdMatches.length > 0
+        ? `Activates in ${mdMatches.slice(0, 3).join(', ')}`
+        : `Activates during Antardasha/Pratyantardasha of ${participatingPlanets.join(', ')}`;
+
     detected.push({
       id: def.id,
       name: def.name,
@@ -4224,6 +4263,9 @@ export function detectClassicalYogas(chart: ChartData): DetectedClassicalYoga[] 
       conditionEn: def.conditionEn,
       resultEn: customResultEn || def.resultEn,
       resultHi,
+      supportingIndications,
+      contradictoryIndications,
+      dashaActivation,
     });
   };
 

@@ -17,6 +17,21 @@ import type { ParamayusStatus } from './paramayus';
 import type { PastFutureLifeReport } from './pastFutureLife';
 import type { YutiReport } from './yutiPredictions';
 
+export interface PredictionProvenance {
+  predictionId: string;
+  system: string;
+  chartEvidence: string[];
+  planetaryFactors: string[];
+  ruleIds: string[];
+  classicalSource: string;
+  dashaActivation: string | null;
+  transitActivation: string | null;
+  supportingIndications: string[];
+  contradictoryIndications: string[];
+  timing: string;
+  limitations: string;
+}
+
 export interface DivisionalPredictionItem {
   vargaId: DivisionalChartId;
   name: string;
@@ -26,6 +41,7 @@ export interface DivisionalPredictionItem {
   keyLordStatus: string;
   occupantsHighlight: string;
   prediction: string;
+  provenance?: PredictionProvenance;
 }
 
 export interface PredictionSourceRef {
@@ -51,6 +67,7 @@ export interface LifeDomainPrediction {
   details: string[];
   keyFactors: string[];
   sources: string[];
+  provenance?: PredictionProvenance;
 }
 
 export interface PlanetHousePrediction {
@@ -63,6 +80,7 @@ export interface PlanetHousePrediction {
   classicalReading: string;
   dignityModifier: string;
   sources: string[];
+  provenance?: PredictionProvenance;
 }
 
 export interface HouseLordPrediction {
@@ -106,6 +124,7 @@ export interface DashaPrediction {
   antardashaReading: string;
   guidance: string;
   sources: string[];
+  provenance?: PredictionProvenance;
 }
 
 export interface TransitPredictionItem {
@@ -131,6 +150,7 @@ export interface TransitForecast {
   jupiterTransitNote: string;
   items: TransitPredictionItem[];
   sources: string[];
+  provenance?: PredictionProvenance;
 }
 
 export interface RemedyItem {

@@ -1118,6 +1118,12 @@ export function computeTwelvePlanetsPredictions(chart: ChartData, atMs = Date.no
     const placementSummaryEn = `${PLANET_NAMES_EN[p.id]} is placed in House ${hNum} (${signNameEn} at ${p.dms}), occupying ${p.nakshatraName} Nakshatra (Pada ${p.pada}, ruled by ${p.nakshatraLord}). Dignity: ${dignTxtEn}.${p.isRetrograde ? ' (Retrograde).' : ''}${p.isCombust ? ' (Combust).' : ''} Affects ${houseTheme.en}.${owned.length ? ` Rules House(s) ${owned.join(' & ')}.` : ''}${conjoined.length ? ` Conjoined with: ${conjoined.join(', ')}.` : ''}${aspecting.length ? ` Aspected by: ${aspecting.join(', ')}.` : ''}`;
     const placementSummaryHi = `${PLANET_NAMES_HI[p.id]} कुंडली के ${hNum}वें भाव (${signNameHi} राशि, ${p.dms}) में स्थित है, और ${p.nakshatraName} नक्षत्र के चरण ${p.pada} (स्वामी: ${p.nakshatraLord}) में स्थित है। ग्रह अवस्था: ${dignTxtHi}।${p.isRetrograde ? ' (वक्री)' : ''}${p.isCombust ? ' (अस्त)' : ''} मुख्य प्रभाव क्षेत्र: ${houseTheme.hi}।${owned.length ? ` स्वामित्व: भाव ${owned.join(' व ')}।` : ''}${conjoined.length ? ` युति: ${conjoined.map(x => trPlanet(x, 'hi')).join(', ')} के साथ।` : ''}${aspecting.length ? ` दृष्टि: ${aspecting.map(x => trPlanet(x, 'hi')).join(', ')} द्वारा।` : ''}`;
 
+    const shadbalaRatio = chart.shadbala?.find((s) => s.planet === p.id)?.ratio;
+    const bavBindus =
+      !isOuter && p.id !== 'Rahu' && p.id !== 'Ketu'
+        ? chart.ashtakavarga?.bhinna?.[p.id as SevenPlanetId]?.[signIdx]
+        : undefined;
+
     const prophetic = getPropheticPlanetReading({
       planetId: p.id,
       houseNumber: hNum,
@@ -1127,6 +1133,13 @@ export function computeTwelvePlanetsPredictions(chart: ChartData, atMs = Date.no
       isRetrograde: !!p.isRetrograde,
       isCombust: !!p.isCombust,
       isOuterPlanet: isOuter,
+      ownedHouses: owned,
+      functionalRoleEn: lordship?.rolesEn?.join(', '),
+      functionalRoleHi: lordship?.rolesHi?.join(', '),
+      conjoinedPlanets: conjoined,
+      aspectingPlanets: aspecting,
+      shadbalaRatio,
+      bavBindus,
     });
 
     results.push({
