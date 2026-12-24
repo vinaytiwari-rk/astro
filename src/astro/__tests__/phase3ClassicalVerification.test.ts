@@ -154,6 +154,8 @@ describe('Phase 3 — Classical Knowledge Verification & Parser Expansion', () =
     expect(kemFull).toBeDefined();
     expect(kemFull?.bhangaVerificationStatus).toBe('verified');
     expect(kemFull?.bhangaStatus).toBe('Full');
+    expect(kemFull?.bhangaClassicalSource).toContain('Phaladeepika, Ch. 6, vv. 5–7');
+    expect(kemFull?.bhangaClassicalSource).toContain('Brihat Jataka, Ch. 13, v. 3');
 
     // Place Mars in Kendra from Lagna (signIndex 6 = house 7 from Lagna, house 6 from Moon) -> Kemadruma Bhanga
     const cancelled = cloneChart(uncancelled);
@@ -162,9 +164,13 @@ describe('Phase 3 — Classical Knowledge Verification & Parser Expansion', () =
     expect(kemBhanga).toBeDefined();
     expect(kemBhanga?.bhangaVerificationStatus).toBe('verified');
     expect(kemBhanga?.bhangaStatus).toBe('Bhanga');
+    expect(kemBhanga?.bhangaClassicalSource).toContain('Phaladeepika, Ch. 6, vv. 5–7');
+    expect(kemBhanga?.bhangaClassicalSource).toContain('Brihat Jataka, Ch. 13, v. 3');
 
-    // Unencoded yogas must still leave bhangaStatus undefined
-    const otherYogas = detectClassicalYogas(base, refMs).filter(
+    // Unencoded yogas (even with a combust participant) must still leave bhangaStatus undefined
+    const combustBudhaditya = cloneChart(base);
+    setPlanet(combustBudhaditya, 'Mercury', { signIndex: combustBudhaditya.planets.find((p) => p.id === 'Sun')!.signIndex, isCombust: true });
+    const otherYogas = detectClassicalYogas(combustBudhaditya, refMs).filter(
       (y) => y.id !== 5 && !(y.id >= 19 && y.id <= 23)
     );
     expect(otherYogas.length).toBeGreaterThan(0);

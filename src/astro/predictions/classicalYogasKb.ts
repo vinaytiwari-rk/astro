@@ -4321,7 +4321,7 @@ export function detectClassicalYogas(chart: ChartData, referenceMs?: number): De
       if (kendraPlanets.length > 0 || jupAspectsMoon) {
         bhangaStatus = 'Bhanga';
         bhangaVerificationStatus = 'verified';
-        bhangaClassicalSource = 'Phaladeepika, Ch. 13 (Kemadruma Bhanga); Brihat Jataka, Ch. 12';
+        bhangaClassicalSource = 'Phaladeepika, Ch. 6, vv. 5–7 (Kemadruma Bhanga); Brihat Jataka, Ch. 13, v. 3';
         bhangaReasonEn = kendraPlanets.length > 0
           ? `Kemadruma Bhanga: ${kendraPlanets.map((p) => p.id).join(', ')} in Kendra from Lagna/Moon cancels Kemadruma poverty effects.`
           : 'Kemadruma Bhanga: Jupiter aspects/conjoins Moon, neutralizing Kemadruma Yoga.';
@@ -4332,7 +4332,7 @@ export function detectClassicalYogas(chart: ChartData, referenceMs?: number): De
       } else {
         bhangaStatus = 'Full';
         bhangaVerificationStatus = 'verified';
-        bhangaClassicalSource = 'Phaladeepika, Ch. 13; Brihat Jataka, Ch. 12';
+        bhangaClassicalSource = 'Phaladeepika, Ch. 6, vv. 5–7; Brihat Jataka, Ch. 13, v. 3';
         bhangaReasonEn = 'No Kendra planet from Lagna/Moon or Jupiter aspect cancels Kemadruma Yoga.';
         bhangaReasonHi = 'लग्न/चंद्र से केंद्र में ग्रह या गुरु दृष्टि न होने से केमद्रुम योग प्रभावी रहता है।';
         bhangaRuleEvidence.push(bhangaReasonEn);
@@ -4864,32 +4864,6 @@ export function detectClassicalYogas(chart: ChartData, referenceMs?: number): De
     }
   }
 
-
-  // Evaluate Yoga-Bhanga / Affliction / Kemadruma Cancellation
-  for (const y of detected) {
-    if (/kemadruma/i.test(y.name)) {
-      const moonInKendra = moon && isKendra(houseBetween(ascSign, moon.signIndex));
-      const jupAspectsMoon = jupiter && moon && [5, 7, 9].includes(((moon.signIndex - jupiter.signIndex + 12) % 12) + 1);
-      if (moonInKendra || jupAspectsMoon) {
-        y.bhangaStatus = 'Bhanga';
-        y.bhangaReasonEn = 'Kemadruma Bhanga: Moon in Kendra from Lagna or aspected by Jupiter cancels the isolation.';
-        y.bhangaReasonHi = 'केमद्रुम भंग: लग्न से केंद्र में चंद्र या गुरु की दृष्टि से यह दोष भंग होकर राजयोग समान फल देता है।';
-        continue;
-      }
-    }
-    if (y.category !== 'Arishta') {
-      const combustPlanet = y.planets.find((pid) => {
-        if (pid === 'Sun' || pid === 'Rahu' || pid === 'Ketu') return false;
-        return byId.get(pid as PlanetId)?.isCombust;
-      });
-      if (combustPlanet) {
-        y.bhangaStatus = 'Partial';
-        y.bhangaReasonEn = `${combustPlanet} is combust near Sun — yoga requires sustained effort to manifest fully.`;
-        y.bhangaReasonHi = `${combustPlanet} सूर्य से अस्त हैं — योग का पूर्ण फल निरंतर परिश्रम व धैर्य से प्राप्त होता है।`;
-        continue;
-      }
-    }
-  }
 
   return detected;
 }

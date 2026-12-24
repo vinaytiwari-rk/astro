@@ -1,76 +1,74 @@
-# Phase 3 — Classical Knowledge Verification Report
+# Phase 3 — Classical Knowledge Verification & Closure Audit Report
 
 **Repository:** `vinaytiwari-rk/astro`  
 **Branch:** `main`  
-**Baseline Commit Verified:** `321262f09685b717a1ee74bb67f399d9ff612e6e`  
+**Audited Commit:** `7739f232ae2f6989659323d02cb0f629fcdd4ad9` (plus closure corrections committed on `main`)  
 **Web CI / Pages Baseline Runs:** Pull Request CI `51537309286` (`completed/success`), GitHub Pages `51537309205` (`completed/success`)  
-**Android APK Status:** Strictly on hold (`2.24.25` / build code `87`; no tags, no APKs, no GitHub Releases)
+**Android APK Status:** Strictly on hold (`2.24.25` / build code `87`; no APKs, no tags, no GitHub Releases)
 
 ---
 
-## 1. Consolidated Audit Findings
+## 1. Verified Classical References (`bhangaVerificationStatus === 'verified'`)
 
-1. **`CLASSICAL_YOGAS_KB` (`src/astro/predictions/classicalYogasKb.ts`)**:
-   - `340` entries with unique IDs `1..340`.
-   - `30` direct `addYoga()` detectors implemented (`310` KB entries remain unimplemented in `detectClassicalYogas()`).
-   - `45` duplicate Yoga names exist across the `340` entries (e.g., `Sakata Yoga` x3, `Chapa Yoga` x2, `Gola Yoga` x3, `Yupa Yoga` x2).
-   - `5` generic `"Classical Vedic Shastra Ch. 75 / Saravali Ch. 37"` strings were present on Pancha Mahapurusha Yogas (`id: 19..23`).
-2. **1,001 Parashara Yogas (`src/data/parashara1001Yogas.json` + `src/astro/predictions/parashara1001YogasEngine.ts`)**:
-   - Total rules: `1,001`.
-   - Pre-Phase-3 coverage: `304` evaluated / `697` unsupported (`98` negation-affected rules).
+Every `bhangaVerificationStatus = 'verified'` assignment in `src/astro/predictions/classicalYogasKb.ts` was independently checked against primary classical texts:
 
----
+1. **Pancha Mahapurusha Yogas (`id: 19–23`: Hamsa, Malavya, Sasa, Ruchaka, Bhadra)**
+   - **Verified Sources:**
+     - *Brihat Parashara Hora Shastra*, Chapter 75 (*Pañcamahāpuruṣalakṣaṇādhyāya*, v. 1+ — defines Mars, Mercury, Jupiter, Venus, Saturn in Kendra in own/exaltation sign, strong and free from combustion/defeat).
+     - *Saravali*, Chapter 37 (*Pañcamahāpuruṣa Yogas*).
+     - *Phaladeepika*, Chapter 6 (Mahapurusha Yogas & strength/combustion attenuation).
+   - **Runtime Logic:** When `hasD9` is true, returns `Partial` if the participant is combust or D9-debilitated, else `Full`. When D9 is unavailable, returns `bhangaVerificationStatus = 'unavailable'` with `bhangaStatus = undefined`.
 
-## 2. Implemented Changes (Batches 3A & 3B)
+2. **Kemadruma Yoga & Kemadruma Bhanga (`id: 5`)**
+   - **Closure Audit Correction:** Initial Phase 3 commit `7739f23` had swapped the chapter numbers (`Phaladeepika, Ch. 13` / `Brihat Jataka, Ch. 12`). Independently verified and corrected to:
+     - *Phaladeepika*, Chapter 6, verses 5–7 (*Yogadhyaya* — Kemadruma definition & Bhanga via planet in Kendra from Lagna/Moon or Moon conjunction).
+     - *Brihat Jataka*, Chapter 13, verse 3 (*Chandra Yoga* — Kemadruma & cancellations; Ch. 12 is Nabhasa Yogas).
+   - **Runtime Logic:** Returns `Bhanga` if any of `Mars..Saturn` occupies a Kendra from Lagna or Moon, or Jupiter aspects/conjoins Moon (`1, 5, 7, 9`), else `Full`.
 
-### Changed Files
-1. `src/astro/predictions/parashara1001YogasEngine.ts` (Batch 3A — Parser Expansion):
-   - Added `planetD9Sign`, `planetDignity`, `planetVargottama`, and `hasD9` extraction.
-   - Added unambiguous PL7 token handlers:
-     - `<p>IR<r>`: Planet in Rashi/Sign `<r>`.
-     - `N<p>IR<r>`: Planet in Navamsha (D9) Sign `<r>` — **fails closed** (`evalStatus: 'unsupported'`) when D9 data is missing.
-     - `@W`: Female chart marker (`chart.input?.gender === 'female'`).
-     - `<p>[EOdv]`: Planet dignity/vargottama (`Exalted`, `Own Sign`/`Moolatrikona`, `Debilitated`, `isVargottama`).
-     - `L<h>[EOdv]`: House lord dignity/vargottama.
-   - Preserved fail-closed behaviour for all remaining unknown/ambiguous tokens (`evalStatus: 'unsupported'`, `matched: false`), including negated unknown tokens.
-2. `src/astro/predictions/classicalYogasKb.ts` (Batch 3A & 3B — Source Authenticity & Yoga-Specific Bhanga Sutras):
-   - Replaced all `5` generic `"Classical Vedic Shastra Ch. 75 / Saravali Ch. 37"` strings on Pancha Mahapurusha Yogas (`id: 19..23`) with `"Brihat Parashara Hora Shastra, Ch. 75 (Pancha Mahapurusha); Saravali, Ch. 37"`.
-   - Added `'verified'` to `bhangaVerificationStatus` (`'verified' | 'participant_gate_only' | 'unverified' | 'unavailable'`).
-   - Encoded yoga-specific classical Bhanga/cancellation sutras in `detectClassicalYogas()`:
-     - **Pancha Mahapurusha Yogas (`id: 19..23`)**: `Partial` if the Yoga-forming planet is combust (`isCombust`) or D9-debilitated (`Phaladeepika Ch. 6 / Saravali Ch. 37`), otherwise `Full` (`Brihat Parashara Hora Shastra, Ch. 75; Phaladeepika, Ch. 6`), evaluated only when `hasD9` is true (`unavailable` when D9 is missing).
-     - **Kemadruma Yoga (`id: 5`)**: `Bhanga` if any of `Mars..Saturn` occupies a Kendra from Lagna or Moon, or Jupiter aspects/conjoins the Moon (`1, 5, 7, 9`), otherwise `Full` (`Phaladeepika, Ch. 13 (Kemadruma Bhanga); Brihat Jataka, Ch. 12`).
-   - Preserved all other Yogas without unverified Bhanga verdicts (`bhangaStatus: undefined`, `bhangaVerificationStatus: 'participant_gate_only' | 'unverified' | 'unavailable'`).
-3. Regression Tests:
-   - Added `src/astro/__tests__/phase3ClassicalVerification.test.ts` (4 tests covering zero generic sources, unique `1..340` KB IDs, newly supported PL7 tokens + missing-D9 fail-closed guard, Pancha Mahapurusha `Full`/`Partial`/`unavailable` verdicts, Kemadruma `Bhanga`/`Full` verdicts, and unencoded Yogas remaining `unverified`).
-   - Updated `src/astro/__tests__/parashara1001Yogas.test.ts` (updated unsupported threshold from `> 600` to `> 400` and `< 550` reflecting `504` evaluated / `497` unsupported; all `98` negation-affected rules still pass).
-   - Updated `src/astro/__tests__/phase2IndependentValidation.test.ts` (allows `bhangaVerificationStatus === 'verified'` for Pancha Mahapurusha/Kemadruma while keeping `bhangaStatus === undefined` for all other Yogas).
+3. **Legacy Post-Loop Removal:**
+   - Removed a legacy post-processing loop at the end of `detectClassicalYogas()` in `classicalYogasKb.ts` that previously overwrote `y.bhangaStatus = 'Partial'` on unencoded non-Arishta Yogas whenever a participant planet was combust, without setting `bhangaVerificationStatus` or a verified classical source.
+   - Verified via `Select-String` that no other code path sets `bhangaVerificationStatus = 'verified'`; all other Yogas strictly emit `'participant_gate_only' | 'unverified' | 'unavailable'` with `bhangaStatus = undefined`.
 
 ---
 
-## 3. 1,001 Yoga Parser Coverage (Post-Batch 3A)
+## 2. Review of 497 Unsupported 1,001-Yoga Rules (`parashara1001YogasEngine.ts`)
 
 Measured on `calculateChart` (`1990-05-15 09:30:00`, New Delhi):
-- **Total Rules:** `1,001`
-- **Evaluated:** `504` (up from `304`, `+200` rules)
-- **Unsupported (Fail-Closed):** `497` (down from `697`)
-- **Active Yogas on Reference Chart:** `31`
-- **Distinct Remaining Unsupported Tokens:** `658`
-- **Top Remaining Unsupported Tokens:** `(%I2)2` (9), `@bD` (7), `L1i7` (7), `(4I2)2` (6), `(6I2)2` (6), `(7I2)2` (6), `L1IRM` (6), `LniR4` (6), `LniR5` (6), `2IRTe` (6), `(3I2)2` (5), `(5I2)2` (5), `LniR7` (5), `L1S` (4), `LniR12` (4).
+- **Evaluated:** `504 / 1,001` (up from `304`, `+200` rules via `<p>IR<r>`, `N<p>IR<r>`, `@W`, `<p>[EOdv]`, `L<h>[EOdv]`).
+- **Unsupported (Fail-Closed):** `497 / 1,001` across `658` distinct unsupported tokens:
+  - **Parenthesized / Multi-condition Shadbala or Count (`(%I2)2`, `(4I2)2`, `(*I*)n`):** `100` rules (top tokens: `(%I2)2` [9], `(4I2)2` [6], `(6I2)2` [6], `(7I2)2` [6], `(3I2)2` [5], `(5I2)2` [5]). Ambiguous without verified PL7 `(...)n` grammar; kept fail-closed.
+  - **Nakshatra / Pada / Navamsha-extended (`LniR*`, `L*IRM`, `*IRTe`, `N*`):** `76` rules (top tokens: `L1IRM` [6], `LniR4` [6], `LniR5` [6], `2IRTe` [6], `LniR7` [5], `LniR12` [4], `LniR2` [4], `LniR9` [4]). Unverified PL7 abbreviations (`IRM`, `IRTe`, `LniR*`); kept fail-closed.
+  - **House-lord / Aspect / Samasaptama / Drishti (`L*i*`, `L*S`, `@bD`):** `47` rules (top tokens: `@bD` [7], `L1i7` [7], `L1S` [4], `4S` [4], `4iL5` [4], `2Dm` [4], `1S` [3]). Kept fail-closed.
+  - **Varga / Special Markers (`@*`, `.D*`):** `17` rules (e.g., `@SL` [4]). Kept fail-closed.
+  - **Other / Mixed Tokens:** `257` rules. Kept fail-closed.
+- **Decision:** None of the `497` rules are force-matched; all remain explicitly `evalStatus: 'unsupported'` and `matched: false`.
 
 ---
 
-## 4. Verification Results
+## 3. Classification of 310 KB Entries Without `detectClassicalYogas()` Detectors & 45 Duplicate Names
 
-- **Targeted Phase 3 & Yoga Tests:** `5` test files passed, `25/25` tests passed (`phase3ClassicalVerification.test.ts`, `parashara1001Yogas.test.ts`, `classicalNabhasaYogas.test.ts`, `phase2IndependentValidation.test.ts`, `classicalYogaIntegrity.test.ts`).
-- **Complete Vitest Suite (`npx vitest run --testTimeout=30000`):** `107` test files passed, `651/651` tests passed (`181.00s`, exit code `0`).
+- **`CLASSICAL_YOGAS_KB` Total:** `340` entries (`id: 1..340`, zero generic `"Classical Vedic Shastra"` sources).
+- **Direct `addYoga()` Detectors in `detectClassicalYogas()`:** `30` IDs (`1–7, 9, 13, 16–24, 27, 105–107, 333–340`).
+- **Remaining `310` Entries Without `addYoga()` Detectors:**
+  - **Handled by Dedicated Nabhasa Engine (`32` entries, `id: 301–332`):** Covered separately in `src/astro/predictions/classicalNabhasaYogas.ts` (`classicalNabhasaYogas.test.ts`).
+  - **Informational / Catalog Entries Sharing Duplicate Names (`137` entries across `45` duplicate-name groups):** Distinct classical definitions sharing a traditional Yoga name across texts (e.g., `Sakata Yoga` [`12, 82, 307`], `Gola Yoga` [`68, 97, 332`], `Chapa Yoga` [`30, 78`]); `0` duplicates overlap the `30` implemented `addYoga()` detectors.
+  - **Unimplemented Catalog Entries (`278` non-Nabhasa entries by category):** `Special: 176`, `Dhana: 36`, `Raja: 33`, `Arishta: 28`, `Chandra: 4`, `Surya: 1` (intentionally preserved as reference KB entries without fabricated detectors; IDs and localization keys remain intact).
+
+---
+
+## 4. Final Verification Results (Post-Closure Fixes)
+
 - **Oxlint (`npm run lint`):** `0` errors (`1258` warnings across `581` files, exit code `0`).
-- **TypeScript (`npx tsc --noEmit`) & Production Build (`npm run build`):** `0` errors, Vite production bundle built cleanly in `20.37s` (exit code `0`).
+- **TypeScript (`npx tsc --noEmit`) & Production Build (`npm run build`):** `0` errors, Vite build succeeded (exit code `0`).
+- **Complete Vitest Suite (`npx vitest run --testTimeout=30000`):** `107` test files passed, `651/651` tests passed (`177.23s`, exit code `0`).
 
 ---
 
-## 5. Unresolved Gaps (Explicitly Preserved)
+## 5. Phase 3 Closure Decision
 
-1. **`310` Unimplemented `CLASSICAL_YOGAS_KB` Entries:** `310` of `340` KB definitions do not yet have runtime detectors in `detectClassicalYogas()`.
-2. **`45` Duplicate Yoga Names in `CLASSICAL_YOGAS_KB`:** Retained intact without altering IDs to preserve downstream localization/UI mappings.
-3. **Unencoded Yoga-Specific Bhanga Sutras:** All Yogas outside Pancha Mahapurusha (`19..23`) and Kemadruma (`5`) remain `bhangaStatus: undefined` (`participant_gate_only` or `unverified`).
-4. **`497` Remaining Unsupported 1,001-Yoga Rules:** Complex PL7 tokens (`(%I2)2`, `@bD`, `L1i7`, `LniR*`, etc.) remain fail-closed (`evalStatus: 'unsupported'`).
+**DECISION: PHASE 3 CLOSED — READY FOR PHASE 4 (MEDINI, VASTU & PALMISTRY).**
+
+- All `bhangaVerificationStatus = 'verified'` rules have independently verified classical chapter/verse references.
+- Legacy unverified Bhanga post-processing has been removed and regression-tested.
+- All `497` unverified 1,001-Yoga rules and `310` non-detector KB entries are explicitly classified and fail-closed / preserved without fabrication.
+- Web CI/lint/typecheck/build/test suite is green; Android APK release remains strictly on hold.
