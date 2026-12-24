@@ -186,11 +186,71 @@ function evaluateRule(
   return false;
 }
 
+function extractCleanRuleTitle(text: string, code: string): string {
+  // 1. Compound Planet-in-House for Lagna (e.g. 1I!1*R8I!1)
+  const pHouseMatch = code.match(/^(\d)I!?(\d+)\*R(\d+)I!1$/);
+  if (pHouseMatch) {
+    const p = parseInt(pHouseMatch[1], 10);
+    const h = parseInt(pHouseMatch[2], 10);
+    const s = parseInt(pHouseMatch[3], 10);
+    return `${PLANET_NUM_TO_NAME[p] ?? 'Planet'} in House ${h} (${SIGN_NAMES[s] ?? `Sign ${s}`} Lagna)`;
+  }
+
+  // 2. Navamsha Lagna rule (e.g. NR8I!1)
+  const navMatch = code.match(/^NR(\d+)I!1$/);
+  if (navMatch) {
+    const s = parseInt(navMatch[1], 10);
+    return `${SIGN_NAMES[s] ?? `Sign ${s}`} Navamsha (D9) Lagna`;
+  }
+
+  // 3. Explicit short heading before the first period (e.g. "Physical Appearance.")
+  const dotIdx = text.indexOf('.');
+  if (dotIdx > 2 && dotIdx <= 48) {
+    const lead = text.slice(0, dotIdx).trim();
+    const lcLead = lead.toLowerCase();
+    // Avoid generic single-sentence starts like "Scorpions have a large family..."
+    if (
+      !lcLead.startsWith('so we can') &&
+      !lcLead.startsWith('they ') &&
+      !lcLead.startsWith('the day of fast') &&
+      !lcLead.startsWith('lucky numbers') &&
+      !lcLead.startsWith('lucky colours') &&
+      !lcLead.startsWith('lucky stone')
+    ) {
+      return lead;
+    }
+  }
+
+  // 4. Semantic topic mapping for long un-headed sentences
+  const lc = text.toLowerCase();
+  if (lc.includes('best detectives') || lc.includes('investigating mysteries')) return 'Intuition, Research & Occult';
+  if (lc.includes('quick, keen') || lc.includes('penetrating mind')) return 'Intellect & Willpower';
+  if (lc.includes('lose their temper') || lc.includes('get irritated')) return 'Temperament & Self-Control';
+  if (lc.includes('free frank') || lc.includes('sarcastic')) return 'Speech, Candor & Loyalty';
+  if (lc.includes('lucky in case of finances')) return 'Finances, Independence & Relationships';
+  if (lc.includes('large family') && lc.includes('children')) return 'Family & Children';
+  if (lc.includes('friends for long time')) return 'Friendships & Social Bonds';
+  if (lc.includes('lucky numbers')) return 'Lucky Numbers';
+  if (lc.includes('lucky colours')) return 'Lucky Colours';
+  if (lc.includes('lucky stone')) return 'Lucky Gemstones & Wearing Method';
+  if (lc.includes('day of fast')) return 'Fasting Day & Spiritual Remedy';
+  if (lc.includes('girls born with')) return "Women's Horoscope";
+  if (lc.includes('born with') && lc.includes('navamsha')) return 'Navamsha Lagna Indications';
+
+  // 5. Safe word-boundary fallback (never chop mid-word)
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= 48) return clean;
+  const cut = clean.slice(0, 48);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > 16 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\s]+$/, '') + '…';
+}
+
 /**
  * Main function: Evaluates all 5,794 Parashara user yoga rules on the chart.
  */
 export function evaluateParasharaUserInterpretations(chart: ChartData): EvaluatedParasharaReport {
   const lagnaSign = (chart.ascendant.signIndex ?? 0) + 1; // 1 to 12
+  const d9LagnaSign = ((chart.divisionalCharts?.D9?.lagnaSignIndex ?? chart.ascendant.signIndex ?? 0) + 1);
   const planetHouse: Record<number, number> = {};
   const planetSign: Record<number, number> = {};
   const planetNak: Record<number, { nakIndex: number; pada: number }> = {};
@@ -216,17 +276,38 @@ export function evaluateParasharaUserInterpretations(chart: ChartData): Evaluate
 
   const chapters = (userYogasData as any[]) || [];
 
-  // 1. Ascendant Profile (Across all chapters where R<lagnaSign>I!1 is present)
+  // 1. Ascendant Profile (General Lagna traits + ONLY matching chart-specific compound rules)
   const ascendantItems: InterpretationSection['items'] = [];
   for (const ch of chapters) {
     if (!ch?.rules) continue;
     for (const r of ch.rules) {
-      if (r.text && r.text.length > 20 && r.code && r.code.includes(`R${lagnaSign}I!1`)) {
+      if (!r.text || r.text.length <= 20 || !r.code) continue;
+      const code = String(r.code).trim();
+      if (!code.includes(`R${lagnaSign}I!1`)) continue;
+
+      const isPureLagnaRule =
+        code === `R${lagnaSign}I!1` ||
+        code === `@W*R${lagnaSign}I!1` ||
+        code === `-@W*R${lagnaSign}I!1`;
+      const isNavamshaLagnaRule = code === `NR${lagnaSign}I!1`;
+
+      let matchesChart = false;
+      if (isPureLagnaRule) {
+        matchesChart = true;
+      } else if (isNavamshaLagnaRule) {
+        matchesChart = d9LagnaSign === lagnaSign;
+      } else {
+        // Compound rule (e.g. Ch. 7 planet-in-house `1I!1*R8I!1`): only include if actually present in chart!
+        matchesChart = evaluateRule(code, lagnaSign, planetHouse, planetSign, houseLord, planetNak);
+      }
+
+      if (matchesChart) {
         ascendantItems.push({
-          title: r.text.slice(0, 45).split('.')[0],
+          title: extractCleanRuleTitle(r.text, code),
           text: r.text,
-          ruleCode: r.code,
+          ruleCode: code,
           chapter: ch.chapter,
+          highlight: !isPureLagnaRule,
         });
       }
     }
@@ -267,7 +348,7 @@ export function evaluateParasharaUserInterpretations(chart: ChartData): Evaluate
           r.text.toLowerCase().includes('day'))
       ) {
         luckyItems.push({
-          title: r.text.slice(0, 35).split('.')[0],
+          title: extractCleanRuleTitle(r.text, String(r.code)),
           text: r.text,
           ruleCode: r.code,
           chapter: ch.chapter,

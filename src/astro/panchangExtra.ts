@@ -42,7 +42,7 @@ export interface DailyMuhurtaSuite {
 
 export interface HinduCalendarEvent {
   date: string;
-  category: 'festival' | 'ekadashi' | 'purnima_amavasya' | 'sankranti';
+  category: 'festival' | 'ekadashi' | 'pradosham' | 'purnima_amavasya' | 'sankranti';
   nameEn: string;
   nameHi: string;
   tithiNoteEn: string;
@@ -590,6 +590,20 @@ export function computeAnnualHinduCalendar(
           nameHi: prefixHi,
           tithiNoteEn: `${monthMeta.en}${isAdhika ? ' (Adhika)' : ''} ${t === 11 ? 'Shukla' : 'Krishna'} 11 · ends ${endTimeNote}`,
           tithiNoteHi: `${isAdhika ? 'अधिक ' : ''}${monthMeta.hi} ${t === 11 ? 'शुक्ल' : 'कृष्ण'} एकादशी`,
+        });
+      }
+
+      if (t === 13 || t === 28) {
+        const d = pickFestivalDay(tw.start, tw.end, 'pradosh');
+        const pakshaEn = t === 13 ? 'Shukla' : 'Krishna';
+        const pakshaHi = t === 13 ? 'शुक्ल' : 'कृष्ण';
+        pushIfInYear({
+          date: d,
+          category: 'pradosham',
+          nameEn: `${monthMeta.en}${isAdhika ? ' (Adhika)' : ''} ${pakshaEn} Pradosham`,
+          nameHi: `${isAdhika ? 'अधिक ' : ''}${monthMeta.hi} ${pakshaHi} प्रदोष व्रत`,
+          tithiNoteEn: `${pakshaEn} Trayodashi (Pradosh Kaal) · ends ${endTimeNote}`,
+          tithiNoteHi: `${pakshaHi} त्रयोदशी (प्रदोष काल) · समाप्त ${endTimeNote}`,
         });
       }
 
