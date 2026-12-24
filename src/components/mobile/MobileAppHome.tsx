@@ -297,6 +297,22 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       glow: 'rgba(6, 182, 212, 0.28)',
     },
     {
+      id: 'palmistry',
+      view: 'interactive-palmistry',
+      label: isHi ? 'हस्तरेखा' : 'Palmistry',
+      icon: <CartoonAstroIcon name="palmistry" size={38} />,
+      gradient: '#FFEDD5',
+      glow: 'rgba(234, 88, 12, 0.30)',
+    },
+    {
+      id: 'graphology',
+      view: 'graphology',
+      label: isHi ? 'ग्राफोलॉजी' : 'Graphology',
+      icon: <CartoonAstroIcon name="library_book" size={38} />,
+      gradient: '#EDE9FE',
+      glow: 'rgba(124, 58, 237, 0.28)',
+    },
+    {
       id: 'research-lab',
       view: 'relationship-explorer',
       label: mh.tools.researchLab,
