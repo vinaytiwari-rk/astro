@@ -17,6 +17,8 @@ export interface ParasharaYogaItem {
   ruleCode: string;
   isActive?: boolean;
   matchReason?: string;
+  evalStatus?: 'evaluated' | 'unsupported';
+  unsupportedTokens?: string[];
 }
 
 const PLANET_ID_MAP: Record<number, string> = {
@@ -93,11 +95,19 @@ function castsVedicAspect(aspectingNum: number, aspectingHouse: number, targetH:
 /**
  * Evaluates whether a chart satisfies a PL7 yoga rule code.
  */
-export function evaluateRuleCode(code: string, chart: ChartData): { matched: boolean; reason: string } {
-  if (!code || code.trim() === '') return { matched: false, reason: '' };
+export function evaluateRuleCode(
+  code: string,
+  chart: ChartData
+): {
+  matched: boolean;
+  reason: string;
+  evalStatus?: 'evaluated' | 'unsupported';
+  unsupportedTokens?: string[];
+} {
+  if (!code || code.trim() === '') return { matched: false, reason: '', evalStatus: 'evaluated' };
 
   const clean = code.replace(/~[a-z0-9]+/gi, '').trim();
-  if (!clean) return { matched: false, reason: '' };
+  if (!clean) return { matched: false, reason: '', evalStatus: 'evaluated' };
 
   const lagnaSign = (chart.ascendant.signIndex ?? 0) + 1; // 1 to 12
 
@@ -145,6 +155,8 @@ export function evaluateRuleCode(code: string, chart: ChartData): { matched: boo
 
   // Handle OR '+' blocks first
   const orBlocks = clean.split('+');
+  const unsupportedTokens: string[] = [];
+
   for (const block of orBlocks) {
     const andTerms = block.split('*').map((s) => s.trim()).filter(Boolean);
     let blockMatches = true;
@@ -159,6 +171,7 @@ export function evaluateRuleCode(code: string, chart: ChartData): { matched: boo
 
       let termMatch = false;
       let termDesc = '';
+      let isKnownToken = true;
 
       // 1. Lagna in sign type: LniRM, LniRF, LniRd
       if (term === 'LniRM') {
@@ -334,8 +347,14 @@ export function evaluateRuleCode(code: string, chart: ChartData): { matched: boo
         termMatch = castsVedicAspect(sourceP, planetHouse[sourceP], planetHouse[targetP]);
         termDesc = `${PLANET_ID_MAP[sourceP]} aspects ${PLANET_ID_MAP[targetP]}`;
       } else {
-        // Unknown token: don't default to true; strict evaluation
-        termMatch = false;
+        // Unknown token: fail closed without applying negation inversion so `-UNKNOWN` never flips to true
+        isKnownToken = false;
+        unsupportedTokens.push(term);
+      }
+
+      if (!isKnownToken) {
+        blockMatches = false;
+        break;
       }
 
       if (isNeg) {
@@ -356,11 +375,21 @@ export function evaluateRuleCode(code: string, chart: ChartData): { matched: boo
     }
 
     if (blockMatches && andTerms.length > 0) {
-      return { matched: true, reason: reasons.join(', ') };
+      return {
+        matched: true,
+        reason: reasons.join(', '),
+        evalStatus: 'evaluated',
+        ...(unsupportedTokens.length > 0 ? { unsupportedTokens } : {}),
+      };
     }
   }
 
-  return { matched: false, reason: '' };
+  return {
+    matched: false,
+    reason: '',
+    evalStatus: unsupportedTokens.length > 0 ? 'unsupported' : 'evaluated',
+    ...(unsupportedTokens.length > 0 ? { unsupportedTokens } : {}),
+  };
 }
 
 /**
@@ -370,30 +399,42 @@ export function evaluate1001ParasharaYogas(chart: ChartData): {
   activeYogas: ParasharaYogaItem[];
   allYogas: ParasharaYogaItem[];
   totalActive: number;
+  unsupportedCount: number;
 } {
   const all = getAll1001ParasharaYogas();
   const activeYogas: ParasharaYogaItem[] = [];
+  let unsupportedCount = 0;
 
   const evaluatedAll = all.map((item) => {
     if (item.ruleCode && item.ruleCode.trim().length > 1) {
       const evalRes = evaluateRuleCode(item.ruleCode, chart);
+      if (evalRes.evalStatus === 'unsupported') unsupportedCount++;
       if (evalRes.matched) {
         const activeItem: ParasharaYogaItem = {
           ...item,
           isActive: true,
           matchReason: evalRes.reason || item.condition,
+          evalStatus: evalRes.evalStatus,
+          ...(evalRes.unsupportedTokens ? { unsupportedTokens: evalRes.unsupportedTokens } : {}),
         };
         activeYogas.push(activeItem);
         return activeItem;
       }
+      return {
+        ...item,
+        isActive: false,
+        evalStatus: evalRes.evalStatus,
+        ...(evalRes.unsupportedTokens ? { unsupportedTokens: evalRes.unsupportedTokens } : {}),
+      };
     }
-    return { ...item, isActive: false };
+    return { ...item, isActive: false, evalStatus: 'unsupported' as const };
   });
 
   return {
     activeYogas,
     allYogas: evaluatedAll,
     totalActive: activeYogas.length,
+    unsupportedCount,
   };
 }
 
