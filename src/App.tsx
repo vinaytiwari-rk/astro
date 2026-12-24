@@ -695,6 +695,11 @@ export function App({
     }
   };
 
+  const navigateToRef = useRef(navigateTo);
+  useEffect(() => {
+    navigateToRef.current = navigateTo;
+  });
+
   useEffect(() => {
     const applyHash = () => {
       const raw = window.location.hash.replace(/^#\/?/, '').trim();
@@ -712,7 +717,7 @@ export function App({
       }
       const [viewPart, subPart] = raw.split(/[?/]/);
       const subParam = subPart ? subPart.replace(/^sub=/, '') : undefined;
-      navigateTo(viewPart, subParam);
+      navigateToRef.current(viewPart, subParam);
     };
     applyHash();
     window.addEventListener('hashchange', applyHash);

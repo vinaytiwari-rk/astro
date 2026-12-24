@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { LanguageProvider } from '../i18n/LanguageContext';
 import { type AppLanguage, LANGUAGE_LABELS } from '../i18n/translations';
 import { ParasharaThemeProvider } from '../theme/ParasharaThemeContext';
+import { ViewErrorBoundary } from '../components/common/ViewErrorBoundary';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { AstrologyModeSelector } from './AstrologyModeSelector';
 import {
@@ -145,35 +146,37 @@ export const ModeRouter: React.FC = () => {
   return (
     <LanguageProvider lang={language} setLang={setLanguage}>
       <ParasharaThemeProvider theme={theme}>
-        <React.Suspense fallback={<ModeLoadingFallback />}>
-          {screenState === 'selector' ? (
-            <AstrologyModeSelector
-              currentSavedMode={savedMode}
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
-              onSelectMode={(mode) => switchScreen(mode)}
-            />
-          ) : screenState === 'world' ? (
-            <MediniApp
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
-              onSwitchMode={(target) => switchScreen(target)}
-            />
-          ) : screenState === 'vastu' ? (
-            <AstroVastuApp
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
-              onSwitchMode={(target) => switchScreen(target)}
-            />
-          ) : (
-            <PersonalApp
-              externalTheme={theme}
-              externalLanguage={language}
-              onExternalLanguageChange={setLanguage}
-              onSwitchMode={switchScreen}
-            />
-          )}
-        </React.Suspense>
+        <ViewErrorBoundary viewKey={`mode-${screenState}`}>
+          <React.Suspense fallback={<ModeLoadingFallback />}>
+            {screenState === 'selector' ? (
+              <AstrologyModeSelector
+                currentSavedMode={savedMode}
+                theme={theme}
+                onToggleTheme={handleToggleTheme}
+                onSelectMode={(mode) => switchScreen(mode)}
+              />
+            ) : screenState === 'world' ? (
+              <MediniApp
+                theme={theme}
+                onToggleTheme={handleToggleTheme}
+                onSwitchMode={(target) => switchScreen(target)}
+              />
+            ) : screenState === 'vastu' ? (
+              <AstroVastuApp
+                theme={theme}
+                onToggleTheme={handleToggleTheme}
+                onSwitchMode={(target) => switchScreen(target)}
+              />
+            ) : (
+              <PersonalApp
+                externalTheme={theme}
+                externalLanguage={language}
+                onExternalLanguageChange={setLanguage}
+                onSwitchMode={switchScreen}
+              />
+            )}
+          </React.Suspense>
+        </ViewErrorBoundary>
       </ParasharaThemeProvider>
     </LanguageProvider>
   );
