@@ -1356,18 +1356,24 @@ function buildParamayusLockedReport(
 export function generatePredictionReport(
   chart: ChartData,
   targetDate?: string,
-  options?: { activeTab?: string },
+  options?: { activeTab?: string; targetAtMs?: number },
 ): PredictionReport {
+  const hasExplicitTargetMs = typeof options?.targetAtMs === 'number' && Number.isFinite(options.targetAtMs);
+  const offsetMin = chart.offsetMinutesUsed ?? 0;
   const dateStr =
     targetDate && /^\d{4}-\d{2}-\d{2}$/.test(targetDate)
       ? targetDate
-      : getLocalTodayIso(chart.input.timezone);
+      : hasExplicitTargetMs
+        ? new Date(options!.targetAtMs! + offsetMin * 60_000).toISOString().slice(0, 10)
+        : getLocalTodayIso(chart.input.timezone);
   const tab = options?.activeTab;
   const needAll = !tab;
   const want = (...tabs: string[]) => needAll || tabs.includes(tab!);
-  // Interpret the selected calendar date at local noon in the chart's recorded
-  // timezone, then convert it to UTC for dasha interval comparisons.
-  const targetAtMs = Date.parse(`${dateStr}T12:00:00.000Z`) - chart.offsetMinutesUsed * 60_000;
+  // Use explicit targetAtMs when provided; otherwise interpret the selected calendar date
+  // at local noon in the chart's recorded timezone and convert to UTC.
+  const targetAtMs = hasExplicitTargetMs
+    ? options!.targetAtMs!
+    : Date.parse(`${dateStr}T12:00:00.000Z`) - offsetMin * 60_000;
   const targetYear = parseInt(dateStr.slice(0, 4), 10) || new Date().getFullYear();
   const paramayus = evaluateParamayusStatus(chart, dateStr);
   if (paramayus.exceeded) {

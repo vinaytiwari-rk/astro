@@ -179,3 +179,54 @@ export const PREDICTION_RULE_REGISTRY: Record<string, PredictionRuleDefinition> 
 export function isRegisteredRuleId(ruleId: string): boolean {
   return Object.prototype.hasOwnProperty.call(PREDICTION_RULE_REGISTRY, ruleId);
 }
+
+export interface ProvenanceValidationResult {
+  valid: boolean;
+  errors: string[];
+}
+
+export function validateProvenanceIntegrity(provenance: {
+  predictionId?: string;
+  ruleIds: string[];
+  executedRules?: ExecutedRuleRecord[];
+  chartEvidence?: string[];
+  limitations?: string;
+}): ProvenanceValidationResult {
+  const errors: string[] = [];
+  if (!provenance.ruleIds || provenance.ruleIds.length === 0) {
+    errors.push('ruleIds must be non-empty');
+  }
+  const executedRules = provenance.executedRules ?? [];
+  if (executedRules.length === 0) {
+    errors.push('executedRules must be non-empty');
+  }
+  const recordById = new Map<string, ExecutedRuleRecord>();
+  for (const er of executedRules) {
+    if (!isRegisteredRuleId(er.ruleId)) {
+      errors.push(`Unregistered executedRule ruleId: ${er.ruleId}`);
+      continue;
+    }
+    const def = PREDICTION_RULE_REGISTRY[er.ruleId];
+    if (def.kind === 'interpretive_template' && er.kind === 'executed') {
+      errors.push(`Interpretive template ${er.ruleId} must never be labelled as executed`);
+    }
+    if (er.kind !== def.kind) {
+      errors.push(`Kind mismatch for ${er.ruleId}: expected ${def.kind}, got ${er.kind}`);
+    }
+    if (!er.evidence || er.evidence.trim().length === 0) {
+      errors.push(`Missing evidence for ${er.ruleId}`);
+    }
+    if (!['passed', 'failed', 'unavailable'].includes(er.outcome)) {
+      errors.push(`Invalid outcome for ${er.ruleId}: ${String(er.outcome)}`);
+    }
+    recordById.set(er.ruleId, er);
+  }
+  for (const rid of provenance.ruleIds ?? []) {
+    if (!isRegisteredRuleId(rid)) {
+      errors.push(`Unregistered ruleId: ${rid}`);
+    } else if (!recordById.has(rid)) {
+      errors.push(`Missing executedRules record for ruleId: ${rid}`);
+    }
+  }
+  return { valid: errors.length === 0, errors };
+}

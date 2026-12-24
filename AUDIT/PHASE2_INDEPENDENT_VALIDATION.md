@@ -24,11 +24,11 @@
 ## 2. Fixed Issues
 | File | Fix Applied | Verification |
 |---|---|---|
-| `src/astro/predictions/predictionRuleRegistry.ts` | Created central `PREDICTION_RULE_REGISTRY` with 16 registered rule IDs categorized into `executed`, `interpretive_template`, `informational`, and `unverified`, each with `classicalSource` and `sourceVerified`. | `phase2IndependentValidation.test.ts` (Test 2 & 3) |
+| `src/astro/predictions/predictionRuleRegistry.ts` | Created central `PREDICTION_RULE_REGISTRY` (16 rules) and `validateProvenanceIntegrity()` enforcing 1:1 `ruleIds`↔`executedRules` mapping, registry kind match, non-empty evidence, and no interpretive template labelled `executed`. | `phase2IndependentValidation.test.ts` (Test 2 & 3) |
 | `src/astro/predictions/types.ts` | Added `executedRules?: ExecutedRuleRecord[]` and `sourceVerified?: boolean` to `PredictionProvenance`. | TypeScript + Vitest |
-| `src/astro/predictions/classicalYogasKb.ts` | Implemented real MD/AD/PD extraction from `chart.vimshottari` (`dashaActivationStatus: 'verified' \| 'unavailable'`, `dashaPeriods` with exact start/end dates and current vs. future phase) and explicit `hasD9` missing-D9 handling. | `phase2IndependentValidation.test.ts` (Test 1 & 7) |
+| `src/astro/predictions/classicalYogasKb.ts` | Implemented full MD, AD (under all MDs), and PD (under all relevant ADs across `past`/`current`/`future` — not limited to active AD) extraction from `chart.vimshottari` with `dashaActivationStatus: 'active_now' \| 'upcoming' \| 'historical_only' \| 'unavailable'` and explicit `hasD9` missing-D9 handling. | `phase2IndependentValidation.test.ts` (Test 1 & 7) |
 | `src/astro/predictions/propheticPlanetPredictor.ts` | Wired registered `GRAHA_BHAVA_TEMPLATE` & `GRAHA_DIGNITY_LORDSHIP_MODIFIER`, `executedRules`, and `sourceVerified: false` (template-based interpretation). | `phase2IndependentValidation.test.ts` (Test 2, 3, 5 & 6) |
-| `src/astro/predictions/engine.ts` | Wired registered `ruleIds`, `executedRules`, `sourceVerified`, invalid-date normalization, empty `vimshottari` / `shadbala` / missing varga guards, and `buildRemedies` guard for `'Unavailable'` Dasha lord. | `phase2IndependentValidation.test.ts` (Test 2, 3, 8) |
+| `src/astro/predictions/engine.ts` | Added `options.targetAtMs` deterministic timestamp API on `generatePredictionReport`, wired registered `ruleIds`, `executedRules`, `sourceVerified`, invalid-date normalization, empty `vimshottari` / `shadbala` / missing varga guards, and `buildRemedies` guard for `'Unavailable'` Dasha lord. | `phase2IndependentValidation.test.ts` (Test 2, 3, 4, 8) |
 | `src/astro/predictions/gocharDeep.ts` | Guarded missing `D9` (`natalChart.divisionalCharts?.D9?.lagnaSignIndex ?? lagnaSign`). | `phase2IndependentValidation.test.ts` (Test 8) |
 | `src/astro/jaiminiLalKitab.ts` | Guarded missing `D9` placements. | `phase2IndependentValidation.test.ts` (Test 8) |
 | `src/astro/predictions/familyDoshas.ts` | Guarded missing `D12`, `D3`, and `D9` placements. | `phase2IndependentValidation.test.ts` (Test 8) |
@@ -46,8 +46,9 @@
 
 ## 4. Dasha & Timezone Boundary Test Results
 Verified in `src/astro/__tests__/phase2IndependentValidation.test.ts` (Section 4):
-- Deterministic boundary checks across `Asia/Kolkata`, `UTC`, positive offsets, negative offsets, and midnight transitions.
-- Verified exact before / at / after transition selection across Mahadasha (MD), Antardasha (AD), and Pratyantardasha (PD) periods against independently expected period boundaries.
+- Deterministic boundary checks across `Asia/Kolkata`, `UTC`, `Asia/Tokyo` (+09:00), and `America/New_York` (-05:00/-04:00), including near-midnight birth (`23:55:00`) and local midnight (`00:00:00`) transitions.
+- Passed `targetAtMs` directly into `generatePredictionReport(chart, undefined, { activeTab: 'dashaWise', targetAtMs })` at **1 second before (`boundaryMs - 1000`)**, **at (`boundaryMs`)**, and **1 second after (`boundaryMs + 1000`)** each MD, AD, and PD transition.
+- Verified exact `mahadashaLord`, `antardashaLord`, and `pratyantardashaLord` in the generated report against `findActiveDashaPath`, and verified that the transitioning level's lord changes across `boundaryMs - 1000` vs. `boundaryMs + 1000`.
 
 ---
 
@@ -62,7 +63,8 @@ Executed after the final code edit:
 - **Phase 2 Tests (`npx vitest run src/astro/__tests__/phase2PredictionEngine.test.ts src/astro/__tests__/phase2IndependentValidation.test.ts --testTimeout=20000`):** 2 test files passed, 8 tests passed.
 - **Complete Vitest Suite (`npx vitest run --testTimeout=30000`):** 104 test files passed (104), 628 tests passed (628), 0 failed.
 - **Lint (`npm run lint` / `oxlint --quiet src`):** 0 errors (1,257 pre-existing warnings).
-- **TypeScript + Production Build (`npm run build` / `tsc --noEmit && vite build`):** Passed (built in 16.81s).
+- **TypeScript (`npx tsc --noEmit`):** 0 errors.
+- **Production Build (`npm run build` / `tsc --noEmit && vite build`):** Passed (built in 15.94s).
 
 ---
 

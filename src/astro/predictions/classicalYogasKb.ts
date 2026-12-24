@@ -47,7 +47,7 @@ export interface DetectedClassicalYoga {
   supportingIndications?: string[];
   contradictoryIndications?: string[];
   dashaActivation?: string;
-  dashaActivationStatus?: 'verified' | 'unavailable';
+  dashaActivationStatus?: 'active_now' | 'upcoming' | 'historical_only' | 'unavailable';
   dashaPeriods?: Array<{
     level: 'MD' | 'AD' | 'PD';
     lord: string;
@@ -4269,7 +4269,8 @@ export function detectClassicalYogas(chart: ChartData, referenceMs?: number): De
       refMs >= s && refMs <= e ? 'current' : refMs < s ? 'future' : 'past';
 
     for (const md of timeline) {
-      if (participatingPlanets.includes(md.lord)) {
+      const mdRelevant = participatingPlanets.includes(md.lord);
+      if (mdRelevant) {
         dashaPeriods.push({
           level: 'MD',
           lord: md.lord,
@@ -4279,19 +4280,17 @@ export function detectClassicalYogas(chart: ChartData, referenceMs?: number): De
         });
       }
       for (const ad of md.children ?? []) {
-        if (participatingPlanets.includes(ad.lord)) {
-          const adPhase = phaseOf(ad.startMs, ad.endMs);
-          if (adPhase === 'current' || (adPhase === 'future' && dashaPeriods.filter((x) => x.level === 'AD').length < 3)) {
-            dashaPeriods.push({
-              level: 'AD',
-              lord: `${md.lord}/${ad.lord}`,
-              startDate: formatEpochMsToLocalIso(ad.startMs, offsetMin),
-              endDate: formatEpochMsToLocalIso(ad.endMs, offsetMin),
-              phase: adPhase,
-            });
-          }
+        const adRelevant = participatingPlanets.includes(ad.lord);
+        if (adRelevant) {
+          dashaPeriods.push({
+            level: 'AD',
+            lord: `${md.lord}/${ad.lord}`,
+            startDate: formatEpochMsToLocalIso(ad.startMs, offsetMin),
+            endDate: formatEpochMsToLocalIso(ad.endMs, offsetMin),
+            phase: phaseOf(ad.startMs, ad.endMs),
+          });
         }
-        if (refMs >= ad.startMs && refMs <= ad.endMs) {
+        if (mdRelevant || adRelevant) {
           for (const pd of ad.children ?? []) {
             if (participatingPlanets.includes(pd.lord)) {
               dashaPeriods.push({
@@ -4307,18 +4306,30 @@ export function detectClassicalYogas(chart: ChartData, referenceMs?: number): De
       }
     }
 
-    const dashaActivationStatus: 'verified' | 'unavailable' =
-      timeline.length > 0 && dashaPeriods.length > 0 ? 'verified' : 'unavailable';
-
     const currentMatches = dashaPeriods.filter((p) => p.phase === 'current');
-    const upcomingMatches = dashaPeriods.filter((p) => p.phase === 'future').slice(0, 3);
-    const pastMatches = dashaPeriods.filter((p) => p.phase === 'past').slice(0, 2);
-    const chosen = [...currentMatches, ...upcomingMatches, ...(currentMatches.length === 0 && upcomingMatches.length === 0 ? pastMatches : [])];
+    const upcomingMatches = dashaPeriods.filter((p) => p.phase === 'future');
+    const pastMatches = dashaPeriods.filter((p) => p.phase === 'past');
+
+    const dashaActivationStatus: DetectedClassicalYoga['dashaActivationStatus'] =
+      timeline.length === 0 || dashaPeriods.length === 0
+        ? 'unavailable'
+        : currentMatches.length > 0
+          ? 'active_now'
+          : upcomingMatches.length > 0
+            ? 'upcoming'
+            : 'historical_only';
+
+    const formatPeriods = (items: typeof dashaPeriods) =>
+      items.map((p) => `${p.level} ${p.lord} [${p.phase}] (${p.startDate} – ${p.endDate})`).join('; ');
 
     const dashaActivation =
-      dashaActivationStatus === 'verified'
-        ? chosen.map((p) => `${p.level} ${p.lord} [${p.phase}] (${p.startDate} – ${p.endDate})`).join('; ')
-        : 'Unavailable: Vimshottari Dasha timeline missing or no participating planet period computed';
+      dashaActivationStatus === 'active_now'
+        ? `Current Activation: ${formatPeriods([...currentMatches.slice(0, 4), ...upcomingMatches.slice(0, 2)])}`
+        : dashaActivationStatus === 'upcoming'
+          ? `Future Activation: ${formatPeriods(upcomingMatches.slice(0, 4))}`
+          : dashaActivationStatus === 'historical_only'
+            ? `Historical Activation Only (no current or future window): ${formatPeriods(pastMatches.slice(0, 4))}`
+            : 'Unavailable: Vimshottari Dasha timeline missing or no participating planet period computed';
 
     detected.push({
       id: def.id,

@@ -3,7 +3,11 @@ import { calculateChart } from '../calculator';
 import { findActiveDashaPath } from '../dasha';
 import { detectClassicalYogas } from '../predictions/classicalYogasKb';
 import { generatePredictionReport } from '../predictions/engine';
-import { isRegisteredRuleId, PREDICTION_RULE_REGISTRY } from '../predictions/predictionRuleRegistry';
+import {
+  isRegisteredRuleId,
+  PREDICTION_RULE_REGISTRY,
+  validateProvenanceIntegrity,
+} from '../predictions/predictionRuleRegistry';
 import { getPropheticPlanetReading } from '../predictions/propheticPlanetPredictor';
 import type { ChartData } from '../types';
 
@@ -18,22 +22,36 @@ const BASE_BIRTH = {
   timezone: 'Asia/Kolkata',
 };
 
-describe('PR #13 — Second Independent Validation (Sections 1–8)', () => {
-  it('1 & 7. Classical Yoga Dasha Activation computes real MD/AD/PD windows, handles missing D9 & missing Dasha honestly', () => {
+describe('PR #13 — Second & Final Independent Validation (Sections 1–8)', () => {
+  it('1 & 7. Classical Yoga Dasha Activation computes full MD/AD/PD windows across all phases and distinguishes current, upcoming & historical', () => {
     const chart = calculateChart(BASE_BIRTH);
     const refMs = Date.parse('2026-12-24T06:30:00.000Z');
     const yogas = detectClassicalYogas(chart, refMs);
     expect(yogas.length).toBeGreaterThan(0);
 
     for (const y of yogas) {
-      expect(y.dashaActivationStatus).toBe('verified');
+      expect(['active_now', 'upcoming', 'historical_only']).toContain(y.dashaActivationStatus);
       expect(y.dashaActivation).not.toContain('Activates during Antardasha/Pratyantardasha of');
-      expect((y.dashaPeriods?.length ?? 0)).toBeGreaterThan(0);
-      for (const dp of y.dashaPeriods ?? []) {
+      const periods = y.dashaPeriods ?? [];
+      expect(periods.length).toBeGreaterThan(0);
+      expect(periods.some((p) => p.level === 'AD')).toBe(true);
+      expect(periods.some((p) => p.level === 'PD')).toBe(true);
+      // PD evaluation must NOT be limited to the currently active AD: expect both past and future PDs
+      expect(periods.some((p) => p.level === 'PD' && p.phase === 'future')).toBe(true);
+      expect(periods.some((p) => p.level === 'PD' && p.phase === 'past')).toBe(true);
+      for (const dp of periods) {
         expect(dp.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(dp.endDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(['current', 'future', 'past']).toContain(dp.phase);
       }
+    }
+
+    // Far-future reference after all 120y timeline ends -> must report historical_only, never active/verified
+    const lastMdEnd = chart.vimshottari[chart.vimshottari.length - 1]!.endMs;
+    const postTimelineYogas = detectClassicalYogas(chart, lastMdEnd + 86_400_000 * 365);
+    for (const y of postTimelineYogas) {
+      expect(y.dashaActivationStatus).toBe('historical_only');
+      expect(y.dashaActivation).toContain('Historical Activation Only');
     }
 
     // Missing Dasha -> explicit unavailable status (never manufactured)
@@ -50,7 +68,7 @@ describe('PR #13 — Second Independent Validation (Sections 1–8)', () => {
     expect(noD9Yogas[0]?.contradictoryIndications?.some((c) => c.includes('D9 Navamsha data unavailable'))).toBe(true);
   });
 
-  it('2 & 3. Prediction Rule Registry: every emitted ruleId is registered and classical sources distinguish verified vs unverified', () => {
+  it('2 & 3. Prediction Rule Registry & executedRules integrity: all provenances pass and deliberate tampering fails', () => {
     const chart = calculateChart(BASE_BIRTH);
     const report = generatePredictionReport(chart, '2026-12-24');
 
@@ -63,22 +81,41 @@ describe('PR #13 — Second Independent Validation (Sections 1–8)', () => {
     ];
 
     for (const prov of allProvenances) {
-      expect(prov.ruleIds.length).toBeGreaterThan(0);
+      const check = validateProvenanceIntegrity(prov);
+      expect(check.valid, `Provenance failed for ${prov.predictionId}: ${check.errors.join('; ')}`).toBe(true);
       for (const rid of prov.ruleIds) {
-        expect(isRegisteredRuleId(rid), `Unregistered ruleId: ${rid}`).toBe(true);
+        expect(isRegisteredRuleId(rid)).toBe(true);
       }
-      expect((prov.executedRules?.length ?? 0)).toBeGreaterThan(0);
       for (const er of prov.executedRules ?? []) {
-        expect(isRegisteredRuleId(er.ruleId)).toBe(true);
         expect(er.kind).toBe(PREDICTION_RULE_REGISTRY[er.ruleId].kind);
       }
     }
+
+    // Negative integrity tests: deliberately removing a rule record or mislabelling an interpretive template must fail
+    const sampleProv = structuredClone(report.planetPlacements[0]!.provenance!);
+    const removedRecordProv = {
+      ...sampleProv,
+      executedRules: sampleProv.executedRules!.slice(1),
+    };
+    const missingCheck = validateProvenanceIntegrity(removedRecordProv);
+    expect(missingCheck.valid).toBe(false);
+    expect(missingCheck.errors.some((e) => e.includes('Missing executedRules record'))).toBe(true);
+
+    const mislabelledTemplateProv = {
+      ...sampleProv,
+      executedRules: sampleProv.executedRules!.map((r) =>
+        r.ruleId === 'GRAHA_BHAVA_TEMPLATE' ? { ...r, kind: 'executed' as const } : r
+      ),
+    };
+    const mislabelCheck = validateProvenanceIntegrity(mislabelledTemplateProv);
+    expect(mislabelCheck.valid).toBe(false);
+    expect(mislabelCheck.errors.some((e) => e.includes('must never be labelled as executed'))).toBe(true);
 
     expect(report.dashaForecast.provenance?.sourceVerified).toBe(true);
     expect(report.lifeDomains[0]?.provenance?.sourceVerified).toBe(false);
   });
 
-  it('4. Dasha & Timezone Boundaries: Asia/Kolkata, UTC, positive/negative offsets, midnight, and MD/AD/PD transitions', () => {
+  it('4. Dasha & Timezone Boundaries: generates actual reports at -1s, exact, +1s across MD/AD/PD and local midnight', () => {
     const zones = [
       { timezone: 'Asia/Kolkata', city: 'New Delhi', latitude: 28.6139, longitude: 77.209 },
       { timezone: 'UTC', city: 'London', latitude: 51.5072, longitude: -0.1276 },
@@ -92,17 +129,54 @@ describe('PR #13 — Second Independent Validation (Sections 1–8)', () => {
         time: '23:55:00', // Near-midnight birth boundary
         ...z,
       });
-      const md = chart.vimshottari[1];
-      const ad = md.children![1];
-      const pd = ad.children![1];
+      const md = chart.vimshottari[1]!;
+      const ad = md.children![1]!;
+      const pd = ad.children![1]!;
 
-      for (const boundaryMs of [md.startMs, ad.startMs, pd.startMs]) {
-        for (const probeMs of [boundaryMs - 1000, boundaryMs + 1000]) {
+      const transitions: Array<{ level: 'MD' | 'AD' | 'PD'; boundaryMs: number }> = [
+        { level: 'MD', boundaryMs: md.startMs },
+        { level: 'AD', boundaryMs: ad.startMs },
+        { level: 'PD', boundaryMs: pd.startMs },
+      ];
+
+      for (const { level, boundaryMs } of transitions) {
+        const beforeMs = boundaryMs - 1000;
+        const atMs = boundaryMs;
+        const afterMs = boundaryMs + 1000;
+
+        const beforeRep = generatePredictionReport(chart, undefined, { activeTab: 'dashaWise', targetAtMs: beforeMs });
+        const atRep = generatePredictionReport(chart, undefined, { activeTab: 'dashaWise', targetAtMs: atMs });
+        const afterRep = generatePredictionReport(chart, undefined, { activeTab: 'dashaWise', targetAtMs: afterMs });
+
+        for (const [probeMs, rep] of [
+          [beforeMs, beforeRep],
+          [atMs, atRep],
+          [afterMs, afterRep],
+        ] as const) {
           const expected = findActiveDashaPath(chart.vimshottari, probeMs);
           expect(expected.length).toBeGreaterThanOrEqual(3);
-          const rep = generatePredictionReport(chart, '2026-12-24', { activeTab: 'dashaWise' });
-          expect(rep.dashaForecast.provenance?.timing).toBeTruthy();
+          expect(rep.dashaForecast.mahadashaLord).toBe(expected[0]!.lord);
+          expect(rep.dashaForecast.antardashaLord).toBe(expected[1]!.lord);
+          expect(rep.dashaForecast.pratyantardashaLord).toBe(expected[2]!.lord);
         }
+
+        if (level === 'MD') {
+          expect(beforeRep.dashaForecast.mahadashaLord).not.toBe(afterRep.dashaForecast.mahadashaLord);
+        } else if (level === 'AD') {
+          expect(beforeRep.dashaForecast.antardashaLord).not.toBe(afterRep.dashaForecast.antardashaLord);
+        } else {
+          expect(beforeRep.dashaForecast.pratyantardashaLord).not.toBe(afterRep.dashaForecast.pratyantardashaLord);
+        }
+      }
+
+      // Local midnight transition check in each timezone
+      const midnightLocalUtcMs = Date.parse('2026-12-25T00:00:00.000Z') - (chart.offsetMinutesUsed ?? 0) * 60_000;
+      for (const probeMs of [midnightLocalUtcMs - 1000, midnightLocalUtcMs, midnightLocalUtcMs + 1000]) {
+        const expected = findActiveDashaPath(chart.vimshottari, probeMs);
+        const rep = generatePredictionReport(chart, undefined, { activeTab: 'dashaWise', targetAtMs: probeMs });
+        expect(rep.dashaForecast.mahadashaLord).toBe(expected[0]!.lord);
+        expect(rep.dashaForecast.antardashaLord).toBe(expected[1]!.lord);
+        expect(rep.dashaForecast.pratyantardashaLord).toBe(expected[2]!.lord);
       }
     }
   });
@@ -135,6 +209,9 @@ describe('PR #13 — Second Independent Validation (Sections 1–8)', () => {
     expect(new Set(outputs.map((o) => o.propheticReadingEn)).size).toBe(3);
     expect(outputs[0].provenance?.supportingIndications.length).toBeGreaterThan(0);
     expect(outputs[1].provenance?.contradictoryIndications.length).toBeGreaterThan(0);
+    for (const o of outputs) {
+      expect(validateProvenanceIntegrity(o.provenance!).valid).toBe(true);
+    }
   });
 
   it('8. Negative & Missing Data: handles missing Dasha, missing Shadbala, missing Vargas, and invalid date without crashing or fabricating', () => {
