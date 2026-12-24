@@ -6310,8 +6310,8 @@ export const PLANET_HOUSE_BOOK_CORPUS: PlanetHouseBookRecord[] = [
         "graha": "Jupiter",
         "conditionEn": "Aspected by Jupiter",
         "conditionHi": "गुरु की दृष्टि",
-        "effectEn": "Guaranteed spiritual liberation, divine light, absolute bliss in seclusion.",
-        "effectHi": "निश्चित मोक्ष मार्ग, दिव्य प्रकाश का दर्शन, एकांत में परमानंद।"
+        "effectEn": "Classically associated with strong spiritual inclination, inner clarity, and deep contentment in seclusion.",
+        "effectHi": "आध्यात्मिक झुकाव, आंतरिक स्पष्टता तथा एकांत में संतोष के शास्त्रीय संकेत।"
       }
     ],
     "femaleHoroscope": {

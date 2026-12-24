@@ -258,7 +258,8 @@ describe('Mundane Chart Diagnostics, Dasha-Chiddra & Verified Presets', () => {
     expect(overlay.rows[0].d10Sign).toBeTruthy();
 
     const backtest = runMediniHistoricalBacktest({ maxEvents: 10 });
-    expect(backtest.totalEvaluated).toBe(10);
+    expect(backtest.positiveCount).toBe(10);
+    expect(backtest.totalEvaluated).toBe(18);
     expect(backtest.hitRatePercent).toBeGreaterThan(0);
 
     expect(BUILTIN_STATE_ASSEMBLY_CHARTS.length).toBeGreaterThanOrEqual(6);

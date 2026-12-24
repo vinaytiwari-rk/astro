@@ -280,9 +280,8 @@ export function computeNavVarshCabinet(params: {
     nodeMode: params.nodeMode,
   });
 
-  // Under Surya Siddhanta mean motion (~1 day difference around equinoctial boundaries occasionally),
-  // we transparently compute exact Drik anchor + apply tradition-specific Mantri/Senadhipati rules.
-  const shift = params.tradition === 'surya_siddhanta' ? 0 : 0;
+  // Note: Surya Siddhanta mean-motion constants are not yet differentiated from Drik Siddhanta;
+  // both currently compute from the verified VSOP87 Drik anchor (explicitly disclosed in traditionNoteEn/Hi).
   const mesha = getSankranti(0); // Aries -> Mantri
   const vrishabha = getSankranti(1); // Taurus
   const karkata = getSankranti(3); // Cancer -> Sasyesh (Kharif)
@@ -295,9 +294,7 @@ export function computeNavVarshCabinet(params: {
   const kumbha = getSankranti(10); // Aquarius -> Dhanesh
   const meena = getSankranti(11); // Pisces -> Phalesh (Future Point Ch. 2)
 
-  const rajaLord = params.tradition === 'varanasi_kashi'
-    ? samvatsara.rajaLord
-    : offsetWeekdayLord(samvatsara.rajaLord, shift);
+  const rajaLord = samvatsara.rajaLord;
   const mantriLord = mesha?.weekdayLord || samvatsara.mantriLord;
   const isAkashiya = params.tradition === 'future_point_akashiya';
   const senadhipatiAnchor = isAkashiya
@@ -512,8 +509,12 @@ export function computeNavVarshCabinet(params: {
     maleficCount,
     domainSummaries,
     traditionNoteEn:
-      'Classical Nava Nayaka Mandal weights are research summaries across Chaitra Pratipada, Mesha Sankranti, and Ardra Pravesha; empirical IMD monsoon & RBI fiscal data always stay strictly separate.',
+      params.tradition === 'surya_siddhanta'
+        ? 'Note: Surya Siddhanta mean-motion parameters are not yet differentiated from Drik Siddhanta in this build; astronomical positions use the verified Drik (VSOP87) ephemeris. Empirical IMD & RBI data stay separate.'
+        : 'Classical Nava Nayaka Mandal weights are research summaries across Chaitra Pratipada, Mesha Sankranti, and Ardra Pravesha; empirical IMD monsoon & RBI fiscal data always stay strictly separate.',
     traditionNoteHi:
-      'नवनायक मंडल का फलित केवल शास्त्रीय अनुसंधान हेतु है; वास्तविक मानसून व आर्थिक निर्णयों में आधिकारिक IMD व RBI आँकड़ों को ही आधार माना जाता है।',
+      params.tradition === 'surya_siddhanta'
+        ? 'सूचना: इस संस्करण में सूर्य सिद्धांत की मध्य-गति गणना दृक् सिद्धांत से अलग नहीं की गई है; ग्रह स्थिति दृक् (VSOP87) पंचांग पर आधारित है। वास्तविक मौसम/आर्थिक निर्णयों हेतु आधिकारिक IMD व RBI आँकड़े देखें।'
+        : 'नवनायक मंडल का फलित केवल शास्त्रीय अनुसंधान हेतु है; वास्तविक मानसून व आर्थिक निर्णयों में आधिकारिक IMD व RBI आँकड़ों को ही आधार माना जाता है।',
   };
 }

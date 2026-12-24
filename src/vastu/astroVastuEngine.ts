@@ -1,4 +1,7 @@
+import * as Astronomy from 'astronomy-engine';
 import { SIGNS } from '../astro/constants';
+import { computeAyanamsaDeg, getTropicalPosition } from '../astro/ephemeris';
+import { normalizeDeg } from '../astro/time';
 import type { ChartData } from '../astro/types';
 
 export type VastuZoneId =
@@ -88,9 +91,18 @@ export interface AstroVastuChartLink {
   noteHi: string;
 }
 
+export interface VastuScoreContribution {
+  labelEn: string;
+  labelHi: string;
+  delta: number;
+}
+
 export interface VastuAuditReport {
   score: number;
   grade: 'Excellent' | 'Balanced' | 'Needs Remedies';
+  scoreBreakdown?: VastuScoreContribution[];
+  formulaNoteEn?: string;
+  formulaNoteHi?: string;
   findings: VastuAuditFinding[];
   astroVastuLinks: AstroVastuChartLink[];
 }
@@ -328,9 +340,33 @@ export function auditPropertyVastu(
   const grade: VastuAuditReport['grade'] =
     score >= 80 ? 'Excellent' : score >= 55 ? 'Balanced' : 'Needs Remedies';
 
+  const deductionByPrefix: Record<string, number> = {
+    'ent-dosha': -18,
+    'kit-dosha': -20,
+    'wc-dosha': -22,
+    'bed-watch': -12,
+    'pooja-watch': -10,
+    'study-watch': -8,
+    'safe-watch': -10,
+    'vedha-dosha': -12,
+  };
+  const scoreBreakdown: VastuScoreContribution[] = [
+    { labelEn: 'Baseline Property Score', labelHi: 'आधार वास्तु स्कोर', delta: 100 },
+  ];
+  for (const f of findings) {
+    if (f.id in deductionByPrefix) {
+      scoreBreakdown.push({ labelEn: f.titleEn, labelHi: f.titleHi, delta: deductionByPrefix[f.id] });
+    } else if (f.id.startsWith('chart-match-')) {
+      scoreBreakdown.push({ labelEn: f.titleEn, labelHi: f.titleHi, delta: -5 });
+    }
+  }
+
   return {
     score,
     grade,
+    scoreBreakdown,
+    formulaNoteEn: 'Rule-based heuristic starting at 100 minus directional/vedha/chart-matched deductions (clamped 20–100). Traditional guidance only; not an engineering or architectural inspection.',
+    formulaNoteHi: '100 आधार अंकों से दिशा/वेध/कुंडली दोष घटाकर (न्यूनतम 20) गणना की गई है। यह पारंपरिक वास्तु मार्गदर्शन है, इंजीनियरिंग जांच नहीं।',
     findings,
     astroVastuLinks: astroVastuLinks.slice(0, 8),
   };
@@ -1280,7 +1316,7 @@ export interface DwaraPadaResult {
   remedyHi: string;
 }
 
-const PADA_32_DATA: Record<'North' | 'East' | 'South' | 'West', Array<{ deity: string; verdict: 'Auspicious' | 'Moderate' | 'Avoid'; en: string; hi: string }>> = {
+export const PADA_32_DATA: Record<'North' | 'East' | 'South' | 'West', Array<{ deity: string; verdict: 'Auspicious' | 'Moderate' | 'Avoid'; en: string; hi: string }>> = {
   North: [
     { deity: 'Roga (N1)', verdict: 'Avoid', en: 'Causes chronic health fatigue or enmity.', hi: 'रोग व शत्रुता की आशंका।' },
     { deity: 'Naga (N2)', verdict: 'Avoid', en: 'Creates jealousy and unstable partnerships.', hi: 'ईर्ष्या व अस्थिर संबंध।' },
@@ -1518,20 +1554,68 @@ const SIGN_ELEMENT_DIR: Array<{ en: string; hi: string }> = [
   { en: 'North (Water sign)', hi: 'उत्तर (जल राशि)' },
 ];
 
-const LAGNA_2027_TIMING: Array<{ en: string; hi: string }> = [
-  { en: 'Guru transits 4th house (Cancer) in exaltation from 25 Jan to 26 Jun 2027 — prime window for home purchase or upgrade.', hi: 'गुरु 25 जनवरी से 26 जून 2027 तक 4थे भाव (कर्क) में उच्च के होकर गोचर करेंगे — गृह क्रय/सुधार का श्रेष्ठ समय।' },
-  { en: 'Guru transits 4th house (Leo) until 25 Jan and again from 26 Jun 2027 — active focus on home & domestic stability.', hi: 'गुरु 25 जनवरी तक व पुनः 26 जून 2027 से 4थे भाव (सिंह) में रहेंगे — घर व पारिवारिक स्थिरता पर विशेष ध्यान।' },
-  { en: 'Śani casts 7th aspect on 4th house (Virgo) until 3 Jun 2027 — calls for structured repairs, clear deeds & patience.', hi: 'शनि की 7वीं दृष्टि 3 जून 2027 तक 4थे भाव (कन्या) पर रहेगी — मरम्मत, दस्तावेज़ जांच व धैर्य आवश्यक।' },
-  { en: 'Neither Guru nor Śani activates the 4th house directly in H1 2027 — quieter maintenance phase for property.', hi: '2027 के पूर्वार्ध में गुरु/शनि का 4थे भाव पर सीधा गोचर नहीं — संपत्ति के लिए शांत रखरखाव का समय।' },
-  { en: 'Guru casts 5th aspect on 4th house (Scorpio) from 25 Jan to 26 Jun 2027 — supportive for domestic harmony & land.', hi: 'गुरु की 5वीं दृष्टि 25 जनवरी से 26 जून 2027 तक 4थे भाव (वृश्चिक) पर — घरेलू सुख व भूमि के लिए शुभ।' },
-  { en: 'Śani’s 10th aspect until 3 Jun + Guru’s 5th aspect until 25 Jan 2027 activate 4th house (Sagittarius) — structural decisions.', hi: '3 जून तक शनि की 10वीं दृष्टि व 25 जनवरी तक गुरु की 5वीं दृष्टि 4थे भाव (धनु) पर — संरचनात्मक निर्णय।' },
-  { en: 'Guru’s 7th aspect from 25 Jan to 26 Jun 2027 joins Rahu in 4th house (Capricorn) — verify titles & modernise carefully.', hi: '25 जनवरी से 26 जून 2027 तक 4थे भाव (मकर) में स्थित राहु पर गुरु की 7वीं दृष्टि — कागजात जांचकर ही कदम बढ़ाएँ।' },
-  { en: 'Guru’s 7th aspect on 4th house (Aquarius) until 25 Jan and from 26 Jun 2027 — favourable for home comfort.', hi: '25 जनवरी तक व 26 जून 2027 से गुरु की 7वीं दृष्टि 4थे भाव (कुंभ) पर — गृह सुख में वृद्धि।' },
-  { en: 'Both Śani in 4th (Pisces) and Guru’s 9th aspect on it from 25 Jan to 3 Jun 2027 — major property/renovation activation.', hi: '25 जनवरी से 3 जून 2027 तक 4थे भाव (मीन) में शनि व गुरु की 9वीं दृष्टि दोनों सक्रिय — संपत्ति/नवीनीकरण का प्रबल योग।' },
-  { en: 'Guru’s 9th aspect until 25 Jan; Śani enters 4th (Aries) on 3 Jun joined by Guru’s aspect from 26 Jun — check builder & boundaries.', hi: '25 जनवरी तक गुरु की 9वीं दृष्टि; 3 जून को शनि 4थे भाव (मेष) में प्रवेश करेंगे व 26 जून से गुरु दृष्टि — सीमा व बिल्डर की जांच करें।' },
-  { en: 'Śani casts 3rd aspect on 4th house (Taurus) until 3 Jun 2027 — steady effort on home foundations & upkeep.', hi: '3 जून 2027 तक शनि की 3री दृष्टि 4थे भाव (वृषभ) पर — घर की नींव व रखरखाव पर निरंतर प्रयास।' },
-  { en: 'Quieter until 3 Jun 2027; afterwards Śani’s 3rd aspect from Aries touches 4th house (Gemini) — focus on repairs.', hi: '3 जून 2027 तक शांत; उसके बाद मेष से शनि की 3री दृष्टि 4थे भाव (मिथुन) पर — मरम्मत पर ध्यान।' },
-];
+export function computeDynamicPropertyTransits(
+  h4Idx: number,
+  targetYear: number = new Date().getUTCFullYear(),
+): { en: string; hi: string; year: number } {
+  const safeYear = Math.max(1900, Math.min(2100, Math.round(targetYear)));
+  const startMs = Date.UTC(safeYear, 0, 1, 12, 0, 0);
+  const endMs = Date.UTC(safeYear, 11, 31, 12, 0, 0);
+  const stepMs = 7 * 86_400_000;
+
+  const getSign = (planet: 'Jupiter' | 'Saturn', ms: number) => {
+    const t = new Astronomy.AstroTime(new Date(ms));
+    const trop = getTropicalPosition(planet, t, 'mean').lon;
+    const ayan = computeAyanamsaDeg(t, 'lahiri');
+    return Math.floor(normalizeDeg(trop - ayan) / 30) % 12;
+  };
+
+  const jupHits: string[] = [];
+  const satHits: string[] = [];
+  for (let ms = startMs; ms <= endMs; ms += stepMs) {
+    const jSign = getSign('Jupiter', ms);
+    const jRel = ((h4Idx - jSign + 12) % 12) + 1;
+    if ([1, 5, 7, 9].includes(jRel)) {
+      const iso = new Date(ms).toISOString().slice(0, 10);
+      jupHits.push(`${iso} (${SIGNS[jSign].name})`);
+    }
+    const sSign = getSign('Saturn', ms);
+    const sRel = ((h4Idx - sSign + 12) % 12) + 1;
+    if ([1, 3, 7, 10].includes(sRel)) {
+      const iso = new Date(ms).toISOString().slice(0, 10);
+      satHits.push(`${iso} (${SIGNS[sSign].name})`);
+    }
+  }
+
+  const formatWin = (hits: string[]) =>
+    hits.length > 0 ? `${hits[0]} → ${hits[hits.length - 1]}` : null;
+  const jWin = formatWin(jupHits);
+  const sWin = formatWin(satHits);
+  const h4Name = SIGNS[h4Idx].name;
+
+  if (!jWin && !sWin) {
+    return {
+      year: safeYear,
+      en: `${safeYear} Astronomical Transit Check (4H ${h4Name}): Neither Guru nor Śani occupies or casts a classical drishti on your 4th house in ${safeYear} — steady maintenance phase.`,
+      hi: `${safeYear} वास्तविक गोचर गणना (चतुर्थ भाव ${h4Name}): ${safeYear} में गुरु या शनि का चतुर्थ भाव पर सीधा गोचर/दृष्टि नहीं है — शांत रखरखाव का समय।`,
+    };
+  }
+  const partsEn: string[] = [];
+  const partsHi: string[] = [];
+  if (jWin) {
+    partsEn.push(`Guru activates 4H (${h4Name}): ${jWin}`);
+    partsHi.push(`गुरु सक्रियता (${h4Name}): ${jWin}`);
+  }
+  if (sWin) {
+    partsEn.push(`Śani activates 4H (${h4Name}): ${sWin}`);
+    partsHi.push(`शनि सक्रियता (${h4Name}): ${sWin}`);
+  }
+  return {
+    year: safeYear,
+    en: `${safeYear} Astronomical Transit Windows: ${partsEn.join(' · ')}.`,
+    hi: `${safeYear} वास्तविक गोचर अवधि: ${partsHi.join(' · ')}।`,
+  };
+}
 
 const PLANET_ZONE_MAP: Array<{
   id: string;
@@ -1551,7 +1635,10 @@ const PLANET_ZONE_MAP: Array<{
   { id: 'Rahu', hi: 'राहु', zoneEn: 'South-West', zoneHi: 'नैऋत्य (SW)', findingEn: 'Open, low or extended south-west; main exit in that corner.', findingHi: 'नैऋत्य कोण में खुलापन, ढलान, बढ़ाव या मुख्य निकास।' },
 ];
 
-export function evaluateBirthChartPropertyVastu(chart: ChartData): BirthChartPropertyReport {
+export function evaluateBirthChartPropertyVastu(
+  chart: ChartData,
+  targetYear?: number,
+): BirthChartPropertyReport {
   const ascIdx = chart.ascendant.signIndex;
   const h4Idx = (ascIdx + 3) % 12;
   const h4Sign = SIGNS[h4Idx];
@@ -1580,7 +1667,7 @@ export function evaluateBirthChartPropertyVastu(chart: ChartData): BirthChartPro
   const marsD4 = mars ? SIGNS[d4SignIdx(mars.longitude, mars.signIndex)].name : '—';
 
   const h4LordHouse = h4LordPlanet?.houseNumber ?? 4;
-  const timing = LAGNA_2027_TIMING[ascIdx % 12];
+  const timing = computeDynamicPropertyTransits(h4Idx, targetYear);
 
   const shadbalaMap = new Map((chart.shadbala || []).map((s): [string, number] => [s.planet, s.ratio]));
   const planetZoneDiagnostics: PlanetZoneDiagnostic[] = PLANET_ZONE_MAP.map((pz) => {

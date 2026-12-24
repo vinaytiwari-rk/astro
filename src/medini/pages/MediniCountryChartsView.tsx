@@ -55,20 +55,29 @@ export const MediniCountryChartsView: React.FC<MediniCountryChartsViewProps> = (
   const [reliability, setReliability] = useState<TimeReliabilityLevel>('approximate_historical');
   const [historicalSource, setHistoricalSource] = useState('');
 
-  // Live sidereal slow-planet positions relative to India's 1947 Independence chart (Vrishabha Lagna, Karka Moon)
+  // Live sidereal slow-planet positions relative to India's 1947 Independence chart (computed dynamically from 1947-08-15 00:00 IST)
   const indiaLiveTransits = useMemo(() => {
     if (activeCountry.countryId !== 'IN') return null;
-    const snap = computeMediniSnapshot({
-      utcMs: Date.now(),
-      latitude: 28.6139,
-      longitude: 77.209,
-      timezone: 'Asia/Kolkata',
+    const nat1947 = computeMediniSnapshot({
+      utcMs: Date.UTC(1947, 7, 14, 18, 30, 0),
+      latitude: activeCountry.latitude,
+      longitude: activeCountry.longitude,
+      timezone: activeCountry.primaryTimezone,
       utcOffsetMinutes: 330,
       ayanamsha: 'lahiri',
       nodeMode: 'mean',
     });
-    const lagnaIdx = 1; // Vrishabha
-    const moonIdx = 3; // Karka
+    const snap = computeMediniSnapshot({
+      utcMs: Date.now(),
+      latitude: activeCountry.latitude,
+      longitude: activeCountry.longitude,
+      timezone: activeCountry.primaryTimezone,
+      utcOffsetMinutes: 330,
+      ayanamsha: 'lahiri',
+      nodeMode: 'mean',
+    });
+    const lagnaIdx = nat1947.ascendantSignIndex;
+    const moonIdx = nat1947.planets.find((p) => p.id === 'Moon')?.signIndex ?? 3;
     return ['Saturn', 'Jupiter', 'Rahu', 'Ketu']
       .map((id) => snap.planets.find((p) => p.id === id))
       .filter((p): p is NonNullable<typeof p> => Boolean(p))

@@ -43,7 +43,9 @@ import {
 } from './astroVastuEngine';
 import { VastuChakraSvg } from './VastuChakraSvg';
 import { VASTU_GUIDES_CATALOG, type VastuGuideCategory } from './vastuGuidesCatalog';
+import { VastuFloorPlanMapper } from './VastuFloorPlanMapper';
 import { VastuPaintingsGallery } from './VastuPaintingsGallery';
+import { VastuPurushaMandala81 } from './VastuPurushaMandala81';
 import { TarotOracleView } from '../tarot/TarotOracleView';
 import { CartoonAstroIcon } from '../components/icons/CartoonAstroIcons';
 
@@ -110,22 +112,64 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
   });
 
   // Load user's saved Personal Birth Chart from localStorage if not passed from PersonalApp
-  const localChart = useMemo(() => {
-    if (externalChart) return externalChart;
+  const { localChart, isUsingDemoFallback } = useMemo(() => {
+    if (externalChart) return { localChart: externalChart, isUsingDemoFallback: false };
     try {
       const rawProfiles = localStorage.getItem('jyotish_hora_profiles_v1');
       const rawActive = localStorage.getItem('jyotish_hora_active_id_v1');
       const rawSettings = localStorage.getItem('jyotish_hora_settings_v1');
       const profiles = rawProfiles ? (JSON.parse(rawProfiles) as BirthInput[]) : [];
-      const birth = profiles.find((p) => p.id === rawActive) || profiles[0] || FALLBACK_BIRTH_INPUT;
+      const birth = profiles.find((p) => p.id === rawActive) || profiles[0];
+      if (!birth) {
+        return {
+          localChart: calculateChart(FALLBACK_BIRTH_INPUT, DEFAULT_SETTINGS),
+          isUsingDemoFallback: true,
+        };
+      }
       const calcSettings = rawSettings ? ({ ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) } as CalcSettings) : DEFAULT_SETTINGS;
-      return calculateChart(birth, calcSettings);
+      return { localChart: calculateChart(birth, calcSettings), isUsingDemoFallback: false };
     } catch {
-      return calculateChart(FALLBACK_BIRTH_INPUT, DEFAULT_SETTINGS);
+      return {
+        localChart: calculateChart(FALLBACK_BIRTH_INPUT, DEFAULT_SETTINGS),
+        isUsingDemoFallback: true,
+      };
     }
   }, [externalChart]);
 
   const activeChart = externalChart ?? localChart;
+  const [compassStatus, setCompassStatus] = useState<string | null>(null);
+  const handleReadDeviceCompass = async () => {
+    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {
+      setCompassStatus(isHi ? 'इस डिवाइस पर कम्पास सेंसर उपलब्ध नहीं है — मैन्युअल डिग्री चुनें।' : 'Device compass sensor unavailable — use manual degree slider.');
+      return;
+    }
+    try {
+      const doe = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+      if (typeof doe.requestPermission === 'function') {
+        const perm = await doe.requestPermission();
+        if (perm !== 'granted') {
+          setCompassStatus(isHi ? 'कम्पास अनुमति अस्वीकृत — मैन्युअल डिग्री चुनें।' : 'Compass permission denied — use manual degree slider.');
+          return;
+        }
+      }
+      const onOrient = (ev: DeviceOrientationEvent) => {
+        const webkitHeading = (ev as unknown as { webkitCompassHeading?: number }).webkitCompassHeading;
+        const rawHeading = typeof webkitHeading === 'number'
+          ? webkitHeading
+          : typeof ev.alpha === 'number'
+            ? (360 - ev.alpha) % 360
+            : null;
+        if (rawHeading !== null && Number.isFinite(rawHeading)) {
+          setFacingDegrees(Math.round(((rawHeading % 360) + 360) % 360));
+          setCompassStatus(isHi ? 'चुंबकीय उत्तर से पढ़ा गया (True North हेतु स्थानीय डिक्लिनेशन जांचें)।' : 'Read from Magnetic North sensor (check local declination for True North).');
+        }
+        window.removeEventListener('deviceorientation', onOrient);
+      };
+      window.addEventListener('deviceorientation', onOrient, { once: true });
+    } catch {
+      setCompassStatus(isHi ? 'कम्पास सेंसर त्रुटि — मैन्युअल डिग्री चुनें।' : 'Compass sensor error — use manual degree slider.');
+    }
+  };
 
   const audit = useMemo(
     () => auditPropertyVastu(propertyInput, activeChart),
@@ -273,6 +317,25 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
       )}
 
       <div className="av-vastu-container">
+        {isUsingDemoFallback && (
+          <div
+            role="status"
+            style={{
+              marginBottom: 10,
+              padding: '8px 12px',
+              borderRadius: 8,
+              background: '#fffbeb',
+              border: '1px solid #f59e0b',
+              color: '#92400e',
+              fontSize: 12,
+              fontWeight: 600,
+            }}
+          >
+            {isHi
+              ? '⚠ कोई सेव की गई जन्म-कुंडली नहीं मिली — वर्तमान कुंडली-संबद्ध वास्तु उदाहरण (Demo Chart: 15-05-1990) पर आधारित है। अपनी कुंडली जोड़ने के लिए व्यक्तिगत मोड में जाएँ।'
+              : '⚠ No saved birth profile found — Astro-Vastu chart links are using demonstration data (15-05-1990). Add your profile in Personal Astrology for personalized analysis.'}
+          </div>
+        )}
         {/* Clean Segmented Studio Tabs */}
         <div className="av-vastu-tabbar" role="tablist" aria-label="Vastu Studio Tabs">
           <button
@@ -516,14 +579,14 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                       ? 'मुख्य द्वार की दहलीज़ पर बाहर की ओर मुख करके कम्पास डिग्री (0°–360°) चुनें:'
                       : 'Stand on the main-door threshold looking out and dial your compass reading (0°–360°):'}
                   </p>
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 10 }}>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
                     <input
                       type="range"
                       min={0}
                       max={359}
                       value={facingDegrees}
                       onChange={(e) => setFacingDegrees(Number(e.target.value))}
-                      style={{ flex: 1 }}
+                      style={{ flex: 1, minWidth: 140 }}
                     />
                     <input
                       type="number"
@@ -534,7 +597,15 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                       value={facingDegrees}
                       onChange={(e) => setFacingDegrees(Number(e.target.value) || 0)}
                     />
+                    <button type="button" className="av-medini-pill" onClick={() => void handleReadDeviceCompass()}>
+                      {isHi ? 'डिवाइस कम्पास पढ़ें' : 'Use Device Compass'}
+                    </button>
                   </div>
+                  {compassStatus && (
+                    <div className="av-medini-muted" style={{ fontSize: 11.5, marginBottom: 8 }}>
+                      {compassStatus}
+                    </div>
+                  )}
                   <div className="av-medini-info-box">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                       <strong>
@@ -559,17 +630,10 @@ export const AstroVastuApp: React.FC<AstroVastuAppProps> = ({
                   </div>
                 </section>
 
-                <section className="av-medini-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <h3 style={{ marginTop: 0, alignSelf: 'flex-start' }}>
-                    {isHi ? 'वास्तु पुरुष 9-ज़ोन मंडल संदर्भ' : 'Vastu Purush 9-Zone Mandala Reference'}
-                  </h3>
-                  <img
-                    src="./vastu-yantras/vastu-purush-9-zone.jpg"
-                    alt="Vastu Purush 9-Zone Chart"
-                    style={{ maxWidth: '100%', maxHeight: 280, borderRadius: 8, objectFit: 'contain' }}
-                  />
-                </section>
+                <VastuPurushaMandala81 isHi={isHi} />
               </div>
+
+              <VastuFloorPlanMapper isHi={isHi} />
 
               {/* Interactive Room x Direction Cheat Sheet */}
               <section className="av-medini-card">

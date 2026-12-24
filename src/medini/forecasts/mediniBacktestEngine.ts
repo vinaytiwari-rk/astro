@@ -21,6 +21,8 @@ export interface SplitClassificationMetrics {
   baselineFrequency: number | null;
   precision: number | null;
   recall: number | null;
+  specificity: number | null;
+  balancedAccuracy: number | null;
   falsePositiveRate: number | null;
 }
 
@@ -48,6 +50,11 @@ function safeRate(num: number, den: number): number | null {
 }
 
 function summarizeSplit(metrics: ContingencyComparisonMetrics): SplitClassificationMetrics {
+  const precision = safeRate(metrics.tp, metrics.tp + metrics.fp);
+  const recall = safeRate(metrics.tp, metrics.tp + metrics.fn);
+  const specificity = safeRate(metrics.tn, metrics.tn + metrics.fp);
+  const balancedAccuracy =
+    recall !== null && specificity !== null ? Number(((recall + specificity) / 2).toFixed(4)) : null;
   return {
     sampleYears: metrics.sampleYears,
     tp: metrics.tp,
@@ -55,8 +62,10 @@ function summarizeSplit(metrics: ContingencyComparisonMetrics): SplitClassificat
     fn: metrics.fn,
     tn: metrics.tn,
     baselineFrequency: metrics.overallBaseRate,
-    precision: safeRate(metrics.tp, metrics.tp + metrics.fp),
-    recall: safeRate(metrics.tp, metrics.tp + metrics.fn),
+    precision,
+    recall,
+    specificity,
+    balancedAccuracy,
     falsePositiveRate: safeRate(metrics.fp, metrics.fp + metrics.tn),
   };
 }

@@ -717,8 +717,8 @@ export function computeEducationAstrologyEngine(chart: ChartData): EducationAstr
     conditionMetHi: hasBrahma
       ? 'गुरु व शुक्र दोनों लग्न से केंद्र में हैं तथा पंचमेश से भी केंद्र भाव में स्थित हैं।'
       : 'गुरु और शुक्र का लग्न से तथा पंचमेश/एकादशेश से केंद्र में होना आवश्यक है।',
-    resultEn: 'Guaranteed highest education, immense prosperity, and lasting public popularity.',
-    resultHi: 'उच्चतम विद्या, प्रचुर धन-संपत्ति और समाज में व्यापक प्रतिष्ठा की गारंटी।',
+    resultEn: 'Classically associated with strong higher-education potential, prosperity, and lasting public esteem.',
+    resultHi: 'उच्चतर विद्या, समृद्धि और समाज में सम्मान के प्रबल शास्त्रीय संकेत।',
   });
 
   // Yoga 4: Saraswati Yoga (Jupiter, Venus, Mercury in Kendras or Trikonas from Lagna)
