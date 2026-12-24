@@ -1,4 +1,5 @@
 import { APP_BUILD_CODE, APP_MANIFEST_URL, APP_VERSION } from '../version';
+import { syncOtaBundleInBackground } from './otaUpdater';
 
 export interface RemoteAppManifest {
   version: string;
@@ -9,6 +10,12 @@ export interface RemoteAppManifest {
   notes?: string[];
   apkUrl?: string;
   releasePageUrl?: string;
+  otaVersion?: string;
+  otaCommit?: string;
+  otaBundleUrl?: string;
+  otaSha256?: string;
+  otaSizeBytes?: number;
+  otaBuiltAt?: string;
 }
 
 export interface InstalledAppInfo {
@@ -138,6 +145,8 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
       if (!res.ok) continue;
       const json = (await res.json()) as RemoteAppManifest;
       if (json && typeof json.buildCode === 'number') {
+        // Trigger background Capacitor OTA web-bundle sync on native Android
+        void syncOtaBundleInBackground(json, installed.buildCode);
         let hasUpdate = json.buildCode > installed.buildCode;
         let verifiedRemote: RemoteAppManifest = { ...json };
         delete verifiedRemote.releasePageUrl;

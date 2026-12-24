@@ -25,6 +25,7 @@ import { BugReportModal } from './components/common/BugReportModal';
 import { AppUpdateModal } from './components/common/AppUpdateModal';
 import { resolveAppBackAction } from './utils/androidBackHandler';
 import { checkForAppUpdate, type UpdateCheckResult } from './utils/appUpdater';
+import { notifyOtaBundleReady } from './utils/otaUpdater';
 import { ParasharaExplorerModal } from './components/workstation/ParasharaExplorerModal';
 import { ParasharaClassicalTextsModal } from './components/workstation/ParasharaClassicalTextsModal';
 import { lazyWithRetry } from './utils/lazyWithRetry';
@@ -276,6 +277,7 @@ export function App({
   };
 
   useEffect(() => {
+    void notifyOtaBundleReady();
     const timer = window.setTimeout(() => {
       void runUpdateCheck(false);
     }, 1500);
