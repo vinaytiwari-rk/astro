@@ -88,16 +88,39 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
   };
 
   // Determine active bottom navigation item
-  const getActiveTab = (): 'home' | 'kundli' | 'vastu' | 'medini' => {
-    if (currentView === 'astro-vastu') return 'vastu';
-    if (currentView === 'medini') return 'medini';
-    if (currentView === 'vedic-horoscope' || currentView === 'workstation' || currentView === 'calculations') return 'kundli';
+  const getActiveTab = (): 'home' | 'kundli' | 'predictions' | 'dasha' => {
+    if (
+      currentView === 'predictions' ||
+      currentView === 'life-event-timing' ||
+      currentView === 'dossier' ||
+      currentView === 'life-dossier' ||
+      currentView === 'rashifal'
+    ) {
+      return 'predictions';
+    }
+    if (
+      currentView === 'multi-dasha' ||
+      currentView === 'dasha' ||
+      currentView === 'dashas' ||
+      currentView === 'dasha-matrix-81' ||
+      currentView === 'sade-sati' ||
+      currentView === 'dasha-transit-lab'
+    ) {
+      return 'dasha';
+    }
+    if (
+      currentView === 'vedic-horoscope' ||
+      currentView === 'workstation' ||
+      currentView === 'calculations'
+    ) {
+      return 'kundli';
+    }
     return 'home';
   };
 
   const activeTab = getActiveTab();
 
-  const handleTabClick = (tab: 'home' | 'kundli' | 'vastu' | 'medini') => {
+  const handleTabClick = (tab: 'home' | 'kundli' | 'predictions' | 'dasha') => {
     switch (tab) {
       case 'home':
         onNavigate('home');
@@ -105,11 +128,11 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
       case 'kundli':
         onNavigate('vedic-horoscope');
         break;
-      case 'vastu':
-        onNavigate('astro-vastu');
+      case 'predictions':
+        onNavigate('predictions');
         break;
-      case 'medini':
-        onNavigate('medini');
+      case 'dasha':
+        onNavigate('multi-dasha');
         break;
     }
   };
@@ -286,41 +309,41 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
           <span>{isHi ? 'कुंडली' : 'Kundli'}</span>
         </button>
 
-        {/* 3. Vastu */}
+        {/* 3. Predictions */}
         <button
           type="button"
-          className={`av-mobile-nav-tab ${activeTab === 'vastu' ? 'is-active' : ''}`}
-          onClick={() => handleTabClick('vastu')}
+          className={`av-mobile-nav-tab ${activeTab === 'predictions' ? 'is-active' : ''}`}
+          onClick={() => handleTabClick('predictions')}
         >
           <span className="av-nav-orb">
-            <CartoonAstroIcon name="vastu" size={28} />
+            <CartoonAstroIcon name="predictions" size={28} />
           </span>
-          <span>{isHi ? 'वास्तु' : 'Vastu'}</span>
+          <span>{isHi ? 'फलादेश' : 'Predictions'}</span>
         </button>
 
-        {/* 4. Medini */}
+        {/* 4. Dasha */}
         <button
           type="button"
-          className={`av-mobile-nav-tab ${activeTab === 'medini' ? 'is-active' : ''}`}
-          onClick={() => handleTabClick('medini')}
+          className={`av-mobile-nav-tab ${activeTab === 'dasha' ? 'is-active' : ''}`}
+          onClick={() => handleTabClick('dasha')}
         >
           <span className="av-nav-orb">
-            <CartoonAstroIcon name="earth_brown" size={28} />
+            <CartoonAstroIcon name="sade_sati" size={28} />
           </span>
-          <span>{isHi ? 'मेदिनी' : 'Medini'}</span>
+          <span>{isHi ? 'दशा' : 'Dasha'}</span>
         </button>
 
-        {/* 5. Menu Drawer */}
+        {/* 5. More (Drawer) */}
         <button
           type="button"
           className="av-mobile-nav-tab"
           onClick={onOpenDrawer}
-          title={isHi ? 'मुख्य मेनू' : 'All Menus'}
+          title={isHi ? 'अन्य टूल्स व मेनू' : 'More Tools & Menus'}
         >
           <span className="av-nav-orb">
             <CartoonAstroIcon name="menu" size={28} />
           </span>
-          <span>{isHi ? 'मेनू' : 'Menu'}</span>
+          <span>{isHi ? 'और' : 'More'}</span>
         </button>
       </nav>
 

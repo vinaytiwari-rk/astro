@@ -92,10 +92,12 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
     }
     setScanError(null);
     setCvResult(res);
+    // Clear unmeasured manual defaults so unmeasured traits never leak silently into CV readings
     setInput((prev) => ({
       ...prev,
       ...res.detectedInput,
-      signatureExtras: res.detectedInput.signatureExtras?.length ? res.detectedInput.signatureExtras : prev.signatureExtras,
+      letterTraits: [],
+      signatureExtras: res.detectedInput.signatureExtras ?? [],
     }));
     return true;
   };
@@ -156,6 +158,13 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
         } catch {
           setScanError(isHi ? 'फोटो प्रोसेस करने में त्रुटि हुई।' : 'Failed to process image.');
         }
+      };
+      img.onerror = () => {
+        setScanError(
+          isHi
+            ? 'यह इमेज फ़ाइल लोड नहीं हो सकी। कृपया मान्य PNG या JPG फोटो चुनें।'
+            : 'Could not decode this image file. Please select a valid PNG or JPG photo.',
+        );
       };
       img.src = String(reader.result);
     };
@@ -564,7 +573,13 @@ export const GraphologyView: React.FC<GraphologyViewProps> = ({ chart }) => {
                 <div>• {isHi ? 'आधार-रेखा कोण:' : 'Baseline Slope:'} <strong>{cvResult.baselineAngleDeg}°</strong> ({input.baseline.replace(/_/g, ' ')})</div>
                 <div>• {isHi ? 'अक्षर झुकाव (Slant):' : 'Stroke Slant:'} <strong>{cvResult.slantAngleDeg}°</strong> ({input.slant.replace(/_/g, ' ')})</div>
                 <div>• {isHi ? 'बायाँ / दायाँ हाशिया:' : 'Left / Right Margin:'} <strong>{cvResult.leftMarginPct}% / {cvResult.rightMarginPct}%</strong></div>
-                <div>• {isHi ? 'पेन दबाव व स्याही:' : 'Pressure & Ink:'} <strong>{input.pressure} ({cvResult.quality.inkCoveragePct}%)</strong></div>
+                <div>• {isHi ? 'पेन दबाव (स्याही प्रॉक्सी):' : 'Ink Contrast (Pressure Proxy):'} <strong>{input.pressure} ({cvResult.quality.inkCoveragePct}%)</strong></div>
+                <div>• {isHi ? 'स्पष्टता / पंक्तियाँ:' : 'Sharpness / Lines:'} <strong>{cvResult.quality.blurScore ?? 0}% · {cvResult.quality.lineCount ?? 1}</strong></div>
+                <div style={{ marginTop: '6px', padding: '6px 8px', borderRadius: '6px', background: '#fef3c7', fontSize: '11px', color: '#78350f' }}>
+                  {isHi
+                    ? 'अस्वीकरण: ग्राफोलॉजी पारंपरिक व्याख्या है, वैज्ञानिक/चिकित्सीय निदान नहीं। फोटो से वास्तविक पेन-दबाव नहीं, केवल स्याही कंट्रास्ट मापा जाता है; t-bar, i-dot व अक्षर-लक्षण नीचे से मैन्युअल जोड़ें।'
+                    : 'Note: Graphology is a traditional interpretive framework, not a scientifically validated diagnosis. Photos measure ink contrast (not physical pen pressure); letter traits (t-bar, i-dot) require manual selection below.'}
+                </div>
               </div>
             </div>
           )}

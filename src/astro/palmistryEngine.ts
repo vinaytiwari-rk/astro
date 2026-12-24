@@ -154,8 +154,8 @@ export function computePalmistryReading(answers: PalmistryAnswers): PalmistryRep
   let healthEn = '';
 
   if (answers.lifeLine === 'deep_long') {
-    healthHi = 'शुक्र पर्वत को घेरती हुई स्पष्ट, अटूट और गहरी जीवन रेखा असीम जीवन ऊर्जा, उत्कृष्ट रोग प्रतिरोधक क्षमता और दीर्घायु (८० से ९०+ वर्ष) का वरदान देती है।';
-    healthEn = 'A deep, continuous life line curving generously around the Mount of Venus bestows exceptional vitality, robust immunity, and a full long lifespan.';
+    healthHi = 'शुक्र पर्वत को घेरती हुई स्पष्ट और गहरी जीवन रेखा सामुद्रिक शास्त्र में उत्तम शारीरिक स्फूर्ति व ऊर्जा का पारंपरिक संकेत मानी जाती है (यह चिकित्सा या आयु-निर्धारण नहीं है)।';
+    healthEn = 'A deep, continuous life line curving around the Mount of Venus is a traditional Samudrika indicator of steady constitutional stamina (not a medical or lifespan prediction).';
     yogasHi.push('दीर्घायु अमृत रेखा (Long Life Vitality Mark)');
     yogasEn.push('Unbroken Vitality Arc');
   } else if (answers.lifeLine === 'forked_moon') {

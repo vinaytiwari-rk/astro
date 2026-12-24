@@ -18,6 +18,8 @@ import type {
 export interface GraphologyCvQuality {
   inkCoveragePct: number;
   brightness: number;
+  blurScore?: number;
+  lineCount?: number;
   isUsable: boolean;
   warningEn?: string;
   warningHi?: string;
@@ -29,6 +31,9 @@ export interface GraphologyCvResult {
   slantAngleDeg: number;
   leftMarginPct: number;
   rightMarginPct: number;
+  pressureIsProxy: boolean;
+  measuredFeatures: string[];
+  unavailableFeatures: string[];
   detectedInput: Partial<GraphologyInput>;
   quality: GraphologyCvQuality;
   cleanDataUrl: string;
@@ -55,15 +60,18 @@ export function scanHandwritingOffline(
     throw new Error('Canvas 2D context unavailable');
   }
 
-  const srcW = source instanceof HTMLVideoElement ? source.videoWidth : source.width;
-  const srcH = source instanceof HTMLVideoElement ? source.videoHeight : source.height;
-  const side = Math.min(srcW || w, srcH || h);
-  const sx = Math.max(0, ((srcW || w) - side) / 2);
-  const sy = Math.max(0, ((srcH || h) - side) / 2);
+  const srcW = (source instanceof HTMLVideoElement ? source.videoWidth : source.width) || w;
+  const srcH = (source instanceof HTMLVideoElement ? source.videoHeight : source.height) || h;
+  // Aspect-preserving fit-contain so rectangular page margins are never cropped off
+  const scale = Math.min(w / srcW, h / srcH);
+  const drawW = Math.max(1, Math.round(srcW * scale));
+  const drawH = Math.max(1, Math.round(srcH * scale));
+  const dx = Math.round((w - drawW) / 2);
+  const dy = Math.round((h - drawH) / 2);
 
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(source, sx, sy, side, side, 0, 0, w, h);
+  ctx.drawImage(source, 0, 0, srcW, srcH, dx, dy, drawW, drawH);
 
   const cleanDataUrl = canvas.toDataURL('image/png');
   const imgData = ctx.getImageData(0, 0, w, h);
@@ -112,8 +120,25 @@ export function scanHandwritingOffline(
     }
   }
 
+  // Laplacian sharpness check on ink neighborhood
+  let lapSum = 0;
+  let lapSq = 0;
+  let lapCnt = 0;
+  for (let y = 1; y < h - 1; y += 2) {
+    for (let x = 1; x < w - 1; x += 2) {
+      const idx = y * w + x;
+      const lap = 4 * gray[idx] - gray[idx - 1] - gray[idx + 1] - gray[idx - w] - gray[idx + w];
+      lapSum += lap;
+      lapSq += lap * lap;
+      lapCnt++;
+    }
+  }
+  const lapMean = lapCnt > 0 ? lapSum / lapCnt : 0;
+  const lapVar = lapCnt > 0 ? Math.max(0, lapSq / lapCnt - lapMean * lapMean) : 0;
+  const blurScore = Math.round(clamp(Math.sqrt(lapVar) * 2.5, 0, 100));
+
   const inkCoveragePct = Number(((inkCount / (w * h)) * 100).toFixed(1));
-  const isUsable = inkCoveragePct >= 1.5 && inkCoveragePct <= 60 && meanLum >= 50;
+  const isUsable = inkCoveragePct >= 1.5 && inkCoveragePct <= 60 && meanLum >= 50 && blurScore >= 4;
 
   if (!isUsable) {
     return {
@@ -122,6 +147,9 @@ export function scanHandwritingOffline(
       slantAngleDeg: 0,
       leftMarginPct: 0,
       rightMarginPct: 0,
+      pressureIsProxy: true,
+      measuredFeatures: [],
+      unavailableFeatures: ['baseline', 'slant', 'size', 'margins', 'pressure', 'letterTraits', 'connectingStrokes'],
       detectedInput: { sampleType },
       quality: {
         inkCoveragePct,
@@ -212,11 +240,38 @@ export function scanHandwritingOffline(
     leftMarginPct <= 5 && rightMarginPct <= 5 ? 'no_margins' :
     leftMarginPct <= 6 ? 'narrow_left' : 'balanced_all_around';
 
-  const inkSpanH = (maxInkY - minInkY) / h;
+  // 4. Writing Size from segmented line x-height (not whole-paragraph height)
+  const lineHeights: number[] = [];
+  let inLine = false;
+  let lineStartY = 0;
+  for (let y = minInkY; y <= maxInkY; y++) {
+    let rowHasInk = false;
+    for (let x = minInkX; x <= maxInkX; x++) {
+      if (ink[y * w + x]) {
+        rowHasInk = true;
+        break;
+      }
+    }
+    if (rowHasInk && !inLine) {
+      inLine = true;
+      lineStartY = y;
+    } else if (!rowHasInk && inLine) {
+      inLine = false;
+      const lh = y - lineStartY;
+      if (lh >= 4) lineHeights.push(lh);
+    }
+  }
+  if (inLine) {
+    const lh = maxInkY - lineStartY + 1;
+    if (lh >= 4) lineHeights.push(lh);
+  }
+  lineHeights.sort((a, b) => a - b);
+  const medianLineH = lineHeights.length > 0 ? lineHeights[Math.floor(lineHeights.length / 2)] : maxInkY - minInkY;
+  const lineHeightNorm = medianLineH / h;
   const size: WritingSizeType =
     sampleType === 'signature'
       ? 'medium'
-      : inkSpanH >= 0.65 ? 'large' : inkSpanH <= 0.25 ? 'small' : 'medium';
+      : lineHeightNorm >= 0.14 ? 'large' : lineHeightNorm <= 0.055 ? 'small' : 'medium';
 
   // 5. Signature Underscore check (wide horizontal row near bottom of ink bounding box)
   const signatureExtras: SignatureExtraId[] = [];
@@ -259,6 +314,9 @@ export function scanHandwritingOffline(
     slantAngleDeg,
     leftMarginPct,
     rightMarginPct,
+    pressureIsProxy: true,
+    measuredFeatures: ['baseline', 'slant', 'margins', 'size', 'inkContrastProxy', ...(sampleType === 'signature' ? ['signatureUnderscore'] : [])],
+    unavailableFeatures: ['letterTraits', 'connectingStrokes', 'dominantZone', 'writingSpeed', 'penLiftsQuality', 'physicalPenPressure'],
     detectedInput: {
       sampleType,
       baseline,
@@ -279,6 +337,8 @@ export function scanHandwritingOffline(
     quality: {
       inkCoveragePct,
       brightness: Math.round(meanLum),
+      blurScore,
+      lineCount: lineHeights.length,
       isUsable: true,
     },
     cleanDataUrl,

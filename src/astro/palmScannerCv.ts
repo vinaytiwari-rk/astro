@@ -32,6 +32,7 @@ export interface DetectedPalmLine {
   color: string;
   confidence: number; // 0..100
   strength: 'Deep & Clear' | 'Moderate' | 'Faint / Broken' | 'Not Clearly Visible';
+  featureStatus?: 'observed' | 'uncertain' | 'unavailable';
   points: PalmPoint[];
 }
 
@@ -187,9 +188,10 @@ function traceZoneCurve(
   guidePoints: PalmPoint[],
   searchRadiusNorm: number,
   isRightHand: boolean,
-): { points: PalmPoint[]; meanEnergy: number; continuity: number } {
+): { points: PalmPoint[]; anchorPoints: PalmPoint[]; meanEnergy: number; continuity: number } {
   const mirrorX = (nx: number) => (isRightHand ? 1 - nx : nx);
-  const traced: PalmPoint[] = [];
+  const observed: PalmPoint[] = [];
+  const anchors: PalmPoint[] = [];
   let totalEnergy = 0;
   let strongHits = 0;
   const rPx = Math.max(4, Math.round(searchRadiusNorm * w));
@@ -230,25 +232,36 @@ function traceZoneCurve(
 
     if (bestVal > 5.5) strongHits++;
     totalEnergy += Math.max(0, bestVal);
-    traced.push({
-      x: bestVal > 2.5 ? bestX / w : gx,
-      y: bestVal > 2.5 ? bestY / h : gy,
-    });
+    if (bestVal >= 3.8) {
+      const pt = { x: bestX / w, y: bestY / h };
+      observed.push(pt);
+      anchors.push(pt);
+    } else {
+      anchors.push({ x: gx, y: gy });
+    }
   }
 
-  // Simple 3-point moving average smoothing so drawn overlay looks clean
-  const smoothed = traced.map((pt, idx) => {
-    if (idx === 0 || idx === traced.length - 1) return pt;
-    return {
-      x: (traced[idx - 1].x + pt.x + traced[idx + 1].x) / 3,
-      y: (traced[idx - 1].y + pt.y + traced[idx + 1].y) / 3,
-    };
-  });
+  const continuity = strongHits / (samples + 1);
+  const meanEnergy = totalEnergy / (samples + 1);
+  const observedRatio = observed.length / (samples + 1);
+
+  // Never invent or snap missing lines to fixed templates: emit points ONLY when actual crease evidence exists
+  const smoothed =
+    observedRatio >= 0.35 && meanEnergy >= 3.8
+      ? observed.map((pt, idx) => {
+          if (idx === 0 || idx === observed.length - 1) return pt;
+          return {
+            x: (observed[idx - 1].x + pt.x + observed[idx + 1].x) / 3,
+            y: (observed[idx - 1].y + pt.y + observed[idx + 1].y) / 3,
+          };
+        })
+      : [];
 
   return {
     points: smoothed,
-    meanEnergy: totalEnergy / (samples + 1),
-    continuity: strongHits / (samples + 1),
+    anchorPoints: anchors,
+    meanEnergy,
+    continuity,
   };
 }
 
@@ -501,15 +514,15 @@ export function scanPalmImageOffline(
   );
 
   // Derive Samudrika PalmistryAnswers from measured geometric & crease properties
-  const headEndDrop = headTrace.points[headTrace.points.length - 1].y - headTrace.points[0].y;
+  const headEndDrop = headTrace.anchorPoints[headTrace.anchorPoints.length - 1].y - headTrace.anchorPoints[0].y;
   const heartEndX = isRightHand
-    ? heartTrace.points[heartTrace.points.length - 1].x
-    : 1 - heartTrace.points[heartTrace.points.length - 1].x;
+    ? heartTrace.anchorPoints[heartTrace.anchorPoints.length - 1].x
+    : 1 - heartTrace.anchorPoints[heartTrace.anchorPoints.length - 1].x;
 
   const lifeLine: PalmistryAnswers['lifeLine'] =
     lifeTrace.continuity < 0.35 ? 'short_faint' :
     lifeTrace.continuity < 0.55 ? 'chained_islands' :
-    lifeTrace.points[lifeTrace.points.length - 1].x > (isRightHand ? 0.46 : 0.54) ? 'forked_moon' : 'deep_long';
+    lifeTrace.anchorPoints[lifeTrace.anchorPoints.length - 1].x > (isRightHand ? 0.46 : 0.54) ? 'forked_moon' : 'deep_long';
 
   const headLine: PalmistryAnswers['headLine'] =
     headTrace.continuity < 0.32 ? 'short' :
@@ -522,13 +535,13 @@ export function scanPalmImageOffline(
     heartTrace.meanEnergy > 11 ? 'trident' : 'under_saturn';
 
   // Improved Fate Line classification: distinguish wrist, Moon, Life-branch, after-35, and faint/broken
-  const fateBaseX = isRightHand ? fateTrace.points[0].x : 1 - fateTrace.points[0].x;
-  const fateLowerEnergy = fateTrace.points.slice(0, 6).reduce((acc, pt) => {
+  const fateBaseX = isRightHand ? fateTrace.anchorPoints[0].x : 1 - fateTrace.anchorPoints[0].x;
+  const fateLowerEnergy = fateTrace.anchorPoints.slice(0, 6).reduce((acc, pt) => {
     const px = clamp(Math.round(pt.x * w), 1, w - 2);
     const py = clamp(Math.round(pt.y * h), 1, h - 2);
     return acc + crease[py * w + px];
   }, 0) / 6;
-  const fateUpperEnergy = fateTrace.points.slice(10).reduce((acc, pt) => {
+  const fateUpperEnergy = fateTrace.anchorPoints.slice(10).reduce((acc, pt) => {
     const px = clamp(Math.round(pt.x * w), 1, w - 2);
     const py = clamp(Math.round(pt.y * h), 1, h - 2);
     return acc + crease[py * w + px];
@@ -593,39 +606,55 @@ export function scanPalmImageOffline(
     venScore > jupScore + 6 ? 'venus_dominant' :
     jupScore > venScore + 6 ? 'jupiter_dominant' : 'flat_moderate';
 
-  const toStrength = (c: number, e: number): DetectedPalmLine['strength'] =>
-    c < 0.22 || e < 3.2 ? 'Not Clearly Visible' : c >= 0.58 ? 'Deep & Clear' : c >= 0.36 ? 'Moderate' : 'Faint / Broken';
+  const toStrength = (c: number, e: number, hasPts: boolean): DetectedPalmLine['strength'] =>
+    !hasPts || c < 0.22 || e < 3.2 ? 'Not Clearly Visible' : c >= 0.58 ? 'Deep & Clear' : c >= 0.36 ? 'Moderate' : 'Faint / Broken';
+  const toFeatureStatus = (c: number, e: number, hasPts: boolean): DetectedPalmLine['featureStatus'] =>
+    !hasPts || c < 0.22 || e < 3.2 ? 'unavailable' : c >= 0.40 ? 'observed' : 'uncertain';
+  const toConf = (c: number, hasPts: boolean, cap: number) =>
+    hasPts ? Math.round(clamp(c * 100, 10, cap)) : 0;
 
   const lines: DetectedPalmLine[] = [
     {
       id: 'life', labelEn: 'Life Line', labelHi: 'जीवन रेखा', color: '#dc2626',
-      confidence: Math.round(clamp(lifeTrace.continuity * 100, 15, 96)),
-      strength: toStrength(lifeTrace.continuity, lifeTrace.meanEnergy), points: lifeTrace.points,
+      confidence: toConf(lifeTrace.continuity, lifeTrace.points.length > 0, 96),
+      strength: toStrength(lifeTrace.continuity, lifeTrace.meanEnergy, lifeTrace.points.length > 0),
+      featureStatus: toFeatureStatus(lifeTrace.continuity, lifeTrace.meanEnergy, lifeTrace.points.length > 0),
+      points: lifeTrace.points,
     },
     {
       id: 'head', labelEn: 'Head Line', labelHi: 'मस्तिष्क रेखा', color: '#2563eb',
-      confidence: Math.round(clamp(headTrace.continuity * 100, 15, 95)),
-      strength: toStrength(headTrace.continuity, headTrace.meanEnergy), points: headTrace.points,
+      confidence: toConf(headTrace.continuity, headTrace.points.length > 0, 95),
+      strength: toStrength(headTrace.continuity, headTrace.meanEnergy, headTrace.points.length > 0),
+      featureStatus: toFeatureStatus(headTrace.continuity, headTrace.meanEnergy, headTrace.points.length > 0),
+      points: headTrace.points,
     },
     {
       id: 'heart', labelEn: 'Heart Line', labelHi: 'हृदय रेखा', color: '#db2777',
-      confidence: Math.round(clamp(heartTrace.continuity * 100, 15, 95)),
-      strength: toStrength(heartTrace.continuity, heartTrace.meanEnergy), points: heartTrace.points,
+      confidence: toConf(heartTrace.continuity, heartTrace.points.length > 0, 95),
+      strength: toStrength(heartTrace.continuity, heartTrace.meanEnergy, heartTrace.points.length > 0),
+      featureStatus: toFeatureStatus(heartTrace.continuity, heartTrace.meanEnergy, heartTrace.points.length > 0),
+      points: heartTrace.points,
     },
     {
       id: 'fate', labelEn: 'Fate Line', labelHi: 'भाग्य रेखा', color: '#d97706',
-      confidence: Math.round(clamp(fateTrace.continuity * 100, 10, 94)),
-      strength: toStrength(fateTrace.continuity, fateTrace.meanEnergy), points: fateTrace.points,
+      confidence: toConf(fateTrace.continuity, fateTrace.points.length > 0, 94),
+      strength: toStrength(fateTrace.continuity, fateTrace.meanEnergy, fateTrace.points.length > 0),
+      featureStatus: toFeatureStatus(fateTrace.continuity, fateTrace.meanEnergy, fateTrace.points.length > 0),
+      points: fateTrace.points,
     },
     {
       id: 'sun', labelEn: 'Sun Line', labelHi: 'सूर्य रेखा', color: '#059669',
-      confidence: Math.round(clamp(sunTrace.continuity * 100, 10, 92)),
-      strength: toStrength(sunTrace.continuity, sunTrace.meanEnergy), points: sunTrace.points,
+      confidence: toConf(sunTrace.continuity, sunTrace.points.length > 0, 92),
+      strength: toStrength(sunTrace.continuity, sunTrace.meanEnergy, sunTrace.points.length > 0),
+      featureStatus: toFeatureStatus(sunTrace.continuity, sunTrace.meanEnergy, sunTrace.points.length > 0),
+      points: sunTrace.points,
     },
     {
       id: 'marriage', labelEn: 'Marriage Line', labelHi: 'विवाह रेखा', color: '#7c3aed',
-      confidence: Math.round(clamp(marriageTrace.continuity * 100, 10, 90)),
-      strength: toStrength(marriageTrace.continuity, marriageTrace.meanEnergy), points: marriageTrace.points,
+      confidence: toConf(marriageTrace.continuity, marriageTrace.points.length > 0, 90),
+      strength: toStrength(marriageTrace.continuity, marriageTrace.meanEnergy, marriageTrace.points.length > 0),
+      featureStatus: toFeatureStatus(marriageTrace.continuity, marriageTrace.meanEnergy, marriageTrace.points.length > 0),
+      points: marriageTrace.points,
     },
   ];
 
@@ -649,13 +678,17 @@ export function scanPalmImageOffline(
   lines.push(
     {
       id: 'health', labelEn: 'Health (Mercury) Line', labelHi: 'स्वास्थ्य (बुध) रेखा', color: '#0891b2',
-      confidence: Math.round(clamp(healthTrace.continuity * 100, 10, 92)),
-      strength: toStrength(healthTrace.continuity, healthTrace.meanEnergy), points: healthTrace.points,
+      confidence: toConf(healthTrace.continuity, healthTrace.points.length > 0, 92),
+      strength: toStrength(healthTrace.continuity, healthTrace.meanEnergy, healthTrace.points.length > 0),
+      featureStatus: toFeatureStatus(healthTrace.continuity, healthTrace.meanEnergy, healthTrace.points.length > 0),
+      points: healthTrace.points,
     },
     {
       id: 'travel', labelEn: 'Travel Lines (Moon)', labelHi: 'विदेश यात्रा रेखा', color: '#ea580c',
-      confidence: Math.round(clamp(travelTrace.continuity * 100, 10, 90)),
-      strength: toStrength(travelTrace.continuity, travelTrace.meanEnergy), points: travelTrace.points,
+      confidence: toConf(travelTrace.continuity, travelTrace.points.length > 0, 90),
+      strength: toStrength(travelTrace.continuity, travelTrace.meanEnergy, travelTrace.points.length > 0),
+      featureStatus: toFeatureStatus(travelTrace.continuity, travelTrace.meanEnergy, travelTrace.points.length > 0),
+      points: travelTrace.points,
     },
   );
 
@@ -751,14 +784,14 @@ export function scanPalmImageOffline(
     avgPalmCrease < 2.0 ? 'elementary' : 'square';
 
   // 6. Head Line Origin relative to Life Line start
-  const originGap = Math.abs(headTrace.points[0].y - lifeTrace.points[0].y);
+  const originGap = Math.abs(headTrace.anchorPoints[0].y - lifeTrace.anchorPoints[0].y);
   const headLineOrigin: HeadLineOriginType =
     originGap > 0.055 ? 'wide_gap' : originGap > 0.025 ? 'separated_independent' : 'joined_life';
 
   // 7. Children Lines above Marriage zone
   const childTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.73, y: 0.28 }, { x: 0.73, y: 0.33 }],
+    fitBox([{ x: 0.73, y: 0.28 }, { x: 0.73, y: 0.33 }]),
     0.03, isRightHand,
   );
   const childrenLines: ChildrenLinesType =
@@ -769,30 +802,30 @@ export function scanPalmImageOffline(
   // 8. Minor Lines, Rings & Quadrangle (CV-verified)
   const marsLineTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.28, y: 0.48 }, { x: 0.36, y: 0.62 }, { x: 0.38, y: 0.78 }],
+    fitBox([{ x: 0.28, y: 0.48 }, { x: 0.36, y: 0.62 }, { x: 0.38, y: 0.78 }]),
     0.045, isRightHand,
   );
   const girdleTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.38, y: 0.29 }, { x: 0.54, y: 0.31 }, { x: 0.68, y: 0.29 }],
+    fitBox([{ x: 0.38, y: 0.29 }, { x: 0.54, y: 0.31 }, { x: 0.68, y: 0.29 }]),
     0.04, isRightHand,
   );
   const intuitionTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.76, y: 0.70 }, { x: 0.71, y: 0.54 }, { x: 0.74, y: 0.38 }],
+    fitBox([{ x: 0.76, y: 0.70 }, { x: 0.71, y: 0.54 }, { x: 0.74, y: 0.38 }]),
     0.045, isRightHand,
   );
   const solomonTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.29, y: 0.27 }, { x: 0.35, y: 0.29 }, { x: 0.40, y: 0.27 }],
+    fitBox([{ x: 0.29, y: 0.27 }, { x: 0.35, y: 0.29 }, { x: 0.40, y: 0.27 }]),
     0.035, isRightHand,
   );
   const saturnRingTrace = traceZoneCurve(
     crease, skin, w, h,
-    [{ x: 0.44, y: 0.24 }, { x: 0.50, y: 0.26 }, { x: 0.55, y: 0.24 }],
+    fitBox([{ x: 0.44, y: 0.24 }, { x: 0.50, y: 0.26 }, { x: 0.55, y: 0.24 }]),
     0.035, isRightHand,
   );
-  const quadMidGap = headTrace.points[1].y - heartTrace.points[1].y;
+  const quadMidGap = headTrace.anchorPoints[1].y - heartTrace.anchorPoints[1].y;
   const minorFormations: MinorFormationId[] = [];
   if (marsLineTrace.continuity >= 0.40 && marsLineTrace.meanEnergy >= 5.5) minorFormations.push('line_of_mars');
   if (girdleTrace.continuity >= 0.38 && girdleTrace.meanEnergy >= 5.5) minorFormations.push('girdle_of_venus');
@@ -830,22 +863,41 @@ export function scanPalmImageOffline(
     signs,
   };
 
+  // Compute Laplacian sharpness (blurScore 0..100) over skin pixels
+  let lapSum = 0;
+  let lapSq = 0;
+  let lapCnt = 0;
+  for (let y = 1; y < h - 1; y += 2) {
+    for (let x = 1; x < w - 1; x += 2) {
+      const idx = y * w + x;
+      if (!skin[idx]) continue;
+      const lap = 4 * gray[idx] - gray[idx - 1] - gray[idx + 1] - gray[idx - w] - gray[idx + w];
+      lapSum += lap;
+      lapSq += lap * lap;
+      lapCnt++;
+    }
+  }
+  const lapMean = lapCnt > 0 ? lapSum / lapCnt : 0;
+  const lapVar = lapCnt > 0 ? Math.max(0, lapSq / lapCnt - lapMean * lapMean) : 0;
+  const blurScore = Math.round(clamp(Math.sqrt(lapVar) * 2.5, 0, 100));
+
   const visibleMajorLines = [lifeTrace, headTrace, heartTrace, fateTrace].filter(
-    (tr) => tr.continuity >= 0.22 && tr.meanEnergy >= 3.2,
+    (tr) => tr.points.length > 0 && tr.continuity >= 0.22 && tr.meanEnergy >= 3.2,
   ).length;
   const quality: PalmScanQuality = {
     brightness: Math.round(meanLum),
     contrast,
     skinCoveragePct,
-    isUsable: visibleMajorLines >= 2,
+    blurScore,
+    isUsable: visibleMajorLines >= 2 && blurScore >= 4,
     warningEn:
-      visibleMajorLines < 2
+      visibleMajorLines < 2 || blurScore < 4
         ? 'No clear palm lines detected (smooth/blank surface or blur). Place your open palm clearly in bright light.'
         : contrast < 22
           ? 'Low contrast / slight blur detected. Hold steady and retry for sharper lines.'
           : undefined,
     warningHi:
-      visibleMajorLines < 2
+      visibleMajorLines < 2 || blurScore < 4
         ? 'स्पष्ट हस्तरेखाएँ नहीं मिलीं (सादा पृष्ठ या धुंधली फोटो)। कृपया तेज रोशनी में हथेली की स्पष्ट फोटो लें।'
         : contrast < 22
           ? 'फोटो में कंट्रास्ट कम है। बेहतर परिणाम के लिए स्पष्ट रोशनी में दोबारा प्रयास करें।'

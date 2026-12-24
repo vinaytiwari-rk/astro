@@ -18673,24 +18673,34 @@ button:hover .av-cartoon-svg,
     padding-left: 10px !important;
     padding-right: 10px !important;
   }
-  .av-medini-header,
-  .av-vastu-studio[data-theme="dark"] {
-  background: #140b12;
-  color: #fce7f3;
-}
-.av-vastu-studio[data-theme="dark"] .av-medini-topbar,
-.av-vastu-studio[data-theme="dark"] .av-vastu-hero-strip {
-  background: #23121d;
-  color: #fbcfe8;
-  border-bottom-color: #831843;
-}
-.av-vastu-studio[data-theme="dark"] .av-medini-card {
-  background: #1f121b;
-  color: #fce7f3;
-  border-color: #6b1d42;
-}
-.av-vastu-hero-strip {
+  /* Mobile-only compact header deduplication & safe table wrappers */
+  .oj-page-header-card h1,
+  .oj-page-header-card .oj-page-subtitle,
+  .av-vastu-hero-strip .av-vastu-hero-left {
+    display: none !important;
+  }
+  .oj-page-header-card {
     padding: 10px 12px !important;
+    margin-bottom: 10px !important;
+  }
+  .oj-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .av-vastu-hero-strip {
+    padding: 8px 12px !important;
+  }
+  .av-mobile-brand-title {
+    max-width: 132px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .av-mobile-back-btn,
+  .av-mobile-nav-tab {
+    min-height: 44px;
   }
   .av-vastu-tabbar {
     flex-wrap: nowrap;

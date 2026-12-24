@@ -1252,14 +1252,44 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                             onChange={(e) => applyTransformAndRescan({ ...photoTransform, rotateDeg: Number(e.target.value) })}
                           />
                         </label>
+                        <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                          <span>{isHi ? 'क्षैतिज खिसकाएँ:' : 'Pan X:'} {Math.round((photoTransform.offsetX ?? 0) * 100)}%</span>
+                          <input
+                            type="range"
+                            min={-0.35}
+                            max={0.35}
+                            step={0.05}
+                            value={photoTransform.offsetX ?? 0}
+                            onChange={(e) => applyTransformAndRescan({ ...photoTransform, offsetX: Number(e.target.value) })}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                          <span>{isHi ? 'ऊर्ध्वाधर खिसकाएँ:' : 'Pan Y:'} {Math.round((photoTransform.offsetY ?? 0) * 100)}%</span>
+                          <input
+                            type="range"
+                            min={-0.35}
+                            max={0.35}
+                            step={0.05}
+                            value={photoTransform.offsetY ?? 0}
+                            onChange={(e) => applyTransformAndRescan({ ...photoTransform, offsetY: Number(e.target.value) })}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={Boolean(photoTransform.mirrorHorizontal)}
+                            onChange={(e) => applyTransformAndRescan({ ...photoTransform, mirrorHorizontal: e.target.checked })}
+                          />
+                          <span>{isHi ? 'सेल्फी / मिरर फ्लिप (Mirror Horizontal)' : 'Mirror Horizontal (Selfie / Flipped Photo)'}</span>
+                        </label>
                       </div>
                     </div>
                   )}
 
                   <div style={{ marginTop: '8px', fontSize: '11px', color: 'var(--text-muted)' }}>
                     {isHi
-                      ? `रोशनी: ${scanResult.quality.brightness}/255 · कंट्रास्ट: ${scanResult.quality.contrast}% · त्वचा क्षेत्र: ${scanResult.quality.skinCoveragePct}% · अनुपात: ${scanResult.palmAspectRatio}`
-                      : `Brightness: ${scanResult.quality.brightness}/255 · Contrast: ${scanResult.quality.contrast}% · Skin Area: ${scanResult.quality.skinCoveragePct}% · Aspect: ${scanResult.palmAspectRatio}`}
+                      ? `रोशनी: ${scanResult.quality.brightness}/255 · कंट्रास्ट: ${scanResult.quality.contrast}% · स्पष्टता: ${scanResult.quality.blurScore ?? 0}% · त्वचा क्षेत्र: ${scanResult.quality.skinCoveragePct}%`
+                      : `Brightness: ${scanResult.quality.brightness}/255 · Contrast: ${scanResult.quality.contrast}% · Sharpness: ${scanResult.quality.blurScore ?? 0}% · Skin Area: ${scanResult.quality.skinCoveragePct}%`}
                   </div>
                   {scanResult.quality.warningEn && (
                     <div style={{ marginTop: '6px', padding: '8px', borderRadius: '6px', background: '#fffbeb', border: '1px solid #f59e0b', color: '#92400e', fontSize: '11.5px' }}>
@@ -1294,6 +1324,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                               <span style={{ width: 10, height: 10, borderRadius: '50%', background: ln.color, display: 'inline-block' }} />
                               {isHi ? ln.labelHi : ln.labelEn}
                             </span>
+                            <span style={{ fontSize: '10.5px', color: '#78350f' }}>{ln.confidence}%</span>
                           </div>
                           <div style={{ fontSize: '11px', color: '#92400e', marginTop: '2px' }}>
                             {isHi
@@ -1321,7 +1352,7 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                   <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#78350f', marginTop: '10px' }}>
                     {isHi ? '9 सामुद्रिक पर्वत (ग्रह बल स्थिति):' : '9 Samudrika Mounts (Planetary Prominence):'}
                   </div>
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                     {scanResult.mounts.map((m) => (
                       <div key={m.id} style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #fde68a', background: m.status === 'Prominent' ? '#fef3c7' : '#ffffff', fontSize: '11px' }}>
                         <div style={{ fontWeight: 700, color: '#78350f' }}>{isHi ? m.labelHi : m.labelEn}</div>
@@ -1337,6 +1368,52 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                       </div>
                     ))}
                   </div>
+
+                  {/* Inline Manual Line Correction */}
+                  <details style={{ marginTop: '10px', padding: '8px 10px', borderRadius: '8px', background: '#fffbeb', border: '1px solid #fde68a' }}>
+                    <summary style={{ fontSize: '12px', fontWeight: 800, color: '#78350f', cursor: 'pointer' }}>
+                      {isHi ? '✏️ रेखाओं में मैन्युअल सुधार करें (Manual Line Correction)' : '✏️ Manual Line Correction (Adjust Major Lines)'}
+                    </summary>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2" style={{ fontSize: '11.5px' }}>
+                      <label style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                        <span>{isHi ? 'जीवन रेखा' : 'Life Line'}</span>
+                        <select value={answers.lifeLine} onChange={(e) => setAnswers((p) => ({ ...p, lifeLine: e.target.value as any }))} style={{ minHeight: 38, padding: '4px 6px', borderRadius: 6, border: '1px solid #fcd34d' }}>
+                          <option value="deep_long">{isHi ? 'गहरी व लंबी' : 'Deep & Long'}</option>
+                          <option value="forked_moon">{isHi ? 'चंद्र पर्वत की ओर द्विशाखित' : 'Forked to Moon'}</option>
+                          <option value="chained_islands">{isHi ? 'जंजीरनुमा / द्वीप' : 'Chained / Islands'}</option>
+                          <option value="short_faint">{isHi ? 'हल्की / छोटी' : 'Short / Faint'}</option>
+                        </select>
+                      </label>
+                      <label style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                        <span>{isHi ? 'मस्तिष्क रेखा' : 'Head Line'}</span>
+                        <select value={answers.headLine} onChange={(e) => setAnswers((p) => ({ ...p, headLine: e.target.value as any }))} style={{ minHeight: 38, padding: '4px 6px', borderRadius: 6, border: '1px solid #fcd34d' }}>
+                          <option value="straight_mars">{isHi ? 'सीधी (व्यावहारिक)' : 'Straight / Practical'}</option>
+                          <option value="sloping_moon">{isHi ? 'चंद्र की ओर झुकी' : 'Sloping to Moon'}</option>
+                          <option value="writers_fork">{isHi ? 'द्विशाखित (Writer Fork)' : 'Forked End'}</option>
+                          <option value="short">{isHi ? 'छोटी / सीधी' : 'Short'}</option>
+                        </select>
+                      </label>
+                      <label style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                        <span>{isHi ? 'हृदय रेखा' : 'Heart Line'}</span>
+                        <select value={answers.heartLine} onChange={(e) => setAnswers((p) => ({ ...p, heartLine: e.target.value as any }))} style={{ minHeight: 38, padding: '4px 6px', borderRadius: 6, border: '1px solid #fcd34d' }}>
+                          <option value="between_jupiter_saturn">{isHi ? 'गुरु-शनि के मध्य' : 'Between Jupiter & Saturn'}</option>
+                          <option value="under_jupiter">{isHi ? 'गुरु पर्वत के नीचे' : 'Under Jupiter'}</option>
+                          <option value="under_saturn">{isHi ? 'शनि पर्वत के नीचे' : 'Under Saturn'}</option>
+                          <option value="trident">{isHi ? 'त्रिशूल अंत' : 'Trident End'}</option>
+                        </select>
+                      </label>
+                      <label style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                        <span>{isHi ? 'भाग्य रेखा' : 'Fate Line'}</span>
+                        <select value={answers.fateLine} onChange={(e) => setAnswers((p) => ({ ...p, fateLine: e.target.value as any }))} style={{ minHeight: 38, padding: '4px 6px', borderRadius: 6, border: '1px solid #fcd34d' }}>
+                          <option value="from_wrist_to_saturn">{isHi ? 'मणिबंध से शनि तक' : 'Wrist to Saturn'}</option>
+                          <option value="from_moon">{isHi ? 'चंद्र पर्वत से' : 'From Moon'}</option>
+                          <option value="from_lifeline">{isHi ? 'जीवन रेखा से' : 'From Life Line'}</option>
+                          <option value="starts_after_35">{isHi ? '35 के बाद आरंभ' : 'Starts After 35'}</option>
+                          <option value="broken_faint">{isHi ? 'हल्की / खंडित / अनुपस्थित' : 'Faint / Absent'}</option>
+                        </select>
+                      </label>
+                    </div>
+                  </details>
                 </div>
               </div>
             )}

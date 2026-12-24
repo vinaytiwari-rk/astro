@@ -593,6 +593,7 @@ export const OnlineJyotishPanchangView: React.FC<OnlineJyotishPanchangViewProps>
           <div className="oj-card-header">
             <h2>{isHi ? 'शुभ एवं अशुभ काल (Timings)' : 'Auspicious & Inauspicious Hours'}</h2>
           </div>
+          <div className="oj-table-wrapper">
           <table className="oj-table">
             <tbody>
               <tr className="oj-row-bad">
@@ -621,6 +622,7 @@ export const OnlineJyotishPanchangView: React.FC<OnlineJyotishPanchangViewProps>
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
       </div>
 
@@ -769,6 +771,7 @@ export const OnlineJyotishPanchangView: React.FC<OnlineJyotishPanchangViewProps>
 
           <div>
             <h4 className="oj-sub-heading">{isHi ? 'कल का नल्ला नेरम (गौरी पंचांगम)' : 'Nalla Neram Tomorrow (Gowri Panchangam)'}</h4>
+            <div className="oj-table-wrapper">
             <table className="oj-table" style={{ marginBottom: 14 }}>
               <thead>
                 <tr>
@@ -785,8 +788,10 @@ export const OnlineJyotishPanchangView: React.FC<OnlineJyotishPanchangViewProps>
                 ))}
               </tbody>
             </table>
+            </div>
 
             <h4 className="oj-sub-heading">{isHi ? 'दैनिक लग्न सारणी (Lagna Table)' : 'Daily Lagna Table (Sunrise-to-Sunrise)'}</h4>
+            <div className="oj-table-wrapper">
             <table className="oj-table">
               <thead>
                 <tr>
@@ -805,6 +810,7 @@ export const OnlineJyotishPanchangView: React.FC<OnlineJyotishPanchangViewProps>
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       </div>
