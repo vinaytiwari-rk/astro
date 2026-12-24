@@ -15,6 +15,25 @@ export interface BacktestEventRow {
   triggeredRules: string[];
   hitCount: number;
   verifiedTrigger: boolean;
+  multiFactorTrigger: boolean;
+}
+
+export interface ConfusionMetrics {
+  tp: number;
+  fp: number;
+  fn: number;
+  tn: number;
+  precision: number | null;
+  recall: number | null;
+  specificity: number | null;
+  balancedAccuracy: number | null;
+  falsePositiveRate: number | null;
+  precisionCi95: [number, number] | null;
+  specificityCi95: [number, number] | null;
+}
+
+export interface RuleBenchmarkRow extends ConfusionMetrics {
+  ruleName: string;
 }
 
 export interface MediniBacktestScoreboard {
@@ -32,6 +51,11 @@ export interface MediniBacktestScoreboard {
   specificity: number | null;
   balancedAccuracy: number | null;
   falsePositiveRate: number | null;
+  precisionCi95: [number, number] | null;
+  specificityCi95: [number, number] | null;
+  multiFactorMetrics: ConfusionMetrics;
+  ruleBenchmarks: RuleBenchmarkRow[];
+  categoryMatrices: Array<{ category: string; count: number; metrics: ConfusionMetrics }>;
   chronologicalSplit: {
     cutoffYear: number;
     trainPrecision: number | null;
@@ -39,10 +63,17 @@ export interface MediniBacktestScoreboard {
     trainBalancedAccuracy: number | null;
     testBalancedAccuracy: number | null;
   };
+  threeWaySplit: {
+    train: ConfusionMetrics; // < 1995
+    validation: ConfusionMetrics; // 1995..2009
+    test: ConfusionMetrics; // >= 2010
+  };
+  whyTnWasZeroNote: string;
   ruleFrequency: Array<{ rule: string; count: number }>;
   rows: BacktestEventRow[];
 }
 
+// 20 matched non-event control dates balanced across decades (1947-2024)
 const NEGATIVE_CONTROL_DATES: ReadonlyArray<{
   id: string;
   title: string;
@@ -51,18 +82,70 @@ const NEGATIVE_CONTROL_DATES: ReadonlyArray<{
   longitude: number;
   timezoneId: string;
 }> = [
-  { id: 'ctrl-1953-04-12', title: 'Matched Non-Event Control (1953)', eventStartUtc: '1953-04-12T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
+  { id: 'ctrl-1951-03-17', title: 'Matched Non-Event Control (1951)', eventStartUtc: '1951-03-17T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
+  { id: 'ctrl-1956-11-09', title: 'Matched Non-Event Control (1956)', eventStartUtc: '1956-11-09T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
+  { id: 'ctrl-1963-08-22', title: 'Matched Non-Event Control (1963)', eventStartUtc: '1963-08-22T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
   { id: 'ctrl-1968-09-18', title: 'Matched Non-Event Control (1968)', eventStartUtc: '1968-09-18T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
+  { id: 'ctrl-1973-02-11', title: 'Matched Non-Event Control (1973)', eventStartUtc: '1973-02-11T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
   { id: 'ctrl-1977-05-09', title: 'Matched Non-Event Control (1977)', eventStartUtc: '1977-05-09T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
+  { id: 'ctrl-1981-07-19', title: 'Matched Non-Event Control (1981)', eventStartUtc: '1981-07-19T10:00:00Z', latitude: 40.7128, longitude: -74.006, timezoneId: 'America/New_York' },
   { id: 'ctrl-1986-02-14', title: 'Matched Non-Event Control (1986)', eventStartUtc: '1986-02-14T10:00:00Z', latitude: 40.7128, longitude: -74.006, timezoneId: 'America/New_York' },
+  { id: 'ctrl-1992-04-28', title: 'Matched Non-Event Control (1992)', eventStartUtc: '1992-04-28T10:00:00Z', latitude: 51.5074, longitude: -0.1278, timezoneId: 'Europe/London' },
   { id: 'ctrl-1996-06-21', title: 'Matched Non-Event Control (1996)', eventStartUtc: '1996-06-21T10:00:00Z', latitude: 51.5074, longitude: -0.1278, timezoneId: 'Europe/London' },
+  { id: 'ctrl-1999-10-12', title: 'Matched Non-Event Control (1999)', eventStartUtc: '1999-10-12T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
   { id: 'ctrl-2003-07-08', title: 'Matched Non-Event Control (2003)', eventStartUtc: '2003-07-08T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
+  { id: 'ctrl-2006-05-14', title: 'Matched Non-Event Control (2006)', eventStartUtc: '2006-05-14T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
+  { id: 'ctrl-2009-09-03', title: 'Matched Non-Event Control (2009)', eventStartUtc: '2009-09-03T10:00:00Z', latitude: 40.7128, longitude: -74.006, timezoneId: 'America/New_York' },
   { id: 'ctrl-2012-03-11', title: 'Matched Non-Event Control (2012)', eventStartUtc: '2012-03-11T10:00:00Z', latitude: 35.6762, longitude: 139.6503, timezoneId: 'Asia/Tokyo' },
+  { id: 'ctrl-2014-08-19', title: 'Matched Non-Event Control (2014)', eventStartUtc: '2014-08-19T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
+  { id: 'ctrl-2016-12-07', title: 'Matched Non-Event Control (2016)', eventStartUtc: '2016-12-07T10:00:00Z', latitude: 51.5074, longitude: -0.1278, timezoneId: 'Europe/London' },
   { id: 'ctrl-2018-10-03', title: 'Matched Non-Event Control (2018)', eventStartUtc: '2018-10-03T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
+  { id: 'ctrl-2021-04-21', title: 'Matched Non-Event Control (2021)', eventStartUtc: '2021-04-21T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
+  { id: 'ctrl-2023-06-15', title: 'Matched Non-Event Control (2023)', eventStartUtc: '2023-06-15T10:00:00Z', latitude: 28.6139, longitude: 77.209, timezoneId: 'Asia/Kolkata' },
 ];
 
 function safeRate(num: number, den: number): number | null {
   return den > 0 ? Number((num / den).toFixed(4)) : null;
+}
+
+function wilsonCi95(k: number, n: number): [number, number] | null {
+  if (n <= 0) return null;
+  const z = 1.96;
+  const p = k / n;
+  const denom = 1 + (z * z) / n;
+  const center = (p + (z * z) / (2 * n)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p) + (z * z) / (4 * n)) / n)) / denom;
+  return [Number(Math.max(0, center - half).toFixed(4)), Number(Math.min(1, center + half).toFixed(4))];
+}
+
+function computeConfusion(
+  subset: BacktestEventRow[],
+  predicate: (r: BacktestEventRow) => boolean,
+): ConfusionMetrics {
+  const pos = subset.filter((r) => r.isPositiveEvent);
+  const neg = subset.filter((r) => !r.isPositiveEvent);
+  const tp = pos.filter(predicate).length;
+  const fn = pos.length - tp;
+  const fp = neg.filter(predicate).length;
+  const tn = neg.length - fp;
+  const precision = safeRate(tp, tp + fp);
+  const recall = safeRate(tp, tp + fn);
+  const specificity = safeRate(tn, tn + fp);
+  const balancedAccuracy =
+    recall !== null && specificity !== null ? Number(((recall + specificity) / 2).toFixed(4)) : null;
+  return {
+    tp,
+    fp,
+    fn,
+    tn,
+    precision,
+    recall,
+    specificity,
+    balancedAccuracy,
+    falsePositiveRate: safeRate(fp, fp + tn),
+    precisionCi95: wilsonCi95(tp, tp + fp),
+    specificityCi95: wilsonCi95(tn, tn + fp),
+  };
 }
 
 export function runMediniHistoricalBacktest(params?: {
@@ -113,7 +196,6 @@ export function runMediniHistoricalBacktest(params?: {
       triggeredRules.push('Graha Yuddha (Planetary War)');
     }
 
-    // D9 10H malefic check
     const lagnaD9 = getDivisionalSignIndex(snap.ascendantSidereal, 'D9');
     const d9Tenth = (lagnaD9 + 9) % 12;
     const d9Stress = snap.planets.some(
@@ -137,40 +219,46 @@ export function runMediniHistoricalBacktest(params?: {
       triggeredRules,
       hitCount: triggeredRules.length,
       verifiedTrigger: triggeredRules.length >= 1,
+      multiFactorTrigger: triggeredRules.length >= 2,
     };
   });
 
-  const posRows = rows.filter((r) => r.isPositiveEvent);
+  const anyMetrics = computeConfusion(rows, (r) => r.verifiedTrigger);
+  const multiFactorMetrics = computeConfusion(rows, (r) => r.multiFactorTrigger);
+
+  const ruleBenchmarks: RuleBenchmarkRow[] = [
+    'Navamsha (D9) 10H Stress',
+    'Chaldean 4-8-9 Pattern',
+    'Graha Yuddha (Planetary War)',
+  ].map((ruleName) => ({
+    ruleName,
+    ...computeConfusion(rows, (r) => r.triggeredRules.includes(ruleName)),
+  }));
+
   const negRows = rows.filter((r) => !r.isPositiveEvent);
-  const tp = posRows.filter((r) => r.verifiedTrigger).length;
-  const fn = posRows.length - tp;
-  const fp = negRows.filter((r) => r.verifiedTrigger).length;
-  const tn = negRows.length - fp;
-  const precision = safeRate(tp, tp + fp);
-  const recall = safeRate(tp, tp + fn);
-  const specificity = safeRate(tn, tn + fp);
-  const balancedAccuracy =
-    recall !== null && specificity !== null ? Number(((recall + specificity) / 2).toFixed(4)) : null;
-  const falsePositiveRate = safeRate(fp, fp + tn);
-
-  const computeSplit = (subset: BacktestEventRow[]) => {
-    const p = subset.filter((r) => r.isPositiveEvent);
-    const n = subset.filter((r) => !r.isPositiveEvent);
-    const sTp = p.filter((r) => r.verifiedTrigger).length;
-    const sFn = p.length - sTp;
-    const sFp = n.filter((r) => r.verifiedTrigger).length;
-    const sTn = n.length - sFp;
-    const sPrec = safeRate(sTp, sTp + sFp);
-    const sRec = safeRate(sTp, sTp + sFn);
-    const sSpec = safeRate(sTn, sTn + sFp);
+  const categories = Array.from(new Set(rows.filter((r) => r.isPositiveEvent).map((r) => r.category)));
+  const categoryMatrices = categories.map((category) => {
+    const catPos = rows.filter((r) => r.isPositiveEvent && r.category === category);
     return {
-      precision: sPrec,
-      balancedAccuracy: sRec !== null && sSpec !== null ? Number(((sRec + sSpec) / 2).toFixed(4)) : null,
+      category,
+      count: catPos.length,
+      metrics: computeConfusion([...catPos, ...negRows], (r) => r.multiFactorTrigger),
     };
-  };
-  const trainSplit = computeSplit(rows.filter((r) => Number(r.dateIso.slice(0, 4)) < cutoffYear));
-  const testSplit = computeSplit(rows.filter((r) => Number(r.dateIso.slice(0, 4)) >= cutoffYear));
+  });
 
+  const trainSplit = computeConfusion(rows.filter((r) => Number(r.dateIso.slice(0, 4)) < cutoffYear), (r) => r.verifiedTrigger);
+  const testSplit = computeConfusion(rows.filter((r) => Number(r.dateIso.slice(0, 4)) >= cutoffYear), (r) => r.verifiedTrigger);
+
+  const threeWaySplit = {
+    train: computeConfusion(rows.filter((r) => Number(r.dateIso.slice(0, 4)) < 1995), (r) => r.multiFactorTrigger),
+    validation: computeConfusion(rows.filter((r) => {
+      const y = Number(r.dateIso.slice(0, 4));
+      return y >= 1995 && y <= 2009;
+    }), (r) => r.multiFactorTrigger),
+    test: computeConfusion(rows.filter((r) => Number(r.dateIso.slice(0, 4)) >= 2010), (r) => r.multiFactorTrigger),
+  };
+
+  const posRows = rows.filter((r) => r.isPositiveEvent);
   const triggeredEvents = posRows.filter((r) => r.verifiedTrigger).length;
   const hitRatePercent = posRows.length > 0 ? Math.round((triggeredEvents / posRows.length) * 100) : 0;
   const ruleFrequency = Array.from(ruleCounter.entries())
@@ -184,15 +272,20 @@ export function runMediniHistoricalBacktest(params?: {
     negativeControlCount: negRows.length,
     triggeredEvents,
     hitRatePercent,
-    tp,
-    fp,
-    fn,
-    tn,
-    precision,
-    recall,
-    specificity,
-    balancedAccuracy,
-    falsePositiveRate,
+    tp: anyMetrics.tp,
+    fp: anyMetrics.fp,
+    fn: anyMetrics.fn,
+    tn: anyMetrics.tn,
+    precision: anyMetrics.precision,
+    recall: anyMetrics.recall,
+    specificity: anyMetrics.specificity,
+    balancedAccuracy: anyMetrics.balancedAccuracy,
+    falsePositiveRate: anyMetrics.falsePositiveRate,
+    precisionCi95: anyMetrics.precisionCi95,
+    specificityCi95: anyMetrics.specificityCi95,
+    multiFactorMetrics,
+    ruleBenchmarks,
+    categoryMatrices,
     chronologicalSplit: {
       cutoffYear,
       trainPrecision: trainSplit.precision,
@@ -200,6 +293,9 @@ export function runMediniHistoricalBacktest(params?: {
       trainBalancedAccuracy: trainSplit.balancedAccuracy,
       testBalancedAccuracy: testSplit.balancedAccuracy,
     },
+    threeWaySplit,
+    whyTnWasZeroNote:
+      'Under single-rule triggering (hitCount >= 1), broad daily diagnostic findings fire on virtually every calendar day, causing FP = all negative controls and TN = 0. Multi-factor conjunction/D9 filtering is evaluated separately in multiFactorMetrics.',
     ruleFrequency,
     rows,
   };

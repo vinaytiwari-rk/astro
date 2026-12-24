@@ -396,6 +396,14 @@ export function evaluateRuleCode(
         else termMatch = Boolean(planetVargottama[lordP]);
         termDesc = `H${h1} Lord (${PLANET_ID_MAP[lordP]}) ${flag === 'E' ? 'Exalted' : flag === 'O' ? 'Own Sign' : flag === 'd' ? 'Debilitated' : 'Vargottama'}`;
       }
+      // 11f. House lord identity: L<h>i<p> (e.g. L1i7 = Lagna lord is Saturn)
+      else if (/^L(\d+)i(\d)$/.test(term)) {
+        const m = term.match(/^L(\d+)i(\d)$/)!;
+        const h1 = parseInt(m[1], 10);
+        const pNum = parseInt(m[2], 10);
+        termMatch = houseLord[h1] === pNum;
+        termDesc = `H${h1} Lord is ${PLANET_ID_MAP[pNum]}`;
+      }
       // 12. Aspect: <p>D<p2> (p2 aspects p)
       else if (/^(\d)D(\d)$/.test(term)) {
         const m = term.match(/^(\d)D(\d)$/)!;
