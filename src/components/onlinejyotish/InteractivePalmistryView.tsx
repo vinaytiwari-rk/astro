@@ -69,6 +69,7 @@ import {
 } from '../../astro/palmistryClassicalRules';
 import {
   analyzeLivePalmReadiness,
+  buildSquarePalmCanvas,
   getEditableDefaultLinePoints,
   reclassifyFromEditedGeometry,
   scanPalmImageOffline,
@@ -78,6 +79,14 @@ import {
   type PalmCvScanResult,
   type PalmTransformOptions,
 } from '../../astro/palmScannerCv';
+import {
+  detectHandOnSquareCanvas,
+  detectHandSync,
+  ensureHandLandmarker,
+  evaluateOpenPalmFromLandmarks,
+  getHandModelStatus,
+  type HandLandmarkPoint,
+} from '../../astro/mediapipeHandDetector';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { triggerAppPrint } from '../../utils/printHelper';
@@ -491,6 +500,15 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     | null
   >(null);
   const [liveReadiness, setLiveReadiness] = useState<LivePalmReadiness | null>(null);
+  const [traceEditorOpen, setTraceEditorOpen] = useState(false);
+  const [traceMode, setTraceMode] = useState<'line' | 'mount'>('line');
+  const [activeTraceLineId, setActiveTraceLineId] = useState<DetectedPalmLine['id']>('life');
+  const [activeTraceMountId, setActiveTraceMountId] = useState<string>('jupiter');
+  const [isDrawingStroke, setIsDrawingStroke] = useState(false);
+  const [liveStrokePts, setLiveStrokePts] = useState<Array<{ x: number; y: number }>>([]);
+  const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
+  const traceSvgRef = useRef<SVGSVGElement | null>(null);
+  const lastLiveLandmarksRef = useRef<HandLandmarkPoint[] | undefined>(undefined);
   const [scanError, setScanError] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -620,10 +638,48 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     if (!liveScratchCanvasRef.current) {
       liveScratchCanvasRef.current = document.createElement('canvas');
     }
+    // Kick off lazy 21-point MediaPipe HandLandmarker download in the background
+    void ensureHandLandmarker();
+
     const id = window.setInterval(() => {
-      if (!videoRef.current || !liveScratchCanvasRef.current) return;
-      const r = analyzeLivePalmReadiness(videoRef.current, liveScratchCanvasRef.current);
-      setLiveReadiness(r);
+      const video = videoRef.current;
+      const scratch = liveScratchCanvasRef.current;
+      if (!video || !scratch || !video.videoWidth || !video.videoHeight) return;
+
+      if (getHandModelStatus() === 'ready') {
+        try {
+          const sq = buildSquarePalmCanvas(video);
+          const detected = detectHandSync(sq);
+          lastLiveLandmarksRef.current = detected?.landmarks;
+          const ev = evaluateOpenPalmFromLandmarks(detected);
+          setLiveReadiness({
+            isReady: ev.isReady,
+            skinCoveragePct: 0,
+            brightness: 0,
+            contrast: 0,
+            blurScore: 0,
+            creasePct: 0,
+            reasonEn: ev.reasonEn,
+            reasonHi: ev.reasonHi,
+          });
+          return;
+        } catch {
+          // Fall back gracefully to pixel readiness checker
+        }
+      }
+      lastLiveLandmarksRef.current = undefined;
+      const r = analyzeLivePalmReadiness(video, scratch);
+      setLiveReadiness({
+        ...r,
+        reasonEn:
+          getHandModelStatus() === 'loading'
+            ? `${r.reasonEn} (Loading 21-pt AI...)`
+            : r.reasonEn,
+        reasonHi:
+          getHandModelStatus() === 'loading'
+            ? `${r.reasonHi} (21-पॉइंट लोड हो रहा है...)`
+            : r.reasonHi,
+      });
     }, 240);
     return () => window.clearInterval(id);
   }, [cameraOpen]);
@@ -668,16 +724,26 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     }
   };
 
-  const captureFromCamera = () => {
-    if (!videoRef.current) return;
+  const captureFromCamera = async () => {
+    const video = videoRef.current;
+    if (!video) return;
     try {
       setUploadedImg(null);
-      const res = scanPalmImageOffline(videoRef.current, answers.activeHand);
+      setAnalyzingPhoto(true);
+      const sqCanvas = buildSquarePalmCanvas(video);
+      let lms = lastLiveLandmarksRef.current;
+      if (!lms || lms.length < 21) {
+        const det = await detectHandOnSquareCanvas(sqCanvas);
+        lms = det?.landmarks;
+      }
+      const res = scanPalmImageOffline(video, answers.activeHand, undefined, lms);
       if (storeHandScan(res)) {
         stopCamera();
       }
     } catch {
       setScanError(isHi ? 'कैमरा फ्रेम स्कैन करने में त्रुटि हुई।' : 'Could not analyze camera frame.');
+    } finally {
+      setAnalyzingPhoto(false);
     }
   };
 
@@ -689,20 +755,117 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        try {
-          const resetTf: PalmTransformOptions = { zoom: 1, rotateDeg: 0, offsetX: 0, offsetY: 0 };
-          setUploadedImg(img);
-          setPhotoTransform(resetTf);
-          const res = scanPalmImageOffline(img, answers.activeHand, resetTf);
-          storeHandScan(res);
-        } catch {
-          setScanError(isHi ? 'फोटो स्कैन करने में त्रुटि हुई।' : 'Failed to process palm image.');
-        }
+        void (async () => {
+          try {
+            setAnalyzingPhoto(true);
+            const resetTf: PalmTransformOptions = { zoom: 1, rotateDeg: 0, offsetX: 0, offsetY: 0 };
+            setUploadedImg(img);
+            setPhotoTransform(resetTf);
+            const sqCanvas = buildSquarePalmCanvas(img, resetTf);
+            const det = await detectHandOnSquareCanvas(sqCanvas);
+            const res = scanPalmImageOffline(img, answers.activeHand, resetTf, det?.landmarks);
+            storeHandScan(res);
+          } catch {
+            setScanError(isHi ? 'फोटो स्कैन करने में त्रुटि हुई।' : 'Failed to process palm image.');
+          } finally {
+            setAnalyzingPhoto(false);
+          }
+        })();
       };
       img.src = String(reader.result);
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+  };
+
+  const getTraceSvgPoint = (clientX: number, clientY: number): { x: number; y: number } | null => {
+    const svg = traceSvgRef.current;
+    if (!svg) return null;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    return {
+      x: Math.max(0.02, Math.min(0.98, (clientX - rect.left) / rect.width)),
+      y: Math.max(0.02, Math.min(0.98, (clientY - rect.top) / rect.height)),
+    };
+  };
+
+  const smoothResampleStroke = (pts: Array<{ x: number; y: number }>, target = 10) => {
+    if (pts.length <= 2) return pts;
+    const out: Array<{ x: number; y: number }> = [];
+    for (let i = 0; i < target; i++) {
+      const idx = Math.round((i / (target - 1)) * (pts.length - 1));
+      out.push(pts[idx]);
+    }
+    return out.map((p, i) => {
+      if (i === 0 || i === out.length - 1) return p;
+      return {
+        x: (out[i - 1].x + p.x + out[i + 1].x) / 3,
+        y: (out[i - 1].y + p.y + out[i + 1].y) / 3,
+      };
+    });
+  };
+
+  const handleTracePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!scanResult) return;
+    const pt = getTraceSvgPoint(e.clientX, e.clientY);
+    if (!pt) return;
+    if (traceMode === 'mount') {
+      const nextMounts = scanResult.mounts.map((m) =>
+        m.id === activeTraceMountId ? { ...m, x: pt.x, y: pt.y } : m
+      );
+      commitEditedScan({ ...scanResult, mounts: nextMounts });
+      return;
+    }
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setIsDrawingStroke(true);
+    setLiveStrokePts([pt]);
+  };
+
+  const handleTracePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!isDrawingStroke || traceMode !== 'line') return;
+    const pt = getTraceSvgPoint(e.clientX, e.clientY);
+    if (!pt) return;
+    setLiveStrokePts((prev) => {
+      const last = prev[prev.length - 1];
+      if (last && Math.hypot(pt.x - last.x, pt.y - last.y) < 0.012) return prev;
+      return [...prev, pt];
+    });
+  };
+
+  const handleTracePointerUp = () => {
+    if (!isDrawingStroke || !scanResult) {
+      setIsDrawingStroke(false);
+      setLiveStrokePts([]);
+      return;
+    }
+    setIsDrawingStroke(false);
+    if (liveStrokePts.length >= 2) {
+      const smoothed = smoothResampleStroke(liveStrokePts, 10);
+      const nextLines = scanResult.lines.map((ln) =>
+        ln.id === activeTraceLineId
+          ? {
+              ...ln,
+              points: smoothed,
+              strength: 'Moderate' as const,
+              featureStatus: 'observed' as const,
+              confidence: 100,
+            }
+          : ln
+      );
+      commitEditedScan({ ...scanResult, lines: nextLines });
+      setHighlightedLineId(activeTraceLineId);
+    }
+    setLiveStrokePts([]);
+  };
+
+  const clearTraceLine = (lineId: DetectedPalmLine['id']) => {
+    if (!scanResult) return;
+    const nextLines = scanResult.lines.map((ln) =>
+      ln.id === lineId
+        ? { ...ln, points: [], strength: 'Not Clearly Visible' as const, featureStatus: 'unavailable' as const, confidence: 0 }
+        : ln
+    );
+    commitEditedScan({ ...scanResult, lines: nextLines });
   };
 
   const applyTransformAndRescan = (nextTf: PalmTransformOptions) => {
@@ -1384,7 +1547,8 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
 
                   <button
                     type="button"
-                    onClick={captureFromCamera}
+                    disabled={analyzingPhoto}
+                    onClick={() => { void captureFromCamera(); }}
                     aria-label={isHi ? 'फोटो कैप्चर करें' : 'Capture palm photo'}
                     style={{
                       width: '74px',
@@ -1393,10 +1557,11 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                       border: `4px solid ${liveReadiness?.isReady ? '#22c55e' : '#ffffff'}`,
                       background: liveReadiness?.isReady ? 'rgba(34, 197, 94, 0.25)' : 'rgba(255,255,255,0.2)',
                       padding: '5px',
-                      cursor: 'pointer',
+                      cursor: analyzingPhoto ? 'wait' : 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
+                      opacity: analyzingPhoto ? 0.65 : 1,
                     }}
                   >
                     <span
@@ -1413,16 +1578,59 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
               </div>
             )}
 
+            {analyzingPhoto && (
+              <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#fffbeb', border: '1px solid #f59e0b', color: '#92400e', fontSize: '12px', fontWeight: 700, marginBottom: '12px' }}>
+                {isHi ? '21-पॉइंट हैंड डिटेक्शन व रेखा विश्लेषण चल रहा है...' : 'Running 21-point hand landmark & crease detection...'}
+              </div>
+            )}
+
             {scanResult && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4">
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '6px', flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#78350f' }}>
-                      {editOverlay
-                        ? (isHi ? 'पर्वत/रेखा बिंदु को उंगली से खींचकर सही जगह रखें:' : 'Drag mount circles or line dots to adjust:')
-                        : (isHi ? 'स्कैन की गई हथेली (टैप कर हाईलाइट देखें):' : 'Scanned Palm (Tap line pill to highlight):')}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#78350f' }}>
+                        {editOverlay
+                          ? (isHi ? 'पर्वत/रेखा बिंदु को खींचें:' : 'Drag dots to adjust:')
+                          : (isHi ? 'स्कैन की गई हथेली:' : 'Scanned Palm:')}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: '10px',
+                          fontWeight: 800,
+                          padding: '2px 7px',
+                          borderRadius: '999px',
+                          background: scanResult.usedLandmarks ? '#dcfce7' : '#fef3c7',
+                          color: scanResult.usedLandmarks ? '#166534' : '#92400e',
+                          border: `1px solid ${scanResult.usedLandmarks ? '#86efac' : '#fcd34d'}`,
+                        }}
+                      >
+                        {scanResult.usedLandmarks
+                          ? (isHi ? '✓ 21-पॉइंट लॉक्ड' : '✓ 21-pt Locked')
+                          : (isHi ? 'ऑफलाइन कंटूर मोड' : 'Fallback Contour')}
+                      </span>
+                    </div>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowOverlay(true);
+                          setTraceMode('line');
+                          setTraceEditorOpen(true);
+                        }}
+                        style={{
+                          padding: '5px 11px',
+                          borderRadius: '6px',
+                          border: '1.5px solid #15803d',
+                          background: '#16a34a',
+                          color: '#ffffff',
+                          fontSize: '11px',
+                          fontWeight: 800,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {isHi ? '✎ उंगली से रेखा बनाएँ' : '✎ Trace / Fix (Full Screen)'}
+                      </button>
                       <button
                         type="button"
                         onClick={toggleEditOverlay}
@@ -1438,8 +1646,8 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                         }}
                       >
                         {editOverlay
-                          ? (isHi ? '✓ समायोजन पूर्ण' : '✓ Done Adjusting')
-                          : (isHi ? 'रेखा व पर्वत खींचकर सुधारें' : 'Drag & Adjust')}
+                          ? (isHi ? '✓ पूर्ण' : '✓ Done')
+                          : (isHi ? 'डॉट ड्रैग' : 'Drag Dots')}
                       </button>
                       <button
                         type="button"
@@ -3584,6 +3792,233 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
           </div>
         )}
       </div>
+      )}
+
+      {/* Full-Screen Easy 1-Finger Line Trace & Tap-to-Place Mount Editor */}
+      {traceEditorOpen && scanResult && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 10000,
+            background: '#0f172a',
+            color: '#fff',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+          }}
+        >
+          {/* Top Bar */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderBottom: '1px solid rgba(255,255,255,0.14)', gap: '8px' }}>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <button
+                type="button"
+                onClick={() => setTraceMode('line')}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '999px',
+                  border: '1px solid rgba(255,255,255,0.35)',
+                  background: traceMode === 'line' ? '#16a34a' : 'transparent',
+                  color: '#fff',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                }}
+              >
+                {isHi ? 'रेखा बनाएँ (Draw Line)' : 'Trace Lines'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTraceMode('mount')}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '999px',
+                  border: '1px solid rgba(255,255,255,0.35)',
+                  background: traceMode === 'mount' ? '#d97706' : 'transparent',
+                  color: '#fff',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                }}
+              >
+                {isHi ? 'पर्वत रखें (Tap Mount)' : 'Tap Mounts'}
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setTraceEditorOpen(false);
+                setIsDrawingStroke(false);
+                setLiveStrokePts([]);
+              }}
+              style={{
+                padding: '6px 14px',
+                borderRadius: '999px',
+                border: 'none',
+                background: '#22c55e',
+                color: '#052e16',
+                fontSize: '12px',
+                fontWeight: 800,
+              }}
+            >
+              {isHi ? '✓ सेव' : '✓ Done'}
+            </button>
+          </div>
+
+          {/* Instruction Hint */}
+          <div style={{ textAlign: 'center', fontSize: '12px', color: '#fde68a', padding: '6px 12px', fontWeight: 600 }}>
+            {traceMode === 'line'
+              ? (isHi ? 'नीचे रेखा चुनें और फोटो पर अपनी 1 उंगली से सीधा रेखा खींच दें' : 'Pick a line below, then swipe 1 finger directly over it on your palm')
+              : (isHi ? 'नीचे ग्रह चुनें और फोटो पर उसकी जगह 1 बार टैप करें' : 'Pick a planet mount below, then tap once where it sits on your palm')}
+          </div>
+
+          {/* Full-Width Interactive Palm Canvas */}
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px', minHeight: 0, overflow: 'hidden' }}>
+            <div style={{ position: 'relative', width: 'min(94vw, 68vh)', aspectRatio: '1 / 1', borderRadius: '12px', overflow: 'hidden', border: '2px solid #f59e0b', touchAction: 'none' }}>
+              <img
+                src={scanResult.cleanDataUrl}
+                alt="Palm trace canvas"
+                draggable={false}
+                style={{ width: '100%', height: '100%', display: 'block', userSelect: 'none' }}
+              />
+              <svg
+                ref={traceSvgRef}
+                viewBox="0 0 1 1"
+                preserveAspectRatio="none"
+                onPointerDown={handleTracePointerDown}
+                onPointerMove={handleTracePointerMove}
+                onPointerUp={handleTracePointerUp}
+                onPointerCancel={handleTracePointerUp}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', touchAction: 'none', cursor: 'crosshair' }}
+              >
+                {scanResult.mounts.map((m) => {
+                  const isAct = traceMode === 'mount' && activeTraceMountId === m.id;
+                  return (
+                    <g key={`tr-m-${m.id}`} opacity={traceMode === 'mount' ? (isAct ? 1 : 0.72) : 0.32}>
+                      <circle
+                        cx={m.x}
+                        cy={m.y}
+                        r={isAct ? 0.052 : 0.036}
+                        fill={isAct ? 'rgba(245, 158, 11, 0.45)' : 'rgba(15, 23, 42, 0.35)'}
+                        stroke={isAct ? '#fde047' : '#ffffff'}
+                        strokeWidth={isAct ? 0.008 : 0.004}
+                      />
+                      <text
+                        x={m.x}
+                        y={m.y + 0.011}
+                        fontSize="0.028"
+                        fontWeight="800"
+                        textAnchor="middle"
+                        fill="#fff"
+                        style={{ pointerEvents: 'none' }}
+                      >
+                        {isHi ? m.planetHi.slice(0, 2) : m.planetEn.slice(0, 2)}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {scanResult.lines.map((ln) => {
+                  if (ln.points.length < 2) return null;
+                  const isAct = traceMode === 'line' && activeTraceLineId === ln.id;
+                  const d = ln.points.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(3)} ${pt.y.toFixed(3)}`).join(' ');
+                  return (
+                    <path
+                      key={`tr-l-${ln.id}`}
+                      d={d}
+                      fill="none"
+                      stroke={ln.color}
+                      strokeWidth={isAct ? 0.018 : 0.009}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      opacity={traceMode === 'line' ? (isAct ? 1 : 0.42) : 0.35}
+                    />
+                  );
+                })}
+
+                {isDrawingStroke && liveStrokePts.length >= 2 && (
+                  <path
+                    d={liveStrokePts.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(3)} ${pt.y.toFixed(3)}`).join(' ')}
+                    fill="none"
+                    stroke={scanResult.lines.find((l) => l.id === activeTraceLineId)?.color ?? '#22c55e'}
+                    strokeWidth={0.02}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                )}
+              </svg>
+            </div>
+          </div>
+
+          {/* Bottom Picker Bar */}
+          <div style={{ padding: '10px 12px 18px', borderTop: '1px solid rgba(255,255,255,0.14)', background: '#020617' }}>
+            {traceMode === 'line' ? (
+              <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '6px', alignItems: 'center' }}>
+                {scanResult.lines.map((ln) => {
+                  const selected = activeTraceLineId === ln.id;
+                  return (
+                    <button
+                      key={`pick-l-${ln.id}`}
+                      type="button"
+                      onClick={() => setActiveTraceLineId(ln.id)}
+                      style={{
+                        flexShrink: 0,
+                        padding: '7px 11px',
+                        borderRadius: '999px',
+                        border: `2px solid ${ln.color}`,
+                        background: selected ? ln.color : 'rgba(255,255,255,0.08)',
+                        color: '#fff',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {isHi ? ln.labelHi : ln.labelEn} {ln.points.length >= 2 ? '✓' : ''}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => clearTraceLine(activeTraceLineId)}
+                  style={{
+                    flexShrink: 0,
+                    padding: '7px 11px',
+                    borderRadius: '999px',
+                    border: '1px solid #f87171',
+                    background: 'rgba(239, 68, 68, 0.2)',
+                    color: '#fecaca',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                  }}
+                >
+                  {isHi ? 'साफ़ करें' : 'Clear'}
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '6px' }}>
+                {scanResult.mounts.map((m) => {
+                  const selected = activeTraceMountId === m.id;
+                  return (
+                    <button
+                      key={`pick-m-${m.id}`}
+                      type="button"
+                      onClick={() => setActiveTraceMountId(m.id)}
+                      style={{
+                        flexShrink: 0,
+                        padding: '7px 12px',
+                        borderRadius: '999px',
+                        border: selected ? '2px solid #fde047' : '1px solid rgba(255,255,255,0.35)',
+                        background: selected ? '#d97706' : 'rgba(255,255,255,0.08)',
+                        color: '#fff',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {isHi ? m.planetHi : m.planetEn}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

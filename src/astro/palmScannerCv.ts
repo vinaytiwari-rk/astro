@@ -19,6 +19,16 @@ import type {
   SamudrikaSignId,
   ThumbType,
 } from './palmistryEngine';
+import {
+  buildPalmBasis,
+  getInnerPalmPolygon,
+  getLandmarkFingerRatio,
+  getLandmarkMountPositions,
+  getLandmarkPalmAspect,
+  mapPalmUV,
+  pointInPolygon,
+  type HandLandmarkPoint,
+} from './mediapipeHandDetector';
 
 export interface PalmPoint {
   x: number; // normalized 0..1 within cropped/aligned palm frame
@@ -103,6 +113,7 @@ export interface PalmCvScanResult {
   manibandhaCount: number; // 1..4 wrist bracelets
   cleanDataUrl: string;
   annotatedDataUrl: string;
+  usedLandmarks?: boolean;
 }
 
 const ANALYSIS_SIZE = 380;
@@ -536,13 +547,13 @@ function measureMountProminence(
 }
 
 /**
- * Runs 100% offline deterministic Computer Vision palm scan on an image element.
+ * Builds the exact center-cropped square canvas used by both MediaPipe 21-point
+ * hand detection and the deterministic crease/mount CV pipeline.
  */
-export function scanPalmImageOffline(
+export function buildSquarePalmCanvas(
   source: HTMLImageElement | HTMLCanvasElement | HTMLVideoElement,
-  activeHand: 'right' | 'left',
   transform?: PalmTransformOptions,
-): PalmCvScanResult {
+): HTMLCanvasElement {
   const w = ANALYSIS_SIZE;
   const h = ANALYSIS_SIZE;
   const canvas = document.createElement('canvas');
@@ -552,8 +563,6 @@ export function scanPalmImageOffline(
   if (!ctx) {
     throw new Error('Canvas 2D context unavailable');
   }
-
-  // Center-crop square with optional user Zoom / Rotate / Pan alignment
   const srcW = source instanceof HTMLVideoElement ? source.videoWidth : source.width;
   const srcH = source instanceof HTMLVideoElement ? source.videoHeight : source.height;
   const side = Math.min(srcW || w, srcH || h);
@@ -563,7 +572,6 @@ export function scanPalmImageOffline(
   const rotateRad = ((transform?.rotateDeg ?? 0) * Math.PI) / 180;
   const offsetX = clamp(transform?.offsetX ?? 0, -0.5, 0.5);
   const offsetY = clamp(transform?.offsetY ?? 0, -0.5, 0.5);
-
   const mirrorH = transform?.mirrorHorizontal ? -1 : 1;
 
   ctx.save();
@@ -574,8 +582,31 @@ export function scanPalmImageOffline(
   ctx.scale(mirrorH * zoom, zoom);
   ctx.drawImage(source, sx, sy, side, side, -w / 2, -h / 2, w, h);
   ctx.restore();
+  return canvas;
+}
 
+/**
+ * Runs 100% offline deterministic Computer Vision palm scan on an image element.
+ * When `landmarks` (21 MediaPipe hand points) are supplied, crease analysis is
+ * strictly restricted to the inner palm polygon and all mounts/curves follow the
+ * actual tilted palm geometry instead of a guessed bounding box.
+ */
+export function scanPalmImageOffline(
+  source: HTMLImageElement | HTMLCanvasElement | HTMLVideoElement,
+  activeHand: 'right' | 'left',
+  transform?: PalmTransformOptions,
+  landmarks?: HandLandmarkPoint[],
+): PalmCvScanResult {
+  const w = ANALYSIS_SIZE;
+  const h = ANALYSIS_SIZE;
+  const canvas = buildSquarePalmCanvas(source, transform);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Canvas 2D context unavailable');
+  }
   const cleanDataUrl = canvas.toDataURL('image/png');
+  const hasLandmarks = Boolean(landmarks && landmarks.length >= 21);
+  const innerPoly = hasLandmarks && landmarks ? getInnerPalmPolygon(landmarks) : null;
 
   const imgData = ctx.getImageData(0, 0, w, h);
   const data = imgData.data;
@@ -604,7 +635,7 @@ export function scanPalmImageOffline(
       gray[idx] = lum;
       lumTotal += lum;
       lumSqTotal += lum * lum;
-      if (isSkinPixel(r, g, b)) {
+      if (innerPoly ? pointInPolygon(x / w, y / h, innerPoly) : isSkinPixel(r, g, b)) {
         skin[idx] = 1;
         skinCount++;
         rSkinSum += r;
@@ -639,19 +670,19 @@ export function scanPalmImageOffline(
 
   let warningEn: string | undefined;
   let warningHi: string | undefined;
-  if (skinCoveragePct < 18) {
-    warningEn = 'No open palm detected (plain paper or background). Place your open palm inside the hand guide in bright light.';
-    warningHi = 'हथेली नहीं मिली (सादा कागज़ या खाली बैकग्राउंड)। कृपया अच्छी रोशनी में अपनी खुली हथेली गाइड के अंदर रखें।';
-  } else if (meanLum < 45) {
+  if (!hasLandmarks && skinCoveragePct < 18) {
+    warningEn = 'No open palm detected (plain paper or background). Place your open palm inside the frame in bright light.';
+    warningHi = 'हथेली नहीं मिली (सादा कागज़ या खाली बैकग्राउंड)। कृपया अच्छी रोशनी में अपनी खुली हथेली फ्रेम के अंदर रखें।';
+  } else if (meanLum < 40) {
     warningEn = 'Photo is too dark for clear crease detection. Use brighter lighting.';
     warningHi = 'फोटो में रोशनी कम है जिससे बारीक रेखाएँ स्पष्ट नहीं दिख रहीं।';
-  } else if (contrast < 14) {
+  } else if (!hasLandmarks && contrast < 14) {
     warningEn = 'Surface has too little contrast/detail (plain or blurry). Hold steady in clear light.';
     warningHi = 'सतह में पर्याप्त रेखाएँ/कंट्रास्ट नहीं मिला। कृपया स्पष्ट रोशनी में हथेली की फोटो लें।';
   }
 
   // Never fake skin mask when no palm is present; return empty lines immediately
-  if (skinCoveragePct < 18 || meanLum < 45 || contrast < 14) {
+  if ((!hasLandmarks && skinCoveragePct < 18) || meanLum < 40 || (!hasLandmarks && contrast < 14)) {
     const emptyQuality: PalmScanQuality = {
       brightness: Math.round(meanLum),
       contrast,
@@ -699,7 +730,10 @@ export function scanPalmImageOffline(
 
   const skinWidth = Math.max(40, maxSkinX - minSkinX);
   const skinHeight = Math.max(40, maxSkinY - minSkinY);
-  const palmAspectRatio = Number((skinHeight / skinWidth).toFixed(2));
+  const palmAspectRatio =
+    hasLandmarks && landmarks
+      ? getLandmarkPalmAspect(landmarks)
+      : Number((skinHeight / skinWidth).toFixed(2));
   const handType: PalmistryAnswers['handType'] =
     palmAspectRatio >= 1.38 ? 'water' :
     palmAspectRatio >= 1.24 ? 'fire' :
@@ -707,8 +741,11 @@ export function scanPalmImageOffline(
 
   const crease = buildCreaseMap(gray, skin, w, h);
   const isRightHand = activeHand === 'right';
+  const traceMirror = hasLandmarks ? false : isRightHand;
+  const palmBasis = hasLandmarks && landmarks ? buildPalmBasis(landmarks) : null;
 
-  // Normalize guide coordinates to the actual detected palm bounding box when the hand doesn't fill 100% of frame
+  // Normalize guide coordinates to the REAL tilted 21-point palm basis when available,
+  // or fall back to bounding-box scaling when running offline without landmarks.
   const bx0 = clamp(minSkinX / w, 0, 0.35);
   const by0 = clamp(minSkinY / h, 0, 0.35);
   const bw = clamp(skinWidth / w, 0.45, 1 - bx0);
@@ -718,37 +755,62 @@ export function scanPalmImageOffline(
       x: clamp(bx0 + pt.x * bw, 0.04, 0.96),
       y: clamp(by0 + pt.y * bh, 0.04, 0.96),
     }));
+  const fitUV = (uvPts: Array<{ u: number; v: number }>, fallbackPts: PalmPoint[]): PalmPoint[] =>
+    palmBasis
+      ? uvPts.map((p) => {
+          const mapped = mapPalmUV(palmBasis, p.u, p.v);
+          return { x: clamp(mapped.x, 0.02, 0.98), y: clamp(mapped.y, 0.02, 0.98) };
+        })
+      : fitBox(fallbackPts);
 
-  // Classical Samudrika Anatomical Guide Curves fitted to actual palm bounding box
+  // Classical Samudrika Anatomical Guide Curves anchored to real palm landmarks
   const lifeTrace = traceZoneCurve(
     crease, skin, w, h,
-    fitBox([{ x: 0.30, y: 0.44 }, { x: 0.42, y: 0.56 }, { x: 0.46, y: 0.71 }, { x: 0.41, y: 0.85 }]),
-    0.075, isRightHand,
+    fitUV(
+      [{ u: 0.06, v: 0.25 }, { u: 0.32, v: 0.42 }, { u: 0.40, v: 0.64 }, { u: 0.34, v: 0.88 }],
+      [{ x: 0.30, y: 0.44 }, { x: 0.42, y: 0.56 }, { x: 0.46, y: 0.71 }, { x: 0.41, y: 0.85 }],
+    ),
+    hasLandmarks ? 0.055 : 0.075, traceMirror,
   );
   const headTrace = traceZoneCurve(
     crease, skin, w, h,
-    fitBox([{ x: 0.31, y: 0.45 }, { x: 0.48, y: 0.49 }, { x: 0.64, y: 0.55 }, { x: 0.74, y: 0.62 }]),
-    0.065, isRightHand,
+    fitUV(
+      [{ u: 0.06, v: 0.27 }, { u: 0.38, v: 0.34 }, { u: 0.68, v: 0.44 }, { u: 0.90, v: 0.56 }],
+      [{ x: 0.31, y: 0.45 }, { x: 0.48, y: 0.49 }, { x: 0.64, y: 0.55 }, { x: 0.74, y: 0.62 }],
+    ),
+    hasLandmarks ? 0.05 : 0.065, traceMirror,
   );
   const heartTrace = traceZoneCurve(
     crease, skin, w, h,
-    fitBox([{ x: 0.76, y: 0.39 }, { x: 0.61, y: 0.37 }, { x: 0.46, y: 0.35 }, { x: 0.34, y: 0.31 }]),
-    0.065, isRightHand,
+    fitUV(
+      [{ u: 0.96, v: 0.22 }, { u: 0.66, v: 0.19 }, { u: 0.36, v: 0.16 }, { u: 0.12, v: 0.11 }],
+      [{ x: 0.76, y: 0.39 }, { x: 0.61, y: 0.37 }, { x: 0.46, y: 0.35 }, { x: 0.34, y: 0.31 }],
+    ),
+    hasLandmarks ? 0.05 : 0.065, traceMirror,
   );
   const fateTrace = traceZoneCurve(
     crease, skin, w, h,
-    fitBox([{ x: 0.52, y: 0.86 }, { x: 0.52, y: 0.68 }, { x: 0.51, y: 0.50 }, { x: 0.50, y: 0.31 }]),
-    0.07, isRightHand,
+    fitUV(
+      [{ u: 0.50, v: 0.90 }, { u: 0.49, v: 0.66 }, { u: 0.46, v: 0.40 }, { u: 0.40, v: 0.16 }],
+      [{ x: 0.52, y: 0.86 }, { x: 0.52, y: 0.68 }, { x: 0.51, y: 0.50 }, { x: 0.50, y: 0.31 }],
+    ),
+    hasLandmarks ? 0.05 : 0.07, traceMirror,
   );
   const sunTrace = traceZoneCurve(
     crease, skin, w, h,
-    fitBox([{ x: 0.63, y: 0.66 }, { x: 0.64, y: 0.50 }, { x: 0.64, y: 0.33 }]),
-    0.055, isRightHand,
+    fitUV(
+      [{ u: 0.68, v: 0.58 }, { u: 0.68, v: 0.38 }, { u: 0.68, v: 0.18 }],
+      [{ x: 0.63, y: 0.66 }, { x: 0.64, y: 0.50 }, { x: 0.64, y: 0.33 }],
+    ),
+    hasLandmarks ? 0.045 : 0.055, traceMirror,
   );
   const marriageTrace = traceZoneCurve(
     crease, skin, w, h,
-    fitBox([{ x: 0.78, y: 0.34 }, { x: 0.72, y: 0.34 }]),
-    0.04, isRightHand,
+    fitUV(
+      [{ u: 1.00, v: 0.14 }, { u: 0.84, v: 0.14 }],
+      [{ x: 0.78, y: 0.34 }, { x: 0.72, y: 0.34 }],
+    ),
+    hasLandmarks ? 0.035 : 0.04, traceMirror,
   );
 
   // Derive Samudrika PalmistryAnswers from measured geometric & crease properties
@@ -820,9 +882,24 @@ export function scanPalmImageOffline(
     { id: 'ketu', labelEn: 'Ketu Mount', labelHi: 'केतु क्षेत्र', planetEn: 'Ketu', planetHi: 'केतु', nx: 0.52, ny: 0.83 },
   ];
 
+  const lmMounts = hasLandmarks && landmarks ? getLandmarkMountPositions(landmarks) : null;
   const mounts: DetectedMountMetric[] = mountDefs.map((m) => {
-    const fitted = fitBox([{ x: m.nx, y: m.ny }])[0];
-    const score = measureMountProminence(gray, crease, skin, w, h, fitted.x, fitted.y, isRightHand);
+    const pos = lmMounts
+      ? { x: clamp(lmMounts[m.id].x, 0.04, 0.96), y: clamp(lmMounts[m.id].y, 0.04, 0.96) }
+      : (() => {
+          const fitted = fitBox([{ x: m.nx, y: m.ny }])[0];
+          return { x: isRightHand ? 1 - fitted.x : fitted.x, y: fitted.y };
+        })();
+    const score = measureMountProminence(
+      gray,
+      crease,
+      skin,
+      w,
+      h,
+      lmMounts ? pos.x : (isRightHand ? 1 - pos.x : pos.x),
+      pos.y,
+      lmMounts ? false : isRightHand,
+    );
     const status: DetectedMountMetric['status'] = score >= 70 ? 'Prominent' : score >= 50 ? 'Balanced' : 'Flat';
     return {
       id: m.id,
@@ -830,8 +907,8 @@ export function scanPalmImageOffline(
       labelHi: m.labelHi,
       planetEn: m.planetEn,
       planetHi: m.planetHi,
-      x: isRightHand ? 1 - fitted.x : fitted.x,
-      y: fitted.y,
+      x: pos.x,
+      y: pos.y,
       score,
       status,
     };
@@ -956,7 +1033,9 @@ export function scanPalmImageOffline(
   const indexTopY = measureColumnTopY(0.28, 0.40);
   const ringTopY = measureColumnTopY(0.57, 0.69);
   const fingerRatio: FingerRatioType =
-    indexTopY < ringTopY - 4 ? 'index_longer' : ringTopY < indexTopY - 4 ? 'ring_longer' : 'balanced';
+    hasLandmarks && landmarks
+      ? getLandmarkFingerRatio(landmarks)
+      : indexTopY < ringTopY - 4 ? 'index_longer' : ringTopY < indexTopY - 4 ? 'ring_longer' : 'balanced';
 
   // 2. Thumb Geometry: width & spread in thumb zone
   let thumbSkinPx = 0;
@@ -1229,6 +1308,7 @@ export function scanPalmImageOffline(
     manibandhaCount,
     cleanDataUrl,
     annotatedDataUrl: canvas.toDataURL('image/png'),
+    usedLandmarks: hasLandmarks,
   };
 }
 

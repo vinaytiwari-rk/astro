@@ -26,6 +26,7 @@
     "@capacitor/android": "^8.6.3",
     "@capacitor/core": "^8.6.3",
     "@capgo/capacitor-updater": "^8.54.10",
+    "@mediapipe/tasks-vision": "^1.5.0",
     "astronomy-engine": "^2.1.19",
     "cities.json": "^1.1.66",
     "city-timezones": "^1.3.4",
