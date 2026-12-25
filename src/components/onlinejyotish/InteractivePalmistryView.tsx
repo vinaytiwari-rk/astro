@@ -87,6 +87,7 @@ import {
   getHandModelStatus,
   type HandLandmarkPoint,
 } from '../../astro/mediapipeHandDetector';
+import { analyzePalmOnline } from '../../astro/onlinePalmVision';
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { triggerAppPrint } from '../../utils/printHelper';
@@ -507,6 +508,9 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
   const [isDrawingStroke, setIsDrawingStroke] = useState(false);
   const [liveStrokePts, setLiveStrokePts] = useState<Array<{ x: number; y: number }>>([]);
   const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
+  const [scanSource, setScanSource] = useState<'online_ai' | 'landmarks' | 'fallback' | null>(null);
+  const traceCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const traceImgRef = useRef<HTMLImageElement | null>(null);
   const traceSvgRef = useRef<SVGSVGElement | null>(null);
   const lastLiveLandmarksRef = useRef<HandLandmarkPoint[] | undefined>(undefined);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -730,14 +734,45 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     try {
       setUploadedImg(null);
       setAnalyzingPhoto(true);
+      setScanError(null);
       const sqCanvas = buildSquarePalmCanvas(video);
+      const dataUrl = sqCanvas.toDataURL('image/jpeg', 0.88);
+      const handHint: 'left' | 'right' | 'auto' = selectedHand ?? 'auto';
+
+      // 1. Try Online AI Vision first (reads actual thin palm lines & auto-detects Left/Right)
+      const online = await analyzePalmOnline(dataUrl, handHint);
+      if (online.ok) {
+        setSelectedHand(online.detectedHand);
+        setScanSource('online_ai');
+        if (storeHandScan(online.scan)) {
+          stopCamera();
+        }
+        return;
+      }
+
+      // 2. Graceful offline fallback using MediaPipe 21-pt landmarks + local CV
       let lms = lastLiveLandmarksRef.current;
       if (!lms || lms.length < 21) {
         const det = await detectHandOnSquareCanvas(sqCanvas);
         lms = det?.landmarks;
       }
-      const res = scanPalmImageOffline(video, answers.activeHand, undefined, lms);
+      const fallbackHand = selectedHand ?? answers.activeHand;
+      const res = scanPalmImageOffline(video, fallbackHand, undefined, lms);
+      setScanSource(res.usedLandmarks ? 'landmarks' : 'fallback');
       if (storeHandScan(res)) {
+        if (online.code === 'MISSING_API_KEY') {
+          setScanError(
+            isHi
+              ? 'ऑनलाइन AI के लिए Vercel में GEMINI_API_KEY अभी सेट नहीं है — ऑफलाइन स्कैन चलाया गया।'
+              : 'Online AI Vision key (GEMINI_API_KEY) is not set on Vercel yet — used offline scan.',
+          );
+        } else {
+          setScanError(
+            isHi
+              ? `ऑनलाइन स्कैन उपलब्ध नहीं (${online.error}) — ऑफलाइन स्कैन चलाया गया।`
+              : `Online scan unavailable (${online.error}) — used offline scan.`,
+          );
+        }
         stopCamera();
       }
     } catch {
@@ -762,9 +797,37 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             setUploadedImg(img);
             setPhotoTransform(resetTf);
             const sqCanvas = buildSquarePalmCanvas(img, resetTf);
+            const dataUrl = sqCanvas.toDataURL('image/jpeg', 0.88);
+            const handHint: 'left' | 'right' | 'auto' = selectedHand ?? 'auto';
+
+            // 1. Try Online AI Vision first
+            const online = await analyzePalmOnline(dataUrl, handHint);
+            if (online.ok) {
+              setSelectedHand(online.detectedHand);
+              setScanSource('online_ai');
+              storeHandScan(online.scan);
+              return;
+            }
+
+            // 2. Fallback to MediaPipe 21-pt + local CV
             const det = await detectHandOnSquareCanvas(sqCanvas);
-            const res = scanPalmImageOffline(img, answers.activeHand, resetTf, det?.landmarks);
+            const fallbackHand = selectedHand ?? answers.activeHand;
+            const res = scanPalmImageOffline(img, fallbackHand, resetTf, det?.landmarks);
+            setScanSource(res.usedLandmarks ? 'landmarks' : 'fallback');
             storeHandScan(res);
+            if (online.code === 'MISSING_API_KEY') {
+              setScanError(
+                isHi
+                  ? 'ऑनलाइन AI के लिए Vercel में GEMINI_API_KEY अभी सेट नहीं है — ऑफलाइन स्कैन चलाया गया।'
+                  : 'Online AI Vision key (GEMINI_API_KEY) is not set on Vercel yet — used offline scan.',
+              );
+            } else {
+              setScanError(
+                isHi
+                  ? `ऑनलाइन स्कैन उपलब्ध नहीं (${online.error}) — ऑफलाइन स्कैन चलाया गया।`
+                  : `Online scan unavailable (${online.error}) — used offline scan.`,
+              );
+            }
           } catch {
             setScanError(isHi ? 'फोटो स्कैन करने में त्रुटि हुई।' : 'Failed to process palm image.');
           } finally {
@@ -776,6 +839,156 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+  };
+
+  // Load clean palm image into HTML5 canvas editor ref whenever opened
+  useEffect(() => {
+    if (!traceEditorOpen || !scanResult) return;
+    const img = new Image();
+    img.onload = () => {
+      traceImgRef.current = img;
+      const c = traceCanvasRef.current;
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      if (!ctx) return;
+      const size = c.width;
+      ctx.clearRect(0, 0, size, size);
+      ctx.drawImage(img, 0, 0, size, size);
+    };
+    img.src = scanResult.cleanDataUrl;
+  }, [traceEditorOpen, scanResult?.cleanDataUrl]);
+
+  // Repaint smooth HTML5 Canvas Trace/Mount editor on every state change
+  useEffect(() => {
+    if (!traceEditorOpen || !scanResult) return;
+    const c = traceCanvasRef.current;
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    const size = c.width;
+    ctx.clearRect(0, 0, size, size);
+    if (traceImgRef.current) {
+      ctx.drawImage(traceImgRef.current, 0, 0, size, size);
+    }
+
+    // Draw Mounts
+    for (const m of scanResult.mounts) {
+      const isAct = traceMode === 'mount' && activeTraceMountId === m.id;
+      ctx.save();
+      ctx.globalAlpha = traceMode === 'mount' ? (isAct ? 1 : 0.78) : 0.35;
+      ctx.beginPath();
+      ctx.arc(m.x * size, m.y * size, isAct ? size * 0.056 : size * 0.038, 0, Math.PI * 2);
+      ctx.fillStyle = isAct ? 'rgba(245, 158, 11, 0.5)' : 'rgba(15, 23, 42, 0.42)';
+      ctx.fill();
+      ctx.lineWidth = isAct ? 4 : 2;
+      ctx.strokeStyle = isAct ? '#fde047' : '#ffffff';
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.round(size * 0.03)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(isHi ? m.planetHi.slice(0, 2) : m.planetEn.slice(0, 2), m.x * size, m.y * size);
+      ctx.restore();
+    }
+
+    // Draw Saved Lines
+    for (const ln of scanResult.lines) {
+      if (ln.points.length < 2) continue;
+      const isAct = traceMode === 'line' && activeTraceLineId === ln.id;
+      ctx.save();
+      ctx.globalAlpha = traceMode === 'line' ? (isAct ? 1 : 0.45) : 0.35;
+      ctx.beginPath();
+      ctx.moveTo(ln.points[0].x * size, ln.points[0].y * size);
+      for (let i = 1; i < ln.points.length; i++) {
+        ctx.lineTo(ln.points[i].x * size, ln.points[i].y * size);
+      }
+      ctx.strokeStyle = ln.color;
+      ctx.lineWidth = isAct ? 8 : 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Live Finger Stroke
+    if (isDrawingStroke && liveStrokePts.length >= 2) {
+      const strokeColor = scanResult.lines.find((l) => l.id === activeTraceLineId)?.color ?? '#22c55e';
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(liveStrokePts[0].x * size, liveStrokePts[0].y * size);
+      for (let i = 1; i < liveStrokePts.length; i++) {
+        ctx.lineTo(liveStrokePts[i].x * size, liveStrokePts[i].y * size);
+      }
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.restore();
+    }
+  }, [traceEditorOpen, scanResult, traceMode, activeTraceLineId, activeTraceMountId, isDrawingStroke, liveStrokePts, isHi]);
+
+  const getCanvasNormPoint = (clientX: number, clientY: number): { x: number; y: number } | null => {
+    const c = traceCanvasRef.current;
+    if (!c) return null;
+    const rect = c.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    return {
+      x: Math.max(0.02, Math.min(0.98, (clientX - rect.left) / rect.width)),
+      y: Math.max(0.02, Math.min(0.98, (clientY - rect.top) / rect.height)),
+    };
+  };
+
+  const handleCanvasStart = (clientX: number, clientY: number) => {
+    if (!scanResult) return;
+    const pt = getCanvasNormPoint(clientX, clientY);
+    if (!pt) return;
+    if (traceMode === 'mount') {
+      const nextMounts = scanResult.mounts.map((m) =>
+        m.id === activeTraceMountId ? { ...m, x: pt.x, y: pt.y } : m
+      );
+      commitEditedScan({ ...scanResult, mounts: nextMounts });
+      return;
+    }
+    setIsDrawingStroke(true);
+    setLiveStrokePts([pt]);
+  };
+
+  const handleCanvasMove = (clientX: number, clientY: number) => {
+    if (!isDrawingStroke || traceMode !== 'line') return;
+    const pt = getCanvasNormPoint(clientX, clientY);
+    if (!pt) return;
+    setLiveStrokePts((prev) => {
+      const last = prev[prev.length - 1];
+      if (last && Math.hypot(pt.x - last.x, pt.y - last.y) < 0.01) return prev;
+      return [...prev, pt];
+    });
+  };
+
+  const handleCanvasEnd = () => {
+    if (!isDrawingStroke || !scanResult) {
+      setIsDrawingStroke(false);
+      setLiveStrokePts([]);
+      return;
+    }
+    setIsDrawingStroke(false);
+    if (liveStrokePts.length >= 2) {
+      const smoothed = smoothResampleStroke(liveStrokePts, 10);
+      const nextLines = scanResult.lines.map((ln) =>
+        ln.id === activeTraceLineId
+          ? {
+              ...ln,
+              points: smoothed,
+              strength: 'Moderate' as const,
+              featureStatus: 'observed' as const,
+              confidence: 100,
+            }
+          : ln
+      );
+      commitEditedScan({ ...scanResult, lines: nextLines });
+      setHighlightedLineId(activeTraceLineId);
+    }
+    setLiveStrokePts([]);
   };
 
   const getTraceSvgPoint = (clientX: number, clientY: number): { x: number; y: number } | null => {
@@ -1238,56 +1451,76 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: '17px', fontWeight: 800, color: '#78350f' }}>
-                  {isHi ? 'बिना AI — 100% ऑफलाइन कंप्यूटर विज़न हथेली स्कैनर' : 'Zero-AI — 100% Offline Computer Vision Palm Scanner'}
+                  {isHi ? 'ऑनलाइन AI + ऑफलाइन हथेली स्कैनर' : 'Online AI Vision + Offline Palm Scanner'}
                 </h2>
                 <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
                   {isHi
-                    ? 'अच्छी रोशनी में खुली हथेली की फोटो लें या अपलोड करें। सॉफ्टवेयर स्वतः त्वचा, पर्वत व रेखाओं को स्कैन कर सामुद्रिक शास्त्र से फलादेश देगा।'
-                    : 'Capture or upload a well-lit open palm photo. Pure geometric & crease image processing maps lines and 9 mounts with zero external APIs.'}
+                    ? 'अच्छी रोशनी में खुली हथेली की फोटो लें या अपलोड करें। ऑनलाइन AI आपकी असली रेखाएँ व 9 पर्वत पहचानकर फलादेश देगा।'
+                    : 'Capture or upload a well-lit open palm photo. Online AI Vision inspects real lines, 9 mounts & auto-detects Left/Right hand (with offline fallback).'}
                 </p>
               </div>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', width: '100%', maxWidth: '420px' }}>
                 <button
                   type="button"
+                  aria-pressed={selectedHand === 'left'}
                   onClick={() => {
-                    if (selectedHand === 'right') {
-                      setSelectedHand(null);
-                      if (cameraOpen) stopCamera();
-                      return;
-                    }
-                    setScanError(null);
-                    setSelectedHand('right');
-                    setAnswers((prev) => ({ ...prev, activeHand: 'right' }));
-                    setScanResult(rightScan ?? null);
-                  }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
-                    selectedHand === 'right'
-                      ? 'bg-amber-600 text-white border-amber-700'
-                      : 'bg-white text-slate-700 border-slate-300'
-                  }`}
-                >
-                  {isHi ? 'दायां हाथ (Right)' : 'Right Hand'} {rightScan ? '✓' : ''}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (selectedHand === 'left') {
-                      setSelectedHand(null);
-                      if (cameraOpen) stopCamera();
-                      return;
-                    }
                     setScanError(null);
                     setSelectedHand('left');
                     setAnswers((prev) => ({ ...prev, activeHand: 'left' }));
                     setScanResult(leftScan ?? null);
                   }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
-                    selectedHand === 'left'
-                      ? 'bg-amber-600 text-white border-amber-700'
-                      : 'bg-white text-slate-700 border-slate-300'
-                  }`}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                    padding: '12px 10px',
+                    borderRadius: '12px',
+                    border: selectedHand === 'left' ? '3px solid #16a34a' : '2px solid #cbd5e1',
+                    background: selectedHand === 'left' ? '#dcfce7' : '#ffffff',
+                    color: selectedHand === 'left' ? '#14532d' : '#334155',
+                    fontWeight: 800,
+                    fontSize: '13px',
+                    cursor: 'pointer',
+                    boxShadow: selectedHand === 'left' ? '0 4px 12px rgba(22, 163, 74, 0.25)' : 'none',
+                  }}
                 >
-                  {isHi ? 'बायां हाथ (Left)' : 'Left Hand'} {leftScan ? '✓' : ''}
+                  <span>{isHi ? '👈 बायां हाथ (Left)' : '👈 Left Hand'}</span>
+                  <span style={{ fontSize: '10.5px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: selectedHand === 'left' ? '#16a34a' : '#f1f5f9', color: selectedHand === 'left' ? '#ffffff' : '#64748b' }}>
+                    {selectedHand === 'left' ? (isHi ? '✓ चुना गया' : '✓ SELECTED') : (leftScan ? (isHi ? 'स्कैन मौजूद' : 'Scanned') : (isHi ? 'चुनने के लिए टैप' : 'Tap to select'))}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={selectedHand === 'right'}
+                  onClick={() => {
+                    setScanError(null);
+                    setSelectedHand('right');
+                    setAnswers((prev) => ({ ...prev, activeHand: 'right' }));
+                    setScanResult(rightScan ?? null);
+                  }}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                    padding: '12px 10px',
+                    borderRadius: '12px',
+                    border: selectedHand === 'right' ? '3px solid #16a34a' : '2px solid #cbd5e1',
+                    background: selectedHand === 'right' ? '#dcfce7' : '#ffffff',
+                    color: selectedHand === 'right' ? '#14532d' : '#334155',
+                    fontWeight: 800,
+                    fontSize: '13px',
+                    cursor: 'pointer',
+                    boxShadow: selectedHand === 'right' ? '0 4px 12px rgba(22, 163, 74, 0.25)' : 'none',
+                  }}
+                >
+                  <span>{isHi ? '👉 दायां हाथ (Right)' : '👉 Right Hand'}</span>
+                  <span style={{ fontSize: '10.5px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: selectedHand === 'right' ? '#16a34a' : '#f1f5f9', color: selectedHand === 'right' ? '#ffffff' : '#64748b' }}>
+                    {selectedHand === 'right' ? (isHi ? '✓ चुना गया' : '✓ SELECTED') : (rightScan ? (isHi ? 'स्कैन मौजूद' : 'Scanned') : (isHi ? 'चुनने के लिए टैप' : 'Tap to select'))}
+                  </span>
                 </button>
               </div>
             </div>
@@ -1579,8 +1812,8 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
             )}
 
             {analyzingPhoto && (
-              <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#fffbeb', border: '1px solid #f59e0b', color: '#92400e', fontSize: '12px', fontWeight: 700, marginBottom: '12px' }}>
-                {isHi ? '21-पॉइंट हैंड डिटेक्शन व रेखा विश्लेषण चल रहा है...' : 'Running 21-point hand landmark & crease detection...'}
+              <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#eff6ff', border: '1px solid #60a5fa', color: '#1e40af', fontSize: '12px', fontWeight: 700, marginBottom: '12px' }}>
+                {isHi ? 'ऑनलाइन AI हथेली विश्लेषण चल रहा है...' : 'Analyzing palm lines & mounts online...'}
               </div>
             )}
 
@@ -1600,14 +1833,16 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
                           fontWeight: 800,
                           padding: '2px 7px',
                           borderRadius: '999px',
-                          background: scanResult.usedLandmarks ? '#dcfce7' : '#fef3c7',
-                          color: scanResult.usedLandmarks ? '#166534' : '#92400e',
-                          border: `1px solid ${scanResult.usedLandmarks ? '#86efac' : '#fcd34d'}`,
+                          background: scanSource === 'online_ai' ? '#dbeafe' : scanResult.usedLandmarks ? '#dcfce7' : '#fef3c7',
+                          color: scanSource === 'online_ai' ? '#1d4ed8' : scanResult.usedLandmarks ? '#166534' : '#92400e',
+                          border: `1px solid ${scanSource === 'online_ai' ? '#93c5fd' : scanResult.usedLandmarks ? '#86efac' : '#fcd34d'}`,
                         }}
                       >
-                        {scanResult.usedLandmarks
-                          ? (isHi ? '✓ 21-पॉइंट लॉक्ड' : '✓ 21-pt Locked')
-                          : (isHi ? 'ऑफलाइन कंटूर मोड' : 'Fallback Contour')}
+                        {scanSource === 'online_ai'
+                          ? (isHi ? '✨ ऑनलाइन AI स्कैन' : '✨ Online AI Vision')
+                          : scanResult.usedLandmarks
+                            ? (isHi ? '✓ 21-पॉइंट लॉक्ड' : '✓ 21-pt Locked')
+                            : (isHi ? 'ऑफलाइन कंटूर मोड' : 'Fallback Contour')}
                       </span>
                     </div>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -3870,81 +4105,34 @@ export const InteractivePalmistryView: React.FC<InteractivePalmistryViewProps> =
               : (isHi ? 'नीचे ग्रह चुनें और फोटो पर उसकी जगह 1 बार टैप करें' : 'Pick a planet mount below, then tap once where it sits on your palm')}
           </div>
 
-          {/* Full-Width Interactive Palm Canvas */}
+          {/* Full-Width Interactive HTML5 Canvas Palm Editor (native touch for Android WebView) */}
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px', minHeight: 0, overflow: 'hidden' }}>
-            <div style={{ position: 'relative', width: 'min(94vw, 68vh)', aspectRatio: '1 / 1', borderRadius: '12px', overflow: 'hidden', border: '2px solid #f59e0b', touchAction: 'none' }}>
-              <img
-                src={scanResult.cleanDataUrl}
-                alt="Palm trace canvas"
-                draggable={false}
-                style={{ width: '100%', height: '100%', display: 'block', userSelect: 'none' }}
+            <div style={{ position: 'relative', width: 'min(94vw, 68vh)', aspectRatio: '1 / 1', borderRadius: '12px', overflow: 'hidden', border: '2px solid #f59e0b', touchAction: 'none', background: '#000' }}>
+              <canvas
+                ref={traceCanvasRef}
+                width={640}
+                height={640}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  const t = e.touches[0];
+                  if (t) handleCanvasStart(t.clientX, t.clientY);
+                }}
+                onTouchMove={(e) => {
+                  e.preventDefault();
+                  const t = e.touches[0];
+                  if (t) handleCanvasMove(t.clientX, t.clientY);
+                }}
+                onTouchEnd={(e) => {
+                  e.preventDefault();
+                  handleCanvasEnd();
+                }}
+                onTouchCancel={handleCanvasEnd}
+                onMouseDown={(e) => handleCanvasStart(e.clientX, e.clientY)}
+                onMouseMove={(e) => handleCanvasMove(e.clientX, e.clientY)}
+                onMouseUp={handleCanvasEnd}
+                onMouseLeave={handleCanvasEnd}
+                style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none', cursor: 'crosshair' }}
               />
-              <svg
-                ref={traceSvgRef}
-                viewBox="0 0 1 1"
-                preserveAspectRatio="none"
-                onPointerDown={handleTracePointerDown}
-                onPointerMove={handleTracePointerMove}
-                onPointerUp={handleTracePointerUp}
-                onPointerCancel={handleTracePointerUp}
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', touchAction: 'none', cursor: 'crosshair' }}
-              >
-                {scanResult.mounts.map((m) => {
-                  const isAct = traceMode === 'mount' && activeTraceMountId === m.id;
-                  return (
-                    <g key={`tr-m-${m.id}`} opacity={traceMode === 'mount' ? (isAct ? 1 : 0.72) : 0.32}>
-                      <circle
-                        cx={m.x}
-                        cy={m.y}
-                        r={isAct ? 0.052 : 0.036}
-                        fill={isAct ? 'rgba(245, 158, 11, 0.45)' : 'rgba(15, 23, 42, 0.35)'}
-                        stroke={isAct ? '#fde047' : '#ffffff'}
-                        strokeWidth={isAct ? 0.008 : 0.004}
-                      />
-                      <text
-                        x={m.x}
-                        y={m.y + 0.011}
-                        fontSize="0.028"
-                        fontWeight="800"
-                        textAnchor="middle"
-                        fill="#fff"
-                        style={{ pointerEvents: 'none' }}
-                      >
-                        {isHi ? m.planetHi.slice(0, 2) : m.planetEn.slice(0, 2)}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {scanResult.lines.map((ln) => {
-                  if (ln.points.length < 2) return null;
-                  const isAct = traceMode === 'line' && activeTraceLineId === ln.id;
-                  const d = ln.points.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(3)} ${pt.y.toFixed(3)}`).join(' ');
-                  return (
-                    <path
-                      key={`tr-l-${ln.id}`}
-                      d={d}
-                      fill="none"
-                      stroke={ln.color}
-                      strokeWidth={isAct ? 0.018 : 0.009}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      opacity={traceMode === 'line' ? (isAct ? 1 : 0.42) : 0.35}
-                    />
-                  );
-                })}
-
-                {isDrawingStroke && liveStrokePts.length >= 2 && (
-                  <path
-                    d={liveStrokePts.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(3)} ${pt.y.toFixed(3)}`).join(' ')}
-                    fill="none"
-                    stroke={scanResult.lines.find((l) => l.id === activeTraceLineId)?.color ?? '#22c55e'}
-                    strokeWidth={0.02}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                )}
-              </svg>
             </div>
           </div>
 
