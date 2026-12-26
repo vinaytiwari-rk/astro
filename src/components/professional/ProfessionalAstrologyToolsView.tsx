@@ -23,6 +23,7 @@ import {
 import type { ChartData } from '../../astro/types';
 import { computeLifeSnapshotDossierReport } from '../../astro/predictions/lifeSnapshotDossierEngine';
 import {
+  PLANET_HI,
   PROFESSIONAL_DOMAINS,
   computeAstrologerBriefing,
   computeBirthdayYearForecast,
@@ -44,25 +45,59 @@ import { useLanguage } from '../../i18n/LanguageContext';
 
 type ToolTab = ProfessionalDomainId | 'integrated' | 'briefing-qa' | 'birthday-forecast';
 
-const DOMAIN_PILLAR_MAP: Record<ProfessionalDomainId, number[]> = {
-  'self-personality': [1, 13],
-  parents: [2],
-  siblings: [3],
-  'spouse-marriage': [4],
-  'sexuality-intimacy': [4],
-  'marital-affairs': [4],
-  children: [5],
-  'education-intelligence': [6],
-  'friends-social': [6],
-  'profession-career': [7, 14],
-  'financial-wealth': [7],
-  'health-vitality': [8],
-  'home-property': [9],
-  'vehicles-luxury': [9],
-  'travel-migration': [9],
-  'hobbies-interests': [12, 14],
-  'sanyasa-renunciation': [10, 11],
-  'life-events-timing': [15, 16],
+/** Exact attribute-level mapping (prevents duplicate bleed & strictly excludes attr_sexual_orientation / attr_palm_hand_type) */
+const DOMAIN_ATTR_MAP: Record<ProfessionalDomainId, string[]> = {
+  'self-personality': [
+    'attr_face_shape', 'attr_skin_colour', 'attr_birthmark_mole', 'attr_voice',
+    'attr_temperament', 'attr_first_impression_conjunctions', 'attr_janma_nakshatra_matrix',
+    'attr_nadi_amsha_kp_sub',
+  ],
+  parents: [
+    'attr_father_life', 'attr_mother_life', 'attr_family_moon_yogas_climate',
+    'attr_parents_hardship', 'attr_parents_ancestral_upay',
+  ],
+  siblings: [
+    'attr_sibling_count', 'attr_sibling_family_influence', 'attr_sibling_bonding',
+    'attr_jaimini_bhratrikaraka_upay',
+  ],
+  'spouse-marriage': [
+    'attr_marital_status', 'attr_marriage_timing_triggers', 'attr_spouse_location',
+    'attr_marriage_nature', 'attr_upapada_marriage_sustenance', 'attr_d9_marriage_resilience_upay',
+  ],
+  'sexuality-intimacy': ['attr_bed_pleasure', 'attr_yoni_intimacy_harmony'],
+  'marital-affairs': ['attr_multiple_marriage_yog', 'attr_divorce_separation_yog'],
+  children: [
+    'attr_children_yoga', 'attr_children_count_genders', 'attr_conceive_timing',
+    'attr_saptamsha_d7_confirmation', 'attr_miscarriage_adoption', 'attr_santan_badha_remedies',
+  ],
+  'education-intelligence': [
+    'attr_highest_education', 'attr_suitable_subjects', 'attr_education_hurdles',
+    'attr_competitive_exams',
+  ],
+  'friends-social': ['attr_partnership_harmony'],
+  'profession-career': [
+    'attr_suitable_profession', 'attr_karaka_and_10th_lord_analysis', 'attr_job_vs_business',
+  ],
+  'financial-wealth': [
+    'attr_financial_wealth_tier', 'attr_raja_dhana_indu_yogas', 'attr_investment_market_temperament',
+  ],
+  'health-vitality': [
+    'attr_vulnerable_organs', 'attr_constitutional_immunity', 'attr_mental_nervous_health',
+    'attr_ayurveda_dhatu_herbs', 'attr_accident_injury', 'attr_longevity_tier',
+    'attr_enemies_litigation', 'attr_occult_secrets',
+  ],
+  'home-property': ['attr_real_estate', 'attr_vastu_entrance'],
+  'vehicles-luxury': ['attr_vehicles'],
+  'travel-migration': ['attr_foreign_travel'],
+  'hobbies-interests': ['attr_hobbies_likes', 'attr_diet_taste', 'attr_lucky_colors', 'attr_lucky_numbers_days'],
+  'sanyasa-renunciation': [
+    'attr_moksha_path', 'attr_past_realm', 'attr_unfinished_karma',
+    'attr_karmic_debts', 'attr_ishta_devata', 'attr_siddha_mantra_kavach',
+  ],
+  'life-events-timing': [
+    'attr_vimshottari_golden_dashas', 'attr_dasha_chiddra_windows', 'attr_sade_sati_double_transit',
+    'attr_shadbala_vimshopaka_power', 'attr_ashtakavarga_peak_weak', 'attr_d9_d10_vargottama_seal',
+  ],
 };
 
 interface ProfessionalAstrologyToolsViewProps {
@@ -97,6 +132,7 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
   const [contextOpen, setContextOpen] = useState(false);
   const [showTechnicalProof, setShowTechnicalProof] = useState(false);
   const [lifeContext, setLifeContext] = useState<LifeContextProfile>(() => createEmptyLifeContext());
+  const [forecastDateIso, setForecastDateIso] = useState<string>(() => new Date().toISOString().slice(0, 10));
 
   const domainReport = useMemo(() => {
     if (selected === 'integrated' || selected === 'briefing-qa' || selected === 'birthday-forecast') return null;
@@ -115,18 +151,18 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
 
   const birthdayReport = useMemo(() => {
     if (selected !== 'birthday-forecast') return null;
-    return computeBirthdayYearForecast(chart);
-  }, [chart, selected]);
+    return computeBirthdayYearForecast(chart, forecastDateIso);
+  }, [chart, selected, forecastDateIso]);
 
-  // Merged 75+ deep micro-insights matched to the currently selected domain (zero duplicate tab!)
+  // Merged 75+ deep micro-insights matched strictly by attribute ID (zero cross-domain bleed!)
   const mergedDossierAttrs = useMemo(() => {
     if (selected === 'integrated' || selected === 'briefing-qa' || selected === 'birthday-forecast') return [];
-    const pillarNums = DOMAIN_PILLAR_MAP[selected] || [];
-    if (pillarNums.length === 0) return [];
+    const allowed = new Set(DOMAIN_ATTR_MAP[selected] || []);
+    if (allowed.size === 0) return [];
     const dossier = computeLifeSnapshotDossierReport(chart);
     return dossier.pillars
-      .filter((p) => pillarNums.includes(p.pillarNumber))
-      .flatMap((p) => p.attributes);
+      .flatMap((p) => p.attributes)
+      .filter((a) => allowed.has(a.id));
   }, [chart, selected]);
 
   const setParental = (val: ParentalSituation) =>
@@ -455,9 +491,18 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
                     : `Birth Date: ${birthdayReport.birthDateIso} · ${birthdayReport.daysUntilNextBirthday} days to next birthday · Forecast Date: ${birthdayReport.targetDateIso}`}
               </p>
             </div>
-            <span style={{ background: '#fff7ed', color: '#9a3412', border: '1px solid #fed7aa', fontSize: '11px', padding: '4px 10px', borderRadius: '999px', fontWeight: 700 }}>
-              {isHi ? `आयु ${birthdayReport.solarYearAge} · वर्ष-स्वामी ${birthdayReport.lordOfYearHi}` : `Age ${birthdayReport.solarYearAge} · Lord: ${birthdayReport.lordOfYear}`}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <input
+                type="date"
+                aria-label={isHi ? 'फलादेश तिथि चुनें' : 'Select Forecast Date'}
+                value={forecastDateIso}
+                onChange={(e) => e.target.value && setForecastDateIso(e.target.value)}
+                style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '12px' }}
+              />
+              <span style={{ background: '#fff7ed', color: '#9a3412', border: '1px solid #fed7aa', fontSize: '11px', padding: '4px 10px', borderRadius: '999px', fontWeight: 700 }}>
+                {isHi ? `आयु ${birthdayReport.solarYearAge} · वर्ष-स्वामी ${birthdayReport.lordOfYearHi}` : `Age ${birthdayReport.solarYearAge} · Lord: ${birthdayReport.lordOfYear}`}
+              </span>
+            </div>
           </div>
 
           <div style={{ padding: '12px', borderRadius: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: '13.5px', lineHeight: 1.6 }}>
@@ -476,9 +521,13 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
             </div>
             {birthdayReport.transits.map((t) => (
               <div key={t.planet} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card, #fff)' }}>
-                <div className="muted" style={{ fontSize: '10.5px', fontWeight: 700 }}>{isHi ? `गोचर ${t.planet}` : `Live Transit ${t.planet}`}</div>
+                <div className="muted" style={{ fontSize: '10.5px', fontWeight: 700 }}>
+                  {isHi ? `गोचर ${PLANET_HI[t.planet] || t.planet}` : `Live Transit ${t.planet}`}
+                </div>
                 <div style={{ fontWeight: 700, marginTop: '2px' }}>{isHi ? t.signHi : t.signName} {t.degreeInSign}°</div>
-                <div className="muted" style={{ fontSize: '11px' }}>H{t.houseFromLagna} Lagna · H{t.houseFromMoon} Moon</div>
+                <div className="muted" style={{ fontSize: '11px' }}>
+                  {isHi ? `लग्न से भाव ${t.houseFromLagna} · चंद्र से भाव ${t.houseFromMoon}` : `H${t.houseFromLagna} Lagna · H${t.houseFromMoon} Moon`}
+                </div>
               </div>
             ))}
           </div>
@@ -603,6 +652,30 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
                   ))}
                 </div>
               )}
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
+                <div style={{ padding: '12px', borderRadius: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: '12px' }}>
+                  <strong style={{ display: 'block', marginBottom: '4px' }}>
+                    {isHi ? 'जीवन चरण (विंशोत्तरी महादशा)' : 'Life Phase Transitions (Mahadasha)'}
+                  </strong>
+                  {integratedReport.crossDomain.lifePhases.map((lp, i) => (
+                    <div key={i} style={{ marginTop: '2px' }}>
+                      • <strong>{isHi ? lp.phaseHi : lp.phaseEn}:</strong> {isHi ? lp.focusHi : lp.focusEn}
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{ padding: '12px', borderRadius: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: '12px' }}>
+                  <strong style={{ display: 'block', marginBottom: '4px' }}>
+                    {isHi ? 'प्रमुख संबंध गतिशीलता' : 'Relationship Dynamics Overview'}
+                  </strong>
+                  {integratedReport.crossDomain.relationshipDynamics.map((rd, i) => (
+                    <div key={i} style={{ marginTop: '2px' }}>
+                      • <strong>{isHi ? rd.relationHi : rd.relationEn}</strong> ({rd.houseBasis}) — {rd.strengthTier.replace(' Traditional Indicators', '')}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
         </section>

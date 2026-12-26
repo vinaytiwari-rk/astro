@@ -16,7 +16,6 @@ import { getSadeSatiCurrentStatus } from '../sadeSatiTransits';
 import type { ChartData, DashaPeriod } from '../types';
 import { computeWesternHellenisticPro } from '../westernHellenisticPro';
 import { PLANET_HI, SIGN_HI, buildSharedEngineContext, wholeSignHouse } from './core';
-import { buildRichDomainPredictions } from './domainPredictions';
 import { computeProfessionalDomainReport } from './domainEngines';
 
 export interface BriefingCard {
@@ -198,12 +197,19 @@ export function computeAstrologerBriefing(
   const moonNak = NAKSHATRAS[moon?.nakshatraIndex ?? 0];
   const sade = getSadeSatiCurrentStatus(chart, ctx.targetMs);
   const sadeActive = Boolean(sade?.isInSadeSati || sade?.isInDhaiya);
-  const sadePhaseStr = sade?.isInSadeSati
-    ? `Charan ${sade.activeSadeSatiCharan ?? ''}`.trim()
+  const sadePhaseEn = sade?.isInSadeSati
+    ? `Sade Sati Charan ${sade.activeSadeSatiCharan ?? ''}`.trim()
     : sade?.isInDhaiya
-      ? `${sade.activeDhaiyaSubType ?? 'Dhaiya'}`
+      ? `Dhaiya (${sade.activeDhaiyaSubType ?? 'active'})`
+      : '';
+  const sadePhaseHi = sade?.isInSadeSati
+    ? `साढ़े साती चरण ${sade.activeSadeSatiCharan ?? ''}`.trim()
+    : sade?.isInDhaiya
+      ? `ढैय्या (${sade.activeDhaiyaSubType ?? 'सक्रिय'})`
       : '';
   const prof = ctx.hellenistic.profection;
+  const profSignIdx = SIGNS.findIndex((s) => s.name === prof.profectedSign);
+  const profSignHi = profSignIdx >= 0 ? SIGN_HI[profSignIdx] : prof.profectedSign;
   const canonicalMarriage = computeCanonicalMarriageTiming(chart);
 
   // Strongest & lowest Shadbala planets
@@ -247,8 +253,8 @@ export function computeAstrologerBriefing(
       titleHi: 'इस समय आपके जीवन में क्या सक्रिय है',
       headlineEn: `${pathEn}${sadeActive ? ' · Sade Sati / Dhaiya Active' : ''}`,
       headlineHi: `${pathHi}${sadeActive ? ' · साढ़े साती/ढैय्या सक्रिय' : ''}`,
-      detailEn: `Your current period emphasizes ${HOUSE_THEME_EN[adHouse] || 'personal growth'}. ${sadeActive ? `Saturn transit (${sadePhaseStr || 'active'}) asks for patience and grounded effort.` : 'Use this window steadily without rushing big commitments.'}`,
-      detailHi: `वर्तमान समय मुख्य रूप से ${HOUSE_THEME_HI[adHouse] || 'व्यक्तिगत विकास'} पर ध्यान केंद्रित कराता है।${sadeActive ? ' शनि गोचर धैर्य और अनुशासन की मांग करता है।' : ''}`,
+      detailEn: `Your current period emphasizes ${HOUSE_THEME_EN[adHouse] || 'personal growth'}. ${sadeActive ? `Saturn transit (${sadePhaseEn || 'active'}) asks for patience and grounded effort.` : 'Use this window steadily without rushing big commitments.'}`,
+      detailHi: `वर्तमान समय मुख्य रूप से ${HOUSE_THEME_HI[adHouse] || 'व्यक्तिगत विकास'} पर ध्यान केंद्रित कराता है।${sadeActive ? ` शनि गोचर (${sadePhaseHi || 'सक्रिय'}) धैर्य और अनुशासन की मांग करता है।` : ''}`,
       basisEn: `Vimshottari ${pathEn}${ad ? ` (${fmtDate(ad.startMs)} to ${fmtDate(ad.endMs)})` : ''}`,
     },
     {
@@ -312,7 +318,7 @@ export function computeAstrologerBriefing(
       titleEn: 'Practical Advice For Right Now',
       titleHi: 'इस समय के लिए व्यावहारिक सलाह',
       headlineEn: `Annual Profection Age ${prof.age}: House ${prof.profectedHouse} (${prof.profectedSign})`,
-      headlineHi: `आयु ${prof.age} का मुख्य विषय: भाव ${prof.profectedHouse} (${prof.profectedSign})`,
+      headlineHi: `आयु ${prof.age} का मुख्य विषय: भाव ${prof.profectedHouse} (${profSignHi})`,
       detailEn: `Focus your practical energy on ${HOUSE_THEME_EN[prof.profectedHouse] || 'steady progress'}. Lord of the Year is ${prof.lordOfYear}; make big decisions after calm review rather than fear or haste.`,
       detailHi: `अपनी ऊर्जा मुख्य रूप से ${HOUSE_THEME_HI[prof.profectedHouse] || 'संतुलित प्रगति'} पर लगाएँ। इस वर्ष के स्वामी ${PLANET_HI[prof.lordOfYear] || prof.lordOfYear} हैं।`,
       basisEn: `Hellenistic Annual Profection + active Vimshottari context`,
@@ -398,7 +404,7 @@ export function computeAstrologerBriefing(
       questionEn: 'What is the main focus of my current year?',
       questionHi: 'इस साल का सबसे मुख्य विषय क्या है?',
       answerEn: `Age ${prof.age} activates House ${prof.profectedHouse} (${prof.profectedSign}, Lord of Year: ${prof.lordOfYear}) — focusing on ${HOUSE_THEME_EN[prof.profectedHouse] || 'growth'}. Active Vedic Dasha: ${pathEn}.`,
-      answerHi: `आयु ${prof.age} में भाव ${prof.profectedHouse} (${prof.profectedSign}, वर्ष-स्वामी: ${PLANET_HI[prof.lordOfYear] || prof.lordOfYear}) सक्रिय है — मुख्य विषय: ${HOUSE_THEME_HI[prof.profectedHouse] || 'प्रगति'}। सक्रिय दशा: ${pathHi}।`,
+      answerHi: `आयु ${prof.age} में भाव ${prof.profectedHouse} (${profSignHi}, वर्ष-स्वामी: ${PLANET_HI[prof.lordOfYear] || prof.lordOfYear}) सक्रिय है — मुख्य विषय: ${HOUSE_THEME_HI[prof.profectedHouse] || 'प्रगति'}। सक्रिय दशा: ${pathHi}।`,
       basisEn: `Annual Profection + Active Vimshottari`,
     },
   ];
@@ -442,10 +448,15 @@ export function computeBirthdayYearForecast(
   const { md, ad, pd } = getActiveDashas(chart, targetMs);
   const sade = getSadeSatiCurrentStatus(chart, targetMs);
   const sadeActive = Boolean(sade?.isInSadeSati || sade?.isInDhaiya);
-  const sadePhaseStr = sade?.isInSadeSati
+  const sadePhaseEn = sade?.isInSadeSati
     ? `Sade Sati Charan ${sade.activeSadeSatiCharan ?? ''}`.trim()
     : sade?.isInDhaiya
       ? `Dhaiya (${sade.activeDhaiyaSubType ?? 'active'})`
+      : '';
+  const sadePhaseHi = sade?.isInSadeSati
+    ? `साढ़े साती चरण ${sade.activeSadeSatiCharan ?? ''}`.trim()
+    : sade?.isInDhaiya
+      ? `ढैय्या (${sade.activeDhaiyaSubType ?? 'सक्रिय'})`
       : '';
 
   const ascSign = chart.ascendant?.signIndex ?? 0;
@@ -494,25 +505,6 @@ export function computeBirthdayYearForecast(
   const healthTone: 'favorable' | 'balanced' | 'caution' =
     satTest || [6, 8, 12].includes(prof.profectedHouse) ? 'caution' : 'balanced';
 
-  // Quick call to ensure dynamic wording uses chart context
-  const selfP = buildRichDomainPredictions(ctx, 'self-personality', [], {
-    domainId: 'self-personality',
-    consideredCircumstances: [],
-    unknownOrUndisclosed: [],
-    applicableSections: [],
-    suppressedRules: [],
-    contextualGuidance: [],
-    conflictsDetected: [],
-    flags: {
-      fatherDeceased: false, motherDeceased: false, bothParentsDeceased: false,
-      orphanOrNonParental: false, adoptedOrFoster: false, parentsSeparatedOrEstranged: false,
-      isSanyasiOrMonastic: false, isUnmarriedOrCelibate: false, noChildrenOrChildfree: false,
-      isOnlyChild: false, nonMaterialPriority: false, retiredOrUnemployed: false,
-    },
-    factVsInferenceNote: { en: '', hi: '' },
-  });
-  void selfP;
-
   return {
     targetDateIso,
     birthDateIso: birthStr,
@@ -527,8 +519,8 @@ export function computeBirthdayYearForecast(
     activeDashaEn: pathEn,
     activeDashaHi: pathHi,
     activeDashaWindow: ad ? `${fmtDate(ad.startMs)} to ${fmtDate(ad.endMs)}` : 'n/a',
-    sadeSatiLabelEn: sadeActive ? `Active (${sadePhaseStr})` : 'Not Active',
-    sadeSatiLabelHi: sadeActive ? `सक्रिय (${sadePhaseStr})` : 'सक्रिय नहीं',
+    sadeSatiLabelEn: sadeActive ? `Active (${sadePhaseEn})` : 'Not Active',
+    sadeSatiLabelHi: sadeActive ? `सक्रिय (${sadePhaseHi})` : 'सक्रिय नहीं',
     transits,
     yearThemeEn: `This solar year (age ${prof.age}) turns the spotlight onto House ${prof.profectedHouse} (${prof.profectedSign}) — ${HOUSE_THEME_EN[prof.profectedHouse] || 'steady growth'}. Jupiter transits ${jupT.signName} (H${jupT.houseFromMoon} from Moon) while Saturn transits ${satT.signName} (H${satT.houseFromMoon} from Moon).`,
     yearThemeHi: `यह जन्मदिन वर्ष (आयु ${prof.age}) मुख्य रूप से भाव ${prof.profectedHouse} (${SIGN_HI[SIGNS.findIndex((s) => s.name === prof.profectedSign)] || prof.profectedSign}) — ${HOUSE_THEME_HI[prof.profectedHouse] || 'स्थिर प्रगति'} को सक्रिय करता है। गुरु गोचर ${jupT.signHi} (चंद्र से भाव ${jupT.houseFromMoon}) व शनि गोचर ${satT.signHi} (चंद्र से भाव ${satT.houseFromMoon}) में है।`,
