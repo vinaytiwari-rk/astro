@@ -25,6 +25,7 @@ import { computeCanonicalMarriageTiming } from '../predictions/canonicalMarriage
 import { evaluateDomainContext, type LifeContextProfile } from './lifeContext';
 import { computeCrossDomainIntelligence } from './crossDomainEngines';
 import { buildRichDomainPredictions } from './domainPredictions';
+import { evaluateSourceBankForDomain } from './classicalSourceBank';
 import {
   PLANET_HI,
   SIGN_HI,
@@ -1397,8 +1398,9 @@ export function computeProfessionalDomainReport(
     report.vedicAnalysis.housesEvaluated,
     contextReport,
   );
-  if (richPred.findings.length > 0) {
-    report.mainFindings = [...richPred.findings, ...report.mainFindings];
+  const sourceBankHits = evaluateSourceBankForDomain(ctx, domainId);
+  if (richPred.findings.length > 0 || sourceBankHits.length > 0) {
+    report.mainFindings = [...richPred.findings, ...sourceBankHits, ...report.mainFindings];
   }
   if (richPred.summaryEn) {
     report.executiveSummary = {
