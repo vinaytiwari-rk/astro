@@ -445,6 +445,12 @@ export interface CareerVerdictsResult {
     govtJobLikelihoodPct: number;
     govtJobVerdictEn: string;
     govtJobVerdictHi: string;
+    govtJobEvidenceTier:
+      | 'Strong Traditional Indicators'
+      | 'Moderate Traditional Indicators'
+      | 'Limited Traditional Indicators'
+      | 'Insufficient Evidence';
+    govtJobEvidenceTierHi: string;
     targetWingsEn: string[];
     targetWingsHi: string[];
     examCrackingAgeWindowEn: string;
@@ -505,9 +511,30 @@ export function computeCareerVerdicts(chart: ChartData): CareerVerdictsResult {
   const targetWingsEn: string[] = [];
   const targetWingsHi: string[] = [];
 
+  const govtJobEvidenceTier:
+    | 'Strong Traditional Indicators'
+    | 'Moderate Traditional Indicators'
+    | 'Limited Traditional Indicators'
+    | 'Insufficient Evidence' =
+    govtJobLikelihoodPct >= 75
+      ? 'Strong Traditional Indicators'
+      : govtJobLikelihoodPct >= 50
+        ? 'Moderate Traditional Indicators'
+        : govtJobLikelihoodPct > 0
+          ? 'Limited Traditional Indicators'
+          : 'Insufficient Evidence';
+  const govtJobEvidenceTierHi =
+    govtJobEvidenceTier === 'Strong Traditional Indicators'
+      ? 'मजबूत पारंपरिक संकेत'
+      : govtJobEvidenceTier === 'Moderate Traditional Indicators'
+        ? 'मध्यम पारंपरिक संकेत'
+        : govtJobEvidenceTier === 'Limited Traditional Indicators'
+          ? 'सीमित पारंपरिक संकेत'
+          : 'अपर्याप्त साक्ष्य';
+
   if (govtJobLikelihoodPct >= 75) {
-    govtJobVerdictEn = `Strong Traditional State / Public-Service Indicators (internal heuristic index ${govtJobLikelihoodPct}/100 — NOT a statistical probability): Alignment of Sun, 10th lord, and Amatyakaraka traditionally supports administrative, public-sector, or leadership roles. Actual career outcomes depend on qualifications, effort, and Dasha timing.`;
-    govtJobVerdictHi = `मजबूत पारंपरिक सरकारी/प्रशासनिक सेवा संकेत (आंतरिक संकेतांक ${govtJobLikelihoodPct}/100 — सांख्यिकीय संभावना नहीं): सूर्य, दशमेश व अमात्यकारक की स्थिति पारंपरिक रूप से प्रशासनिक व सार्वजनिक सेवा भूमिकाओं के लिए सहायक मानी जाती है। वास्तविक परिणाम योग्यता, परिश्रम और दशा पर निर्भर करते हैं।`;
+    govtJobVerdictEn = `Strong Traditional State / Public-Service Indicators (NOT a statistical probability): Alignment of Sun, 10th lord, and Amatyakaraka traditionally supports administrative, public-sector, or leadership roles. Actual career outcomes depend on qualifications, effort, and Dasha timing.`;
+    govtJobVerdictHi = `मजबूत पारंपरिक सरकारी/प्रशासनिक सेवा संकेत (सांख्यिकीय संभावना नहीं): सूर्य, दशमेश व अमात्यकारक की स्थिति पारंपरिक रूप से प्रशासनिक व सार्वजनिक सेवा भूमिकाओं के लिए सहायक मानी जाती है। वास्तविक परिणाम योग्यता, परिश्रम और दशा पर निर्भर करते हैं।`;
     targetWingsEn.push('Central & State Administrative Civil Services (IAS, IPS, State PCS, SDM, Deputy Collector)');
     targetWingsEn.push('Defense, Police & Paramilitary Officer Cadre (Army/Navy/Air Force Commissioned Officer)');
     targetWingsEn.push('Public Sector Undertakings (PSU Navratnas, ONGC, BHEL, Coal India) Executive Posts');
@@ -515,8 +542,8 @@ export function computeCareerVerdicts(chart: ChartData): CareerVerdictsResult {
     targetWingsHi.push('सैन्य, पुलिस एवं अर्धसैनिक बल अधिकारी संवर्ग (कमीशंड सैन्य अधिकारी, डीएसपी/कमांडेंट)');
     targetWingsHi.push('महारत्न/नवरत्न पीएसयू (ONGC, BHEL, NTPC) एवं केंद्रीय सार्वजनिक उपक्रमों में उच्च कार्यकारी पद');
   } else if (govtJobLikelihoodPct >= 50) {
-    govtJobVerdictEn = `Moderate Traditional Institutional / Technical Indicators (internal heuristic index ${govtJobLikelihoodPct}/100 — NOT a statistical probability): Traditional factors favor specialized public-sector, banking, academic, or regulatory roles alongside private-sector options.`;
-    govtJobVerdictHi = `मध्यम पारंपरिक संस्थागत/तकनीकी सरकारी संकेत (आंतरिक संकेतांक ${govtJobLikelihoodPct}/100 — सांख्यिकीय संभावना नहीं): पारंपरिक संकेत बैंकिंग, रेलवे, विश्वविद्यालय अथवा तकनीकी सार्वजनिक उपक्रमों तथा निजी क्षेत्र दोनों में संतुलित अवसर दर्शाते हैं।`;
+    govtJobVerdictEn = `Moderate Traditional Institutional / Technical Indicators (NOT a statistical probability): Traditional factors favor specialized public-sector, banking, academic, or regulatory roles alongside private-sector options.`;
+    govtJobVerdictHi = `मध्यम पारंपरिक संस्थागत/तकनीकी सरकारी संकेत (सांख्यिकीय संभावना नहीं): पारंपरिक संकेत बैंकिंग, रेलवे, विश्वविद्यालय अथवा तकनीकी सार्वजनिक उपक्रमों तथा निजी क्षेत्र दोनों में संतुलित अवसर दर्शाते हैं।`;
     targetWingsEn.push('Nationalized Banking & Financial Institutions (RBI Grade B, SBI PO, NABARD, SEBI)');
     targetWingsEn.push('Indian Railways & Public Transport Engineering / Management Cadre');
     targetWingsEn.push('State Education Boards, University Professorship & Scientific Public Research Labs');
@@ -524,8 +551,8 @@ export function computeCareerVerdicts(chart: ChartData): CareerVerdictsResult {
     targetWingsHi.push('भारतीय रेलवे एवं सार्वजनिक परिवहन प्रबंधन / तकनीकी अधिकारी संवर्ग');
     targetWingsHi.push('राजकीय विश्वविद्यालय, उच्च शिक्षा आयोग, वैज्ञानिक अनुसंधान संस्थान (ISRO/DRDO/CSIR)');
   } else {
-    govtJobVerdictEn = `Private Sector & Autonomous Enterprise Indicators (internal heuristic index ${govtJobLikelihoodPct}/100 — NOT a statistical probability): Traditional factors lean toward independent business, corporate roles, or consulting rather than rigid state hierarchy.`;
-    govtJobVerdictHi = `निजी क्षेत्र एवं स्वतंत्र उद्यम संकेत (आंतरिक संकेतांक ${govtJobLikelihoodPct}/100 — सांख्यिकीय संभावना नहीं): पारंपरिक संकेत सरकारी तंत्र की तुलना में स्वतंत्र व्यापार, कॉर्पोरेट प्रबंधन या परामर्श क्षेत्रों के अधिक अनुकूल हैं।`;
+    govtJobVerdictEn = `Limited Traditional State-Service Indicators — Private Sector & Autonomous Enterprise Favored (NOT a statistical probability): Traditional factors lean toward independent business, corporate roles, or consulting rather than rigid state hierarchy.`;
+    govtJobVerdictHi = `सीमित पारंपरिक सरकारी संकेत — निजी क्षेत्र एवं स्वतंत्र उद्यम अनुकूल (सांख्यिकीय संभावना नहीं): पारंपरिक संकेत सरकारी तंत्र की तुलना में स्वतंत्र व्यापार, कॉर्पोरेट प्रबंधन या परामर्श क्षेत्रों के अधिक अनुकूल हैं।`;
     targetWingsEn.push('High-Growth Technology Corporations & Private Multinational Leadership');
     targetWingsEn.push('Independent Commercial Enterprise & High-Volume Trading Ventures');
     targetWingsEn.push('Specialized Corporate Legal, Strategic Management & High-Stakes Consulting');
@@ -614,13 +641,13 @@ export function computeCareerVerdicts(chart: ChartData): CareerVerdictsResult {
     astrologicalCauseEn: govtCauseEn,
     astrologicalCauseHi: govtCauseHi,
     keyPointsEn: [
-      `Government-service evidence index: ${govtJobLikelihoodPct}/100 (not a probability)`,
+      `Government-service evidence tier: ${govtJobEvidenceTier} (qualitative assessment, not a probability)`,
       `Verdict: ${govtJobVerdictEn.split('(')[0].trim()}`,
       `Primary Cadre: ${targetWingsEn[0].split('(')[0].trim()}`,
       `Cracking Window: ${examCrackingAgeWindowEn}`,
     ],
     keyPointsHi: [
-      `सरकारी सेवा संकेतांक: ${govtJobLikelihoodPct}/100 (सांख्यिकीय संभावना नहीं)`,
+      `सरकारी सेवा साक्ष्य स्तर: ${govtJobEvidenceTierHi} (गुणात्मक मूल्यांकन, सांख्यिकीय संभावना नहीं)`,
       `निर्णय: ${govtJobVerdictHi.split('(')[0].trim()}`,
       `सर्वोत्तम विभाग: ${targetWingsHi[0].split('(')[0].trim()}`,
       `परीक्षा स्वर्णिम काल: ${examCrackingAgeWindowHi}`,
@@ -681,6 +708,8 @@ export function computeCareerVerdicts(chart: ChartData): CareerVerdictsResult {
     hazardsSection,
     data: {
       govtJobLikelihoodPct,
+      govtJobEvidenceTier,
+      govtJobEvidenceTierHi,
       govtJobVerdictEn,
       govtJobVerdictHi,
       targetWingsEn,

@@ -99,8 +99,8 @@ const PAIR_KB: Record<string, RawPairKb> = {
     posHi: 'अदम्य साहस, प्रशासन, पुलिस/सेना/इंजीनियरिंग व सर्जरी क्षेत्र में उच्च सफलता।',
     negEn: 'Explosive temper, impatience, authority clashes and high blood pressure heat.',
     negHi: 'अत्यधिक क्रोध, अहंकार, उच्च रक्तचाप व वरिष्ठों से टकराव।',
-    incEn: 'Risk of burns, sharp-tool cuts, fever spikes, or heated workplace/vehicle confrontations.',
-    incHi: 'अग्नि/तेज धार से चोट, बुखार, वाहन में जल्दबाज़ी या कार्यस्थल विवाद का घटना-योग।',
+    incEn: 'Traditional caution around patience, pacing, and calm communication during active Sun/Mars periods (not a guaranteed injury or illness).',
+    incHi: 'सक्रिय सूर्य/मंगल दशा में धैर्य, संयम व शांत संवाद के प्रति पारंपरिक सावधानी संकेत (निश्चित चोट या रोग नहीं)।',
   },
   'Sun-Mercury': {
     yogaEn: 'Budhaditya Yoga (Intellect & Fame)',
@@ -176,8 +176,8 @@ const PAIR_KB: Record<string, RawPairKb> = {
     posHi: 'स्व-अर्जित धन, भूमि-भवन निर्माण, व्यापारिक साहस व चिकित्सा कौशल।',
     negEn: 'Impulsive mood swings, mother-child arguments, blood/menstrual heat.',
     negHi: 'भावुक आवेग, शीघ्र क्रोध, माता से मतभेद व रक्त/उष्णता विकार।',
-    incEn: 'Property purchases/disputes, sudden cashflow surges, or minor blood/cut accidents when rushed.',
-    incHi: 'संपत्ति क्रय-विक्रय की बड़ी घटना, अचानक धन लाभ या उतावलेपन में चोट-चपेट।',
+    incEn: 'Property matters, cashflow shifts, or need for steady pacing when hurried (not a guaranteed accident).',
+    incHi: 'संपत्ति विषय, आर्थिक उतार-चढ़ाव अथवा जल्दबाज़ी में संयम की आवश्यकता (निश्चित दुर्घटना नहीं)।',
   },
   'Moon-Mercury': {
     yogaEn: 'Budha-Chandra Yoga',
@@ -298,7 +298,7 @@ const PAIR_KB: Record<string, RawPairKb> = {
     negEn: 'Sudden temper bursts, reckless impetuosity, blood pressure spikes and enmities.',
     negHi: 'क्रोध का विस्फोट, जल्दबाज़ी में गलत निर्णय, शत्रुता व रक्त विकार।',
     incEn: 'Sudden injuries, fire/electric mishaps, abrupt job clashes or surgical incidents during Mars/Rahu Dasha.',
-    incHi: 'मंगल/राहु दशा में अचानक चोट, बिजली/अग्नि घटना, या तीव्र पारिवारिक/करियर टकराव।',
+    incHi: 'मंगल/राहु दशा में आवेश पर नियंत्रण, सुरक्षा व कार्यक्षेत्र संवाद में धैर्य रखने का पारंपरिक संकेत (निश्चित दुर्घटना नहीं)।',
   },
   'Mars-Ketu': {
     yogaEn: 'Vijaya / Agni-Ketu (Angarak)',
@@ -463,7 +463,7 @@ const PAIR_KB: Record<string, RawPairKb> = {
     negEn: 'Sudden loss of job motivation, spine/knee aches or isolation feelings.',
     negHi: 'कार्य से अचानक विरक्ति, घुटना/रीढ़ दर्द व अकेलापन।',
     incEn: 'Periods of career re-evaluation, disciplined self-reflection, or routine health care (depends on Dasha & transits; not a guaranteed surgery).',
-    incHi: 'कार्यक्षेत्र में अचानक बदलाव, हड्डी/दांत शल्य-चिकित्सा या आध्यात्मिक मोड़।',
+    incHi: 'कार्यक्षेत्र में पुनर्विचार, अनुशासित आत्ममंथन अथवा नियमित स्वास्थ्य देखभाल के संकेत (निश्चित शल्य-चिकित्सा नहीं)।',
   },
 };
 
