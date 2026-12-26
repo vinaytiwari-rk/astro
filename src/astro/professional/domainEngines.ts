@@ -24,6 +24,7 @@ import type { ChartData, DivisionalChartId, NineGrahaId } from '../types';
 import { computeCanonicalMarriageTiming } from '../predictions/canonicalMarriageTiming';
 import { evaluateDomainContext, type LifeContextProfile } from './lifeContext';
 import { computeCrossDomainIntelligence } from './crossDomainEngines';
+import { buildRichDomainPredictions } from './domainPredictions';
 import {
   PLANET_HI,
   SIGN_HI,
@@ -1345,6 +1346,24 @@ export function computeProfessionalDomainReport(
   // Attach Universal Life Circumstances Context Evaluation (never modifies astronomical math!)
   const contextReport = evaluateDomainContext(domainId, options?.lifeContext);
   report.contextReport = contextReport;
+
+  // Prepend rich, chart-driven bilingual PREDICTIONS (nature, temperament, profession, bonding, timing)
+  // ahead of the raw house/lord/Varga calculation breakdown so every domain delivers real predictions!
+  const richPred = buildRichDomainPredictions(
+    ctx,
+    domainId,
+    report.vedicAnalysis.housesEvaluated,
+    contextReport,
+  );
+  if (richPred.findings.length > 0) {
+    report.mainFindings = [...richPred.findings, ...report.mainFindings];
+  }
+  if (richPred.summaryEn) {
+    report.executiveSummary = {
+      en: `${richPred.summaryEn} ${report.executiveSummary.en}`,
+      hi: `${richPred.summaryHi} ${report.executiveSummary.hi}`,
+    };
+  }
 
   // Apply respectful, context-aware reframing when user reports deceased parents, orphanhood, Sanyasa, etc.
   if (contextReport.contextualGuidance.length > 0) {

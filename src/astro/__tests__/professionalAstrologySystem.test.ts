@@ -286,7 +286,31 @@ describe('Professional Multi-Method Astrology System (16 Domains + Life Context)
     expect(p.contextReport?.flags.adoptedOrFoster).toBe(true);
     expect(p.contextReport?.flags.fatherDeceased).toBe(true);
     expect(p.contextReport?.suppressedRules.length).toBeGreaterThanOrEqual(2);
+    expect(p.mainFindings.some((f) => f.id === 'pred-father-history')).toBe(true);
     const c = computeProfessionalDomainReport(chart, 'children', { lifeContext: combined });
     expect(c.contextReport?.consideredCircumstances.some((x) => /Adoptive parenthood/i.test(x.en))).toBe(true);
+  });
+
+  it('delivers dynamic chart-driven bilingual PREDICTIONS (not just raw calculations)', () => {
+    const otherChart = calculateChart({
+      id: 'test-native-2',
+      name: 'Other Native',
+      date: '1984-11-22',
+      time: '04:15',
+      latitude: 19.076,
+      longitude: 72.8777,
+      timezone: 'Asia/Kolkata',
+      city: 'Mumbai',
+    });
+    for (const meta of PROFESSIONAL_DOMAINS) {
+      const r1 = computeProfessionalDomainReport(chart, meta.id);
+      expect(r1.mainFindings.some((f) => f.id.startsWith('pred-'))).toBe(true);
+    }
+    const p1 = computeProfessionalDomainReport(chart, 'parents');
+    const p2 = computeProfessionalDomainReport(otherChart, 'parents');
+    expect(p1.executiveSummary.en).not.toEqual(p2.executiveSummary.en);
+    const c1 = computeProfessionalDomainReport(chart, 'profession-career');
+    const c2 = computeProfessionalDomainReport(otherChart, 'profession-career');
+    expect(c1.executiveSummary.en).not.toEqual(c2.executiveSummary.en);
   });
 });
