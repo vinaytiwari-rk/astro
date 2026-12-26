@@ -108,9 +108,14 @@ describe('Professional Multi-Method Astrology System (16 Domains + Life Context)
   it('reuses canonical marriage timing without duplicating calculation', () => {
     const canonical = computeCanonicalMarriageTiming(chart);
     const report = computeProfessionalDomainReport(chart, 'spouse-marriage', { targetDateIso: '2026-12-26' });
-    expect(report.executiveSummary.en).toContain(canonical.promise);
-    expect(report.executiveSummary.en).toContain(canonical.upapadaLagnaSign);
-    expect(report.executiveSummary.en).toContain(canonical.daraKaraka);
+    const jaiminiStr = report.vedicAnalysis.jaiminiNotesEn.join(' ');
+    expect(jaiminiStr).toContain(canonical.upapadaLagnaSign);
+    expect(jaiminiStr).toContain(canonical.daraKaraka);
+    if (canonical.primaryWindow) {
+      expect(report.timingAnalysis.some((t) => t.system === 'Canonical Marriage')).toBe(true);
+    }
+    const hobbies = computeProfessionalDomainReport(chart, 'hobbies-interests');
+    expect(hobbies.executiveSummary.en).not.toMatch(/action-oriented aesthetics/i);
   });
 
   it('flags missing birth time as Insufficient Evidence across domains', () => {

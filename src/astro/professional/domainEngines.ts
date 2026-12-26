@@ -1360,8 +1360,8 @@ export function computeProfessionalDomainReport(
   }
   if (richPred.summaryEn) {
     report.executiveSummary = {
-      en: `${richPred.summaryEn} ${report.executiveSummary.en}`,
-      hi: `${richPred.summaryHi} ${report.executiveSummary.hi}`,
+      en: richPred.summaryEn,
+      hi: richPred.summaryHi,
     };
   }
 
