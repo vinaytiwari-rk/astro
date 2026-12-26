@@ -1431,13 +1431,13 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
           titleEn: 'Marriage Nature: Love, Arranged & Inter-Cultural Yoga',
           titleHi: 'विवाह का प्रकार: प्रेम, पारंपरिक व अंतरजातीय योग',
           valueEn: `${marDet.unconventionalOrLoveNote.en}${
-            !marDet.unconventionalOrLoveNote.en.includes('OR') && (hasLoveMarriageYoga || (d9?.placements.some((p) => p.id === 'Venus' && [1, 5, 7, 9].includes(p.houseFromVargaLagna))))
-              ? ' | OR / अथवा: Family-blessed arranged introduction that evolves into deep personal affection (D1–D9 dual harmony)'
+            !marDet.unconventionalOrLoveNote.en.includes('arranged') && (hasLoveMarriageYoga || (d9?.placements.some((p) => p.id === 'Venus' && [1, 5, 7, 9].includes(p.houseFromVargaLagna))))
+              ? ' — family-blessed arranged introduction evolving into deep affection is also consistent with D1–D9 harmony'
               : ''
           }`,
           valueHi: `${marDet.unconventionalOrLoveNote.hi}${
-            !marDet.unconventionalOrLoveNote.en.includes('OR') && (hasLoveMarriageYoga || (d9?.placements.some((p) => p.id === 'Venus' && [1, 5, 7, 9].includes(p.houseFromVargaLagna))))
-              ? ' | अथवा: पारिवारिक सहमति से सुसंयोग व गहन आपसी प्रेम (D1–D9 युगल संतुलन)'
+            !marDet.unconventionalOrLoveNote.en.includes('arranged') && (hasLoveMarriageYoga || (d9?.placements.some((p) => p.id === 'Venus' && [1, 5, 7, 9].includes(p.houseFromVargaLagna))))
+              ? ' — पारिवारिक सहमति व गहन आपसी प्रेम का संतुलन D1–D9 के अनुकूल है'
               : ''
           }`,
           explanationEn: `Evaluated from 5th-7th lord connections, Venus-Mars proximity, and Rahu/12th house influence on the marriage axis.`,
@@ -1817,12 +1817,12 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
             const d24AltEn =
               d24Elem !== h5Sign.element
                 ? d24Elem === 'Fire'
-                  ? ' | OR / अथवा (D24 Resonance): Engineering, Operations, Defense Strategy or Leadership'
+                  ? '; Secondary D24 resonance: Engineering, Operations, Defense Strategy or Leadership'
                   : d24Elem === 'Earth'
-                    ? ' | OR / अथवा (D24 Resonance): Commerce, Finance, Economics or Applied Systems'
+                    ? '; Secondary D24 resonance: Commerce, Finance, Economics or Applied Systems'
                     : d24Elem === 'Air'
-                      ? ' | OR / अथवा (D24 Resonance): Computer Science, Data Analytics, Law or Journalism'
-                      : ' | OR / अथवा (D24 Resonance): Research Psychology, Healthcare, Philosophy or Fine Arts'
+                      ? '; Secondary D24 resonance: Computer Science, Data Analytics, Law or Journalism'
+                      : '; Secondary D24 resonance: Research Psychology, Healthcare, Philosophy or Fine Arts'
                 : '';
             return `${subjectsEn}${d24AltEn}`;
           })(),
@@ -2392,12 +2392,12 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
           titleHi: 'स्वयं का भवन, भूमि व अचल संपत्ति',
           valueEn: `${evaluateEnrichedAttribute('attr_real_estate', synthCtx, ascSignIdx, p9Det.property.valEn, p9Det.property.valHi).valEn}${
             (h4Sign.modality === 'Movable' || l4?.placedHouse === 12 || d4?.lagnaSignIndex !== ascSignIdx)
-              ? ` | OR / अथवा (D4 ${SIGNS[d4LagnaSign].name}): Income-generating / second-city property or REITs alongside homeland asset`
+              ? ` (D4 ${SIGNS[d4LagnaSign].name}: secondary or out-of-hometown property potential)`
               : ''
           }`,
           valueHi: `${evaluateEnrichedAttribute('attr_real_estate', synthCtx, ascSignIdx, p9Det.property.valEn, p9Det.property.valHi).valHi}${
             (h4Sign.modality === 'Movable' || l4?.placedHouse === 12 || d4?.lagnaSignIndex !== ascSignIdx)
-              ? ` | अथवा (D4 ${SIGN_HI[d4LagnaSign]}): मूल निवास से बाहर निवेश/किराए या दूसरे शहर की संपत्ति योग`
+              ? ` (D4 ${SIGN_HI[d4LagnaSign]}: मूल निवास से बाहर या दूसरे शहर की संपत्ति संयोग)`
               : ''
           }`,
           explanationEn: p9Det.property.explEn,

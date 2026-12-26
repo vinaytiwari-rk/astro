@@ -813,15 +813,15 @@ export function evaluateWeightedMarriageAxis(
   if (delayScore >= 5) {
     const d9Softens = d9VenusDignified || d9L7Dignified;
     maritalStatusOverride = {
-      valEn: `Delayed / Mature-Age Marriage Tendency (${ageWindowTextEn}): Requires patience & D9 harmony (${delayCuesEn.slice(0, 2).join('; ')})${d9Softens ? ' | OR / अथवा: Dignified D9 supports emotional warmth after union' : ''}`,
-      valHi: `विलंबित व परिपक्व आयु विवाह संकेत (${ageWindowTextHi}): धैर्य व नवांश तालमेल सहायक (${delayCuesHi.slice(0, 2).join('; ')})${d9Softens ? ' | अथवा: सबल D9 विवाह के बाद स्थिर स्नेह में सहायक है' : ''}`,
+      valEn: `Delayed / Mature-Age Marriage Tendency (${ageWindowTextEn}): Requires patience & D9 harmony (${delayCuesEn.slice(0, 2).join('; ')})${d9Softens ? ' — dignified D9 supports emotional warmth after union' : ''}`,
+      valHi: `विलंबित व परिपक्व आयु विवाह संकेत (${ageWindowTextHi}): धैर्य व नवांश तालमेल सहायक (${delayCuesHi.slice(0, 2).join('; ')})${d9Softens ? ' — सबल D9 विवाह के बाद स्थिर स्नेह में सहायक है' : ''}`,
       explEn: `Although 7th house may host benefics on paper, Classical Weighted Synthesis indicates notable delay factors: ${delayCuesEn.join('; ')}. Actual union timing depends on verified Dasha and transit activation (${ageWindowTextEn}).`,
       explHi: `सतही रूप से सप्तम में शुभ ग्रह होने पर भी ${delayCuesHi.join('; ')} जैसे विलंब कारक सक्रिय हैं। वास्तविक विवाह समय सत्यापित दशा व गोचर पर निर्भर करता है (${ageWindowTextHi})।`,
     };
   } else if (delayScore >= 3) {
     maritalStatusOverride = {
-      valEn: `Balanced Mature-Age Union Tendency (${ageWindowTextEn}): Moderate delay indicators | OR / अथवा: Earlier timing possible if supporting Dasha activates`,
-      valHi: `संतुलित विवाह संकेत (${ageWindowTextHi}): मध्यम विलंब कारक | अथवा: अनुकूल अंतर्दशा में पहले संयोग संभव`,
+      valEn: `Balanced Mature-Age Union Tendency (${ageWindowTextEn}): Moderate delay indicators; earlier timing possible only if supporting Dasha activates.`,
+      valHi: `संतुलित विवाह संकेत (${ageWindowTextHi}): मध्यम विलंब कारक; अनुकूल अंतर्दशा में पहले संयोग संभव।`,
       explEn: `Moderate delay indicators (${delayCuesEn.join('; ')}) suggest patience; timing follows actual Dasha activation (${ageWindowTextEn}).`,
       explHi: `मध्यम विलंब कारक (${delayCuesHi.join('; ')}) के कारण समय-निर्धारण वास्तविक दशा व गोचर से देखा जाता है (${ageWindowTextHi})।`,
     };
@@ -1056,8 +1056,8 @@ export function evaluateWeightedProgenyAxis(
   const l8In5 = h5Occ.some((p) => p.id === l8Id);
   const l12In5 = h5Occ.some((p) => p.id === l12Id);
   const satRahuKetuIn5 = h5Occ.some((p) => ['Saturn', 'Rahu', 'Ketu'].includes(p.id));
-  const fifthFromJupIdx = jupiter ? (jupiter.signIndex + 4) % 12 : h5.signIndex;
-  const jupBav5 = ctx.getBavBindus('Jupiter', ((fifthFromJupIdx - ascSignIdx + 12) % 12) + 1);
+  // Check Jupiter's actual Bhinnashtakavarga (BAV) bindus in the 5th house (Putrabhava)
+  const jupBav5 = ctx.getBavBindus('Jupiter', 5);
 
   const beejaStr = ctx.avasthaReport?.beejaSphuta?.strengthNote || '';
   const kshetraStr = ctx.avasthaReport?.kshetraSphuta?.strengthNote || '';
@@ -2228,21 +2228,21 @@ export function evaluateMultiHypothesisCareer(
   const hasSecondaryAlt = Boolean(top2 && top2.score >= top1.score * 0.62 && top2.score >= 3.2);
 
   const combinedEn = hasSecondaryAlt
-    ? `${top1.en} | OR / अथवा (Micro-Varga Alt): ${top2.en}`
+    ? `${top1.en}; Secondary track (D10 resonance): ${top2.en}`
     : `${top1.en}`;
   const combinedHi = hasSecondaryAlt
-    ? `${top1.hi} | अथवा (सूक्ष्म वर्ग विश्लेषण): ${top2.hi}`
+    ? `${top1.hi}; द्वितीयक क्षेत्र (D10 संयोग): ${top2.hi}`
     : `${top1.hi}`;
 
   const d10H7 = ctx.getVargaOccupants('D10', 7).length;
   const d10H6 = ctx.getVargaOccupants('D10', 6).length;
   const jobVsBizAltEn =
     Math.abs(h6.savBindus - h7.savBindus) <= 4 || (d10H6 > 0 && d10H7 > 0)
-      ? ' | OR / अथवा: Structured specialist career initially, with independent advisory/consulting flexibility in later Dashas'
+      ? ' — structured specialist career initially, with independent advisory/consulting flexibility in later Dashas'
       : '';
   const jobVsBizAltHi =
     Math.abs(h6.savBindus - h7.savBindus) <= 4 || (d10H6 > 0 && d10H7 > 0)
-      ? ' | अथवा: प्रारंभ में संगठित सेवा/नौकरी और बाद की दशाओं में स्वतंत्र परामर्श या उद्यम विकल्प'
+      ? ' — प्रारंभ में संगठित सेवा/नौकरी और बाद की दशाओं में स्वतंत्र परामर्श या उद्यम विकल्प'
       : '';
 
   return {
@@ -2334,8 +2334,8 @@ export function evaluateFullVargaSiblings(
   let orderEn = '';
   let orderHi = '';
   if (totalSignal < 1.3) {
-    orderEn = `${countBandEn} | OR / अथवा: Close cousins / companions act like siblings`;
-    orderHi = `${countBandHi} | अथवा: चचेरे भाई-बहन या घनिष्ठ मित्र सहोदर भूमिका निभाते हैं`;
+    orderEn = `${countBandEn} — close cousins or companions often play a sibling-like role`;
+    orderHi = `${countBandHi} — चचेरे भाई-बहन या घनिष्ठ मित्र सहोदर भूमिका निभाते हैं`;
   } else if (elderScore - youngerScore >= 0.7) {
     const chainMale1 = [0, 2, 4, 6, 8, 10].includes(ctx.bhavaByHouse.get(11)!.signIndex) || ['Sun', 'Mars', 'Jupiter'].includes(l11Id);
     orderEn = `Youngest-child signature (${countBandEn}; elder ${chainMale1 ? 'brother' : 'sister'} indicator via 11th→9th→7th)`;
