@@ -3,6 +3,8 @@ import { calculateChart } from '../calculator';
 import { computeCanonicalMarriageTiming } from '../predictions/canonicalMarriageTiming';
 import {
   PROFESSIONAL_DOMAINS,
+  computeAstrologerBriefing,
+  computeBirthdayYearForecast,
   computeBirthTimeSensitivity,
   computeIntegratedLifeAnalysis,
   computeProfessionalDomainReport,
@@ -317,5 +319,35 @@ describe('Professional Multi-Method Astrology System (16 Domains + Life Context)
     const c1 = computeProfessionalDomainReport(chart, 'profession-career');
     const c2 = computeProfessionalDomainReport(otherChart, 'profession-career');
     expect(c1.executiveSummary.en).not.toEqual(c2.executiveSummary.en);
+  });
+
+  it('computes dynamic Astrologer Opening Briefing & Q&A and Today Birthday Solar-Year Forecast', () => {
+    const otherChart = calculateChart({
+      id: 'test-native-3',
+      name: 'Birthday Native',
+      date: '1988-12-26',
+      time: '09:00',
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: 'Asia/Kolkata',
+      city: 'New Delhi',
+    });
+
+    const b1 = computeAstrologerBriefing(chart, '2026-12-26');
+    const b2 = computeAstrologerBriefing(otherChart, '2026-12-26');
+    expect(b1.openingCards).toHaveLength(6);
+    expect(b1.qaItems).toHaveLength(9);
+    expect(b1.openingCards[0].detailEn).not.toEqual(b2.openingCards[0].detailEn);
+    expect(b1.qaItems[1].answerEn).not.toEqual(b2.qaItems[1].answerEn);
+
+    const fNotBd = computeBirthdayYearForecast(chart, '2026-12-26');
+    expect(fNotBd.isBirthdayToday).toBe(false);
+    expect(fNotBd.transits).toHaveLength(3);
+    expect(fNotBd.domainOutlooks.length).toBeGreaterThanOrEqual(5);
+
+    const fIsBd = computeBirthdayYearForecast(otherChart, '2026-12-26');
+    expect(fIsBd.isBirthdayToday).toBe(true);
+    expect(fIsBd.daysUntilNextBirthday).toBe(0);
+    expect(fIsBd.yearThemeEn).not.toEqual(fNotBd.yearThemeEn);
   });
 });

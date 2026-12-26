@@ -24,12 +24,13 @@ import type { ChartData } from '../../astro/types';
 import { computeLifeSnapshotDossierReport } from '../../astro/predictions/lifeSnapshotDossierEngine';
 import {
   PROFESSIONAL_DOMAINS,
+  computeAstrologerBriefing,
+  computeBirthdayYearForecast,
   computeIntegratedLifeAnalysis,
   computeProfessionalDomainReport,
   createEmptyLifeContext,
   type EvidenceStrengthLabel,
   type LifeContextProfile,
-  type ParentalSituation,
   type ProfessionalDomainId,
   type SpiritualLifestyle,
   type MaritalSituation,
@@ -37,12 +38,36 @@ import {
   type SiblingSituation,
   type CareerSituation,
   type PropertySituation,
+  type ParentalSituation,
 } from '../../astro/professional';
 import { useLanguage } from '../../i18n/LanguageContext';
 
+type ToolTab = ProfessionalDomainId | 'integrated' | 'briefing-qa' | 'birthday-forecast';
+
+const DOMAIN_PILLAR_MAP: Record<ProfessionalDomainId, number[]> = {
+  'self-personality': [1, 13],
+  parents: [2],
+  siblings: [3],
+  'spouse-marriage': [4],
+  'sexuality-intimacy': [4],
+  'marital-affairs': [4],
+  children: [5],
+  'education-intelligence': [6],
+  'friends-social': [6],
+  'profession-career': [7, 14],
+  'financial-wealth': [7],
+  'health-vitality': [8],
+  'home-property': [9],
+  'vehicles-luxury': [9],
+  'travel-migration': [9],
+  'hobbies-interests': [12, 14],
+  'sanyasa-renunciation': [10, 11],
+  'life-events-timing': [15, 16],
+};
+
 interface ProfessionalAstrologyToolsViewProps {
   chart: ChartData;
-  initialDomain?: ProfessionalDomainId | 'integrated' | 'deep-75';
+  initialDomain?: ToolTab;
 }
 
 function getEvidenceBadgeStyle(label: EvidenceStrengthLabel): React.CSSProperties {
@@ -68,14 +93,13 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
-  const [selected, setSelected] = useState<ProfessionalDomainId | 'integrated' | 'deep-75'>(initialDomain);
+  const [selected, setSelected] = useState<ToolTab>(initialDomain);
   const [contextOpen, setContextOpen] = useState(false);
   const [showTechnicalProof, setShowTechnicalProof] = useState(false);
   const [lifeContext, setLifeContext] = useState<LifeContextProfile>(() => createEmptyLifeContext());
-  const [deepPillarFilter, setDeepPillarFilter] = useState<string>('all');
 
   const domainReport = useMemo(() => {
-    if (selected === 'integrated' || selected === 'deep-75') return null;
+    if (selected === 'integrated' || selected === 'briefing-qa' || selected === 'birthday-forecast') return null;
     return computeProfessionalDomainReport(chart, selected, { lifeContext });
   }, [chart, selected, lifeContext]);
 
@@ -84,9 +108,25 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
     return computeIntegratedLifeAnalysis(chart, { lifeContext });
   }, [chart, selected, lifeContext]);
 
-  const deepDossier = useMemo(() => {
-    if (selected !== 'deep-75') return null;
-    return computeLifeSnapshotDossierReport(chart);
+  const briefingReport = useMemo(() => {
+    if (selected !== 'briefing-qa') return null;
+    return computeAstrologerBriefing(chart);
+  }, [chart, selected]);
+
+  const birthdayReport = useMemo(() => {
+    if (selected !== 'birthday-forecast') return null;
+    return computeBirthdayYearForecast(chart);
+  }, [chart, selected]);
+
+  // Merged 75+ deep micro-insights matched to the currently selected domain (zero duplicate tab!)
+  const mergedDossierAttrs = useMemo(() => {
+    if (selected === 'integrated' || selected === 'briefing-qa' || selected === 'birthday-forecast') return [];
+    const pillarNums = DOMAIN_PILLAR_MAP[selected] || [];
+    if (pillarNums.length === 0) return [];
+    const dossier = computeLifeSnapshotDossierReport(chart);
+    return dossier.pillars
+      .filter((p) => pillarNums.includes(p.pillarNumber))
+      .flatMap((p) => p.attributes);
   }, [chart, selected]);
 
   const setParental = (val: ParentalSituation) =>
@@ -298,13 +338,13 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
           })}
           <button
             type="button"
-            onClick={() => setSelected('deep-75')}
+            onClick={() => setSelected('briefing-qa')}
             style={{
               textAlign: 'left',
               padding: '8px 10px',
               borderRadius: '8px',
-              border: selected === 'deep-75' ? '1.5px solid var(--accent)' : '1px solid var(--border)',
-              background: selected === 'deep-75' ? 'var(--accent-soft, #fff7ed)' : '#fff7ed',
+              border: selected === 'briefing-qa' ? '1.5px solid var(--accent)' : '1px solid var(--border)',
+              background: selected === 'briefing-qa' ? 'var(--accent-soft, #fff7ed)' : '#fff7ed',
               cursor: 'pointer',
               fontSize: '12px',
               fontWeight: 700,
@@ -312,7 +352,25 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
             }}
           >
             <Sparkles size={12} style={{ marginRight: '5px', verticalAlign: 'middle', color: 'var(--accent)' }} />
-            {isHi ? 'गहन कुंडली फलादेश (75+ बिंदु)' : 'Deep Kundali Reading (75+ Points)'}
+            {isHi ? 'ज्योतिषी ब्रीफिंग व सवाल-जवाब' : "Astrologer's Briefing & Q&A"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelected('birthday-forecast')}
+            style={{
+              textAlign: 'left',
+              padding: '8px 10px',
+              borderRadius: '8px',
+              border: selected === 'birthday-forecast' ? '1.5px solid var(--accent)' : '1px solid var(--border)',
+              background: selected === 'birthday-forecast' ? 'var(--accent-soft, #fff7ed)' : '#fff7ed',
+              cursor: 'pointer',
+              fontSize: '12px',
+              fontWeight: 700,
+              color: 'var(--text)',
+            }}
+          >
+            <Calendar size={12} style={{ marginRight: '5px', verticalAlign: 'middle', color: 'var(--accent)' }} />
+            {isHi ? 'आज के जन्मदिन का वार्षिक फल' : "Today's Birthday Year Forecast"}
           </button>
           <button
             type="button"
@@ -335,76 +393,109 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
         </div>
       </section>
 
-      {/* Deep 75+ Point Kundali Reading (Cleaned 16-Pillar Micro-Analysis) */}
-      {deepDossier && (
-        <section className="card" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      {/* Page 1: Astrologer's Opening Briefing & Dynamic Q&A */}
+      {briefingReport && (
+        <div className="view-stack" style={{ gap: '12px' }}>
+          <section className="card" style={{ padding: '16px', borderLeft: '4px solid var(--accent)' }}>
+            <h3 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Sparkles size={17} style={{ color: 'var(--accent)' }} />
+              {isHi ? 'ज्योतिषी का प्रारंभिक विश्लेषण (बिना पूछे 6 मुख्य बातें)' : "Astrologer's Opening Briefing (6 Things Read Upfront)"}
+            </h3>
+            <p className="muted" style={{ margin: '0 0 12px', fontSize: '12px' }}>
+              {isHi ? briefingReport.disclaimerHi : briefingReport.disclaimerEn}
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '10px' }}>
+              {briefingReport.openingCards.map((c) => (
+                <div key={c.id} style={{ padding: '12px', borderRadius: '10px', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: '12.5px', lineHeight: 1.55 }}>
+                  <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--accent)' }}>
+                    {c.order}. {isHi ? c.titleHi : c.titleEn}
+                  </div>
+                  <div style={{ fontWeight: 700, margin: '3px 0' }}>{isHi ? c.headlineHi : c.headlineEn}</div>
+                  <div>{isHi ? c.detailHi : c.detailEn}</div>
+                  <div className="muted" style={{ fontSize: '10.5px', marginTop: '5px' }}>{c.basisEn}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="card" style={{ padding: '16px' }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '15.5px', fontWeight: 700 }}>
+              {isHi ? 'प्रमुख सवाल-जवाब (कुंडली से सीधे उत्तर)' : 'Direct Q&A (Common Questions Answered From This Chart)'}
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {briefingReport.qaItems.map((q) => (
+                <div key={q.id} style={{ padding: '11px 14px', borderRadius: '10px', background: 'var(--bg-card, #fff)', border: '1px solid var(--border)', fontSize: '13px', lineHeight: 1.55 }}>
+                  <div style={{ fontWeight: 700, marginBottom: '4px', color: 'var(--text)' }}>
+                    <span className="muted" style={{ fontSize: '10.5px', marginRight: '6px' }}>[{q.tag}]</span>
+                    {isHi ? q.questionHi : q.questionEn}
+                  </div>
+                  <div>{isHi ? q.answerHi : q.answerEn}</div>
+                  <div className="muted" style={{ fontSize: '10.5px', marginTop: '4px' }}>{q.basisEn}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* Page 2: Today's Birthday Solar-Year Forecast */}
+      {birthdayReport && (
+        <section className="card" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px', borderLeft: '4px solid var(--accent)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px' }}>
             <div>
               <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Sparkles size={16} style={{ color: 'var(--accent)' }} />
-                {isHi ? 'गहन कुंडली फलादेश (16 जीवन-स्तंभ · 75+ सूक्ष्म विश्लेषण)' : 'Deep Kundali Reading (16 Life Pillars · 75+ Micro-Insights)'}
+                <Calendar size={17} style={{ color: 'var(--accent)' }} />
+                {isHi ? 'जन्मदिन वार्षिक फलादेश (सौर वर्ष व जीवित गोचर)' : "Today's Birthday Solar-Year Forecast"}
               </h3>
               <p className="muted" style={{ margin: '4px 0 0', fontSize: '12px' }}>
-                {isHi
-                  ? 'पूर्णतः कुंडली-आधारित विस्तृत भविष्यवाणियाँ — सभी सुधारित/सत्यापित सीमाओं सहित (कोई चिकित्सकीय निदान या काल्पनिक दावा नहीं)।'
-                  : 'Full chart-driven micro-predictions across 16 life pillars with all DOS-01..DOS-14 safety & accuracy fixes applied.'}
+                {birthdayReport.isBirthdayToday
+                  ? isHi ? '🎉 आज आपका जन्मदिन है! यह आपके नए सौर वर्ष का लाइव फलादेश है।' : '🎉 Happy Birthday! Live forecast for your new solar year starting today.'
+                  : isHi
+                    ? `जन्मतिथि: ${birthdayReport.birthDateIso} · अगले जन्मदिन में ${birthdayReport.daysUntilNextBirthday} दिन शेष · आज की तिथि: ${birthdayReport.targetDateIso}`
+                    : `Birth Date: ${birthdayReport.birthDateIso} · ${birthdayReport.daysUntilNextBirthday} days to next birthday · Forecast Date: ${birthdayReport.targetDateIso}`}
               </p>
             </div>
-            <select
-              value={deepPillarFilter}
-              onChange={(e) => setDeepPillarFilter(e.target.value)}
-              style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '12px' }}
-            >
-              <option value="all">{isHi ? 'सभी 16 स्तंभ दिखाएँ' : 'Show All 16 Pillars'}</option>
-              {deepDossier.pillars.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.pillarNumber}. {isHi ? p.titleHi : p.titleEn}
-                </option>
-              ))}
-            </select>
+            <span style={{ background: '#fff7ed', color: '#9a3412', border: '1px solid #fed7aa', fontSize: '11px', padding: '4px 10px', borderRadius: '999px', fontWeight: 700 }}>
+              {isHi ? `आयु ${birthdayReport.solarYearAge} · वर्ष-स्वामी ${birthdayReport.lordOfYearHi}` : `Age ${birthdayReport.solarYearAge} · Lord: ${birthdayReport.lordOfYear}`}
+            </span>
           </div>
-          {deepDossier.pillars
-            .filter((p) => deepPillarFilter === 'all' || p.id === deepPillarFilter)
-            .map((pillar) => (
-              <div key={pillar.id} style={{ padding: '12px', borderRadius: '10px', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-                <h4 style={{ margin: '0 0 4px', fontSize: '14.5px', fontWeight: 700 }}>
-                  {pillar.pillarNumber}. {isHi ? pillar.titleHi : pillar.titleEn}
-                </h4>
-                <p className="muted" style={{ margin: '0 0 10px', fontSize: '12px', lineHeight: 1.5 }}>
-                  {isHi ? pillar.summaryHi : pillar.summaryEn}
-                </p>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '8px' }}>
-                  {pillar.attributes.map((attr) => (
-                    <div
-                      key={attr.id}
-                      style={{
-                        padding: '10px 12px',
-                        borderRadius: '8px',
-                        background: 'var(--bg-card, #fff)',
-                        border: '1px solid var(--border)',
-                        fontSize: '12.5px',
-                        lineHeight: 1.55,
-                      }}
-                    >
-                      <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--accent)', marginBottom: '3px' }}>
-                        {isHi ? attr.titleHi : attr.titleEn}
-                      </div>
-                      <div style={{ fontWeight: 600, marginBottom: '4px' }}>
-                        {isHi ? attr.valueHi : attr.valueEn}
-                      </div>
-                      <div className="muted" style={{ fontSize: '11.5px' }}>
-                        {isHi ? attr.explanationHi : attr.explanationEn}
-                      </div>
-                      {attr.shastricRef && (
-                        <div className="muted" style={{ fontSize: '10.5px', marginTop: '4px' }}>
-                          {attr.shastricRef}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
+
+          <div style={{ padding: '12px', borderRadius: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: '13.5px', lineHeight: 1.6 }}>
+            {isHi ? birthdayReport.yearThemeHi : birthdayReport.yearThemeEn}
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '8px', fontSize: '12px' }}>
+            <div style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card, #fff)' }}>
+              <div className="muted" style={{ fontSize: '10.5px', fontWeight: 700 }}>{isHi ? 'सक्रिय विंशोत्तरी दशा' : 'Active Vimshottari Dasha'}</div>
+              <div style={{ fontWeight: 700, marginTop: '2px' }}>{isHi ? birthdayReport.activeDashaHi : birthdayReport.activeDashaEn}</div>
+              <div className="muted" style={{ fontSize: '11px' }}>{birthdayReport.activeDashaWindow}</div>
+            </div>
+            <div style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card, #fff)' }}>
+              <div className="muted" style={{ fontSize: '10.5px', fontWeight: 700 }}>{isHi ? 'साढ़े साती स्थिति' : 'Sade Sati Status'}</div>
+              <div style={{ fontWeight: 700, marginTop: '2px' }}>{isHi ? birthdayReport.sadeSatiLabelHi : birthdayReport.sadeSatiLabelEn}</div>
+            </div>
+            {birthdayReport.transits.map((t) => (
+              <div key={t.planet} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card, #fff)' }}>
+                <div className="muted" style={{ fontSize: '10.5px', fontWeight: 700 }}>{isHi ? `गोचर ${t.planet}` : `Live Transit ${t.planet}`}</div>
+                <div style={{ fontWeight: 700, marginTop: '2px' }}>{isHi ? t.signHi : t.signName} {t.degreeInSign}°</div>
+                <div className="muted" style={{ fontSize: '11px' }}>H{t.houseFromLagna} Lagna · H{t.houseFromMoon} Moon</div>
               </div>
             ))}
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' }}>
+            {birthdayReport.domainOutlooks.map((o) => (
+              <div key={o.areaEn} style={{ padding: '10px 12px', borderRadius: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: '12.5px', lineHeight: 1.5 }}>
+                <div style={{ fontWeight: 700, marginBottom: '3px', color: o.tone === 'favorable' ? '#065f46' : o.tone === 'caution' ? '#92400e' : 'var(--text)' }}>
+                  {isHi ? o.areaHi : o.areaEn}
+                </div>
+                <div>{isHi ? o.outlookHi : o.outlookEn}</div>
+              </div>
+            ))}
+          </div>
+          <p className="muted" style={{ margin: 0, fontSize: '11.5px' }}>
+            {isHi ? birthdayReport.disclaimerHi : birthdayReport.disclaimerEn}
+          </p>
         </section>
       )}
 
@@ -591,6 +682,41 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
                   </div>
                 ))}
             </div>
+
+            {/* Merged Deep Micro-Insights (from the cleaned 16-Pillar / 75+ Point engine — NO duplicate tab!) */}
+            {mergedDossierAttrs.length > 0 && (
+              <div style={{ marginTop: '14px' }}>
+                <h5 style={{ margin: '0 0 8px', fontSize: '13.5px', fontWeight: 700 }}>
+                  {isHi ? 'विस्तृत सूक्ष्म संकेत (इसी क्षेत्र के 75+ बिंदु)' : 'Detailed Micro-Insights (Merged Into This Domain)'}
+                </h5>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '8px' }}>
+                  {mergedDossierAttrs.map((attr) => (
+                    <div
+                      key={attr.id}
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: '8px',
+                        background: 'var(--bg-subtle)',
+                        border: '1px solid var(--border)',
+                        fontSize: '12.5px',
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--accent)', marginBottom: '2px' }}>
+                        {isHi ? attr.titleHi : attr.titleEn}
+                      </div>
+                      <div style={{ fontWeight: 600, marginBottom: '3px' }}>
+                        {isHi ? attr.valueHi : attr.valueEn}
+                      </div>
+                      <div className="muted" style={{ fontSize: '11.5px' }}>
+                        {isHi ? attr.explanationHi : attr.explanationEn}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
               <span className="muted" style={{ fontSize: '11.5px' }}>
                 {isHi
