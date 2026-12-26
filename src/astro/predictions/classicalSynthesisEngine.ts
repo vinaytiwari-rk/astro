@@ -533,9 +533,10 @@ export function evaluateWeightedFatherAxis(
   }
   if (isD12SunMaraka || isD12MaleficAxis) {
     strainScore += isD12SunWithNode && isD12SunMaraka ? 2.2 : 1.5;
-    reasonsEn.push(
-      `D12 Dwadasamsha vulnerability (${isD12SunMaraka ? `Sun${isD12SunWithNode ? '+Ketu/Sat' : ''} in D12 H${sunD12?.houseFromVargaLagna}` : ''}${isD12MaleficAxis ? ' + Saturn/Ketu in D12 H9/H10' : ''})`
-    );
+    const d12Parts: string[] = [];
+    if (isD12SunMaraka) d12Parts.push(`Sun${isD12SunWithNode ? '+Ketu/Sat' : ''} in D12 H${sunD12?.houseFromVargaLagna}`);
+    if (isD12MaleficAxis) d12Parts.push('Saturn/Ketu in D12 H9/H10');
+    reasonsEn.push(`D12 Dwadasamsha vulnerability (${d12Parts.join(' + ')})`);
     reasonsHi.push(
       `D12 द्वादशांश में पितृ भाव संवेदनशील (सूर्य/शनि-केतु अक्ष)`
     );
@@ -888,7 +889,7 @@ export function evaluateWeightedMarriageAxis(
           ? `Moderate D1/D9 Calibration (H7 SAV ${h7.savBindus}, L7 Rank #${l7Shad?.rank ?? '-'}): Union stabilizes after age 26–29 with open expectations`
           : d9H7Occ.some((p) => ['Jupiter', 'Venus', 'Mercury'].includes(p.id))
             ? `Strong D9 Benefic Protection (${d9H7Occ.map((p) => p.id).join(', ')} in D9 H7; D1 SAV ${h7.savBindus}): Enduring domestic harmony`
-            : `Balanced D1–D9 Resilience (D1 H7 SAV ${h7.savBindus}, D9 Lagna ${SIGN_HI[d9LagnaIdx]}): Routine communication keeps wedlock resilient`,
+            : `Balanced D1–D9 Resilience (D1 H7 SAV ${h7.savBindus}, D9 Lagna ${SIGNS[d9LagnaIdx].name}): Routine communication keeps wedlock resilient`,
     valHi:
       delayScore >= 5
         ? `D1 (सप्तम SAV ${h7.savBindus}) + D9 परीक्षा: परिपक्व आयु विवाह (${ageWindowTextHi}); संवाद व शुक्र-गुरु शांति से स्थायित्व`
@@ -1175,7 +1176,7 @@ export function evaluateWeightedProgenyAxis(
     yogaValEn = `Moderate Effort Putrabhava (H5 SAV ${h5.savBindus}, 5th-from-Guru BAV ${jupBav5}): Minor timing adjustments before smooth conception`;
     yogaValHi = `मध्यम प्रयास संतान योग (पंचम SAV ${h5.savBindus}): सामान्य विलंब उपरांत संतान प्राप्ति`;
   } else if (obsEn.length > 0 && mitEn.length > 0) {
-    yogaValEn = `Balanced / Cushion-Mitigated Putrabhava (${mitEn[0]} cushions ${obsEn[0]}): Natural progeny favored with measured timing OR / अथवा medical guidance`;
+    yogaValEn = `Balanced Putrabhava (${mitEn[0]} balances ${obsEn[0]}): Natural progeny depends on timing, health & life context`;
     yogaValHi = `संतुलित एवं संभलित संतान योग (${mitHi[0]} द्वारा ${obsHi[0]} का शमन): उचित समय पर प्राकृतिक संतति अथवा चिकित्सकीय परामर्श लाभकारी`;
   } else if (h5.savBindus >= 30 && !satRahuKetuIn5) {
     yogaValEn = `Abundant & Blessed Putrabhava Yoga (H5 SAV ${h5.savBindus}, D7 Lagna ${SIGNS[d7LagnaIdx].name}): Smooth natural conception & proud lineage`;
@@ -2438,7 +2439,7 @@ export function evaluateFullVargaProgeny(
     countEn = `1 child with delayed timing OR / अथवा 2 children with conscious spacing (${timingStrEn})`;
     countHi = `१ संतान — संतान विलंब योग अथवा उचित अंतराल से २ संतान (${timingStrHi})`;
   } else if (fertScore >= 3.2 && h7.savBindus >= 27) {
-    countEn = `2–3 children (Abundant Putra-D7 & Guru-BAV fertility) OR / अथवा 2 well-spaced modern lineage`;
+    countEn = `Traditional multi-child indicator (D7 & Guru-BAV alignment; family size depends on personal choice)`;
     countHi = `२ से ३ संतानों का उर्वर योग (प्रबल D7 व गुरु BAV) अथवा आधुनिक परिवार रूप में २ संतान`;
   } else {
     countEn = `1–2 children (Healthy natural Putrabhava, H5 SAV ${h5.savBindus}, Guru BAV ${jupBav5})`;

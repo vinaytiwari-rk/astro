@@ -61,6 +61,7 @@ import {
   evaluateWeightedMarriageAxis,
   evaluateWeightedProgenyAxis,
 } from './classicalSynthesisEngine';
+import { computeCanonicalMarriageTiming } from './canonicalMarriageTiming';
 
 export type PlanetPosition = BodyPosition & { placedHouse: number };
 
@@ -400,6 +401,7 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
   const synthCtx = buildClassicalSynthesisContext(chart);
   const fatherWeighted = evaluateWeightedFatherAxis(synthCtx, ascSignIdx);
   const marriageWeighted = evaluateWeightedMarriageAxis(synthCtx, ascSignIdx);
+  const canonicalMarriageTiming = computeCanonicalMarriageTiming(chart);
   const progenyWeighted = evaluateWeightedProgenyAxis(synthCtx, ascSignIdx);
   const careerAbroadWeighted = evaluateCareerAndAbroadOverlay(synthCtx, ascSignIdx);
   const ayusVitalityWeighted = evaluateWeightedAyusVitality(synthCtx, ascSignIdx, chart);
@@ -1166,14 +1168,14 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
       directionHi = 'जन्मस्थान से दक्षिण दिशा (South - मंगल-भूमि कोण)';
     }
 
-    let distEn = 'Moderate regional distance (approx. 70 to 180 km from native hometown)';
-    let distHi = 'मध्यम दूरी (लगभग 70 से 180 किमी दूर अन्य नगर/जिले से आगमन)';
+    let distEn = 'Moderate regional distance from birthplace (qualitative traditional indicator; no fixed km range)';
+    let distHi = 'जन्मस्थान से मध्यम क्षेत्रीय दूरी (पारंपरिक गुणात्मक संकेत; कोई निश्चित किमी सीमा नहीं)';
     if (h7Sign.modality === 'Movable') {
-      distEn = 'Distant or foreign geography (150 to 500+ km from native birthplace)';
-      distHi = 'दूरस्थ क्षेत्र अथवा देशांतर/विदेश (150 से 500+ किमी की दूरी)';
+      distEn = 'Distant or relocated geography possible (qualitative traditional indicator; no fixed km range)';
+      distHi = 'दूरस्थ क्षेत्र अथवा भिन्न नगर/देश संभव (पारंपरिक गुणात्मक संकेत; कोई निश्चित किमी सीमा नहीं)';
     } else if (h7Sign.modality === 'Fixed') {
-      distEn = 'Close regional vicinity (within 25 to 70 km of native hometown)';
-      distHi = 'समीपवर्ती नगर अथवा परिचित पारिवारिक परिवेश (25 से 70 किमी के भीतर)';
+      distEn = 'Closer or familiar regional background (qualitative traditional indicator; no fixed km range)';
+      distHi = 'समीपवर्ती अथवा परिचित क्षेत्रीय परिवेश (पारंपरिक गुणात्मक संकेत; कोई निश्चित किमी सीमा नहीं)';
     }
 
     // Spouse looks & profession
@@ -1309,10 +1311,10 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
     let sexualOrientationPacHi = `लग्नेश ${PLANET_HI[lagnaLordId]}; सप्तमेश ${PLANET_HI[spouseLord?.id || '']}; शुक्र ${venus?.signName} में; मंगल भाव ${mars?.placedHouse} में।`;
 
     if (hasShukraKshaya) {
-      sexualOrientationValueEn = 'Reproductive Vitality Watch (Shukra-Kshaya Signals): Deep emotional love for partner, but physical stamina / fertility requires medical & Ayurvedic care';
-      sexualOrientationValueHi = 'शुक्र-क्षय / प्रजनन ऊर्जा सावधानी: साथी के प्रति गहरा भावनात्मक प्रेम, किंतु शारीरिक वीर्य/प्रजनन शक्ति हेतु चिकित्सकीय व आयुर्वेदिक उपचार आवश्यक';
-      sexualOrientationExplEn = 'Venus (Shukra) conjoined with Mars and Ketu under Saturnine 8th-house influence indicates potential reproductive fatigue or hormonal/vitality blocks despite sincere emotional devotion to the partner.';
-      sexualOrientationExplHi = 'शुक्र का मंगल-केतु से पीड़ित होना व अष्टमस्थ शनि का प्रभाव बताता है कि मन से साथी के प्रति गहरा प्रेम होने पर भी शारीरिक प्रजनन क्षमता व वीर्य-शक्ति में दुर्बलता संभव है।';
+      sexualOrientationValueEn = 'Sensory Vitality & Wellness Note: Traditional Venus-Mars-Ketu axis advises prioritizing balanced rest and routine wellness (NOT a medical fertility diagnosis)';
+      sexualOrientationValueHi = 'ऊर्जा एवं स्वास्थ्य संतुलन संकेत: पारंपरिक शुक्र-मंगल-केतु अक्ष के अनुसार संतुलित दिनचर्या व विश्राम उपयोगी (यह चिकित्सकीय प्रजनन निदान नहीं है)';
+      sexualOrientationExplEn = 'Classical texts note heightened intensity when Venus combines with Mars/Ketu under Saturn influence. This is an astrological temperament note, never a clinical fertility assessment — consult a qualified physician for health questions.';
+      sexualOrientationExplHi = 'शुक्र-मंगल-केतु पर शनि प्रभाव को पारंपरिक रूप से ऊर्जा-संतुलन का संकेत माना जाता है। यह कोई चिकित्सीय प्रजनन निदान नहीं है; स्वास्थ्य विषयों के लिए योग्य चिकित्सक से परामर्श लें।';
       sexualOrientationPacEn = `Venus with Ketu/Mars in H${venus?.placedHouse}; Saturn in H${saturn?.placedHouse}.`;
       sexualOrientationPacHi = `शुक्र-केतु-मंगल भाव ${venus?.placedHouse} में; शनि भाव ${saturn?.placedHouse} में।`;
     } else if (hasFluidAttractionSpectrum) {
@@ -1400,13 +1402,13 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
           category: 'spouse',
           titleEn: 'Marriage Timing Windows (D1, D9 & Dasha/Transit Triggers)',
           titleHi: 'विवाह समय, दशा-अंतर्दशा व गुरु/शनि गोचर सूत्र',
-          valueEn: `${marriageWeighted.timingWindowEn} | ${marDet.timingTriggers.valEn.replace(/^(Early-to-timely|Balanced timely|Delayed) window \([^)]+\);\s*/i, '')}`,
-          valueHi: `${marriageWeighted.timingWindowHi} | ${marDet.timingTriggers.valHi.replace(/^(शीघ्र व समयबद्ध|संतुलित समयबद्ध|विलंबित विवाह) योग \([^)]+\);\s*/i, '')}`,
-          explanationEn: marDet.timingTriggers.explEn,
-          explanationHi: marDet.timingTriggers.explHi,
+          valueEn: `${canonicalMarriageTiming.displayWindowEn} | ${marDet.timingTriggers.valEn.replace(/^(Early-to-timely|Balanced timely|Delayed) window \([^)]+\);\s*/i, '')}`,
+          valueHi: `${canonicalMarriageTiming.displayWindowHi} | ${marDet.timingTriggers.valHi.replace(/^(शीघ्र व समयबद्ध|संतुलित समयबद्ध|विलंबित विवाह) योग \([^)]+\);\s*/i, '')}`,
+          explanationEn: `${marDet.timingTriggers.explEn} Canonical Dasha-Window Synthesis: ${canonicalMarriageTiming.limitationsEn}`,
+          explanationHi: `${marDet.timingTriggers.explHi} एकीकृत दशा-अवधि संश्लेषण: ${canonicalMarriageTiming.limitationsHi}`,
           pacBasisEn: marDet.timingTriggers.pacEn,
           pacBasisHi: marDet.timingTriggers.pacHi,
-          shastricRef: 'Bhrigu Sutras, Phaladeepika (Ch. 10), D9 Timing',
+          shastricRef: 'Bhrigu Sutras, Phaladeepika (Ch. 10), D9 / UL / DK Canonical Timing',
           vargaRef: 'D1 & D9 Navamsha',
         },
         {
@@ -1608,14 +1610,14 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
 
     // Miscarriage or IVF indication
     const h5Occupants = h5Planets;
-    let conceiveRiskEn = 'Natural conception favored; zero need for adoption; standard dietary Pitta cooling advised in early months';
-    let conceiveRiskHi = 'प्राकृतिक गर्भधारण की पूर्ण संभावना; दत्तक की कोई आवश्यकता नहीं; प्रारंभिक महीनों में सात्विक शीतलता अपेक्षित';
+    let conceiveRiskEn = 'Traditional 5th-house alignment appears supportive; family planning and fertility decisions should always follow qualified medical guidance.';
+    let conceiveRiskHi = 'पारंपरिक पंचम भाव संकेत अनुकूल है; परिवार नियोजन व प्रजनन संबंधी निर्णय सदैव योग्य चिकित्सक के परामर्श से लें।';
     if (h5Occupants.some((p) => p.id === 'Rahu' || p.id === 'Mars')) {
-      conceiveRiskEn = 'High energetic heat / Garbhadhana sensitivity in early trimester; modern medical ultrasound monitoring and cooling remedies strongly advised';
-      conceiveRiskHi = 'प्रारंभिक त्रैमासिक में तेज शारीरिक ताप (Pitta Heat); नियमित चिकित्सकीय जांच व कुलदेवी उपासना से पूर्ण गर्भ सुरक्षा सुनिश्चित';
+      conceiveRiskEn = 'Mars/Rahu in 5th traditionally signals dynamic intensity; follow routine prenatal medical care (astrology is not a medical diagnosis).';
+      conceiveRiskHi = 'पंचम में मंगल/राहु पारंपरिक ऊर्जा संकेत है; नियमित चिकित्सकीय देखभाल का पालन करें (ज्योतिष चिकित्सकीय निदान नहीं है)।';
     } else if (h5Occupants.some((p) => p.id === 'Saturn' || p.id === 'Ketu')) {
-      conceiveRiskEn = 'Delayed conception timing; assisted reproductive techniques (IVF / ART) provide successful smooth outcomes under medical guidance';
-      conceiveRiskHi = 'संतति प्राप्ति में स्वाभाविक विलंब; आधुनिक आईवीएफ (IVF) अथवा चिकित्सकीय तकनीक द्वारा सुनिश्चित व सफल संतान सुख';
+      conceiveRiskEn = 'Saturn/Ketu in 5th traditionally suggests patience around timing; consult qualified medical specialists for any fertility planning.';
+      conceiveRiskHi = 'पंचम में शनि/केतु पारंपरिक रूप से धैर्य का संकेत है; संतान योजना हेतु योग्य चिकित्सक से मार्गदर्शन लें।';
     }
 
     const p5Det = getProgenyPillarDetails(h5Prof, h9Prof, jupiter);
@@ -2020,7 +2022,7 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
     const is6thDiplomatic = !hasEnemiesChallenge && (l6?.placedHouse === 1 || l6?.placedHouse === 5 || l6?.placedHouse === 9 || h6Planets.some((p) => p.id === 'Jupiter' || p.id === 'Venus'));
     const is6thVipareeta = [6, 8, 12].includes(l6?.placedHouse || 0) && !hasEnemiesChallenge;
 
-    let enemiesEn = 'Shatruhanta Yoga active: Competitors and rivals will be neutralized; disputes resolved through diplomacy or favorable settlement';
+    let enemiesEn = 'Supportive 6th-house indicators: balanced diplomacy and steady effort help handle workplace disagreements (no guaranteed legal outcome)';
     let enemiesHi = 'शत्रुहंता योग सक्रिय: विरोधी व प्रतिद्वंद्वी परास्त होंगे; विवादों का शांतिपूर्ण व विवेकपूर्ण समाधान';
     let enemiesExplEn = 'The 6th house is protected by strong planetary influences. Detractors and professional competitors fail to cause lasting damage, and legal conflicts resolve without severe loss.';
     let enemiesExplHi = 'षष्ठ भाव पर शुभ प्रभाव जातक को शत्रुओं पर विजय दिलाता है। कार्यक्षेत्र में विरोधी षड्यंत्र रचने के बावजूद जातक का अहित नहीं कर पाते।';
@@ -2493,7 +2495,7 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
           titleHi: 'पूर्व जन्म की योनि, लोक व निवास क्षेत्र',
           valueEn: `${/krura|ghora|fierce|tamas/i.test(d60LagnaDeity.nature) ? 'Karmic Warrior / Discipline-Forged Lineage' : /rajas|active|mixed/i.test(d60LagnaDeity.nature) ? 'Householder / Enterprise & Craft Lineage' : 'Elevated Sattvic / Scholarly & Seeker Lineage'} governed by ${d60LagnaDeity.nameEn} (${d60LagnaDeity.nature})`,
           valueHi: `${/krura|ghora|fierce|tamas/i.test(d60LagnaDeity.nature) ? 'कर्म-संघर्ष व अनुशासन प्रधान पूर्व संस्कार' : /rajas|active|mixed/i.test(d60LagnaDeity.nature) ? 'गृहस्थ, उद्यम व कला-कौशल प्रधान पूर्व कुल' : 'सात्विक, ज्ञान व साधना प्रधान उच्च पूर्व कुल'} (${d60LagnaDeity.nameHi} - ${d60LagnaDeity.meaningHi})`,
-          explanationEn: `Maharishi Parashara states in BPHS that D60 is supreme for past-life root causes. The soul reincarnated with accumulated sattvic merits to complete executive responsibilities.`,
+          explanationEn: `In classical Jyotish tradition, D60 Shashtiamsha is used for symbolic past-life themes. This is a traditional philosophical interpretation, NOT a verifiable historical fact.`,
           explanationHi: `महर्षि पाराशर अनुसार षष्ट्यंश D60 पूर्व जन्म का सच्चा आईना है। जातक की आत्मा पिछले जन्म के सात्विक पुण्यों को लेकर इस जन्म में श्रेष्ठ कार्यों हेतु अवतरित हुई है।`,
           pacBasisEn: `D60 Shashtiamsa Deity: ${d60LagnaDeity.nameEn} (${d60LagnaDeity.nature}); Ascendant longitude ${birthSummary.lagnaDegStr}.`,
           pacBasisHi: `D60 षष्ट्यंश देवता: ${d60LagnaDeity.nameHi} (${d60LagnaDeity.meaningHi}); लग्न अंश ${birthSummary.lagnaDegStr}।`,
@@ -2895,7 +2897,7 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
           titleHi: 'भाग्यशाली अंक, शुभ वार व अनुकूल समय',
           valueEn: `Dates: ${synergy.numsEn} | Days: ${synergy.daysEn}`,
           valueHi: `तारीखें: ${synergy.numsHi} | शुभ वार: ${synergy.daysHi}`,
-          explanationEn: `Synchronizing major financial acquisitions, contracts, and journeys with these dates and days ensures spontaneous cosmic assistance.`,
+          explanationEn: `Traditional symbolic associations align certain dates and days with the Ascendant lord; effects are not empirically proven.`,
           explanationHi: `इन तारीखों और वारों में शुरू किए गए कार्य बिना किसी विघ्न के शीघ्रता से संपन्न होते हैं और दीर्घकालिक लाभ देते हैं।`,
           pacBasisEn: `Lagna lord planetary hora harmonics; numerological vibrations of ${lagnaLordId}.`,
           pacBasisHi: `लग्नेश ग्रह की होरा एवं अंक ज्योतिषीय सामंजस्य।`,
@@ -3084,7 +3086,7 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
           titleHi: 'वर्गोत्तम बल एवं D9/D10/D60 वर्ग पुष्टि',
           valueEn: `${vargottamaList.length > 0 ? `Vargottama: ${vargottamaList.join(', ')}` : 'No Vargottama anchor (relies on D9/D10 dignity)'} | D9: ${d9LagnaSignName} · D10: ${d10LagnaSign} · D60: ${d60LagnaSign}`,
           valueHi: `${vargottamaList.length > 0 ? `वर्गोत्तम: ${vargottamaList.join(', ')}` : 'नवांश/दशांश बल आधारित'} | D9: ${SIGN_HI[d9?.lagnaSignIndex ?? ascSignIdx]} · D10: ${d10LagnaSign} · D60: ${d60LagnaSign}`,
-          explanationEn: `A planet or Lagna occupying the same sign in D1 and D9 (Vargottama) acts like an unshakable pillar, guaranteeing consistency across life phases.`,
+          explanationEn: `In classical Jyotish, a planet or Lagna occupying the same sign in D1 and D9 (Vargottama) is traditionally regarded as gaining dignity and stability (subject to lordship, combustion, and Dasha activation).`,
           explanationHi: `D1 और D9 दोनों में एक ही राशि में स्थित ग्रह (वर्गोत्तम) जीवन भर स्थिर और प्रामाणिक फल देने की क्षमता रखता है।`,
           pacBasisEn: `D9 Lagna: ${d9LagnaSignName}; D10 Lagna: ${d10LagnaSign}; Vargottama count: ${vargottamaList.length}.`,
           pacBasisHi: `D9 लग्न: ${SIGN_HI[d9?.lagnaSignIndex ?? ascSignIdx]}; D10: ${d10LagnaSign}; वर्गोत्तम संख्या: ${vargottamaList.length}।`,

@@ -584,7 +584,7 @@ export function getEducationSubDetails(
           explHi: `षष्ठ भाव की स्थिति दर्शाती है कि निरंतर अभ्यास या कौशल आधारित चयन से ही सफलता मिलेगी।`,
         }
       : {
-          valEn: `Steady Merit Performance (H6 ${h6.signName}, L6 in H${h6.lordHouse}): Clears entrance tests with structured 6–12 month preparation`,
+          valEn: `Steady Merit Performance (H6 ${h6.signName}, L6 in H${h6.lordHouse}): Consistent preparation and Dasha timing support competitive exams (no fixed duration guaranteed)`,
           valHi: `संतुलित योग्यता प्रदर्शन (षष्ठ ${h6.signName}, षष्ठेश भाव ${h6.lordHouse}): ६–१२ माह की नियोजित तैयारी से संतोषजनक सफलता`,
           explEn: `6th lord in House ${h6.lordHouse} rewards systematic preparation in competitive arenas.`,
           explHi: `षष्ठेश की भाव ${h6.lordHouse} में स्थिति अनुशासित तैयारी से सफलता सुनिश्चित करती है।`,
@@ -2104,7 +2104,7 @@ export function getComprehensiveCareerAndWealthAnalysis(
   if (isHybridPhased) {
     jobVsBizValEn = 'Phased Hybrid Path: Build mastery in Structured Employment / Leadership first, then transition into Consulting or Independent Enterprise';
     jobVsBizValHi = 'चरणबद्ध मिश्रित मार्ग: प्रारंभिक वर्षों में संगठित नौकरी/नेतृत्व में अनुभव, तत्पश्चात स्वतंत्र परामर्श या उद्यम में सफलता';
-    jobVsBizExplEn = `Both service discipline (6th/Saturn score ${jobScore}) and independent enterprise capacity (7th/Mercury/11th score ${bizScore}) are active. Starting in a structured role builds capital, networks, and process mastery before launching a solo venture or equity partnership.`;
+    jobVsBizExplEn = `Both service discipline (6th/Saturn internal indicator ${jobScore}) and independent enterprise cues (7th/Mercury/11th internal indicator ${bizScore}) are present. Starting in a structured role can build capital and experience before exploring independent work.`;
     jobVsBizExplHi = `कुंडली में सेवा-अनुशासन (षष्ठ/शनि बल ${jobScore}) और स्वतंत्र व्यापार क्षमता (सप्तम/बुध बल ${bizScore}) दोनों सक्रिय हैं। पहले नौकरी से अनुभव व पूंजी बनाकर फिर स्वतंत्र कार्य करना सर्वोत्तम रहेगा।`;
   } else if (bizScore > jobScore) {
     jobVsBizValEn = 'Strong Independent Business / Entrepreneurship Orientation: Thrives on autonomy, client ownership & calculated risk';
@@ -2229,8 +2229,16 @@ export function getComprehensiveCareerAndWealthAnalysis(
   }
 
   if (chartYogas) {
+    const normYogaKey = (s: string) => s.toLowerCase().replace(/\byoga\b/g, '').replace(/[^a-z0-9]/g, '');
     for (const cy of chartYogas) {
-      if ((cy.category === 'Raja' || cy.category === 'Dhana') && !detectedYogasEn.some((d) => d.includes(cy.name))) {
+      const cyKey = normYogaKey(cy.name);
+      if (
+        (cy.category === 'Raja' || cy.category === 'Dhana') &&
+        !detectedYogasEn.some((d) => {
+          const dKey = normYogaKey(d);
+          return dKey === cyKey || (cyKey.length >= 6 && dKey.includes(cyKey)) || (dKey.length >= 6 && cyKey.includes(dKey));
+        })
+      ) {
         detectedYogasEn.push(cy.name);
         detectedYogasHi.push(cy.name);
       }
