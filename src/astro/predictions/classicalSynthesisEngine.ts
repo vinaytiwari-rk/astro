@@ -586,15 +586,15 @@ export function evaluateWeightedFatherAxis(
       ? ` Key paternal health/separation sensitivity window around ages ${Math.round(topWindow.ageStart)}–${Math.round(topWindow.ageEnd)} (${topWindow.startYear}–${topWindow.endYear}, ${topWindow.mdLord}–${topWindow.adLord} Dasha)`
       : '';
     const winHi = topWindow
-      ? ` आयु ${Math.round(topWindow.ageStart)}–${Math.round(topWindow.ageEnd)} वर्ष (${topWindow.startYear}–${topWindow.endYear}, ${grahaHi(topWindow.mdLord)}–${grahaHi(topWindow.adLord)} दशा) में पिता के स्वास्थ्य व पितृ-वियोग की गंभीर परीक्षा`
+      ? ` आयु ${Math.round(topWindow.ageStart)}–${Math.round(topWindow.ageEnd)} वर्ष (${topWindow.startYear}–${topWindow.endYear}, ${grahaHi(topWindow.mdLord)}–${grahaHi(topWindow.adLord)} दशा) में पिता के स्वास्थ्य व पारिवारिक संवाद पर अतिरिक्त ध्यान उपयोगी`
       : '';
 
     return {
       riskLevel: 'severe_paternal_vulnerability',
-      valEn: `Tested Paternal Vitality & Mid-Life Separation Vigilance (${reasonsEn.slice(0, 2).join('; ')})${winEn ? ' — Father faced severe health/longevity tests or early separation' : ''}`,
-      valHi: `पितृ स्वास्थ्य व मध्यायु वियोग सतर्कता (${reasonsHi.slice(0, 2).join('; ')}) — पिता के स्वास्थ्य व आयु पक्ष पर विशेष परीक्षण योग`,
-      explEn: `Classical Weighted Synthesis overrides surface 9th strength: ${reasonsEn.join('; ')}.${winEn}. Advises proactive Pitru Tarpan, Sunday Surya Arghya, and attentive medical care for father during active nodal/maraka Dashas.`,
-      explHi: `सूर्य बल, अवस्था, ग्रहण योग व D12 के संयुक्त विश्लेषण से ${reasonsHi.join('; ')}।${winHi}। पिता के स्वास्थ्य की नियमित देखभाल व पितृ-शांति लाभकारी।`,
+      valEn: `Paternal Vitality & Attention Indicators (${reasonsEn.slice(0, 2).join('; ')})${winEn ? ' — traditional caution during Sun/9th-lord Dasha (not a guaranteed separation or medical event)' : ''}`,
+      valHi: `पितृ स्वास्थ्य एवं पारिवारिक ध्यान संकेत (${reasonsHi.slice(0, 2).join('; ')}) — सूर्य/नवमेश दशा में पारंपरिक सावधानी (निश्चित वियोग या रोग गारंटी नहीं)`,
+      explEn: `Classical Weighted Synthesis notes multiple strain indicators: ${reasonsEn.join('; ')}.${winEn}. Encourages regular health care for father and calm family support during active Sun/9th-lord Dashas (not a deterministic prognosis).`,
+      explHi: `सूर्य बल, अवस्था व D12 के संयुक्त विश्लेषण से ${reasonsHi.join('; ')}।${winHi}। पिता के स्वास्थ्य की नियमित देखभाल व पारिवारिक सहयोग लाभकारी (निश्चित घोषणा नहीं)।`,
       pacEn: `Sun Shadbala Rank #${sunShad?.rank ?? '-'}/7, Ratio ${sunShad?.ratio ?? '-'}, Ishta/Kashta ${sunShad?.ishtaPhala ?? '-'}/${sunShad?.kashtaPhala ?? '-'}; H9 SAV ${h9.savBindus}; L9 ${l9Id} in H${l9?.rasiHouseNumber}; D12 Sun H${sunD12?.houseFromVargaLagna ?? '-'}.`,
       pacHi: `सूर्य रैंक #${sunShad?.rank ?? '-'}/7, इष्ट/कष्ट ${sunShad?.ishtaPhala ?? '-'}/${sunShad?.kashtaPhala ?? '-'}; नवम SAV ${h9.savBindus}; D12 सूर्य भाव ${sunD12?.houseFromVargaLagna ?? '-'}।`,
       transitionWindow: topWindow,
@@ -2049,17 +2049,17 @@ export function evaluateWeightedAyusVitality(
   const hasJupShield = Boolean(jupiter && [1, 4, 5, 7, 9, 10].includes(jupiter.rasiHouseNumber ?? 0));
 
   if (reserveIndex >= 76) {
-    tierEn = `Poornayu Constitutional Reserve (Vitality Index ${reserveIndex}/100, D1/D8/D27/D30 Fortified): Strong enduring recovery stamina | ${vigTextEn}`;
-    tierHi = `पूर्णायु सुदृढ़ जीवनी-शक्ति (संवैधानिक बल ${reserveIndex}/100, D1/D8/D27/D30 पुष्ट): दीर्घकालिक रोग-प्रतिरोधक क्षमता | ${vigTextHi}`;
+    tierEn = `Strong Constitutional Reserve (${threePairsVerdict}; internal index ${reserveIndex}/100 — not a lifespan guarantee): Steady vitality sustained by routine lifestyle balance | ${vigTextEn}`;
+    tierHi = `सुदृढ़ जीवनी-शक्ति संकेत (${threePairsVerdict}; आंतरिक बल ${reserveIndex}/100 — निश्चित आयु गारंटी नहीं): नियमित दिनचर्या से उत्तम संतुलन | ${vigTextHi}`;
   } else if (reserveIndex >= 62) {
-    tierEn = `Strong-to-Balanced Reserve (Ayus Index ${reserveIndex}/100, ${threePairsVerdict}): Steady vitality sustained by routine lifestyle balance | ${vigTextEn} | OR / अथवा: Conscious preventive care unlocks resilient longevity`;
-    tierHi = `संतुलित-सबल आयु-कोष (जीवनी बल ${reserveIndex}/100, ${threePairsVerdict}): नियमित दिनचर्या से उत्तम दीर्घ-स्थायित्व | ${vigTextHi} | अथवा: समयबद्ध स्वास्थ्य देखभाल से पूर्ण सुरक्षा`;
+    tierEn = `Balanced Constitutional Reserve (${threePairsVerdict}; internal index ${reserveIndex}/100 — not a lifespan guarantee): Routine lifestyle balance and preventive checkups support steady vitality | ${vigTextEn}`;
+    tierHi = `संतुलित जीवनी-शक्ति संकेत (${threePairsVerdict}; आंतरिक बल ${reserveIndex}/100 — निश्चित आयु गारंटी नहीं): नियमित दिनचर्या व स्वास्थ्य जांच से स्थिरता | ${vigTextHi}`;
   } else if (reserveIndex >= 48) {
-    tierEn = `Madhyayu / Lifestyle-Sensitive Reserve (Ayus Index ${reserveIndex}/100, ${threePairsVerdict}): Vitality responds strongly to sleep, cardiac/metabolic screening & stress hygiene | ${vigTextEn}${hasJupShield ? ' | OR / अथवा: Jupiter Kendra/Trikona shield steadily buffers physical crises' : ''}`;
-    tierHi = `मध्यायु / दिनचर्या-संवेदनशील जीवनी शक्ति (बल ${reserveIndex}/100, ${threePairsVerdict}): पर्याप्त निद्रा, नियमित जांच व तनाव-नियंत्रण आवश्यक | ${vigTextHi}${hasJupShield ? ' | अथवा: केंद्र/त्रिकोणस्थ गुरु संकट से रक्षा करता है' : ''}`;
+    tierEn = `Lifestyle-Sensitive Vitality Reserve (${threePairsVerdict}; internal index ${reserveIndex}/100 — not a lifespan guarantee): Prioritize sleep, routine screening & stress hygiene | ${vigTextEn}${hasJupShield ? ' (Jupiter Kendra/Trikona acts as a traditional balancing factor)' : ''}`;
+    tierHi = `दिनचर्या-संवेदनशील जीवनी-शक्ति संकेत (${threePairsVerdict}; आंतरिक बल ${reserveIndex}/100 — निश्चित आयु गारंटी नहीं): पर्याप्त निद्रा, नियमित जांच व तनाव-नियंत्रण आवश्यक | ${vigTextHi}${hasJupShield ? ' (केंद्र/त्रिकोणस्थ गुरु पारंपरिक संतुलन देता है)' : ''}`;
   } else {
-    tierEn = `Preventive Vitality & Akal-Mrityu Vigilance Care (Ayus Index ${reserveIndex}/100, ${threePairsVerdict}): Prioritize safety, early diagnostics & Maha Mrityunjaya calm | ${vigTextEn} | OR / अथवा: Disciplined medical vigilance transforms vulnerable Dashas into healing pivots`;
-    tierHi = `सजग स्वास्थ्य एवं आयु-रक्षा सतर्कता (बल ${reserveIndex}/100, ${threePairsVerdict}): सुरक्षा, समय पर जांच व महामृत्युंजय साधना अनिवार्य | ${vigTextHi} | अथवा: अनुशासित उपचार से कठिन दशा का सफल शमन`;
+    tierEn = `Preventive Health-Care Indicator (${threePairsVerdict}; internal index ${reserveIndex}/100 — not a lifespan guarantee): Prioritize safety, regular diagnostics & calm habits | ${vigTextEn}`;
+    tierHi = `सजग स्वास्थ्य देखभाल संकेत (${threePairsVerdict}; आंतरिक बल ${reserveIndex}/100 — निश्चित आयु गारंटी नहीं): सुरक्षा, नियमित जांच व शांत दिनचर्या उपयोगी | ${vigTextHi}`;
   }
 
   return {

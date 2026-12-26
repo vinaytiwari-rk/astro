@@ -618,15 +618,15 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
     };
 
     const molePart = kalapurushaBodyPart[ascSignIdx] || kalapurushaBodyPart[0];
-    let moleEn = `Distinctive natural mole or birthmark situated ${molePart.en}`;
-    let moleHi = `विशिष्ट जन्मचिह्न अथवा शुभ तिल ${molePart.hi} स्थित`;
+    let moleEn = `Traditional Kalapurusha body-zone association: ${molePart.en} (symbolic reference, not a guaranteed physical mark)`;
+    let moleHi = `पारंपरिक कालपुरुष शरीर-क्षेत्र संकेत: ${molePart.hi} (प्रतीकात्मक संदर्भ, निश्चित जन्मचिह्न गारंटी नहीं)`;
 
     if (lagnaOccupants.some((p) => p.id === 'Mars' || p.id === 'Ketu')) {
-      moleEn += '; accompanied by a small childhood heat-mark or faint healed scar';
-      moleHi += '; साथ ही बाल्यावस्था की हल्की चोट या शल्यक्रिया का सूक्ष्म निशान';
+      moleEn += '; Mars/Ketu traditionally linked with heat or minor-scar symbolism';
+      moleHi += '; मंगल/केतु पारंपरिक रूप से उष्णता या सूक्ष्म निशान के प्रतीकात्मक कारक हैं';
     } else if (lagnaOccupants.some((p) => p.id === 'Rahu')) {
-      moleEn += '; prominent, dark beauty mole conferring strong magnetic attraction';
-      moleHi += '; गहरा, स्पष्ट तिल जो जातक को विशिष्ट आकर्षण व पहचान देता है';
+      moleEn += '; Rahu traditionally symbolizes prominent physical features';
+      moleHi += '; राहु पारंपरिक रूप से स्पष्ट शारीरिक विशेषता का प्रतीक है';
     }
 
     // Voice
@@ -2928,12 +2928,25 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
     const favorableLords = new Set<string>([l1?.id, l5?.id, l9?.id, l10?.id, l11?.id].filter((x): x is NonNullable<typeof x> => Boolean(x)));
     const trikLords = new Set<string>([l6?.id, l8?.id, l12?.id].filter((x): x is NonNullable<typeof x> => Boolean(x)));
 
-    const goldenMds = mdList.filter((d) => favorableLords.has(String(d.lord)));
+    const shadbalaRows = chart.shadbala || [];
+    const shadbalaById = new Map(shadbalaRows.map((s) => [String(s.planet), s]));
+    const weakestSbPlanet = shadbalaRows.length >= 7
+      ? String([...shadbalaRows].sort((a, b) => a.ratio - b.ratio)[0]?.planet ?? '')
+      : '';
+    const goldenMds = mdList.filter((d) => {
+      const lord = String(d.lord);
+      if (!favorableLords.has(lord)) return false;
+      // Do not blindly call weak / lowest-Shadbala planets "Golden Dashas"
+      const sb = shadbalaById.get(lord);
+      if (sb && sb.ratio < 1.0) return false;
+      if (weakestSbPlanet && lord === weakestSbPlanet) return false;
+      return true;
+    });
     const testingMds = mdList.filter((d) => trikLords.has(String(d.lord)) && !favorableLords.has(String(d.lord)));
     const fmtSpan = (d: { lord: string; startMs: number; endMs: number }) =>
       `${d.lord} (${new Date(d.startMs).getUTCFullYear()}–${new Date(d.endMs).getUTCFullYear()})`;
 
-    const goldenStr = goldenMds.slice(0, 4).map(fmtSpan).join(', ') || 'Yogakaraka / Kendra-Trikona Dashas';
+    const goldenStr = goldenMds.slice(0, 4).map(fmtSpan).join(', ') || 'No strongly dignified Kendra/Trikona MD matched (verify Shadbala & D9)';
     const testingStr = testingMds.slice(0, 3).map(fmtSpan).join(', ') || '6th/8th/12th Lord & Dasha-Chiddra transitions';
 
     const birthYear = Number((chart.input.date || '1990').slice(0, 4)) || 1990;
