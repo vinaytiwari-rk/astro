@@ -2338,15 +2338,15 @@ export function evaluateFullVargaSiblings(
     orderHi = `${countBandHi} | अथवा: चचेरे भाई-बहन या घनिष्ठ मित्र सहोदर भूमिका निभाते हैं`;
   } else if (elderScore - youngerScore >= 0.7) {
     const chainMale1 = [0, 2, 4, 6, 8, 10].includes(ctx.bhavaByHouse.get(11)!.signIndex) || ['Sun', 'Mars', 'Jupiter'].includes(l11Id);
-    orderEn = `Youngest-child signature (${countBandEn}; elder ${chainMale1 ? 'brother' : 'sister'} via 11th→9th→7th) | OR / अथवा: Late-middle birth order if D3 (${SIGNS[d3Lagna?.signIndex ?? ascSignIdx].name}) decanate precedes a younger gap`;
-    orderHi = `सबसे छोटे (कनिष्ठ) सहोदर का प्रमुख संकेत (${countBandHi}; बड़े ${chainMale1 ? 'भाई' : 'बहन'} का योग 11→9→7 से) | अथवा: D3 द्रेष्काण के अनुसार मँझले क्रम का संयोग`;
+    orderEn = `Youngest-child signature (${countBandEn}; elder ${chainMale1 ? 'brother' : 'sister'} indicator via 11th→9th→7th)`;
+    orderHi = `सबसे छोटे (कनिष्ठ) सहोदर का प्रमुख संकेत (${countBandHi}; बड़े ${chainMale1 ? 'भाई' : 'बहन'} का योग 11→9→7 से)`;
   } else if (youngerScore - elderScore >= 0.7 || (decanate === 0 && youngerScore >= 1.5)) {
     const chainMale1 = [0, 2, 4, 6, 8, 10].includes(ctx.bhavaByHouse.get(3)!.signIndex) || ['Sun', 'Mars', 'Jupiter'].includes(l3Id);
-    orderEn = `Eldest-child responsibility (${countBandEn}; younger ${chainMale1 ? 'brother' : 'sister'} via 3rd→5th→7th) | OR / अथवा: Early-middle position if elder sibling distance or early loss applies`;
-    orderHi = `सबसे बड़े (ज्येष्ठ) सहोदर का प्रमुख संकेत (${countBandHi}; छोटे ${chainMale1 ? 'भाई' : 'बहन'} का योग 3→5→7 से) | अथवा: बड़े सहोदर से दूरी होने पर मँझला/वरिष्ठ क्रम`;
+    orderEn = `Eldest-child responsibility (${countBandEn}; younger ${chainMale1 ? 'brother' : 'sister'} indicator via 3rd→5th→7th)`;
+    orderHi = `सबसे बड़े (ज्येष्ठ) सहोदर का प्रमुख संकेत (${countBandHi}; छोटे ${chainMale1 ? 'भाई' : 'बहन'} का योग 3→5→7 से)`;
   } else {
-    orderEn = `Middle / Balanced sibling position (${countBandEn}; elder 11th→9th & younger 3rd→5th active) | OR / अथवा: ${decanate === 0 ? 'Eldest' : decanate === 2 ? 'Youngest' : 'Second-in-order'} expression per D3 Decanate #${decanate + 1}`;
-    orderHi = `मँझले / संतुलित सहोदर क्रम का योग (${countBandHi}; बड़े व छोटे दोनों भाव सक्रिय) | अथवा: D3 द्रेष्काण #${decanate + 1} अनुसार ${decanate === 0 ? 'ज्येष्ठ' : decanate === 2 ? 'कनिष्ठ' : 'द्वितीय'} स्थान`;
+    orderEn = `Middle / balanced sibling position (${countBandEn}; D3 Decanate #${decanate + 1})`;
+    orderHi = `मँझले / संतुलित सहोदर क्रम का योग (${countBandHi}; D3 द्रेष्काण #${decanate + 1})`;
   }
 
   const jupNote = jupiter && [3, 11].includes(jupiter.rasiHouseNumber ?? 0) ? 'Jupiter supports surviving harmony' : '';
@@ -2383,9 +2383,8 @@ export function evaluateFullVargaProgeny(
   const jupiter = ctx.planetsById.get('Jupiter');
   const d7LagnaIdx = ctx.getVargaPlacement('D7', 'Asc')?.signIndex ?? ascSignIdx;
 
-  const jupBav5 = jupiter
-    ? ctx.getBavBindus('Jupiter', ((jupiter.signIndex + 4 - ascSignIdx + 12) % 12) + 1)
-    : 4;
+  // Check Jupiter's actual Bhinnashtakavarga (BAV) bindus in the 5th house (Putrabhava)
+  const jupBav5 = ctx.getBavBindus('Jupiter', 5);
   const fertScore =
     (h5.savBindus >= 31 ? 2 : h5.savBindus >= 26 ? 1 : 0) +
     (jupBav5 >= 5 ? 1.5 : jupBav5 >= 4 ? 1 : 0) +
