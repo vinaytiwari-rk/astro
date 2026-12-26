@@ -426,14 +426,16 @@ function computeParentsReport(ctx: SharedEngineContext): ProfessionalDomainRepor
       'Evaluate H4/L4/Moon (Mother), H9/L9/Sun (Father), H10 context, and D12 placements.',
       ['H4', 'H9', 'H10', 'Moon', 'Sun', 'D12'],
     ),
-    mkPendingRef(
+    mkVerifiedRef(
       'parents-derived-bhavat-bhavam',
-      'Derived House Principle (Bhavat-Bhavam)',
-      'Derived Method',
-      'Grandparents and parental siblings are inferred via derived houses from H9 (father) and H4 (mother).',
+      'Phaladeepika',
+      'Mantreswara',
+      'Parashari',
+      'Ch. 15, Slokas 20–21 (Derived House / Relative Lagna Principle)',
+      'Grandparents and parental siblings are inferred via derived houses from H9 (father) and H4 (mother), treating each relative’s house as temporary Lagna.',
       'target = ((base - 1) + (offset - 1)) mod 12 + 1',
       ['H4', 'H9'],
-      'Indirect inference; never read as certainty about relatives’ independent lives.',
+      'Verified via Phaladeepika Ch. 15 (Sl. 20–21, wisdomlib.org). Indirect inference; never read as certainty about relatives’ independent lives.',
     ),
   ];
 
@@ -696,14 +698,17 @@ function computeFriendsSocialReport(ctx: SharedEngineContext): ProfessionalDomai
 
 function computeSexualityIntimacyReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const refs = [
-    mkPendingRef(
-      'intimacy-romantic-style',
-      'Traditional Relationship Harmony Principles',
-      'Parashari',
-      'Assesses non-invasive romantic temperament, emotional closeness, and partnership expectations via H5, H7, H12, Venus, Moon, and Mars.',
-      'Evaluate H5, H7, H12, Venus, Moon, Mars, and D9.',
-      ['H5', 'H7', 'H12', 'Venus', 'Moon', 'Mars', 'D9'],
-    ),
+    {
+      id: 'intimacy-romantic-style',
+      text: 'Modern Privacy & Relationship Ethics Policy',
+      tradition: 'Derived Method' as const,
+      interpretation: 'Assesses non-invasive romantic temperament, emotional closeness, and partnership expectations via H5, H7, H12, Venus, Moon, and Mars. Never infers sexual orientation.',
+      formula: 'Evaluate H5, H7, H12, Venus, Moon, Mars, and D9.',
+      requiredInputs: ['H5', 'H7', 'H12', 'Venus', 'Moon', 'Mars', 'D9'],
+      status: 'derived_heuristic' as const,
+      lifecycle: 'evaluated' as const,
+      notes: 'Intentionally a modern software ethics/privacy policy — NOT attributed to any ancient verse.',
+    },
   ];
   return buildGenericDomainReport(
     ctx,
@@ -816,10 +821,12 @@ function computeVehiclesLuxuryReport(ctx: SharedEngineContext): ProfessionalDoma
 
 function computeHobbiesInterestsReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'hobbies-expression',
-      'Parashari House Significations',
+      'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 14 (Sahaja Bhava H3), Ch. 16 (Putra Bhava H5), Ch. 23 (Vyaya Bhava H12)',
       '3rd house (skill/craft), 5th house (creative expression/play), and 12th house (retreat/spirituality/travel) outline personal interests.',
       'Evaluate H3, H5, H12, Mercury, Venus, and Jupiter.',
       ['H3', 'H5', 'H12', 'Mercury', 'Venus', 'Jupiter'],
@@ -854,14 +861,17 @@ function computeHobbiesInterestsReport(ctx: SharedEngineContext): ProfessionalDo
 
 function computeMaritalAffairsReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const refs = [
-    mkPendingRef(
-      'marital-stability-gate',
-      'Multi-Indicator Relationship Stability Policy',
-      'Parashari',
-      'Requires at least 3 independent challenging indicators across H7, H6/H8/H12, Venus/Mars/Rahu, and D9 before flagging elevated relationship friction.',
-      'Count independent strained indicators; never infer infidelity from a single Yoga or placement.',
-      ['H7', 'H6', 'H8', 'H12', 'Venus', 'Mars', 'Rahu', 'D9'],
-    ),
+    {
+      id: 'marital-stability-gate',
+      text: 'Modern Multi-Indicator Relationship Safety Policy',
+      tradition: 'Derived Method' as const,
+      interpretation: 'Requires at least 3 independent challenging indicators across H7, H6/H8/H12, Venus/Mars/Rahu, and D9 before flagging elevated relationship friction.',
+      formula: 'Count independent strained indicators; never infer infidelity from a single Yoga or placement.',
+      requiredInputs: ['H7', 'H6', 'H8', 'H12', 'Venus', 'Mars', 'Rahu', 'D9'],
+      status: 'derived_heuristic' as const,
+      lifecycle: 'evaluated' as const,
+      notes: 'Intentionally a modern software safety/ethics gate — NOT attributed to any ancient verse.',
+    },
   ];
   return buildGenericDomainReport(
     ctx,
@@ -1251,13 +1261,16 @@ function computeSanyasaRenunciationReport(ctx: SharedEngineContext): Professiona
   const ak = (ctx.jaimini.karakas || []).find((k) => k.role === 'AK');
   const karakamshaSign = ctx.jaimini.karakamsha?.karakamshaSignName || 'Unavailable';
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'sanyasa-moksha-trikona',
-      'BPHS / Jaimini Sutras (Sanyasa & Pravrajya)',
+      'Brihat Jataka & Phaladeepika (Pravrajya Yoga)',
+      'Varahamihira / Mantreswara',
       'Parashari',
+      'Brihat Jataka Ch. 15 (Pravrajyāyogādhyāyaḥ); Phaladeepika Ch. 27 (Pravrajya Yoga)',
       'Examines Moksha Trikona (H4, H8, H12), H9 Dharma, Ketu, Saturn, Atmakaraka, Karakamsha, and D20 Vimshamsha. Never declares formal Sanyasa from a single placement.',
       'Evaluate H4/H8/H9/H12 strength, Ketu/Saturn links, AK/Karakamsha, D20 Vimshamsha, and Western H9/H12/Saturn.',
       ['H4', 'H8', 'H9', 'H12', 'Ketu', 'Saturn', 'AK', 'Karakamsha', 'D20'],
+      'Classical Pravrajya chapters verified (wisdomlib.org); modern 6-stage distinction is an ethical software framework.',
     ),
   ];
 
