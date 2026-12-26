@@ -2383,44 +2383,6 @@ export function evaluateFullVargaProgeny(
   const jupiter = ctx.planetsById.get('Jupiter');
   const d7LagnaIdx = ctx.getVargaPlacement('D7', 'Asc')?.signIndex ?? ascSignIdx;
 
-  // BPHS D7 Savya (Odd D1 Lagna = forward) / Apasavya (Even D1 Lagna = backward)
-  const isOddD1Lagna = ascSignIdx % 2 === 0; // Aries=0 (odd 1st sign)
-  const d7ChildHouse = (slotOffset: number) => {
-    const raw = isOddD1Lagna ? (5 + slotOffset) : (9 - slotOffset);
-    return ((raw - 1 + 12) % 12) + 1;
-  };
-
-  const maleGrahas = new Set(['Sun', 'Mars', 'Jupiter']);
-  const femaleGrahas = new Set(['Moon', 'Venus', 'Rahu']);
-  const slotPolarity = (d1BhavaIdx: number, d7HouseNum: number): { labelEn: string; labelHi: string } => {
-    const d1Sign = ctx.bhavaByHouse.get(d1BhavaIdx)!.signIndex;
-    const d7Sign = (d7LagnaIdx + d7HouseNum - 1) % 12;
-    const d7LordId = SIGNS[d7Sign].lord;
-    const d7Occ = ctx.getVargaOccupants('D7', d7HouseNum);
-    const d1Odd = d1Sign % 2 === 0;
-    const d7Odd = d7Sign % 2 === 0;
-
-    let maleScore = (d1Odd ? 1.2 : 0) + (d7Odd ? 1.5 : 0);
-    let femScore = (!d1Odd ? 1.2 : 0) + (!d7Odd ? 1.5 : 0);
-
-    if (maleGrahas.has(d7LordId)) maleScore += 1.2;
-    else if (femaleGrahas.has(d7LordId)) femScore += 1.2;
-    for (const p of d7Occ) {
-      if (maleGrahas.has(p.id)) maleScore += 1.1;
-      else if (femaleGrahas.has(p.id)) femScore += 1.1;
-    }
-
-    // Ethical & scientific safeguard: child gender is NOT predicted or assigned percentages
-    return {
-      labelEn: 'Not predicted (child gender cannot be determined reliably or ethically from a birth chart)',
-      labelHi: 'अनिर्धारित (जन्मकुंडली से संतान का लिंग न तो वैज्ञानिक रूप से बताया जा सकता है और न ही नैतिक/कानूनी दृष्टि से उचित है)',
-    };
-  };
-
-  const c1 = slotPolarity(5, d7ChildHouse(0));
-  const c2 = slotPolarity(7, d7ChildHouse(2));
-  const c3 = slotPolarity(9, d7ChildHouse(4));
-
   const jupBav5 = jupiter
     ? ctx.getBavBindus('Jupiter', ((jupiter.signIndex + 4 - ascSignIdx + 12) % 12) + 1)
     : 4;
@@ -2433,21 +2395,21 @@ export function evaluateFullVargaProgeny(
   let countEn = '';
   let countHi = '';
   if (obstructionScore >= 5 || fertScore < 0.2) {
-    countEn = `Tested / Delayed Progeny — delayed timing (0–1 child naturally OR / अथवा 1–2 children via Medical/ART: ${timingStrEn})`;
-    countHi = `परीक्षापूर्ण / संतान विलंब योग (०–१ प्राकृतिक अथवा चिकित्सकीय/उचित समय पर १–२ संतान: ${timingStrHi})`;
+    countEn = `Tested progeny with delayed timing — pacing indicators suggest patience (${timingStrEn}).`;
+    countHi = `परीक्षापूर्ण / संतान विलंब योग — धैर्य और अनुकूल समय का संकेत (${timingStrHi})।`;
   } else if (obstructionScore >= 3 || fertScore < 1.4) {
-    countEn = `1 child with delayed timing OR / अथवा 2 children with conscious spacing (${timingStrEn})`;
-    countHi = `१ संतान — संतान विलंब योग अथवा उचित अंतराल से २ संतान (${timingStrHi})`;
+    countEn = `Smaller-family indicator with delayed timing (${timingStrEn}); family size depends on personal choice.`;
+    countHi = `संतुलित छोटा परिवार व संतान विलंब योग (${timingStrHi}); परिवार का आकार व्यक्तिगत निर्णय पर निर्भर है।`;
   } else if (fertScore >= 3.2 && h7.savBindus >= 27) {
-    countEn = `Traditional multi-child indicator (D7 & Guru-BAV alignment; family size depends on personal choice)`;
-    countHi = `२ से ३ संतानों का उर्वर योग (प्रबल D7 व गुरु BAV) अथवा आधुनिक परिवार रूप में २ संतान`;
+    countEn = `Supportive multi-child traditional indicator (D7 & Guru-BAV alignment); family size depends on personal choice.`;
+    countHi = `समर्थक संतान योग (प्रबल D7 व गुरु BAV); परिवार का आकार व्यक्तिगत निर्णय पर निर्भर है।`;
   } else {
-    countEn = `1–2 children (Healthy natural Putrabhava, H5 SAV ${h5.savBindus}, Guru BAV ${jupBav5})`;
-    countHi = `१ से २ संतानों का शुभ योग (पंचम SAV ${h5.savBindus}, गुरु BAV ${jupBav5})`;
+    countEn = `1–2 children traditional indicator (Healthy Putrabhava, H5 SAV ${h5.savBindus}, Guru BAV ${jupBav5}).`;
+    countHi = `१ से २ संतानों का पारंपरिक शुभ योग (पंचम SAV ${h5.savBindus}, गुरु BAV ${jupBav5})।`;
   }
 
   return {
-    countAndGenderEn: `${countEn} — 1st: ${c1.labelEn}; 2nd: ${c2.labelEn}; 3rd (if applicable): ${c3.labelEn}`,
-    countAndGenderHi: `${countHi} — प्रथम: ${c1.labelHi}; द्वितीय: ${c2.labelHi}; तृतीय (योग होने पर): ${c3.labelHi}`,
+    countAndGenderEn: countEn,
+    countAndGenderHi: countHi,
   };
 }
