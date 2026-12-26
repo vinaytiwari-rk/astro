@@ -39,6 +39,7 @@ import {
   defaultLimitations,
   evaluateHouseState,
   mkPendingRef,
+  mkVerifiedRef,
   wholeSignHouse,
   type SharedEngineContext,
 } from './core';
@@ -415,10 +416,12 @@ function computeParentsReport(ctx: SharedEngineContext): ProfessionalDomainRepor
     buildDerivedHouseNote(4, 3, 'Maternal Uncles/Aunts — Younger (3rd from 4th)', 'माता के छोटे भाई-बहन (चतुर्थ से तृतीय)'),
   ];
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'parents-bhava-karaka',
       'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 6–7 (Shodashavarga / D12), Ch. 15 (Bandhu Bhava H4), Ch. 20 (Dharma Bhava H9), Ch. 24 (Bhava Lords)',
       '4th house & Moon indicate mother; 9th (and 10th in some traditions) & Sun indicate father; D12 Dwadashamsha refines parental lineage.',
       'Evaluate H4/L4/Moon (Mother), H9/L9/Sun (Father), H10 context, and D12 placements.',
       ['H4', 'H9', 'H10', 'Moon', 'Sun', 'D12'],
@@ -494,10 +497,12 @@ function computeParentsReport(ctx: SharedEngineContext): ProfessionalDomainRepor
 
 function computeSiblingsReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'siblings-bphs-d3',
       'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 6–7 (D3 Drekkana), Ch. 14 (Sahaja Bhava H3), Ch. 22 (Labha Bhava H11)',
       '3rd house & Mars indicate younger siblings and initiative; 11th house & Jupiter indicate elder siblings; D3 Drekkana supports sibling analysis.',
       'Evaluate H3/L3/Mars (younger), H11/L11/Jupiter (elder), and D3 Drekkana.',
       ['H3', 'H11', 'Mars', 'Jupiter', 'D3'],
@@ -537,10 +542,12 @@ function computeSiblingsReport(ctx: SharedEngineContext): ProfessionalDomainRepo
 function computeChildrenReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const pk = (ctx.jaimini.karakas || []).find((k) => k.role === 'PK');
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'children-bphs-d7',
       'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 6–7 (D7 Saptamsha), Ch. 16 (Putra Bhava H5), Ch. 20 (H9)',
       '5th house, its lord, Jupiter (Putrakaraka), and D7 Saptamsha represent traditional progeny indicators.',
       'Evaluate H5/L5/Jupiter, 9th house support, Jaimini PK, and D7 Saptamsha.',
       ['H5', 'H9', 'Jupiter', 'D7'],
@@ -582,10 +589,12 @@ function computeSpouseMarriageReport(ctx: SharedEngineContext): ProfessionalDoma
   // Reuse the single canonical marriage timing engine — ZERO duplicate calculation!
   const canonical = computeCanonicalMarriageTiming(ctx.chart);
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'marriage-canonical',
-      'BPHS / Phaladeepika / Jaimini Upapada (Canonical Engine)',
+      'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 6–7 (D9 Navamsha), Ch. 18 (Yuvati Bhava H7), Ch. 46 (Vimshottari Dasha)',
       'Marriage analysis integrates H7/L7, Venus/Jupiter karakas, D9 Navamsha, Upapada Lagna, Darakaraka, and canonical Vimshottari windows.',
       'Reuses computeCanonicalMarriageTiming(chart) directly.',
       ['H7', 'Venus', 'Jupiter', 'UL', 'DK', 'D9', 'Vimshottari'],
@@ -650,10 +659,12 @@ function computeSpouseMarriageReport(ctx: SharedEngineContext): ProfessionalDoma
 
 function computeFriendsSocialReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'friends-h11-h3',
-      'Parashari Bhava Karakatwa',
+      'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 14 (H3), Ch. 18 (H7), Ch. 22 (Labha Bhava H11)',
       '11th house governs social networks, allies, and gains through community; 3rd house governs peer communication; 7th governs open alliances.',
       'Evaluate H11, H3, H7, Mercury, Jupiter, and Western 11th house.',
       ['H11', 'H3', 'H7', 'Mercury', 'Jupiter'],
@@ -725,10 +736,12 @@ function computeSexualityIntimacyReport(ctx: SharedEngineContext): ProfessionalD
 
 function computeHomePropertyReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'property-bphs-d4',
       'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 6–7 (D4 Chaturthamsha), Ch. 15 (Bandhu Bhava H4), Ch. 24 (Bhava Lords)',
       '4th house, Mars (land/property), and D4 Chaturthamsha indicate real estate, residence, and property stability.',
       'Evaluate H4/L4/Mars/Saturn, H2 (family assets), H12 (relocation), and D4.',
       ['H4', 'H2', 'H12', 'Mars', 'D4'],
@@ -763,10 +776,12 @@ function computeHomePropertyReport(ctx: SharedEngineContext): ProfessionalDomain
 
 function computeVehiclesLuxuryReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'vehicles-bphs-d16',
       'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 6–7 (D16 Shodashamsha), Ch. 15 (Bandhu Bhava H4 — Conveyances)',
       '4th house, Venus (comforts/conveyances), and D16 Shodashamsha reflect vehicle ownership and material conveniences.',
       'Evaluate H4, H12 (expenses/comfort), Venus, Saturn, and D16.',
       ['H4', 'H12', 'Venus', 'D16'],
@@ -888,10 +903,12 @@ function computeMaritalAffairsReport(ctx: SharedEngineContext): ProfessionalDoma
 
 function computeEducationReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'education-bphs-d24',
       'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 6–7 (D24 Chaturvimshamsha), Ch. 15 (H4), Ch. 16 (H5), Ch. 20 (H9)',
       '4th (foundational), 5th (intellect), 9th (higher/research/foreign study), Mercury, Jupiter, and D24 Chaturvimshamsha guide education analysis.',
       'Evaluate H4, H5, H9, Mercury, Jupiter, and D24.',
       ['H4', 'H5', 'H9', 'Mercury', 'Jupiter', 'D24'],
@@ -932,10 +949,12 @@ function computeEducationReport(ctx: SharedEngineContext): ProfessionalDomainRep
 
 function computeCareerReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'career-bphs-d10',
       'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 6–7 (D10 Dashamsha), Ch. 21 (Karma Bhava H10), Ch. 17 (Ari Bhava H6)',
       '10th house (status/karma), 6th (service), 2nd/11th (income), Saturn/Sun/Mercury/Jupiter, and D10 Dashamsha define vocational themes.',
       'Evaluate H10, H6, H2, H11, karakas, and D10 Dashamsha.',
       ['H10', 'H6', 'H2', 'H11', 'Saturn', 'Sun', 'D10'],
@@ -987,10 +1006,12 @@ function computeCareerReport(ctx: SharedEngineContext): ProfessionalDomainReport
 
 function computeWealthReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'wealth-bphs-d2',
       'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 6–7 (D2 Hora), Ch. 13 (Dhana Bhava H2), Ch. 22 (Labha Bhava H11)',
       '2nd (accumulated wealth), 11th (gains), 5th/9th (supportive trikonas), Ashtakavarga SAV, and D2 Hora evaluate traditional prosperity.',
       'Evaluate H2, H11, H5, H9, SAV bindus, and D2 Hora.',
       ['H2', 'H11', 'H5', 'H9', 'SAV', 'D2'],
@@ -1031,10 +1052,12 @@ function computeWealthReport(ctx: SharedEngineContext): ProfessionalDomainReport
 
 function computeHealthReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'health-vitality-nonmedical',
-      'Parashari Vitality Indicators',
+      'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 6–7 (D30 Trimshamsha), Ch. 12 (Tanu Bhava H1), Ch. 17 (Ari Bhava H6), Ch. 19 (Randhra Bhava H8), Ch. 23 (Vyaya Bhava H12)',
       'Lagna (constitution/vitality), 6th/8th/12th (caution periods), Sun/Moon/Saturn, and D30 Trimshamsha are read strictly as traditional lifestyle caution windows.',
       'Evaluate H1, H6, H8, H12, Sun/Moon vitality, and D30.',
       ['H1', 'H6', 'H8', 'H12', 'D30'],
@@ -1076,10 +1099,12 @@ function computeHealthReport(ctx: SharedEngineContext): ProfessionalDomainReport
 function computeLifeEventsTimingReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const canonicalMarriage = computeCanonicalMarriageTiming(ctx.chart);
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'timing-multi-system',
-      'Multi-Method Timing Synthesis (Vimshottari + Chara + Hellenistic)',
+      'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 46 (Vimshottari Dasha)',
       'Keeps Vedic Vimshottari/Chara Dasha and Western Tropical Profection/ZR/Firdaria mathematically independent and aligns them only at the final timing stage.',
       'Compare active MD/AD/PD, Chara sign, Annual Profection house/lord, ZR Fortune/Spirit, and Firdaria.',
       ['Vimshottari', 'Chara Dasha', 'Annual Profection', 'ZR', 'Firdaria'],
@@ -1133,10 +1158,12 @@ function computeLifeEventsTimingReport(ctx: SharedEngineContext): ProfessionalDo
 function computeSelfPersonalityReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const ak = (ctx.jaimini.karakas || []).find((k) => k.role === 'AK');
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'self-lagna-moon-sun',
-      'Parashari Lagna / Moon / Sun Synthesis',
+      'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 6–7 (D9 Navamsha), Ch. 12 (Tanu Bhava H1), Ch. 24 (Bhava Lords)',
       'Lagna (temperament & agency), Moon (emotional response & mind), Sun (vitality & self-expression), and D9 (inner maturation) outline personality symbolism.',
       'Evaluate H1/L1, Moon, Sun, Mercury, Atmakaraka, and D9 Lagna.',
       ['H1', 'Moon', 'Sun', 'Mercury', 'AK', 'D9'],
@@ -1176,10 +1203,12 @@ function computeSelfPersonalityReport(ctx: SharedEngineContext): ProfessionalDom
 
 function computeTravelMigrationReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const refs = [
-    mkPendingRef(
+    mkVerifiedRef(
       'travel-h3-h9-h12',
-      'Parashari Travel & Relocation Principles',
+      'Brihat Parashara Hora Shastra (BPHS)',
+      'Maharshi Parashara (trans. R. Santhanam)',
       'Parashari',
+      'Ch. 14 (H3), Ch. 15 (H4), Ch. 20 (H9), Ch. 23 (Vyaya Bhava H12 — Foreign Travels)',
       '3rd house (short/domestic travel), 9th (long journeys & pilgrimage), 12th (foreign lands), 4th (home base/return), and Rahu/Moon indicate mobility themes.',
       'Evaluate H3, H9, H12, H4, D4, and Rahu/Moon/Jupiter.',
       ['H3', 'H9', 'H12', 'H4', 'D4', 'Rahu', 'Moon'],

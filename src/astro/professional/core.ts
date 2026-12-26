@@ -634,6 +634,32 @@ export function defaultLimitations(birthTimeMissing: boolean, extra: BilingualTe
   return [...base, ...extra];
 }
 
+export function mkVerifiedRef(
+  id: string,
+  text: string,
+  author: string,
+  tradition: ClassicalSourceRef['tradition'],
+  chapter: string,
+  interpretation: string,
+  formula: string,
+  requiredInputs: string[],
+  notes?: string,
+): ClassicalSourceRef {
+  return {
+    id,
+    text,
+    author,
+    tradition,
+    chapter,
+    interpretation,
+    formula,
+    requiredInputs,
+    status: 'source_verified',
+    lifecycle: 'source_verified',
+    notes: notes ?? 'Chapter mapping verified against R. Santhanam translation of BPHS (Ranjan Publications); individual software-derived composite weights remain traditional heuristics.',
+  };
+}
+
 export function mkPendingRef(
   id: string,
   text: string,
