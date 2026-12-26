@@ -1,6 +1,6 @@
 import { NAKSHATRAS, SEVEN_PLANETS, SIGNS } from '../constants';
 import type { ChartData, NineGrahaId, SevenPlanetId } from '../types';
-import { computeCharaKarakas } from '../jaimini';
+import { computeCanonicalMarriageTiming } from './canonicalMarriageTiming';
 import { buildClassicalSynthesisContext, evaluateWeightedMarriageAxis } from './classicalSynthesisEngine';
 
 export type MarriageNature =
@@ -425,32 +425,16 @@ export function computeComprehensiveMarriageReport(chart: ChartData): Comprehens
     upapadaSustenanceHi = 'उपपद लग्न से द्वितीय भाव में क्रूर प्रभाव दांपत्य शांति हेतु उपपद स्वामी के वार को उपवास रखने का शास्त्रीय निर्देश देता है।';
   }
 
-  // Jaimini Dara Karaka (DK)
-  const charaKarakas = computeCharaKarakas(chart);
-  const dkRow = charaKarakas.find((k) => k.role === 'DK');
-  const daraKarakaPlanet: NineGrahaId = (dkRow?.planet as NineGrahaId) || 'Venus';
+  // Delegate marriage timing strictly to the Canonical Marriage Timing Engine
+  // (No hardcoded 22–26, 24–28, 26–30, or 28–34 fallback age windows!)
+  const canonicalTiming = computeCanonicalMarriageTiming(chart);
+  const daraKarakaPlanet: NineGrahaId = canonicalTiming.daraKaraka;
 
-  // Prime Marriage Age Window (Synced with Weighted Shadbala/D9/SAV Synthesis)
-  const birthYear = Number((chart.input.date || '2000-01-01').split('-')[0]) || 2000;
-  let primeStart = 24;
-  let primeEnd = 28;
-
-  if (marriageWeighted.delayScore >= 4.5 || marriageNature === 'Delayed / Obstacle-Prone') {
-    primeStart = 28;
-    primeEnd = 34;
-  } else if (marriageWeighted.delayScore >= 3) {
-    primeStart = 26;
-    primeEnd = 30;
-  } else if (h7Lord && ['Exalted', 'Own Sign'].includes(h7Lord.dignity) && (venus?.dignity === 'Exalted' || jupiter?.dignity === 'Exalted')) {
-    primeStart = 22;
-    primeEnd = 26;
-  }
-
-  const primeMarriageAgeWindowEn = `Age ${primeStart} to ${primeEnd} Years (A.D. ${birthYear + primeStart}–${birthYear + primeEnd}) | ${marriageWeighted.timingWindowEn}`;
-  const primeMarriageAgeWindowHi = `आयु ${primeStart} से ${primeEnd} वर्ष (ई. सन् ${birthYear + primeStart}–${birthYear + primeEnd}) | ${marriageWeighted.timingWindowHi}`;
+  const primeMarriageAgeWindowEn = canonicalTiming.displayWindowEn;
+  const primeMarriageAgeWindowHi = canonicalTiming.displayWindowHi;
 
   const timingAndDoubleTransit: DoubleTransitAndTimingWindow = {
-    isDoubleTransitFavorable: true,
+    isDoubleTransitFavorable: canonicalTiming.timingStatus === 'calculated_window',
     upapadaLagnaSign: SIGNS[ulSign].name,
     upapadaLord: ulLordId,
     upapadaLordDignity: ulLordDignity,
@@ -459,9 +443,9 @@ export function computeComprehensiveMarriageReport(chart: ChartData): Comprehens
     daraKarakaPlanet,
     primeMarriageAgeWindowEn,
     primeMarriageAgeWindowHi,
-    currentTimingVerdictEn: `Marriage solemnization is strongly favored when Jupiter transits trines (1, 5, 9) or 7th from natal 7th lord or Upapada Lagna (${SIGNS[ulSign].name}), simultaneously activated by Saturn's qualifying aspect.`,
-    currentTimingVerdictHi: `विवाह का स्वर्णिम समय तब उद्घाटित होता है जब देवगुरु बृहस्पति का गोचर जन्म सप्तमेश अथवा उपपद लग्न (${SIGNS[ulSign].name}) से १, ५, ९ या ७वें भाव में हो तथा शनि देव का शुभ प्रभाव इस अक्ष को परिपक्व करे।`,
-    classicalSource: 'Brihat Parashara Hora Shastra (Upapada Adhyaya) · Jaimini Upadesha Sutras · Dwi-Gochar Rules',
+    currentTimingVerdictEn: canonicalTiming.limitationsEn,
+    currentTimingVerdictHi: canonicalTiming.limitationsHi,
+    classicalSource: 'Brihat Parashara Hora Shastra (Upapada Adhyaya) · Jaimini Upadesha Sutras · Canonical Vimshottari Timing (Grade C synthesis)',
   };
 
   // 4. Koota Longevity & Rajju / Vedha Alert

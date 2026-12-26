@@ -174,22 +174,23 @@ export function computeWesternHellenisticPro(
     }),
   ];
 
-  // Hellenistic Annual Profection
+  // Hellenistic Annual Profection (using tropical Ascendant sign)
+  const tropicalAscSignIdx = Math.floor(natalAscTrop / 30) % 12;
   const profectedHouse = (ageFloor % 12) + 1;
-  const profSignIdx = (chart.ascendant.signIndex + profectedHouse - 1) % 12;
+  const profSignIdx = (tropicalAscSignIdx + profectedHouse - 1) % 12;
   const profSign = SIGNS[profSignIdx];
   const natalPlanetsInHouse = chart.planets.filter((p) => p.houseNumber === profectedHouse).map((p) => p.id);
 
-  // Lots of Fortune & Spirit
-  const moonLon = chart.planets.find((p) => p.id === 'Moon')!.longitude;
+  // Lots of Fortune & Spirit (strictly tropical longitudes for ayanamsa independence)
+  const moonLonTrop = toTropical(chart.planets.find((p) => p.id === 'Moon')!.longitude);
   const sunHouse = chart.planets.find((p) => p.id === 'Sun')!.houseNumber;
   const isDayBirth = sunHouse >= 7 && sunHouse <= 12;
   const fortuneLon = isDayBirth
-    ? normalizeDeg(chart.ascendant.longitude + moonLon - natalSun.longitude)
-    : normalizeDeg(chart.ascendant.longitude + natalSun.longitude - moonLon);
+    ? normalizeDeg(natalAscTrop + moonLonTrop - natalSunTrop)
+    : normalizeDeg(natalAscTrop + natalSunTrop - moonLonTrop);
   const spiritLon = isDayBirth
-    ? normalizeDeg(chart.ascendant.longitude + natalSun.longitude - moonLon)
-    : normalizeDeg(chart.ascendant.longitude + moonLon - natalSun.longitude);
+    ? normalizeDeg(natalAscTrop + natalSunTrop - moonLonTrop)
+    : normalizeDeg(natalAscTrop + moonLonTrop - natalSunTrop);
 
   const fortuneSignIdx = Math.floor(fortuneLon / 30) % 12;
   const spiritSignIdx = Math.floor(spiritLon / 30) % 12;

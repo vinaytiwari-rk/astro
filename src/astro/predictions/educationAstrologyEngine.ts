@@ -454,7 +454,7 @@ export function computeEducationAstrologyEngine(chart: ChartData): EducationAstr
       ? `Lord(s) hemmed: ${kartariLords.join('; ')}. Personal motivation and exam execution face internal bottlenecks.`
       : 'Key education lords are free from planetary hemming. Clarity of purpose is intact.',
     manifestationHi: kartariLords.length
-      ? `पीड़ित भावेश: ${kartariLords.join('; ')}। परीक्षा के समय घबराहट या स्मृति भ्रम की आशंका।`
+      ? `पीड़ित भावेश: ${kartariLords.join('; ')}। पारंपरिक मत से अध्ययन में अधिक एकाग्रता व नियमित अभ्यास उपयोगी रहेगा (यह अकेले किसी परीक्षा असफलता या स्मृति समस्या का प्रमाण नहीं है)।`
       : 'भावेशों पर कोई पापकर्तरी प्रभाव नहीं है; अध्ययन में मनोबल सुदृढ़ रहेगा।',
     remedyEn: 'Perform Pranayama and meditation before dawn; light a ghee lamp facing East during revision hours.',
     remedyHi: 'प्रातःकाल प्राणायाम करें तथा अध्ययन कक्ष में पूर्व दिशा में घी का दीपक जलाकर अभ्यास करें।',

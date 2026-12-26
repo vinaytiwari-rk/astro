@@ -55,8 +55,9 @@ describe('Classical Marriage, Stree Jataka & Double Transit Engine', () => {
     expect(timing.upapadaLagnaSign.length).toBeGreaterThan(2);
     expect(timing.upapadaLord).toBeDefined();
     expect(timing.daraKarakaPlanet).toBeDefined();
-    expect(timing.primeMarriageAgeWindowEn).toMatch(/Age \d+ to \d+ Years/);
-    expect(timing.primeMarriageAgeWindowHi).toMatch(/आयु \d+ से \d+ वर्ष/);
+    // Canonical Marriage Timing Engine returns Vimshottari MD/AD windows (or explicit Timing Unavailable), never hardcoded fixed ages
+    expect(timing.primeMarriageAgeWindowEn).toMatch(/MD\/AD|Timing Unavailable/);
+    expect(timing.primeMarriageAgeWindowHi).toMatch(/दशा|समय उपलब्ध नहीं/);
     expect(timing.upapadaSustenanceEn.length).toBeGreaterThan(20);
     expect(timing.upapadaSustenanceHi.length).toBeGreaterThan(20);
     expect(timing.currentTimingVerdictEn.length).toBeGreaterThan(20);

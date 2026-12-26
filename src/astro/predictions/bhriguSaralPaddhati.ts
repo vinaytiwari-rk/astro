@@ -169,8 +169,8 @@ export function computeBhriguSaralPaddhati(chart: ChartData, inputAge?: number):
       else if (id === 'Saturn' && (dist === 3 || dist === 10)) trigAspects.push(id);
     }
 
-    const readingEn = `Sage Bhrigu's ${rule.ruleCode} activates House ${trigHouse} (${trigSignName}, being the ${rule.offset}th house from natal ${rule.planet}). Theme: ${rule.themeEn}.${trigOccs.length > 0 ? ` Occupied by ${trigOccs.join(', ')}.` : ''}${trigAspects.length > 0 ? ` Aspected by ${trigAspects.join(', ')}.` : ''}`;
-    const readingHi = `महर्षि भृगु के ${rule.ruleCode} सूत्रानुसार जन्मकुंडली में ${rule.planet} से ${rule.offset}वां भाव (अर्थात् लग्न से भाव ${trigHouse}, ${trigSignName} राशि) सक्रिय होता है। प्रभाव: ${rule.themeHi}।${trigOccs.length > 0 ? ` इस भाव में ${trigOccs.join(', ')} विद्यमान हैं।` : ''}${trigAspects.length > 0 ? ` इस पर ${trigAspects.join(', ')} की पूर्ण दृष्टि है।` : ''}`;
+    const readingEn = `[Traditional Heuristic — Source Verification Pending] ${rule.ruleCode} points to House ${trigHouse} (${trigSignName}, ${rule.offset}th house from natal ${rule.planet}) as a thematic activation indicator (not a guaranteed event). Theme: ${rule.themeEn}.${trigOccs.length > 0 ? ` Occupied by ${trigOccs.join(', ')}.` : ''}${trigAspects.length > 0 ? ` Aspected by ${trigAspects.join(', ')}.` : ''}`;
+    const readingHi = `[पारंपरिक अनुमान — मूल ग्रंथ सत्यापन लंबित] ${rule.ruleCode} के अनुसार ${rule.planet} से ${rule.offset}वां भाव (लग्न से भाव ${trigHouse}, ${trigSignName}) विषयगत सक्रियता का संकेत है (निश्चित घटना नहीं)। विषय: ${rule.themeHi}।${trigOccs.length > 0 ? ` इस भाव में ${trigOccs.join(', ')} विद्यमान हैं।` : ''}${trigAspects.length > 0 ? ` इस पर ${trigAspects.join(', ')} की पूर्ण दृष्टि है।` : ''}`;
 
     allTriggers.push({
       age: rule.age,

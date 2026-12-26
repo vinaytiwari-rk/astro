@@ -32,6 +32,7 @@
  */
 
 import { NAKSHATRAS, SEVEN_PLANETS, SIGNS } from './constants';
+import { computeCanonicalMarriageTiming } from './predictions/canonicalMarriageTiming';
 import { getNakshatraSyllable } from './avakahadaChalit';
 import { computeNameNumber, reduceToSingleDigit } from './numerology';
 import type { ChartData, NineGrahaId, SevenPlanetId } from './types';
@@ -539,66 +540,36 @@ export interface MarriageTimingResult {
 }
 
 export function computeMarriageTimingAndTransit(chart: ChartData): MarriageTimingResult {
-  const ascSign = chart.ascendant.signIndex;
-  const h7Sign = (ascSign + 6) % 12;
-  const h7LordId = SIGNS[h7Sign].lord as SevenPlanetId;
-  const h7Lord = chart.planets.find((p) => p.id === h7LordId);
-  const jupiter = chart.planets.find((p) => p.id === 'Jupiter');
-  const saturn = chart.planets.find((p) => p.id === 'Saturn');
-
-  // Compute Upapada Lagna (UL) sign
-  const h12Sign = (ascSign + 11) % 12;
-  const h12LordId = SIGNS[h12Sign].lord as SevenPlanetId;
-  const h12Lord = chart.planets.find((p) => p.id === h12LordId);
-  const h12LordHouse = h12Lord ? h12Lord.rasiHouseNumber : 12;
-  const ulSign = (h12Sign + (h12LordHouse - 1) * 2) % 12;
-  const ulLordId = SIGNS[ulSign].lord as SevenPlanetId;
-
-  // Replace hardcoded fixed age fallbacks & base-65 arbitrary year scores with honest pattern/timing notes
-  let primeAgeWindowHi = 'दशा व गोचर आधारित (कोई निश्चित आयु-सीमा नहीं)';
-  let primeAgeWindowEn = 'Dasha & transit dependent (no fixed age window)';
-
-  const saturnIn7th = saturn && saturn.rasiHouseNumber === 7;
-  const saturnAspect7th = saturn && [1, 5, 10].includes(saturn.rasiHouseNumber);
-
-  if (saturnIn7th || saturnAspect7th) {
-    primeAgeWindowHi = 'विलंब/परिपक्व विवाह संकेत (सप्तम पर शनि प्रभाव — सत्यापित दशा व गोचर देखें)';
-    primeAgeWindowEn = 'Mature/delayed tendency (Saturn influence on 7th — verify via Dasha & transit)';
-  } else if (jupiter && [1, 7].includes(jupiter.rasiHouseNumber)) {
-    primeAgeWindowHi = 'गुरु-समर्थित विवाह संकेत (सत्यापित MD/AD व गुरु-शनि गोचर से समय जाँचें)';
-    primeAgeWindowEn = 'Jupiter-supported tendency (verify timing via actual MD/AD & double transit)';
-  }
-
+  const canonical = computeCanonicalMarriageTiming(chart);
+  const ulSignIdx = Math.max(0, SIGNS.findIndex((s) => s.name === canonical.upapadaLagnaSign));
   const currentYear = new Date().getFullYear();
 
-  // Honest placeholder projection: do NOT fabricate base-65 + year-offset probabilities
   const upcomingFavorableYears = [currentYear, currentYear + 1, currentYear + 2].map((yr) => {
+    const matched = canonical.dashaWindows.find((w) => yr >= w.startYear && yr <= w.endYear);
     return {
       year: yr,
-      score: 0,
-      descriptionHi: `वर्ष ${yr}: वास्तविक विवाह समय हेतु जन्मकुंडली के सप्तमेश/शुक्र/उपपद से सक्रिय विंशोत्तरी दशा व गोचर की जाँच आवश्यक है (अनुमानित प्रतिशत हटाया गया है)।`,
-      descriptionEn: `Year ${yr}: Verify actual Vimshottari MD/AD and Jupiter–Saturn transit over 7th/7th-lord/UL (hardcoded base-65 score removed).`,
+      score: 0, // Uncalibrated numerical scores removed; use canonical MD/AD window presence instead
+      descriptionHi: matched
+        ? `वर्ष ${yr}: विंशोत्तरी दशा-अंतर्दशा (${matched.mdLord}–${matched.adLord}) विवाह कारकों को सक्रिय करती है (निश्चित गारंटी नहीं; D9 व गोचर सत्यापित करें)।`
+        : `वर्ष ${yr}: इस वर्ष कोई प्रमुख दशा-सक्रियण विंडो मेल नहीं खाई (वास्तविक गोचर की जाँच करें)।`,
+      descriptionEn: matched
+        ? `Year ${yr}: Vimshottari MD/AD (${matched.mdLord}–${matched.adLord}) activates marriage significators (verify D9 & transits; not a guaranteed probability).`
+        : `Year ${yr}: No primary canonical MD/AD marriage window matched (verify active transits).`,
     };
   });
 
-  const isDoubleTransitActiveNow = false;
-
   return {
-    primeAgeWindowHi,
-    primeAgeWindowEn,
-    isDoubleTransitActiveNow,
-    transitStatusHi: isDoubleTransitActiveNow
-      ? 'वर्तमान में गुरु-शनि का द्वि-गोचर अत्यंत अनुकूल है। विवाह संबंधी चर्चाओं को आगे बढ़ाने का श्रेष्ठ समय है।'
-      : 'आगामी वर्षों में गोचर अधिक बलवान होगा। इस समय उपपद लग्न व सप्तमेश की शांति अनुकूल रहेगी।',
-    transitStatusEn: isDoubleTransitActiveNow
-      ? 'Double transit of Jupiter & Saturn is currently highly activated on marriage axis.'
-      : 'Upcoming years show stronger transit alignment. Spiritual propitiation of 7th lord is beneficial.',
-    upapadaLagnaSignHi: DEVANAGARI_SIGN_NAMES[ulSign],
-    upapadaLordHi: DEVANAGARI_PLANET_NAMES[ulLordId] || ulLordId,
+    primeAgeWindowHi: canonical.displayWindowHi,
+    primeAgeWindowEn: canonical.displayWindowEn,
+    isDoubleTransitActiveNow: false,
+    transitStatusHi: canonical.limitationsHi,
+    transitStatusEn: canonical.limitationsEn,
+    upapadaLagnaSignHi: DEVANAGARI_SIGN_NAMES[ulSignIdx] ?? canonical.upapadaLagnaSign,
+    upapadaLordHi: DEVANAGARI_PLANET_NAMES[canonical.upapadaLord] || canonical.upapadaLord,
     upcomingFavorableYears,
     timingRemedyHi:
       'बृहस्पतिवार को भगवान लक्ष्मीनारायण के समक्ष घी का दीपक प्रज्वलित करें एवं ॐ नमो भगवते वासुदेवाय का १०८ बार जप करें।',
-    classicalSource: 'महर्षि पराशर कृत उपपद लग्न सिद्धांत एवं फलदीपिका गोचर फल',
+    classicalSource: 'Canonical Marriage Timing Engine (BPHS Upapada · Jaimini DK · Vimshottari MD/AD — Grade C heuristic)',
   };
 }
 
