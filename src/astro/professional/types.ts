@@ -11,6 +11,7 @@
 import type { DivisionalChartId, NineGrahaId, SevenPlanetId } from '../types';
 
 export type ProfessionalDomainId =
+  | 'self-personality'
   | 'parents'
   | 'siblings'
   | 'children'
@@ -25,6 +26,7 @@ export type ProfessionalDomainId =
   | 'profession-career'
   | 'financial-wealth'
   | 'health-vitality'
+  | 'travel-migration'
   | 'life-events-timing'
   | 'sanyasa-renunciation';
 
@@ -258,5 +260,6 @@ export interface IntegratedLifeAnalysisReport {
   crossDomainTimingHighlights: TimingWindowEntry[];
   keyConvergences: BilingualText[];
   keyDivergences: BilingualText[];
+  crossDomain?: import('./crossDomainEngines').CrossDomainIntelligenceReport;
   limitations: BilingualText[];
 }

@@ -23,6 +23,7 @@ import { SIGNS } from '../constants';
 import type { ChartData, DivisionalChartId, NineGrahaId } from '../types';
 import { computeCanonicalMarriageTiming } from '../predictions/canonicalMarriageTiming';
 import { evaluateDomainContext, type LifeContextProfile } from './lifeContext';
+import { computeCrossDomainIntelligence } from './crossDomainEngines';
 import {
   PLANET_HI,
   SIGN_HI,
@@ -53,6 +54,17 @@ import type {
 } from './types';
 
 export const PROFESSIONAL_DOMAINS: ProfessionalDomainMeta[] = [
+  {
+    id: 'self-personality',
+    code: '0',
+    titleEn: 'Self & Personality',
+    titleHi: 'व्यक्तित्व व आंतरिक जीवन',
+    shortEn: 'Temperament, decision-making, intellect, discipline & inner conflicts (non-medical)',
+    shortHi: 'स्वभाव, निर्णय क्षमता, बुद्धि, अनुशासन व आंतरिक द्वंद्व',
+    primaryHouses: [1, 3, 5],
+    primaryVargas: ['D1', 'D9'],
+    primaryKarakas: ['Sun', 'Moon', 'Mercury'],
+  },
   {
     id: 'parents',
     code: 'A',
@@ -206,6 +218,17 @@ export const PROFESSIONAL_DOMAINS: ProfessionalDomainMeta[] = [
     primaryHouses: [1, 6, 8, 12],
     primaryVargas: ['D1', 'D30', 'D9'],
     primaryKarakas: ['Sun', 'Moon', 'Saturn', 'Mars'],
+  },
+  {
+    id: 'travel-migration',
+    code: 'N2',
+    titleEn: 'Travel & Migration',
+    titleHi: 'यात्रा, विदेश व स्थानांतरण',
+    shortEn: 'Domestic/foreign travel, relocation, return & pilgrimage (no visa guarantee)',
+    shortHi: 'देश/विदेश यात्रा, स्थानांतरण, वापसी व तीर्थयात्रा',
+    primaryHouses: [3, 9, 12, 4],
+    primaryVargas: ['D1', 'D4', 'D9'],
+    primaryKarakas: ['Moon', 'Rahu', 'Jupiter'],
   },
   {
     id: 'life-events-timing',
@@ -1106,6 +1129,94 @@ function computeLifeEventsTimingReport(ctx: SharedEngineContext): ProfessionalDo
   );
 }
 
+function computeSelfPersonalityReport(ctx: SharedEngineContext): ProfessionalDomainReport {
+  const ak = (ctx.jaimini.karakas || []).find((k) => k.role === 'AK');
+  const refs = [
+    mkPendingRef(
+      'self-lagna-moon-sun',
+      'Parashari Lagna / Moon / Sun Synthesis',
+      'Parashari',
+      'Lagna (temperament & agency), Moon (emotional response & mind), Sun (vitality & self-expression), and D9 (inner maturation) outline personality symbolism.',
+      'Evaluate H1/L1, Moon, Sun, Mercury, Atmakaraka, and D9 Lagna.',
+      ['H1', 'Moon', 'Sun', 'Mercury', 'AK', 'D9'],
+    ),
+  ];
+  return buildGenericDomainReport(
+    ctx,
+    'self-personality',
+    [
+      { h: 1, ...getHouseLabel(1) },
+      { h: 3, ...getHouseLabel(3) },
+      { h: 5, ...getHouseLabel(5) },
+    ],
+    [
+      { varga: 'D9', house: 1, relevanceEn: 'Navamsha inner temperament & values', relevanceHi: 'नवांश आंतरिक स्वभाव व मूल्य' },
+      { varga: 'D1', house: 1, relevanceEn: 'Natal self-expression & agency', relevanceHi: 'मूल लग्न व आत्म-अभिव्यक्ति' },
+    ],
+    ['Sun', 'Moon', 'Mercury'],
+    [],
+    refs,
+    [
+      {
+        en: 'Personality symbolism is NOT a verified psychological assessment and NEVER diagnoses mental-health conditions.',
+        hi: 'व्यक्तित्व संकेत कोई मनोवैज्ञानिक या मानसिक स्वास्थ्य निदान नहीं हैं।',
+      },
+    ],
+    ({ houses }) => ({
+      summaryEn: `Personality & inner life anchored by Lagna H1 (${houses[0].strengthTier}), initiative H3 (${houses[1].strengthTier}), and intellect H5 (${houses[2].strengthTier}). Atmakaraka: ${ak?.planet || 'n/a'}.`,
+      summaryHi: `व्यक्तित्व व आंतरिक जीवन: लग्न (${houses[0].strengthTier}), पराक्रम भाव 3 (${houses[1].strengthTier}) व बुद्धि भाव 5 (${houses[2].strengthTier})। आत्मकारक: ${ak ? PLANET_HI[ak.planet] || ak.planet : 'उपलब्ध नहीं'}।`,
+      synthesisEn: 'Compare Vedic Lagna/Moon/AK against Western Sun/Moon/Ascendant Big Three for balanced self-reflection without deterministic labeling.',
+      synthesisHi: 'संतुलित आत्म-अवलोकन के लिए वैदिक लग्न/चंद्र/AK का सायण सूर्य/चंद्र/लग्न से मिलान करें।',
+      jaiminiEn: [`Atmakaraka (AK): ${ak?.planet || 'Unavailable'}`, `Arudha Lagna (AL): ${findArudhaSign(ctx, 1)}`],
+      jaiminiHi: [`आत्मकारक (AK): ${ak ? PLANET_HI[ak.planet] || ak.planet : 'उपलब्ध नहीं'}`, `आरूढ़ लग्न (AL): ${findArudhaSign(ctx, 1)}`],
+    }),
+  );
+}
+
+function computeTravelMigrationReport(ctx: SharedEngineContext): ProfessionalDomainReport {
+  const refs = [
+    mkPendingRef(
+      'travel-h3-h9-h12',
+      'Parashari Travel & Relocation Principles',
+      'Parashari',
+      '3rd house (short/domestic travel), 9th (long journeys & pilgrimage), 12th (foreign lands), 4th (home base/return), and Rahu/Moon indicate mobility themes.',
+      'Evaluate H3, H9, H12, H4, D4, and Rahu/Moon/Jupiter.',
+      ['H3', 'H9', 'H12', 'H4', 'D4', 'Rahu', 'Moon'],
+    ),
+  ];
+  return buildGenericDomainReport(
+    ctx,
+    'travel-migration',
+    [
+      { h: 3, ...getHouseLabel(3) },
+      { h: 9, ...getHouseLabel(9) },
+      { h: 12, ...getHouseLabel(12) },
+      { h: 4, ...getHouseLabel(4) },
+    ],
+    [
+      { varga: 'D4', house: 4, relevanceEn: 'Residential stability vs relocation in D4', relevanceHi: 'चतुर्थांश निवास/स्थानांतरण भाव' },
+      { varga: 'D9', house: 9, relevanceEn: 'Long journeys & dharma travel in D9', relevanceHi: 'नवांश लंबी यात्रा भाव' },
+    ],
+    ['Moon', 'Rahu', 'Jupiter'],
+    [],
+    refs,
+    [
+      {
+        en: 'Short-term travel and permanent migration are distinct themes. Visa, citizenship, or immigration approval is never guaranteed by astrology.',
+        hi: 'अल्पकालिक यात्रा व स्थायी प्रवास अलग विषय हैं। वीज़ा या आव्रजन स्वीकृति की गारंटी नहीं दी जाती।',
+      },
+    ],
+    ({ houses }) => ({
+      summaryEn: `Mobility profile: short travel H3 (${houses[0].strengthTier}), long journeys/pilgrimage H9 (${houses[1].strengthTier}), foreign axis H12 (${houses[2].strengthTier}), home anchor H4 (${houses[3].strengthTier}).`,
+      summaryHi: `यात्रा व प्रवास विश्लेषण: छोटी यात्रा H3 (${houses[0].strengthTier}), लंबी/तीर्थयात्रा H9 (${houses[1].strengthTier}), विदेश H12 (${houses[2].strengthTier}) व गृह आधार H4 (${houses[3].strengthTier})।`,
+      synthesisEn: 'Distinguish temporary travel triggers (transit/AD) from permanent relocation (strong H12/Rahu coupled with movable/D4 shifts).',
+      synthesisHi: 'अस्थायी यात्रा व स्थायी स्थानांतरण को अलग-अलग दशा/गोचर से परखें।',
+      jaiminiEn: [`Arudha of 4th (A4 - home base): ${findArudhaSign(ctx, 4)}`],
+      jaiminiHi: [`चतुर्थ आरूढ़ (A4 - निवास आधार): ${findArudhaSign(ctx, 4)}`],
+    }),
+  );
+}
+
 function computeSanyasaRenunciationReport(ctx: SharedEngineContext): ProfessionalDomainReport {
   const ak = (ctx.jaimini.karakas || []).find((k) => k.role === 'AK');
   const karakamshaSign = ctx.jaimini.karakamsha?.karakamshaSignName || 'Unavailable';
@@ -1211,6 +1322,7 @@ export function computeProfessionalDomainReport(
   const ctx = buildSharedEngineContext(chart, options?.targetDateIso);
   let report: ProfessionalDomainReport;
   switch (domainId) {
+    case 'self-personality': report = computeSelfPersonalityReport(ctx); break;
     case 'parents': report = computeParentsReport(ctx); break;
     case 'siblings': report = computeSiblingsReport(ctx); break;
     case 'children': report = computeChildrenReport(ctx); break;
@@ -1225,6 +1337,7 @@ export function computeProfessionalDomainReport(
     case 'profession-career': report = computeCareerReport(ctx); break;
     case 'financial-wealth': report = computeWealthReport(ctx); break;
     case 'health-vitality': report = computeHealthReport(ctx); break;
+    case 'travel-migration': report = computeTravelMigrationReport(ctx); break;
     case 'life-events-timing': report = computeLifeEventsTimingReport(ctx); break;
     case 'sanyasa-renunciation': report = computeSanyasaRenunciationReport(ctx); break;
   }
@@ -1323,10 +1436,11 @@ export function computeIntegratedLifeAnalysis(
     crossDomainTimingHighlights: timingReport?.timingAnalysis ?? [],
     keyConvergences,
     keyDivergences,
+    crossDomain: computeCrossDomainIntelligence(chart, reports),
     limitations: defaultLimitations(ctx.birthTimeMissing, [
       {
-        en: 'Integrated Life Analysis aggregates the 15 independent domain reports without reproducing the retired generic 360° Snapshot Dossier narratives.',
-        hi: 'एकीकृत जीवन विश्लेषण पुराने सामान्य 360° स्नैपशॉट डॉसियर के स्थान पर 15 स्वतंत्र गणना-आधारित रिपोर्टों को संयोजित करता है।',
+        en: 'Integrated Life Analysis aggregates all independent domain reports plus cross-domain intelligence (life patterns, delayed results, birth-time sensitivity ±1/±2/±5/±10m) without reproducing the retired generic 360° Snapshot Dossier.',
+        hi: 'एकीकृत जीवन विश्लेषण सभी स्वतंत्र रिपोर्टों व अंतर-क्षेत्रीय इंजन (समय-संवेदनशीलता सहित) को संयोजित करता है।',
       },
     ]),
   };

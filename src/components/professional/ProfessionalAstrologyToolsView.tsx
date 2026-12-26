@@ -96,8 +96,8 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
             </h2>
             <p className="muted" style={{ margin: '4px 0 0', fontSize: '12px', lineHeight: 1.5 }}>
               {isHi
-                ? '16 स्वतंत्र जीवन-क्षेत्र मॉड्यूल · वैदिक (निरयण) व वेस्टर्न (सायण) स्वतंत्र गणना · संदर्भ-जागरूक व्याख्या'
-                : '16 independent life-domain modules · Independent Vedic (sidereal) & Western (tropical) calculations · Context-aware interpretation'}
+                ? '18 स्वतंत्र जीवन-क्षेत्र मॉड्यूल · वैदिक (निरयण) व वेस्टर्न (सायण) स्वतंत्र गणना · अंतर-क्षेत्रीय व समय-संवेदनशीलता इंजन'
+                : '18 independent life-domain modules · Independent Vedic & Western calculations · Context & Birth-Time Sensitivity Engines'}
             </p>
           </div>
           <button
@@ -343,6 +343,78 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
               </div>
             ))}
           </div>
+
+          {/* Cross-Domain Intelligence: Birth-Time Sensitivity + Repeating Patterns + Delayed Results */}
+          {integratedReport.crossDomain && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '6px' }}>
+              <div style={{ padding: '12px', borderRadius: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: '12px' }}>
+                <strong style={{ display: 'block', marginBottom: '4px' }}>
+                  {isHi ? 'जन्म-समय संवेदनशीलता व विश्वसनीयता (±1, ±2, ±5, ±10 मिनट)' : 'Birth-Time Sensitivity & Chart Reliability (±1, ±2, ±5, ±10 min)'}
+                </strong>
+                <div className="muted" style={{ marginBottom: '6px' }}>
+                  {isHi ? integratedReport.crossDomain.birthTimeSensitivity.summaryHi : integratedReport.crossDomain.birthTimeSensitivity.summaryEn}
+                </div>
+                {integratedReport.crossDomain.birthTimeSensitivity.rows.length > 0 && (
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', fontSize: '11px', borderCollapse: 'collapse' }}>
+                      <thead>
+                        <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
+                          <th style={{ padding: '3px 6px' }}>Offset</th>
+                          <th style={{ padding: '3px 6px' }}>D1 Lagna</th>
+                          <th style={{ padding: '3px 6px' }}>D9</th>
+                          <th style={{ padding: '3px 6px' }}>D10</th>
+                          <th style={{ padding: '3px 6px' }}>D12</th>
+                          <th style={{ padding: '3px 6px' }}>D20</th>
+                          <th style={{ padding: '3px 6px' }}>D24</th>
+                          <th style={{ padding: '3px 6px' }}>D60</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {integratedReport.crossDomain.birthTimeSensitivity.rows.map((row) => (
+                          <tr key={row.offsetMinutes} style={{ borderBottom: '1px solid var(--border)' }}>
+                            <td style={{ padding: '3px 6px', fontWeight: 600 }}>{row.label}</td>
+                            <td style={{ padding: '3px 6px', color: row.lagnaChanged ? '#991b1b' : '#065f46' }}>{row.lagnaChanged ? 'FLIP' : 'OK'}</td>
+                            <td style={{ padding: '3px 6px', color: row.d9LagnaChanged ? '#991b1b' : '#065f46' }}>{row.d9LagnaChanged ? 'FLIP' : 'OK'}</td>
+                            <td style={{ padding: '3px 6px', color: row.d10LagnaChanged ? '#991b1b' : '#065f46' }}>{row.d10LagnaChanged ? 'FLIP' : 'OK'}</td>
+                            <td style={{ padding: '3px 6px', color: row.d12LagnaChanged ? '#991b1b' : '#065f46' }}>{row.d12LagnaChanged ? 'FLIP' : 'OK'}</td>
+                            <td style={{ padding: '3px 6px', color: row.d20LagnaChanged ? '#991b1b' : '#065f46' }}>{row.d20LagnaChanged ? 'FLIP' : 'OK'}</td>
+                            <td style={{ padding: '3px 6px', color: row.d24LagnaChanged ? '#991b1b' : '#065f46' }}>{row.d24LagnaChanged ? 'FLIP' : 'OK'}</td>
+                            <td style={{ padding: '3px 6px', color: row.d60LagnaChanged ? '#991b1b' : '#065f46' }}>{row.d60LagnaChanged ? 'FLIP' : 'OK'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {integratedReport.crossDomain.repeatingPatterns.length > 0 && (
+                <div style={{ padding: '12px', borderRadius: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: '12px' }}>
+                  <strong style={{ display: 'block', marginBottom: '4px' }}>
+                    {isHi ? 'आवर्ती जीवन पैटर्न (संरचनात्मक प्रमाण)' : 'Repeating Life Patterns (Structural Evidence)'}
+                  </strong>
+                  {integratedReport.crossDomain.repeatingPatterns.map((p) => (
+                    <div key={p.id} style={{ marginTop: '4px' }}>
+                      • <strong>{isHi ? p.labelHi : p.labelEn}:</strong> {isHi ? p.evidenceBasisHi : p.evidenceBasisEn}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {integratedReport.crossDomain.delayedResults.length > 0 && (
+                <div style={{ padding: '12px', borderRadius: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: '12px' }}>
+                  <strong style={{ display: 'block', marginBottom: '4px' }}>
+                    {isHi ? 'विलंब संकेत व सावधानी कारक' : 'Traditional Delay Indicators'}
+                  </strong>
+                  {integratedReport.crossDomain.delayedResults.slice(0, 6).map((d) => (
+                    <div key={d.domainId} style={{ marginTop: '3px' }}>
+                      • <strong>{isHi ? d.domainTitleHi : d.domainTitleEn}:</strong> {(isHi ? d.delayFactorsHi : d.delayFactorsEn).join('; ')}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </section>
       )}
 

@@ -3,8 +3,10 @@ import { calculateChart } from '../calculator';
 import { computeCanonicalMarriageTiming } from '../predictions/canonicalMarriageTiming';
 import {
   PROFESSIONAL_DOMAINS,
+  computeBirthTimeSensitivity,
   computeIntegratedLifeAnalysis,
   computeProfessionalDomainReport,
+  correlatePastEvents,
   createEmptyLifeContext,
   derivedHouseNumber,
   evaluateDomainContext,
@@ -27,9 +29,10 @@ function makeSampleChart(time = '10:30') {
 describe('Professional Multi-Method Astrology System (16 Domains + Life Context)', () => {
   const chart = makeSampleChart();
 
-  it('exposes all 16 independent life domains (A–P)', () => {
-    expect(PROFESSIONAL_DOMAINS).toHaveLength(16);
+  it('exposes all 18 independent life domains (incl. Self & Personality, Travel & Migration, Sanyasa)', () => {
+    expect(PROFESSIONAL_DOMAINS).toHaveLength(18);
     const ids = PROFESSIONAL_DOMAINS.map((d) => d.id);
+    expect(ids).toContain('self-personality');
     expect(ids).toContain('parents');
     expect(ids).toContain('siblings');
     expect(ids).toContain('children');
@@ -44,6 +47,7 @@ describe('Professional Multi-Method Astrology System (16 Domains + Life Context)
     expect(ids).toContain('profession-career');
     expect(ids).toContain('financial-wealth');
     expect(ids).toContain('health-vitality');
+    expect(ids).toContain('travel-migration');
     expect(ids).toContain('life-events-timing');
     expect(ids).toContain('sanyasa-renunciation');
   });
@@ -234,10 +238,55 @@ describe('Professional Multi-Method Astrology System (16 Domains + Life Context)
     expect(conflictEval.consideredCircumstances.some((c) => /temporal life-history/i.test(c.en))).toBe(true);
   });
 
-  it('computes Integrated Life Analysis across all 16 domains', () => {
+  it('computes Integrated Life Analysis with Cross-Domain Intelligence across all 18 domains', () => {
     const integrated = computeIntegratedLifeAnalysis(chart, { targetDateIso: '2026-12-26' });
-    expect(integrated.domainSummaries).toHaveLength(16);
+    expect(integrated.domainSummaries).toHaveLength(18);
     expect(integrated.crossDomainTimingHighlights.length).toBeGreaterThan(0);
-    expect(integrated.overallOverview.en).toMatch(/16 independent life domains/i);
+    expect(integrated.overallOverview.en).toMatch(/18 independent life domains/i);
+    expect(integrated.crossDomain).toBeDefined();
+    expect(integrated.crossDomain?.lifePhases.length).toBeGreaterThan(0);
+    expect(integrated.crossDomain?.relationshipDynamics.length).toBe(4);
+    expect(integrated.crossDomain?.potentialVsActual.length).toBe(4);
+    expect(integrated.crossDomain?.birthTimeSensitivity.rows.length).toBe(8);
+  });
+
+  it('performs real birth-time sensitivity perturbation at ±1, ±2, ±5, ±10 min', () => {
+    const sens = computeBirthTimeSensitivity(chart);
+    expect(sens.rows.map((r) => r.offsetMinutes)).toEqual([-10, -5, -2, -1, 1, 2, 5, 10]);
+    expect(['High', 'Moderate', 'Sensitive']).toContain(sens.overallStability);
+  });
+
+  it('correlates voluntarily supplied past events without altering birth data or claiming out-of-sample validation', () => {
+    const res = correlatePastEvents(chart, [
+      { id: 'e1', dateIso: '2018-06-15', category: 'career', label: 'First job', expectedPlanets: ['Saturn', 'Sun', 'Moon', 'Mars', 'Jupiter', 'Venus', 'Mercury', 'Rahu', 'Ketu'] },
+      { id: 'e2', dateIso: 'not-a-date', category: 'other', label: 'Bad date' },
+    ]);
+    expect(res).toHaveLength(2);
+    expect(res[0].activeVimshottariPath).toBeTruthy();
+    expect(res[0].matched).toBe(true);
+    expect(res[0].limitationEn).toMatch(/NEVER constitutes independent out-of-sample/i);
+    expect(res[1].matched).toBeNull();
+  });
+
+  it('handles multi-factor combined life circumstances without contradictions', () => {
+    const combined: LifeContextProfile = {
+      parentalSituations: ['adopted', 'father_deceased'],
+      maritalSituation: 'remarried',
+      childrenSituation: 'adoptive_parent',
+      siblingSituation: 'step_siblings',
+      careerSituation: 'business_self_employed',
+      propertySituation: 'rented_housing',
+      foreignResidence: 'currently_applicable',
+      timeline: [
+        { id: 'h1', category: 'relationship_marital', key: 'prior', value: 'divorced', status: 'historically_applicable', tense: 'past', startDateIso: '2014-01-01', endDateIso: '2018-01-01', source: 'user_reported' },
+        { id: 'h2', category: 'relationship_marital', key: 'now', value: 'remarried', status: 'currently_applicable', tense: 'current', startDateIso: '2021-01-01', source: 'user_reported' },
+      ],
+    };
+    const p = computeProfessionalDomainReport(chart, 'parents', { lifeContext: combined });
+    expect(p.contextReport?.flags.adoptedOrFoster).toBe(true);
+    expect(p.contextReport?.flags.fatherDeceased).toBe(true);
+    expect(p.contextReport?.suppressedRules.length).toBeGreaterThanOrEqual(2);
+    const c = computeProfessionalDomainReport(chart, 'children', { lifeContext: combined });
+    expect(c.contextReport?.consideredCircumstances.some((x) => /Adoptive parenthood/i.test(x.en))).toBe(true);
   });
 });
