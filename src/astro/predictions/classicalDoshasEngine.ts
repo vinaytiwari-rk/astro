@@ -109,25 +109,25 @@ export function computeClassicalDoshas(chart: ChartData): ClassicalDoshasReport 
     if (planetsInside === 0 || planetsInside === planetsTotal) {
       isKaalSarp = true;
       const KAAL_SARP_NAMES: Record<number, { en: string; hi: string; ageEn: string; ageHi: string }> = {
-        1: { en: 'Anant Kaal Sarp', hi: 'अनंत कालसर्प दोष', ageEn: 'Active till age 27', ageHi: '27 वर्ष की आयु तक विशेष सक्रिय' },
-        2: { en: 'Kulik Kaal Sarp', hi: 'कुलिक कालसर्प दोष', ageEn: 'Active till age 33', ageHi: '33 वर्ष की आयु तक आर्थिक संघर्ष' },
-        3: { en: 'Vasuki Kaal Sarp', hi: 'वासुकि कालसर्प दोष', ageEn: 'Active till age 36', ageHi: '36 वर्ष की आयु तक भाई-बहनों से मतभेद' },
-        4: { en: 'Shankhapal Kaal Sarp', hi: 'शंखपाल कालसर्प दोष', ageEn: 'Active till age 42', ageHi: '42 वर्ष की आयु तक मानसिक अशांति व गृह क्लेश' },
-        5: { en: 'Padma Kaal Sarp', hi: 'पद्म कालसर्प दोष', ageEn: 'Active till age 48', ageHi: '48 वर्ष की आयु तक विद्या व संतान चिंता' },
-        6: { en: 'Mahapadma Kaal Sarp', hi: 'महापद्म कालसर्प दोष', ageEn: 'Active till age 54', ageHi: '54 वर्ष की आयु तक गुप्त शत्रु व ऋण' },
-        7: { en: 'Takshak Kaal Sarp', hi: 'तक्षक कालसर्प दोष', ageEn: 'Active till age 27', ageHi: '27 वर्ष की आयु तक दांपत्य व साझेदारी विलंब' },
-        8: { en: 'Karkotak Kaal Sarp', hi: 'कर्कोटक कालसर्प दोष', ageEn: 'Active till age 33', ageHi: '33 वर्ष की आयु तक पैतृक संपत्ति विवाद' },
-        9: { en: 'Shankhachood Kaal Sarp', hi: 'शंखचूड़ कालसर्प दोष', ageEn: 'Active till age 36', ageHi: '36 वर्ष की आयु तक भाग्योदय में अवरोध' },
-        10: { en: 'Ghatak Kaal Sarp', hi: 'घातक कालसर्प दोष', ageEn: 'Active till age 42', ageHi: '42 वर्ष की आयु तक आजीविका व प्रतिष्ठा में उतार-चढ़ाव' },
-        11: { en: 'Vishdhar Kaal Sarp', hi: 'विषधर कालसर्प दोष', ageEn: 'Active till age 48', ageHi: '48 वर्ष की आयु तक नेत्र व स्मरण शक्ति दबाव' },
-        12: { en: 'Sheshnag Kaal Sarp', hi: 'शेषनाग कालसर्प दोष', ageEn: 'Active till age 54', ageHi: '54 वर्ष की आयु तक अपव्यय व मुकदमों का भय' },
+        1: { en: 'Anant Kaal Sarp', hi: 'अनंत कालसर्प दोष', ageEn: 'Dasha/transit linked (Rahu–Ketu axis)', ageHi: 'दशा व गोचर आधारित (राहु-केतु अक्ष)' },
+        2: { en: 'Kulik Kaal Sarp', hi: 'कुलिक कालसर्प दोष', ageEn: 'Dasha/transit linked (Rahu–Ketu axis)', ageHi: 'दशा व गोचर आधारित (राहु-केतु अक्ष)' },
+        3: { en: 'Vasuki Kaal Sarp', hi: 'वासुकि कालसर्प दोष', ageEn: 'Dasha/transit linked (Rahu–Ketu axis)', ageHi: 'दशा व गोचर आधारित (राहु-केतु अक्ष)' },
+        4: { en: 'Shankhapal Kaal Sarp', hi: 'शंखपाल कालसर्प दोष', ageEn: 'Dasha/transit linked (Rahu–Ketu axis)', ageHi: 'दशा व गोचर आधारित (राहु-केतु अक्ष)' },
+        5: { en: 'Padma Kaal Sarp', hi: 'पद्म कालसर्प दोष', ageEn: 'Dasha/transit linked (Rahu–Ketu axis)', ageHi: 'दशा व गोचर आधारित (राहु-केतु अक्ष)' },
+        6: { en: 'Mahapadma Kaal Sarp', hi: 'महापद्म कालसर्प दोष', ageEn: 'Dasha/transit linked (Rahu–Ketu axis)', ageHi: 'दशा व गोचर आधारित (राहु-केतु अक्ष)' },
+        7: { en: 'Takshak Kaal Sarp', hi: 'तक्षक कालसर्प दोष', ageEn: 'Dasha/transit linked (Rahu–Ketu axis)', ageHi: 'दशा व गोचर आधारित (राहु-केतु अक्ष)' },
+        8: { en: 'Karkotak Kaal Sarp', hi: 'कर्कोटक कालसर्प दोष', ageEn: 'Dasha/transit linked (Rahu–Ketu axis)', ageHi: 'दशा व गोचर आधारित (राहु-केतु अक्ष)' },
+        9: { en: 'Shankhachood Kaal Sarp', hi: 'शंखचूड़ कालसर्प दोष', ageEn: 'Dasha/transit linked (Rahu–Ketu axis)', ageHi: 'दशा व गोचर आधारित (राहु-केतु अक्ष)' },
+        10: { en: 'Ghatak Kaal Sarp', hi: 'घातक कालसर्प दोष', ageEn: 'Dasha/transit linked (Rahu–Ketu axis)', ageHi: 'दशा व गोचर आधारित (राहु-केतु अक्ष)' },
+        11: { en: 'Vishdhar Kaal Sarp', hi: 'विषधर कालसर्प दोष', ageEn: 'Dasha/transit linked (Rahu–Ketu axis)', ageHi: 'दशा व गोचर आधारित (राहु-केतु अक्ष)' },
+        12: { en: 'Sheshnag Kaal Sarp', hi: 'शेषनाग कालसर्प दोष', ageEn: 'Dasha/transit linked (Rahu–Ketu axis)', ageHi: 'दशा व गोचर आधारित (राहु-केतु अक्ष)' },
       };
 
       const meta = KAAL_SARP_NAMES[rahuHouse] || {
         en: 'Kaal Sarp Dosha',
         hi: 'कालसर्प दोष',
-        ageEn: 'Active till age 33',
-        ageHi: '33 वर्ष की आयु तक सक्रिय',
+        ageEn: 'Dasha/transit linked (no fixed age)',
+        ageHi: 'दशा व गोचर आधारित (कोई निश्चित आयु नहीं)',
       };
       kaalSarpTypeEn = meta.en;
       kaalSarpTypeHi = meta.hi;
@@ -241,8 +241,8 @@ export function computeClassicalDoshas(chart: ChartData): ClassicalDoshasReport 
       : marsHouseLagna === 7 || marsHouseLagna === 8
       ? 'अति तीव्र'
       : 'मध्यम',
-    activeAgeYears: 'Age 18 to 28',
-    activeAgeYearsHi: '18 से 28 वर्ष की आयु (विवाह पूर्व व प्रारंभिक दांपत्य)',
+    activeAgeYears: 'During marriage settlement & Mars/7th-lord Dasha',
+    activeAgeYearsHi: 'विवाह विचार एवं मंगल/सप्तमेश की दशा-अंतर्दशा में विचारणीय',
     cancellationNoteEn: isManglikCancelled
       ? `Dosha Cancelled: ${manglikCancellationReasonEn}`
       : isManglikRaw
@@ -282,8 +282,8 @@ export function computeClassicalDoshas(chart: ChartData): ClassicalDoshasReport 
     present: Boolean(isPitruDosha),
     severity: isPitruDosha ? (is9thAfflicted ? 'Severe' : 'Moderate') : 'Cancelled / Nullified',
     severityHi: isPitruDosha ? (is9thAfflicted ? 'अति तीव्र' : 'मध्यम') : 'भंग / निष्प्रभावी',
-    activeAgeYears: 'Age 25 to 45',
-    activeAgeYearsHi: '25 से 45 वर्ष की आयु (वंश वृद्धि व आजीविका काल)',
+    activeAgeYears: 'During Sun/9th-lord/Rahu Dasha & transits (no fixed age)',
+    activeAgeYearsHi: 'सूर्य/नवमेश/राहु की दशा व गोचर में विचारणीय (कोई निश्चित आयु नहीं)',
     cancellationNoteEn: isPitruDosha
       ? 'Jupiter in trine (1-5-9) to Sun provides strong spiritual redemption.'
       : 'Sun and 9th house are unafflicted by Rahu/Saturn.',
@@ -315,8 +315,8 @@ export function computeClassicalDoshas(chart: ChartData): ClassicalDoshasReport 
     present: Boolean(isGuruChandal),
     severity: isGuruChandal ? 'Moderate' : 'Cancelled / Nullified',
     severityHi: isGuruChandal ? 'मध्यम' : 'भंग / निष्प्रभावी',
-    activeAgeYears: 'Age 16 to 32',
-    activeAgeYearsHi: '16 से 32 वर्ष (शिक्षा, संस्कार व करियर चयन काल)',
+    activeAgeYears: 'During Jupiter/Rahu Dasha & transits (no fixed age)',
+    activeAgeYearsHi: 'गुरु/राहु की दशा व गोचर में विचारणीय (कोई निश्चित आयु नहीं)',
     cancellationNoteEn: isGuruChandal
       ? 'If Jupiter is retrograde or degrees apart by > 8°, intellectual sharpness dominates over negative tendencies.'
       : 'Jupiter is completely free from Rahu affliction.',
@@ -348,8 +348,8 @@ export function computeClassicalDoshas(chart: ChartData): ClassicalDoshasReport 
     present: Boolean(isAngarak),
     severity: isAngarak ? 'Severe' : 'Cancelled / Nullified',
     severityHi: isAngarak ? 'अति तीव्र' : 'भंग / निष्प्रभावी',
-    activeAgeYears: 'Age 18 to 35',
-    activeAgeYearsHi: '18 से 35 वर्ष की आयु (ऊर्जा व साहस काल)',
+    activeAgeYears: 'During Mars/Rahu Dasha & transits (no fixed age)',
+    activeAgeYearsHi: 'मंगल/राहु की दशा व गोचर में विचारणीय (कोई निश्चित आयु नहीं)',
     cancellationNoteEn: isAngarak
       ? 'If aspected by benefic Jupiter or Venus, energy channels into fearless engineering or athletic excellence.'
       : 'Mars and Rahu do not form conjunction.',
@@ -415,8 +415,8 @@ export function computeClassicalDoshas(chart: ChartData): ClassicalDoshasReport 
     present: isKemadruma,
     severity: !isKemadruma ? 'Cancelled / Nullified' : isKemadrumaCancelled ? 'Cancelled / Nullified' : 'Severe',
     severityHi: !isKemadruma ? 'भंग / निष्प्रभावी' : isKemadrumaCancelled ? 'भंग / निष्प्रभावी' : 'अति तीव्र',
-    activeAgeYears: 'Age 20 to 40',
-    activeAgeYearsHi: '20 से 40 वर्ष की आयु',
+    activeAgeYears: 'During Moon Dasha & Sade Sati transits (no fixed age)',
+    activeAgeYearsHi: 'चंद्र दशा व साढ़ेसाती गोचर में विचारणीय (कोई निश्चित आयु नहीं)',
     cancellationNoteEn: isKemadrumaCancelled
       ? 'Cancelled by Parashara Kemadruma Bhanga: Benefic planets occupy Kendra from Lagna or Moon.'
       : isKemadruma

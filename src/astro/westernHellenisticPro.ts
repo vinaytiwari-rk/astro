@@ -104,15 +104,17 @@ function computeZrSequence(startSignIdx: number, fortuneSignIdx: number): Zodiac
   return out;
 }
 
-function getProgressedLon(body: Astronomy.Body, progTime: Astronomy.AstroTime, ayan: number): number {
+function getProgressedLonTropical(body: Astronomy.Body, progTime: Astronomy.AstroTime): number {
   const vec = Astronomy.GeoVector(body, progTime, true);
   const ecl = Astronomy.Ecliptic(vec);
-  return normalizeDeg(ecl.elon - ayan);
+  return normalizeDeg(ecl.elon);
 }
 
 /**
  * Computes Secondary Progressions, Solar Arc Directions, Hellenistic Annual Profections,
  * Zodiacal Releasing (Fortune & Spirit), Firdaria, 90° Midpoint Trees, and optional Composite Chart.
+ *
+ * Western tropical progressions use tropical ecliptic longitudes (without subtracting sidereal ayanamsa).
  */
 export function computeWesternHellenisticPro(
   chart: ChartData,
@@ -123,14 +125,19 @@ export function computeWesternHellenisticPro(
   const ageYears = Math.max(0, (targetMs - chart.utcMs) / (365.2425 * 86_400_000));
   const ageFloor = Math.floor(ageYears);
 
-  // Secondary progression: 1 day after birth = 1 year of life
+  // Secondary progression: 1 day after birth = 1 year of life (strictly tropical longitudes)
   const progMs = chart.utcMs + ageYears * 86_400_000;
   const progTime = Astronomy.MakeTime(new Date(progMs));
-  const ayan = computeAyanamsaDeg(progTime, chart.settings.ayanamsa);
+  const natalAyan = computeAyanamsaDeg(
+    Astronomy.MakeTime(new Date(chart.utcMs)),
+    chart.settings.ayanamsa,
+  );
+  const toTropical = (siderealLon: number) => normalizeDeg(siderealLon + natalAyan);
 
   const natalSun = chart.planets.find((p) => p.id === 'Sun')!;
-  const progSunLon = getProgressedLon(Astronomy.Body.Sun, progTime, ayan);
-  const solarArcDeg = normalizeDeg(progSunLon - natalSun.longitude);
+  const natalSunTrop = toTropical(natalSun.longitude);
+  const progSunLon = getProgressedLonTropical(Astronomy.Body.Sun, progTime);
+  const solarArcDeg = normalizeDeg(progSunLon - natalSunTrop);
 
   const bodyDefs: Array<{ id: SevenPlanetId; body: Astronomy.Body }> = [
     { id: 'Sun', body: Astronomy.Body.Sun },
@@ -142,18 +149,19 @@ export function computeWesternHellenisticPro(
     { id: 'Saturn', body: Astronomy.Body.Saturn },
   ];
 
+  const natalAscTrop = toTropical(chart.ascendant.longitude);
   const progressedBodies: ProgressedBody[] = [
     {
       id: 'Asc',
-      natalLon: chart.ascendant.longitude,
-      progressedLon: normalizeDeg(chart.ascendant.longitude + solarArcDeg),
-      progressedSign: SIGNS[Math.floor(normalizeDeg(chart.ascendant.longitude + solarArcDeg) / 30)].name,
-      solarArcLon: normalizeDeg(chart.ascendant.longitude + solarArcDeg),
-      solarArcSign: SIGNS[Math.floor(normalizeDeg(chart.ascendant.longitude + solarArcDeg) / 30)].name,
+      natalLon: natalAscTrop,
+      progressedLon: normalizeDeg(natalAscTrop + solarArcDeg),
+      progressedSign: SIGNS[Math.floor(normalizeDeg(natalAscTrop + solarArcDeg) / 30)].name,
+      solarArcLon: normalizeDeg(natalAscTrop + solarArcDeg),
+      solarArcSign: SIGNS[Math.floor(normalizeDeg(natalAscTrop + solarArcDeg) / 30)].name,
     },
     ...bodyDefs.map((b) => {
-      const natalLon = chart.planets.find((p) => p.id === b.id)?.longitude ?? 0;
-      const pLon = getProgressedLon(b.body, progTime, ayan);
+      const natalLon = toTropical(chart.planets.find((p) => p.id === b.id)?.longitude ?? 0);
+      const pLon = getProgressedLonTropical(b.body, progTime);
       const saLon = normalizeDeg(natalLon + solarArcDeg);
       return {
         id: b.id,

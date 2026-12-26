@@ -280,7 +280,7 @@ const PAIR_KB: Record<string, RawPairKb> = {
   },
   'Mars-Saturn': {
     yogaEn: 'Dwandwa / Agni-Vayu Conflict',
-    yogaHi: 'मंगल-शनि (द्वंद्व एवं दुर्घटना-कारक युति)',
+    yogaHi: 'मंगल-शनि (तीव्र संघर्ष व धैर्य-परीक्षा युति)',
     tone: 'challenging',
     posEn: 'Mechanical engineering, precision metalwork, mining/heavy industry & crisis endurance.',
     posHi: 'मशीनरी, निर्माण, शल्य/तकनीकी उद्योग व भीषण दबाव में कार्य करने की अद्भुत क्षमता।',
@@ -587,13 +587,13 @@ function buildMultiPlanetAnalysis(
     malefics.includes('Mars') || malefics.includes('Saturn') || malefics.includes('Rahu') || malefics.includes('Ketu');
   const incidentRiskEn =
     hasAccidentPlanets && [1, 4, 6, 7, 8, 12].includes(houseNumber)
-      ? `Concrete Event Alert: In Dasha/Antardasha of planets in this ${count}-planet group, watch for sudden ${houseNumber === 8 ? 'accidents, surgery, tax/inheritance shocks' : houseNumber === 4 ? 'vehicle mishaps or home disruption' : houseNumber === 6 ? 'litigation, acute health inflammation or debt conflict' : houseNumber === 7 ? 'partnership/marriage crisis or legal split' : 'health emergencies, relocation or sudden turning points'}. Positive Dasha brings equally sudden status breakthroughs!`
-      : `Synchronized Dasha Trigger: Whenever any planet in this ${count}-planet Yuti runs its Mahadasha/Antardasha, the whole cluster fires simultaneously — triggering landmark career shifts, relocation, awards, or family reorganization around ${houseEn}.`;
+      ? `Traditional Risk-Indicator Note: In Dasha/Antardasha of planets in this ${count}-planet group, classical texts advise extra caution around ${houseNumber === 8 ? 'safety, medical checkups, or financial/inheritance matters' : houseNumber === 4 ? 'driving safety, domestic calm, or residence shifts' : houseNumber === 6 ? 'disputes, routine health habits, or debt management' : houseNumber === 7 ? 'partnership communication and mutual patience' : 'health routines, relocation, or major transitions'} — this is NOT a guaranteed event prediction and depends on orb, lordship, Shadbala, D9, and active transits.`
+      : `Synchronized Dasha Activation: When a planet in this ${count}-planet Yuti runs its Mahadasha/Antardasha, themes connected to ${houseEn} tend to activate together — actual events depend on functional lordship, dignity, and transit support.`;
 
   const incidentRiskHi =
     hasAccidentPlanets && [1, 4, 6, 7, 8, 12].includes(houseNumber)
-      ? `प्रमुख घटना व सावधानी चेतावनी: इस ${count}-ग्रही समूह की दशा-अंतर्दशा में ${houseNumber === 8 ? 'वाहन/दुर्घटना, सर्जरी या पैतृक/आकस्मिक संकट' : houseNumber === 4 ? 'वाहन सावधानी, माता का स्वास्थ्य या गृह परिवर्तन' : houseNumber === 6 ? 'मुकदमा, कर्ज तनाव या तीव्र स्वास्थ्य समस्या' : houseNumber === 7 ? 'दांपत्य/साझेदारी संकट या अलगाव की परीक्षा' : 'स्वास्थ्य आकस्मिकता, विदेश/निवास परिवर्तन'} के स्पष्ट घटनाक्रम बनते हैं — वहीं शुभ अंतर में बड़ी छलांग भी लगती है।`
-      : `दशा-सक्रियण घटनाएँ: इस ${count}-ग्रही युति के किसी भी ग्रह की महादशा/अंतर्दशा आने पर एक साथ ${houseHi} से जुड़ी कई बड़ी घटनाएँ (पदोन्नति, स्थान परिवर्तन, परिवार या धन विस्तार) घटित होती हैं।`;
+      ? `पारंपरिक सावधानी संकेत: इस ${count}-ग्रही युति की दशा-अंतर्दशा में शास्त्रीय मत से ${houseNumber === 8 ? 'सुरक्षा, स्वास्थ्य जांच या पैतृक/आर्थिक विषयों' : houseNumber === 4 ? 'वाहन सावधानी, गृह शांति या निवास परिवर्तन' : houseNumber === 6 ? 'विवाद, दिनचर्या या ऋण प्रबंधन' : houseNumber === 7 ? 'साझेदारी व दांपत्य संवाद में धैर्य' : 'स्वास्थ्य दिनचर्या, स्थान परिवर्तन या बड़े बदलावों'} में अतिरिक्त संयम उपयोगी है — यह निश्चित घटना की घोषणा नहीं है, वास्तविक फल अंश दूरी, भावेशत्व, षड्बल, D9 व गोचर पर निर्भर करता है।`
+      : `दशा-सक्रियण संकेत: इस ${count}-ग्रही युति के किसी भी ग्रह की महादशा/अंतर्दशा आने पर ${houseHi} से जुड़े विषय एक साथ सक्रिय हो सकते हैं — वास्तविक परिणाम कार्यात्मक भावेशत्व व गोचर समर्थन पर निर्भर करते हैं।`;
 
   return {
     count,

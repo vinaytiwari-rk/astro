@@ -9,6 +9,6 @@
    - `340` unique IDs (`1..340`), `30` direct `addYoga()` detectors + `32` Nabhasa Yogas in `classicalNabhasaYogas.ts`.
    - Verified Bhanga sutras (`bhangaVerificationStatus = 'verified'`) strictly limited to Pancha Mahapurusha (`19–23`: BPHS Ch. 75, Saravali Ch. 37, Phaladeepika Ch. 6) and Kemadruma (`5`: Phaladeepika Ch. 6 vv. 5–7, Brihat Jataka Ch. 13 v. 3).
 3. **1,001 Parashara Yogas (`parashara1001YogasEngine.ts`):**
-   - `504 / 1,001` rules evaluated; `497 / 1,001` fail closed (`evalStatus: 'unsupported'`, `matched: false`), including all `98` negation-affected rules with unsupported tokens.
+   - `517 / 1,001` rules evaluated; `484 / 1,001` fail closed (`evalStatus: 'unsupported'`, `matched: false`), including all `98` negation-affected rules with unsupported tokens.
 4. **Deterministic Language Audit:**
    - Removed remaining affirmative `"Guaranteed"` / `"गारंटी"` claims in `classicalBookData.ts:6313` and `educationAstrologyEngine.ts:720`.

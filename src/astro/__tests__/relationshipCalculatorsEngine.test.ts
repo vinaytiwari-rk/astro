@@ -177,7 +177,8 @@ describe('Authentic Relationship, Marriage, Numerology & Longevity Calculators S
     expect(res.marakaLords[1].house).toBe(7);
     expect(res.badhakaLord).toBeDefined();
     expect(res.twentySecondDrekkanaLordHi.length).toBeGreaterThan(0);
-    expect(res.vulnerableAgeMilestones.length).toBeGreaterThan(0);
+    // Hardcoded fixed vulnerability age milestones [28,36,44,52,60,68] were removed in Phase 1 Audit remediation
+    expect(res.vulnerableAgeMilestones).toEqual([]);
   });
 
   it('15. verifies Longevity Protection & Maha Mrityunjaya Balarishta Bhanga Upayas', () => {

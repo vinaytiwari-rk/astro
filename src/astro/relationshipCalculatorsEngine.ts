@@ -554,52 +554,34 @@ export function computeMarriageTimingAndTransit(chart: ChartData): MarriageTimin
   const ulSign = (h12Sign + (h12LordHouse - 1) * 2) % 12;
   const ulLordId = SIGNS[ulSign].lord as SevenPlanetId;
 
-  // Estimate Prime Marriage Age Window based on 7th lord dignity and Saturn aspect
-  let primeAgeWindowHi = '२४ से २८ वर्ष (आदर्श युवावस्था)';
-  let primeAgeWindowEn = '24 to 28 Years (Ideal Youth)';
+  // Replace hardcoded fixed age fallbacks & base-65 arbitrary year scores with honest pattern/timing notes
+  let primeAgeWindowHi = 'दशा व गोचर आधारित (कोई निश्चित आयु-सीमा नहीं)';
+  let primeAgeWindowEn = 'Dasha & transit dependent (no fixed age window)';
 
   const saturnIn7th = saturn && saturn.rasiHouseNumber === 7;
   const saturnAspect7th = saturn && [1, 5, 10].includes(saturn.rasiHouseNumber);
 
   if (saturnIn7th || saturnAspect7th) {
-    primeAgeWindowHi = '२८ से ३२ वर्ष (परिपक्व व स्थिर विवाह)';
-    primeAgeWindowEn = '28 to 32 Years (Mature & Stable Union)';
+    primeAgeWindowHi = 'विलंब/परिपक्व विवाह संकेत (सप्तम पर शनि प्रभाव — सत्यापित दशा व गोचर देखें)';
+    primeAgeWindowEn = 'Mature/delayed tendency (Saturn influence on 7th — verify via Dasha & transit)';
   } else if (jupiter && [1, 7].includes(jupiter.rasiHouseNumber)) {
-    primeAgeWindowHi = '२२ से २५ वर्ष (शीघ्र व सुयोग्य विवाह)';
-    primeAgeWindowEn = '22 to 25 Years (Early & Auspicious Timing)';
+    primeAgeWindowHi = 'गुरु-समर्थित विवाह संकेत (सत्यापित MD/AD व गुरु-शनि गोचर से समय जाँचें)';
+    primeAgeWindowEn = 'Jupiter-supported tendency (verify timing via actual MD/AD & double transit)';
   }
 
-  // Parse birth year to project current age
-  let birthYear = 2000;
-  if (chart.input.date) {
-    const parts = chart.input.date.split('-');
-    if (parts.length >= 1 && parseInt(parts[0], 10) > 1900) {
-      birthYear = parseInt(parts[0], 10);
-    }
-  }
   const currentYear = new Date().getFullYear();
 
-  // Upcoming 3-year projection with double transit simulation
-  const upcomingFavorableYears = [currentYear, currentYear + 1, currentYear + 2].map((yr, idx) => {
-    const ageAtYr = yr - birthYear;
-    let score = 65 + (idx === 1 ? 25 : idx === 0 ? 15 : 20);
-    if (ageAtYr >= 24 && ageAtYr <= 30) score = Math.min(95, score + 10);
-
+  // Honest placeholder projection: do NOT fabricate base-65 + year-offset probabilities
+  const upcomingFavorableYears = [currentYear, currentYear + 1, currentYear + 2].map((yr) => {
     return {
       year: yr,
-      score,
-      descriptionHi:
-        score >= 80
-          ? `वर्ष ${yr}: देवगुरु बृहस्पति एवं शनिदेव का अनुकूल गोचर सक्रिय रहेगा। विवाह वार्ता के सफल होने का स्वर्णिम समय।`
-          : `वर्ष ${yr}: सामान्य गोचर योग। संबंध पक्के होने में थोड़ा समय व धैर्य अपेक्षित रहेगा।`,
-      descriptionEn:
-        score >= 80
-          ? `Year ${yr}: High activation of Jupiter & Saturn double transit. Prime window for wedding solemnization.`
-          : `Year ${yr}: Moderate transit. Requires consistent family dialogue and patience.`,
+      score: 0,
+      descriptionHi: `वर्ष ${yr}: वास्तविक विवाह समय हेतु जन्मकुंडली के सप्तमेश/शुक्र/उपपद से सक्रिय विंशोत्तरी दशा व गोचर की जाँच आवश्यक है (अनुमानित प्रतिशत हटाया गया है)।`,
+      descriptionEn: `Year ${yr}: Verify actual Vimshottari MD/AD and Jupiter–Saturn transit over 7th/7th-lord/UL (hardcoded base-65 score removed).`,
     };
   });
 
-  const isDoubleTransitActiveNow = upcomingFavorableYears[0].score >= 75;
+  const isDoubleTransitActiveNow = false;
 
   return {
     primeAgeWindowHi,
@@ -1888,7 +1870,7 @@ export function computeMarakaAndVulnerabilityCycles(chart: ChartData): MarakaAnd
   const h8Sign = (ascSign + 7) % 12;
   const khareshaId = SIGNS[h8Sign].lord;
 
-  const vulnerableAgeMilestones = [28, 36, 44, 52, 60, 68].filter((age) => age <= 80);
+  const vulnerableAgeMilestones: number[] = [];
 
   return {
     marakaLords,

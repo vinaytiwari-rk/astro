@@ -803,34 +803,26 @@ export function evaluateWeightedMarriageAxis(
     : '';
   const ageWindowTextEn = bestMar
     ? `Ages ${Math.floor(bestMar.ageStart)}–${Math.ceil(bestMar.ageEnd + 1)} (${bestMar.startYear}–${bestMar.endYear + 1}, ${bestMar.mdLord}–${bestMar.adLord} Dasha)${altWinEn}`
-    : delayScore >= 5
-      ? 'Ages 29–34 (post-Saturn maturity cycle) OR 34–37 (Jupiter/Venus transit)'
-      : delayScore >= 3
-        ? 'Ages 26–30 OR 30–32'
-        : 'Ages 23–27 OR 27–29';
+    : 'Timing unavailable — no strong Dasha window matched (avoid fixed age guesses)';
   const ageWindowTextHi = bestMar
     ? `आयु ${Math.floor(bestMar.ageStart)}–${Math.ceil(bestMar.ageEnd + 1)} वर्ष (${bestMar.startYear}–${bestMar.endYear + 1}, ${grahaHi(bestMar.mdLord)}–${grahaHi(bestMar.adLord)} दशा)${altWinHi}`
-    : delayScore >= 5
-      ? 'आयु 29–34 वर्ष (शनि परिपक्वता उपरांत) अथवा 34–37 वर्ष'
-      : delayScore >= 3
-        ? 'आयु 26–30 वर्ष अथवा 30–32 वर्ष'
-        : 'आयु 23–27 वर्ष अथवा 27–29 वर्ष';
+    : 'समय-निर्धारण उपलब्ध नहीं — कोई सशक्त दशा अवधि मेल नहीं खाई (निश्चित अनुमानित आयु नहीं दी जा रही)';
 
   let maritalStatusOverride: WeightedMarriageVerdict['maritalStatusOverride'];
   if (delayScore >= 5) {
     const d9Softens = d9VenusDignified || d9L7Dignified;
     maritalStatusOverride = {
-      valEn: `Delayed / Late-Mature Marriage (${ageWindowTextEn}): Requires mutual patience & D9 harmony (${delayCuesEn.slice(0, 2).join('; ')})${d9Softens ? ' | OR / अथवा: Dignified D9 protects lasting emotional warmth after mature union' : ''}`,
-      valHi: `विलंबित व परिपक्व आयु विवाह (${ageWindowTextHi}): धैर्य व नवांश तालमेल आवश्यक (${delayCuesHi.slice(0, 2).join('; ')})${d9Softens ? ' | अथवा: सबल D9 विवाह के बाद स्थिर स्नेह देता है' : ''}`,
-      explEn: `Although 7th house may host benefics on paper, Classical Weighted Synthesis detects strong delay weights: ${delayCuesEn.join('; ')}. Consequently marriage manifests cleanly in mature adulthood around ${ageWindowTextEn} rather than early mid-20s.`,
-      explHi: `सतही रूप से सप्तम में शुभ ग्रह होने पर भी ${delayCuesHi.join('; ')} के कारण विवाह में स्वाभाविक विलंब होता है और ${ageWindowTextHi} के आसपास विवाह संपन्न होता है।`,
+      valEn: `Delayed / Mature-Age Marriage Tendency (${ageWindowTextEn}): Requires patience & D9 harmony (${delayCuesEn.slice(0, 2).join('; ')})${d9Softens ? ' | OR / अथवा: Dignified D9 supports emotional warmth after union' : ''}`,
+      valHi: `विलंबित व परिपक्व आयु विवाह संकेत (${ageWindowTextHi}): धैर्य व नवांश तालमेल सहायक (${delayCuesHi.slice(0, 2).join('; ')})${d9Softens ? ' | अथवा: सबल D9 विवाह के बाद स्थिर स्नेह में सहायक है' : ''}`,
+      explEn: `Although 7th house may host benefics on paper, Classical Weighted Synthesis indicates notable delay factors: ${delayCuesEn.join('; ')}. Actual union timing depends on verified Dasha and transit activation (${ageWindowTextEn}).`,
+      explHi: `सतही रूप से सप्तम में शुभ ग्रह होने पर भी ${delayCuesHi.join('; ')} जैसे विलंब कारक सक्रिय हैं। वास्तविक विवाह समय सत्यापित दशा व गोचर पर निर्भर करता है (${ageWindowTextHi})।`,
     };
   } else if (delayScore >= 3) {
     maritalStatusOverride = {
-      valEn: `Balanced Mature-Age Wedlock (${ageWindowTextEn}): Steadies with patience after early delays | OR / अथवा: Earlier partnership possible if strong Dasha sub-period triggers`,
-      valHi: `संतुलित परिपक्व विवाह योग (${ageWindowTextHi}): प्रारंभिक प्रतीक्षा के बाद स्थिर दांपत्य | अथवा: अनुकूल अंतर्दशा में थोड़ा शीघ्र संयोग संभव`,
-      explEn: `Moderate delay indicators (${delayCuesEn.join('; ')}) shift union timing into late twenties / early thirties (${ageWindowTextEn}).`,
-      explHi: `मध्यम विलंब कारक (${delayCuesHi.join('; ')}) विवाह समय को ${ageWindowTextHi} की ओर ले जाते हैं।`,
+      valEn: `Balanced Mature-Age Union Tendency (${ageWindowTextEn}): Moderate delay indicators | OR / अथवा: Earlier timing possible if supporting Dasha activates`,
+      valHi: `संतुलित विवाह संकेत (${ageWindowTextHi}): मध्यम विलंब कारक | अथवा: अनुकूल अंतर्दशा में पहले संयोग संभव`,
+      explEn: `Moderate delay indicators (${delayCuesEn.join('; ')}) suggest patience; timing follows actual Dasha activation (${ageWindowTextEn}).`,
+      explHi: `मध्यम विलंब कारक (${delayCuesHi.join('; ')}) के कारण समय-निर्धारण वास्तविक दशा व गोचर से देखा जाता है (${ageWindowTextHi})।`,
     };
   }
 

@@ -353,18 +353,18 @@ export function computeEducationAcademics(chart: ChartData): EducationAcademicsR
 
   let competitiveExamVerdictEn = '';
   let competitiveExamVerdictHi = '';
-  let competitiveCrackAgeWindowEn = 'Ages 22 to 27 (Peak Focus Epoch: 23–25)';
-  let competitiveCrackAgeWindowHi = '22 से 27 वर्ष की आयु (स्वर्णिम अवसर: 23 से 25 वर्ष)';
+  let competitiveCrackAgeWindowEn = 'Timing depends on active Vimshottari Dasha/Antardasha of 6th/10th/Sun/Mercury lords (no fixed age window).';
+  let competitiveCrackAgeWindowHi = 'समय-निर्धारण छठे/दशम भाव, सूर्य व बुध से जुड़ी सक्रिय विंशोत्तरी दशा/अंतर्दशा पर निर्भर है (कोई निश्चित आयु-सीमा नहीं)।';
 
   if (isSunStrong && isH6Strong) {
-    competitiveExamVerdictEn = 'Exceptional Competitive Aptitude (High Rank Cracking Probability): Endowed with ruthless exam focus, mental endurance under time constraints, and natural ability to outshine massive candidate pools. Highly favorable for UPSC Civil Services, State PSC, Judicial Service, GATE, and Top-Tier Banking/Defense Examinations.';
-    competitiveExamVerdictHi = 'असाधारण प्रतियोगी परीक्षा योग (उच्च रैंक प्राप्त करने की प्रबल संभावना): समय के दबाव में शांत रहने, लाखों परीक्षार्थियों की भीड़ में अलग चमकने और निरंतर 10-12 घंटे अध्ययन करने की अदम्य क्षमता। यूपीएससी सिविल सेवा, राज्य लोक सेवा आयोग (PCS), न्यायिक सेवा, गेट, तथा प्रतिष्ठित बैंकिंग/सैन्य परीक्षाओं में शीर्ष सफलता के संकेत।';
+    competitiveExamVerdictEn = 'Strong Traditional Competitive Indicators: Dignified Sun and 6th-house strength suggest disciplined focus and stamina for structured exams (civil services, judicial, banking, technical entrance). Actual outcome depends on preparation and verified Dasha timing.';
+    competitiveExamVerdictHi = 'मजबूत पारंपरिक प्रतियोगी संकेत: सूर्य और छठे भाव का बल अनुशासित अध्ययन व प्रतियोगी परीक्षाओं (सिविल सेवा, न्यायिक, बैंकिंग, तकनीकी) के लिए सहायक संकेत देता है। वास्तविक परिणाम तैयारी और सक्रिय दशा पर निर्भर करता है।';
   } else if (isH6Strong || isSunStrong) {
-    competitiveExamVerdictEn = 'Strong Competitive Stamina (Success Through Sustained Second-Attempt Strategy): You possess the intellectual caliber to crack prestigious exams, though the first attempt may fall short by a razor-thin margin due to overthinking or exam-hall anxiety. The decisive breakthrough materializes on the second or third focused attempt.';
-    competitiveExamVerdictHi = 'मजबूत प्रतियोगी क्षमता (द्वितीय प्रयास में निर्णायक सफलता का योग): बुद्धि अत्यंत तीव्र है, किंतु प्रथम प्रयास में अति-विचार अथवा परीक्षा कक्ष में घबराहट के कारण कुछ अंकों से चूक हो सकती है। दूसरे अथवा तीसरे व्यवस्थित प्रयास में बाधाएं टूटती हैं और सुनिश्चित सफलता मिलती है।';
+    competitiveExamVerdictEn = 'Moderate Competitive Indicators (Sustained Strategy Needed): Traditional indicators show partial support alongside factors requiring extra consistency, time management, and revision. Exact attempt count or outcome cannot be determined from the birth chart alone.';
+    competitiveExamVerdictHi = 'मध्यम प्रतियोगी संकेत (निरंतर रणनीति आवश्यक): पारंपरिक संकेत आंशिक सहयोग दर्शाते हैं; सफलता के लिए नियमित अभ्यास, समय प्रबंधन और संयम आवश्यक है। जन्मकुंडली से प्रयासों की निश्चित संख्या नहीं बताई जा सकती।';
   } else {
-    competitiveExamVerdictEn = 'Specialized Technical / Professional Route Favored: Your destiny thrives far better through specialized university degrees, direct campus recruitments, corporate domain expertise, or private enterprise rather than wasting prime youth in endless multi-year government exam coaching rat-races.';
-    competitiveExamVerdictHi = 'विशिष्ट पेशेवर व तकनीकी मार्ग सर्वाधिक उपयुक्त: आपकी प्रतिभा बहुवर्षीय सरकारी प्रतियोगी परीक्षाओं की अंधी दौड़ में समय नष्ट करने के बजाय सीधे कॉर्पोरेट लीडरशिप, उच्च तकनीकी डिग्रियों, अथवा स्वतंत्र बौद्धिक उद्यम में असाधारण रूप से खिलती है।';
+    competitiveExamVerdictEn = 'Specialized Technical / Professional Route Favored: Traditional indicators lean more toward specialized skills, domain expertise, or direct professional pathways alongside any competitive preparation.';
+    competitiveExamVerdictHi = 'विशिष्ट पेशेवर व तकनीकी मार्ग अनुकूल: पारंपरिक संकेत प्रतियोगी परीक्षाओं के साथ-साथ विशेष कौशल, उच्च तकनीकी अध्ययन और स्वतंत्र पेशेवर मार्ग में अधिक संतुलन दर्शाते हैं।';
   }
 
   // 2d. Higher Studies Abroad / Migration (9th house & D24)
@@ -506,8 +506,8 @@ export function computeCareerVerdicts(chart: ChartData): CareerVerdictsResult {
   const targetWingsHi: string[] = [];
 
   if (govtJobLikelihoodPct >= 75) {
-    govtJobVerdictEn = `High State / Sovereign Authority Yoga (evidence index ${govtJobLikelihoodPct}/100 (not a probability)): The alignment of Sun, 10th lord, and Amatyakaraka bestows authentic Rajayoga for government service. You possess the executive dignity and competitive sharpness to enter state machinery with commanding rank.`;
-    govtJobVerdictHi = `प्रचंड सरकारी नौकरी एवं राजसत्ता योग (संकेतांक ${govtJobLikelihoodPct}/100 (सांख्यिकीय संभावना नहीं)): सूर्य, दशमेश व अमात्यकारक की युति-दृष्टि से कुंडली में ठोस राजयोग बनता है। आपके भीतर सरकारी तंत्र में उच्च पद, लाल-बत्ती/अधिकारी संवर्ग और प्रशासनिक सम्मान प्राप्त करने की पूर्ण शास्त्रीय पात्रता विद्यमान है।`;
+    govtJobVerdictEn = `Strong Traditional State / Public-Service Indicators (internal heuristic index ${govtJobLikelihoodPct}/100 — NOT a statistical probability): Alignment of Sun, 10th lord, and Amatyakaraka traditionally supports administrative, public-sector, or leadership roles. Actual career outcomes depend on qualifications, effort, and Dasha timing.`;
+    govtJobVerdictHi = `मजबूत पारंपरिक सरकारी/प्रशासनिक सेवा संकेत (आंतरिक संकेतांक ${govtJobLikelihoodPct}/100 — सांख्यिकीय संभावना नहीं): सूर्य, दशमेश व अमात्यकारक की स्थिति पारंपरिक रूप से प्रशासनिक व सार्वजनिक सेवा भूमिकाओं के लिए सहायक मानी जाती है। वास्तविक परिणाम योग्यता, परिश्रम और दशा पर निर्भर करते हैं।`;
     targetWingsEn.push('Central & State Administrative Civil Services (IAS, IPS, State PCS, SDM, Deputy Collector)');
     targetWingsEn.push('Defense, Police & Paramilitary Officer Cadre (Army/Navy/Air Force Commissioned Officer)');
     targetWingsEn.push('Public Sector Undertakings (PSU Navratnas, ONGC, BHEL, Coal India) Executive Posts');
@@ -515,8 +515,8 @@ export function computeCareerVerdicts(chart: ChartData): CareerVerdictsResult {
     targetWingsHi.push('सैन्य, पुलिस एवं अर्धसैनिक बल अधिकारी संवर्ग (कमीशंड सैन्य अधिकारी, डीएसपी/कमांडेंट)');
     targetWingsHi.push('महारत्न/नवरत्न पीएसयू (ONGC, BHEL, NTPC) एवं केंद्रीय सार्वजनिक उपक्रमों में उच्च कार्यकारी पद');
   } else if (govtJobLikelihoodPct >= 50) {
-    govtJobVerdictEn = `Competitive Technical / Institutional Government Yoga (evidence index ${govtJobLikelihoodPct}/100 (not a probability)): High likelihood in specialized government wings, public sector financial institutions, banking, or semi-autonomous commissions rather than pure generalist administration. Dedicated multi-year preparation yields solid victory.`;
-    govtJobVerdictHi = `विशिष्ट तकनीकी, बैंकिंग व संस्थागत सरकारी योग (संकेतांक ${govtJobLikelihoodPct}/100 (सांख्यिकीय संभावना नहीं)): सामान्य प्रशासनिक पदों के बजाय सार्वजनिक क्षेत्र के बैंक (PO/Specialist Officer), रेलवे, स्वायत्त संस्थान, विश्वविद्यालय अथवा अर्ध-सरकारी उपक्रमों में स्थायी सेवा का प्रबल अवसर। सुव्यवस्थित तैयारी से परीक्षा उत्तीर्ण होती है।`;
+    govtJobVerdictEn = `Moderate Traditional Institutional / Technical Indicators (internal heuristic index ${govtJobLikelihoodPct}/100 — NOT a statistical probability): Traditional factors favor specialized public-sector, banking, academic, or regulatory roles alongside private-sector options.`;
+    govtJobVerdictHi = `मध्यम पारंपरिक संस्थागत/तकनीकी सरकारी संकेत (आंतरिक संकेतांक ${govtJobLikelihoodPct}/100 — सांख्यिकीय संभावना नहीं): पारंपरिक संकेत बैंकिंग, रेलवे, विश्वविद्यालय अथवा तकनीकी सार्वजनिक उपक्रमों तथा निजी क्षेत्र दोनों में संतुलित अवसर दर्शाते हैं।`;
     targetWingsEn.push('Nationalized Banking & Financial Institutions (RBI Grade B, SBI PO, NABARD, SEBI)');
     targetWingsEn.push('Indian Railways & Public Transport Engineering / Management Cadre');
     targetWingsEn.push('State Education Boards, University Professorship & Scientific Public Research Labs');
@@ -524,8 +524,8 @@ export function computeCareerVerdicts(chart: ChartData): CareerVerdictsResult {
     targetWingsHi.push('भारतीय रेलवे एवं सार्वजनिक परिवहन प्रबंधन / तकनीकी अधिकारी संवर्ग');
     targetWingsHi.push('राजकीय विश्वविद्यालय, उच्च शिक्षा आयोग, वैज्ञानिक अनुसंधान संस्थान (ISRO/DRDO/CSIR)');
   } else {
-    govtJobVerdictEn = `Private Sovereign Leadership & Autonomous Enterprise Favored (evidence index ${govtJobLikelihoodPct}/100 (not a probability)): While lower-tier government attempts are possible, the chart resists bureaucratic stagnation. Your destiny commands far greater wealth, executive autonomy, and global respect in independent business, corporate consulting, or private leadership.`;
-    govtJobVerdictHi = `स्वतंत्र व्यापार एवं निजी क्षेत्र में सर्वोच्च नेतृत्व योग (संकेतांक ${govtJobLikelihoodPct}/100 (सांख्यिकीय संभावना नहीं)): यद्यपि प्रयास करने पर सामान्य पद मिल सकता है, किंतु आपकी आत्मा सरकारी तंत्र की लालफीताशाही और धीमी पदोन्नति में घुटने लगेगी। आपका वास्तविक प्रारब्ध स्वतंत्र व्यापार, बड़े निजी उद्योग अथवा कॉर्पोरेट सत्ता में अपार धन व कीर्ति कमाने के लिए बना है।`;
+    govtJobVerdictEn = `Private Sector & Autonomous Enterprise Indicators (internal heuristic index ${govtJobLikelihoodPct}/100 — NOT a statistical probability): Traditional factors lean toward independent business, corporate roles, or consulting rather than rigid state hierarchy.`;
+    govtJobVerdictHi = `निजी क्षेत्र एवं स्वतंत्र उद्यम संकेत (आंतरिक संकेतांक ${govtJobLikelihoodPct}/100 — सांख्यिकीय संभावना नहीं): पारंपरिक संकेत सरकारी तंत्र की तुलना में स्वतंत्र व्यापार, कॉर्पोरेट प्रबंधन या परामर्श क्षेत्रों के अधिक अनुकूल हैं।`;
     targetWingsEn.push('High-Growth Technology Corporations & Private Multinational Leadership');
     targetWingsEn.push('Independent Commercial Enterprise & High-Volume Trading Ventures');
     targetWingsEn.push('Specialized Corporate Legal, Strategic Management & High-Stakes Consulting');

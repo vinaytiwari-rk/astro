@@ -12,4 +12,4 @@
    - Palmistry CV uses crease-verified anatomical search bands rather than a 21-point hand landmark model; 2D mount scores are luminance/texture proxies.
    - Graphology letter-level traits (`t-bar`, `i-dot`, loops, connecting strokes) remain manual-selection features; `pressure` from photos is explicitly marked as an ink-contrast proxy.
 5. **Classical Yoga KB:**
-   - `310` of `340` KB entries lack runtime detectors (`32` Nabhasa handled in `classicalNabhasaYogas.ts`); `497` of `1,001` PL7 Yoga rules remain fail-closed (`evalStatus: 'unsupported'`).
+   - `310` of `340` KB entries lack runtime detectors (`32` Nabhasa handled in `classicalNabhasaYogas.ts`); `484` of `1,001` PL7 Yoga rules remain fail-closed (`evalStatus: 'unsupported'`).
