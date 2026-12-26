@@ -2409,29 +2409,11 @@ export function evaluateFullVargaProgeny(
       else if (femaleGrahas.has(p.id)) femScore += 1.1;
     }
 
-    const total = maleScore + femScore || 1;
-    const malePct = Math.round((maleScore / total) * 100);
-    const femPct = 100 - malePct;
-    if (malePct >= 30 && malePct <= 70) {
-      return d1Odd === d7Odd
-        ? {
-            labelEn: `${maleScore >= femScore ? 'Son' : 'Daughter'} tendency (${Math.max(malePct, femPct)}%) OR / अथवा ${maleScore >= femScore ? 'Daughter' : 'Son'} (${Math.min(malePct, femPct)}%) [D1/D7 mixed]`,
-            labelHi: `${maleScore >= femScore ? 'पुत्र' : 'पुत्री'} प्रमुख संभावना (${Math.max(malePct, femPct)}%) अथवा ${maleScore >= femScore ? 'पुत्री' : 'पुत्र'} (${Math.min(malePct, femPct)}%)`,
-          }
-        : {
-            labelEn: `${d7Odd ? 'Son' : 'Daughter'} per D7 Savya/Apasavya (${d7Odd ? malePct : femPct}%) OR / अथवा ${d1Odd ? 'Son' : 'Daughter'} per D1 parity (${d1Odd ? malePct : femPct}%)`,
-            labelHi: `D7 सव्य/अपसव्य अनुसार ${d7Odd ? 'पुत्र' : 'पुत्री'} (${d7Odd ? malePct : femPct}%) अथवा D1 अनुसार ${d1Odd ? 'पुत्र' : 'पुत्री'} (${d1Odd ? malePct : femPct}%)`,
-          };
-    }
-    return maleScore > femScore
-      ? {
-          labelEn: `Son tendency (${malePct}% D1+D7+Lord alignment)`,
-          labelHi: `पुत्र संतति प्रमुख संभावना (${malePct}% D1+D7+भावेश समन्वय)`,
-        }
-      : {
-          labelEn: `Daughter tendency (${femPct}% D1+D7+Lord alignment)`,
-          labelHi: `पुत्री संतति प्रमुख संभावना (${femPct}% D1+D7+भावेश समन्वय)`,
-        };
+    // Ethical & scientific safeguard: child gender is NOT predicted or assigned percentages
+    return {
+      labelEn: 'Not predicted (child gender cannot be determined reliably or ethically from a birth chart)',
+      labelHi: 'अनिर्धारित (जन्मकुंडली से संतान का लिंग न तो वैज्ञानिक रूप से बताया जा सकता है और न ही नैतिक/कानूनी दृष्टि से उचित है)',
+    };
   };
 
   const c1 = slotPolarity(5, d7ChildHouse(0));

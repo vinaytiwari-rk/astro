@@ -118,6 +118,8 @@ describe('Generalized Classical Synthesis & 10,646-Kundali Integrity Audit', () 
     const attrIds = reports[0].pillars.flatMap((p) => p.attributes.map((a) => a.id));
     const lowVariety: string[] = [];
     for (const id of attrIds) {
+      // Palmistry requires an actual palm scan; it must NOT be fabricated from birth-chart Lagna
+      if (id === 'attr_palm_hand_type') continue;
       const uniqueVals = new Set(reports.map((r) => findAttr(r, id)?.valueEn ?? ''));
       if (uniqueVals.size <= 3) {
         lowVariety.push(`${id} (${uniqueVals.size})`);

@@ -151,8 +151,8 @@ export const GeneralPredictionPanel: React.FC<GeneralPredictionPanelProps> = ({ 
             </h2>
             <p className="muted" style={{ margin: '8px 0 0', lineHeight: 1.6, fontSize: '13px', maxWidth: '880px' }}>
               {isHi
-                ? `महर्षि पाराशर, कल्याण वर्मा, वराहमिहिर एवं जैमिनी के शास्त्रीय सूत्रों पर आधारित १६ मौलिक जीवन-स्तंभ, ${pillars.reduce((sum, p) => sum + p.attributes.length, 0)} प्रामाणिक शास्त्रीय लक्षण, ग्रह स्थिति-दृष्टि-युति (PAC) विश्लेषण एवं वर्ग कुंडलियों (D1 से D60) द्वारा प्रमाणित फलित।`
-                : `Authoritative life prophecy encompassing 16 foundational pillars and ${pillars.reduce((sum, p) => sum + p.attributes.length, 0)} authentic classical attributes synthesized under Rishi traditions (Parashara, Saravali, Brihat Jataka, Jaimini), certified via PAC geometry and divisional charts (D1 through D60).`}
+                ? `महर्षि पाराशर, कल्याण वर्मा, वराहमिहिर एवं जैमिनी की पारंपरिक पद्धतियों पर आधारित १६ जीवन-स्तंभ और ${pillars.reduce((sum, p) => sum + p.attributes.length, 0)} ज्योतिषीय अवलोकन। यह पारंपरिक ज्योतिषीय व्याख्या है, वैज्ञानिक भविष्यवाणी या निश्चित गारंटी नहीं।`
+                : `Traditional astrological synthesis across 16 life pillars and ${pillars.reduce((sum, p) => sum + p.attributes.length, 0)} classical indicators informed by Parashara, Saravali, Brihat Jataka, and Jaimini traditions. Interpretive indicators only — not scientific proof or guaranteed outcomes.`}
             </p>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>

@@ -419,7 +419,7 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
   // Ultra-fine D150 Nadi Amsha & KP Sub-Lord + Sub-Sub-Lord (Changes every 45-60 seconds!)
   const nadiAmsha = getNadiAmsha(asc.longitude % 30, ascSignIdx);
   const kpLords = getKpSubAndSubSubLord(asc.longitude);
-  const ascNak = NAKSHATRAS[asc.nakshatraIndex] || NAKSHATRAS[0];
+  const moonNak = NAKSHATRAS[moon?.nakshatraIndex ?? asc.nakshatraIndex] || NAKSHATRAS[0];
 
   // Birth Summary
   const birthSummary = {
@@ -430,9 +430,9 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
     lagnaSignEn: ascSign.name,
     lagnaSignHi: SIGN_HI[ascSignIdx] || ascSign.sanskrit,
     lagnaDegStr: formatDms(asc.longitude % 30),
-    nakshatraEn: ascNak.name,
-    nakshatraHi: ascNak.name,
-    pada: asc.pada || 1,
+    nakshatraEn: moonNak.name,
+    nakshatraHi: moonNak.name,
+    pada: moon?.pada || asc.pada || 1,
     moonSignEn: moon?.signName || 'Cancer',
     moonSignHi: SIGN_HI[moon?.signIndex ?? 3] || 'कर्क',
     atmakarakaEn: `${ak?.planet || 'Jupiter'} (${ak?.actualDegreeInSign ? formatDms(ak.actualDegreeInSign) : ''})`,
@@ -813,7 +813,7 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
           titleHi: 'D150 नाड़ी अंश व केपी उप-उप स्वामी (सूक्ष्म लग्न अंशांकन)',
           valueEn: `${nadiAmsha.nameEn} · Sub-Lord: ${kpLords.subLord} · Sub-Sub: ${kpLords.subSubLord}`,
           valueHi: `${nadiAmsha.nameHi} · केपी उप-स्वामी: ${kpLords.subLord} · उप-उप स्वामी: ${kpLords.subSubLord}`,
-          explanationEn: `Deva Keralam (Chandra Kala Nadi) divides each 30° zodiac sign into 150 microscopic Nadi Amshas (12 arcminutes each), changing every ~48 seconds. Combined with the KP Sub-Sub-Lord, this guarantees complete astrological uniqueness for this exact second of birth.`,
+          explanationEn: `Deva Keralam (Chandra Kala Nadi) divides each 30° zodiac sign into 150 Nadi Amshas (12 arcminutes each), which requires accurate birth-time calibration. Combined with the KP Sub-Sub-Lord, this provides fine time-sensitivity (dependent on birth-time accuracy).`,
           explanationHi: `देव केरलम (चंद्रकला नाड़ी) के अनुसार प्रत्येक राशि 150 सूक्ष्म नाड़ी अंशों (12 कला प्रति अंश) में विभक्त होती है, जो प्रत्येक 48 सेकंड में बदलती है। केपी उप-उप स्वामी के साथ मिलकर यह सिद्ध करता है कि एक मिनट के अंतर पर भी जातक की सूक्ष्म प्रारब्ध रेखा भिन्न होगी।`,
           pacBasisEn: `Longitude: ${birthSummary.lagnaDegStr}; Nadi Arc: ${nadiAmsha.span}; KP Chain: ${ascSign.lord} -> ${kpLords.starLord} -> ${kpLords.subLord} -> ${kpLords.subSubLord}.`,
           pacBasisHi: `लग्न स्फुट: ${birthSummary.lagnaDegStr}; नाड़ी विस्तार: ${nadiAmsha.span}; केपी स्वामी श्रृंखला: ${ascSign.lord} -> ${kpLords.starLord} -> ${kpLords.subLord} -> ${kpLords.subSubLord}।`,
@@ -1316,10 +1316,10 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
       sexualOrientationPacEn = `Venus with Ketu/Mars in H${venus?.placedHouse}; Saturn in H${saturn?.placedHouse}.`;
       sexualOrientationPacHi = `शुक्र-केतु-मंगल भाव ${venus?.placedHouse} में; शनि भाव ${saturn?.placedHouse} में।`;
     } else if (hasFluidAttractionSpectrum) {
-      sexualOrientationValueEn = 'Fluid / Unconventional Romantic Polarity (Tritiya-Prakriti / Mercury-Venus-Rahu Spectrum): Attraction may extend beyond rigid conventional norms';
-      sexualOrientationValueHi = 'विविध / अपरंपरागत आकर्षण प्रवृत्ति (बुध-शुक्र-राहु प्रभाव): पारंपरिक ढांचे से भिन्न स्वतंत्र व बहुआयामी आकर्षण संभव';
-      sexualOrientationExplEn = 'Classical texts (Brihat Jataka Ch. 24) note that when Mercury/Saturn/Nodal axes strongly tint Venus in dual or 12th-house signs alongside D9 7th house, attraction patterns can be fluid, unconventional, or non-binary.';
-      sexualOrientationExplHi = 'बृहज्जातक (अध्याय २४) के अनुसार जब बुध, शनि या राहु-केतु का प्रबल प्रभाव शुक्र और D9 सप्तम भाव पर हो, तो व्यक्ति की आकर्षण प्रवृत्ति पारंपरिक द्वि-ध्रुवीय मानकों से भिन्न या उभयलिंगी हो सकती है।';
+      sexualOrientationValueEn = 'Independent / Unconventional Relational Style: Values emotional authenticity and mutual freedom over rigid social conventions';
+      sexualOrientationValueHi = 'स्वतंत्र एवं अपरंपरागत संबंध शैली: पारंपरिक रूढ़ियों से अधिक भावनात्मक ईमानदारी और आपसी समझ को महत्व';
+      sexualOrientationExplEn = 'Mercury, Saturn, or nodal influences on Venus/D9 7th house traditionally indicate unconventional preferences in partnership communication and lifestyle. Birth charts are not used to predict or classify personal sexual orientation.';
+      sexualOrientationExplHi = 'शुक्र व D9 सप्तम पर बुध/शनि या राहु-केतु के प्रभाव को पारंपरिक रूप से संबंध-शैली व संवाद में नवीन दृष्टिकोण का संकेत माना जाता है; जन्मकुंडली से व्यक्तिगत यौन-अभिविन्यास निर्धारित नहीं किया जाता।';
       sexualOrientationPacEn = `Venus in ${venus?.signName} (H${venus?.placedHouse}); D9 H7 Mercury/Saturn/Ketu echo.`;
       sexualOrientationPacHi = `शुक्र ${venus?.signName} (भाव ${venus?.placedHouse}); D9 सप्तम पर बुध/शनि/केतु प्रभाव।`;
     } else if (isVenusInDualOrWater && isMercuryInfluencingKama) {
@@ -1356,7 +1356,7 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
       titleEn: 'Spouse, Marriage, Timing, Intimacy & Orientation',
       titleHi: 'दांपत्य, विवाह, जीवनसाथी, अंतरंगता व काम-जीवन',
       icon: 'Heart',
-      summaryEn: `Exhaustive marital dossier derived from the 7th house (${h7Sign.name} - Kalatra), 7th lord ${spouseLord?.id}, Venus (Shukra), D9 Navamsha chart (${SIGNS[d9H7Sign].name}), and 12th house of physical intimacy.`,
+      summaryEn: `Marital dossier derived from the 7th house (${h7Sign.name} - Kalatra), 7th lord ${spouseLord?.id}, Venus (Shukra), D9 Lagna (${SIGNS[d9?.lagnaSignIndex ?? ascSignIdx].name}), D9 7th House (${SIGNS[d9H7Sign].name}), and 12th house of intimacy.`,
       summaryHi: `सप्तम भाव (${SIGN_HI[h7SignIdx]} - कलत्र), सप्तमेश ${PLANET_HI[spouseLord?.id || '']}, शुक्र, नवांश (D9 सप्तम: ${SIGN_HI[d9H7Sign]}) एवं द्वादश भाव (शयन सुख) द्वारा जीवनसाथी का रूप-रंग, आगमन दिशा, पेशा, दांपत्य आयु व अंतरंग सुख का प्रामाणिक विवेचन।`,
       attributes: [
         {
@@ -2580,8 +2580,8 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
           titleHi: 'व्यक्तिगत इष्ट देवता (आत्मा के उद्धारक देव)',
           valueEn: ishtaEn,
           valueHi: ishtaHi,
-          explanationEn: `Under Maharishi Jaimini's aphorisms, the planet in or aspecting the 12th house from Karakamsha in D9 reveals the soul's chosen guardian deity. Worship of this deity burns negative prarabdha instantly.`,
-          explanationHi: `महर्षि जैमिनी के अनुसार नवांश में आत्मकारक (कारकांश) से 12वें भाव में स्थित ग्रह जातक का इष्ट देवता निर्धारित करता है। इनकी उपासना से समस्त विघ्न भस्म होते हैं।`,
+          explanationEn: `In Jaimini tradition, the planet in or aspecting the 12th house from Karakamsha in D9 is regarded as a devotional indicator (Ishta Devata). Spiritual practice supports inner calm and resilience; it is not claimed to erase karma instantly.`,
+          explanationHi: `जैमिनी परंपरा में नवांश में कारकांश से 12वें भाव को इष्ट देवता के पारंपरिक संकेत के रूप में देखा जाता है। उपासना से मानसिक शांति और आत्मबल मिलता है (तुरंत प्रारब्ध नष्ट होने का कोई दावा नहीं किया जाता)।`,
           pacBasisEn: `Atmakaraka ${ak?.planet} in D9 ${karakamsha.karakamshaSignName}; 12th from Karakamsha is ${SIGNS[(karakamsha.karakamshaSignIndex + 11) % 12].name}.`,
           pacBasisHi: `आत्मकारक ${PLANET_HI[ak?.planet || 'Jupiter']} नवांश में ${karakamsha.karakamshaSignName} में; कारकांश से 12वां भाव ${SIGNS[(karakamsha.karakamshaSignIndex + 11) % 12].name}।`,
           shastricRef: 'Jaimini Upadesha Sutras (1.2.68–72), BPHS (Ch. 33)',
@@ -2709,25 +2709,25 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
     pillars.push({
       id: 'palmistry_gait',
       pillarNumber: 13,
-      titleEn: 'Palmistry Hand Structure, Forehead Lines & Gait',
-      titleHi: 'सामुद्रिक लक्षण: हथेली का प्रकार, ललाट रेखाएं व चाल-ढाल',
+      titleEn: 'Palmistry & Samudrika Shastra (Independent Module)',
+      titleHi: 'हस्तरेखा एवं सामुद्रिक शास्त्र (स्वतंत्र मॉड्यूल)',
       icon: 'Activity',
-      summaryEn: 'Micro-physical synthesis connecting astrological ascendant degrees with classical Samudrika Shastra hand archetypes, forehead contours, and walking gait.',
-      summaryHi: 'सामुद्रिक शास्त्र के अनुसार लग्न तत्व, चंद्र और गुरु-मंगल के प्रभाव से हथेली की बनावट, ललाट की भाग्य रेखाएं एवं राजसी चाल-ढाल का प्रामाणिक विवेचन।',
+      summaryEn: 'Palmistry requires observing an actual open palm — it is NOT inferred from the birth chart Ascendant.',
+      summaryHi: 'सामुद्रिक हस्तरेखा विश्लेषण के लिए वास्तविक हथेली का अवलोकन आवश्यक है — इसे केवल लग्न से गढ़ा नहीं जाता।',
       attributes: [
         {
           id: 'attr_palm_hand_type',
           category: 'palmistry',
-          titleEn: 'Palmistry Hand Archetype & Line Structure',
-          titleHi: 'हथेली का प्रकार व मुख्य रेखाओं का स्वरूप',
-          valueEn: handTypeEn,
-          valueHi: handTypeHi,
-          explanationEn: `Samudrika Shastra links hand archetypes directly to the 1st house element. Fingers show good joint definition, indicating analytical deliberation.`,
-          explanationHi: `सामुद्रिक शास्त्र के अनुसार जातक के हाथ का प्रकार लग्न के पंचतत्व से मेल खाता है। उंगलियां सुव्यवस्थित और तार्किक सोच की परिचायक हैं।`,
-          pacBasisEn: `Lagna Sign ${ascSign.name} (${ascSign.element} element); Mercury/Jupiter prominent mounts.`,
-          pacBasisHi: `लग्न राशि ${SIGN_HI[ascSignIdx]} (${ascSign.element} तत्व); बुध-गुरु के उन्नत पर्वत।`,
-          shastricRef: 'Bhavishya Purana (Brahma Parva - Samudrika), Hastasanjeevani',
-          vargaRef: 'D1 Rashi',
+          titleEn: 'Palmistry Hand Analysis Status',
+          titleHi: 'हस्तरेखा विश्लेषण स्थिति',
+          valueEn: 'Open the dedicated Palmistry Scanner to analyze your actual palm photo (no birth-chart guesswork).',
+          valueHi: 'अपनी वास्तविक हथेली की फोटो के विश्लेषण हेतु समर्पित हस्तरेखा (Palmistry) स्कैनर खोलें।',
+          explanationEn: `Classical Samudrika Shastra is an observational discipline based on real palm lines, mounts, and proportions. To avoid inaccurate assumptions, this birth-chart dossier does not invent a hand type or line pattern.`,
+          explanationHi: `सामुद्रिक शास्त्र वास्तविक हथेली की रेखाओं, पर्वतों व बनावट पर आधारित स्वतंत्र विद्या है। गलत अनुमान से बचने के लिए यह कुंडली रिपोर्ट बिना हाथ देखे कोई हथेली प्रकार नहीं बनाती।`,
+          pacBasisEn: 'Independent observational system (requires actual palm scan).',
+          pacBasisHi: 'स्वतंत्र अवलोकन प्रणाली (वास्तविक हथेली स्कैन आवश्यक)।',
+          shastricRef: 'Samudrika Shastra (Independent Discipline)',
+          vargaRef: 'Not derived from D1',
         },
       ],
     });
@@ -2879,10 +2879,10 @@ export function computeLifeSnapshotDossierReport(chart: ChartData): LifeSnapshot
           category: 'lucky_synergy',
           titleEn: 'Prescribed Gemstones & Lucky Metals',
           titleHi: 'शास्त्रीय भाग्यवर्धक रत्न व शुभ धातु',
-          valueEn: `Primary Gem: ${synergy.gemEn} | Metal: ${synergy.metalEn}`,
-          valueHi: `मुख्य रत्न: ${synergy.gemHi} | शुभ धातु: ${synergy.metalHi}`,
-          explanationEn: `Wearing this gemstone energized on an auspicious hora channels pure planetary rays into the physical meridian, removing obstacles and accelerating career luck.`,
-          explanationHi: `शुभ मुहूर्त में प्राण-प्रतिष्ठित करवाकर इस रत्न को धारण करने से लग्नेश का बल बढ़ता है, जिससे स्वास्थ्य, यश और आर्थिक समृद्धि में तीव्रता से वृद्धि होती है।`,
+          valueEn: `Traditional Symbolic Gem: ${synergy.gemEn} | Metal: ${synergy.metalEn} (verify suitability before wearing)`,
+          valueHi: `पारंपरिक प्रतीकात्मक रत्न: ${synergy.gemHi} | शुभ धातु: ${synergy.metalHi} (धारण से पूर्व उपयुक्तता जाँचें)`,
+          explanationEn: `Traditional astrological texts associate certain gemstones with Lagna/Yoga lords as symbolic remedies. Effects are not empirically guaranteed; verify functional lordship, contraindications, and budget before purchasing any gemstone.`,
+          explanationHi: `पारंपरिक ज्योतिष में रत्नों को लग्नेश/योगकारक से जुड़ा प्रतीकात्मक उपाय माना जाता है। प्रभाव की कोई वैज्ञानिक गारंटी नहीं है; महंगा रत्न खरीदने से पूर्व भावेशत्व, अशुभ प्रभाव व विवेकपूर्ण परामर्श अवश्य लें।`,
           pacBasisEn: `Lagna Lord ${lagnaLordId} in H${l1House} (${l1?.dignity || 'Dignified'}); 9th Lord in H${l9?.placedHouse}.`,
           pacBasisHi: `लग्नेश भाव ${l1House} में; भाग्येश भाव ${l9?.placedHouse} में।`,
           shastricRef: 'Garuda Purana (Ratna Pariksha), Jataka Parijata',
