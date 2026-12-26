@@ -21,6 +21,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import type { ChartData } from '../../astro/types';
+import { computeLifeSnapshotDossierReport } from '../../astro/predictions/lifeSnapshotDossierEngine';
 import {
   PROFESSIONAL_DOMAINS,
   computeIntegratedLifeAnalysis,
@@ -41,7 +42,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 
 interface ProfessionalAstrologyToolsViewProps {
   chart: ChartData;
-  initialDomain?: ProfessionalDomainId | 'integrated';
+  initialDomain?: ProfessionalDomainId | 'integrated' | 'deep-75';
 }
 
 function getEvidenceBadgeStyle(label: EvidenceStrengthLabel): React.CSSProperties {
@@ -67,13 +68,14 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
-  const [selected, setSelected] = useState<ProfessionalDomainId | 'integrated'>(initialDomain);
+  const [selected, setSelected] = useState<ProfessionalDomainId | 'integrated' | 'deep-75'>(initialDomain);
   const [contextOpen, setContextOpen] = useState(false);
   const [showTechnicalProof, setShowTechnicalProof] = useState(false);
   const [lifeContext, setLifeContext] = useState<LifeContextProfile>(() => createEmptyLifeContext());
+  const [deepPillarFilter, setDeepPillarFilter] = useState<string>('all');
 
   const domainReport = useMemo(() => {
-    if (selected === 'integrated') return null;
+    if (selected === 'integrated' || selected === 'deep-75') return null;
     return computeProfessionalDomainReport(chart, selected, { lifeContext });
   }, [chart, selected, lifeContext]);
 
@@ -81,6 +83,11 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
     if (selected !== 'integrated') return null;
     return computeIntegratedLifeAnalysis(chart, { lifeContext });
   }, [chart, selected, lifeContext]);
+
+  const deepDossier = useMemo(() => {
+    if (selected !== 'deep-75') return null;
+    return computeLifeSnapshotDossierReport(chart);
+  }, [chart, selected]);
 
   const setParental = (val: ParentalSituation) =>
     setLifeContext((prev) => ({ ...prev, parentalSituations: [val] }));
@@ -108,7 +115,7 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}
           >
             <UserCheck size={14} />
-            <span>{isHi ? 'जीवन परिस्थितियाँ (वैकल्पिक)' : 'Life Circumstances (Optional)'}</span>
+            <span>{isHi ? 'ज्योतिषी परामर्श संदर्भ (वैकल्पिक)' : 'Astrologer Consultation Context (Optional)'}</span>
             {contextOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
         </div>
@@ -291,6 +298,24 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
           })}
           <button
             type="button"
+            onClick={() => setSelected('deep-75')}
+            style={{
+              textAlign: 'left',
+              padding: '8px 10px',
+              borderRadius: '8px',
+              border: selected === 'deep-75' ? '1.5px solid var(--accent)' : '1px solid var(--border)',
+              background: selected === 'deep-75' ? 'var(--accent-soft, #fff7ed)' : '#fff7ed',
+              cursor: 'pointer',
+              fontSize: '12px',
+              fontWeight: 700,
+              color: 'var(--text)',
+            }}
+          >
+            <Sparkles size={12} style={{ marginRight: '5px', verticalAlign: 'middle', color: 'var(--accent)' }} />
+            {isHi ? 'गहन कुंडली फलादेश (75+ बिंदु)' : 'Deep Kundali Reading (75+ Points)'}
+          </button>
+          <button
+            type="button"
             onClick={() => setSelected('integrated')}
             style={{
               textAlign: 'left',
@@ -309,6 +334,79 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
           </button>
         </div>
       </section>
+
+      {/* Deep 75+ Point Kundali Reading (Cleaned 16-Pillar Micro-Analysis) */}
+      {deepDossier && (
+        <section className="card" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px' }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Sparkles size={16} style={{ color: 'var(--accent)' }} />
+                {isHi ? 'गहन कुंडली फलादेश (16 जीवन-स्तंभ · 75+ सूक्ष्म विश्लेषण)' : 'Deep Kundali Reading (16 Life Pillars · 75+ Micro-Insights)'}
+              </h3>
+              <p className="muted" style={{ margin: '4px 0 0', fontSize: '12px' }}>
+                {isHi
+                  ? 'पूर्णतः कुंडली-आधारित विस्तृत भविष्यवाणियाँ — सभी सुधारित/सत्यापित सीमाओं सहित (कोई चिकित्सकीय निदान या काल्पनिक दावा नहीं)।'
+                  : 'Full chart-driven micro-predictions across 16 life pillars with all DOS-01..DOS-14 safety & accuracy fixes applied.'}
+              </p>
+            </div>
+            <select
+              value={deepPillarFilter}
+              onChange={(e) => setDeepPillarFilter(e.target.value)}
+              style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '12px' }}
+            >
+              <option value="all">{isHi ? 'सभी 16 स्तंभ दिखाएँ' : 'Show All 16 Pillars'}</option>
+              {deepDossier.pillars.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.pillarNumber}. {isHi ? p.titleHi : p.titleEn}
+                </option>
+              ))}
+            </select>
+          </div>
+          {deepDossier.pillars
+            .filter((p) => deepPillarFilter === 'all' || p.id === deepPillarFilter)
+            .map((pillar) => (
+              <div key={pillar.id} style={{ padding: '12px', borderRadius: '10px', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                <h4 style={{ margin: '0 0 4px', fontSize: '14.5px', fontWeight: 700 }}>
+                  {pillar.pillarNumber}. {isHi ? pillar.titleHi : pillar.titleEn}
+                </h4>
+                <p className="muted" style={{ margin: '0 0 10px', fontSize: '12px', lineHeight: 1.5 }}>
+                  {isHi ? pillar.summaryHi : pillar.summaryEn}
+                </p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '8px' }}>
+                  {pillar.attributes.map((attr) => (
+                    <div
+                      key={attr.id}
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: '8px',
+                        background: 'var(--bg-card, #fff)',
+                        border: '1px solid var(--border)',
+                        fontSize: '12.5px',
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--accent)', marginBottom: '3px' }}>
+                        {isHi ? attr.titleHi : attr.titleEn}
+                      </div>
+                      <div style={{ fontWeight: 600, marginBottom: '4px' }}>
+                        {isHi ? attr.valueHi : attr.valueEn}
+                      </div>
+                      <div className="muted" style={{ fontSize: '11.5px' }}>
+                        {isHi ? attr.explanationHi : attr.explanationEn}
+                      </div>
+                      {attr.shastricRef && (
+                        <div className="muted" style={{ fontSize: '10.5px', marginTop: '4px' }}>
+                          {attr.shastricRef}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+        </section>
+      )}
 
       {/* Integrated Life Analysis View */}
       {integratedReport && (

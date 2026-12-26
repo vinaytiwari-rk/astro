@@ -11,5 +11,5 @@ interface GeneralPredictionPanelProps {
  * with the calculation-driven Professional Multi-Method Astrology System.
  */
 export const GeneralPredictionPanel: React.FC<GeneralPredictionPanelProps> = ({ chart }) => {
-  return <ProfessionalAstrologyToolsView chart={chart} initialDomain="parents" />;
+  return <ProfessionalAstrologyToolsView chart={chart} initialDomain="deep-75" />;
 };
