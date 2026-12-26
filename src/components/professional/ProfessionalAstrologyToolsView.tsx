@@ -69,6 +69,7 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
 
   const [selected, setSelected] = useState<ProfessionalDomainId | 'integrated'>(initialDomain);
   const [contextOpen, setContextOpen] = useState(false);
+  const [showTechnicalProof, setShowTechnicalProof] = useState(false);
   const [lifeContext, setLifeContext] = useState<LifeContextProfile>(() => createEmptyLifeContext());
 
   const domainReport = useMemo(() => {
@@ -461,23 +462,79 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
               )}
           </section>
 
-          {/* 2. Main Findings (with WHY) */}
-          <section className="card" style={{ padding: '14px 16px' }}>
-            <h4 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: 700 }}>
-              {isHi ? 'मुख्य निष्कर्ष (कारण सहित)' : 'Main Findings (Traceable Why)'}
+          {/* 2. Plain-Language Predictions FIRST (Human-Readable Reading) */}
+          <section className="card" style={{ padding: '16px', borderLeft: '4px solid var(--accent)' }}>
+            <h4 style={{ margin: '0 0 10px', fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Sparkles size={16} style={{ color: 'var(--accent)' }} />
+              {isHi ? 'आपका फलादेश (मुख्य भविष्यवाणियाँ)' : 'Your Reading (Key Predictions)'}
             </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {domainReport.mainFindings.map((f) => (
-                <div key={f.id} style={{ padding: '10px', borderRadius: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: '12.5px' }}>
-                  <div style={{ fontWeight: 700 }}>{isHi ? f.titleHi : f.titleEn}</div>
-                  <div style={{ marginTop: '2px' }}>{isHi ? f.findingHi : f.findingEn}</div>
-                  <div className="muted" style={{ marginTop: '3px', fontSize: '11.5px' }}>
-                    <strong>{isHi ? 'कारण:' : 'Why:'}</strong> {isHi ? f.whyHi : f.whyEn}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {domainReport.mainFindings
+                .filter((f) => f.id.startsWith('pred-'))
+                .map((f) => (
+                  <div
+                    key={f.id}
+                    style={{
+                      padding: '12px 14px',
+                      borderRadius: '10px',
+                      background: 'var(--bg-card, #fff)',
+                      border: '1px solid var(--border)',
+                      fontSize: '13.5px',
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, marginBottom: '4px', color: 'var(--text)' }}>
+                      {isHi ? f.titleHi : f.titleEn}
+                    </div>
+                    <div style={{ color: 'var(--text)' }}>{isHi ? f.findingHi : f.findingEn}</div>
+                    <div className="muted" style={{ marginTop: '5px', fontSize: '11.5px' }}>
+                      <strong>{isHi ? 'ज्योतिषीय आधार:' : 'Basis:'}</strong> {isHi ? f.whyHi : f.whyEn}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+            </div>
+            <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <span className="muted" style={{ fontSize: '11.5px' }}>
+                {isHi
+                  ? 'निष्कर्ष के पीछे वैदिक, वेस्टर्न, वर्ग कुंडली व दशा की पूरी गणना देखें:'
+                  : 'Inspect the underlying Vedic, Western, divisional-chart & Dasha proof:'}
+              </span>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setShowTechnicalProof((v) => !v)}
+                style={{ fontSize: '12px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              >
+                <BookOpen size={13} />
+                {showTechnicalProof
+                  ? isHi ? 'तकनीकी गणना छुपाएँ' : 'Hide Technical Calculations & Proof'
+                  : isHi ? 'तकनीकी गणना व प्रमाण दिखाएँ' : 'Show Technical Calculations & Proof'}
+                {showTechnicalProof ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              </button>
             </div>
           </section>
+
+          {/* Collapsible Technical Proof (Vedic + Western + Tables + Sources) */}
+          {showTechnicalProof && (
+            <div className="view-stack" style={{ gap: '12px' }}>
+              <section className="card" style={{ padding: '14px 16px' }}>
+                <h4 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: 700 }}>
+                  {isHi ? 'भाव-आधारित तकनीकी विवरण' : 'Technical House & Karaka Breakdown'}
+                </h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {domainReport.mainFindings
+                    .filter((f) => !f.id.startsWith('pred-'))
+                    .map((f) => (
+                      <div key={f.id} style={{ padding: '10px', borderRadius: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: '12.5px' }}>
+                        <div style={{ fontWeight: 700 }}>{isHi ? f.titleHi : f.titleEn}</div>
+                        <div style={{ marginTop: '2px' }}>{isHi ? f.findingHi : f.findingEn}</div>
+                        <div className="muted" style={{ marginTop: '3px', fontSize: '11.5px' }}>
+                          <strong>{isHi ? 'कारण:' : 'Why:'}</strong> {isHi ? f.whyHi : f.whyEn}
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </section>
 
           {/* 3. Vedic Classical & 4. Western Tropical (Strictly Separate) */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '12px' }}>
@@ -644,6 +701,8 @@ export const ProfessionalAstrologyToolsView: React.FC<ProfessionalAstrologyTools
               {domainReport.limitations.map((l, i) => <div key={i}>• {isHi ? l.hi : l.en}</div>)}
             </div>
           </section>
+            </div>
+          )}
         </div>
       )}
     </div>

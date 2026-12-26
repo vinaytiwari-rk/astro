@@ -164,6 +164,13 @@ export function derivedHouseNumber(baseHouse: number, offsetCount: number): numb
   return ((baseHouse - 1) + (offsetCount - 1)) % 12 + 1;
 }
 
+function ordinal(n: number): string {
+  if (n === 1) return '1st';
+  if (n === 2) return '2nd';
+  if (n === 3) return '3rd';
+  return `${n}th`;
+}
+
 export function buildDerivedHouseNote(
   baseHouse: number,
   offsetCount: number,
@@ -177,7 +184,7 @@ export function buildDerivedHouseNote(
     baseHouse,
     offsetCount,
     resultingHouse,
-    formulaStr: `${offsetCount}th from H${baseHouse} = ((${baseHouse}-1) + (${offsetCount}-1)) mod 12 + 1 = H${resultingHouse}`,
+    formulaStr: `${ordinal(offsetCount)} from H${baseHouse} = ((${baseHouse}-1) + (${offsetCount}-1)) mod 12 + 1 = H${resultingHouse}`,
     caveatEn:
       'Derived-house (Bhavat-Bhavam) reading is an indirect traditional inference from the native’s chart and carries higher uncertainty than direct natal factors.',
     caveatHi:
