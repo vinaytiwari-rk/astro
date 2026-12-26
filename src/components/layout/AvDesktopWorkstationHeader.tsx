@@ -454,10 +454,10 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
             {openMenu === 'predictions' && (
               <div className="av-menu-dropdown has-scroll" style={{ width: '320px' }}>
                 {renderAccordionSection('p_main', isHi ? 'समेकित जीवन फलादेश' : 'Comprehensive Life Forecasts', [
-                  { label: isHi ? '360° संपूर्ण जीवन फलादेश' : '360° Life Predictions & Insights', highlight: true, onClick: () => onNavigate('predictions', 'deep_life') },
+                  { label: isHi ? 'प्रोफेशनल ज्योतिष विश्लेषण उपकरण (16)' : 'Professional Astrology Tools (16 Modules)', highlight: true, onClick: () => onNavigate('predictions', 'deep_life') },
                   { label: isHi ? 'शास्त्रीय व 1001 योग फल' : 'Classical Yogas & Interpretations', onClick: () => onNavigate('predictions', 'parashara_interpretations') },
                   { label: isHi ? 'दैनिक व साप्ताहिक राशिफल' : 'Daily & Weekly Rashifal', onClick: () => onNavigate('rashifal') },
-                  { label: isHi ? '16-आयाम जीवन डॉसियर' : '16-Pillar Life Dossier Report', onClick: () => onNavigate('life-dossier') },
+                  { label: isHi ? 'जीवन रिपोर्ट (डॉसियर)' : 'Life Report (Dossier)', onClick: () => onNavigate('life-dossier') },
                   { label: isHi ? 'प्रीमियम भविष्यवाणी सूट (8 VIP)' : 'Premium Predictive Suite (Career, Wealth, Life Curve)', highlight: true, onClick: () => onNavigate('premium-predictive') },
                   { label: isHi ? 'एंटरप्राइज़ 22-मॉड्यूल प्रेडिक्टर' : 'Enterprise 22-Module Predictors', onClick: () => onNavigate('pro-22-predictors') },
                 ])}
