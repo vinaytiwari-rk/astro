@@ -18887,16 +18887,33 @@ button:hover .av-cartoon-svg,
   white-space: nowrap;
 }
 @media (max-width: 640px) {
+  .modal-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    padding: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    z-index: 999999 !important;
+  }
   .modal-card {
-    max-height: 92dvh !important;
+    height: 100% !important;
+    max-height: 100dvh !important;
     width: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
   }
   .modal-card .modal-header {
-    flex: 0 0 auto;
-    padding: 11px 14px;
+    flex: 0 0 auto !important;
+    padding: max(12px, env(safe-area-inset-top)) 14px 11px !important;
   }
   .modal-card .form-grid {
     flex: 1 1 auto !important;
@@ -18905,7 +18922,7 @@ button:hover .av-cartoon-svg,
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
     grid-template-columns: 1fr !important;
-    padding: 12px 14px !important;
+    padding: 12px 14px 28px !important;
     gap: 11px !important;
   }
   .modal-card .form-grid .field,
@@ -18934,30 +18951,38 @@ button:hover .av-cartoon-svg,
     min-width: 0 !important;
   }
   .birth-editor-modal-footer {
-    flex: 0 0 auto;
-    position: relative;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 10px 14px max(14px, env(safe-area-inset-bottom)) !important;
+    flex: 0 0 auto !important;
+    position: relative !important;
+    flex-direction: column-reverse !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 12px 14px max(22px, calc(env(safe-area-inset-bottom) + 14px)) !important;
+    background: #fffdf8 !important;
+    border-top: 1px solid #e5d5be !important;
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08) !important;
   }
   .birth-editor-modal-footer > div {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
+    width: 100% !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
   }
   .birth-editor-primary-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    width: 100% !important;
   }
   .birth-editor-primary-actions .btn {
     white-space: normal !important;
-    text-align: center;
-    line-height: 1.25;
-    padding: 8px 10px;
-    min-height: 44px;
-    width: 100%;
+    text-align: center !important;
+    justify-content: center !important;
+    line-height: 1.25 !important;
+    padding: 10px 8px !important;
+    min-height: 46px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    width: 100% !important;
   }
   .oj-page-title {
     font-size: clamp(17px, 5vw, 22px);
