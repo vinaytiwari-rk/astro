@@ -18657,15 +18657,66 @@ button:hover .av-cartoon-svg,
     touch-action: pan-x pan-y !important;
     font-size: 12px !important;
   }
+  .av-drik-table {
+    width: 100%;
+    min-width: 340px;
+  }
   .av-medini-table th,
   .av-medini-table td,
   .av-drik-table th,
   .av-drik-table td,
   .data-table th,
   .data-table td {
-    padding: 6px 8px !important;
+    padding: 7px 9px !important;
     white-space: normal;
     word-break: break-word;
+  }
+  /* Keep Muhurat / Panchang timing windows & badges crisp on ONE single readable line on mobile */
+  .av-drik-table td.mono,
+  .av-drik-table th.mono,
+  .oj-table td.mono,
+  .data-table td.mono {
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px !important;
+    letter-spacing: -0.01em;
+  }
+  .av-drik-table .av-drik-badge {
+    white-space: nowrap !important;
+    font-size: 10.5px !important;
+    padding: 2px 7px !important;
+  }
+  .av-drik-results-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .av-drik-slot-card {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 12px !important;
+  }
+  .av-drik-window-pill {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    max-width: 100% !important;
+    line-height: 1.4 !important;
+    padding: 5px 8px !important;
+    font-size: 11.5px !important;
+    display: block !important;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .av-drik-purpose-windows {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+    width: 100%;
+  }
+  .av-drik-slot-times {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
   }
   .av-drik-muhurat-page,
   .av-vastu-container,
