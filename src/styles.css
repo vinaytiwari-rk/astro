@@ -19448,3 +19448,119 @@ th.mono {
   font-family: var(--font-mono) !important;
   font-variant-numeric: tabular-nums;
 }
+
+/* ==========================================================================
+   GLOBAL PREMIUM DROPDOWNS (<select>) & MATCHING FORM INPUTS
+   Replaces raw browser-default gray bevel boxes with warm luxury controls
+   ========================================================================== */
+select,
+.select-compact,
+.oj-select-profile {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  min-height: 40px;
+  padding: 8px 36px 8px 13px !important;
+  border-radius: 10px !important;
+  border: 1.5px solid #dec9ae !important;
+  background-color: #fffdf9 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237c2d12' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 11px center !important;
+  background-size: 16px 16px !important;
+  color: #3b1d0a !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  box-shadow:
+    0 1px 2px rgba(74, 37, 17, 0.05),
+    0 3px 10px rgba(124, 45, 18, 0.04) !important;
+  cursor: pointer !important;
+  max-width: 100%;
+  box-sizing: border-box !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
+}
+
+select:hover,
+.select-compact:hover,
+.oj-select-profile:hover {
+  border-color: #9a3412 !important;
+  background-color: #ffffff !important;
+}
+
+select:focus,
+.select-compact:focus,
+.oj-select-profile:focus {
+  outline: none !important;
+  border-color: #8a3b12 !important;
+  background-color: #ffffff !important;
+  box-shadow:
+    0 0 0 3px rgba(138, 59, 18, 0.16),
+    0 4px 14px rgba(74, 37, 17, 0.08) !important;
+}
+
+select:disabled {
+  opacity: 0.58 !important;
+  cursor: not-allowed !important;
+  background-color: #f5ede0 !important;
+}
+
+select option {
+  background: #fffdf9;
+  color: #3b1d0a;
+  font-weight: 500;
+  padding: 6px 10px;
+}
+
+/* Harmonized matching inputs next to dropdowns */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="search"],
+.oj-input,
+.input-sm {
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 10px !important;
+  border: 1.5px solid #dec9ae !important;
+  background-color: #fffdf9 !important;
+  color: #3b1d0a !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13.5px;
+  box-shadow: 0 1px 2px rgba(74, 37, 17, 0.04);
+  box-sizing: border-box;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+input[type="text"]:hover,
+input[type="number"]:hover,
+input[type="date"]:hover,
+input[type="time"]:hover,
+input[type="search"]:hover,
+.oj-input:hover {
+  border-color: #9a3412 !important;
+  background-color: #ffffff !important;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+input[type="search"]:focus,
+.oj-input:focus {
+  outline: none !important;
+  border-color: #8a3b12 !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(138, 59, 18, 0.16) !important;
+}
+
+/* Keep search input inside search-box borderless */
+.search-box input {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  min-height: 32px;
+  padding: 4px 6px;
+}
