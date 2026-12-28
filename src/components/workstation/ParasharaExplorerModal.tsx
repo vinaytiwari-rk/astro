@@ -126,7 +126,7 @@ export const ParasharaExplorerModal: React.FC<ParasharaExplorerModalProps> = ({
         <div className="av-btr-handle" />
         <div className="av-btr-header">
           <div className="av-btr-title">
-            <Sparkles size={18} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
+            <Sparkles size={18} style={{ color: 'var(--pl-accent-gold, #7a3412)' }} />
             <span>
               {isHi
                 ? 'पाराशर शास्त्रीय अन्वेषक (Parashara Explorer)'
@@ -242,7 +242,7 @@ export const ParasharaExplorerModal: React.FC<ParasharaExplorerModalProps> = ({
                           padding: '3px 8px',
                           borderRadius: '6px',
                           background: 'rgba(197, 155, 39, 0.16)',
-                          color: 'var(--pl-accent-gold, #c59b27)',
+                          color: 'var(--pl-accent-gold, #7a3412)',
                           fontWeight: 700,
                           fontSize: '12px',
                         }}
@@ -274,7 +274,7 @@ export const ParasharaExplorerModal: React.FC<ParasharaExplorerModalProps> = ({
                       {planetData.shadbala
                         ? `${planetData.shadbala.ishtaPhala.toFixed(1)} / ${planetData.shadbala.kashtaPhala.toFixed(1)}`
                         : 'N/A'}
-                      <span style={{ display: 'block', fontSize: '10.5px', color: planetData.shadbala?.isStrong ? '#15803d' : '#b45309' }}>
+                      <span style={{ display: 'block', fontSize: '10.5px', color: planetData.shadbala?.isStrong ? '#15803d' : '#7c2d12' }}>
                         {planetData.shadbala?.isStrong ? (isHi ? 'बली ग्रह (Strong)' : 'Strong') : (isHi ? 'मध्यम / अल्प' : 'Moderate')}
                       </span>
                     </div>

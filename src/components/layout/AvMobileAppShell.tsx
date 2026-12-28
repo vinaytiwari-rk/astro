@@ -356,7 +356,7 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
             <div className="av-btr-handle" />
             <div className="av-btr-header">
               <div className="av-btr-title">
-                <Clock size={18} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
+                <Clock size={18} style={{ color: 'var(--pl-accent-gold, #7a3412)' }} />
                 <span>{isHi ? 'जन्म-समय सुधार (Rectify Time)' : 'Birth-Time Rectification'}</span>
               </div>
               <button
@@ -441,7 +441,7 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
             <div className="av-btr-handle" />
             <div className="av-btr-header">
               <div className="av-btr-title">
-                <User size={18} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
+                <User size={18} style={{ color: 'var(--pl-accent-gold, #7a3412)' }} />
                 <span>{isHi ? 'जातक प्रोफ़ाइल चुनें' : 'Select Native Profile'}</span>
               </div>
               <button
@@ -470,7 +470,7 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
                       width: '100%',
                       padding: '10px 12px',
                       borderRadius: '8px',
-                      border: isSel ? '2px solid var(--pl-accent-gold, #c59b27)' : '1px solid var(--border)',
+                      border: isSel ? '2px solid var(--pl-accent-gold, #7a3412)' : '1px solid var(--border)',
                       background: isSel ? 'rgba(197, 155, 39, 0.1)' : 'var(--bg-card)',
                       color: 'var(--text)',
                       textAlign: 'left',
@@ -486,7 +486,7 @@ export const AvMobileAppShell: React.FC<AvMobileAppShellProps> = ({
                         {formatDateTimeDmyAmPm(p.date, p.time)} · {p.city}
                       </span>
                     </div>
-                    {isSel && <Check size={16} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />}
+                    {isSel && <Check size={16} style={{ color: 'var(--pl-accent-gold, #7a3412)' }} />}
                   </button>
                 );
               })}

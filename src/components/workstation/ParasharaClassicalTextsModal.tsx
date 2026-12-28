@@ -133,7 +133,7 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
         {/* Top Header */}
         <div className="av-classical-modal-header">
           <div className="av-classical-modal-header-left">
-            <div style={{ width: 32, height: 32, borderRadius: 8, background: '#c59b27', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 32, height: 32, borderRadius: 8, background: '#7a3412', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Library size={18} />
             </div>
             <div>
@@ -240,7 +240,7 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
                       ))}
                     </select>
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--pl-accent-gold, #c59b27)', fontWeight: 600 }}>
+                  <div style={{ fontSize: 11, color: 'var(--pl-accent-gold, #7a3412)', fontWeight: 600 }}>
                     Showing {filteredYogas.length} of 1,001 Yogas
                   </div>
                 </div>
@@ -274,7 +274,7 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
                 {selectedYoga ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                     <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: 10 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: 'var(--pl-accent-gold, #c59b27)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: 'var(--pl-accent-gold, #7a3412)' }}>
                         <span>#{selectedYoga.id}</span>
                         <span>•</span>
                         <span>{selectedYoga.category}</span>
@@ -312,7 +312,7 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
                   </div>
                 ) : (
                   <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', opacity: 0.6 }}>
-                    <Sparkles size={40} style={{ color: 'var(--pl-accent-gold, #c59b27)', marginBottom: 8 }} />
+                    <Sparkles size={40} style={{ color: 'var(--pl-accent-gold, #7a3412)', marginBottom: 8 }} />
                     <p style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>Select a Yoga from the list to view its complete classical rule & effects</p>
                     <p style={{ fontSize: 12, marginTop: 4 }}>Over 1,001 yogas from Brihat Parashara Hora Shastra, Saravali, Hora Sara, and Phaladeepika</p>
                   </div>

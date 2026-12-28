@@ -67,9 +67,9 @@ export const MobileSplashOverlay: React.FC<MobileSplashOverlayProps> = ({ enable
 
       {/* Rotating 12-Spoke Sacred Jyotish Mandala SVG Backdrop (Solid Gold Stroke, Zero Gradients) */}
       <svg className="av-splash-mandala-svg" viewBox="0 0 240 240" aria-hidden="true">
-        <circle cx="120" cy="120" r="108" fill="none" stroke="#D4A017" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="6 6" />
+        <circle cx="120" cy="120" r="108" fill="none" stroke="#8a3b12" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="6 6" />
         <circle cx="120" cy="120" r="90" fill="none" stroke="#EAB308" strokeOpacity="0.38" strokeWidth="1.2" />
-        <circle cx="120" cy="120" r="72" fill="none" stroke="#B45309" strokeOpacity="0.32" strokeWidth="1" strokeDasharray="3 5" />
+        <circle cx="120" cy="120" r="72" fill="none" stroke="#7c2d12" strokeOpacity="0.32" strokeWidth="1" strokeDasharray="3 5" />
         {Array.from({ length: 12 }).map((_, i) => {
           const deg = i * 30;
           return (
@@ -79,7 +79,7 @@ export const MobileSplashOverlay: React.FC<MobileSplashOverlayProps> = ({ enable
               y1="14"
               x2="120"
               y2="46"
-              stroke="#D4A017"
+              stroke="#8a3b12"
               strokeOpacity="0.45"
               strokeWidth="1.4"
               strokeLinecap="round"

@@ -401,7 +401,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               }}
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Search size={15} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
+                <Search size={15} style={{ color: 'var(--pl-accent-gold, #7a3412)' }} />
                 <span>{trNav('search', lang)} (Ctrl + K)</span>
               </span>
               <kbd style={{ fontSize: '10px', background: 'rgba(0,0,0,0.1)', padding: '2px 5px', borderRadius: '4px' }}>
@@ -413,7 +413,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
           {/* Regional Language Selector */}
           <div style={{ marginBottom: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--bg-elevated)', padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-              <Globe size={15} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
+              <Globe size={15} style={{ color: 'var(--pl-accent-gold, #7a3412)' }} />
               <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>
                 Language:
               </span>
@@ -435,7 +435,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
 
           {/* Calculation Settings Strip */}
           <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: 'var(--bg-elevated)', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#b45309' }}>
+            <span style={{ fontSize: '12px', fontWeight: 700, color: '#7c2d12' }}>
               {isHi ? 'दृक् केसरिया और क्रीम थीम' : 'Drik Saffron Light Theme'}
             </span>
 
@@ -524,8 +524,8 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                               width: '100%',
                               padding: '7px 10px',
                               borderRadius: '8px',
-                              border: isActive ? '1px solid #B45309' : '1px solid transparent',
-                              background: isActive ? '#D4A017' : 'transparent',
+                              border: isActive ? '1px solid #7c2d12' : '1px solid transparent',
+                              background: isActive ? '#8a3b12' : 'transparent',
                               color: isActive ? '#FFFFFF' : '#2A1810',
                               fontSize: '12.5px',
                               fontWeight: isActive ? 700 : 500,
@@ -579,7 +579,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                 borderRadius: '10px',
                 background: '#FEF3C7',
                 color: '#78350F',
-                border: '1.5px solid #D4A017',
+                border: '1.5px solid #8a3b12',
                 gap: '8px',
                 cursor: 'pointer',
               }}

@@ -291,7 +291,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
           <div className="av-as-hero-box">
             <div className="av-as-hero-box-head">{isHi ? 'आज का पंचांग' : "Today's Panchang"}</div>
             <div className="av-as-mini-body">
-              <div style={{ fontSize: '12px', fontWeight: 700, color: '#B45309' }} className="mono">
+              <div style={{ fontSize: '12px', fontWeight: 700, color: '#7c2d12' }} className="mono">
                 {formatDateDmy(currentMoment.date)} · {activeInput.city}
               </div>
               <div className="av-as-panchang-rows">
@@ -373,8 +373,8 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
                     fontSize: '11.5px',
                     fontWeight: 700,
                     background: portalFeedStatus === 'online' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-                    color: portalFeedStatus === 'online' ? '#059669' : '#d97706',
-                    border: `1px solid ${portalFeedStatus === 'online' ? '#10b981' : '#f59e0b'}`,
+                    color: portalFeedStatus === 'online' ? '#059669' : '#9a3412',
+                    border: `1px solid ${portalFeedStatus === 'online' ? '#10b981' : '#a34414'}`,
                   }}
                 >
                   {portalFeedStatus === 'online'
@@ -453,7 +453,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
                         };
                         const IconComp = iconMap[dom.domainId] || Sparkles;
                         const scoreColor =
-                          dom.score >= 80 ? '#10b981' : dom.score >= 65 ? '#3b82f6' : '#f59e0b';
+                          dom.score >= 80 ? '#10b981' : dom.score >= 65 ? '#3b82f6' : '#a34414';
 
                         return (
                           <div
@@ -561,7 +561,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
               >
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Rss size={18} style={{ color: '#B45309' }} />
+                    <Rss size={18} style={{ color: '#7c2d12' }} />
                     {isHi
                       ? `लाइव गोचर वेब फलादेश — ${portalFeedPeriod === 'daily' ? 'दैनिक राशिफल' : 'साप्ताहिक राशिफल'} (${activePortalFeedItem.pubDateFormatted})`
                       : `Live Gochar Web Forecast — ${portalFeedPeriod === 'daily' ? 'Daily Horoscope' : 'Weekly Horoscope'} (${activePortalFeedItem.pubDateFormatted})`}
@@ -654,7 +654,7 @@ export const OnlineJyotishHomePortal: React.FC<OnlineJyotishHomePortalProps> = (
                       padding: '10px 14px',
                       background: 'var(--bg-subtle, #f8fafc)',
                       borderRadius: '8px',
-                      borderLeft: '3px solid #D4A017',
+                      borderLeft: '3px solid #8a3b12',
                     }}
                   >
                     <strong>{isHi ? 'मूल अंग्रेजी पाठ:' : 'Original Feed Text:'}</strong>{' '}

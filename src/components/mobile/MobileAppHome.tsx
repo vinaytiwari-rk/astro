@@ -501,7 +501,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
         >
           <div className="mob-section-head">
             <h3 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Clock size={15} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
+              <Clock size={15} style={{ color: 'var(--pl-accent-gold, #7a3412)' }} />
               <span>{mh.activeDasha}</span>
             </h3>
             <span className="mob-link-inline">
@@ -533,7 +533,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
       <section className="mob-section-card">
         <div className="mob-section-head">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Sun size={15} style={{ color: '#d97706' }} />
+            <Sun size={15} style={{ color: '#9a3412' }} />
             <span>{mh.todayPanchang}</span>
           </h3>
           <button
@@ -580,7 +580,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
             <strong
               className="mob-p-val"
               style={{
-                color: activeChoghadiya.quality === 'best' || activeChoghadiya.quality === 'good' ? '#059669' : '#d97706',
+                color: activeChoghadiya.quality === 'best' || activeChoghadiya.quality === 'good' ? '#059669' : '#9a3412',
               }}
             >
               {isHi ? activeChoghadiya.nameHi : activeChoghadiya.nameEn}
@@ -639,7 +639,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
             {activeRashi.thematicDomains && (
               <div className="mob-domain-pills-row">
                 {activeRashi.thematicDomains.slice(0, 3).map((dom) => {
-                  const barColor = dom.score >= 80 ? '#10b981' : dom.score >= 65 ? '#3b82f6' : '#f59e0b';
+                  const barColor = dom.score >= 80 ? '#10b981' : dom.score >= 65 ? '#3b82f6' : '#a34414';
                   return (
                     <div key={dom.domainId} className="mob-domain-chip-mini">
                       <span className="mob-domain-chip-lbl">{isHi ? dom.domainNameHi : dom.domainNameEn}</span>
@@ -660,7 +660,7 @@ export const MobileAppHome: React.FC<MobileAppHomeProps> = ({
             <div className="av-btr-handle" />
             <div className="av-btr-header">
               <div className="av-btr-title">
-                <BookOpen size={18} style={{ color: 'var(--pl-accent-gold, #c59b27)' }} />
+                <BookOpen size={18} style={{ color: 'var(--pl-accent-gold, #7a3412)' }} />
                 <span>{mh.createKundliTitle}</span>
               </div>
               <button

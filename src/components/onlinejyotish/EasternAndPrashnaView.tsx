@@ -69,7 +69,7 @@ export const EasternAndPrashnaView: React.FC<EasternAndPrashnaViewProps> = ({
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
           <div>
             <h2 style={{ margin: 0, fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Compass size={18} color="#c59b27" />
+              <Compass size={18} color="#7a3412" />
               <span>{isHi ? 'पूर्वी ज्योतिष, अष्टमंगल प्रश्न एवं फेंग शुई' : 'Eastern Astrology, Ashtamangala Prashna & Flying Star'}</span>
             </h2>
             <p className="muted" style={{ margin: '4px 0 0', fontSize: '12.5px' }}>
@@ -156,13 +156,13 @@ export const EasternAndPrashnaView: React.FC<EasternAndPrashnaViewProps> = ({
                 style={{
                   padding: '10px',
                   borderRadius: '8px',
-                  border: pal.hasZiWei ? '1.5px solid #c59b27' : '1px solid var(--border, #e2e8f0)',
+                  border: pal.hasZiWei ? '1.5px solid #7a3412' : '1px solid var(--border, #e2e8f0)',
                   background: pal.isLife ? 'rgba(197, 155, 39, 0.1)' : 'var(--bg-subtle, #f8fafc)',
                 }}
               >
                 <div style={{ fontSize: '11px', fontWeight: 700 }} className="muted">{pal.branch}</div>
                 <div style={{ fontSize: '13px', fontWeight: 700 }}>{isHi ? pal.palaceHi : pal.palaceEn}</div>
-                <div style={{ fontSize: '11px', color: '#b45309', marginTop: '2px' }}>
+                <div style={{ fontSize: '11px', color: '#7c2d12', marginTop: '2px' }}>
                   {[pal.isLife ? 'Ming (Life)' : '', pal.isBody ? 'Shen (Body)' : '', pal.hasZiWei ? 'Zi Wei ★' : '']
                     .filter(Boolean)
                     .join(' · ') || '—'}
@@ -212,7 +212,7 @@ export const EasternAndPrashnaView: React.FC<EasternAndPrashnaViewProps> = ({
             className="av-oracle-settle"
             style={{ marginTop: '14px', padding: '12px', borderRadius: '10px', background: 'var(--bg-subtle, #f8fafc)', border: '1px solid var(--border, #e2e8f0)' }}
           >
-            <div style={{ fontSize: '15px', fontWeight: 800, color: '#b45309' }}>
+            <div style={{ fontSize: '15px', fontWeight: 800, color: '#7c2d12' }}>
               {isHi ? prashna.verdictHi : prashna.verdict} · Arudha: {prashna.arudhaSignName}
             </div>
             <p style={{ margin: '6px 0 0', fontSize: '13px' }}>{isHi ? prashna.guidanceHi : prashna.guidanceEn}</p>
@@ -242,11 +242,11 @@ export const EasternAndPrashnaView: React.FC<EasternAndPrashnaViewProps> = ({
                   >
                     <span className="mono" style={{ width: '16px' }}>{idx + 1}</span>
                     {isYang ? (
-                      <div style={{ flex: 1, height: '8px', background: isChanging ? '#c59b27' : '#334155', borderRadius: '2px' }} />
+                      <div style={{ flex: 1, height: '8px', background: isChanging ? '#7a3412' : '#334155', borderRadius: '2px' }} />
                     ) : (
                       <div style={{ flex: 1, display: 'flex', gap: '10px' }}>
-                        <div style={{ flex: 1, height: '8px', background: isChanging ? '#c59b27' : '#334155', borderRadius: '2px' }} />
-                        <div style={{ flex: 1, height: '8px', background: isChanging ? '#c59b27' : '#334155', borderRadius: '2px' }} />
+                        <div style={{ flex: 1, height: '8px', background: isChanging ? '#7a3412' : '#334155', borderRadius: '2px' }} />
+                        <div style={{ flex: 1, height: '8px', background: isChanging ? '#7a3412' : '#334155', borderRadius: '2px' }} />
                       </div>
                     )}
                   </div>

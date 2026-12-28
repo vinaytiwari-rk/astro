@@ -553,7 +553,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
                 alignItems: 'center',
                 gap: '8px',
                 fontSize: '12px',
-                color: '#b45309',
+                color: '#7c2d12',
                 background: 'rgba(245, 158, 11, 0.12)',
                 border: '1px solid rgba(245, 158, 11, 0.3)',
                 padding: '7px 11px',
@@ -599,12 +599,12 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
             textAlign: 'center',
             padding: '28px 20px',
             borderStyle: 'dashed',
-            borderColor: 'var(--pl-accent-gold, #c59b27)',
+            borderColor: 'var(--pl-accent-gold, #7a3412)',
             background: 'var(--bg-subtle)',
           }}
         >
           <div style={{ display: 'inline-flex', padding: '10px', borderRadius: '50%', background: 'rgba(197, 155, 39, 0.15)', marginBottom: '10px' }}>
-            <Target size={24} style={{ color: '#b45309' }} />
+            <Target size={24} style={{ color: '#7c2d12' }} />
           </div>
           <h3 className="av-oracle-step-title" style={{ marginBottom: '6px' }}>
             {isHi ? 'सूक्ष्म विश्लेषण हेतु तैयार' : 'Ready to Analyze Your Question'}
@@ -649,7 +649,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
               <AlertTriangle
                 size={17}
                 style={{
-                  color: executedResult.natalSynthesis.birthTimeSensitivity.level === 'high' ? '#dc2626' : '#d97706',
+                  color: executedResult.natalSynthesis.birthTimeSensitivity.level === 'high' ? '#dc2626' : '#9a3412',
                   flexShrink: 0,
                   marginTop: '2px',
                 }}
@@ -702,7 +702,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontWeight: 800, fontSize: '13px', color: 'var(--text)' }}>
-                  <Target size={16} style={{ color: '#b45309' }} />
+                  <Target size={16} style={{ color: '#7c2d12' }} />
                   <span>{isHi ? 'पहचाना गया प्रश्न आशय (Detected Question Intent):' : 'Detected Question Intent:'}</span>
                 </div>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -756,7 +756,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
                     : executedResult.microReport.questionSpecificFindingsEn
                   ).map((line, i) => (
                     <div key={i} style={{ fontSize: '12.2px', color: 'var(--text)', display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
-                      <Sparkles size={13} style={{ color: '#d97706', flexShrink: 0, marginTop: '3px' }} />
+                      <Sparkles size={13} style={{ color: '#9a3412', flexShrink: 0, marginTop: '3px' }} />
                       <span>{line}</span>
                     </div>
                   ))}

@@ -131,9 +131,9 @@ export const WesternAstrologyView: React.FC<WesternAstrologyViewProps> = ({ char
       </div>
 
       {/* Western Natal & Hellenistic Predictions (Dynamic Chart-Driven — Shown Top-of-Page) */}
-      <div className="card" style={{ borderLeft: '4px solid #b45309' }}>
+      <div className="card" style={{ borderLeft: '4px solid #7c2d12' }}>
         <h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Sparkles size={16} style={{ color: '#b45309' }} />
+          <Sparkles size={16} style={{ color: '#7c2d12' }} />
           <span>
             {isHi
               ? 'पाश्चात्य एवं हेलेनिस्टिक फलादेश (Dynamic Predictions)'

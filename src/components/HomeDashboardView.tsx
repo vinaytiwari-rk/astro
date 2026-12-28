@@ -391,7 +391,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         <section
           className="portal-card"
           style={{
-            borderColor: sensitivity.severity === 'high' ? '#dc2626' : '#d97706',
+            borderColor: sensitivity.severity === 'high' ? '#dc2626' : '#9a3412',
             background: sensitivity.severity === 'high' ? 'rgba(220, 38, 38, 0.06)' : 'rgba(217, 119, 6, 0.06)',
             padding: '12px 16px',
             display: 'flex',
@@ -403,7 +403,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
           aria-label={isHi ? 'जन्म समय संवेदनशीलता चेतावनी' : 'Birth-Time Sensitivity Warning'}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: '240px' }}>
-            <ShieldAlert size={18} color={sensitivity.severity === 'high' ? '#dc2626' : '#d97706'} />
+            <ShieldAlert size={18} color={sensitivity.severity === 'high' ? '#dc2626' : '#9a3412'} />
             <div style={{ fontSize: '12px' }}>
               <strong style={{ display: 'block', marginBottom: '2px' }}>
                 {isHi
@@ -439,7 +439,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Sparkles size={16} color="#c59b27" />
+              <Sparkles size={16} color="#7a3412" />
               <strong style={{ fontSize: '14px' }}>
                 {isHi ? 'आज आपके लिए (Today for You)' : 'Today for You'}
               </strong>
@@ -451,7 +451,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   padding: '2px 8px',
                   borderRadius: '999px',
                   background: todaySummary.dailyScore >= 75 ? 'rgba(22,163,74,0.14)' : 'rgba(217,119,6,0.14)',
-                  color: todaySummary.dailyScore >= 75 ? '#15803d' : '#b45309',
+                  color: todaySummary.dailyScore >= 75 ? '#15803d' : '#7c2d12',
                 }}
               >
                 {todaySummary.dailyScore}/100
