@@ -195,7 +195,7 @@ export function getLalKitab1952Ref(planet: NineGrahaId, house: number): LalKitab
     house: safeHouse,
     page,
     isPakkaGhar,
-    citation: `Lal Kitab Tradition (1952), p.${page}`,
+    citation: 'Lal Kitab Tradition',
     guidanceEn: `${HOUSE_THEME_EN[safeHouse]}${pakkaEn}`,
     guidanceHi: `${HOUSE_THEME_HI[safeHouse]}${pakkaHi}`,
   };
