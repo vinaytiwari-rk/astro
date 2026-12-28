@@ -17,6 +17,9 @@ import {
   type RemedyBucket,
   type RemedyProblemFocus,
 } from '../../astro/holisticRemediesV2';
+import {
+  computeSuperDynamicRemedies,
+} from '../../astro/superDynamicRemedies';
 import { evaluateHolisticTherapies } from '../../astro/holisticTherapiesCatalog';
 import type { CalcSettings, ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -30,7 +33,7 @@ interface HolisticRemediesViewProps {
   onOpenBooklet?: () => void;
 }
 
-type ViewTab = 'prescription' | 'stotras' | 'details' | 'reference';
+type ViewTab = 'prescription' | 'chart_therapy' | 'stotras' | 'details' | 'reference';
 
 const PROBLEM_OPTIONS: Array<{ id: RemedyProblemFocus; en: string; hi: string }> = [
   { id: 'dasha_gochar', en: 'Active Dasha & Gochar (Overall)', hi: 'सक्रिय दशा व गोचर (समग्र)' },
@@ -81,6 +84,11 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
   const report = useMemo(
     () => computeHolisticRemediesV2(chart, focus, nowRefMs),
     [chart, focus, nowRefMs],
+  );
+
+  const superReport = useMemo(
+    () => (tab === 'chart_therapy' ? computeSuperDynamicRemedies(chart, nowRefMs) : null),
+    [chart, tab, nowRefMs],
   );
 
   const modernTherapies = useMemo(() => {
@@ -357,6 +365,9 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
         <button type="button" className={`jm-tab-btn ${tab === 'prescription' ? 'jm-tab-active' : ''}`} onClick={() => setTab('prescription')}>
           <Sparkles size={14} /> {isHi ? 'आपका मुख्य उपाय' : 'Your Prescription'}
         </button>
+        <button type="button" className={`jm-tab-btn ${tab === 'chart_therapy' ? 'jm-tab-active' : ''}`} onClick={() => setTab('chart_therapy')}>
+          <Heart size={14} /> {isHi ? '5-स्तरीय दशा व थेरेपी' : 'Dasha · Health & Therapy'}
+        </button>
         <button type="button" className={`jm-tab-btn ${tab === 'stotras' ? 'jm-tab-active' : ''}`} onClick={() => setTab('stotras')}>
           <Heart size={14} /> {isHi ? 'स्तोत्र व जप' : 'Stotras & Japa'}
         </button>
@@ -576,7 +587,183 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
           </div>
         )}
 
-        {/* TAB 2: STOTRAS & MANUAL JAPA */}
+        {/* TAB 2: SUPER-DYNAMIC 5-LEVEL DASHA, GOCHAR, SIGNIFICATORS & MEDICAL + THERAPY */}
+        {tab === 'chart_therapy' && superReport && (
+          <div className="jm-section">
+            {/* 5-Level Dasha Chain */}
+            <h2 className="jm-section-title" style={{ marginTop: 0 }}>
+              {isHi ? '5-स्तरीय विंशोत्तरी दशा (MD → AD → PD → SD → PRD)' : '5-Level Vimshottari Dasha (MD → AD → PD → SD → PRD)'}
+            </h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
+              {superReport.dashaFiveLevels.map((d) => (
+                <div key={d.level} style={{ padding: 10, borderRadius: 10, border: '1px solid var(--border, #e5d6bd)', background: 'var(--bg-subtle, #f7efe2)', fontSize: 12.5 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: '#8a3b12' }}>{d.level} · {isHi ? d.roleHi : d.roleEn}</div>
+                  <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>{trPlanet(d.lord, lang)}</div>
+                  <div className="muted mono small-text">{isHi ? 'तक:' : 'Ends:'} {d.endDateLocal}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Active Gochar Overlay */}
+            <h3 className="jm-section-title" style={{ marginTop: 10 }}>
+              {isHi ? 'सक्रिय गोचर प्रभाव (शनि, गुरु, राहु, केतु)' : 'Active Gochar Overlay (Saturn, Jupiter, Rahu, Ketu)'}
+            </h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 8 }}>
+              {superReport.gocharImpacts.map((g) => (
+                <div key={g.planet} style={{ padding: 10, borderRadius: 10, border: '1px solid var(--border, #e5d6bd)', background: 'var(--bg-elevated, #fffdf8)', fontSize: 12.5 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <strong>{trPlanet(g.planet, lang)} ({g.transitSignName})</strong>
+                    <span className={`jm-badge ${g.tone === 'supportive' ? 'jm-badge-pos' : g.tone === 'challenging' ? 'jm-badge-neg' : 'jm-badge-neu'}`}>
+                      {g.tone}
+                    </span>
+                  </div>
+                  <div className="muted" style={{ marginTop: 4 }}>{isHi ? g.noteHi : g.noteEn}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Medical Astrology + Ayurveda + Yoga + Mantra/Tantra + Therapy */}
+            <h3 className="jm-section-title" style={{ marginTop: 10 }}>
+              {isHi
+                ? `मेडिकल ज्योतिष (प्रधान दोष: ${superReport.medicalPlan.dominantDosha}) — आयुर्वेद, योग, मंत्र/तंत्र व थेरेपी`
+                : `Medical Astrology (Dominant: ${superReport.medicalPlan.dominantDosha}) — Ayurveda, Yoga, Mantra/Tantra & Therapy`}
+            </h3>
+            <div style={{ fontSize: 12, padding: '8px 10px', borderRadius: 8, background: 'rgba(138, 59, 18, 0.07)', border: '1px solid rgba(138, 59, 18, 0.2)' }}>
+              {isHi
+                ? 'महत्वपूर्ण: ये केवल पारंपरिक संवेदनशीलता संकेत हैं — कोई चिकित्सा निदान नहीं। स्वास्थ्य समस्या में लाइसेंस प्राप्त डॉक्टर से परामर्श लें।'
+                : 'Note: Traditional constitutional tendencies only — never a medical diagnosis. Consult a licensed physician for any health concern.'}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+              <div style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border, #e5d6bd)', background: 'var(--bg-subtle, #f7efe2)', fontSize: 12.5 }}>
+                <strong>{isHi ? 'आयुर्वेद दिनचर्या (गैर-चिकित्सीय)' : 'Ayurveda Lifestyle'}</strong>
+                <div style={{ marginTop: 4 }}>{isHi ? superReport.medicalPlan.ayurvedaLifestyleHi : superReport.medicalPlan.ayurvedaLifestyleEn}</div>
+              </div>
+              <div style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border, #e5d6bd)', background: 'var(--bg-subtle, #f7efe2)', fontSize: 12.5 }}>
+                <strong>{isHi ? 'योग व प्राणायाम' : 'Yoga & Pranayama'}</strong>
+                <div style={{ marginTop: 4 }}>{isHi ? superReport.medicalPlan.yogaPranayamaHi : superReport.medicalPlan.yogaPranayamaEn}</div>
+              </div>
+              <div style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border, #e5d6bd)', background: 'var(--bg-subtle, #f7efe2)', fontSize: 12.5 }}>
+                <strong>{isHi ? 'मंत्र व प्रतीकात्मक तंत्र' : 'Mantra & Symbolic Tantra'}</strong>
+                <div style={{ marginTop: 4 }}>{isHi ? superReport.medicalPlan.mantraTantraHi : superReport.medicalPlan.mantraTantraEn}</div>
+              </div>
+            </div>
+
+            {/* Scientific Evidence-Based Therapy Modalities (ZERO writer names!) */}
+            <h3 className="jm-section-title" style={{ marginTop: 10 }}>
+              {isHi ? 'वैज्ञानिक थेरेपी सुझाव (Evidence-Based Therapy)' : 'Evidence-Based Therapy Modalities'}
+            </h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 }}>
+              {superReport.medicalPlan.therapyRecommendations.map((t) => (
+                <div key={t.modality} style={{ padding: 12, borderRadius: 10, border: '1px solid rgba(5, 150, 105, 0.35)', background: 'rgba(5, 150, 105, 0.06)', fontSize: 12.5 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4 }}>
+                    <strong>{isHi ? t.titleHi : t.titleEn}</strong>
+                    <span className="jm-badge jm-badge-pos">{t.modality}</span>
+                  </div>
+                  <div className="muted" style={{ marginTop: 4 }}>{isHi ? t.whenToUseHi : t.whenToUseEn}</div>
+                  <div style={{ marginTop: 4 }}><strong>{isHi ? 'सरल अभ्यास:' : 'Action:'}</strong> {isHi ? t.practicalStepHi : t.practicalStepEn}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Top Constitutional Vulnerability Zones */}
+            {superReport.medicalPlan.topVulnerabilities.length > 0 && (
+              <div className="jm-table-wrap">
+                <table className="jm-table">
+                  <thead>
+                    <tr>
+                      <th>{isHi ? 'भाव / राशि' : 'House / Sign'}</th>
+                      <th>{isHi ? 'संवेदनशील अंग क्षेत्र' : 'Traditional Body Focus'}</th>
+                      <th>{isHi ? 'स्तर' : 'Level'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {superReport.medicalPlan.topVulnerabilities.map((v) => (
+                      <tr key={v.houseNumber}>
+                        <td className="mono">H{v.houseNumber} · {v.signName}</td>
+                        <td className="small-cell">{isHi ? v.bodyPartsHi : v.bodyPartsEn}</td>
+                        <td><span className="jm-badge jm-badge-neu">{v.severity}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* Rashi & Nakshatra Significators */}
+            <h3 className="jm-section-title" style={{ marginTop: 10 }}>
+              {isHi ? 'राशि व नक्षत्र कारक (Lagna · Moon · Sun · AK)' : 'Rashi & Nakshatra Significators'}
+            </h3>
+            <div className="jm-table-wrap">
+              <table className="jm-table">
+                <thead>
+                  <tr>
+                    <th>{isHi ? 'बिंदु' : 'Point'}</th>
+                    <th>{isHi ? 'नक्षत्र / राशि' : 'Nakshatra / Sign'}</th>
+                    <th>{isHi ? 'स्वामी (बल)' : 'Lord (Strength)'}</th>
+                    <th>{isHi ? 'देवता / तत्व' : 'Deity / Element'}</th>
+                    <th>{isHi ? 'दिशा' : 'Action'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {superReport.rashiProfile.map((r) => (
+                    <tr key={r.roleEn}>
+                      <td><strong>{isHi ? r.roleHi : r.roleEn}</strong></td>
+                      <td className="small-cell">{r.signName} ({r.element})</td>
+                      <td className="small-cell">{trPlanet(r.lord, lang)}</td>
+                      <td className="small-cell">{isHi ? r.modalityHi : r.modalityEn}</td>
+                      <td className="small-cell">{isHi ? 'राशि-तत्व अनुसार उपाय चुनें' : 'Align remedy to sign element'}</td>
+                    </tr>
+                  ))}
+                  {superReport.nakshatraProfile.map((n) => (
+                    <tr key={n.roleEn}>
+                      <td><strong>{isHi ? n.roleHi : n.roleEn}</strong></td>
+                      <td className="small-cell">{n.nakshatraName} ({n.gana} · {n.nadi})</td>
+                      <td className="small-cell">{trPlanet(n.lord, lang)} ({n.lordStrength})</td>
+                      <td className="small-cell">{n.deity}</td>
+                      <td className="small-cell">{isHi ? n.actionHi : n.actionEn}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* All 12 Houses — Strong vs Weak Protocol */}
+            <h3 className="jm-section-title" style={{ marginTop: 10 }}>
+              {isHi ? 'सभी 12 भावों के कारक (मज़बूत बनाम कमज़ोर नियम)' : 'All 12 Houses — Strong vs Weak Protocol'}
+            </h3>
+            <div className="jm-table-wrap">
+              <table className="jm-table">
+                <thead>
+                  <tr>
+                    <th>{isHi ? 'भाव' : 'House'}</th>
+                    <th>{isHi ? 'विषय' : 'Life Area'}</th>
+                    <th>{isHi ? 'स्वामी / स्थिति' : 'Lord / Placed'}</th>
+                    <th>{isHi ? 'बल' : 'Strength'}</th>
+                    <th>{isHi ? 'क्या करें' : 'What To Do'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {superReport.houseMatrix.map((h) => (
+                    <tr key={h.house}>
+                      <td className="mono"><strong>H{h.house}</strong> ({h.signName})</td>
+                      <td className="small-cell">{isHi ? h.areaHi : h.areaEn}</td>
+                      <td className="small-cell">{trPlanet(h.lord, lang)} → H{h.lordPlacedHouse}</td>
+                      <td>
+                        <span className={`jm-badge ${h.strengthBand === 'Strong' ? 'jm-badge-pos' : h.strengthBand === 'Weak' ? 'jm-badge-neg' : 'jm-badge-neu'}`}>
+                          {h.strengthBand}
+                        </span>
+                      </td>
+                      <td className="small-cell">{isHi ? h.actionHi : h.actionEn}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: STOTRAS & MANUAL JAPA */}
         {tab === 'stotras' && (
           <div className="jm-section">
             <div
