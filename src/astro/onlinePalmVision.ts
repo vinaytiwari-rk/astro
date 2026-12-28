@@ -114,6 +114,14 @@ export async function analyzePalmOnline(
     } | null;
 
     if (!res.ok || !data?.ok || !data.analysis) {
+      if (data?.code === 'MISSING_API_KEY') {
+        return {
+          ok: false,
+          error:
+            'Online AI palm vision needs a valid GEMINI_API_KEY (starting with AIza...) configured in Vercel Environment Variables. You can continue using on-device camera scan and manual line adjustment.',
+          code: 'MISSING_API_KEY',
+        };
+      }
       return {
         ok: false,
         error: data?.error || `Online vision unavailable (${res.status})`,

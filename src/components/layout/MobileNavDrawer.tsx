@@ -184,8 +184,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       items: [
         { view: 'home', labelEn: 'Home Portal', labelHi: 'मुख्य पृष्ठ (होम)', icon: <Home size={15} /> },
         { view: 'vedic-horoscope', labelEn: 'Vedic Janam Kundli (D1)', labelHi: 'वैदिक जन्म कुंडली (D1)', icon: <FileText size={15} /> },
-        { view: 'workstation', sub: 'vargas', labelEn: 'Divisional Vargas (D1-D60)', labelHi: 'षोडशवर्ग कुंडलियां (D1-D60)', icon: <Layers size={15} /> },
+        { view: 'workstation', sub: 'vargas', labelEn: 'Divisional Vargas (D1–D60 & D64–D360)', labelHi: 'षोडशवर्ग एवं उच्च वर्ग (D1–D360)', icon: <Layers size={15} /> },
         { view: 'western-astrology', labelEn: 'Western Tropical 360° Wheel', labelHi: 'पाश्चात्य राशि चक्र', icon: <Compass size={15} /> },
+        { view: 'astro-seek-suite', labelEn: 'Pro Suite: AI Export, iCal, Dispositor, Eclipses & Stars', labelHi: 'प्रो सूट: AI, iCal, डिस्पॉज़िटर, ग्रहण व तारे', icon: <Sparkles size={15} /> },
       ],
     },
     {

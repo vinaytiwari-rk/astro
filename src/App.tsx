@@ -74,6 +74,7 @@ const EasternAndPrashnaView = lazyWithRetry(() => import('./components/onlinejyo
 const HumanDesignView = lazyWithRetry(() => import('./components/onlinejyotish/HumanDesignView').then(m => ({ default: m.HumanDesignView })));
 const VarshaphalaView = lazyWithRetry(() => import('./components/onlinejyotish/VarshaphalaView').then(m => ({ default: m.VarshaphalaView })));
 const WesternAstrologyView = lazyWithRetry(() => import('./components/WesternAstrologyView').then(m => ({ default: m.WesternAstrologyView })));
+const AstroSeekSuiteView = lazyWithRetry(() => import('./components/AstroSeekSuiteView').then(m => ({ default: m.AstroSeekSuiteView })));
 const LifeDossierView = lazyWithRetry(() => import('./components/LifeDossierView').then(m => ({ default: m.LifeDossierView })));
 const PredictionsView = lazyWithRetry(() => import('./components/PredictionsView').then(m => ({ default: m.PredictionsView })));
 const LifeEventTimingView = lazyWithRetry(() => import('./components/predictions/LifeEventTimingView').then(m => ({ default: m.LifeEventTimingView })));
@@ -1384,6 +1385,13 @@ export function App({
             {currentView === 'western-astrology' && (
               <WesternAstrologyView
                 chart={chart}
+              />
+            )}
+
+            {currentView === 'astro-seek-suite' && (
+              <AstroSeekSuiteView
+                chart={chart}
+                allProfiles={profiles}
               />
             )}
 
