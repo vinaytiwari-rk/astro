@@ -14,9 +14,10 @@ export const BnnProgressionSection: React.FC<BnnProgressionSectionProps> = ({ ch
   const [cycleFilter, setCycleFilter] = useState<number>(0); // 0 = all (0-84)
   const [activeSub, setActiveSub] = useState<'age' | 'sequence' | 'nakshatra'>('age');
 
+  const [currentYear] = useState<number>(() => new Date().getUTCFullYear());
   const data = useMemo(() => computeBnnFullProgression(chart), [chart]);
   const birthYear = data.birthYear;
-  const currentAge = Math.max(0, Math.min(84, new Date().getUTCFullYear() - birthYear));
+  const currentAge = Math.max(0, Math.min(84, currentYear - birthYear));
 
   const filteredAgeRows = useMemo(
     () =>

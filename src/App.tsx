@@ -75,6 +75,7 @@ const HumanDesignView = lazyWithRetry(() => import('./components/onlinejyotish/H
 const VarshaphalaView = lazyWithRetry(() => import('./components/onlinejyotish/VarshaphalaView').then(m => ({ default: m.VarshaphalaView })));
 const WesternAstrologyView = lazyWithRetry(() => import('./components/WesternAstrologyView').then(m => ({ default: m.WesternAstrologyView })));
 const AstroSeekSuiteView = lazyWithRetry(() => import('./components/AstroSeekSuiteView').then(m => ({ default: m.AstroSeekSuiteView })));
+const VargasView = lazyWithRetry(() => import('./components/VargasView').then(m => ({ default: m.VargasView })));
 const LifeDossierView = lazyWithRetry(() => import('./components/LifeDossierView').then(m => ({ default: m.LifeDossierView })));
 const PredictionsView = lazyWithRetry(() => import('./components/PredictionsView').then(m => ({ default: m.PredictionsView })));
 const LifeEventTimingView = lazyWithRetry(() => import('./components/predictions/LifeEventTimingView').then(m => ({ default: m.LifeEventTimingView })));
@@ -255,6 +256,7 @@ export function App({
   const [muhurtaCategory, setMuhurtaCategory] = useState<MuhurtaCategoryGroup>('sanskaras');
   const [muhurtaPurpose, setMuhurtaPurpose] = useState<MuhurtaPurpose>('namkaran');
   const [fortuneCalcSubTab, setFortuneCalcSubTab] = useState<SpecificCalculatorId>('overview');
+  const [requestedVarga, setRequestedVarga] = useState<{ id?: string; nonce: number } | undefined>(undefined);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
@@ -457,6 +459,20 @@ export function App({
       setClassicalModalOpen(true);
       return;
     }
+    if (view === 'vargas') {
+      pushHistory('vargas');
+      setCurrentView('vargas');
+      setRequestedVarga({ id: sub || 'D9', nonce: Date.now() });
+      try {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        const nextHash = sub ? `vargas/${sub}` : 'vargas';
+        if (window.location.hash !== `#${nextHash}`) window.location.hash = nextHash;
+      } catch {
+        // ignore
+      }
+      return;
+    }
+
     if (view === 'workstation') {
       pushHistory('workstation');
       setCurrentView('workstation');
@@ -1392,6 +1408,14 @@ export function App({
               <AstroSeekSuiteView
                 chart={chart}
                 allProfiles={profiles}
+              />
+            )}
+
+            {currentView === 'vargas' && (
+              <VargasView
+                chart={chart}
+                chartStyle={settings.chartStyle}
+                requestedVarga={requestedVarga}
               />
             )}
 

@@ -92,7 +92,7 @@ export const DashaView: React.FC<DashaViewProps> = ({ chart, requestedSystem }) 
   const dashaTransitCorr = useMemo(
     () =>
       system === 'vimshottari'
-        ? computeDashaTransitCorrelation(chart, queryMs, chart.planets)
+        ? computeDashaTransitCorrelation(chart, queryMs)
         : null,
     [chart, queryMs, system],
   );
@@ -789,6 +789,31 @@ export const DashaView: React.FC<DashaViewProps> = ({ chart, requestedSystem }) 
               {dashaTransitCorr.activePd ? ` → ${trPlanet(dashaTransitCorr.activePd, lang)}` : ''}
             </span>
           </div>
+
+          {dashaTransitCorr.correlations.length > 0 && (
+            <div className="table-scroll" style={{ marginBottom: 14 }}>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>{lang === 'hi' ? 'भूमिका' : 'Role'}</th>
+                    <th>{lang === 'hi' ? 'दशा स्वामी' : 'Planet'}</th>
+                    <th>{lang === 'hi' ? 'जन्म स्थिति' : 'Natal House'}</th>
+                    <th>{lang === 'hi' ? 'गोचर स्थिति (लग्न / चंद्र)' : 'Live Transit (Lagna / Moon)'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dashaTransitCorr.correlations.map((c) => (
+                    <tr key={c.role}>
+                      <td><span className="tag tag-karaka">{c.role}</span></td>
+                      <td><strong>{trPlanet(c.planet, lang)}</strong></td>
+                      <td className="mono">H{c.natalHouse} ({c.natalSignName})</td>
+                      <td className="small-cell">{lang === 'hi' ? c.noteHi : c.noteEn}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {dashaTransitCorr.antardashaRelations.length > 0 && (
             <div className="table-scroll">

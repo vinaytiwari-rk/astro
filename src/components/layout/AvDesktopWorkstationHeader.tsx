@@ -262,7 +262,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
     );
   };
 
-  const isKundliActive = ['vedic-horoscope', 'calculations', 'kp-horoscope', 'kp-enterprise', 'sudarshana', 'varshaphala', 'split-studio', 'pro-enterprise', 'pro-studio', 'ashtakavarga', 'shadbala', 'jaimini', 'western-astrology', 'astro-seek-suite'].includes(currentView);
+  const isKundliActive = ['vedic-horoscope', 'calculations', 'kp-horoscope', 'kp-enterprise', 'sudarshana', 'varshaphala', 'split-studio', 'pro-enterprise', 'pro-studio', 'ashtakavarga', 'shadbala', 'jaimini', 'western-astrology', 'astro-seek-suite', 'vargas'].includes(currentView);
   const isPredActive = ['predictions', 'life-dossier', 'rashifal', 'sade-sati', 'classical-doshas', 'lal-kitab', 'gemstones', 'holistic-remedies', 'premium-predictive', 'pro-22-predictors', 'premium-pro-suite-2', 'relationship-explorer', 'event-intelligence'].includes(currentView);
   const isDashaActive = ['multi-dasha', 'dasha', 'dashas', 'dasha-matrix-81', 'dasha-transit-lab', 'life-event-timing', 'dual-transit', 'transit-wheel', 'transit-today', 'transit-calendar', 'sarvatobhadra', 'kota-ayurdaya'].includes(currentView);
   const isMatchActive = ['marriage-matching', 'synastry', 'matching-research-lab', 'kundli-comparison', 'progeny-muhurta', 'beeja-kshetra', 'baby-names'].includes(currentView);
@@ -423,7 +423,8 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
               <div className="av-menu-dropdown has-scroll" style={{ width: '310px' }}>
                 {renderAccordionSection('k_core', isHi ? 'मुख्य व षोडशवर्ग कुंडली' : 'Core & Divisional Charts', [
                   { label: isHi ? 'मुफ्त जन्म कुंडली (D1–D60)' : 'Free Janam Kundli & Shodashvarga', highlight: true, onClick: () => onNavigate('vedic-horoscope') },
-                  { label: isHi ? 'उच्च सूक्ष्म एवं नाड़ी वर्ग (D64–D360)' : 'Higher Micro & Nadi Vargas (D64–D360)', highlight: true, onClick: () => onNavigate('workstation', 'vargas') },
+                  { label: isHi ? 'षोडशवर्ग मैट्रिक्स (D1–D60)' : 'Divisional Charts & D1–D60 Matrix', highlight: true, onClick: () => onNavigate('vargas', 'D9') },
+                  { label: isHi ? 'उच्च सूक्ष्म एवं नाड़ी वर्ग (D64–D360)' : 'Higher Micro & Nadi Vargas (D64–D360)', highlight: true, onClick: () => onNavigate('vargas', 'higher') },
                   { label: isHi ? 'पाश्चात्य राशि चक्र (Western Tropical)' : 'Western Tropical 360° Wheel', highlight: true, onClick: () => onNavigate('western-astrology') },
                   { label: isHi ? 'AI एक्सपोर्ट · iCal · डिस्पॉज़िटर · ग्रहण · तारे' : 'Astro-Seek Pro (AI, iCal, Dispositor, Eclipses, Stars)', highlight: true, onClick: () => onNavigate('astro-seek-suite') },
                   { label: isHi ? 'संपूर्ण गणना व षड्बल डोज़ियर' : 'Calculations, Shadbala & Bhava Chalit', onClick: () => onNavigate('calculations') },

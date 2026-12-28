@@ -9,10 +9,12 @@
  * 7. 120-Year Vimshottari Timeline Segment Geometry
  */
 
+import * as Astronomy from 'astronomy-engine';
 import { DIVISIONAL_META, NAKSHATRAS, NINE_GRAHAS, SIGNS } from './constants';
 import { getDaysPerYear, findActiveDashaPath } from './dasha';
+import { computeAyanamsaDeg, getTropicalPosition } from './ephemeris';
 import { computeJaimini, type ArudhaPada, type JaiminiKaraka, type KarakaRole } from './jaimini';
-import { formatLocalDateTimeFromUtc } from './time';
+import { formatLocalDateTimeFromUtc, normalizeDeg } from './time';
 import type { ChartData, DashaPeriod, DivisionalChartId, NineGrahaId, SevenPlanetId } from './types';
 
 const MS_PER_DAY = 86_400_000;
@@ -678,12 +680,39 @@ function classifyAxis(signA: number, signB: number): {
   return { axis: '1/7', tag: 'Sama-Saptama (1/7)', hi: 'सम-सप्तम (1/7)', tone: 'mixed' };
 }
 
+export function computeSiderealTransitsAtMs(
+  chart: ChartData,
+  targetMs: number,
+): Array<{ id: NineGrahaId; signIndex: number; signName: string; degreeInSign: number }> {
+  const time = new Astronomy.AstroTime(new Date(targetMs));
+  const ayan = computeAyanamsaDeg(time, chart.settings.ayanamsa);
+  const nodeMode = chart.settings.nodeMode;
+  return NINE_GRAHAS.map((id) => {
+    let sidLon: number;
+    if (id === 'Ketu') {
+      const rahu = getTropicalPosition('Rahu', time, nodeMode);
+      sidLon = normalizeDeg(rahu.lon + 180 - ayan);
+    } else {
+      const pos = getTropicalPosition(id, time, nodeMode);
+      sidLon = normalizeDeg(pos.lon - ayan);
+    }
+    const signIndex = Math.floor(sidLon / 30);
+    return {
+      id,
+      signIndex,
+      signName: SIGNS[signIndex].name,
+      degreeInSign: sidLon % 30,
+    };
+  });
+}
+
 export function computeDashaTransitCorrelation(
   chart: ChartData,
   nowMs: number = Date.now(),
   transitPositions?: Array<{ id: string; signIndex: number; signName?: string }>,
 ): DashaTransitCorrelationReport {
   const tzOffset = chart.offsetMinutesUsed ?? 0;
+  const resolvedTransits = transitPositions ?? computeSiderealTransitsAtMs(chart, nowMs);
   const path = findActiveDashaPath(chart.vimshottari, nowMs);
   const activeMdNode = path[0] ?? null;
   const activeAdNode = path[1] ?? null;
@@ -703,7 +732,7 @@ export function computeDashaTransitCorrelation(
     if (!r.node) continue;
     const natal = chart.planets.find((p) => p.id === r.node!.lord);
     if (!natal) continue;
-    const tr = transitPositions?.find((t) => t.id === r.node!.lord);
+    const tr = resolvedTransits.find((t) => t.id === r.node!.lord);
     const tHouseLagna = tr ? houseBetween(lagnaSign, tr.signIndex) : null;
     const tHouseMoon = tr ? houseBetween(moonSign, tr.signIndex) : null;
     const tName = tr ? (tr.signName ?? SIGNS[tr.signIndex].name) : null;

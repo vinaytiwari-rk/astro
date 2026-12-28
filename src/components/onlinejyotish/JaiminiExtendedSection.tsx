@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   computeArudhaVargaComparison,
   computeJaiminiExtended,
@@ -17,7 +17,8 @@ interface Props {
 export const JaiminiExtendedDashasTab: React.FC<Props> = ({ chart, nowMs }) => {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
-  const ext = useMemo(() => computeJaiminiExtended(chart, nowMs ?? Date.now()), [chart, nowMs]);
+  const [defaultNowMs] = useState<number>(() => Date.now());
+  const ext = useMemo(() => computeJaiminiExtended(chart, nowMs ?? defaultNowMs), [chart, nowMs, defaultNowMs]);
 
   return (
     <div className="jm-section">

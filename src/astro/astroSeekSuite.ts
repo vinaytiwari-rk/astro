@@ -17,10 +17,6 @@ import { formatLocalDateTimeFromUtc, normalizeDeg } from './time';
 import { computeFutureTransitIngressesAndStations } from './transitIngressCalendar';
 import type { ChartData, NineGrahaId, PlanetId, SevenPlanetId } from './types';
 
-function mod12(n: number): number {
-  return ((n % 12) + 12) % 12;
-}
-
 function houseBetween(fromSign: number, toSign: number): number {
   return ((toSign - fromSign + 12) % 12) + 1;
 }
@@ -311,7 +307,6 @@ export function findNextPlanetaryReturn(
 
   const stepDays = planet === 'Moon' ? 1 : planet === 'Sun' ? 5 : 15;
   const maxDays = planet === 'Moon' ? 35 : planet === 'Sun' ? 380 : planet === 'Jupiter' ? 4800 : 11500;
-  const stepMs = stepDays * 86_400_000;
 
   let prevMs = fromMs;
   let prevDiff = shortestAngleDiff(target, lonAt(prevMs));

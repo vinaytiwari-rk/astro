@@ -32,22 +32,26 @@ export const AstroSeekSuiteView: React.FC<AstroSeekSuiteViewProps> = ({
   const isHi = lang === 'hi';
   const [tab, setTab] = useState<TabId>('export');
   const [copied, setCopied] = useState(false);
-  const [icalYear, setIcalYear] = useState<number>(new Date().getFullYear());
-  const [partnerIdx, setPartnerIdx] = useState<number>(0);
+  const [nowRefMs] = useState<number>(() => Date.now());
+  const [icalYear, setIcalYear] = useState<number>(() => new Date().getFullYear());
+  const [partnerId, setPartnerId] = useState<string>(
+    () => allProfiles.find((p) => p.id !== chart.input.id)?.id ?? '',
+  );
 
   const aiText = useMemo(() => buildAiChartExportText(chart), [chart]);
   const dispositor = useMemo(() => computeDispositorTree(chart), [chart]);
-  const vocMoon = useMemo(() => computeVoidOfCourseMoon(chart), [chart]);
-  const eclipses = useMemo(() => computeUpcomingEclipses(chart, Date.now(), 6), [chart]);
+  const vocMoon = useMemo(() => computeVoidOfCourseMoon(chart, nowRefMs), [chart, nowRefMs]);
+  const eclipses = useMemo(() => computeUpcomingEclipses(chart, nowRefMs, 6), [chart, nowRefMs]);
   const starsReport = useMemo(() => computeFixedStarsAndLilith(chart), [chart]);
 
-  const lunarReturn = useMemo(() => findNextPlanetaryReturn(chart, 'Moon'), [chart]);
-  const saturnReturn = useMemo(() => findNextPlanetaryReturn(chart, 'Saturn'), [chart]);
-  const solarReturn = useMemo(() => findNextPlanetaryReturn(chart, 'Sun'), [chart]);
+  const lunarReturn = useMemo(() => findNextPlanetaryReturn(chart, 'Moon', nowRefMs), [chart, nowRefMs]);
+  const saturnReturn = useMemo(() => findNextPlanetaryReturn(chart, 'Saturn', nowRefMs), [chart, nowRefMs]);
+  const solarReturn = useMemo(() => findNextPlanetaryReturn(chart, 'Sun', nowRefMs), [chart, nowRefMs]);
 
-  const partnerInput = allProfiles[partnerIdx] && allProfiles[partnerIdx].id !== chart.input.id
-    ? allProfiles[partnerIdx]
-    : allProfiles.find((p) => p.id !== chart.input.id) ?? null;
+  const partnerInput =
+    allProfiles.find((p) => p.id === partnerId && p.id !== chart.input.id) ??
+    allProfiles.find((p) => p.id !== chart.input.id) ??
+    null;
 
   const partnerChart = useMemo(() => {
     if (!partnerInput) return null;
@@ -277,9 +281,13 @@ export const AstroSeekSuiteView: React.FC<AstroSeekSuiteViewProps> = ({
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
               <h2 className="jm-section-title">{isHi ? 'कम्पोज़िट (Midpoint) एवं डेविसन संबंध चार्ट' : 'Composite (Midpoint) & Davison Relationship Chart'}</h2>
               {allProfiles.length > 1 && (
-                <select className="select-compact" value={partnerIdx} onChange={(e) => setPartnerIdx(Number(e.target.value))}>
-                  {allProfiles.map((p, idx) => (
-                    <option key={p.id} value={idx} disabled={p.id === chart.input.id}>
+                <select
+                  className="select-compact"
+                  value={partnerInput?.id ?? ''}
+                  onChange={(e) => setPartnerId(e.target.value)}
+                >
+                  {allProfiles.map((p) => (
+                    <option key={p.id} value={p.id} disabled={p.id === chart.input.id}>
                       {p.name} ({p.date})
                     </option>
                   ))}
@@ -388,6 +396,11 @@ export const AstroSeekSuiteView: React.FC<AstroSeekSuiteViewProps> = ({
                 <strong>Lilith:</strong> {starsReport.lilithSignName} {starsReport.lilithDegree.toFixed(2)}° (H{starsReport.lilithHouse} · {starsReport.lilithSiderealLon.toFixed(2)}°)
               </span>
             </div>
+            <p className="jm-section-desc">
+              {isHi
+                ? 'नोट: Chiron, Ceres, Pallas, Juno और Vesta जैसे क्षुद्रग्रहों के लिए Swiss Ephemeris / JPL asteroid tables आवश्यक होते हैं — इसलिए उन्हें अनुमान से नहीं दिखाया गया है।'
+                : 'Note: Minor planets and centaurs (Chiron, Ceres, Pallas, Juno, Vesta) require Swiss Ephemeris / JPL asteroid tables and are intentionally not fabricated here.'}
+            </p>
 
             <h3 className="jm-section-title">{isHi ? '16 प्रमुख स्थिर तारे एवं जन्म ग्रह युति (≤1.5° ऑर्ब)' : '16 Major Fixed Stars & Natal Conjunctions (≤1.5° orb)'}</h3>
             <div className="jm-table-wrap">
