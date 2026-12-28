@@ -52,36 +52,64 @@ export const ProResearchLabPanel: React.FC<{ chart: ChartData }> = ({ chart }) =
     }
   };
 
-  // 2. Shadbala Drilldown + Slider
+  // 2. Shadbala Drilldown + Slider (lazy per-tab)
   const [shadOffset, setShadOffset] = useState<number>(0);
-  const shadReport = useMemo(() => computeShadbalaDrilldown(chart, shadOffset), [chart, shadOffset]);
+  const shadReport = useMemo(
+    () => (tab === 'shadbala-drill' ? computeShadbalaDrilldown(chart, shadOffset) : null),
+    [chart, shadOffset, tab],
+  );
 
-  // 3. 365-Day SAV Kakshya Heatmap
-  const savHeatmap = useMemo(() => computeAshtakavargaTransitHeatmap(chart), [chart]);
+  // 3. 365-Day SAV Kakshya Heatmap (lazy per-tab)
+  const savHeatmap = useMemo(
+    () => (tab === 'sav-heatmap' ? computeAshtakavargaTransitHeatmap(chart) : null),
+    [chart, tab],
+  );
 
-  // 4. D-150 Nadi Amsha
-  const nadiProfile = useMemo(() => computeNadiAmshaProfile(chart), [chart]);
+  // 4. D-150 Nadi Amsha (lazy per-tab)
+  const nadiProfile = useMemo(
+    () => (tab === 'nadi-d150' ? computeNadiAmshaProfile(chart) : null),
+    [chart, tab],
+  );
 
-  // 5. KP Sub-Sub-Lord & Aspects
-  const kpSsl = useMemo(() => computeKpSookshmaAndAspects(chart), [chart]);
+  // 5. KP Sub-Sub-Lord & Aspects (lazy per-tab)
+  const kpSsl = useMemo(
+    () => (tab === 'kp-ssl' ? computeKpSookshmaAndAspects(chart) : null),
+    [chart, tab],
+  );
 
-  // 6. Tajika 16 Yogas & Mudda
-  const [tajikaYear, setTajikaYear] = useState<number>(new Date().getFullYear());
-  const tajikaReport = useMemo(() => computeTajika16YogasAndMudda(chart, tajikaYear), [chart, tajikaYear]);
+  // 6. Tajika 16 Yogas & Mudda (lazy per-tab)
+  const [tajikaYear, setTajikaYear] = useState<number>(() => new Date().getFullYear());
+  const tajikaReport = useMemo(
+    () => (tab === 'tajika-16' ? computeTajika16YogasAndMudda(chart, tajikaYear) : null),
+    [chart, tajikaYear, tab],
+  );
 
-  // 7. Custom Formula Compiler
+  // 7. Custom Formula Compiler (lazy per-tab)
   const [formulaText, setFormulaText] = useState<string>('SAV[10] >= 28 AND NOT Combust(Jupiter)');
-  const formulaResult = useMemo(() => evaluateCustomJyotishFormula(chart, formulaText), [chart, formulaText]);
+  const formulaResult = useMemo(
+    () => (tab === 'formula-compiler' ? evaluateCustomJyotishFormula(chart, formulaText) : null),
+    [chart, formulaText, tab],
+  );
 
-  // 8. 90-Day Muhurta Solver
-  const muhurtaWindows = useMemo(() => solveMultiConstraintMuhurta(chart), [chart]);
+  // 8. 90-Day Muhurta Solver (lazy per-tab)
+  const muhurtaWindows = useMemo(
+    () => (tab === 'muhurta-solver' ? solveMultiConstraintMuhurta(chart) : null),
+    [chart, tab],
+  );
 
-  // 9. Unified Prashna Workbench
+  // 9. Unified Prashna Workbench (lazy per-tab)
   const [kpNum, setKpNum] = useState<number>(108);
-  const prashnaReport = useMemo(() => computeUnifiedPrashnaWorkbench(chart, Date.now(), kpNum), [chart, kpNum]);
+  const [nowRefMs] = useState<number>(() => Date.now());
+  const prashnaReport = useMemo(
+    () => (tab === 'prashna-workbench' ? computeUnifiedPrashnaWorkbench(chart, nowRefMs, kpNum) : null),
+    [chart, kpNum, nowRefMs, tab],
+  );
 
-  // 10. Sky Dome
-  const skyDome = useMemo(() => computeSkyDomeData(chart), [chart]);
+  // 10. Sky Dome (lazy per-tab)
+  const skyDome = useMemo(
+    () => (tab === 'sky-dome' ? computeSkyDomeData(chart) : null),
+    [chart, tab],
+  );
 
   const subTabs: Array<{ id: UltraProTab; labelEn: string; labelHi: string }> = [
     { id: 'chi-square', labelEn: '8. Chi-Square (χ²)', labelHi: '8. काई-स्क्वायर (χ²)' },
@@ -153,7 +181,7 @@ export const ProResearchLabPanel: React.FC<{ chart: ChartData }> = ({ chart }) =
         </section>
       )}
 
-      {tab === 'shadbala-drill' && (
+      {tab === 'shadbala-drill' && shadReport && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
             <h3 style={{ margin: 0 }}>Full Shadbala Sub-Component Drilldown (Time: {shadReport.shiftedTime})</h3>
@@ -199,7 +227,7 @@ export const ProResearchLabPanel: React.FC<{ chart: ChartData }> = ({ chart }) =
         </section>
       )}
 
-      {tab === 'sav-heatmap' && (
+      {tab === 'sav-heatmap' && savHeatmap && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <h3 style={{ margin: 0 }}>365-Day Ashtakavarga Kakshya-Bindu Transit Heatmap</h3>
           <div style={{ padding: '8px 10px', borderRadius: '8px', background: 'var(--bg-subtle)', fontSize: '13px' }}>
@@ -236,7 +264,7 @@ export const ProResearchLabPanel: React.FC<{ chart: ChartData }> = ({ chart }) =
         </section>
       )}
 
-      {tab === 'nadi-d150' && (
+      {tab === 'nadi-d150' && nadiProfile && (
         <section className="card" style={{ display: 'grid', gap: '10px' }}>
           <h3 style={{ margin: 0 }}>D-150 (Nadi Amsha) 24-Second Precision Profiler</h3>
           <div style={{ padding: '10px', borderRadius: '8px', background: 'var(--accent-soft)', fontWeight: 700 }}>
@@ -258,7 +286,7 @@ export const ProResearchLabPanel: React.FC<{ chart: ChartData }> = ({ chart }) =
         </section>
       )}
 
-      {tab === 'kp-ssl' && (
+      {tab === 'kp-ssl' && kpSsl && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <h3 style={{ margin: 0 }}>KP Sub-Sub-Lord (Sookshma) & Exact Aspect-Orb Timeline</h3>
           <div style={{ overflowX: 'auto' }}>
@@ -297,7 +325,7 @@ export const ProResearchLabPanel: React.FC<{ chart: ChartData }> = ({ chart }) =
         </section>
       )}
 
-      {tab === 'tajika-16' && (
+      {tab === 'tajika-16' && tajikaReport && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 style={{ margin: 0 }}>Tajika 16 Yogas & Mudda Pratyantardasha ({tajikaReport.year})</h3>
@@ -314,7 +342,7 @@ export const ProResearchLabPanel: React.FC<{ chart: ChartData }> = ({ chart }) =
         </section>
       )}
 
-      {tab === 'formula-compiler' && (
+      {tab === 'formula-compiler' && formulaResult && (
         <section className="card" style={{ display: 'grid', gap: '10px' }}>
           <h3 style={{ margin: 0 }}>Custom Jyotish Formula Compiler ("Write Your Own Yoga")</h3>
           <input className="input mono" value={formulaText} onChange={(e) => setFormulaText(e.target.value)} placeholder="e.g. SAV[10] >= 28 AND Lord(10).Strong AND NOT Combust(Jupiter)" />
@@ -327,7 +355,7 @@ export const ProResearchLabPanel: React.FC<{ chart: ChartData }> = ({ chart }) =
         </section>
       )}
 
-      {tab === 'muhurta-solver' && (
+      {tab === 'muhurta-solver' && muhurtaWindows && (
         <section className="card" style={{ display: 'grid', gap: '10px' }}>
           <h3 style={{ margin: 0 }}>90-Day Multi-Constraint Muhurta Solver</h3>
           <div style={{ overflowX: 'auto' }}>
@@ -357,7 +385,7 @@ export const ProResearchLabPanel: React.FC<{ chart: ChartData }> = ({ chart }) =
         </section>
       )}
 
-      {tab === 'prashna-workbench' && (
+      {tab === 'prashna-workbench' && prashnaReport && (
         <section className="card" style={{ display: 'grid', gap: '10px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 style={{ margin: 0 }}>4-System Unified Prashna Workbench</h3>
@@ -381,7 +409,7 @@ export const ProResearchLabPanel: React.FC<{ chart: ChartData }> = ({ chart }) =
         </section>
       )}
 
-      {tab === 'sky-dome' && (
+      {tab === 'sky-dome' && skyDome && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <h3 style={{ margin: 0 }}>3D Horizon Sky Dome, Combustion & Eclipse Proximity</h3>
           <div className="muted" style={{ fontSize: '12.5px' }}>

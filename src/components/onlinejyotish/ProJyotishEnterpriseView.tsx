@@ -52,26 +52,36 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
   const [suiteGroup, setSuiteGroup] = useState<'core' | 'research'>('core');
   const [activeTab, setActiveTab] = useState<ProEnterpriseTab>(initialTab);
 
-  // Tab 1: Tithi Pravesha state
-  const currentYear = new Date().getFullYear();
+  // Tab 1: Tithi Pravesha state (lazy per-tab)
+  const [nowRefMs] = useState<number>(() => Date.now());
+  const currentYear = new Date(nowRefMs).getFullYear();
   const [tpYear, setTpYear] = useState<number>(currentYear);
-  const [tpMonth, setTpMonth] = useState<number>(new Date().getMonth() + 1);
+  const [tpMonth, setTpMonth] = useState<number>(new Date(nowRefMs).getMonth() + 1);
   const [tpMode, setTpMode] = useState<TithiPraveshaMode>('annual');
 
   const tpReport = useMemo(
-    () => computeTithiPravesha(chart, tpYear, tpMode, tpMonth),
-    [chart, tpYear, tpMode, tpMonth],
+    () => (suiteGroup === 'core' && activeTab === 'tithi-pravesha' ? computeTithiPravesha(chart, tpYear, tpMode, tpMonth) : null),
+    [chart, tpYear, tpMode, tpMonth, suiteGroup, activeTab],
   );
 
-  // Tab 2: Conditional Dashas
-  const conditionalDashas = useMemo(() => evaluateConditionalDashas(chart), [chart]);
+  // Tab 2: Conditional Dashas (lazy per-tab)
+  const conditionalDashas = useMemo(
+    () => (suiteGroup === 'core' && activeTab === 'conditional-dashas' ? evaluateConditionalDashas(chart) : null),
+    [chart, suiteGroup, activeTab],
+  );
 
-  // Tab 3: Jaimini Pro Suite
-  const jaiminiSuite = useMemo(() => computeJaiminiProSuite(chart), [chart]);
+  // Tab 3: Jaimini Pro Suite (lazy per-tab)
+  const jaiminiSuite = useMemo(
+    () => (suiteGroup === 'core' && activeTab === 'jaimini-pro' ? computeJaiminiProSuite(chart) : null),
+    [chart, suiteGroup, activeTab],
+  );
   const [jaiminiDashaTab, setJaiminiDashaTab] = useState<'moola' | 'sudasa' | 'drig' | 'sthira' | 'shoola'>('moola');
 
-  // Tab 4: Vimshopaka & Ishta/Kashta
-  const vimshopakaRows = useMemo(() => computeVimshopakaAndVaisheshika(chart), [chart]);
+  // Tab 4: Vimshopaka & Ishta/Kashta (lazy per-tab)
+  const vimshopakaRows = useMemo(
+    () => (suiteGroup === 'core' && activeTab === 'vimshopaka' ? computeVimshopakaAndVaisheshika(chart) : null),
+    [chart, suiteGroup, activeTab],
+  );
 
   // Tab 5: 10k+ Chart Query
   const [queryLogic, setQueryLogic] = useState<'AND' | 'OR'>('AND');
@@ -91,16 +101,22 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
     }
   };
 
-  // Tab 6: KP RP Trigger Finder
+  // Tab 6: KP RP Trigger Finder (lazy per-tab)
   const [rpScanDays, setRpScanDays] = useState<number>(14);
   const [rpExcludeRetro, setRpExcludeRetro] = useState<boolean>(true);
   const rpReport = useMemo(
-    () => computeKpRulingPlanetsTrigger(chart, Date.now(), rpScanDays, rpExcludeRetro),
-    [chart, rpScanDays, rpExcludeRetro],
+    () =>
+      suiteGroup === 'core' && activeTab === 'kp-rp-trigger'
+        ? computeKpRulingPlanetsTrigger(chart, nowRefMs, rpScanDays, rpExcludeRetro)
+        : null,
+    [chart, nowRefMs, rpScanDays, rpExcludeRetro, suiteGroup, activeTab],
   );
 
-  // Tab 7: Advanced Chakras & Graha Yuddha
-  const chakrasReport = useMemo(() => computeAdvancedChakrasAndYuddha(chart), [chart]);
+  // Tab 7: Advanced Chakras & Graha Yuddha (lazy per-tab)
+  const chakrasReport = useMemo(
+    () => (suiteGroup === 'core' && activeTab === 'chakras-yuddha' ? computeAdvancedChakrasAndYuddha(chart) : null),
+    [chart, suiteGroup, activeTab],
+  );
 
   const tabs: Array<{ id: ProEnterpriseTab; labelEn: string; labelHi: string; icon: React.ReactNode }> = [
     { id: 'tithi-pravesha', labelEn: '1. Tithi Pravesha', labelHi: '1. तिथि प्रवेश', icon: <Sparkles size={14} /> },
@@ -167,7 +183,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
       {suiteGroup === 'research' && <ProResearchLabPanel chart={chart} />}
 
       {/* TAB 1: TITHI PRAVESHA */}
-      {suiteGroup === 'core' && activeTab === 'tithi-pravesha' && (
+      {suiteGroup === 'core' && activeTab === 'tithi-pravesha' && tpReport && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
             <h3 style={{ margin: 0 }}>{isHi ? 'तिथि प्रवेश (चंद्र-सूर्य कोणीय वापसी)' : 'Tithi Pravesha (Lunar-Solar Return)'}</h3>
@@ -252,7 +268,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
       )}
 
       {/* TAB 2: 8 CONDITIONAL PARASHARI DASHAS */}
-      {suiteGroup === 'core' && activeTab === 'conditional-dashas' && (
+      {suiteGroup === 'core' && activeTab === 'conditional-dashas' && conditionalDashas && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <h3 style={{ margin: 0 }}>{isHi ? '8 शास्त्रीय सशर्त पाराशरी नक्षत्र दशाएं' : '8 Conditional Parashari Nakshatra Dashas (BPHS)'}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '10px' }}>
@@ -287,7 +303,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
       )}
 
       {/* TAB 3: JAIMINI PRO SUITE */}
-      {suiteGroup === 'core' && activeTab === 'jaimini-pro' && (
+      {suiteGroup === 'core' && activeTab === 'jaimini-pro' && jaiminiSuite && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <h3 style={{ margin: 0 }}>{isHi ? 'जैमिनी आयुर्दाय, मूल दशा, सुदशा एवं अर्गला मैट्रिक्स' : 'Jaimini Pro: Brahma/Rudra/Maheshwara, Moola/Sudasa/Shoola & Argala'}</h3>
           <div style={{ padding: '10px', borderRadius: '8px', background: 'var(--bg-subtle)', fontSize: '13px' }}>
@@ -384,7 +400,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
       )}
 
       {/* TAB 4: VIMSHOPAKA, VAISHESHIKAMSA & ISHTA/KASHTA */}
-      {suiteGroup === 'core' && activeTab === 'vimshopaka' && (
+      {suiteGroup === 'core' && activeTab === 'vimshopaka' && vimshopakaRows && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <h3 style={{ margin: 0 }}>{isHi ? 'विंशोपक बल, वैशेषिकांश एवं इष्ट/कष्ट फल' : 'Vimshopaka Bala (out of 20), Vaisheshikamsa & Ishta/Kashta Phala'}</h3>
           <div style={{ overflowX: 'auto' }}>
@@ -534,7 +550,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
       )}
 
       {/* TAB 6: KP RULING PLANETS HOUR-BY-HOUR TRIGGER FINDER */}
-      {suiteGroup === 'core' && activeTab === 'kp-rp-trigger' && (
+      {suiteGroup === 'core' && activeTab === 'kp-rp-trigger' && rpReport && (
         <section className="card" style={{ display: 'grid', gap: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
             <h3 style={{ margin: 0 }}>{isHi ? 'KP रूलिंग ग्रह (RP) घंटा-दर-घंटा समय खोजक' : 'KP Ruling Planets (RP) Hour-by-Hour Trigger Finder'}</h3>
@@ -585,7 +601,7 @@ export const ProJyotishEnterpriseView: React.FC<ProJyotishEnterpriseViewProps> =
       )}
 
       {/* TAB 7: ADVANCED CHAKRAS & GRAHA YUDDHA */}
-      {suiteGroup === 'core' && activeTab === 'chakras-yuddha' && (
+      {suiteGroup === 'core' && activeTab === 'chakras-yuddha' && chakrasReport && (
         <section className="card" style={{ display: 'grid', gap: '14px' }}>
           <h3 style={{ margin: 0 }}>{isHi ? 'त्रिपताकी, कालानल चक्र, त्रिस्फुट व ग्रह युद्ध' : 'Tripataki, Chandra/Surya Kalanala Chakras, Sphutas & Graha Yuddha'}</h3>
 
