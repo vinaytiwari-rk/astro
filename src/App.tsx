@@ -689,7 +689,7 @@ export function App({
       'lal-kitab', 'split-studio', 'multi-chart', 'multi-dasha', 'dasha', 'dashas',
       'sudarshana', 'client-diary', 'actual-life-diary', 'transit-calendar', 'financial-astrology',
       'samudrika-shastra', 'astrocartography', 'celebrity-twins', 'human-design',
-      'western-astrology', 'life-event-timing', 'classical-doshas', 'dasha-matrix-81',
+      'western-astrology', 'astro-seek-suite', 'global-pro-suite', 'vargas', 'life-event-timing', 'classical-doshas', 'dasha-matrix-81',
       'kota-ayurdaya', 'fortune-calculators', 'interactive-palmistry', 'graphology', 'numerology',
       'rashifal', 'astro_tools', 'parashara-workstation', 'software-suite', 'workstation',
       'relationship-explorer', 'event-intelligence', 'timing-research-lab', 'classical-library', 'rule-testing-centre',
@@ -1404,7 +1404,7 @@ export function App({
               />
             )}
 
-            {currentView === 'astro-seek-suite' && (
+            {(currentView === 'astro-seek-suite' || currentView === 'global-pro-suite') && (
               <AstroSeekSuiteView
                 chart={chart}
                 allProfiles={profiles}
