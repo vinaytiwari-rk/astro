@@ -626,7 +626,7 @@ export function computeHolisticRemedies(
       recommendedCount: '108 repetitions daily on Rudraksha mala',
       bestDayTimingEn: 'Dawn (Brahma Muhurta) facing North-East',
       bestDayTimingHi: 'प्रातः काल पूर्वोत्तर (ईशान) मुखी होकर रुद्राक्ष माला पर',
-      sampleSanskritVerse: 'ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्। उर्वारुकमिव बन्धनान्मृत्य pushyee mamritat॥',
+      sampleSanskritVerse: 'ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्। उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात्॥',
       meaningEn: 'We worship the Three-Eyed Lord Shiva, fragrant nourisher of life; liberate us from mortality and illness.',
       meaningHi: 'अकाल मृत्यु भय, मातृ/पितृ अरिष्ट, दीर्घकालीन व्याधि व शारीरिक प्राण रक्षा हेतु महा-संजीवनी मंत्र।',
       targetPlanet: 'Moon',

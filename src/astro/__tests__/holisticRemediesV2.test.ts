@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { calculateChart } from '../calculator';
+import { computeHolisticRemediesV2 } from '../holisticRemediesV2';
+import type { BirthInput } from '../types';
+
+const AASHISH: BirthInput = {
+  id: 'aashish-test',
+  name: 'aashish',
+  city: 'New Delhi',
+  date: '1989-07-30',
+  time: '01:47',
+  latitude: 28.6139,
+  longitude: 77.209,
+  timezone: 'Asia/Kolkata',
+};
+
+describe('Holistic Remedies v2 (3-Bucket Classical Engine)', () => {
+  const chart = calculateChart(AASHISH);
+
+  it('classifies all 9 planets into 3 buckets and returns top 3 priority planets', () => {
+    const r = computeHolisticRemediesV2(chart, 'dasha_gochar', Date.parse('2026-12-28T06:00:00Z'));
+    expect(r.allDiagnoses).toHaveLength(9);
+    expect(r.priorityPlanets).toHaveLength(3);
+    expect(r.priorityPlanets[0].priorityScore).toBeGreaterThanOrEqual(r.priorityPlanets[1].priorityScore);
+    expect(r.priorityPlanets.some((p) => p.planet === r.activeMd)).toBe(true);
+  });
+
+  it('never lists the same color in both favorable and avoid lists', () => {
+    const r = computeHolisticRemediesV2(chart, 'dasha_gochar', Date.parse('2026-12-28T06:00:00Z'));
+    const avoidNames = new Set(r.colors.avoid.map((c) => c.nameEn));
+    for (const fav of r.colors.favorable) {
+      expect(avoidNames.has(fav.nameEn)).toBe(false);
+    }
+  });
+
+  it('includes corrected Mahamrityunjaya Mantra with no Latin typo', () => {
+    const r = computeHolisticRemediesV2(chart, 'health_stress', Date.parse('2026-12-28T06:00:00Z'));
+    const mm = r.stotras.find((s) => s.id === 'mahamrityunjaya');
+    expect(mm).toBeDefined();
+    expect(mm!.sanskritVerse).not.toContain('pushyee');
+    expect(mm!.sanskritVerse).toContain('बन्धनान्मृत्योर्मुक्षीय');
+  });
+
+  it('routes problem focus dynamically to relevant houses', () => {
+    const fin = computeHolisticRemediesV2(chart, 'finance_wealth', Date.parse('2026-12-28T06:00:00Z'));
+    expect(fin.focusHouses).toEqual([2, 11, 6]);
+    const mar = computeHolisticRemediesV2(chart, 'marriage_harmony', Date.parse('2026-12-28T06:00:00Z'));
+    expect(mar.focusHouses).toEqual([7]);
+  });
+});
