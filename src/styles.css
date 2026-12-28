@@ -4500,13 +4500,13 @@ h1, h2, h3, h4, .serif-heading {
 
 .pro-drawer-item.is-active {
   background: #8a3b12 !important;
-  color: #3B1D0A !important;
+  color: #FFF7ED !important;
   border-color: #7c2d12 !important;
   box-shadow: 0 4px 14px rgba(138, 59, 18, 0.38);
 }
 
 .pro-drawer-item.is-active .pro-drawer-item-icon {
-  color: #3B1D0A !important;
+  color: #FFF7ED !important;
 }
 
 .pro-drawer-item-icon {
@@ -12539,7 +12539,7 @@ h1, h2, h3, h4, .serif-heading {
 
   .mob-cta-primary {
     background: #8a3b12;
-    color: #3B1D0A;
+    color: #FFF7ED;
     border: 1px solid #7c2d12;
     box-shadow: 0 4px 14px rgba(138, 59, 18, 0.34);
   }
@@ -16253,7 +16253,7 @@ body,
 .btn-primary,
 .mob-cta-primary {
   background: #8a3b12 !important;
-  color: #3B1D0A !important;
+  color: #FFF7ED !important;
   border: 1px solid #7c2d12 !important;
   box-shadow: 0 6px 18px rgba(138, 59, 18, 0.32) !important;
   transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, filter 0.16s ease !important;
@@ -19382,4 +19382,69 @@ button:hover .av-cartoon-svg,
 .av-primary-nav .av-nav-badge {
   background: #FFFFFF !important;
   color: #4a2511 !important;
+}
+
+/* Force crisp ivory-white on ALL remaining dark saffron/brown buttons & pills */
+.av-mode-enter-btn,
+.av-mode-enter-btn *,
+.oj-btn-hero-primary,
+.oj-btn-hero-primary *,
+.btn-primary,
+.btn-primary *,
+.mob-cta-primary,
+.mob-cta-primary *,
+.pro-drawer-item.is-active,
+.pro-drawer-item.is-active *,
+.oj-btn-primary,
+.oj-btn-primary *,
+.oj-action-btn.primary,
+.oj-action-btn.primary *,
+.subtab-btn.is-active,
+.chip-btn.is-active,
+.jm-tab-btn.jm-tab-active,
+.jm-tab-btn.jm-tab-active *,
+.av-tab-btn.is-active,
+.av-tab-btn.active,
+.workstation-tab-btn.active,
+.workstation-tab-btn.active * {
+  color: #FFF7ED !important;
+}
+
+/* ==========================================================================
+   GLOBAL TYPOGRAPHY UPGRADE — Inter + Lora + Noto Devanagari
+   ========================================================================== */
+:root {
+  --font-sans: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Lora', 'Noto Serif Devanagari', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans) !important;
+  letter-spacing: -0.005em;
+}
+
+h1,
+h2,
+h3,
+.oj-page-title,
+.oj-site-title,
+.oj-hero-heading,
+.jm-section-title,
+.chapter-main-title,
+.dossier-hero-title {
+  font-family: var(--font-serif) !important;
+  letter-spacing: -0.015em;
+  line-height: 1.28;
+}
+
+.mono,
+td.mono,
+th.mono {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
 }
