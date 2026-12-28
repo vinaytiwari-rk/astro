@@ -58,4 +58,23 @@ describe('Holistic Remedies v2 (3-Bucket Classical Engine)', () => {
       expect(p.reasonsEn.length).toBeGreaterThan(0);
     }
   });
+
+  it('populates sign-element remedy mode, 6-factor affliction, rudraksha, mala/yantra, vrata & deity traditions with ZERO author names', () => {
+    const r = computeHolisticRemediesV2(chart, 'dasha_gochar', Date.parse('2026-12-28T06:00:00Z'));
+    const serialized = JSON.stringify(r);
+    for (const forbidden of ['Kapoor', 'Bansal', 'Yashkaran', 'Goswami', 'Vashisth']) {
+      expect(serialized).not.toContain(forbidden);
+    }
+    expect(r.gemstoneCompatibility.groupA.stonesEn).toContain('Ruby');
+    expect(r.gemstoneCompatibility.groupB.stonesEn).toContain('Blue Sapphire');
+    expect(r.mandalaRule.standardDays).toBe('40–43');
+    for (const d of r.allDiagnoses) {
+      expect(['Fire', 'Earth', 'Air', 'Water']).toContain(d.elementRemedyMode.element);
+      expect(typeof d.sixFactorAffliction.afflictionCount).toBe('number');
+      expect(d.rudraksha.nameEn.length).toBeGreaterThan(5);
+      expect(d.malaYantra.traditionalJapaCount).toBeGreaterThan(0);
+      expect(d.vrataGuide.fastCountEn.length).toBeGreaterThan(3);
+      expect(d.deityTraditions.vishnuAvatarEn.length).toBeGreaterThan(3);
+    }
+  });
 });

@@ -29,7 +29,7 @@ interface HolisticRemediesViewProps {
   onOpenBooklet?: () => void;
 }
 
-type ViewTab = 'priority' | 'stotras' | 'buckets' | 'colors_habits' | 'optional_modern' | 'print_plan';
+type ViewTab = 'priority' | 'stotras' | 'traditions' | 'buckets' | 'colors_habits' | 'optional_modern' | 'print_plan';
 
 const PROBLEM_OPTIONS: Array<{ id: RemedyProblemFocus; en: string; hi: string }> = [
   { id: 'dasha_gochar', en: 'Active Dasha & Gochar', hi: 'सक्रिय दशा व गोचर' },
@@ -142,6 +142,9 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <span className={`jm-badge ${bm.cls}`}>{bm.label}</span>
+            <span className="jm-badge jm-badge-neu">
+              {p.elementRemedyMode.element}: {isHi ? p.elementRemedyMode.modalityHi : p.elementRemedyMode.modalityEn}
+            </span>
             <span className="jm-badge jm-badge-neu">{p.sourceTag}</span>
           </div>
         </div>
@@ -150,6 +153,13 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
           <strong>{isHi ? 'क्यों:' : 'Why:'}</strong>{' '}
           {(isHi ? p.reasonsHi : p.reasonsEn).join(' · ')}
         </div>
+
+        {p.sixFactorAffliction.afflictionCount > 0 && (
+          <div style={{ fontSize: 11.5, color: '#7c2d12', background: 'rgba(124, 45, 18, 0.06)', padding: '6px 9px', borderRadius: 7, border: '1px solid rgba(124, 45, 18, 0.16)' }}>
+            <strong>{isHi ? `6-सूत्री पीड़ा परीक्षण (${p.sixFactorAffliction.afflictionCount}/6):` : `6-Factor Affliction Check (${p.sixFactorAffliction.afflictionCount}/6):`}</strong>{' '}
+            {(isHi ? p.sixFactorAffliction.summaryHi : p.sixFactorAffliction.summaryEn).join(' · ')}
+          </div>
+        )}
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 8, fontSize: 12.5 }}>
           <div style={{ padding: 9, borderRadius: 8, background: 'var(--bg-subtle, #f7efe2)' }}>
@@ -360,6 +370,39 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
         </span>
       </div>
 
+      {/* Dynamic Lal Kitab "DO NOT DONATE" Cautions */}
+      {report.noDonateWarnings.length > 0 && (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 6,
+            padding: '10px 12px',
+            borderRadius: 10,
+            background: 'rgba(185, 28, 28, 0.07)',
+            border: '1px solid rgba(185, 28, 28, 0.3)',
+            fontSize: 12.5,
+            marginBottom: 12,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#991b1b', fontWeight: 700 }}>
+            <ShieldAlert size={15} />
+            <span>
+              {isHi
+                ? 'क्या दान न करें — आपकी कुंडली की पारंपरिक सावधानियाँ'
+                : 'DO NOT DONATE — Chart-Specific Traditional Cautions'}
+            </span>
+          </div>
+          {report.noDonateWarnings.map((w) => (
+            <div key={w.id} style={{ lineHeight: 1.45 }}>
+              <strong>{isHi ? w.triggerLabelHi : w.triggerLabelEn}:</strong>{' '}
+              {isHi ? w.warningHi : w.warningEn}{' '}
+              <span className="muted small-text">({w.sourceTag})</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Problem Focus Selector */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 }}>
         <strong style={{ fontSize: 13 }}>{isHi ? 'मुख्य समस्या चुनें:' : 'Select Problem Focus:'}</strong>
@@ -387,6 +430,9 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
         </button>
         <button type="button" className={`jm-tab-btn ${tab === 'stotras' ? 'jm-tab-active' : ''}`} onClick={() => setTab('stotras')}>
           <Heart size={14} /> {isHi ? 'स्तोत्र व मैनुअल जप' : 'Stotras & Japa Tally'}
+        </button>
+        <button type="button" className={`jm-tab-btn ${tab === 'traditions' ? 'jm-tab-active' : ''}`} onClick={() => setTab('traditions')}>
+          <Sparkles size={14} /> {isHi ? 'रुद्राक्ष · माला · यंत्र · देव' : 'Rudraksha · Mala · Yantra'}
         </button>
         <button type="button" className={`jm-tab-btn ${tab === 'buckets' ? 'jm-tab-active' : ''}`} onClick={() => setTab('buckets')}>
           <ShieldAlert size={14} /> {isHi ? 'सभी 9 ग्रह (3-श्रेणी)' : 'All 9 Planets (3-Bucket)'}
@@ -517,6 +563,104 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
                 </article>
               );
             })}
+          </div>
+        )}
+
+        {tab === 'traditions' && (
+          <div className="jm-section">
+            <h2 className="jm-section-title">
+              {isHi
+                ? 'रुद्राक्ष, माला, यंत्र, व्रत एवं शास्त्रीय देव परंपरा'
+                : 'Rudraksha, Mala, Yantra, Vrata & Deity Traditions'}
+            </h2>
+            <p className="jm-section-desc">
+              {isHi ? report.mandalaRule.hi : report.mandalaRule.en}
+            </p>
+
+            {/* Gemstone Compatibility Rule Box */}
+            <div
+              style={{
+                padding: 12,
+                borderRadius: 10,
+                border: '1px solid rgba(138, 59, 18, 0.25)',
+                background: 'rgba(138, 59, 18, 0.06)',
+                fontSize: 12.5,
+                lineHeight: 1.5,
+              }}
+            >
+              <strong>{isHi ? 'रत्न संगतता एवं सुरक्षा नियम (Gemstone Compatibility):' : 'Gemstone Compatibility & Renewal Rule:'}</strong>
+              <div style={{ marginTop: 4 }}>
+                <strong>{isHi ? report.gemstoneCompatibility.groupA.labelHi : report.gemstoneCompatibility.groupA.labelEn}:</strong>{' '}
+                {isHi ? report.gemstoneCompatibility.groupA.stonesHi : report.gemstoneCompatibility.groupA.stonesEn}
+              </div>
+              <div>
+                <strong>{isHi ? report.gemstoneCompatibility.groupB.labelHi : report.gemstoneCompatibility.groupB.labelEn}:</strong>{' '}
+                {isHi ? report.gemstoneCompatibility.groupB.stonesHi : report.gemstoneCompatibility.groupB.stonesEn}
+              </div>
+              <div className="muted" style={{ marginTop: 4 }}>
+                {isHi ? report.gemstoneCompatibility.noteHi : report.gemstoneCompatibility.noteEn}
+              </div>
+            </div>
+
+            {/* Rudraksha / Mala / Yantra / Vrata Table */}
+            <h3 className="jm-section-title" style={{ marginTop: 8 }}>
+              {isHi ? 'नवग्रह रुद्राक्ष, माला, यंत्र एवं व्रत मार्गदर्शिका' : 'Navagraha Rudraksha, Mala, Yantra & Vrata Guide'}
+            </h3>
+            <div className="jm-table-wrap">
+              <table className="jm-table">
+                <thead>
+                  <tr>
+                    <th>{isHi ? 'ग्रह' : 'Planet'}</th>
+                    <th>{isHi ? 'रुद्राक्ष' : 'Rudraksha'}</th>
+                    <th>{isHi ? 'माला' : 'Mala'}</th>
+                    <th>{isHi ? 'यंत्र' : 'Yantra'}</th>
+                    <th>{isHi ? 'व्रत व संख्या' : 'Vrata & Count'}</th>
+                    <th>{isHi ? 'जप संख्या' : 'Japa Count'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.allDiagnoses.map((d) => (
+                    <tr key={d.planet}>
+                      <td><strong>{trPlanet(d.planet, lang)}</strong></td>
+                      <td className="small-cell">{isHi ? d.rudraksha.nameHi : d.rudraksha.nameEn}</td>
+                      <td className="small-cell">{isHi ? d.malaYantra.malaHi : d.malaYantra.malaEn}</td>
+                      <td className="small-cell">{isHi ? d.malaYantra.yantraHi : d.malaYantra.yantraEn}</td>
+                      <td className="small-cell">{isHi ? `${d.vrataGuide.dayHi} (${d.vrataGuide.fastCountHi})` : `${d.vrataGuide.dayEn} (${d.vrataGuide.fastCountEn})`}</td>
+                      <td className="mono small-cell">{d.malaYantra.traditionalJapaCount.toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* BPHS / Jaimini / Lal Kitab Deity & Avatar Table */}
+            <h3 className="jm-section-title" style={{ marginTop: 8 }}>
+              {isHi ? 'विष्णु अवतार एवं देव तुलना (BPHS · जैमिनी · लाल किताब)' : 'Deity & Avatar Traditions (BPHS · Jaimini · Lal Kitab)'}
+            </h3>
+            <div className="jm-table-wrap">
+              <table className="jm-table">
+                <thead>
+                  <tr>
+                    <th>{isHi ? 'ग्रह' : 'Planet'}</th>
+                    <th>{isHi ? 'विष्णु अवतार' : 'Vishnu Avatar'}</th>
+                    <th>{isHi ? 'पाराशर (BPHS)' : 'BPHS Tradition'}</th>
+                    <th>{isHi ? 'जैमिनी परंपरा' : 'Jaimini Tradition'}</th>
+                    <th>{isHi ? 'लाल किताब परंपरा' : 'Lal Kitab Tradition'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.allDiagnoses.map((d) => (
+                    <tr key={d.planet}>
+                      <td><strong>{trPlanet(d.planet, lang)}</strong></td>
+                      <td className="small-cell">{isHi ? d.deityTraditions.vishnuAvatarHi : d.deityTraditions.vishnuAvatarEn}</td>
+                      <td className="small-cell">{isHi ? d.deityTraditions.bphsDeityHi : d.deityTraditions.bphsDeityEn}</td>
+                      <td className="small-cell">{isHi ? d.deityTraditions.jaiminiDeityHi : d.deityTraditions.jaiminiDeityEn}</td>
+                      <td className="small-cell">{isHi ? d.deityTraditions.lalKitabDeityHi : d.deityTraditions.lalKitabDeityEn}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

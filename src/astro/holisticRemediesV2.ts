@@ -17,6 +17,24 @@
  *   4. Evidence-Based Psychological / Scientific Habit (verified citations: Balban 2023, Gollwitzer 2006, Lally 2010)
  */
 
+import {
+  DEITY_AVATAR_TABLE,
+  evaluateNoDonateWarnings,
+  evaluateSixFactorAffliction,
+  GEMSTONE_COMPATIBILITY_RULES,
+  getSignElementRemedyMode,
+  MALA_YANTRA_BY_PLANET,
+  MANDALA_DURATION_RULE,
+  PLANETARY_VRATA_GUIDE,
+  RUDRAKSHA_BY_PLANET,
+  type DeityTraditionEntry,
+  type MalaYantraMapping,
+  type NoDonateWarning,
+  type PlanetaryVrataGuide,
+  type RudrakshaMapping,
+  type SignElementRemedyMode,
+  type SixFactorAfflictionResult,
+} from './classicalRemediesCatalog';
 import { NINE_GRAHAS, SIGNS } from './constants';
 import { findActiveDashaPath } from './dasha';
 import { computeJaimini } from './jaimini';
@@ -95,6 +113,13 @@ export interface PlanetDiagnosis {
   scienceCitation: string;
   lalKitabRef: LalKitab1952HouseRef;
   sourceTag: SourceTradition;
+  // Classical Remedies Catalog enrichments (ZERO author names)
+  elementRemedyMode: SignElementRemedyMode;
+  sixFactorAffliction: SixFactorAfflictionResult;
+  rudraksha: RudrakshaMapping;
+  malaYantra: MalaYantraMapping;
+  vrataGuide: PlanetaryVrataGuide;
+  deityTraditions: DeityTraditionEntry;
 }
 
 export interface StotraRecommendation {
@@ -163,6 +188,9 @@ export interface HolisticRemediesV2Report {
     proofHi: string;
     sourceTag: 'Lal Kitab / Lok Parampara';
   }>;
+  noDonateWarnings: NoDonateWarning[];
+  gemstoneCompatibility: typeof GEMSTONE_COMPATIBILITY_RULES;
+  mandalaRule: typeof MANDALA_DURATION_RULE;
 }
 
 function mod12(n: number): number {
@@ -792,6 +820,12 @@ export function computeHolisticRemediesV2(
     const lok = selectRuleTriggeredLokParampara(pid, natalHouse, owned, conjunctMalefics, isCombust, pid === 'Saturn' && isSadeSatiOrDhaiya);
     const shakun = selectShakunCue(pid, natalHouse);
     const sci = selectScienceTool(pid, natalHouse, conjunctMalefics, problemFocus);
+    const elementRemedyMode = getSignElementRemedyMode(pos?.signIndex ?? lagnaSign);
+    const sixFactorAffliction = evaluateSixFactorAffliction(chart, pid);
+    const rudraksha = RUDRAKSHA_BY_PLANET[pid];
+    const malaYantra = MALA_YANTRA_BY_PLANET[pid];
+    const vrataGuide = PLANETARY_VRATA_GUIDE[pid];
+    const deityTraditions = DEITY_AVATAR_TABLE[pid];
 
     const startTimingEn = `Start on ${meta.dayEn}, ${meta.timeEn}.`;
     const startTimingHi = `प्रारंभ: ${meta.dayHi}, ${meta.timeHi}।`;
@@ -858,6 +892,12 @@ export function computeHolisticRemediesV2(
       scienceCitation: sci.citation,
       lalKitabRef: getLalKitab1952Ref(pid, natalHouse),
       sourceTag: 'BPHS',
+      elementRemedyMode,
+      sixFactorAffliction,
+      rudraksha,
+      malaYantra,
+      vrataGuide,
+      deityTraditions,
     };
   });
 
@@ -998,5 +1038,8 @@ export function computeHolisticRemediesV2(
     },
     stotras,
     kitchenHabits,
+    noDonateWarnings: evaluateNoDonateWarnings(chart),
+    gemstoneCompatibility: GEMSTONE_COMPATIBILITY_RULES,
+    mandalaRule: MANDALA_DURATION_RULE,
   };
 }

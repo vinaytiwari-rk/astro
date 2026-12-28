@@ -29,13 +29,22 @@ import {
   LAL_KITAB_1952_HOUSE_PAGES,
   LAL_KITAB_VOL1_PRINCIPLES,
 } from '../../astro/lalKitab1952Index';
+import {
+  DEITY_AVATAR_TABLE,
+  GEMSTONE_COMPATIBILITY_RULES,
+  MALA_YANTRA_BY_PLANET,
+  MANDALA_DURATION_RULE,
+  PLANETARY_VRATA_GUIDE,
+  RUDRAKSHA_BY_PLANET,
+  SIGN_ELEMENT_REMEDY_MODES,
+} from '../../astro/classicalRemediesCatalog';
 import { NINE_GRAHAS } from '../../astro/constants';
 import type { ChartData } from '../../astro/types';
 
 export interface ParasharaClassicalTextsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialTab?: 'bphs' | 'saravali' | 'horasara' | 'gargahora' | 'yogas' | 'significations';
+  initialTab?: 'bphs' | 'saravali' | 'horasara' | 'gargahora' | 'yogas' | 'significations' | 'lalkitab1952' | 'remedies';
   initialCategory?: string;
   chart?: ChartData;
 }
@@ -47,7 +56,7 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
   initialCategory = 'All',
   chart,
 }) => {
-  const [activeTab, setActiveTab] = useState<'bphs' | 'saravali' | 'horasara' | 'gargahora' | 'yogas' | 'significations' | 'lalkitab1952'>(
+  const [activeTab, setActiveTab] = useState<'bphs' | 'saravali' | 'horasara' | 'gargahora' | 'yogas' | 'significations' | 'lalkitab1952' | 'remedies'>(
     initialTab
   );
 
@@ -220,6 +229,14 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
           >
             <BookOpen size={14} />
             <span>Lal Kitab (1952)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('remedies')}
+            className={`av-classical-tab-btn ${activeTab === 'remedies' ? 'is-active' : ''}`}
+          >
+            <Sparkles size={14} />
+            <span>Remedial Principles</span>
           </button>
         </div>
 
@@ -522,12 +539,12 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
             </div>
           )}
 
-          {/* TAB 7: LAL KITAB (1952 EDITION — GOSWAMI / VASHISTH) */}
+          {/* TAB 7: LAL KITAB (1952 EDITION) */}
           {activeTab === 'lalkitab1952' && (
             <div className="av-classical-content" style={{ width: '100%', overflowY: 'auto' }}>
               <h3 className="av-classical-content-title">{LAL_KITAB_1952_EDITION.title}</h3>
               <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>
-                {LAL_KITAB_1952_EDITION.authors} · {LAL_KITAB_1952_EDITION.totalPages} pages · {LAL_KITAB_1952_EDITION.noteEn}
+                {LAL_KITAB_1952_EDITION.totalPages} pages · {LAL_KITAB_1952_EDITION.noteEn}
               </p>
 
               <h4 style={{ margin: '14px 0 8px' }}>Volume I — Core Principles</h4>
@@ -571,6 +588,72 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
                     {c.pair}: p.{c.page}
                   </span>
                 ))}
+              </div>
+            </div>
+          )}
+          {/* TAB 8: REMEDIAL PRINCIPLES (TRADITION-LEVEL, ZERO AUTHOR NAMES) */}
+          {activeTab === 'remedies' && (
+            <div className="av-classical-content" style={{ width: '100%', overflowY: 'auto' }}>
+              <h3 className="av-classical-content-title">Classical Remedial Principles & Tradition Reference</h3>
+              <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>
+                {MANDALA_DURATION_RULE.en}
+              </p>
+
+              <h4 style={{ margin: '14px 0 8px' }}>1. Six-Factor Planetary Affliction Criteria</h4>
+              <ul style={{ fontSize: 12.5, lineHeight: 1.6, margin: '0 0 14px 18px' }}>
+                <li>Combust near the Sun (strictest within 3°).</li>
+                <li>Placed in a Dusthana house (H6, H8, or H12) without benefic aspect.</li>
+                <li>Debilitated in D1 without cancellation (Neecha Bhanga).</li>
+                <li>Conjoined a natural malefic without benefic aspect.</li>
+                <li>Conjoined a 6th, 8th, or 12th lord without benefic aspect.</li>
+                <li>Exalted and retrograde (intense mixed expression).</li>
+              </ul>
+
+              <h4 style={{ margin: '14px 0 8px' }}>2. Sign-Element Remedy Selector</h4>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8, marginBottom: 14 }}>
+                {Object.values(SIGN_ELEMENT_REMEDY_MODES).map((mode) => (
+                  <div key={mode.element} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border, #e5d6bd)', background: 'var(--bg-subtle, #f7efe2)', fontSize: 12.5 }}>
+                    <strong>{mode.element}: {mode.modalityEn}</strong>
+                    <div className="muted" style={{ marginTop: 4 }}>{mode.detailEn}</div>
+                  </div>
+                ))}
+              </div>
+
+              <h4 style={{ margin: '14px 0 8px' }}>3. Gemstone Compatibility & Renewal</h4>
+              <div style={{ padding: 10, borderRadius: 8, border: '1px solid rgba(138, 59, 18, 0.25)', background: 'rgba(138, 59, 18, 0.06)', fontSize: 12.5, marginBottom: 14 }}>
+                <div><strong>{GEMSTONE_COMPATIBILITY_RULES.groupA.labelEn}:</strong> {GEMSTONE_COMPATIBILITY_RULES.groupA.stonesEn}</div>
+                <div><strong>{GEMSTONE_COMPATIBILITY_RULES.groupB.labelEn}:</strong> {GEMSTONE_COMPATIBILITY_RULES.groupB.stonesEn}</div>
+                <div className="muted" style={{ marginTop: 4 }}>{GEMSTONE_COMPATIBILITY_RULES.noteEn}</div>
+              </div>
+
+              <h4 style={{ margin: '14px 0 8px' }}>4. Navagraha Deities, Rudraksha, Mala, Yantra & Vrata</h4>
+              <div className="jm-table-wrap">
+                <table className="jm-table">
+                  <thead>
+                    <tr>
+                      <th>Planet</th>
+                      <th>Vishnu Avatar</th>
+                      <th>BPHS / Jaimini / Lal Kitab</th>
+                      <th>Rudraksha</th>
+                      <th>Mala / Yantra</th>
+                      <th>Vrata & Japa</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {NINE_GRAHAS.map((pid) => (
+                      <tr key={pid}>
+                        <td><strong>{pid}</strong></td>
+                        <td className="small-cell">{DEITY_AVATAR_TABLE[pid].vishnuAvatarEn}</td>
+                        <td className="small-cell">
+                          {DEITY_AVATAR_TABLE[pid].bphsDeityEn} / {DEITY_AVATAR_TABLE[pid].jaiminiDeityEn} / {DEITY_AVATAR_TABLE[pid].lalKitabDeityEn}
+                        </td>
+                        <td className="small-cell">{RUDRAKSHA_BY_PLANET[pid].nameEn}</td>
+                        <td className="small-cell">{MALA_YANTRA_BY_PLANET[pid].malaEn} · {MALA_YANTRA_BY_PLANET[pid].yantraEn}</td>
+                        <td className="small-cell">{PLANETARY_VRATA_GUIDE[pid].fastCountEn} · {MALA_YANTRA_BY_PLANET[pid].traditionalJapaCount.toLocaleString()}x</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
