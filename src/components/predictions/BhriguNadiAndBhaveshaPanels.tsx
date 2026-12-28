@@ -22,6 +22,7 @@ import {
 import type { ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign } from '../../i18n/translations';
+import { BnnProgressionSection } from '../onlinejyotish/BnnProgressionSection';
 
 interface BhriguNadiPanelProps {
   report: BhriguNandiNadiReport;
@@ -155,6 +156,8 @@ export const BhriguNadiPanel: React.FC<BhriguNadiPanelProps> = ({ report, chart 
               </div>
             </div>
           </section>
+
+          {chart && <BnnProgressionSection chart={chart} />}
 
           {/* Core BNN Engines: Saturn Karma, Jupiter Jiva, Marriage & Retrograde */}
           <div className="domains-grid" style={{ padding: 0 }}>

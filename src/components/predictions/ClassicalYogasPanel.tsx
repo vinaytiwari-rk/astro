@@ -22,7 +22,7 @@ export const ClassicalYogasPanel: React.FC<ClassicalYogasPanelProps> = ({
   const { lang, t } = useLanguage();
   const isHi = lang === 'hi';
 
-  const [activeTab, setActiveTab] = useState<'detected' | 'all'>('detected');
+  const [activeTab, setActiveTab] = useState<'detected' | 'not-formed' | 'all'>('detected');
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [qualityFilter, setQualityFilter] = useState<string>('all');
@@ -53,8 +53,15 @@ export const ClassicalYogasPanel: React.FC<ClassicalYogasPanelProps> = ({
     { id: 'Both', labelEn: 'Mixed / Dynamic', labelHi: 'मिश्रित फल' },
   ];
 
+  const nonFormedCount = Math.max(0, CLASSICAL_YOGAS_KB.length - detectedYogas.length);
+
   const filteredYogas = useMemo(() => {
-    const list = activeTab === 'detected' ? detectedYogas : CLASSICAL_YOGAS_KB;
+    const list =
+      activeTab === 'detected'
+        ? detectedYogas
+        : activeTab === 'not-formed'
+          ? CLASSICAL_YOGAS_KB.filter((y) => !detectedMap.has(y.id))
+          : CLASSICAL_YOGAS_KB;
     return list.filter((y) => {
       // Category filter
       if (categoryFilter !== 'all' && y.category !== categoryFilter) return false;
@@ -73,7 +80,7 @@ export const ClassicalYogasPanel: React.FC<ClassicalYogasPanelProps> = ({
       }
       return true;
     });
-  }, [activeTab, detectedYogas, categoryFilter, qualityFilter, searchTerm]);
+  }, [activeTab, detectedYogas, detectedMap, categoryFilter, qualityFilter, searchTerm]);
 
   return (
     <div className="view-stack">
@@ -99,7 +106,15 @@ export const ClassicalYogasPanel: React.FC<ClassicalYogasPanelProps> = ({
               onClick={() => setActiveTab('detected')}
             >
               <CheckCircle size={13} />{' '}
-              {isHi ? `कुंडली में सक्रिय (${detectedYogas.length})` : `Active in Chart (${detectedYogas.length})`}
+              {isHi ? `निर्मित योग (${detectedYogas.length})` : `Formed (${detectedYogas.length})`}
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm ${activeTab === 'not-formed' ? 'btn-primary' : ''}`}
+              onClick={() => setActiveTab('not-formed')}
+            >
+              <Filter size={13} />{' '}
+              {isHi ? `अनिर्मित योग (${nonFormedCount})` : `Show Non-Formed (${nonFormedCount})`}
             </button>
             <button
               type="button"
@@ -107,7 +122,7 @@ export const ClassicalYogasPanel: React.FC<ClassicalYogasPanelProps> = ({
               onClick={() => setActiveTab('all')}
             >
               <BookOpen size={13} />{' '}
-              {isHi ? `समस्त योग संग्रह (${CLASSICAL_YOGAS_KB.length})` : `All Yoga Entries (${CLASSICAL_YOGAS_KB.length})`}
+              {isHi ? `समस्त योग (${CLASSICAL_YOGAS_KB.length})` : `All (${CLASSICAL_YOGAS_KB.length})`}
             </button>
           </div>
         </div>

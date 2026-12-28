@@ -5,6 +5,10 @@ import {
   computeSudarshanaChakra,
 } from '../astro/advancedDashas';
 import { expandSookshmaDasha, findActiveDashaPath } from '../astro/dasha';
+import {
+  computeDashaTransitCorrelation,
+  computeVimshottariTimelineSegments,
+} from '../astro/pdfGapEngines';
 import { predictDashaDetail } from '../astro/predictions/dashaAnalysis';
 import { evaluateParamayusStatus } from '../astro/predictions/paramayus';
 import { formatDateDmy, formatLocalDateTimeFromUtc, getLocalTodayIso } from '../astro/time';
@@ -80,6 +84,18 @@ export const DashaView: React.FC<DashaViewProps> = ({ chart, requestedSystem }) 
   }, [queryDate]);
 
   const paramayus = useMemo(() => evaluateParamayusStatus(chart, queryDate), [chart, queryDate]);
+
+  const timelineSegments = useMemo(
+    () => (system === 'vimshottari' ? computeVimshottariTimelineSegments(chart, queryMs) : []),
+    [chart, queryMs, system],
+  );
+  const dashaTransitCorr = useMemo(
+    () =>
+      system === 'vimshottari'
+        ? computeDashaTransitCorrelation(chart, queryMs, chart.planets)
+        : null,
+    [chart, queryMs, system],
+  );
 
   const rawAdvDashas = useMemo(
     () => (paramayus.exceeded ? null : computeAdvancedDashas(chart)),
@@ -703,6 +719,122 @@ export const DashaView: React.FC<DashaViewProps> = ({ chart, requestedSystem }) 
           </table>
         </div>
       </section>
+
+      {system === 'vimshottari' && timelineSegments.length > 0 && (
+        <section className="panel">
+          <div className="panel-header">
+            <h3>
+              {lang === 'hi'
+                ? '120-वर्षीय विंशोत्तरी दशा समयरेखा (Graphical Timeline)'
+                : '120-Year Vimshottari Graphical Timeline'}
+            </h3>
+            <span className="muted small-text">
+              {lang === 'hi'
+                ? 'प्रमुख महादशा अवधि का आनुपातिक चित्रण'
+                : 'Proportional visual span of Vimshottari Mahadashas'}
+            </span>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              width: '100%',
+              height: 44,
+              borderRadius: 8,
+              overflow: 'hidden',
+              border: '1px solid var(--border, #e5d6bd)',
+            }}
+          >
+            {timelineSegments.map((seg, i) => {
+              const palette = ['#d97706', '#b45309', '#f59e0b', '#92400e', '#ca8a04', '#a16207', '#78350f', '#eab308', '#c2410c'];
+              return (
+                <div
+                  key={`${seg.lord}-${i}`}
+                  title={`${seg.lord} (${seg.startYear}–${seg.endYear}, ${seg.years} yrs)`}
+                  style={{
+                    width: `${seg.widthPct}%`,
+                    background: seg.isCurrent ? '#059669' : palette[i % palette.length],
+                    color: '#fff',
+                    fontSize: 10,
+                    fontWeight: 700,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRight: '1px solid rgba(255,255,255,0.4)',
+                    overflow: 'hidden',
+                    whiteSpace: 'nowrap',
+                    padding: '0 2px',
+                  }}
+                >
+                  <span>{lang === 'hi' ? seg.lordHi : seg.lord.slice(0, 3)}</span>
+                  <span style={{ fontSize: 9, opacity: 0.9 }}>{seg.startYear}</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {system === 'vimshottari' && dashaTransitCorr && (
+        <section className="panel">
+          <div className="panel-header">
+            <h3>
+              {lang === 'hi'
+                ? 'दशा बनाम गोचर समन्वय एवं अंतरदशा संबंध तालिका (6/8, 2/12)'
+                : 'Dasha vs Transit Correlation & Antardasha Relation Table'}
+            </h3>
+            <span className="muted small-text">
+              {dashaTransitCorr.activeMd ? `${trPlanet(dashaTransitCorr.activeMd, lang)}` : '—'}
+              {dashaTransitCorr.activeAd ? ` → ${trPlanet(dashaTransitCorr.activeAd, lang)}` : ''}
+              {dashaTransitCorr.activePd ? ` → ${trPlanet(dashaTransitCorr.activePd, lang)}` : ''}
+            </span>
+          </div>
+
+          {dashaTransitCorr.antardashaRelations.length > 0 && (
+            <div className="table-scroll">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>{lang === 'hi' ? 'महादशा – अंतरदशा' : 'MD – AD'}</th>
+                    <th>{lang === 'hi' ? 'अवधि' : 'Period'}</th>
+                    <th>{lang === 'hi' ? 'परस्पर अक्ष' : 'Mutual Axis'}</th>
+                    <th>{lang === 'hi' ? 'संबंध प्रकार' : 'Relation Tag'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dashaTransitCorr.antardashaRelations.map((row, idx) => (
+                    <tr key={`${row.mdLord}-${row.adLord}-${idx}`} style={row.isCurrent ? { background: 'rgba(217,119,6,0.12)' } : undefined}>
+                      <td>
+                        <strong>
+                          {trPlanet(row.mdLord, lang)} – {trPlanet(row.adLord, lang)}
+                        </strong>
+                        {row.isCurrent ? (lang === 'hi' ? ' ★' : ' ★') : ''}
+                      </td>
+                      <td className="mono small-cell">
+                        {formatDateDmy(row.startDate)} → {formatDateDmy(row.endDate)}
+                      </td>
+                      <td className="mono">{row.axis}</td>
+                      <td>
+                        <span
+                          className={`tag ${
+                            row.tone === 'positive'
+                              ? 'tag-varg'
+                              : row.tone === 'challenging'
+                                ? 'tag-combust'
+                                : 'tag-karaka'
+                          }`}
+                        >
+                          {lang === 'hi' ? row.relationTagHi : row.relationTag}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
         </>
       )}
         </>

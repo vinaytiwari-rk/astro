@@ -7,6 +7,7 @@ import {
   HIGHER_VARGA_META,
   type HigherVargaId,
 } from '../astro/higherVargas';
+import { computeCrossDivisionalMatrix } from '../astro/pdfGapEngines';
 import type { ChartData, ChartStyle, DivisionalChartId } from '../astro/types';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trPlanet, trPlanetShort, trSign, trTerm, trVarga } from '../i18n/translations';
@@ -49,6 +50,7 @@ export const VargasView: React.FC<VargasViewProps> = ({ chart, chartStyle, reque
   }, [requestedVarga?.nonce, requestedVarga?.id, chart.divisionalCharts]);
 
   const higherCharts = useMemo(() => computeHigherDivisionalCharts(chart), [chart]);
+  const crossMatrix = useMemo(() => computeCrossDivisionalMatrix(chart), [chart]);
   const sensitivityRows = useMemo(
     () => (vargaMode === 'higher' ? computeMicroSensitivityShift(chart, selectedHigherId) : []),
     [chart, selectedHigherId, vargaMode]
@@ -562,6 +564,63 @@ export const VargasView: React.FC<VargasViewProps> = ({ chart, chartStyle, reque
           </section>
         </>
       )}
+
+      {/* Cross-Divisional Matrix (D1–D60) & D1·D9·D10 Comparison Table */}
+      <section className="panel">
+        <div className="panel-header">
+          <h3>
+            {isHi
+              ? 'समग्र वर्ग मैट्रिक्स (D1–D60) एवं D1 · D9 · D10 तुलना'
+              : 'Cross-Divisional Matrix (D1–D60) & D1 · D9 · D10 Comparison'}
+          </h3>
+          <span className="muted small-text">
+            {isHi
+              ? 'एक ही तालिका में लग्न और सभी 9 ग्रहों की D1 से D60 तक राशियाँ और वर्गोत्तम स्थिति'
+              : 'Unified side-by-side sign placements for Lagna & all 9 planets across D1–D60'}
+          </span>
+        </div>
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>{isHi ? 'ग्रह / लग्न' : 'Body'}</th>
+                <th>{isHi ? 'स्थिति' : 'Status'}</th>
+                {crossMatrix.vargaIds.map((vid) => (
+                  <th key={vid} className="mono">{vid}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {crossMatrix.rows.map((row) => (
+                <tr key={row.body}>
+                  <td>
+                    <strong>{row.body === 'Ascendant' ? (isHi ? 'लग्न' : 'Asc') : trPlanet(row.body, lang)}</strong>
+                  </td>
+                  <td>
+                    {row.isVargottamaD1D9 && (
+                      <span className="tag tag-varg" style={{ marginRight: 4 }}>
+                        {isHi ? 'वर्गोत्तम' : 'Vargottama'}
+                      </span>
+                    )}
+                    {row.sameSignD1D10 && (
+                      <span className="tag tag-karaka">D1=D10</span>
+                    )}
+                    {!row.isVargottamaD1D9 && !row.sameSignD1D10 && '—'}
+                  </td>
+                  {crossMatrix.vargaIds.map((vid) => {
+                    const cell = row.vargas[vid];
+                    return (
+                      <td key={vid} className="mono small-cell">
+                        {cell ? (isHi ? cell.signHi : cell.signShort) : '—'}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 };

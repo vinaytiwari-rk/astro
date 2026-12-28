@@ -14,6 +14,11 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { trPlanet, trSign, type AppLanguage } from '../../i18n/translations';
 import { formatDateDmy } from '../../astro/time';
 import { triggerAppPrint } from '../../utils/printHelper';
+import {
+  ArudhaVargaComparisonTab,
+  JaiminiExtendedDashasTab,
+  ParashariJaiminiConvergenceTab,
+} from './JaiminiExtendedSection';
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -374,6 +379,9 @@ const TABS = [
   { id: 'karakamsha', iconEl: <Layers size={15} />,  labelEn: 'Karakamsha',     labelHi: 'कारकांश' },
   { id: 'dasha',      iconEl: <Clock size={15} />,   labelEn: 'Chara Dasha',    labelHi: 'चर दशा' },
   { id: 'argala',     iconEl: <Grid size={15} />,    labelEn: 'Argala',         labelHi: 'अर्गला' },
+  { id: 'extended',   iconEl: <Layers size={15} />,  labelEn: 'Padakrama · Navamsha · Raja Yoga', labelHi: 'पदक्रम · नवांश · राजयोग' },
+  { id: 'arudha_varga', iconEl: <Shuffle size={15} />, labelEn: 'Arudha D1/D9/D10 vs Bhava', labelHi: 'आरुढ़ D1/D9/D10 बनाम भाव' },
+  { id: 'convergence', iconEl: <Star size={15} />,   labelEn: 'Parashari vs Jaimini', labelHi: 'पाराशरी बनाम जैमिनी' },
 ] as const;
 
 type TabId = typeof TABS[number]['id'];
@@ -493,6 +501,15 @@ export const JaiminiView: React.FC<JaiminiViewProps> = ({
         )}
         {activeTab === 'argala' && (
           <ArgalaTab argala={report.argala} isHi={isHi} lang={lang} />
+        )}
+        {activeTab === 'extended' && (
+          <JaiminiExtendedDashasTab chart={chart} nowMs={report.nowMs} />
+        )}
+        {activeTab === 'arudha_varga' && (
+          <ArudhaVargaComparisonTab chart={chart} />
+        )}
+        {activeTab === 'convergence' && (
+          <ParashariJaiminiConvergenceTab chart={chart} />
         )}
       </div>
 

@@ -21,6 +21,8 @@ import {
   type DailyTransitScore,
   type TransitCalendar365Report,
 } from '../../astro/transitCalendar365';
+import { computeFutureTransitIngressesAndStations } from '../../astro/transitIngressCalendar';
+import { trPlanet, trSign } from '../../i18n/translations';
 import type { ChartData } from '../../astro/types';
 import { formatDateDmy } from '../../astro/time';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -42,6 +44,11 @@ export const TransitCalendar365View: React.FC<TransitCalendar365ViewProps> = ({ 
   const report: TransitCalendar365Report = useMemo(() => {
     return computeTransitCalendar365(chart, targetYear);
   }, [chart, targetYear]);
+
+  const ingressEvents = useMemo(
+    () => computeFutureTransitIngressesAndStations(chart, targetYear),
+    [chart, targetYear],
+  );
 
   const currentMonth = report.months[selectedMonthIdx] || report.months[0];
 
@@ -322,6 +329,71 @@ export const TransitCalendar365View: React.FC<TransitCalendar365ViewProps> = ({ 
           );
         })}
       </div>
+
+      {/* Future Transit Calendar: Real Ephemeris Ingresses & Retrograde/Direct Stations */}
+      <section className="panel" style={{ marginTop: 18 }}>
+        <div className="panel-header">
+          <div>
+            <h3>
+              {isHi
+                ? `ग्रह राशि परिवर्तन (गोचर) एवं वक्री / मार्गी कैलेंडर (${targetYear})`
+                : `Planetary Ingresses & Retrograde / Direct Stations (${targetYear})`}
+            </h3>
+            <p className="muted small-text">
+              {isHi
+                ? 'वास्तविक पंचांग गणना (astronomy-engine) द्वारा प्राप्त राशि प्रवेश, वक्री एवं मार्गी तिथियाँ।'
+                : 'Ephemeris-computed sidereal sign ingresses and retrograde/direct station dates (refined via bisection).'}
+            </p>
+          </div>
+          <span className="tag tag-karaka">{ingressEvents.length} {isHi ? 'घटनाएँ' : 'Events'}</span>
+        </div>
+        <div className="table-scroll" style={{ maxHeight: 420, overflowY: 'auto' }}>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>{isHi ? 'दिनांक' : 'Date'}</th>
+                <th>{isHi ? 'समय' : 'Time'}</th>
+                <th>{isHi ? 'ग्रह' : 'Planet'}</th>
+                <th>{isHi ? 'प्रकार' : 'Event'}</th>
+                <th>{isHi ? 'राशि परिवर्तन / स्थिति' : 'Sign Transition / Sign'}</th>
+                <th>{isHi ? 'लग्न / चंद्र से भाव' : 'H (Lagna / Moon)'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ingressEvents.map((ev) => (
+                <tr key={ev.id}>
+                  <td className="mono">{formatDateDmy(ev.dateIso)}</td>
+                  <td className="mono muted">{ev.timeLocal}</td>
+                  <td><strong>{trPlanet(ev.planet, lang)}</strong></td>
+                  <td>
+                    <span
+                      className={`tag ${
+                        ev.eventType === 'ingress'
+                          ? 'tag-varg'
+                          : ev.eventType === 'retrograde_station'
+                            ? 'tag-combust'
+                            : 'tag-karaka'
+                      }`}
+                    >
+                      {ev.eventType === 'ingress'
+                        ? isHi ? 'राशि प्रवेश' : 'Ingress'
+                        : ev.eventType === 'retrograde_station'
+                          ? isHi ? 'वक्री प्रारंभ (R)' : 'Retrograde Station (R)'
+                          : isHi ? 'मार्गी प्रारंभ (D)' : 'Direct Station (D)'}
+                    </span>
+                  </td>
+                  <td className="small-cell">
+                    {ev.eventType === 'ingress' && ev.fromSignIndex !== undefined
+                      ? `${trSign(ev.fromSignIndex, lang)} → ${trSign(ev.toSignIndex, lang)}`
+                      : `${trSign(ev.toSignIndex, lang)} (${ev.degreeInSign.toFixed(1)}°)`}
+                  </td>
+                  <td className="mono">H{ev.houseFromLagna} / H{ev.houseFromMoon}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 };
