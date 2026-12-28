@@ -8,6 +8,7 @@ import {
   Heart,
   Printer,
   RotateCcw,
+  Search,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
@@ -18,7 +19,8 @@ import {
   type RemedyProblemFocus,
 } from '../../astro/holisticRemediesV2';
 import { DHATU_STONE_ROOT_BY_PLANET } from '../../astro/classicalRemediesCatalog';
-import { computeSuperDynamicRemedies } from '../../astro/superDynamicRemedies';
+import { getLalKitab1952Ref } from '../../astro/lalKitab1952Index';
+import { getConstructiveChanneling, computeSuperDynamicRemedies } from '../../astro/superDynamicRemedies';
 import { evaluateHolisticTherapies } from '../../astro/holisticTherapiesCatalog';
 import type { CalcSettings, ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -32,7 +34,18 @@ interface HolisticRemediesViewProps {
   onOpenBooklet?: () => void;
 }
 
-type ViewTab = 'prescription' | 'chart_therapy' | 'stotras' | 'details' | 'reference';
+type ViewTab = 'prescription' | 'chart_therapy' | 'stotras' | 'details' | 'reference' | 'library';
+
+type LibraryCategory =
+  | 'All'
+  | 'daan_vrata'
+  | 'mantra_deity'
+  | 'metal_stone_root'
+  | 'rudraksha_mala_yantra'
+  | 'lal_kitab'
+  | 'channeling'
+  | 'folklore_shakun'
+  | 'therapy';
 
 const PROBLEM_OPTIONS: Array<{ id: RemedyProblemFocus; en: string; hi: string }> = [
   { id: 'dasha_gochar', en: 'Active Dasha & Gochar (Overall)', hi: 'सक्रिय दशा व गोचर (समग्र)' },
@@ -56,6 +69,9 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [expandedSecondary, setExpandedSecondary] = useState<string | null>(null);
   const [showAllNine, setShowAllNine] = useState(false);
+  const [libQuery, setLibQuery] = useState('');
+  const [libPlanet, setLibPlanet] = useState<string>('All');
+  const [libCat, setLibCat] = useState<LibraryCategory>('All');
 
   const [streakDays, setStreakDays] = useState<Record<string, number[]>>(() => {
     try {
@@ -86,9 +102,151 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
   );
 
   const superReport = useMemo(
-    () => (tab === 'chart_therapy' ? computeSuperDynamicRemedies(chart, nowRefMs) : null),
+    () => (tab === 'chart_therapy' || tab === 'library' ? computeSuperDynamicRemedies(chart, nowRefMs) : null),
     [chart, tab, nowRefMs],
   );
+
+  const libraryEntries = useMemo(() => {
+    if (tab !== 'library') return [];
+    const items: Array<{
+      id: string;
+      planet: string;
+      house: number | null;
+      cat: Exclude<LibraryCategory, 'All'>;
+      titleEn: string;
+      titleHi: string;
+      bodyEn: string;
+      bodyHi: string;
+      badge: string;
+    }> = [];
+
+    for (const d of report.allDiagnoses) {
+      const dsr = DHATU_STONE_ROOT_BY_PLANET[d.planet];
+      const cc = getConstructiveChanneling(d.planet, d.natalHouse, d.ownedHouses);
+      items.push({
+        id: `daan-${d.planet}`,
+        planet: d.planet,
+        house: d.natalHouse,
+        cat: 'daan_vrata',
+        titleEn: `${d.planet} — Daan & Vrata (${d.vrataGuide.dayEn})`,
+        titleHi: `${trPlanet(d.planet, 'hi')} — दान व व्रत (${d.vrataGuide.dayHi})`,
+        bodyEn: `${d.vrataGuide.fastCountEn}. Donate: ${d.vrataGuide.charityItemsEn}. Weekly: ${d.weeklySevaEn}`,
+        bodyHi: `${d.vrataGuide.fastCountHi}। दान: ${d.vrataGuide.charityItemsHi}। साप्ताहिक: ${d.weeklySevaHi}`,
+        badge: 'Daan / Vrata',
+      });
+      items.push({
+        id: `mantra-${d.planet}`,
+        planet: d.planet,
+        house: d.natalHouse,
+        cat: 'mantra_deity',
+        titleEn: `${d.planet} — Mantra & Deity Traditions`,
+        titleHi: `${trPlanet(d.planet, 'hi')} — मंत्र एवं देव परंपरा`,
+        bodyEn: `${d.mantraTranslit} (${d.malaYantra.traditionalJapaCount.toLocaleString()}x). Avatar: ${d.deityTraditions.vishnuAvatarEn} · BPHS: ${d.deityTraditions.bphsDeityEn} · Jaimini: ${d.deityTraditions.jaiminiDeityEn} · Lal Kitab: ${d.deityTraditions.lalKitabDeityEn}.`,
+        bodyHi: `${d.mantraDevanagari} (${d.malaYantra.traditionalJapaCount.toLocaleString()} जप)। अवतार: ${d.deityTraditions.vishnuAvatarHi} · BPHS: ${d.deityTraditions.bphsDeityHi} · जैमिनी: ${d.deityTraditions.jaiminiDeityHi} · लाल किताब: ${d.deityTraditions.lalKitabDeityHi}।`,
+        badge: 'Mantra / Deity',
+      });
+      items.push({
+        id: `dsr-${d.planet}`,
+        planet: d.planet,
+        house: d.natalHouse,
+        cat: 'metal_stone_root',
+        titleEn: `${d.planet} — Metal, Stone & Root (${d.bucket})`,
+        titleHi: `${trPlanet(d.planet, 'hi')} — धातु, रत्न व जड़ (${d.bucket})`,
+        bodyEn: `Metal: ${dsr.metalEn} | Stone: ${dsr.stoneEn} / ${dsr.uparatnaEn} | ${dsr.fingerEn} | Root (external only): ${dsr.rootEn} (${dsr.threadColorEn}).`,
+        bodyHi: `धातु: ${dsr.metalHi} | रत्न: ${dsr.stoneHi} / ${dsr.uparatnaHi} | ${dsr.fingerHi} | जड़ (केवल बाहरी): ${dsr.rootHi} (${dsr.threadColorHi})।`,
+        badge: d.bucket === 'strengthen' ? 'Strengthen' : 'Ref Only (Do Not Boost)',
+      });
+      items.push({
+        id: `rmy-${d.planet}`,
+        planet: d.planet,
+        house: d.natalHouse,
+        cat: 'rudraksha_mala_yantra',
+        titleEn: `${d.planet} — Rudraksha, Mala & Yantra`,
+        titleHi: `${trPlanet(d.planet, 'hi')} — रुद्राक्ष, माला व यंत्र`,
+        bodyEn: `${d.rudraksha.nameEn} (${d.rudraksha.purposeEn}) · Mala: ${d.malaYantra.malaEn} · Yantra: ${d.malaYantra.yantraEn}.`,
+        bodyHi: `${d.rudraksha.nameHi} (${d.rudraksha.purposeHi}) · माला: ${d.malaYantra.malaHi} · यंत्र: ${d.malaYantra.yantraHi}।`,
+        badge: 'Rudraksha / Yantra',
+      });
+      items.push({
+        id: `lk-${d.planet}-natal`,
+        planet: d.planet,
+        house: d.natalHouse,
+        cat: 'lal_kitab',
+        titleEn: `${d.planet} in H${d.natalHouse} — ${d.lalKitabRef.citation}`,
+        titleHi: `${trPlanet(d.planet, 'hi')} भाव ${d.natalHouse} — ${d.lalKitabRef.citation}`,
+        bodyEn: d.lalKitabRef.guidanceEn,
+        bodyHi: d.lalKitabRef.guidanceHi,
+        badge: d.lalKitabRef.isPakkaGhar ? 'Pakka Ghar' : 'Lal Kitab (1952)',
+      });
+      for (let h = 1; h <= 12; h += 1) {
+        if (h === d.natalHouse) continue;
+        const ref = getLalKitab1952Ref(d.planet, h);
+        items.push({
+          id: `lk-${d.planet}-h${h}`,
+          planet: d.planet,
+          house: h,
+          cat: 'lal_kitab',
+          titleEn: `${d.planet} in H${h} — ${ref.citation}`,
+          titleHi: `${trPlanet(d.planet, 'hi')} भाव ${h} — ${ref.citation}`,
+          bodyEn: ref.guidanceEn,
+          bodyHi: ref.guidanceHi,
+          badge: ref.isPakkaGhar ? 'Pakka Ghar' : 'Ref (Other House)',
+        });
+      }
+      items.push({
+        id: `cc-${d.planet}`,
+        planet: d.planet,
+        house: d.natalHouse,
+        cat: 'channeling',
+        titleEn: `${d.planet} in H${d.natalHouse} — Constructive Channeling`,
+        titleHi: `${trPlanet(d.planet, 'hi')} भाव ${d.natalHouse} — सकारात्मक रूपांतरण`,
+        bodyEn: `${cc.actionEn} (${cc.reasonEn})`,
+        bodyHi: `${cc.actionHi} (${cc.reasonHi})`,
+        badge: cc.isDusthanaChanneling ? 'Dusthana Redirection' : 'Channeling',
+      });
+      items.push({
+        id: `folk-${d.planet}`,
+        planet: d.planet,
+        house: d.natalHouse,
+        cat: 'folklore_shakun',
+        titleEn: `${d.planet} — Lok Parampara & Shakun Cue`,
+        titleHi: `${trPlanet(d.planet, 'hi')} — लोक परंपरा व शकुन संकेत`,
+        bodyEn: `${d.lokParamparaEn ?? d.twoMinDailyEn} | ${d.shakunCueEn}`,
+        bodyHi: `${d.lokParamparaHi ?? d.twoMinDailyHi} | ${d.shakunCueHi}`,
+        badge: 'Folklore / Cue',
+      });
+    }
+
+    if (superReport) {
+      for (const th of superReport.medicalPlan.therapyRecommendations) {
+        items.push({
+          id: `th-${th.modality}`,
+          planet: 'All',
+          house: null,
+          cat: 'therapy',
+          titleEn: th.titleEn,
+          titleHi: th.titleHi,
+          bodyEn: `${th.whenToUseEn} Action: ${th.practicalStepEn}`,
+          bodyHi: `${th.whenToUseHi} अभ्यास: ${th.practicalStepHi}`,
+          badge: th.modality,
+        });
+      }
+    }
+
+    const q = libQuery.trim().toLowerCase();
+    return items.filter((it) => {
+      if (libPlanet !== 'All' && it.planet !== libPlanet && it.planet !== 'All') return false;
+      if (libCat !== 'All' && it.cat !== libCat) return false;
+      if (!q) return true;
+      return (
+        it.titleEn.toLowerCase().includes(q) ||
+        it.titleHi.toLowerCase().includes(q) ||
+        it.bodyEn.toLowerCase().includes(q) ||
+        it.bodyHi.toLowerCase().includes(q) ||
+        it.badge.toLowerCase().includes(q)
+      );
+    });
+  }, [tab, report, superReport, libQuery, libPlanet, libCat]);
 
   const modernTherapies = useMemo(() => {
     try {
@@ -383,6 +541,9 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
         </button>
         <button type="button" className={`jm-tab-btn ${tab === 'reference' ? 'jm-tab-active' : ''}`} onClick={() => setTab('reference')}>
           {isHi ? 'संदर्भ (रुद्राक्ष · माला · रंग)' : 'Reference Guide'}
+        </button>
+        <button type="button" className={`jm-tab-btn ${tab === 'library' ? 'jm-tab-active' : ''}`} onClick={() => setTab('library')}>
+          <Search size={14} /> {isHi ? 'पूरा डेटाबेस (Search)' : 'Full Library'}
         </button>
       </div>
 
@@ -1119,6 +1280,57 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
                 </div>
               </>
             )}
+          </div>
+        )}
+
+        {/* TAB 6: FULL SEARCHABLE REMEDY LIBRARY (Power Users) */}
+        {tab === 'library' && (
+          <div className="jm-section">
+            <h2 className="jm-section-title" style={{ marginTop: 0 }}>
+              {isHi
+                ? 'संपूर्ण उपाय डेटाबेस (खोज व फ़िल्टर)'
+                : 'Full Remedy Database Explorer (Search & Filter)'}
+            </h2>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+              <input
+                type="text"
+                placeholder={isHi ? 'खोजें (उदा. रक्तदान, रुद्राक्ष, नीलम, H8...)' : 'Search (e.g. blood, rudraksha, H8, CBT...)'}
+                value={libQuery}
+                onChange={(e) => setLibQuery(e.target.value)}
+                style={{ minWidth: 240, flex: '1 1 240px', padding: '8px 12px', borderRadius: 10, border: '1px solid #dec9ae', background: '#fffdf9' }}
+              />
+              <select className="select-compact" value={libPlanet} onChange={(e) => setLibPlanet(e.target.value)}>
+                <option value="All">{isHi ? 'सभी 9 ग्रह' : 'All 9 Planets'}</option>
+                {report.allDiagnoses.map((d) => (
+                  <option key={d.planet} value={d.planet}>{trPlanet(d.planet, lang)}</option>
+                ))}
+              </select>
+              <select className="select-compact" value={libCat} onChange={(e) => setLibCat(e.target.value as LibraryCategory)}>
+                <option value="All">{isHi ? 'सभी श्रेणियाँ' : 'All Categories'}</option>
+                <option value="daan_vrata">{isHi ? 'दान व व्रत' : 'Daan & Vrata'}</option>
+                <option value="mantra_deity">{isHi ? 'मंत्र व देव' : 'Mantra & Deity'}</option>
+                <option value="metal_stone_root">{isHi ? 'धातु · रत्न · जड़' : 'Metal · Stone · Root'}</option>
+                <option value="rudraksha_mala_yantra">{isHi ? 'रुद्राक्ष · माला · यंत्र' : 'Rudraksha · Mala · Yantra'}</option>
+                <option value="lal_kitab">{isHi ? 'लाल किताब (108 भाव संदर्भ)' : 'Lal Kitab (108 House Refs)'}</option>
+                <option value="channeling">{isHi ? 'सकारात्मक रूपांतरण' : 'Constructive Channeling'}</option>
+                <option value="folklore_shakun">{isHi ? 'लोक परंपरा व शकुन' : 'Lok Parampara & Shakun'}</option>
+                <option value="therapy">{isHi ? 'वैज्ञानिक थेरेपी' : 'Clinical Therapy'}</option>
+              </select>
+            </div>
+            <div className="muted small-text" style={{ marginBottom: 10 }}>
+              {isHi ? `कुल ${libraryEntries.length} उपाय प्रविष्टियाँ मिलीं` : `Showing ${libraryEntries.length} entries`}
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 10, maxHeight: 620, overflowY: 'auto', paddingRight: 4 }}>
+              {libraryEntries.slice(0, 180).map((it) => (
+                <div key={it.id} style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border, #e5d6bd)', background: 'var(--bg-elevated, #fffdf8)', fontSize: 12.5, lineHeight: 1.5 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6, marginBottom: 4 }}>
+                    <strong>{isHi ? it.titleHi : it.titleEn}</strong>
+                    <span className="jm-badge jm-badge-neu" style={{ flexShrink: 0 }}>{it.badge}</span>
+                  </div>
+                  <div className="muted">{isHi ? it.bodyHi : it.bodyEn}</div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>
