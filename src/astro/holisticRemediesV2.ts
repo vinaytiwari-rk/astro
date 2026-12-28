@@ -40,6 +40,7 @@ import { findActiveDashaPath } from './dasha';
 import { computeJaimini } from './jaimini';
 import { getLalKitab1952Ref, type LalKitab1952HouseRef } from './lalKitab1952Index';
 import { computeSiderealTransitsAtMs } from './pdfGapEngines';
+import { getConstructiveChanneling, type ConstructiveChannelingItem } from './superDynamicRemedies';
 import { formatLocalDateTimeFromUtc } from './time';
 import type { ChartData, NineGrahaId, SevenPlanetId } from './types';
 
@@ -120,6 +121,7 @@ export interface PlanetDiagnosis {
   malaYantra: MalaYantraMapping;
   vrataGuide: PlanetaryVrataGuide;
   deityTraditions: DeityTraditionEntry;
+  constructiveChanneling: ConstructiveChannelingItem;
 }
 
 export interface StotraRecommendation {
@@ -898,6 +900,7 @@ export function computeHolisticRemediesV2(
       malaYantra,
       vrataGuide,
       deityTraditions,
+      constructiveChanneling: getConstructiveChanneling(pid, natalHouse, owned),
     };
   });
 

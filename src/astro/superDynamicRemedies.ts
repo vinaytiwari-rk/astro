@@ -141,6 +141,121 @@ const HOUSE_AREAS: Record<number, { en: string; hi: string }> = {
   12: { en: 'Sleep, Retreat & Expenses', hi: 'निद्रा, एकांत व व्यय' },
 };
 
+export interface ConstructiveChannelingItem {
+  actionEn: string;
+  actionHi: string;
+  reasonEn: string;
+  reasonHi: string;
+  isDusthanaChanneling: boolean;
+}
+
+/**
+ * Symbolic Redirection / Constructive Channeling (सकारात्मक रूपांतरण):
+ * Redirects a planet's house symbolism into safe, constructive, real-world action.
+ * Never claims to guarantee preventing accidents or illness.
+ */
+export function getConstructiveChanneling(
+  planet: NineGrahaId,
+  natalHouse: number,
+  ownedHouses: number[] = [],
+): ConstructiveChannelingItem {
+  const isDusthana = [6, 8, 12].includes(natalHouse);
+  const tagEn = isDusthana
+    ? `${planet} in H${natalHouse} (Dusthana redirection — symbolic, not a guarantee)`
+    : `${planet} in H${natalHouse} (constructive expression)`;
+  const tagHi = isDusthana
+    ? `${planet} भाव ${natalHouse} में (सकारात्मक रूपांतरण — प्रतीकात्मक, गारंटी नहीं)`
+    : `${planet} भाव ${natalHouse} में (रचनात्मक दिशा)`;
+
+  if (isDusthana) {
+    switch (planet) {
+      case 'Mars':
+        return {
+          actionEn: 'Voluntary blood donation (only if medically eligible & healthy), disciplined sports/exercise, or first-aid/emergency volunteer readiness.',
+          actionHi: 'स्वैच्छिक रक्तदान (केवल यदि आप मेडिकली योग्य व स्वस्थ हों), नियमित व्यायाम/खेल, अथवा फर्स्ट-एड/आपातकालीन सेवा में सहयोग।',
+          reasonEn: tagEn,
+          reasonHi: tagHi,
+          isDusthanaChanneling: true,
+        };
+      case 'Saturn':
+        return {
+          actionEn: 'Regular service to elders, laborers, or hospitals; decluttering unused items and accepting steady, slow progress patiently.',
+          actionHi: 'वृद्धों, श्रमिकों अथवा अस्पताल में निस्वार्थ सेवा; पुराने अनुपयोगी सामान की छँटाई और धैर्यपूर्वक नियमित कार्य।',
+          reasonEn: tagEn,
+          reasonHi: tagHi,
+          isDusthanaChanneling: true,
+        };
+      case 'Rahu':
+        return {
+          actionEn: 'Channel restlessness into technology, coding, deep research, or a foreign language; support sanitation workers and minimize screen clutter.',
+          actionHi: 'जिज्ञासा को टेक्नोलॉजी, कोडिंग, रिसर्च या नई विदेशी भाषा सीखने में लगाएँ; स्वच्छता कर्मियों का सहयोग और स्क्रीन समय संयमित रखें।',
+          reasonEn: tagEn,
+          reasonHi: tagHi,
+          isDusthanaChanneling: true,
+        };
+      case 'Ketu':
+        return {
+          actionEn: 'Daily quiet meditation, spiritual/philosophical study, solo nature walks, and feeding or caring for stray animals/dogs.',
+          actionHi: 'नित्य शांत ध्यान, आध्यात्मिक स्वाध्याय, प्रकृति में एकांत सैर और श्वान/बेज़ुबान जीवों की सेवा।',
+          reasonEn: tagEn,
+          reasonHi: tagHi,
+          isDusthanaChanneling: true,
+        };
+      case 'Sun':
+        return {
+          actionEn: 'Structured sunrise routine, selfless mentoring, transparent accountability, and leadership without ego.',
+          actionHi: 'सूर्योदय पर अनुशासित दिनचर्या, बिना अहंकार के मार्गदर्शन/सेवाभाव और कार्य में पूर्ण पारदर्शिता।',
+          reasonEn: tagEn,
+          reasonHi: tagHi,
+          isDusthanaChanneling: true,
+        };
+      case 'Moon':
+        return {
+          actionEn: 'Protect sleep hygiene, care warmly for mother/family, keep clean water habits, and write thoughts in a calm journal.',
+          actionHi: 'नींद नियमित रखें, माता/परिवार की सेवा करें, स्वच्छ जल पिएँ और मन के भाव शांत डायरी में लिखें।',
+          reasonEn: tagEn,
+          reasonHi: tagHi,
+          isDusthanaChanneling: true,
+        };
+      case 'Mercury':
+        return {
+          actionEn: 'Organize records/accounts carefully, teach or simplify complex ideas for others, and double-check written agreements.',
+          actionHi: 'दस्तावेज व हिसाब व्यवस्थित रखें, दूसरों को ज्ञान सरल भाषा में सिखाएँ और लिखित समझौते ध्यान से जाँचें।',
+          reasonEn: tagEn,
+          reasonHi: tagHi,
+          isDusthanaChanneling: true,
+        };
+      case 'Jupiter':
+        return {
+          actionEn: 'Mentor students ethically, support education charity, pursue deep study/research, and practice humility in advice.',
+          actionHi: 'विद्यार्थियों को नैतिक मार्गदर्शन दें, शिक्षण सेवा करें, गहन स्वाध्याय और विनम्र आचरण अपनाएँ।',
+          reasonEn: tagEn,
+          reasonHi: tagHi,
+          isDusthanaChanneling: true,
+        };
+      case 'Venus':
+        return {
+          actionEn: 'Express energy through music/art/design, keep living space tidy, moderate spending, and donate clean clothing or food.',
+          actionHi: 'कला, संगीत या डिज़ाइन में समय दें, घर स्वच्छ रखें, खर्च संयमित रखें और स्वच्छ वस्त्र/भोजन दान करें।',
+          reasonEn: tagEn,
+          reasonHi: tagHi,
+          isDusthanaChanneling: true,
+        };
+    }
+  }
+
+  const ownsDusthana = ownedHouses.some((h) => [6, 8, 12].includes(h));
+  const area = HOUSE_AREAS[natalHouse]?.en ?? `House ${natalHouse}`;
+  const areaHi = HOUSE_AREAS[natalHouse]?.hi ?? `भाव ${natalHouse}`;
+  return {
+    actionEn: `Channel ${planet} constructively in ${area.toLowerCase()}${ownsDusthana ? ' with steady service & ethical restraint' : ' through disciplined daily execution'}.`,
+    actionHi: `${planet} की ऊर्जा को ${areaHi} में ${ownsDusthana ? 'सेवाभाव व संयम के साथ' : 'अनुशासित दैनिक कर्म से'} सकारात्मक दिशा दें।`,
+    reasonEn: tagEn,
+    reasonHi: tagHi,
+    isDusthanaChanneling: false,
+  };
+}
+
 function mod12(n: number): number {
   return ((n % 12) + 12) % 12;
 }

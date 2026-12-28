@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calculateChart } from '../calculator';
-import { computeSuperDynamicRemedies } from '../superDynamicRemedies';
+import { computeSuperDynamicRemedies, getConstructiveChanneling } from '../superDynamicRemedies';
 import type { BirthInput } from '../types';
 
 const AASHISH: BirthInput = {
@@ -35,5 +35,13 @@ describe('Super-Dynamic Remedies Engine', () => {
     for (const forbidden of ['Kapoor', 'Bansal', 'Yashkaran', 'Goswami', 'Vashisth', 'Beck', 'Hayes', 'Kabat-Zinn']) {
       expect(serialized).not.toContain(forbidden);
     }
+  });
+
+  it('redirects Mars in H8 constructively to voluntary blood donation with medical qualifier (no guarantee claims)', () => {
+    const marsH8 = getConstructiveChanneling('Mars', 8, [1, 8]);
+    expect(marsH8.isDusthanaChanneling).toBe(true);
+    expect(marsH8.actionEn.toLowerCase()).toContain('blood donation');
+    expect(marsH8.actionEn.toLowerCase()).toContain('medically eligible');
+    expect(marsH8.reasonEn.toLowerCase()).toContain('not a guarantee');
   });
 });

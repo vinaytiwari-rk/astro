@@ -264,6 +264,14 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
         </div>
 
         <div style={{ padding: '9px 10px', borderRadius: 8, border: '1px solid rgba(5, 150, 105, 0.35)', background: 'rgba(5, 150, 105, 0.06)', fontSize: 12 }}>
+          <strong>{isHi ? 'सकारात्मक रूपांतरण (Constructive Channeling):' : 'Constructive Channeling:'}</strong>{' '}
+          {isHi ? p.constructiveChanneling.actionHi : p.constructiveChanneling.actionEn}
+          <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>
+            {isHi ? p.constructiveChanneling.reasonHi : p.constructiveChanneling.reasonEn}
+          </div>
+        </div>
+
+        <div style={{ padding: '9px 10px', borderRadius: 8, border: '1px solid rgba(5, 150, 105, 0.35)', background: 'rgba(5, 150, 105, 0.06)', fontSize: 12 }}>
           <strong>{isHi ? p.scienceToolTitleHi : p.scienceToolTitleEn}:</strong>{' '}
           {isHi ? p.scienceToolActionHi : p.scienceToolActionEn}
           <div className="muted" style={{ fontSize: 11, marginTop: 3 }}>
@@ -466,6 +474,26 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
                   <strong>{isHi ? 'कब तक:' : 'Until:'}</strong>{' '}
                   {isHi ? primaryPlanet.durationHi : primaryPlanet.durationEn}
                 </span>
+              </div>
+
+              {/* Constructive Channeling (सकारात्मक रूपांतरण) — Single crisp line */}
+              <div
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 10,
+                  border: '1px solid rgba(5, 150, 105, 0.3)',
+                  background: 'rgba(5, 150, 105, 0.06)',
+                  fontSize: 13,
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: '#065f46' }}>
+                  {isHi ? 'सकारात्मक रूपांतरण (Constructive Channeling): ' : 'Constructive Channeling: '}
+                </strong>
+                {isHi ? primaryPlanet.constructiveChanneling.actionHi : primaryPlanet.constructiveChanneling.actionEn}
+                <div className="muted" style={{ fontSize: 11.5, marginTop: 2 }}>
+                  {isHi ? primaryPlanet.constructiveChanneling.reasonHi : primaryPlanet.constructiveChanneling.reasonEn}
+                </div>
               </div>
 
               {/* Mantra + Tracker */}
