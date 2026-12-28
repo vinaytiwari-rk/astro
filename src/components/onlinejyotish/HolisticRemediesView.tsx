@@ -265,6 +265,10 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
           </span>
           <span className="mono">{isHi ? p.mantraDevanagari : p.mantraTranslit} ({p.mantraCount}x)</span>
         </div>
+        <div className="muted" style={{ fontSize: 11.5 }}>
+          <strong>{p.lalKitabRef.citation}:</strong>{' '}
+          {isHi ? p.lalKitabRef.guidanceHi : p.lalKitabRef.guidanceEn}
+        </div>
       </article>
     );
   };

@@ -23,6 +23,13 @@ import {
   search1001ParasharaYogas,
   type ParasharaYogaItem,
 } from '../../astro/predictions/parashara1001YogasEngine';
+import {
+  LAL_KITAB_1952_CONJUNCTION_PAGES,
+  LAL_KITAB_1952_EDITION,
+  LAL_KITAB_1952_HOUSE_PAGES,
+  LAL_KITAB_VOL1_PRINCIPLES,
+} from '../../astro/lalKitab1952Index';
+import { NINE_GRAHAS } from '../../astro/constants';
 import type { ChartData } from '../../astro/types';
 
 export interface ParasharaClassicalTextsModalProps {
@@ -40,7 +47,7 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
   initialCategory = 'All',
   chart,
 }) => {
-  const [activeTab, setActiveTab] = useState<'bphs' | 'saravali' | 'horasara' | 'gargahora' | 'yogas' | 'significations'>(
+  const [activeTab, setActiveTab] = useState<'bphs' | 'saravali' | 'horasara' | 'gargahora' | 'yogas' | 'significations' | 'lalkitab1952'>(
     initialTab
   );
 
@@ -205,6 +212,14 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
           >
             <Layers size={14} />
             <span>Classical Significations (13 Topics)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('lalkitab1952')}
+            className={`av-classical-tab-btn ${activeTab === 'lalkitab1952' ? 'is-active' : ''}`}
+          >
+            <BookOpen size={14} />
+            <span>Lal Kitab (1952)</span>
           </button>
         </div>
 
@@ -503,6 +518,59 @@ export const ParasharaClassicalTextsModal: React.FC<ParasharaClassicalTextsModal
                 ) : (
                   <p style={{ fontSize: 12, opacity: 0.6 }}>Select an item from the list to view its classical significations.</p>
                 )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 7: LAL KITAB (1952 EDITION — GOSWAMI / VASHISTH) */}
+          {activeTab === 'lalkitab1952' && (
+            <div className="av-classical-content" style={{ width: '100%', overflowY: 'auto' }}>
+              <h3 className="av-classical-content-title">{LAL_KITAB_1952_EDITION.title}</h3>
+              <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>
+                {LAL_KITAB_1952_EDITION.authors} · {LAL_KITAB_1952_EDITION.totalPages} pages · {LAL_KITAB_1952_EDITION.noteEn}
+              </p>
+
+              <h4 style={{ margin: '14px 0 8px' }}>Volume I — Core Principles</h4>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 8, marginBottom: 16 }}>
+                {LAL_KITAB_VOL1_PRINCIPLES.map((ch) => (
+                  <div key={ch.chapter} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border, #e5d6bd)', background: 'var(--bg-subtle, #f7efe2)', fontSize: 12.5 }}>
+                    <strong>Ch. {ch.chapter}: {ch.titleEn}</strong> <span className="mono muted">(p.{ch.pageRef})</span>
+                    <div className="muted" style={{ marginTop: 4, lineHeight: 1.45 }}>{ch.summaryEn}</div>
+                  </div>
+                ))}
+              </div>
+
+              <h4 style={{ margin: '14px 0 8px' }}>Volume II — 9 Planets × 12 Houses Page Index (108 Placements)</h4>
+              <div className="jm-table-wrap" style={{ marginBottom: 16 }}>
+                <table className="jm-table">
+                  <thead>
+                    <tr>
+                      <th>Planet</th>
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((h) => (
+                        <th key={h} className="mono">H{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {NINE_GRAHAS.map((pid) => (
+                      <tr key={pid}>
+                        <td><strong>{pid}</strong></td>
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((h) => (
+                          <td key={h} className="mono small-cell">p.{LAL_KITAB_1952_HOUSE_PAGES[pid][h]}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <h4 style={{ margin: '14px 0 8px' }}>2-Planet Conjunctions Page Index</h4>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {LAL_KITAB_1952_CONJUNCTION_PAGES.map((c) => (
+                  <span key={c.pair} className="jm-badge jm-badge-neu mono">
+                    {c.pair}: p.{c.page}
+                  </span>
+                ))}
               </div>
             </div>
           )}

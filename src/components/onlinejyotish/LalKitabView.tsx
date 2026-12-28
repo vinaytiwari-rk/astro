@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import type { ChartData } from '../../astro/types';
 import { computeFullLalKitabReport, type FullLalKitabReport } from '../../astro/lalKitabExtended';
+import { getLalKitab1952Ref, LAL_KITAB_1952_EDITION } from '../../astro/lalKitab1952Index';
+import { NINE_GRAHAS } from '../../astro/constants';
 import { formatDateDmy } from '../../astro/time';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { BookOpen, AlertCircle, Compass, ShieldAlert, Sparkles, Sliders, Printer } from 'lucide-react';
@@ -39,6 +41,15 @@ export const LalKitabView: React.FC<LalKitabViewProps> = ({ chart, onNavigate })
     return computeFullLalKitabReport(chart, targetYr);
   }, [chart, birthYear, selectedAge]);
 
+  const ref1952Rows = useMemo(() => {
+    const lagnaSign = chart.ascendant.signIndex;
+    return NINE_GRAHAS.map((pid) => {
+      const p = chart.planets.find((x) => x.id === pid);
+      const house = p ? ((p.signIndex - lagnaSign + 12) % 12) + 1 : 1;
+      return getLalKitab1952Ref(pid, house);
+    });
+  }, [chart]);
+
   return (
     <div className="oj-page-container">
       {/* Breadcrumb */}
@@ -51,6 +62,50 @@ export const LalKitabView: React.FC<LalKitabViewProps> = ({ chart, onNavigate })
         <span className="oj-bc-sep">/</span>
         <span className="oj-bc-current">{isHi ? 'लाल किताब सम्पूर्ण व्यवस्था' : 'Lal Kitab Operating System'}</span>
       </nav>
+
+      {/* 1952 Edition (Goswami/Vashisth) Dynamic House-Reference Table */}
+      <section className="panel" style={{ marginBottom: 14 }}>
+        <div className="panel-header">
+          <div>
+            <h3>
+              {isHi
+                ? `${LAL_KITAB_1952_EDITION.titleHi} — कुंडली भाव-पृष्ठ संदर्भ`
+                : `${LAL_KITAB_1952_EDITION.title} — Chart House Reference`}
+            </h3>
+            <p className="muted small-text">
+              {LAL_KITAB_1952_EDITION.authors} · {isHi ? LAL_KITAB_1952_EDITION.noteHi : LAL_KITAB_1952_EDITION.noteEn}
+            </p>
+          </div>
+        </div>
+        <div className="jm-table-wrap">
+          <table className="jm-table">
+            <thead>
+              <tr>
+                <th>{isHi ? 'ग्रह' : 'Planet'}</th>
+                <th>{isHi ? 'भाव' : 'House'}</th>
+                <th>{isHi ? '1952 पुस्तक पृष्ठ' : 'Book Page'}</th>
+                <th>{isHi ? 'पक्का घर' : 'Pakka Ghar'}</th>
+                <th>{isHi ? 'मूल सिद्धांत / उपाय दिशा' : 'Core Principle & Remedy Focus'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ref1952Rows.map((row) => (
+                <tr key={row.planet} className={row.isPakkaGhar ? 'jm-row-ak' : ''}>
+                  <td><strong>{isHi ? HINDI_GRAHAS[row.planet] : row.planet}</strong></td>
+                  <td className="mono">H{row.house}</td>
+                  <td className="mono">p.{row.page}</td>
+                  <td>
+                    <span className={`jm-badge ${row.isPakkaGhar ? 'jm-badge-pos' : 'jm-badge-neu'}`}>
+                      {row.isPakkaGhar ? (isHi ? 'हाँ' : 'Yes') : '—'}
+                    </span>
+                  </td>
+                  <td className="small-cell">{isHi ? row.guidanceHi : row.guidanceEn}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {/* Header Banner */}
       <div className="oj-page-header-card">

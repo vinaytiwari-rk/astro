@@ -20,6 +20,7 @@
 import { NINE_GRAHAS, SIGNS } from './constants';
 import { findActiveDashaPath } from './dasha';
 import { computeJaimini } from './jaimini';
+import { getLalKitab1952Ref, type LalKitab1952HouseRef } from './lalKitab1952Index';
 import { computeSiderealTransitsAtMs } from './pdfGapEngines';
 import { formatLocalDateTimeFromUtc } from './time';
 import type { ChartData, NineGrahaId, SevenPlanetId } from './types';
@@ -92,6 +93,7 @@ export interface PlanetDiagnosis {
   scienceToolActionEn: string;
   scienceToolActionHi: string;
   scienceCitation: string;
+  lalKitabRef: LalKitab1952HouseRef;
   sourceTag: SourceTradition;
 }
 
@@ -854,6 +856,7 @@ export function computeHolisticRemediesV2(
       scienceToolActionEn: sci.actionEn,
       scienceToolActionHi: sci.actionHi,
       scienceCitation: sci.citation,
+      lalKitabRef: getLalKitab1952Ref(pid, natalHouse),
       sourceTag: 'BPHS',
     };
   });
