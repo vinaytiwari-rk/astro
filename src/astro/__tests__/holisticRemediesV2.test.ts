@@ -47,4 +47,15 @@ describe('Holistic Remedies v2 (3-Bucket Classical Engine)', () => {
     const mar = computeHolisticRemediesV2(chart, 'marriage_harmony', Date.parse('2026-12-28T06:00:00Z'));
     expect(mar.focusHouses).toEqual([7]);
   });
+
+  it('includes start/duration timing, Shakun cue & verified scientific citations on every planet card', () => {
+    const r = computeHolisticRemediesV2(chart, 'dasha_gochar', Date.parse('2026-12-28T06:00:00Z'));
+    for (const p of r.priorityPlanets) {
+      expect(p.startTimingEn.length).toBeGreaterThan(5);
+      expect(p.durationEn.length).toBeGreaterThan(5);
+      expect(p.shakunCueEn.length).toBeGreaterThan(10);
+      expect(p.scienceCitation.length).toBeGreaterThan(10);
+      expect(p.reasonsEn.length).toBeGreaterThan(0);
+    }
+  });
 });

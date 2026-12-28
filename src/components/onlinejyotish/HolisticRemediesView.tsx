@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  Calendar,
   CheckCircle2,
   Copy,
   Heart,
@@ -50,6 +51,28 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
   const [nowRefMs] = useState<number>(() => Date.now());
   const [japaCounts, setJapaCounts] = useState<Record<string, number>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [streakDays, setStreakDays] = useState<Record<string, number[]>>(() => {
+    try {
+      const raw = localStorage.getItem(`av_remedy_tracker_${chart.input.id}`);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const toggleDay = (planet: string, dayIdx: number) => {
+    setStreakDays((prev) => {
+      const cur = prev[planet] ?? [];
+      const next = cur.includes(dayIdx) ? cur.filter((d) => d !== dayIdx) : [...cur, dayIdx];
+      const updated = { ...prev, [planet]: next };
+      try {
+        localStorage.setItem(`av_remedy_tracker_${chart.input.id}`, JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      return updated;
+    });
+  };
 
   const report = useMemo(
     () => computeHolisticRemediesV2(chart, focus, nowRefMs),
@@ -142,6 +165,97 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
         <div style={{ fontSize: 12.5, lineHeight: 1.45 }}>
           <strong>{isHi ? 'व्यावहारिक कर्म नियम:' : 'Behavioral Vow:'}</strong>{' '}
           {isHi ? p.behavioralVowHi : p.behavioralVowEn}
+        </div>
+
+        {/* Exact Start & End Duration Timing */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+            gap: 8,
+            padding: '8px 10px',
+            borderRadius: 8,
+            background: 'rgba(138, 59, 18, 0.07)',
+            border: '1px solid rgba(138, 59, 18, 0.2)',
+            fontSize: 12,
+          }}
+        >
+          <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start' }}>
+            <Calendar size={13} style={{ color: '#8a3b12', flexShrink: 0, marginTop: 2 }} />
+            <span>
+              <strong>{isHi ? 'कब शुरू करें:' : 'When to Start:'}</strong>{' '}
+              {isHi ? p.startTimingHi : p.startTimingEn}
+            </span>
+          </div>
+          <div>
+            <strong>{isHi ? 'कब तक करें:' : 'Duration:'}</strong>{' '}
+            {isHi ? p.durationHi : p.durationEn}
+          </div>
+        </div>
+
+        {/* Layer 2: Rule-Triggered Lok Parampara / Lal Kitab (ONLY when triggered!) */}
+        {p.lokParamparaEn && (
+          <div style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #dec9ae', background: '#fffaf0', fontSize: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, marginBottom: 2 }}>
+              <strong>{isHi ? 'लोक परंपरा / लाल किताब उपाय:' : 'Lok Parampara / Household:'}</strong>
+              <span className="jm-badge jm-badge-neu">Lal Kitab / Lok Parampara</span>
+            </div>
+            <div>{isHi ? p.lokParamparaHi : p.lokParamparaEn}</div>
+            <div className="muted" style={{ fontSize: 11.5, marginTop: 2 }}>
+              <em>{isHi ? p.lokParamparaProofHi : p.lokParamparaProofEn}</em>
+            </div>
+          </div>
+        )}
+
+        {/* Layer 3: Shakun Shastra Mindfulness Cue */}
+        <div style={{ padding: '8px 10px', borderRadius: 8, border: '1px dashed #c4a484', fontSize: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, marginBottom: 2 }}>
+            <strong>{isHi ? 'शकुन शास्त्र सजगता संकेत:' : 'Shakun Shastra Cue:'}</strong>
+            <span className="jm-badge jm-badge-neu">Folklore</span>
+          </div>
+          <span className="muted">{isHi ? p.shakunCueHi : p.shakunCueEn}</span>
+        </div>
+
+        {/* Layer 4: Evidence-Based Scientific / Psychological Technique */}
+        <div style={{ padding: '9px 10px', borderRadius: 8, border: '1px solid rgba(5, 150, 105, 0.35)', background: 'rgba(5, 150, 105, 0.06)', fontSize: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, marginBottom: 2 }}>
+            <strong>{isHi ? p.scienceToolTitleHi : p.scienceToolTitleEn}</strong>
+            <span className="jm-badge jm-badge-pos">{isHi ? 'वैज्ञानिक प्रमाण' : 'Evidence-Based'}</span>
+          </div>
+          <div>{isHi ? p.scienceToolActionHi : p.scienceToolActionEn}</div>
+          <div className="muted" style={{ fontSize: 11, marginTop: 3 }}>
+            {isHi ? 'स्रोत:' : 'Source:'} {p.scienceCitation}
+          </div>
+        </div>
+
+        {/* 7-Day Micro-Experiment Tracker */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, fontSize: 11.5 }}>
+          <span className="muted"><strong>{isHi ? '7-दिवसीय अभ्यास ट्रैकर:' : '7-Day Tracker:'}</strong></span>
+          <div style={{ display: 'flex', gap: 4 }}>
+            {[1, 2, 3, 4, 5, 6, 7].map((d) => {
+              const done = (streakDays[p.planet] ?? []).includes(d);
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => toggleDay(p.planet, d)}
+                  style={{
+                    width: 26,
+                    height: 26,
+                    borderRadius: 6,
+                    border: `1px solid ${done ? '#059669' : '#dec9ae'}`,
+                    background: done ? '#059669' : '#fffdf9',
+                    color: done ? '#fff' : '#4a2511',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {done ? '✓' : d}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, paddingTop: 6, borderTop: '1px solid var(--border, #efe3cf)', fontSize: 12 }}>

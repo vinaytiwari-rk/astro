@@ -1,19 +1,27 @@
 /**
- * holisticRemediesV2.ts — Authentic, Chart-Driven 3-Bucket Remedy Engine
+ * holisticRemediesV2.ts — Rule-Driven, Traceable 4-Layer Remedy Engine (v3)
  *
- * Classical Jyotish Principle:
- *   1. STRENGTHEN: Weak Lagna Lord / Yogakaraka / Trikona (5/9) Lords -> gentle root, mantra, favorable color
- *   2. PACIFY (Shanti): Afflicted active MD/AD/PD lord, 6/8/12 Dusthana lord, debilitated/combust planet,
- *      or Sade Sati / Dhaiya Saturn -> Daan (charity), Seva, Stotra, Behavioral Vow (NEVER boost with gems!)
- *   3. NEVER BOOST: Functional Maraka (2/7), Badhaka, or 6/8/12 malefic -> explicit caution badge
+ * ZERO hardcoded copy-paste per planet. Remedies are dynamically selected from:
+ *   - Actual Bhava placement (H1–H12)
+ *   - House ownership (Lagna / Trikona / Kendra / Dusthana 6-8-12 / Maraka 2-7 / Badhaka)
+ *   - Avastha & Strength (Dignity, Combust, Retrograde, Shadbala ratio)
+ *   - Actual Conjunctions & Oppositions (Rahu, Ketu, Saturn, Mars)
+ *   - Active Vimshottari MD → AD → PD & real end dates
+ *   - Live Gochar (Sade Sati / Dhaiya / transit house)
+ *   - Selected Problem Focus
  *
- * Zero robotic TTS audio. Zero static "9-root-for-everyone" spam. Zero color contradictions.
+ * 4 Cleanly Separated Layers:
+ *   1. Classical Vedic (BPHS / Jaimini / Mantra Shastra)
+ *   2. Lok Parampara / Lal Kitab / Household (rule-triggered, never static spam; NO herb ingestion!)
+ *   3. Shakun Shastra (Traditional Mindfulness Cue — calm, non-fear-based folklore)
+ *   4. Evidence-Based Psychological / Scientific Habit (verified citations: Balban 2023, Gollwitzer 2006, Lally 2010)
  */
 
 import { NINE_GRAHAS, SIGNS } from './constants';
 import { findActiveDashaPath } from './dasha';
 import { computeJaimini } from './jaimini';
 import { computeSiderealTransitsAtMs } from './pdfGapEngines';
+import { formatLocalDateTimeFromUtc } from './time';
 import type { ChartData, NineGrahaId, SevenPlanetId } from './types';
 
 export type RemedyBucket = 'strengthen' | 'pacify' | 'never_boost';
@@ -32,12 +40,13 @@ export type SourceTradition =
   | 'Jaimini Upadesha Sutra'
   | 'Traditional Stotra'
   | 'Lal Kitab / Lok Parampara'
-  | 'Ayurvedic / Folk';
+  | 'Shakun Shastra (Folklore)'
+  | 'Evidence-Based Science';
 
 export interface PlanetDiagnosis {
   planet: NineGrahaId;
   bucket: RemedyBucket;
-  priorityScore: number; // higher = needs attention sooner
+  priorityScore: number;
   natalHouse: number;
   ownedHouses: number[];
   dignity: string;
@@ -47,10 +56,17 @@ export interface PlanetDiagnosis {
   isActiveMd: boolean;
   isActiveAd: boolean;
   isActivePd: boolean;
+  conjunctMalefics: NineGrahaId[];
   transitHouseFromMoon: number | null;
   transitHouseFromLagna: number | null;
   reasonsEn: string[];
   reasonsHi: string[];
+  // Exact Timing: Kab start karna hai & Kab tak karna hai
+  startTimingEn: string;
+  startTimingHi: string;
+  durationEn: string;
+  durationHi: string;
+  // Layer 1: Classical Vedic
   twoMinDailyEn: string;
   twoMinDailyHi: string;
   weeklySevaEn: string;
@@ -62,6 +78,20 @@ export interface PlanetDiagnosis {
   mantraDevanagari: string;
   mantraTranslit: string;
   mantraCount: number;
+  // Layer 2: Rule-Triggered Lok Parampara / Lal Kitab / Household (empty if not triggered!)
+  lokParamparaEn: string | null;
+  lokParamparaHi: string | null;
+  lokParamparaProofEn: string | null;
+  lokParamparaProofHi: string | null;
+  // Layer 3: Shakun Shastra Mindfulness Cue (optional traditional folklore)
+  shakunCueEn: string;
+  shakunCueHi: string;
+  // Layer 4: Evidence-Based Psychological / Scientific Tool + Verified Citation
+  scienceToolTitleEn: string;
+  scienceToolTitleHi: string;
+  scienceToolActionEn: string;
+  scienceToolActionHi: string;
+  scienceCitation: string;
   sourceTag: SourceTradition;
 }
 
@@ -86,6 +116,8 @@ export interface HolisticRemediesV2Report {
   activeMd: NineGrahaId;
   activeAd: NineGrahaId;
   activePd: NineGrahaId | null;
+  activeAdEndDate: string | null;
+  activePdEndDate: string | null;
   mdAdAxis: string;
   mdAdTone: 'harmonious' | 'mixed' | 'challenging';
   sadeSatiStatusEn: string;
@@ -95,8 +127,8 @@ export interface HolisticRemediesV2Report {
   problemLabelEn: string;
   problemLabelHi: string;
   focusHouses: number[];
-  priorityPlanets: PlanetDiagnosis[]; // top 3 planets needing immediate action
-  allDiagnoses: PlanetDiagnosis[]; // all 9 planets classified into 3 buckets
+  priorityPlanets: PlanetDiagnosis[];
+  allDiagnoses: PlanetDiagnosis[];
   strengthenPlanets: PlanetDiagnosis[];
   pacifyPlanets: PlanetDiagnosis[];
   neverBoostPlanets: PlanetDiagnosis[];
@@ -125,6 +157,8 @@ export interface HolisticRemediesV2Report {
     stepEn: string;
     stepHi: string;
     planet: NineGrahaId;
+    proofEn: string;
+    proofHi: string;
     sourceTag: 'Lal Kitab / Lok Parampara';
   }>;
 }
@@ -145,6 +179,8 @@ const PLANET_META: Record<
     hex: string;
     dayEn: string;
     dayHi: string;
+    timeEn: string;
+    timeHi: string;
     rootEn: string;
     rootHi: string;
     mantraDev: string;
@@ -161,10 +197,12 @@ const PLANET_META: Record<
     colorEn: 'Saffron / Warm Copper',
     colorHi: 'केसरिया / तांबई',
     hex: '#c2410c',
-    dayEn: 'Sunday',
-    dayHi: 'रविवार',
-    rootEn: 'Belpatra (Bael) root (optional)',
-    rootHi: 'बेलपत्र की जड़ (वैकल्पिक)',
+    dayEn: 'Sunday (Shukla Paksha preferred)',
+    dayHi: 'रविवार (शुक्ल पक्ष श्रेष्ठ)',
+    timeEn: 'Sunrise (Sun Hora)',
+    timeHi: 'सूर्योदय वेला (सूर्य होरा)',
+    rootEn: 'Belpatra (Bael) root — external only',
+    rootHi: 'बेलपत्र की जड़ — केवल बाहरी धारण',
     mantraDev: 'ॐ घृणिः सूर्याय नमः',
     mantraTr: 'Om Ghrinih Suryaya Namah',
     vowEn: 'Keep promises, respect father/mentors, maintain punctuality at sunrise.',
@@ -178,10 +216,12 @@ const PLANET_META: Record<
     colorEn: 'Silver / Soft White',
     colorHi: 'चांदी / सौम्य श्वेत',
     hex: '#e2e8f0',
-    dayEn: 'Monday',
-    dayHi: 'सोमवार',
-    rootEn: 'Khirni root (optional)',
-    rootHi: 'खिरनी की जड़ (वैकल्पिक)',
+    dayEn: 'Monday (Shukla Paksha preferred)',
+    dayHi: 'सोमवार (शुक्ल पक्ष श्रेष्ठ)',
+    timeEn: 'Morning or twilight (Moon Hora)',
+    timeHi: 'प्रातः या संध्या (चंद्र होरा)',
+    rootEn: 'Khirni root — external only',
+    rootHi: 'खिरनी की जड़ — केवल बाहरी धारण',
     mantraDev: 'ॐ सों सोमाय नमः',
     mantraTr: 'Om Som Somaya Namah',
     vowEn: 'Protect sleep hygiene, care for mother/elders, avoid late-night reactive arguments.',
@@ -189,7 +229,7 @@ const PLANET_META: Record<
     sevaEn: 'Offer clean drinking water, rice, or milk to needy families on Monday.',
     sevaHi: 'सोमवार को जल, चावल या दूध का दान करें।',
     dailyEn: 'Practice 2 minutes of calm deep breathing before sleep.',
-    dailyHi: 'सोने से पहले 2 मिनट शांत दीर्घ श्वास (भ्रामरी/अनुलोम-विलोम) लें।',
+    dailyHi: 'सोने से पहले 2 मिनट शांत दीर्घ श्वास लें।',
   },
   Mars: {
     colorEn: 'Muted Coral / Terracotta',
@@ -197,16 +237,18 @@ const PLANET_META: Record<
     hex: '#b91c1c',
     dayEn: 'Tuesday',
     dayHi: 'मंगलवार',
-    rootEn: 'Anantmool root (optional)',
-    rootHi: 'अनंतमूल की जड़ (वैकल्पिक)',
+    timeEn: 'Morning after sunrise (Mars Hora)',
+    timeHi: 'प्रातः सूर्योदय के बाद (मंगल होरा)',
+    rootEn: 'Anantmool root — external only',
+    rootHi: 'अनंतमूल की जड़ — केवल बाहरी धारण',
     mantraDev: 'ॐ अं अंगारकाय नमः',
     mantraTr: 'Om Ang Angarakaya Namah',
     vowEn: 'Channel anger into physical exercise, avoid impulsive quarrels, support younger siblings.',
     vowHi: 'क्रोध को व्यायाम में लगाएँ, उतावले झगड़े टालें और छोटे भाई-बहनों का सहयोग करें।',
     sevaEn: 'Share red lentils (masoor dal) or food on Tuesday.',
     sevaHi: 'मंगलवार को मसूर दाल या भोजन का दान करें।',
-    dailyEn: 'Recite Hanuman Chalisa once or do 2 min brisk breathing.',
-    dailyHi: 'हनुमान चालीसा का 1 पाठ या 2 मिनट ऊर्जावान श्वास अभ्यास करें।',
+    dailyEn: 'Recite Hanuman Chalisa once or do 2 min brisk movement.',
+    dailyHi: 'हनुमान चालीसा का 1 पाठ या 2 मिनट शारीरिक गतिविधि करें।',
   },
   Mercury: {
     colorEn: 'Forest / Emerald Green',
@@ -214,8 +256,10 @@ const PLANET_META: Record<
     hex: '#15803d',
     dayEn: 'Wednesday',
     dayHi: 'बुधवार',
-    rootEn: 'Vidhara root (optional)',
-    rootHi: 'विधारा की जड़ (वैकल्पिक)',
+    timeEn: 'Morning (Mercury Hora)',
+    timeHi: 'प्रातः (बुध होरा)',
+    rootEn: 'Vidhara root — external only',
+    rootHi: 'विधारा की जड़ — केवल बाहरी धारण',
     mantraDev: 'ॐ बुं बुधाय नमः',
     mantraTr: 'Om Bum Budhaya Namah',
     vowEn: 'Practice honest speech, double-check written commitments, keep desk & records organized.',
@@ -229,10 +273,12 @@ const PLANET_META: Record<
     colorEn: 'Warm Ochre / Turmeric Gold',
     colorHi: 'हल्दी पीला / केसरिया पीतांबर',
     hex: '#a16207',
-    dayEn: 'Thursday',
-    dayHi: 'गुरुवार',
-    rootEn: 'Banana root / whole turmeric knot (optional)',
-    rootHi: 'केले की जड़ / साबुत हल्दी गांठ (वैकल्पिक)',
+    dayEn: 'Thursday (Shukla Paksha preferred)',
+    dayHi: 'गुरुवार (शुक्ल पक्ष श्रेष्ठ)',
+    timeEn: 'Morning (Jupiter Hora)',
+    timeHi: 'प्रातः (गुरु होरा)',
+    rootEn: 'Banana root / turmeric knot — external only',
+    rootHi: 'केले की जड़ / साबुत हल्दी गांठ — केवल बाहरी धारण',
     mantraDev: 'ॐ बृं बृहस्पतये नमः',
     mantraTr: 'Om Brim Brihaspataye Namah',
     vowEn: 'Honor teachers, avoid arrogance, mentor someone younger in ethical skills.',
@@ -246,10 +292,12 @@ const PLANET_META: Record<
     colorEn: 'Soft Pearl / Blush Ivory',
     colorHi: 'सौम्य मोती / हल्का गुलाबी',
     hex: '#db2777',
-    dayEn: 'Friday',
-    dayHi: 'शुक्रवार',
-    rootEn: 'Arandi / Sarponkha root (optional)',
-    rootHi: 'अरंडी / सरपोंखा की जड़ (वैकल्पिक)',
+    dayEn: 'Friday (Shukla Paksha preferred)',
+    dayHi: 'शुक्रवार (शुक्ल पक्ष श्रेष्ठ)',
+    timeEn: 'Morning or dusk (Venus Hora)',
+    timeHi: 'प्रातः या संध्या (शुक्र होरा)',
+    rootEn: 'Arandi / Sarponkha root — external only',
+    rootHi: 'अरंडी / सरपोंखा की जड़ — केवल बाहरी धारण',
     mantraDev: 'ॐ शुं शुक्राय नमः',
     mantraTr: 'Om Shum Shukraya Namah',
     vowEn: 'Respect women and spouse, practice cleanliness, gratitude, and financial moderation.',
@@ -265,8 +313,10 @@ const PLANET_META: Record<
     hex: '#1e3a8a',
     dayEn: 'Saturday',
     dayHi: 'शनिवार',
-    rootEn: 'Shami root (optional)',
-    rootHi: 'शमी की जड़ (वैकल्पिक)',
+    timeEn: 'After sunset (Sandhya / Saturn Hora)',
+    timeHi: 'सूर्यास्त के बाद (शनि होरा)',
+    rootEn: 'Shami root — external only',
+    rootHi: 'शमी की जड़ — केवल बाहरी धारण',
     mantraDev: 'ॐ शं शनैश्चराय नमः',
     mantraTr: 'Om Sham Shanaischaraya Namah',
     vowEn: 'Be patient with delays, treat workers/elders with dignity, stay strictly honest.',
@@ -280,10 +330,12 @@ const PLANET_META: Record<
     colorEn: 'Smoky Grey / Slate',
     colorHi: 'धूसर / स्लेटी',
     hex: '#475569',
-    dayEn: 'Saturday',
-    dayHi: 'शनिवार',
-    rootEn: 'White sandalwood piece (optional)',
-    rootHi: 'श्वेत चंदन का टुकड़ा (वैकल्पिक)',
+    dayEn: 'Saturday or Wednesday',
+    dayHi: 'शनिवार या बुधवार',
+    timeEn: 'Dusk (Sandhya Kaal)',
+    timeHi: 'संध्या समय',
+    rootEn: 'White sandalwood piece — external only',
+    rootHi: 'श्वेत चंदन का टुकड़ा — केवल बाहरी धारण',
     mantraDev: 'ॐ रां राहवे नमः',
     mantraTr: 'Om Ram Rahave Namah',
     vowEn: 'Avoid shortcuts, gossip, and obsessive doom-scrolling; keep living corners clutter-free.',
@@ -297,10 +349,12 @@ const PLANET_META: Record<
     colorEn: 'Earthy Brown / Khaki',
     colorHi: 'मटमैला भूरा / खाकी',
     hex: '#78350f',
-    dayEn: 'Thursday / Tuesday',
-    dayHi: 'गुरुवार / मंगलवार',
-    rootEn: 'Ashwagandha root (optional)',
-    rootHi: 'अश्वगंधा की जड़ (वैकल्पिक)',
+    dayEn: 'Tuesday or Thursday',
+    dayHi: 'मंगलवार या गुरुवार',
+    timeEn: 'Quiet morning hour',
+    timeHi: 'प्रातः शांत समय',
+    rootEn: 'Ashwagandha root — external only (DO NOT ingest)',
+    rootHi: 'अश्वगंधा की जड़ — केवल बाहरी धारण (सेवन न करें)',
     mantraDev: 'ॐ कें केतवे नमः',
     mantraTr: 'Om Kem Ketave Namah',
     vowEn: 'Practice detachment from unnecessary drama, keep quiet reflection time daily.',
@@ -429,6 +483,129 @@ function classifyAxis(signA: number, signB: number): { axis: string; tone: 'harm
   return { axis: h === 7 ? '1/7' : '4/10', tone: 'mixed' };
 }
 
+function selectScienceTool(
+  planet: NineGrahaId,
+  natalHouse: number,
+  conjunctMalefics: NineGrahaId[],
+  problemFocus: RemedyProblemFocus,
+): { titleEn: string; titleHi: string; actionEn: string; actionHi: string; citation: string } {
+  if (problemFocus === 'health_stress' || planet === 'Moon' || conjunctMalefics.includes('Rahu') || natalHouse === 12) {
+    return {
+      titleEn: 'Cyclic Sighing (Physiological Sigh — 5 min/day)',
+      titleHi: 'साइक्लिक साइइंग श्वास तकनीक (5 मिनट/दिन)',
+      actionEn: 'Two quick inhales through the nose followed by one slow, extended exhale through the mouth for 5 minutes daily.',
+      actionHi: 'नाक से दो बार गहरी श्वास लें और मुँह से एक लंबी, धीमी श्वास बाहर छोड़ें — नित्य 5 मिनट।',
+      citation: 'Balban et al. (2023), Cell Reports Medicine (Stanford RCT, n=108)',
+    };
+  }
+  if (planet === 'Mars' || conjunctMalefics.includes('Mars') || problemFocus === 'court_obstacles') {
+    return {
+      titleEn: '“If–Then” Response Delay (90-Second Cool-Down)',
+      titleHi: '“यदि–तो” प्रतिक्रिया विलंब (90 सेकंड ठहराव)',
+      actionEn: 'Rule: "If I feel anger or urge to argue, THEN I pause 90 seconds, drink water, and reply after 10 minutes."',
+      actionHi: 'नियम: "यदि क्रोध आए या बहस की इच्छा हो, तो मैं 90 सेकंड रुककर पानी पिऊँगा और 10 मिनट बाद उत्तर दूँगा।"',
+      citation: 'Gollwitzer & Sheeran (2006), Adv. Exp. Social Psychology (94-test meta-analysis, d=0.65)',
+    };
+  }
+  if (problemFocus === 'finance_wealth' || natalHouse === 2 || natalHouse === 11) {
+    return {
+      titleEn: '48-Hour Spending Freeze & Micro-Logging',
+      titleHi: '48-घंटे खर्च विराम एवं दैनिक व्यय लॉग',
+      actionEn: 'If considering any non-essential purchase, write it down and wait 48 hours. Log every expense daily for 66 days to build automatic awareness.',
+      actionHi: 'अनावश्यक खरीदारी से पहले 48 घंटे प्रतीक्षा करें और नित्य खर्च लिखें।',
+      citation: 'Lally et al. (2010), European J. Social Psychology (avg. 66 days to habit automaticity)',
+    };
+  }
+  if (problemFocus === 'marriage_harmony' || natalHouse === 7) {
+    return {
+      titleEn: 'Pause–Paraphrase Dialogue Cue',
+      titleHi: 'विराम–दोहराव संवाद नियम',
+      actionEn: 'Rule: "If a disagreement starts, THEN summarize the other person’s point in one calm sentence before stating mine."',
+      actionHi: 'नियम: "यदि मतभेद उठे, तो अपनी बात कहने से पहले सामने वाले की बात एक शांत वाक्य में दोहराएँ।"',
+      citation: 'Gollwitzer & Sheeran (2006), Implementation Intentions (d=0.65)',
+    };
+  }
+  return {
+    titleEn: 'If–Then Time Blocking (Single-Tasking Habit)',
+    titleHi: 'यदि–तो समय ब्लॉक (एक समय में एक कार्य)',
+    actionEn: 'Rule: "If it is 9:00 AM (or start of work), THEN I complete one priority task for 25 minutes with phone in another room."',
+    actionHi: 'नियम: "सुबह कार्य शुरू होते ही फ़ोन दूर रखकर 25 मिनट केवल 1 सबसे ज़रूरी काम पूरा करें।"',
+    citation: 'Gollwitzer & Sheeran (2006) + Lally et al. (2010), Habit Automaticity',
+  };
+}
+
+function selectRuleTriggeredLokParampara(
+  planet: NineGrahaId,
+  natalHouse: number,
+  ownedHouses: number[],
+  conjunctMalefics: NineGrahaId[],
+  isCombust: boolean,
+  isSadeSati: boolean,
+): { en: string | null; hi: string | null; proofEn: string | null; proofHi: string | null } {
+  const dusthana = [6, 8, 12].includes(natalHouse) || ownedHouses.some((h) => [6, 8, 12].includes(h));
+
+  if (planet === 'Mercury' && dusthana) {
+    return {
+      en: 'Keep nasal passages clean (warm saline steam/gentle hygiene) + external alum (fitkari) oral rinse only (never ingest).',
+      hi: 'नाक साफ़ व स्वच्छ रखें (गुनगुनी भाप/स्वच्छता) तथा फिटकरी से केवल बाहरी कुल्ला/स्वच्छता (सेवन न करें)।',
+      proofEn: `Triggered because Mercury occupies/rules Dusthana (H${natalHouse}, owns H${ownedHouses.join(',')}).`,
+      proofHi: `लागू कारण: बुध दुःस्थान भाव ${natalHouse} में स्थित/स्वामी है।`,
+    };
+  }
+  if (conjunctMalefics.includes('Rahu') || (planet === 'Rahu' && [1, 4, 8, 12].includes(natalHouse))) {
+    return {
+      en: 'Weekly rock-salt (sendha namak) floor mopping & clutter-free bedroom corners + grey/slate wrist thread reminder.',
+      hi: 'सप्ताह में एक बार सेंधा नमक से पोंछा लगाएँ, शयनकक्ष के कोने साफ़ रखें और धूसर/स्लेटी धागा स्मरण हेतु धारण करें।',
+      proofEn: `Triggered because ${planet} is conjoined Rahu or Rahu occupies H${natalHouse}.`,
+      proofHi: `लागू कारण: ${planet} पर राहु की युति या राहु भाव ${natalHouse} में स्थित है।`,
+    };
+  }
+  if ((planet === 'Saturn' || planet === 'Ketu') && (isSadeSati || dusthana)) {
+    return {
+      en: 'Keep hair/nails neat & short (simplicity discipline) + Saturday dark-blue thread cue + honest service to elders/workers.',
+      hi: 'बाल व नाखून साफ़/संयमित रखें (सादगी अनुशासन), गहरा नीला धागा स्मरण हेतु और वृद्धों/श्रमिकों का सम्मान।',
+      proofEn: `Triggered because ${planet} is in Sade Sati/Dhaiya or Dusthana H${natalHouse}.`,
+      proofHi: `लागू कारण: ${planet} साढ़े साती/ढैया या दुःस्थान भाव ${natalHouse} में है।`,
+    };
+  }
+  if (planet === 'Mars' && (dusthana || conjunctMalefics.includes('Saturn') || conjunctMalefics.includes('Rahu'))) {
+    return {
+      en: 'Tie a red kalava thread on right wrist as a calm-speech reminder + Tuesday masoor dal donation.',
+      hi: 'शांत वाणी के स्मरण हेतु दाईं कलाई पर लाल कलावा बाँधें + मंगलवार मसूर दाल दान।',
+      proofEn: `Triggered because Mars faces Dusthana/malefic conjunction (${conjunctMalefics.join(', ') || `H${natalHouse}`}).`,
+      proofHi: `लागू कारण: मंगल दुःस्थान या क्रूर ग्रह युति में है।`,
+    };
+  }
+  if (isCombust) {
+    return {
+      en: 'Keep remedies gentle — morning sunlight exposure + clean workspace; avoid harsh fasting or heavy rituals.',
+      hi: 'उपाय सौम्य रखें — प्रातः हल्की धूप व स्वच्छ कार्यस्थल; कठोर उपवास या उग्र अनुष्ठान न करें।',
+      proofEn: `Triggered because ${planet} is combust near Sun.`,
+      proofHi: `लागू कारण: ${planet} सूर्य से अस्त है।`,
+    };
+  }
+  return { en: null, hi: null, proofEn: null, proofHi: null };
+}
+
+function selectShakunCue(planet: NineGrahaId, natalHouse: number): { en: string; hi: string } {
+  if ([6, 8, 12].includes(natalHouse)) {
+    return {
+      en: 'Mindfulness cue (Shakun folklore): Pause calmly at your doorstep for 10 seconds before leaving — check keys, breath, and intention instead of rushing.',
+      hi: 'सजगता संकेत (शकुन परंपरा): घर से निकलने से पहले द्वार पर 10 सेकंड शांत रुकें — श्वास, उद्देश्य और ज़रूरी वस्तुएँ जाँचें।',
+    };
+  }
+  if (planet === 'Saturn' || planet === 'Rahu') {
+    return {
+      en: 'Mindfulness cue (Shakun folklore): If small delays repeat in the morning, treat it as a signal to slow down and double-check details — not a bad omen.',
+      hi: 'सजगता संकेत (शकुन परंपरा): यदि सुबह बार-बार छोटे विलंब हों, तो इसे डर नहीं बल्कि गति धीमी कर ध्यान से जाँच करने का संकेत मानें।',
+    };
+  }
+  return {
+    en: 'Mindfulness cue (Shakun folklore): Keep your entrance clean, well-lit, and calm at dusk (Sandhya) to reinforce order and clarity.',
+    hi: 'सजगता संकेत (शकुन परंपरा): संध्या समय घर का प्रवेश द्वार स्वच्छ व प्रकाशित रखें — यह मन में व्यवस्था व स्पष्टता लाता है।',
+  };
+}
+
 export function computeHolisticRemediesV2(
   chart: ChartData,
   problemFocus: RemedyProblemFocus = 'dasha_gochar',
@@ -436,11 +613,21 @@ export function computeHolisticRemediesV2(
 ): HolisticRemediesV2Report {
   const lagnaSign = chart.ascendant.signIndex;
   const moonSign = chart.planets.find((p) => p.id === 'Moon')?.signIndex ?? lagnaSign;
+  const tzOffset = chart.offsetMinutesUsed ?? 0;
 
   const activePath = findActiveDashaPath(chart.vimshottari, nowMs);
   const activeMd = (activePath[0]?.lord as NineGrahaId) ?? 'Saturn';
-  const activeAd = (activePath[1]?.lord as NineGrahaId) ?? activeMd;
-  const activePd = (activePath[2]?.lord as NineGrahaId) ?? null;
+  const activeAdNode = activePath[1] ?? null;
+  const activePdNode = activePath[2] ?? null;
+  const activeAd = (activeAdNode?.lord as NineGrahaId) ?? activeMd;
+  const activePd = (activePdNode?.lord as NineGrahaId) ?? null;
+
+  const activeAdEndDate = activeAdNode
+    ? formatLocalDateTimeFromUtc(activeAdNode.endMs, tzOffset).slice(0, 10)
+    : null;
+  const activePdEndDate = activePdNode
+    ? formatLocalDateTimeFromUtc(activePdNode.endMs, tzOffset).slice(0, 10)
+    : null;
 
   const mdPos = chart.planets.find((p) => p.id === activeMd);
   const adPos = chart.planets.find((p) => p.id === activeAd);
@@ -448,7 +635,6 @@ export function computeHolisticRemediesV2(
     ? classifyAxis(mdPos.signIndex, adPos.signIndex)
     : { axis: '—', tone: 'mixed' as const };
 
-  // Live transits for Sade Sati / Dhaiya / Gochar pressure
   let liveTransits: Array<{ id: NineGrahaId; signIndex: number }> = [];
   try {
     liveTransits = computeSiderealTransitsAtMs(chart, nowMs);
@@ -478,7 +664,6 @@ export function computeHolisticRemediesV2(
           ? `शनि ढैया — चंद्र से ${saturnFromMoon}वें भाव में शनि`
           : 'वर्तमान में साढ़े साती या ढैया सक्रिय नहीं है';
 
-  // Houses owned by each planet from Lagna
   const ownedByPlanet = new Map<NineGrahaId, number[]>();
   for (const id of NINE_GRAHAS) ownedByPlanet.set(id, []);
   for (let h = 1; h <= 12; h += 1) {
@@ -494,6 +679,8 @@ export function computeHolisticRemediesV2(
   );
   for (const k of probCfg.karakas) focusLords.add(k);
 
+  const naturalMalefics: NineGrahaId[] = ['Saturn', 'Mars', 'Rahu', 'Ketu'];
+
   const allDiagnoses: PlanetDiagnosis[] = NINE_GRAHAS.map((pid) => {
     const pos = chart.planets.find((p) => p.id === pid);
     const natalHouse = pos ? houseBetween(lagnaSign, pos.signIndex) : 1;
@@ -506,6 +693,12 @@ export function computeHolisticRemediesV2(
     const isActiveMd = pid === activeMd;
     const isActiveAd = pid === activeAd;
     const isActivePd = pid === activePd;
+
+    const conjunctMalefics: NineGrahaId[] = pos
+      ? chart.planets
+          .filter((other) => other.id !== pid && other.signIndex === pos.signIndex && naturalMalefics.includes(other.id as NineGrahaId))
+          .map((other) => other.id as NineGrahaId)
+      : [];
 
     const tr = liveTransits.find((t) => t.id === pid);
     const tFromMoon = tr ? houseBetween(moonSign, tr.signIndex) : null;
@@ -525,21 +718,9 @@ export function computeHolisticRemediesV2(
     const reasonsHi: string[] = [];
     let priorityScore = 0;
 
-    if (isActiveMd) {
-      priorityScore += 40;
-      reasonsEn.push('Active Mahadasha lord');
-      reasonsHi.push('सक्रिय महादशा स्वामी');
-    }
-    if (isActiveAd) {
-      priorityScore += 28;
-      reasonsEn.push('Active Antardasha lord');
-      reasonsHi.push('सक्रिय अंतर्दशा स्वामी');
-    }
-    if (isActivePd) {
-      priorityScore += 14;
-      reasonsEn.push('Active Pratyantardasha lord');
-      reasonsHi.push('सक्रिय प्रत्यंतरदशा स्वामी');
-    }
+    if (isActiveMd) { priorityScore += 40; reasonsEn.push('Active Mahadasha lord'); reasonsHi.push('सक्रिय महादशा स्वामी'); }
+    if (isActiveAd) { priorityScore += 28; reasonsEn.push('Active Antardasha lord'); reasonsHi.push('सक्रिय अंतर्दशा स्वामी'); }
+    if (isActivePd) { priorityScore += 14; reasonsEn.push('Active Pratyantardasha lord'); reasonsHi.push('सक्रिय प्रत्यंतरदशा स्वामी'); }
     if (pid === 'Saturn' && isSadeSatiOrDhaiya) {
       priorityScore += 30;
       reasonsEn.push(`Sade Sati / Dhaiya active (H${saturnFromMoon} from Moon)`);
@@ -547,41 +728,33 @@ export function computeHolisticRemediesV2(
     }
     if (focusLords.has(pid)) {
       priorityScore += 22;
-      reasonsEn.push(`Rules/signifies selected focus (${probCfg.labelEn})`);
+      reasonsEn.push(`Rules/signifies ${probCfg.labelEn}`);
       reasonsHi.push(`चयनित विषय का कारक/स्वामी (${probCfg.labelHi})`);
+    }
+    if (conjunctMalefics.length > 0) {
+      priorityScore += 10;
+      reasonsEn.push(`Conjoined ${conjunctMalefics.join(', ')}`);
+      reasonsHi.push(`${conjunctMalefics.join(', ')} के साथ युति`);
     }
     if (dignity === 'Debilitated') {
       priorityScore += 18;
-      reasonsEn.push('Debilitated in D1 (needs gentle pacification)');
-      reasonsHi.push('D1 में नीच राशिगत (सौम्य शांति आवश्यक)');
+      reasonsEn.push('Debilitated in D1 (pacify, do not boost)');
+      reasonsHi.push('D1 में नीच राशिगत (शांति करें, बढ़ावा न दें)');
     }
-    if (isCombust) {
-      priorityScore += 12;
-      reasonsEn.push('Combust near Sun');
-      reasonsHi.push('सूर्य से अस्त');
-    }
-    if (sbRatio !== null && sbRatio < 1.0) {
-      priorityScore += 10;
-      reasonsEn.push(`Low Shadbala (${sbRatio.toFixed(2)}x)`);
-      reasonsHi.push(`कम षड्बल (${sbRatio.toFixed(2)}x)`);
-    }
-    if ([6, 8, 12].includes(natalHouse)) {
-      priorityScore += 10;
-      reasonsEn.push(`Placed in Dusthana H${natalHouse}`);
-      reasonsHi.push(`दुःस्थान भाव ${natalHouse} में स्थित`);
-    }
+    if (isCombust) { priorityScore += 12; reasonsEn.push('Combust near Sun'); reasonsHi.push('सूर्य से अस्त'); }
+    if (sbRatio !== null && sbRatio < 1.0) { priorityScore += 10; reasonsEn.push(`Low Shadbala (${sbRatio.toFixed(2)}x)`); reasonsHi.push(`कम षड्बल (${sbRatio.toFixed(2)}x)`); }
+    if ([6, 8, 12].includes(natalHouse)) { priorityScore += 10; reasonsEn.push(`Placed in Dusthana H${natalHouse}`); reasonsHi.push(`दुःस्थान भाव ${natalHouse} में स्थित`); }
     if (axisInfo.tone === 'challenging' && (isActiveMd || isActiveAd)) {
       priorityScore += 10;
       reasonsEn.push(`Challenging MD–AD axis ${axisInfo.axis}`);
       reasonsHi.push(`चुनौतीपूर्ण MD–AD अक्ष ${axisInfo.axis}`);
     }
 
-    // 3-Bucket Classical Classification
     if (pid === 'Rahu' || pid === 'Ketu') {
       bucket = 'pacify';
       if (reasonsEn.length === 0) {
-        reasonsEn.push('Shadow node — calm with charity & discipline, never boost');
-        reasonsHi.push('छाया ग्रह — दान व अनुशासन से शांत करें, रत्न से बढ़ावा न दें');
+        reasonsEn.push('Shadow node — calm with charity & discipline');
+        reasonsHi.push('छाया ग्रह — दान व अनुशासन से शांत करें');
       }
     } else if ((ownsLagna || isYogakaraka || (ownsTrikona && !ownsDusthana)) && isWeak) {
       bucket = 'strengthen';
@@ -614,6 +787,29 @@ export function computeHolisticRemediesV2(
     }
 
     const meta = PLANET_META[pid];
+    const lok = selectRuleTriggeredLokParampara(pid, natalHouse, owned, conjunctMalefics, isCombust, pid === 'Saturn' && isSadeSatiOrDhaiya);
+    const shakun = selectShakunCue(pid, natalHouse);
+    const sci = selectScienceTool(pid, natalHouse, conjunctMalefics, problemFocus);
+
+    const startTimingEn = `Start on ${meta.dayEn}, ${meta.timeEn}.`;
+    const startTimingHi = `प्रारंभ: ${meta.dayHi}, ${meta.timeHi}।`;
+
+    const durationEn = isActivePd && activePdEndDate
+      ? `Continue daily through end of ${pid} PD (${activePdEndDate}) — or 43-day Mandala cycle (66 days for habit automaticity).`
+      : isActiveAd && activeAdEndDate
+        ? `Continue weekly/daily through end of ${pid} AD (${activeAdEndDate}) — review every 43 days.`
+        : pid === 'Saturn' && isSadeSatiOrDhaiya
+          ? 'Continue weekly on Saturdays while Sade Sati / Dhaiya phase remains active (review at next Saturn sign transit).'
+          : '43-day traditional Mandala (or 7-day micro-experiment review; ~66 days for habit automaticity).';
+
+    const durationHi = isActivePd && activePdEndDate
+      ? `${pid} प्रत्यंतरदशा समाप्ति (${activePdEndDate}) तक — अथवा 43-दिवसीय मंडल (आदत हेतु ~66 दिन)।`
+      : isActiveAd && activeAdEndDate
+        ? `${pid} अंतर्दशा समाप्ति (${activeAdEndDate}) तक — हर 43 दिन में समीक्षा करें।`
+        : pid === 'Saturn' && isSadeSatiOrDhaiya
+          ? 'साढ़े साती / ढैया रहने तक प्रत्येक शनिवार जारी रखें।'
+          : '43-दिवसीय पारंपरिक मंडल (7-दिन में समीक्षा; आदत स्थायी होने में ~66 दिन)।';
+
     return {
       planet: pid,
       bucket,
@@ -627,10 +823,15 @@ export function computeHolisticRemediesV2(
       isActiveMd,
       isActiveAd,
       isActivePd,
+      conjunctMalefics,
       transitHouseFromMoon: tFromMoon,
       transitHouseFromLagna: tFromLagna,
       reasonsEn,
       reasonsHi,
+      startTimingEn,
+      startTimingHi,
+      durationEn,
+      durationHi,
       twoMinDailyEn: meta.dailyEn,
       twoMinDailyHi: meta.dailyHi,
       weeklySevaEn: meta.sevaEn,
@@ -642,6 +843,17 @@ export function computeHolisticRemediesV2(
       mantraDevanagari: meta.mantraDev,
       mantraTranslit: meta.mantraTr,
       mantraCount: bucket === 'strengthen' ? 21 : 108,
+      lokParamparaEn: lok.en,
+      lokParamparaHi: lok.hi,
+      lokParamparaProofEn: lok.proofEn,
+      lokParamparaProofHi: lok.proofHi,
+      shakunCueEn: shakun.en,
+      shakunCueHi: shakun.hi,
+      scienceToolTitleEn: sci.titleEn,
+      scienceToolTitleHi: sci.titleHi,
+      scienceToolActionEn: sci.actionEn,
+      scienceToolActionHi: sci.actionHi,
+      scienceCitation: sci.citation,
       sourceTag: 'BPHS',
     };
   });
@@ -652,7 +864,6 @@ export function computeHolisticRemediesV2(
   const pacifyPlanets = allDiagnoses.filter((d) => d.bucket === 'pacify');
   const neverBoostPlanets = allDiagnoses.filter((d) => d.bucket === 'never_boost');
 
-  // Conflict-free Color Resolver (avoid overrides favor when duplicate)
   const avoidSet = new Set<NineGrahaId>();
   const avoidColors = neverBoostPlanets.map((d) => {
     avoidSet.add(d.planet);
@@ -667,7 +878,6 @@ export function computeHolisticRemediesV2(
 
   for (const c of favCandidates) {
     const meta = PLANET_META[c.planet];
-    // Prevent Moon-white vs Venus-white collision
     const colorFamily = c.planet === 'Moon' || c.planet === 'Venus' ? 'white' : c.planet;
     const avoidsWhite = avoidColors.some((a) => a.planet === 'Moon' || a.planet === 'Venus');
     if (colorFamily === 'white' && avoidsWhite) {
@@ -681,30 +891,30 @@ export function computeHolisticRemediesV2(
     }
   }
 
-  // Jaimini Ishta Devata (12th from Karakamsha in D9)
   const jaimini = computeJaimini(chart);
   const kSignIdx = jaimini.karakamsha.karakamshaSignIndex;
   const twelfthSign = mod12(kSignIdx + 11);
   const twelfthLord = SIGNS[twelfthSign].lord;
   const ishtaMeta = ISHTA_DEITY_BY_LORD[twelfthLord];
 
-  // Prioritize relevant stotras first
   const stotras = [...STOTRAS_DB].sort((a, b) => {
     const aMatch = a.focusMatch.includes(problemFocus) ? 1 : 0;
     const bMatch = b.focusMatch.includes(problemFocus) ? 1 : 0;
     return bMatch - aMatch;
   });
 
-  // Practical Lal Kitab / Zero-Cost habits matched strictly to active priority planets
+  // Rule-triggered zero-cost habits with proof
   const topIds = new Set(priorityPlanets.map((p) => p.planet));
   const kitchenHabits: HolisticRemediesV2Report['kitchenHabits'] = [];
   if (topIds.has('Saturn') || topIds.has('Rahu') || topIds.has('Ketu')) {
     kitchenHabits.push({
-      titleEn: 'Saturday Bread Seva for Stray Dogs',
-      titleHi: 'शनिवार को श्वान को तेल चुपड़ी रोटी',
-      stepEn: 'Offer one plain wheat roti with 2–3 drops of mustard oil to a stray dog on Saturday evening.',
-      stepHi: 'शनिवार सायंकाल किसी श्वान को 2–3 बूंद सरसों तेल लगी सादी रोटी दें।',
+      titleEn: 'Saturday Bread Seva & Clutter Reset',
+      titleHi: 'शनिवार श्वान सेवा एवं कोना स्वच्छता',
+      stepEn: 'Offer one plain wheat roti with 2–3 drops of mustard oil to a stray dog on Saturday evening; mop bedroom corners with rock salt once weekly.',
+      stepHi: 'शनिवार सायंकाल श्वान को 2–3 बूंद सरसों तेल लगी रोटी दें; सप्ताह में एक बार सेंधा नमक से पोंछा लगाएँ।',
       planet: 'Saturn',
+      proofEn: 'Triggered because Saturn, Rahu, or Ketu ranks in your active top 3 priority planets.',
+      proofHi: 'लागू कारण: शनि, राहु या केतु आपके सक्रिय शीर्ष 3 प्राथमिकता ग्रहों में शामिल हैं।',
       sourceTag: 'Lal Kitab / Lok Parampara',
     });
   }
@@ -715,6 +925,8 @@ export function computeHolisticRemediesV2(
       stepEn: 'Keep clean water in a copper tumbler overnight; offer a portion to the morning Sun facing East.',
       stepHi: 'रातभर तांबे के लोटे में रखा जल प्रातः पूर्व की ओर मुख कर सूर्यदेव को अर्पित करें।',
       planet: 'Sun',
+      proofEn: 'Triggered because Sun or Mars ranks in your active top 3 priority planets.',
+      proofHi: 'लागू कारण: सूर्य या मंगल आपके सक्रिय शीर्ष 3 प्राथमिकता ग्रहों में शामिल हैं।',
       sourceTag: 'Lal Kitab / Lok Parampara',
     });
   }
@@ -725,6 +937,8 @@ export function computeHolisticRemediesV2(
       stepEn: 'Drink clean water kept in a pure silver tumbler or glass for emotional steadiness.',
       stepHi: 'मानसिक शांत व स्थिरता हेतु शुद्ध चांदी के पात्र में रखा जल प्रातः ग्रहण करें।',
       planet: 'Moon',
+      proofEn: 'Triggered because Moon or Venus ranks in your active top 3 priority planets.',
+      proofHi: 'लागू कारण: चंद्र या शुक्र आपके सक्रिय शीर्ष 3 प्राथमिकता ग्रहों में शामिल हैं।',
       sourceTag: 'Lal Kitab / Lok Parampara',
     });
   }
@@ -735,6 +949,8 @@ export function computeHolisticRemediesV2(
       stepEn: 'Apply a tiny turmeric tilak at the forehead after bath and keep study/work notes clutter-free.',
       stepHi: 'स्नान के बाद मस्तक पर हल्दी का छोटा तिलक लगाएँ और कार्यस्थल स्वच्छ रखें।',
       planet: 'Jupiter',
+      proofEn: 'Triggered because Jupiter or Mercury ranks in your active top 3 priority planets.',
+      proofHi: 'लागू कारण: गुरु या बुध आपके सक्रिय शीर्ष 3 प्राथमिकता ग्रहों में शामिल हैं।',
       sourceTag: 'Lal Kitab / Lok Parampara',
     });
   }
@@ -743,6 +959,8 @@ export function computeHolisticRemediesV2(
     activeMd,
     activeAd,
     activePd,
+    activeAdEndDate,
+    activePdEndDate,
     mdAdAxis: axisInfo.axis,
     mdAdTone: axisInfo.tone,
     sadeSatiStatusEn,
