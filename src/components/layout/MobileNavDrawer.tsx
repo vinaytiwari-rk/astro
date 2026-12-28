@@ -187,7 +187,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         { view: 'vargas', sub: 'D9', labelEn: 'Divisional Vargas & D1–D60 Matrix', labelHi: 'षोडशवर्ग एवं D1–D60 मैट्रिक्स', icon: <Layers size={15} /> },
         { view: 'vargas', sub: 'higher', labelEn: 'Higher Micro Vargas (D64–D360)', labelHi: 'उच्च सूक्ष्म वर्ग (D64–D360)', icon: <Layers size={15} /> },
         { view: 'western-astrology', labelEn: 'Western Tropical 360° Wheel', labelHi: 'पाश्चात्य राशि चक्र', icon: <Compass size={15} /> },
-        { view: 'astro-seek-suite', labelEn: 'Pro Suite: AI Export, iCal, Dispositor, Eclipses & Stars', labelHi: 'प्रो सूट: AI, iCal, डिस्पॉज़िटर, ग्रहण व तारे', icon: <Sparkles size={15} /> },
+        { view: 'astro-seek-suite', labelEn: 'Global & Pro Utilities (AI, iCal, Dispositor, Eclipses, Stars)', labelHi: 'वैश्विक व प्रो सूट (AI, iCal, डिस्पॉज़िटर, ग्रहण व तारे)', icon: <Sparkles size={15} /> },
       ],
     },
     {

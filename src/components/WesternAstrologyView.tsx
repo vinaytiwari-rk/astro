@@ -18,6 +18,7 @@ import {
   type WesternPlanetPlacement,
 } from '../astro/westernAstrology';
 import { computeMultiTraditionAndPsychReport } from '../astro/multiTraditionAndPsychEngine';
+import { computeWesternHellenisticPro } from '../astro/westernHellenisticPro';
 import type { ChartData } from '../astro/types';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -32,6 +33,32 @@ export const WesternAstrologyView: React.FC<WesternAstrologyViewProps> = ({ char
 
   const report = useMemo(() => computeWesternAstrologyReport(chart), [chart]);
   const multiPsych = useMemo(() => computeMultiTraditionAndPsychReport(chart), [chart]);
+  const hellenistic = useMemo(() => {
+    try {
+      return computeWesternHellenisticPro(chart);
+    } catch {
+      return null;
+    }
+  }, [chart]);
+
+  const topAspects = useMemo(
+    () => [...report.aspects].sort((a, b) => a.orb - b.orb).slice(0, 6),
+    [report.aspects],
+  );
+  const currentFirdaria = useMemo(
+    () =>
+      hellenistic?.firdaria.find(
+        (f) => hellenistic.ageYears >= f.startAge && hellenistic.ageYears < f.endAge,
+      ) ?? null,
+    [hellenistic],
+  );
+  const currentZrFortune = useMemo(
+    () =>
+      hellenistic?.zrFortune.find(
+        (z) => hellenistic.ageYears >= z.startAge && hellenistic.ageYears < z.endAge,
+      ) ?? null,
+    [hellenistic],
+  );
 
   // SVG dimensions for the circular wheel
   const size = 520;
@@ -487,6 +514,93 @@ export const WesternAstrologyView: React.FC<WesternAstrologyViewProps> = ({ char
             </table>
           </div>
         </div>
+      </div>
+
+      {/* Western Natal & Hellenistic Predictions (Dynamic Chart-Driven) */}
+      <div className="card" style={{ borderLeft: '4px solid #b45309' }}>
+        <h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Sparkles size={16} style={{ color: '#b45309' }} />
+          <span>
+            {isHi
+              ? 'पाश्चात्य एवं हेलेनिस्टिक फलादेश (Dynamic Predictions)'
+              : 'Western Natal & Hellenistic Forecast (Chart-Driven)'}
+          </span>
+        </h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12, marginBottom: 14 }}>
+          {hellenistic?.profection && (
+            <div style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border, #e5d6bd)', background: 'var(--bg-subtle)' }}>
+              <div className="muted small-text">{isHi ? 'वार्षिक प्रोफेक्शन (Annual Profection)' : 'Annual Profection (Lord of the Year)'}</div>
+              <div style={{ fontWeight: 700, fontSize: 15, margin: '4px 0' }}>
+                {isHi ? `आयु ${hellenistic.profection.age} · भाव ${hellenistic.profection.profectedHouse} (${hellenistic.profection.profectedSign})` : `Age ${hellenistic.profection.age} · House ${hellenistic.profection.profectedHouse} (${hellenistic.profection.profectedSign})`}
+              </div>
+              <div style={{ fontSize: 12.5, lineHeight: 1.5 }}>
+                {isHi ? hellenistic.profection.summaryHi : hellenistic.profection.summaryEn}
+              </div>
+            </div>
+          )}
+
+          {currentFirdaria && (
+            <div style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border, #e5d6bd)', background: 'var(--bg-subtle)' }}>
+              <div className="muted small-text">{isHi ? 'सक्रिय फ़िर्डारिया दशा (Firdaria)' : 'Active Firdaria Time-Lord'}</div>
+              <div style={{ fontWeight: 700, fontSize: 15, margin: '4px 0' }}>
+                {currentFirdaria.lord} ({currentFirdaria.startAge}–{currentFirdaria.endAge} {isHi ? 'वर्ष' : 'yrs'})
+              </div>
+              <div style={{ fontSize: 12.5, lineHeight: 1.5 }}>
+                {isHi
+                  ? `${currentFirdaria.lord} इस अवधि में जीवन के मुख्य निर्णयों, दिशा और अवसरों को नियंत्रित कर रहा है।`
+                  : `${currentFirdaria.lord} acts as the primary planetary ruler shaping priorities, visibility, and major themes in this life chapter.`}
+              </div>
+            </div>
+          )}
+
+          {currentZrFortune && (
+            <div style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border, #e5d6bd)', background: 'var(--bg-subtle)' }}>
+              <div className="muted small-text">{isHi ? 'ज़ोडियाकल रिलीज़िंग (Lot of Fortune)' : 'Zodiacal Releasing (Lot of Fortune)'}</div>
+              <div style={{ fontWeight: 700, fontSize: 15, margin: '4px 0' }}>
+                {currentZrFortune.signName} · {currentZrFortune.lord} ({currentZrFortune.startAge}–{currentZrFortune.endAge})
+              </div>
+              <div style={{ fontSize: 12.5, lineHeight: 1.5 }}>
+                {currentZrFortune.isPeakFromFortune
+                  ? isHi
+                    ? 'यह शिखर (Peak) काल है — कर्म, पहचान और भौतिक उपलब्धियों में तीव्र सक्रियता।'
+                    : 'Peak period from Fortune — heightened career visibility, momentum, and tangible turning points.'
+                  : isHi
+                    ? 'संतुलित विकास एवं स्थिर निर्माण का चरण।'
+                    : 'Consolidation and steady foundation-building phase for material and personal direction.'}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {topAspects.length > 0 && (
+          <div>
+            <h4 style={{ margin: '6px 0 8px', fontSize: 13.5 }}>
+              {isHi ? 'प्रमुख जन्म दृष्टि (Top Exact Aspects) एवं प्रभाव' : 'Key Natal Aspects & Dynamic Interpretation'}
+            </h4>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 8 }}>
+              {topAspects.map((a, idx) => (
+                <div
+                  key={`${a.planet1}-${a.planet2}-${idx}`}
+                  style={{
+                    padding: '9px 11px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border, #e5d6bd)',
+                    background: 'var(--bg-elevated)',
+                    fontSize: 12.5,
+                  }}
+                >
+                  <div style={{ fontWeight: 700 }}>
+                    {a.planet1} {a.definition.symbol} {a.aspect} {a.planet2}{' '}
+                    <span className="muted mono" style={{ fontWeight: 400 }}>({a.orb.toFixed(2)}°)</span>
+                  </div>
+                  <div className="muted" style={{ marginTop: 3, lineHeight: 1.45 }}>
+                    {isHi ? a.interpretationHi : a.interpretationEn}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Hamburg 90° Midpoints & Ancient Cultural Traditions */}

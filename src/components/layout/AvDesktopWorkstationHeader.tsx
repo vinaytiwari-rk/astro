@@ -426,7 +426,7 @@ export const AvDesktopWorkstationHeader: React.FC<AvDesktopWorkstationHeaderProp
                   { label: isHi ? 'षोडशवर्ग मैट्रिक्स (D1–D60)' : 'Divisional Charts & D1–D60 Matrix', highlight: true, onClick: () => onNavigate('vargas', 'D9') },
                   { label: isHi ? 'उच्च सूक्ष्म एवं नाड़ी वर्ग (D64–D360)' : 'Higher Micro & Nadi Vargas (D64–D360)', highlight: true, onClick: () => onNavigate('vargas', 'higher') },
                   { label: isHi ? 'पाश्चात्य राशि चक्र (Western Tropical)' : 'Western Tropical 360° Wheel', highlight: true, onClick: () => onNavigate('western-astrology') },
-                  { label: isHi ? 'AI एक्सपोर्ट · iCal · डिस्पॉज़िटर · ग्रहण · तारे' : 'Astro-Seek Pro (AI, iCal, Dispositor, Eclipses, Stars)', highlight: true, onClick: () => onNavigate('astro-seek-suite') },
+                  { label: isHi ? 'वैश्विक व प्रो उपयोगिता सूट (AI · iCal · डिस्पॉज़िटर · ग्रहण · तारे)' : 'Global & Pro Utilities (AI, iCal, Dispositor, Eclipses, Stars)', highlight: true, onClick: () => onNavigate('astro-seek-suite') },
                   { label: isHi ? 'संपूर्ण गणना व षड्बल डोज़ियर' : 'Calculations, Shadbala & Bhava Chalit', onClick: () => onNavigate('calculations') },
                   { label: isHi ? 'अष्टकवर्ग मैट्रिक्स (SAV 337 / BAV)' : 'Ashtakavarga Matrix (SAV 337 & BAV)', onClick: () => onNavigate('ashtakavarga') },
                   { label: isHi ? 'षड्बल व विंशोपक बल' : 'Shadbala & Vimsopaka Strength', onClick: () => onNavigate('shadbala') },

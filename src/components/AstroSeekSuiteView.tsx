@@ -32,21 +32,71 @@ export const AstroSeekSuiteView: React.FC<AstroSeekSuiteViewProps> = ({
   const isHi = lang === 'hi';
   const [tab, setTab] = useState<TabId>('export');
   const [copied, setCopied] = useState(false);
+  const [icalError, setIcalError] = useState<string | null>(null);
   const [nowRefMs] = useState<number>(() => Date.now());
   const [icalYear, setIcalYear] = useState<number>(() => new Date().getFullYear());
   const [partnerId, setPartnerId] = useState<string>(
     () => allProfiles.find((p) => p.id !== chart.input.id)?.id ?? '',
   );
 
-  const aiText = useMemo(() => buildAiChartExportText(chart), [chart]);
-  const dispositor = useMemo(() => computeDispositorTree(chart), [chart]);
-  const vocMoon = useMemo(() => computeVoidOfCourseMoon(chart, nowRefMs), [chart, nowRefMs]);
-  const eclipses = useMemo(() => computeUpcomingEclipses(chart, nowRefMs, 6), [chart, nowRefMs]);
-  const starsReport = useMemo(() => computeFixedStarsAndLilith(chart), [chart]);
+  // Lazy per-tab computation so opening the suite is instantaneous on mobile & desktop
+  const aiText = useMemo(() => {
+    if (tab !== 'export') return '';
+    try {
+      return buildAiChartExportText(chart);
+    } catch {
+      return `Chart: ${chart.input.name} (${chart.input.date} ${chart.input.time})`;
+    }
+  }, [chart, tab]);
 
-  const lunarReturn = useMemo(() => findNextPlanetaryReturn(chart, 'Moon', nowRefMs), [chart, nowRefMs]);
-  const saturnReturn = useMemo(() => findNextPlanetaryReturn(chart, 'Saturn', nowRefMs), [chart, nowRefMs]);
-  const solarReturn = useMemo(() => findNextPlanetaryReturn(chart, 'Sun', nowRefMs), [chart, nowRefMs]);
+  const dispositor = useMemo(() => {
+    if (tab !== 'dispositor') return null;
+    try {
+      return computeDispositorTree(chart);
+    } catch {
+      return null;
+    }
+  }, [chart, tab]);
+
+  const vocMoon = useMemo(() => {
+    if (tab !== 'moon_eclipse') return null;
+    try {
+      return computeVoidOfCourseMoon(chart, nowRefMs);
+    } catch {
+      return null;
+    }
+  }, [chart, nowRefMs, tab]);
+
+  const eclipses = useMemo(() => {
+    if (tab !== 'moon_eclipse') return [];
+    try {
+      return computeUpcomingEclipses(chart, nowRefMs, 6);
+    } catch {
+      return [];
+    }
+  }, [chart, nowRefMs, tab]);
+
+  const starsReport = useMemo(() => {
+    if (tab !== 'stars') return null;
+    try {
+      return computeFixedStarsAndLilith(chart);
+    } catch {
+      return null;
+    }
+  }, [chart, tab]);
+
+  const returnsData = useMemo(() => {
+    if (tab !== 'relationship') return null;
+    try {
+      return {
+        lunar: findNextPlanetaryReturn(chart, 'Moon', nowRefMs),
+        solar: findNextPlanetaryReturn(chart, 'Sun', nowRefMs),
+        saturn: findNextPlanetaryReturn(chart, 'Saturn', nowRefMs),
+      };
+    } catch {
+      return null;
+    }
+  }, [chart, nowRefMs, tab]);
 
   const partnerInput =
     allProfiles.find((p) => p.id === partnerId && p.id !== chart.input.id) ??
@@ -54,22 +104,31 @@ export const AstroSeekSuiteView: React.FC<AstroSeekSuiteViewProps> = ({
     null;
 
   const partnerChart = useMemo(() => {
-    if (!partnerInput) return null;
+    if (tab !== 'relationship' || !partnerInput) return null;
     try {
       return calculateChart(partnerInput, chart.settings);
     } catch {
       return null;
     }
-  }, [partnerInput, chart.settings]);
+  }, [partnerInput, chart.settings, tab]);
 
-  const compositeRows = useMemo(
-    () => (partnerChart ? computeCompositeMidpoints(chart, partnerChart) : []),
-    [chart, partnerChart],
-  );
-  const davisonMeta = useMemo(
-    () => (partnerChart ? computeDavisonMidpointDetails(chart, partnerChart) : null),
-    [chart, partnerChart],
-  );
+  const compositeRows = useMemo(() => {
+    if (tab !== 'relationship' || !partnerChart) return [];
+    try {
+      return computeCompositeMidpoints(chart, partnerChart);
+    } catch {
+      return [];
+    }
+  }, [chart, partnerChart, tab]);
+
+  const davisonMeta = useMemo(() => {
+    if (tab !== 'relationship' || !partnerChart) return null;
+    try {
+      return computeDavisonMidpointDetails(chart, partnerChart);
+    } catch {
+      return null;
+    }
+  }, [chart, partnerChart, tab]);
 
   const handleCopyAi = async () => {
     try {
@@ -77,7 +136,6 @@ export const AstroSeekSuiteView: React.FC<AstroSeekSuiteViewProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // fallback textarea copy
       const ta = document.createElement('textarea');
       ta.value = aiText;
       document.body.appendChild(ta);
@@ -100,24 +158,31 @@ export const AstroSeekSuiteView: React.FC<AstroSeekSuiteViewProps> = ({
   };
 
   const handleDownloadIcal = () => {
-    const ics = buildTransitIcal(chart, icalYear);
-    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `av_astro_transits_${icalYear}.ics`;
-    a.click();
-    URL.revokeObjectURL(url);
+    setIcalError(null);
+    try {
+      const ics = buildTransitIcal(chart, icalYear);
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `av_astro_transits_${icalYear}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setIcalError(err instanceof Error ? err.message : 'Unable to generate .ics file.');
+    }
   };
 
   return (
     <div className="oj-page-container">
       <div className="oj-page-header-card">
         <div className="oj-header-badge">
-          {isHi ? 'प्रो टूल्स · AI एक्सपोर्ट · iCal · डिस्पॉज़िटर · ग्रहण · स्थिर तारे' : 'Astro-Seek Pro Suite · AI Export · iCal · Dispositor · Eclipses · Fixed Stars'}
+          {isHi
+            ? 'वैश्विक एवं प्रो उपयोगिता सूट · AI एक्सपोर्ट · iCal · डिस्पॉज़िटर · ग्रहण · स्थिर तारे'
+            : 'Global & Pro Utilities Suite · AI Export · iCal · Dispositor · Eclipses · Fixed Stars'}
         </div>
         <h1 className="oj-page-title">
-          {isHi ? 'वैदिक + पाश्चात्य प्रो उपयोगिता सूट' : 'Vedic + Western Pro Utility Suite'}
+          {isHi ? 'वैदिक + पाश्चात्य प्रो उपयोगिता सूट' : 'Global & Pro Utilities Suite'}
         </h1>
         <p className="oj-page-subtitle">
           {isHi
@@ -184,6 +249,7 @@ export const AstroSeekSuiteView: React.FC<AstroSeekSuiteViewProps> = ({
                     ? 'Google Calendar, Apple Calendar या Outlook में सभी ग्रह राशि प्रवेश व वक्री/मार्गी तिथियाँ जोड़ें।'
                     : 'Import all sidereal planetary ingresses & retrograde/direct stations into Google/Apple/Outlook Calendar.'}
                 </p>
+                {icalError && <p style={{ color: '#b91c1c', fontSize: 12, margin: '4px 0 0' }}>{icalError}</p>}
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <select className="select-compact" value={icalYear} onChange={(e) => setIcalYear(Number(e.target.value))}>
@@ -199,7 +265,7 @@ export const AstroSeekSuiteView: React.FC<AstroSeekSuiteViewProps> = ({
           </div>
         )}
 
-        {tab === 'dispositor' && (
+        {tab === 'dispositor' && dispositor && (
           <div className="jm-section">
             <h2 className="jm-section-title">{isHi ? 'डिस्पॉज़िटर ट्री एवं अंतिम स्वामी (Final Dispositor)' : 'Dispositor Tree & Final Dispositor'}</h2>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -253,30 +319,32 @@ export const AstroSeekSuiteView: React.FC<AstroSeekSuiteViewProps> = ({
         {tab === 'relationship' && (
           <div className="jm-section">
             <h2 className="jm-section-title">{isHi ? 'आगामी ग्रह वापसी (Lunar / Solar / Saturn Return)' : 'Next Planetary Returns (Lunar · Solar · Saturn)'}</h2>
-            <div className="jm-table-wrap" style={{ marginBottom: 14 }}>
-              <table className="jm-table">
-                <thead>
-                  <tr>
-                    <th>{isHi ? 'ग्रह वापसी' : 'Return'}</th>
-                    <th>{isHi ? 'जन्म अंश' : 'Natal Longitude'}</th>
-                    <th>{isHi ? 'अगली सटीक तिथि' : 'Next Exact Date'}</th>
-                    <th>{isHi ? 'स्थानीय समय' : 'Local Time'}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[lunarReturn, solarReturn, saturnReturn].map((ret, i) => (
-                    ret && (
-                      <tr key={i}>
-                        <td className="jm-planet-name">{trPlanet(ret.planet, lang)} Return</td>
-                        <td className="mono">{ret.natalLongitude.toFixed(2)}°</td>
-                        <td className="mono"><strong>{formatDateDmy(ret.returnDateIso)}</strong></td>
-                        <td className="mono">{ret.returnTimeLocal}</td>
-                      </tr>
-                    )
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {returnsData && (
+              <div className="jm-table-wrap" style={{ marginBottom: 14 }}>
+                <table className="jm-table">
+                  <thead>
+                    <tr>
+                      <th>{isHi ? 'ग्रह वापसी' : 'Return'}</th>
+                      <th>{isHi ? 'जन्म अंश' : 'Natal Longitude'}</th>
+                      <th>{isHi ? 'अगली सटीक तिथि' : 'Next Exact Date'}</th>
+                      <th>{isHi ? 'स्थानीय समय' : 'Local Time'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[returnsData.lunar, returnsData.solar, returnsData.saturn].map((ret, i) => (
+                      ret && (
+                        <tr key={i}>
+                          <td className="jm-planet-name">{trPlanet(ret.planet, lang)} Return</td>
+                          <td className="mono">{ret.natalLongitude.toFixed(2)}°</td>
+                          <td className="mono"><strong>{formatDateDmy(ret.returnDateIso)}</strong></td>
+                          <td className="mono">{ret.returnTimeLocal}</td>
+                        </tr>
+                      )
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
               <h2 className="jm-section-title">{isHi ? 'कम्पोज़िट (Midpoint) एवं डेविसन संबंध चार्ट' : 'Composite (Midpoint) & Davison Relationship Chart'}</h2>
@@ -342,16 +410,18 @@ export const AstroSeekSuiteView: React.FC<AstroSeekSuiteViewProps> = ({
         {tab === 'moon_eclipse' && (
           <div className="jm-section">
             <h2 className="jm-section-title">{isHi ? 'वर्तमान वॉयड-ऑफ-कोर्स (VOC) चंद्रमा' : 'Current Void-of-Course (VOC) Moon'}</h2>
-            <div className="jm-rd-rule">
-              <Moon size={16} />
-              <span>
-                <span className={`jm-badge ${vocMoon.isVoidOfCourse ? 'jm-badge-neg' : 'jm-badge-pos'}`} style={{ marginRight: 8 }}>
-                  {vocMoon.isVoidOfCourse ? (isHi ? 'VOC सक्रिय' : 'VOID OF COURSE') : (isHi ? 'सक्रिय (VOC नहीं)' : 'ACTIVE (Not VOC)')}
+            {vocMoon && (
+              <div className="jm-rd-rule">
+                <Moon size={16} />
+                <span>
+                  <span className={`jm-badge ${vocMoon.isVoidOfCourse ? 'jm-badge-neg' : 'jm-badge-pos'}`} style={{ marginRight: 8 }}>
+                    {vocMoon.isVoidOfCourse ? (isHi ? 'VOC सक्रिय' : 'VOID OF COURSE') : (isHi ? 'सक्रिय (VOC नहीं)' : 'ACTIVE (Not VOC)')}
+                  </span>
+                  {vocMoon.moonSignName} ({vocMoon.moonDegree.toFixed(2)}°) · {isHi ? 'राशि परिवर्तन:' : 'Next ingress:'} {formatDateDmy(vocMoon.ingressDateIso)} {vocMoon.ingressTimeLocal}
+                  {vocMoon.nextExactAspect ? ` · ${isHi ? 'अगला पक्ष:' : 'Next exact aspect:'} ${vocMoon.nextExactAspect}` : ''}
                 </span>
-                {vocMoon.moonSignName} ({vocMoon.moonDegree.toFixed(2)}°) · {isHi ? 'राशि परिवर्तन:' : 'Next ingress:'} {formatDateDmy(vocMoon.ingressDateIso)} {vocMoon.ingressTimeLocal}
-                {vocMoon.nextExactAspect ? ` · ${isHi ? 'अगला पक्ष:' : 'Next exact aspect:'} ${vocMoon.nextExactAspect}` : ''}
-              </span>
-            </div>
+              </div>
+            )}
 
             <h3 className="jm-section-title">{isHi ? 'आगामी सूर्य एवं चंद्र ग्रहण (जन्म भाव प्रभाव)' : 'Upcoming Solar & Lunar Eclipses (Natal House Impact)'}</h3>
             <div className="jm-table-wrap">
@@ -387,7 +457,7 @@ export const AstroSeekSuiteView: React.FC<AstroSeekSuiteViewProps> = ({
           </div>
         )}
 
-        {tab === 'stars' && (
+        {tab === 'stars' && starsReport && (
           <div className="jm-section">
             <h2 className="jm-section-title">{isHi ? 'मीन ब्लैक मून लिलिथ (Mean Black Moon Lilith)' : 'Mean Black Moon Lilith'}</h2>
             <div className="jm-rd-rule">
