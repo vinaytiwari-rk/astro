@@ -18994,3 +18994,331 @@ button:hover .av-cartoon-svg,
     line-height: 1.3;
   }
 }
+
+/* ==========================================================================
+   JAIMINI SUTRA ANALYSIS (.jm-*) — Tabs, Tables, Badges & Rashi Drishti Grid
+   ========================================================================== */
+
+.jm-native-strip {
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  background: var(--bg-elevated, #fffaf0);
+  border: 1px solid var(--border, #e5d6bd);
+  border-radius: 12px;
+}
+
+.jm-native-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px 16px;
+  font-size: 13.5px;
+  align-items: center;
+}
+
+.jm-ak-highlight {
+  font-weight: 700;
+  color: #b45309;
+}
+
+.jm-tabs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
+  padding: 6px;
+  background: var(--bg-subtle, #f7efe2);
+  border: 1px solid var(--border, #e5d6bd);
+  border-radius: 12px;
+}
+
+.jm-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #e5d6bd);
+  background: var(--bg-elevated, #fffdf8);
+  color: var(--text, #2f2419);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.jm-tab-btn:hover {
+  border-color: #d97706;
+  color: #b45309;
+}
+
+.jm-tab-btn.jm-tab-active {
+  background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+  color: #ffffff;
+  border-color: #b45309;
+  box-shadow: 0 2px 6px rgba(180, 83, 9, 0.25);
+}
+
+.jm-tab-content {
+  padding: 18px;
+  margin-bottom: 16px;
+  background: var(--bg-elevated, #fffdf8);
+  border: 1px solid var(--border, #e5d6bd);
+  border-radius: 12px;
+}
+
+.jm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jm-section-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text, #2f2419);
+}
+
+.jm-section-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted, #6b5b49);
+}
+
+.jm-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border, #e5d6bd);
+  border-radius: 10px;
+  background: var(--bg-elevated, #ffffff);
+}
+
+.jm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 560px;
+}
+
+.jm-table thead th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--bg-subtle, #f7efe2);
+  color: var(--text, #2f2419);
+  font-weight: 700;
+  border-bottom: 1px solid var(--border, #e5d6bd);
+  white-space: nowrap;
+}
+
+.jm-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border, #efe3cf);
+  vertical-align: middle;
+  line-height: 1.45;
+}
+
+.jm-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.jm-table tbody tr:nth-child(even) {
+  background: rgba(247, 239, 226, 0.32);
+}
+
+.jm-table tbody tr.jm-row-ak {
+  background: rgba(217, 119, 6, 0.1);
+}
+
+.jm-planet-name {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.jm-karaka-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #f3e5cc;
+  color: #7c3f00;
+}
+
+.jm-karaka-ak {
+  background: #b45309;
+  color: #fff;
+}
+
+.jm-karaka-amk {
+  background: #0f766e;
+  color: #fff;
+}
+
+.jm-karaka-dk {
+  background: #be185d;
+  color: #fff;
+}
+
+.jm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.jm-badge-pos {
+  background: rgba(5, 150, 105, 0.14);
+  color: #047857;
+  border: 1px solid rgba(5, 150, 105, 0.35);
+}
+
+.jm-badge-neg {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+  border: 1px solid rgba(220, 38, 38, 0.3);
+}
+
+.jm-badge-neu {
+  background: rgba(120, 113, 108, 0.12);
+  color: #57534e;
+  border: 1px solid rgba(120, 113, 108, 0.25);
+}
+
+.jm-rashi-drishti-ref {
+  padding: 18px;
+  background: var(--bg-elevated, #fffdf8);
+  border: 1px solid var(--border, #e5d6bd);
+  border-radius: 12px;
+}
+
+.jm-rd-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.jm-rd-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.jm-rd-rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-subtle, #f7efe2);
+  border: 1px solid var(--border, #e5d6bd);
+  font-size: 12.5px;
+}
+
+.jm-rd-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.jm-rd-movable {
+  background: rgba(217, 119, 6, 0.18);
+  color: #92400e;
+}
+
+.jm-rd-fixed {
+  background: rgba(15, 118, 110, 0.16);
+  color: #115e59;
+}
+
+.jm-rd-dual {
+  background: rgba(109, 40, 217, 0.14);
+  color: #5b21b6;
+}
+
+.jm-aspect-matrix-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+
+.jm-aspect-matrix {
+  display: grid;
+  grid-template-columns: 92px repeat(12, minmax(42px, 1fr));
+  border: 1px solid var(--border, #e5d6bd);
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 620px;
+  font-size: 12px;
+}
+
+.jm-am-header-row,
+.jm-am-row {
+  display: contents;
+}
+
+.jm-am-corner,
+.jm-am-col-head,
+.jm-am-row-head,
+.jm-am-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  border-right: 1px solid var(--border, #efe3cf);
+  border-bottom: 1px solid var(--border, #efe3cf);
+}
+
+.jm-am-corner,
+.jm-am-col-head,
+.jm-am-row-head {
+  background: var(--bg-subtle, #f7efe2);
+  font-weight: 700;
+  color: var(--text, #2f2419);
+}
+
+.jm-am-corner {
+  font-size: 11px;
+  padding: 8px 6px;
+}
+
+.jm-am-cell.jm-am-self {
+  background: rgba(120, 113, 108, 0.12);
+  color: var(--text-muted, #78716c);
+}
+
+.jm-am-cell.jm-am-yes {
+  background: rgba(5, 150, 105, 0.16);
+  color: #047857;
+  font-weight: 700;
+}
+
+.jm-am-cell.jm-am-no {
+  background: var(--bg-elevated, #ffffff);
+  color: #d6c8b0;
+}
+
+@media (max-width: 768px) {
+  .jm-tabs-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .jm-tab-content,
+  .jm-rashi-drishti-ref {
+    padding: 12px;
+  }
+}
