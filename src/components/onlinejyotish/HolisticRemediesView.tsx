@@ -45,6 +45,7 @@ type LibraryCategory =
   | 'lal_kitab'
   | 'channeling'
   | 'folklore_shakun'
+  | 'dosha_sav_bav'
   | 'therapy';
 
 const PROBLEM_OPTIONS: Array<{ id: RemedyProblemFocus; en: string; hi: string }> = [
@@ -218,6 +219,32 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
     }
 
     if (superReport) {
+      for (const dr of superReport.activeDoshaRemedies) {
+        items.push({
+          id: `dosha-${dr.id}`,
+          planet: 'All',
+          house: null,
+          cat: 'dosha_sav_bav',
+          titleEn: `${dr.nameEn} (${dr.severity})`,
+          titleHi: `${dr.nameHi} (${dr.severityHi})`,
+          bodyEn: `${dr.remedyEn}${dr.isCancelled ? ` Note: ${dr.cancellationNoteEn}` : ''}`,
+          bodyHi: `${dr.remedyHi}${dr.isCancelled ? ` नोट: ${dr.cancellationNoteHi}` : ''}`,
+          badge: dr.isCancelled ? 'Dosha Cancelled' : 'Active Dosha',
+        });
+      }
+      for (const hm of superReport.houseMatrix) {
+        items.push({
+          id: `sav-h${hm.house}`,
+          planet: hm.lord,
+          house: hm.house,
+          cat: 'dosha_sav_bav',
+          titleEn: `H${hm.house} (${hm.signName}) — SAV ${hm.savBindus} (${hm.savBand})`,
+          titleHi: `भाव ${hm.house} (${hm.signName}) — SAV ${hm.savBindus}`,
+          bodyEn: hm.actionEn,
+          bodyHi: hm.actionHi,
+          badge: `SAV ${hm.savBindus}`,
+        });
+      }
       for (const th of superReport.medicalPlan.therapyRecommendations) {
         items.push({
           id: `th-${th.modality}`,
@@ -953,9 +980,31 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
               </table>
             </div>
 
-            {/* All 12 Houses — Strong vs Weak Protocol */}
+            {/* Active Classical Doshas & Remedies */}
+            {superReport.activeDoshaRemedies.length > 0 && (
+              <>
+                <h3 className="jm-section-title" style={{ marginTop: 10 }}>
+                  {isHi ? 'सक्रिय शास्त्रीय दोष व उपाय (भंग जाँच सहित)' : 'Active Classical Doshas & Remedies (With Cancellation Check)'}
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10 }}>
+                  {superReport.activeDoshaRemedies.map((dr) => (
+                    <div key={dr.id} style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border, #e5d6bd)', background: 'var(--bg-elevated, #fffdf8)', fontSize: 12.5, lineHeight: 1.5 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, marginBottom: 4 }}>
+                        <strong>{isHi ? dr.nameHi : dr.nameEn}</strong>
+                        <span className={`jm-badge ${dr.isCancelled ? 'jm-badge-pos' : 'jm-badge-neg'}`}>
+                          {isHi ? dr.severityHi : dr.severity}
+                        </span>
+                      </div>
+                      <div className="muted">{isHi ? dr.remedyHi : dr.remedyEn}</div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* All 12 Houses — SAV + Shadbala Strong vs Weak Protocol */}
             <h3 className="jm-section-title" style={{ marginTop: 10 }}>
-              {isHi ? 'सभी 12 भावों के कारक (मज़बूत बनाम कमज़ोर नियम)' : 'All 12 Houses — Strong vs Weak Protocol'}
+              {isHi ? 'सभी 12 भावों के कारक (SAV + षड्बल नियम)' : 'All 12 Houses — SAV + Shadbala Protocol'}
             </h3>
             <div className="jm-table-wrap">
               <table className="jm-table">
@@ -964,6 +1013,7 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
                     <th>{isHi ? 'भाव' : 'House'}</th>
                     <th>{isHi ? 'विषय' : 'Life Area'}</th>
                     <th>{isHi ? 'स्वामी / स्थिति' : 'Lord / Placed'}</th>
+                    <th className="mono">SAV</th>
                     <th>{isHi ? 'बल' : 'Strength'}</th>
                     <th>{isHi ? 'क्या करें' : 'What To Do'}</th>
                   </tr>
@@ -974,6 +1024,7 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
                       <td className="mono"><strong>H{h.house}</strong> ({h.signName})</td>
                       <td className="small-cell">{isHi ? h.areaHi : h.areaEn}</td>
                       <td className="small-cell">{trPlanet(h.lord, lang)} → H{h.lordPlacedHouse}</td>
+                      <td className="mono small-cell"><strong>{h.savBindus}</strong></td>
                       <td>
                         <span className={`jm-badge ${h.strengthBand === 'Strong' ? 'jm-badge-pos' : h.strengthBand === 'Weak' ? 'jm-badge-neg' : 'jm-badge-neu'}`}>
                           {h.strengthBand}
@@ -1314,6 +1365,7 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
                 <option value="lal_kitab">{isHi ? 'लाल किताब (108 भाव संदर्भ)' : 'Lal Kitab (108 House Refs)'}</option>
                 <option value="channeling">{isHi ? 'सकारात्मक रूपांतरण' : 'Constructive Channeling'}</option>
                 <option value="folklore_shakun">{isHi ? 'लोक परंपरा व शकुन' : 'Lok Parampara & Shakun'}</option>
+                <option value="dosha_sav_bav">{isHi ? 'सक्रिय दोष व SAV/BAV' : 'Active Doshas & SAV/BAV'}</option>
                 <option value="therapy">{isHi ? 'वैज्ञानिक थेरेपी' : 'Clinical Therapy'}</option>
               </select>
             </div>

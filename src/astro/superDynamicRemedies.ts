@@ -21,8 +21,9 @@ import { expandPranaDasha, expandSookshmaDasha, findActiveDashaPath } from './da
 import { computeJaimini } from './jaimini';
 import { computeMedicalAstrology, type TridoshaResult } from './medicalAstrology';
 import { computeSiderealTransitsAtMs } from './pdfGapEngines';
+import { computeClassicalDoshas } from './predictions/classicalDoshasEngine';
 import { formatLocalDateTimeFromUtc } from './time';
-import type { ChartData, NineGrahaId } from './types';
+import type { ChartData, NineGrahaId, SevenPlanetId } from './types';
 
 export type StrengthBand = 'Strong' | 'Balanced' | 'Weak';
 
@@ -50,11 +51,26 @@ export interface HouseSignificatorRow {
   lord: NineGrahaId;
   lordPlacedHouse: number;
   shadbalaRatio: number | null;
+  savBindus: number;
+  savBand: 'Low' | 'Average' | 'Strong';
   strengthBand: StrengthBand;
   areaEn: string;
   areaHi: string;
   actionEn: string;
   actionHi: string;
+}
+
+export interface ActiveDoshaRemedyRow {
+  id: string;
+  nameEn: string;
+  nameHi: string;
+  severity: string;
+  severityHi: string;
+  isCancelled: boolean;
+  cancellationNoteEn: string;
+  cancellationNoteHi: string;
+  remedyEn: string;
+  remedyHi: string;
 }
 
 export interface NakshatraSignificatorRow {
@@ -120,9 +136,12 @@ export interface SuperDynamicRemediesReport {
     planet: NineGrahaId;
     strengthBand: StrengthBand;
     shadbalaRatio: number | null;
+    bavNatalBindus: number | null;
+    bavTransitBindus: number | null;
     ifStrongOrWeakEn: string;
     ifStrongOrWeakHi: string;
   }>;
+  activeDoshaRemedies: ActiveDoshaRemedyRow[];
   medicalPlan: MedicalHolisticPlan;
 }
 
@@ -489,30 +508,46 @@ export function computeSuperDynamicRemedies(
     })
     .filter((x): x is GocharImpactItem => x !== null);
 
-  // Planet Strength Summary (Strong vs Weak action rule)
+  // Planet Strength Summary (Shadbala + BAV Natal/Transit + Strong vs Weak action rule)
+  const sevenSet = new Set<string>(['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn']);
   const planetStrengthSummary = NINE_GRAHAS.map((pid) => {
     const pos = chart.planets.find((p) => p.id === pid);
     const sb = chart.shadbala?.find((s) => s.planet === pid)?.ratio ?? null;
+    const isSeven = sevenSet.has(pid);
+    const bavRow = isSeven ? chart.ashtakavarga?.bhinna?.[pid as SevenPlanetId] : undefined;
+    const bavNatalBindus = bavRow && pos ? (bavRow[pos.signIndex] ?? null) : null;
+    const tr = liveTransits.find((t) => t.id === pid);
+    const bavTransitBindus = bavRow && tr ? (bavRow[tr.signIndex] ?? null) : null;
     const band = bandFromStrength(sb, pos?.dignity ?? 'Neutral', Boolean(pos?.isCombust));
-    let ifStrongOrWeakEn = 'Maintain balance through regular routine and mindful conduct.';
-    let ifStrongOrWeakHi = 'नियमित दिनचर्या व संयमित आचरण से संतुलन बनाए रखें।';
-    if (band === 'Strong') {
-      ifStrongOrWeakEn = 'Strong — DO NOT needlessly donate its articles or over-boost; channel its energy constructively into duty & mentorship.';
-      ifStrongOrWeakHi = 'बलवान — इसकी वस्तुओं का अनावश्यक दान न करें; ऊर्जा को सकारात्मक कर्म व सेवा में लगाएँ।';
-    } else if (band === 'Weak') {
-      ifStrongOrWeakEn = 'Weak — support gently via daily discipline, mantra, and charity (avoid blindly boosting Dusthana/Maraka lords).';
-      ifStrongOrWeakHi = 'कमज़ोर — नियमित अभ्यास, मंत्र व सेवा से सौम्य सहारा दें (मारक/दुःस्थान स्वामी को रत्न से बल न दें)।';
+
+    const bavNoteEn = bavNatalBindus !== null
+      ? ` (BAV Natal: ${bavNatalBindus}/8${bavTransitBindus !== null ? `, Transit: ${bavTransitBindus}/8` : ''})`
+      : '';
+    const bavNoteHi = bavNatalBindus !== null
+      ? ` (जन्म BAV: ${bavNatalBindus}/8${bavTransitBindus !== null ? `, गोचर: ${bavTransitBindus}/8` : ''})`
+      : '';
+
+    let ifStrongOrWeakEn = `Maintain balance through regular routine and mindful conduct.${bavNoteEn}`;
+    let ifStrongOrWeakHi = `नियमित दिनचर्या व संयमित आचरण से संतुलन बनाए रखें।${bavNoteHi}`;
+    if (band === 'Strong' || (bavNatalBindus !== null && bavNatalBindus >= 5)) {
+      ifStrongOrWeakEn = `Strong — DO NOT needlessly donate its articles or over-boost; channel its energy constructively.${bavNoteEn}`;
+      ifStrongOrWeakHi = `बलवान — इसकी वस्तुओं का अनावश्यक दान न करें; ऊर्जा को सकारात्मक कर्म में लगाएँ।${bavNoteHi}`;
+    } else if (band === 'Weak' || (bavNatalBindus !== null && bavNatalBindus <= 3)) {
+      ifStrongOrWeakEn = `Weak / Low Bindu — support gently via daily discipline, mantra & charity (never blindly boost Dusthana/Maraka).${bavNoteEn}`;
+      ifStrongOrWeakHi = `कमज़ोर / कम बिंदु — नियमित अभ्यास, मंत्र व सेवा से सौम्य सहारा दें (मारक/दुःस्थान को रत्न से बल न दें)।${bavNoteHi}`;
     }
     return {
       planet: pid,
       strengthBand: band,
       shadbalaRatio: sb,
+      bavNatalBindus,
+      bavTransitBindus,
       ifStrongOrWeakEn,
       ifStrongOrWeakHi,
     };
   });
 
-  // All 12 House Significators
+  // All 12 House Significators (with SAV Bindus)
   const houseMatrix: HouseSignificatorRow[] = Array.from({ length: 12 }, (_, idx) => {
     const house = idx + 1;
     const signIdx = mod12(lagnaSign + idx);
@@ -521,19 +556,24 @@ export function computeSuperDynamicRemedies(
     const lordPos = chart.planets.find((p) => p.id === lord);
     const lordPlacedHouse = lordPos ? houseBetween(lagnaSign, lordPos.signIndex) : house;
     const sb = chart.shadbala?.find((s) => s.planet === lord)?.ratio ?? null;
+    const savBindus = chart.ashtakavarga?.sarva?.[signIdx] ?? 28;
+    const savBand: 'Low' | 'Average' | 'Strong' = savBindus < 25 ? 'Low' : savBindus >= 30 ? 'Strong' : 'Average';
     const band = bandFromStrength(sb, lordPos?.dignity ?? 'Neutral', Boolean(lordPos?.isCombust));
     const area = HOUSE_AREAS[house];
 
-    const actionEn = band === 'Strong'
-      ? `Protect & channel H${house} constructively; avoid unnecessary charity of ${lord} articles.`
-      : band === 'Weak'
-        ? `Stabilize H${house} via simple daily discipline & ${lord} pacification/seva.`
-        : `Keep H${house} steady with regular attention to ${area.en.toLowerCase()}.`;
-    const actionHi = band === 'Strong'
-      ? `भाव ${house} को सकारात्मक दिशा दें; ${lord} की वस्तुओं का अनावश्यक दान टालें।`
-      : band === 'Weak'
-        ? `भाव ${house} को दैनिक अनुशासन व ${lord} की सौम्य सेवा/दान से स्थिर रखें।`
-        : `भाव ${house} के विषयों पर नियमित व संतुलित ध्यान रखें।`;
+    const savTagEn = `SAV ${savBindus} (${savBand})`;
+    const savTagHi = `SAV ${savBindus} (${savBand === 'Low' ? 'कम' : savBand === 'Strong' ? 'मज़बूत' : 'मध्यम'})`;
+
+    const actionEn = band === 'Strong' && savBand !== 'Low'
+      ? `Protect & channel H${house} constructively (${savTagEn}); avoid unnecessary charity of ${lord}.`
+      : band === 'Weak' || savBand === 'Low'
+        ? `Stabilize H${house} (${savTagEn}) via steady discipline & ${lord} pacification/seva.`
+        : `Keep H${house} balanced (${savTagEn}) with regular attention to ${area.en.toLowerCase()}.`;
+    const actionHi = band === 'Strong' && savBand !== 'Low'
+      ? `भाव ${house} को सकारात्मक दिशा दें (${savTagHi}); ${lord} का अनावश्यक दान टालें।`
+      : band === 'Weak' || savBand === 'Low'
+        ? `भाव ${house} को स्थिर रखें (${savTagHi}) — नियमित अनुशासन व ${lord} सेवा/दान करें।`
+        : `भाव ${house} के विषयों पर संतुलित ध्यान रखें (${savTagHi})।`;
 
     return {
       house,
@@ -541,6 +581,8 @@ export function computeSuperDynamicRemedies(
       lord,
       lordPlacedHouse,
       shadbalaRatio: sb,
+      savBindus,
+      savBand,
       strengthBand: band,
       areaEn: area.en,
       areaHi: area.hi,
@@ -548,6 +590,28 @@ export function computeSuperDynamicRemedies(
       actionHi,
     };
   });
+
+  // Active Classical Doshas (reusing existing computeClassicalDoshas engine)
+  let activeDoshaRemedies: ActiveDoshaRemedyRow[] = [];
+  try {
+    const doshaReport = computeClassicalDoshas(chart);
+    activeDoshaRemedies = doshaReport.doshas
+      .filter((d) => d.present)
+      .map((d) => ({
+        id: d.id,
+        nameEn: d.nameEn,
+        nameHi: d.nameHi,
+        severity: d.severity,
+        severityHi: d.severityHi,
+        isCancelled: d.severity === 'Cancelled / Nullified',
+        cancellationNoteEn: d.cancellationNoteEn,
+        cancellationNoteHi: d.cancellationNoteHi,
+        remedyEn: d.shastricRemedyEn,
+        remedyHi: d.shastricRemedyHi,
+      }));
+  } catch {
+    activeDoshaRemedies = [];
+  }
 
   // Rashi Significator Profile (Lagna, Moon, Sun)
   const rashiProfile = [
@@ -647,6 +711,7 @@ export function computeSuperDynamicRemedies(
     rashiProfile,
     nakshatraProfile,
     planetStrengthSummary,
+    activeDoshaRemedies,
     medicalPlan: {
       tridosha: med.tridosha,
       dominantDosha,
