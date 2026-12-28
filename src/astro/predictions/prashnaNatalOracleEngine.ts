@@ -64,6 +64,7 @@ export type DiagnosticDomainId =
   | 'marital_life'
   | 'parents'
   | 'siblings'
+  | 'in_laws'
   | 'job'
   | 'profession'
   | 'partnership'
@@ -199,6 +200,26 @@ export const DIAGNOSTIC_DOMAINS: DomainMeta[] = [
       { en: 'What does D1 + D3 Drekkana indicate for sibling harmony and courage?', hi: 'सहोदर संबंध और पराक्रम के विषय में D1 व D3 द्रेष्काण क्या दर्शाते हैं?' },
       { en: 'How strong are Mars and the 3rd house dispositor?', hi: 'मंगल और तृतीयेश की स्थिति कुंडली में कितनी प्रबल है?' },
       { en: 'Which periods bring support or caution in sibling matters?', hi: 'भाई-बहनों के संबंध में कौन-सी दशा व गोचर अनुकूल या सावधानी वाला है?' },
+    ],
+  },
+  {
+    id: 'in_laws',
+    category: 'family',
+    labelEn: 'In-Laws & Sasural',
+    labelHi: 'ससुराल पक्ष व सुख',
+    shortDescEn: 'In-laws harmony, Sasural support, visits/timing, H8 (2nd from H7), H10 (4th from H7) & D9 Navamsha',
+    shortDescHi: 'ससुराल का सुख, सम्मान व सहयोग, ससुराल आगमन/निवास समय, अष्टम भाव (7वें से 2रा), दशम भाव (7वें से 4था) व D9 नवांश',
+    iconName: 'Users',
+    primaryHouse: 8,
+    secondaryHouses: [7, 10, 2],
+    primaryKarakas: ['Venus', 'Jupiter', 'Saturn'],
+    vargaId: 'D9',
+    vargaNameEn: 'D9 Navamsha (Marriage & In-Laws Household)',
+    vargaNameHi: 'D9 नवांश (दांपत्य व ससुराल पक्ष)',
+    sampleQuestions: [
+      { en: 'Will I receive happiness, respect, and support from my in-laws (Sasural)?', hi: 'क्या मुझे ससुराल का सुख, सम्मान और सहयोग मिलेगा?' },
+      { en: 'When will I visit or stay at my in-laws (Sasural)? Which Dasha and Gochar favor it?', hi: 'ससुराल कब जाना होगा या निवास/मिलन की कौन-सी दशा व गोचर अनुकूल है?' },
+      { en: 'How will my bond be with mother-in-law, father-in-law, and spouse’s family?', hi: 'सास, ससुर और जीवनसाथी के परिवार से मेरा संबंध कैसा रहेगा?' },
     ],
   },
   {
@@ -1244,6 +1265,20 @@ const DOMAIN_KEYWORD_RULES: {
       { term: 'father', weight: 5 }, { term: 'mother', weight: 5 }, { term: 'parents', weight: 6 },
       { term: 'paternal', weight: 4 }, { term: 'maternal', weight: 4 }, { term: 'ancestral', weight: 4 },
       { term: 'माता', weight: 5 }, { term: 'पिता', weight: 5 }, { term: 'पैतृक', weight: 5 },
+    ],
+  },
+  {
+    id: 'in_laws',
+    keywords: [
+      { term: 'in-law', weight: 8 }, { term: 'in-laws', weight: 8 }, { term: 'inlaws', weight: 8 },
+      { term: 'sasural', weight: 9 }, { term: 'saas', weight: 7 }, { term: 'sasur', weight: 7 },
+      { term: 'mother-in-law', weight: 9 }, { term: 'father-in-law', weight: 9 },
+      { term: 'sister-in-law', weight: 8 }, { term: 'brother-in-law', weight: 8 },
+      { term: 'devar', weight: 7 }, { term: 'jeth', weight: 7 }, { term: 'nanad', weight: 7 },
+      { term: 'bhabhi', weight: 6 }, { term: 'sala', weight: 5 }, { term: 'sali', weight: 5 },
+      { term: 'ससुराल', weight: 9 }, { term: 'सास', weight: 7 }, { term: 'ससुर', weight: 7 },
+      { term: 'ननद', weight: 7 }, { term: 'देवर', weight: 7 }, { term: 'जेठ', weight: 7 },
+      { term: 'साला', weight: 6 }, { term: 'साली', weight: 6 },
     ],
   },
   {
