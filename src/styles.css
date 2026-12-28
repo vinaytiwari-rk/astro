@@ -16829,9 +16829,11 @@ body,
 }
 .av-as-hero-box {
   background: var(--bg-card);
-  border: 1px solid #FDE047;
+  border: 1px solid #dec9ae;
   border-radius: 10px;
-  overflow: hidden;
+  overflow: visible;
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
 }
@@ -16842,6 +16844,7 @@ body,
   font-weight: 800;
   padding: 9px 12px;
   text-align: center;
+  border-radius: 9px 9px 0 0;
 }
 .av-as-mini-form,
 .av-as-mini-body {
@@ -19563,4 +19566,16 @@ input[type="search"]:focus,
   background: transparent !important;
   min-height: 32px;
   padding: 4px 6px;
+}
+
+/* Preserve icon breathing room & free-floating dropdown on birthplace autocomplete */
+input.place-input-with-icon {
+  padding-left: 34px !important;
+  padding-right: 34px !important;
+}
+.place-suggest-dropdown {
+  z-index: 1000 !important;
+}
+.av-as-hero-box:focus-within {
+  z-index: 40;
 }
