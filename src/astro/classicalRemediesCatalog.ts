@@ -361,6 +361,160 @@ export const MALA_YANTRA_BY_PLANET: Record<NineGrahaId, MalaYantraMapping> = {
   },
 };
 
+export interface DhatuStoneRootEntry {
+  planet: NineGrahaId;
+  metalEn: string;
+  metalHi: string;
+  stoneEn: string;
+  stoneHi: string;
+  uparatnaEn: string;
+  uparatnaHi: string;
+  fingerEn: string;
+  fingerHi: string;
+  rootEn: string;
+  rootHi: string;
+  threadColorEn: string;
+  threadColorHi: string;
+}
+
+export const DHATU_STONE_ROOT_BY_PLANET: Record<NineGrahaId, DhatuStoneRootEntry> = {
+  Sun: {
+    planet: 'Sun',
+    metalEn: 'Copper or Gold',
+    metalHi: 'तांबा अथवा सोना',
+    stoneEn: 'Ruby (Manikya)',
+    stoneHi: 'माणिक्य (Ruby)',
+    uparatnaEn: 'Red Garnet / Sunstone',
+    uparatnaHi: 'लाल गार्नेट / सनस्टोन',
+    fingerEn: 'Ring finger (right hand), Sunday morning',
+    fingerHi: 'अनामिका (दायाँ हाथ), रविवार प्रातः',
+    rootEn: 'Belpatra (Bael) root (external only — never ingest)',
+    rootHi: 'बेलपत्र की जड़ (केवल बाहरी धारण — सेवन न करें)',
+    threadColorEn: 'Red / Saffron thread',
+    threadColorHi: 'लाल / केसरिया धागा',
+  },
+  Moon: {
+    planet: 'Moon',
+    metalEn: 'Silver',
+    metalHi: 'चांदी',
+    stoneEn: 'Natural Pearl (Moti)',
+    stoneHi: 'प्राकृतिक मोती (Pearl)',
+    uparatnaEn: 'Moonstone (Chandrakant)',
+    uparatnaHi: 'मूनस्टोन (चंद्रकांत)',
+    fingerEn: 'Little finger (right hand), Monday morning',
+    fingerHi: 'कनिष्ठा (दायाँ हाथ), सोमवार प्रातः',
+    rootEn: 'Khirni root (external only — never ingest)',
+    rootHi: 'खिरनी की जड़ (केवल बाहरी धारण — सेवन न करें)',
+    threadColorEn: 'White thread',
+    threadColorHi: 'सफ़ेद धागा',
+  },
+  Mars: {
+    planet: 'Mars',
+    metalEn: 'Copper or Gold',
+    metalHi: 'तांबा अथवा सोना',
+    stoneEn: 'Red Coral (Moonga)',
+    stoneHi: 'लाल मूंगा (Coral)',
+    uparatnaEn: 'Carnelian / Red Jasper',
+    uparatnaHi: 'कार्नेलियन / लाल जैस्पर',
+    fingerEn: 'Ring finger (right hand), Tuesday morning',
+    fingerHi: 'अनामिका (दायाँ हाथ), मंगलवार प्रातः',
+    rootEn: 'Anantmool root (external only — never ingest)',
+    rootHi: 'अनंतमूल की जड़ (केवल बाहरी धारण — सेवन न करें)',
+    threadColorEn: 'Red thread',
+    threadColorHi: 'लाल धागा',
+  },
+  Mercury: {
+    planet: 'Mercury',
+    metalEn: 'Gold, Silver, or Brass',
+    metalHi: 'सोना, चांदी अथवा पीतल',
+    stoneEn: 'Emerald (Panna)',
+    stoneHi: 'पन्ना (Emerald)',
+    uparatnaEn: 'Peridot / Green Onyx',
+    uparatnaHi: 'पेरिडॉट / हरा ओनिक्स',
+    fingerEn: 'Little finger (right hand), Wednesday morning',
+    fingerHi: 'कनिष्ठा (दायाँ हाथ), बुधवार प्रातः',
+    rootEn: 'Vidhara root (external only — never ingest)',
+    rootHi: 'विधारा की जड़ (केवल बाहरी धारण — सेवन न करें)',
+    threadColorEn: 'Green thread',
+    threadColorHi: 'हरा धागा',
+  },
+  Jupiter: {
+    planet: 'Jupiter',
+    metalEn: 'Gold or Brass',
+    metalHi: 'सोना अथवा पीतल',
+    stoneEn: 'Yellow Sapphire (Pukhraj)',
+    stoneHi: 'पुखराज (Yellow Sapphire)',
+    uparatnaEn: 'Citrine / Yellow Topaz',
+    uparatnaHi: 'सुनहला (सिट्रीन) / पुखराज उपरत्न',
+    fingerEn: 'Index finger (right hand), Thursday morning',
+    fingerHi: 'तर्जनी (दायाँ हाथ), गुरुवार प्रातः',
+    rootEn: 'Banana root / Bharangi (external only — never ingest)',
+    rootHi: 'केले की जड़ / भारंगी (केवल बाहरी धारण — सेवन न करें)',
+    threadColorEn: 'Yellow thread',
+    threadColorHi: 'पीला धागा',
+  },
+  Venus: {
+    planet: 'Venus',
+    metalEn: 'Silver or Platinum',
+    metalHi: 'चांदी अथवा प्लैटिनम',
+    stoneEn: 'Diamond (Heera) or White Opal',
+    stoneHi: 'हीरा अथवा श्वेत ओपल',
+    uparatnaEn: 'White Zircon / Clear Quartz',
+    uparatnaHi: 'सफ़ेद ज़िरकॉन / स्फटिक',
+    fingerEn: 'Middle or ring finger / thumb (silver), Friday',
+    fingerHi: 'मध्यमा/अनामिका या अंगूठा (चांदी), शुक्रवार',
+    rootEn: 'Sarponkha / Arandi root (external only — never ingest)',
+    rootHi: 'सरपोंखा / अरंडी की जड़ (केवल बाहरी धारण — सेवन न करें)',
+    threadColorEn: 'White thread',
+    threadColorHi: 'सफ़ेद धागा',
+  },
+  Saturn: {
+    planet: 'Saturn',
+    metalEn: 'Iron (horse-shoe ring) or Silver',
+    metalHi: 'लोहा (घोड़े की नाल) अथवा चांदी',
+    stoneEn: 'Blue Sapphire (Neelam — 3-day trial first)',
+    stoneHi: 'नीलम (3-दिन परीक्षण आवश्यक)',
+    uparatnaEn: 'Amethyst / Iolite (Neeli)',
+    uparatnaHi: 'जमुनिया (एमेथिस्ट) / नीली',
+    fingerEn: 'Middle finger (right hand), Saturday evening',
+    fingerHi: 'मध्यमा (दायाँ हाथ), शनिवार संध्या',
+    rootEn: 'Shami / Bichchha root (external only — never ingest)',
+    rootHi: 'शमी की जड़ (केवल बाहरी धारण — सेवन न करें)',
+    threadColorEn: 'Black / Dark Blue thread',
+    threadColorHi: 'काला / गहरा नीला धागा',
+  },
+  Rahu: {
+    planet: 'Rahu',
+    metalEn: 'Silver or Mixed Metal (Panchdhatu)',
+    metalHi: 'चांदी अथवा पंचधातु',
+    stoneEn: 'Hessonite (Gomedh — only after careful check)',
+    stoneHi: 'गोमेद (सावधानीपूर्वक परीक्षण के बाद ही)',
+    uparatnaEn: 'Orange Zircon / Agate',
+    uparatnaHi: 'नारंगी ज़िरकॉन / हकीक',
+    fingerEn: 'Middle finger, Saturday evening',
+    fingerHi: 'मध्यमा, शनिवार संध्या',
+    rootEn: 'White sandalwood piece (external only — never ingest)',
+    rootHi: 'श्वेत चंदन का टुकड़ा (केवल बाहरी धारण — सेवन न करें)',
+    threadColorEn: 'Blue / Slate grey thread',
+    threadColorHi: 'नीला / स्लेटी धागा',
+  },
+  Ketu: {
+    planet: 'Ketu',
+    metalEn: 'Silver or Mixed Metal (Panchdhatu)',
+    metalHi: 'चांदी अथवा पंचधातु',
+    stoneEn: 'Cat’s Eye (Lehsunia — only after careful check)',
+    stoneHi: 'लहसुनिया (सावधानीपूर्वक परीक्षण के बाद ही)',
+    uparatnaEn: 'Tiger’s Eye / Smoky Quartz',
+    uparatnaHi: 'टाइगर आई / स्मोकी क्वार्ट्ज़',
+    fingerEn: 'Middle or little finger, Tuesday/Thursday',
+    fingerHi: 'मध्यमा या कनिष्ठा, मंगलवार/गुरुवार',
+    rootEn: 'Ashwagandha root piece (external only — never ingest)',
+    rootHi: 'अश्वगंधा की जड़ (केवल बाहरी धारण — सेवन न करें)',
+    threadColorEn: 'Sky blue / earthy brown thread',
+    threadColorHi: 'आसमानी / भूरा धागा',
+  },
+};
+
 export interface PlanetaryVrataGuide {
   planet: NineGrahaId;
   dayEn: string;

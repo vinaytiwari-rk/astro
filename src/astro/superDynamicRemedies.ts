@@ -245,11 +245,55 @@ export function getConstructiveChanneling(
   }
 
   const ownsDusthana = ownedHouses.some((h) => [6, 8, 12].includes(h));
+  const specificByHouse: Partial<Record<number, { en: string; hi: string }>> = {
+    1: {
+      en: `Channel ${planet} into personal fitness, upright posture, punctual habits, and clear self-presentation.`,
+      hi: `${planet} को शारीरिक स्वास्थ्य, अनुशासित दिनचर्या और आत्म-सम्मान के साथ सकारात्मक दिशा दें।`,
+    },
+    2: {
+      en: `Channel ${planet} into honest speech, disciplined saving habits, warm family meals, and vocal clarity.`,
+      hi: `${planet} को सत्य व मधुर वाणी, नियमित बचत और परिवार में सौहार्दपूर्ण संवाद में लगाएँ।`,
+    },
+    3: {
+      en: `Channel ${planet} into writing, skill-building, short purposeful trips, and helping siblings or juniors.`,
+      hi: `${planet} को लेखन, नया कौशल सीखने, छोटे उपयोगी प्रयासों और छोटे भाई-बहनों के सहयोग में लगाएँ।`,
+    },
+    4: {
+      en: `Channel ${planet} into decluttering your home, respecting mother/elders, gardening, and peaceful evening rest.`,
+      hi: `${planet} को घर की स्वच्छता, माता/बड़ों के सम्मान, पौधों की देखभाल और शांत संध्या में लगाएँ।`,
+    },
+    5: {
+      en: `Channel ${planet} into creative projects, teaching/mentoring kids, ethical learning, and joyful hobbies.`,
+      hi: `${planet} को रचनात्मक कार्यों, बच्चों/छात्रों के मार्गदर्शन, स्वाध्याय और स्वस्थ रुचियों में लगाएँ।`,
+    },
+    7: {
+      en: `Channel ${planet} into fair agreements, active listening with your partner/clients, and keeping promises.`,
+      hi: `${planet} को न्यायपूर्ण साझेदारी, जीवनसाथी/ग्राहकों को धैर्यपूर्वक सुनने और वचन पालन में लगाएँ।`,
+    },
+    9: {
+      en: `Channel ${planet} into mentoring, higher study, pilgrimage/ethical travel, and honoring teachers.`,
+      hi: `${planet} को उच्च अध्ययन, गुरुजनों/बड़ों के सम्मान, धर्मनिष्ठा और सार्थक यात्राओं में लगाएँ।`,
+    },
+    10: {
+      en: `Channel ${planet} into reliable execution, honest public service, documenting your work, and steady leadership.`,
+      hi: `${planet} को ईमानदार कर्मनिष्ठा, नियमित कार्य-निष्पादन और ज़िम्मेदार नेतृत्व में लगाएँ।`,
+    },
+    11: {
+      en: `Channel ${planet} into ethical networking, sharing credit with your team, and allocating a small fraction of gains to charity.`,
+      hi: `${planet} को नैतिक मित्रता/टीमवर्क, सहयोगियों के सम्मान और लाभ का छोटा अंश सेवा में लगाने में लगाएँ।`,
+    },
+  };
+
+  const specific = specificByHouse[natalHouse];
   const area = HOUSE_AREAS[natalHouse]?.en ?? `House ${natalHouse}`;
   const areaHi = HOUSE_AREAS[natalHouse]?.hi ?? `भाव ${natalHouse}`;
   return {
-    actionEn: `Channel ${planet} constructively in ${area.toLowerCase()}${ownsDusthana ? ' with steady service & ethical restraint' : ' through disciplined daily execution'}.`,
-    actionHi: `${planet} की ऊर्जा को ${areaHi} में ${ownsDusthana ? 'सेवाभाव व संयम के साथ' : 'अनुशासित दैनिक कर्म से'} सकारात्मक दिशा दें।`,
+    actionEn: specific
+      ? `${specific.en}${ownsDusthana ? ' (Since this planet also rules a Dusthana, keep it service-oriented.)' : ''}`
+      : `Channel ${planet} constructively in ${area.toLowerCase()} through disciplined daily execution.`,
+    actionHi: specific
+      ? `${specific.hi}${ownsDusthana ? ' (दुःस्थान स्वामित्व होने से सेवाभाव प्रमुख रखें।)' : ''}`
+      : `${planet} की ऊर्जा को ${areaHi} में अनुशासित दैनिक कर्म से सकारात्मक दिशा दें।`,
     reasonEn: tagEn,
     reasonHi: tagHi,
     isDusthanaChanneling: false,

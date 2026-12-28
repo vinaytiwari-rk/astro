@@ -17,9 +17,8 @@ import {
   type RemedyBucket,
   type RemedyProblemFocus,
 } from '../../astro/holisticRemediesV2';
-import {
-  computeSuperDynamicRemedies,
-} from '../../astro/superDynamicRemedies';
+import { DHATU_STONE_ROOT_BY_PLANET } from '../../astro/classicalRemediesCatalog';
+import { computeSuperDynamicRemedies } from '../../astro/superDynamicRemedies';
 import { evaluateHolisticTherapies } from '../../astro/holisticTherapiesCatalog';
 import type { CalcSettings, ChartData } from '../../astro/types';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -496,6 +495,43 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
                 </div>
               </div>
 
+              {/* Compact Dhatu / Stone / Root + Lal Kitab Tradition Row */}
+              {(() => {
+                const dsr = DHATU_STONE_ROOT_BY_PLANET[primaryPlanet.planet];
+                const canBoost = primaryPlanet.bucket === 'strengthen';
+                return (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, fontSize: 12.5 }}>
+                    <div style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border, #e5d6bd)', background: '#fffaf0', lineHeight: 1.5 }}>
+                      <strong>{isHi ? 'धातु · रत्न · जड़:' : 'Metal · Stone · Root:'}</strong>{' '}
+                      {canBoost ? (
+                        <>
+                          <div>{isHi ? `धातु: ${dsr.metalHi}` : `Metal: ${dsr.metalEn}`}</div>
+                          <div>{isHi ? `रत्न/उपरत्न: ${dsr.stoneHi} / ${dsr.uparatnaHi}` : `Stone: ${dsr.stoneEn} / ${dsr.uparatnaEn}`}</div>
+                          <div>{isHi ? `जड़: ${dsr.rootHi} (${dsr.threadColorHi})` : `Root: ${dsr.rootEn} (${dsr.threadColorEn})`}</div>
+                        </>
+                      ) : (
+                        <div className="muted" style={{ marginTop: 2 }}>
+                          {isHi
+                            ? `${primaryPlanet.planet} के लिए रत्न/जड़ से बल बढ़ाना वर्जित है — दान, सेवा व मंत्र ही सुरक्षित हैं। (धातु संदर्भ: ${dsr.metalHi})`
+                            : `Wearing boosting stones/roots is not advised for ${primaryPlanet.planet} here — use charity, seva & mantra instead. (Metal ref: ${dsr.metalEn})`}
+                        </div>
+                      )}
+                    </div>
+                    <div style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border, #e5d6bd)', background: '#fffaf0', lineHeight: 1.5 }}>
+                      <strong>{primaryPlanet.lalKitabRef.citation}:</strong>
+                      <div style={{ marginTop: 2 }}>
+                        {isHi ? primaryPlanet.lalKitabRef.guidanceHi : primaryPlanet.lalKitabRef.guidanceEn}
+                      </div>
+                      {primaryPlanet.lokParamparaEn && (
+                        <div className="muted" style={{ marginTop: 4, fontSize: 12 }}>
+                          {isHi ? primaryPlanet.lokParamparaHi : primaryPlanet.lokParamparaEn}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* Mantra + Tracker */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, paddingTop: 10, borderTop: '1px solid var(--border, #efe3cf)' }}>
                 <div style={{ fontSize: 14 }}>
@@ -934,6 +970,38 @@ export const HolisticRemediesView: React.FC<HolisticRemediesViewProps> = ({ char
               <div className="muted" style={{ marginTop: 4 }}>
                 {isHi ? report.gemstoneCompatibility.noteHi : report.gemstoneCompatibility.noteEn}
               </div>
+            </div>
+
+            {/* Navagraha Dhatu, Ratna & Jad (External Only) Table */}
+            <h3 className="jm-section-title" style={{ marginTop: 8 }}>
+              {isHi ? 'नवग्रह धातु, रत्न (Stone), उपरत्न एवं जड़ (बाहरी धारण)' : 'Navagraha Metal (Dhatu), Stone (Ratna), Uparatna & Root (External Only)'}
+            </h3>
+            <div className="jm-table-wrap">
+              <table className="jm-table">
+                <thead>
+                  <tr>
+                    <th>{isHi ? 'ग्रह' : 'Planet'}</th>
+                    <th>{isHi ? 'धातु' : 'Metal'}</th>
+                    <th>{isHi ? 'रत्न / उपरत्न' : 'Stone / Uparatna'}</th>
+                    <th>{isHi ? 'उंगली व दिन' : 'Finger & Day'}</th>
+                    <th>{isHi ? 'जड़ (बाहरी)' : 'Root (External)'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.allDiagnoses.map((d) => {
+                    const dsr = DHATU_STONE_ROOT_BY_PLANET[d.planet];
+                    return (
+                      <tr key={d.planet}>
+                        <td><strong>{trPlanet(d.planet, lang)}</strong></td>
+                        <td className="small-cell">{isHi ? dsr.metalHi : dsr.metalEn}</td>
+                        <td className="small-cell">{isHi ? `${dsr.stoneHi} / ${dsr.uparatnaHi}` : `${dsr.stoneEn} / ${dsr.uparatnaEn}`}</td>
+                        <td className="small-cell">{isHi ? dsr.fingerHi : dsr.fingerEn}</td>
+                        <td className="small-cell">{isHi ? `${dsr.rootHi} (${dsr.threadColorHi})` : `${dsr.rootEn} (${dsr.threadColorEn})`}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
 
             {/* Rudraksha / Mala / Yantra / Vrata Table */}
