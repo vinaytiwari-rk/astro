@@ -769,12 +769,27 @@ export interface ComparativeBranchAnalysis {
   verdictHi: string;
 }
 
+export interface OracleFinalVerdict {
+  tone: 'favorable' | 'mixed' | 'challenging';
+  verdictLabelEn: string;
+  verdictLabelHi: string;
+  headlineEn: string;
+  headlineHi: string;
+  whenEn: string;
+  whenHi: string;
+  whyEn: string;
+  whyHi: string;
+  nextStepEn: string;
+  nextStepHi: string;
+}
+
 export interface NatalIntegratedDiagnosisResult {
   domain: DomainMeta;
   question: string;
   targetDateIso: string;
   targetDateDmy: string;
   questionIntent: QuestionIntentAnalysis;
+  finalVerdict: OracleFinalVerdict;
   directAnswerEn: string;
   directAnswerHi: string;
   alignment: NatalAlignmentTier;
@@ -2721,14 +2736,117 @@ export function evaluateNatalIntegratedOracle(
         : `भाव ${domain.primaryHouse} या भावेश ${HINDI_PLANETS[primaryLordId]} से जुड़ने वाली आगामी दशा व गुरु गोचर में परिणाम स्पष्ट होंगे।`
   }`;
 
-  const executiveSummaryEn = `Natal Integrated Oracle (${domain.labelEn}): D1 H${domain.primaryHouse} (${SIGNS[targetSignIdx].name}) lord ${primaryLordId} sits in H${primaryLordHouse} (${primaryLordDignity}, Shadbala ${shadbalaRupas} Rupas, SAV ${savBindus}), echoed in ${domain.vargaId} (${domainVargaLord?.signName || '-'}) and D9 (${d9LordPlacement?.signName || '-'}). Running ${mdLord}/${adLord}/${pdLord} period is evaluated with transits for ${targetDateDmy}. Focus graha: ${focusGraha}.`;
+  const vargaPhraseEn = domain.vargaId === 'D9'
+    ? `D9 (${d9LordPlacement?.signName || '-'})`
+    : `${domain.vargaId} (${domainVargaLord?.signName || '-'}) and D9 (${d9LordPlacement?.signName || '-'})`;
+  const vargaPhraseHi = domain.vargaId === 'D9'
+    ? `D9 नवांश (${d9LordPlacement ? HINDI_SIGNS[d9LordPlacement.signIndex] : '-'})`
+    : `${domain.vargaId} (${domainVargaLord ? HINDI_SIGNS[domainVargaLord.signIndex] : '-'}) व D9 नवांश (${d9LordPlacement ? HINDI_SIGNS[d9LordPlacement.signIndex] : '-'})`;
 
-  const executiveSummaryHi = `जन्म कुंडली समेकित विश्लेषण (${domain.labelHi}): लग्न से भाव ${domain.primaryHouse} (${HINDI_SIGNS[targetSignIdx]}) के स्वामी ${HINDI_PLANETS[primaryLordId]} भाव ${primaryLordHouse} में ${primaryLordDignity} (षड्बल ${shadbalaRupas} रूप, SAV ${savBindus}) हैं, तथा ${domain.vargaId} (${domainVargaLord ? HINDI_SIGNS[domainVargaLord.signIndex] : '-'}) व D9 नवांश (${d9LordPlacement ? HINDI_SIGNS[d9LordPlacement.signIndex] : '-'}) में परीक्षित हैं। ${targetDateDmy} को ${HINDI_PLANETS[mdLord]}/${HINDI_PLANETS[adLord]}/${HINDI_PLANETS[pdLord]} दशा व गोचर सक्रिय हैं।`;
+  const executiveSummaryEn = `Natal Integrated Oracle (${domain.labelEn}): D1 H${domain.primaryHouse} (${SIGNS[targetSignIdx].name}) lord ${primaryLordId} sits in H${primaryLordHouse} (${primaryLordDignity}, Shadbala ${shadbalaRupas} Rupas, SAV ${savBindus}), echoed in ${vargaPhraseEn}. Running ${mdLord}/${adLord}/${pdLord} period is evaluated with transits for ${targetDateDmy}. Focus graha: ${focusGraha}.`;
+
+  const executiveSummaryHi = `जन्म कुंडली समेकित विश्लेषण (${domain.labelHi}): लग्न से भाव ${domain.primaryHouse} (${HINDI_SIGNS[targetSignIdx]}) के स्वामी ${HINDI_PLANETS[primaryLordId]} भाव ${primaryLordHouse} में ${primaryLordDignity} (षड्बल ${shadbalaRupas} रूप, SAV ${savBindus}) हैं, तथा ${vargaPhraseHi} में परीक्षित हैं। ${targetDateDmy} को ${HINDI_PLANETS[mdLord]}/${HINDI_PLANETS[adLord]}/${HINDI_PLANETS[pdLord]} दशा व गोचर सक्रिय हैं।`;
 
   const rootCauseAnalysisEn = `H${domain.primaryHouse} (${SIGNS[targetSignIdx].name}) dispositor ${primaryLordId} in H${primaryLordHouse} (${primaryLordDignity}, ${primaryLordDeg}° in ${lordNakshatra}). Supporting signals: ${supportingEn.length}; Caution signals: ${obstEn.length}. Primary focal area: ${focusReasonEn}`;
   const rootCauseAnalysisHi = `भाव ${domain.primaryHouse} (${HINDI_SIGNS[targetSignIdx]}) के स्वामी ${HINDI_PLANETS[primaryLordId]} भाव ${primaryLordHouse} में ${primaryLordDignity} (${primaryLordDeg}°, ${lordNakshatra} नक्षत्र) स्थित हैं। सहायक संकेत: ${supportingHi.length}; सावधानी संकेत: ${obstHi.length}। मुख्य विचारणीय बिंदु: ${focusReasonHi}`;
 
   const remedies = buildDynamicVedicRemedies(focusGraha, domain);
+
+  // Permanent plain-language Final Conclusion (works for ALL 24 domains & ALL question types!)
+  const hasCaution = obstEn.length > 0 || primaryLordDignity === 'Debilitated' || [6, 8, 12].includes(primaryLordHouse);
+  const verdictTone: OracleFinalVerdict['tone'] =
+    positiveSignalCount >= challengeSignalCount + 2 && !hasCaution
+      ? 'favorable'
+      : positiveSignalCount >= challengeSignalCount
+        ? 'mixed'
+        : 'challenging';
+
+  const verdictLabelEn =
+    questionIntent.questionType === 'choice_comparison' && comparison
+      ? 'Clearer Option Identified'
+      : verdictTone === 'favorable'
+        ? 'Favorable — Supportive Outlook'
+        : verdictTone === 'mixed'
+          ? 'Possible With Patience & Adjustment'
+          : 'Delayed / Challenging — Go Slow';
+
+  const verdictLabelHi =
+    questionIntent.questionType === 'choice_comparison' && comparison
+      ? 'तुलना में स्पष्ट विकल्प'
+      : verdictTone === 'favorable'
+        ? 'अनुकूल — सकारात्मक संकेत'
+        : verdictTone === 'mixed'
+          ? 'धैर्य व सामंजस्य के साथ संभव'
+          : 'विलंब / चुनौतीपूर्ण — सावधानी रखें';
+
+  const d9Strong = d9LordPlacement?.dignity === 'Exalted' || d9LordPlacement?.dignity === 'Own Sign' || d9LordPlacement?.dignity === 'Moolatrikona' || d9LordPlacement?.dignity === 'Great Friend' || d9LordPlacement?.dignity === 'Friend';
+  const d1Friction = primaryLordDignity === 'Debilitated' || [6, 8, 12].includes(primaryLordHouse);
+
+  const headlineEn =
+    questionIntent.questionType === 'choice_comparison' && comparison
+      ? comparison.verdictEn
+      : verdictTone === 'favorable'
+        ? `Yes — the birth chart clearly supports ${domain.labelEn.toLowerCase()}, and current conditions are favorable for steady progress.`
+        : verdictTone === 'mixed'
+          ? d1Friction && d9Strong
+            ? `Conditional Yes — ${domain.labelEn.toLowerCase()} improves with time and patience. Early distance or adjustment is shown, but the underlying promise holds strong.`
+            : `Mixed Outlook — ${domain.labelEn.toLowerCase()} is possible, though both supportive and sensitive factors are active; move thoughtfully rather than rushing.`
+          : `Not smooth right now — ${domain.labelEn.toLowerCase()} faces delays or friction in the current phase, so patience and calm remedies are advised before major decisions.`;
+
+  const headlineHi =
+    questionIntent.questionType === 'choice_comparison' && comparison
+      ? comparison.verdictHi
+      : verdictTone === 'favorable'
+        ? `हाँ — जन्म कुंडली ${domain.labelHi} के पक्ष में स्पष्ट सकारात्मक संकेत दे रही है।`
+        : verdictTone === 'mixed'
+          ? d1Friction && d9Strong
+            ? `हाँ, धैर्य और समय के साथ संभव — शुरुआत में दूरी, मतभेद या तालमेल की परीक्षा रह सकती है, लेकिन दीर्घकालिक आधार मज़बूत है।`
+            : `मिश्रित संकेत — ${domain.labelHi} में प्रगति संभव है, पर साथ में कुछ सावधानियाँ भी हैं; जल्दबाज़ी से बचें।`
+          : `अभी स्थिति सरल नहीं है — ${domain.labelHi} में विलंब या तनाव दिख रहा है; बड़े निर्णय से पहले धैर्य और उपाय उचित रहेंगे।`;
+
+  const whenEn =
+    bestFutureWindow && bestFutureWindow.mdLord
+      ? `Current period (${mdLord}/${adLord}, until ${adSpanDmy.split('–')[1]?.trim() || adSpanDmy}) is active now. Strongest upcoming window: ${bestFutureWindow.mdLord}/${bestFutureWindow.adLord} (${bestFutureWindow.spanDmy}).`
+      : `Current active period: ${mdLord}/${adLord} (${adSpanDmy}).`;
+
+  const whenHi =
+    bestFutureWindow && bestFutureWindow.mdLord
+      ? `वर्तमान दशा: ${HINDI_PLANETS[mdLord]}/${HINDI_PLANETS[adLord]} (${adSpanDmy})। आगे का सबसे प्रबल समय: ${HINDI_PLANETS[bestFutureWindow.mdLord]}/${HINDI_PLANETS[bestFutureWindow.adLord]} (${bestFutureWindow.spanDmy})।`
+      : `वर्तमान सक्रिय दशा: ${HINDI_PLANETS[mdLord]}/${HINDI_PLANETS[adLord]} (${adSpanDmy})।`;
+
+  const whyEn = d1Friction && d9Strong
+    ? `In D1, key lord ${primaryLordId} sits in H${primaryLordHouse} (${primaryLordDignity}), creating initial friction/adjustment — yet in D9 it is ${d9LordPlacement?.dignity}, which stabilizes outcomes over time.`
+    : hasCaution
+      ? `${obstEn[0] || `Main house lord ${primaryLordId} needs balance (${primaryLordDignity} in H${primaryLordHouse}).`}`
+      : `${supportingEn[0] || `Main house H${domain.primaryHouse} and lord ${primaryLordId} show supportive alignment.`}`;
+
+  const whyHi = d1Friction && d9Strong
+    ? `मुख्य भावेश ${HINDI_PLANETS[primaryLordId]} D1 में भाव ${primaryLordHouse} (${primaryLordDignity}) में होने से शुरुआती दूरी/चुनौती देते हैं, पर D9 नवांश में ${d9LordPlacement?.dignity} होने से समय के साथ स्थिति संभलती है।`
+    : hasCaution
+      ? `${obstHi[0] || `मुख्य भावेश ${HINDI_PLANETS[primaryLordId]} को संतुलन की आवश्यकता है।`}`
+      : `${supportingHi[0] || `मुख्य भाव ${domain.primaryHouse} व भावेश ${HINDI_PLANETS[primaryLordId]} अनुकूल हैं।`}`;
+
+  const nextStepEn = d1Friction && [6, 8, 12].includes(primaryLordHouse)
+    ? `Focus on calm communication and pacifying/balancing ${focusGraha} via charity & daily discipline (do NOT wear boosting gemstones blindly for a Dusthana lord).`
+    : `Keep expectations steady and focus on balancing ${focusGraha}: ${remedies.charityEn}`;
+
+  const nextStepHi = d1Friction && [6, 8, 12].includes(primaryLordHouse)
+    ? `शांत संवाद रखें और ${HINDI_PLANETS[focusGraha]} के सौम्य दान/नियमित अभ्यास पर ध्यान दें (दुःस्थान स्वामी के लिए बिना जाँचे रत्न न पहनें)।`
+    : `संतुलित प्रयास रखें और ${HINDI_PLANETS[focusGraha]} से जुड़ा सरल दान/सेवा करें: ${remedies.charityHi}`;
+
+  const finalVerdict: OracleFinalVerdict = {
+    tone: verdictTone,
+    verdictLabelEn,
+    verdictLabelHi,
+    headlineEn,
+    headlineHi,
+    whenEn,
+    whenHi,
+    whyEn,
+    whyHi,
+    nextStepEn,
+    nextStepHi,
+  };
 
   return {
     domain,
@@ -2736,6 +2854,7 @@ export function evaluateNatalIntegratedOracle(
     targetDateIso: resolvedDateIso,
     targetDateDmy,
     questionIntent,
+    finalVerdict,
     directAnswerEn,
     directAnswerHi,
     alignment,

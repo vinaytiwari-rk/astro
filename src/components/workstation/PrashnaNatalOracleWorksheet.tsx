@@ -684,11 +684,69 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
                 </h3>
                 <p className="av-oracle-step-desc">
                   {isHi
-                    ? `D1 लग्न + ${executedResult.domain.vargaId} + D9 + षड्बल + अष्टकवर्ग + कर्तरी + अवस्था + विंशोत्तरी (MD/AD/PD) + ${executedResult.targetDateDmy} गोचर`
-                    : `Synthesizing D1 + ${executedResult.domain.vargaId} + D9 + Shadbala + Ashtakavarga + Avastha + Kartari + Vimshottari (MD/AD/PD) + Gochar (${executedResult.targetDateDmy})`}
+                    ? `D1 लग्न${executedResult.domain.vargaId !== 'D9' ? ` + ${executedResult.domain.vargaId}` : ''} + D9 + षड्बल + अष्टकवर्ग + कर्तरी + अवस्था + विंशोत्तरी (MD/AD/PD) + ${executedResult.targetDateDmy} गोचर`
+                    : `Synthesizing D1${executedResult.domain.vargaId !== 'D9' ? ` + ${executedResult.domain.vargaId}` : ''} + D9 + Shadbala + Ashtakavarga + Avastha + Kartari + Vimshottari (MD/AD/PD) + Gochar (${executedResult.targetDateDmy})`}
                 </p>
               </div>
             </div>
+
+            {/* FINAL CONCLUSION — Plain-Language Verdict Box (Always First!) */}
+            {(() => {
+              const fv = executedResult.finalVerdict;
+              const borderCol = fv.tone === 'favorable' ? '#059669' : fv.tone === 'challenging' ? '#b91c1c' : '#8a3b12';
+              const bgCol = fv.tone === 'favorable' ? 'rgba(5, 150, 105, 0.08)' : fv.tone === 'challenging' ? 'rgba(185, 28, 28, 0.07)' : 'rgba(138, 59, 18, 0.07)';
+              return (
+                <div
+                  style={{
+                    padding: '16px 18px',
+                    borderRadius: '12px',
+                    background: bgCol,
+                    border: `1.5px solid ${borderCol}`,
+                    marginBottom: '14px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: borderCol }}>
+                      {isHi ? 'अंतिम निष्कर्ष (Final Conclusion)' : 'Final Conclusion'}
+                    </span>
+                    <span
+                      style={{
+                        padding: '3px 10px',
+                        borderRadius: '999px',
+                        background: borderCol,
+                        color: '#FFF7ED',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {isHi ? fv.verdictLabelHi : fv.verdictLabelEn}
+                    </span>
+                  </div>
+
+                  <div style={{ fontSize: '15.5px', fontWeight: 700, lineHeight: 1.48, color: 'var(--text)' }}>
+                    {isHi ? fv.headlineHi : fv.headlineEn}
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px', fontSize: '12.6px', lineHeight: 1.5 }}>
+                    <div style={{ padding: '9px 11px', borderRadius: '8px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border)' }}>
+                      <strong style={{ color: '#8a3b12' }}>{isHi ? 'सही समय (कब):' : 'Timing (When):'}</strong>{' '}
+                      {isHi ? fv.whenHi : fv.whenEn}
+                    </div>
+                    <div style={{ padding: '9px 11px', borderRadius: '8px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border)' }}>
+                      <strong style={{ color: '#8a3b12' }}>{isHi ? 'मुख्य कारण (क्यों):' : 'Main Reason (Why):'}</strong>{' '}
+                      {isHi ? fv.whyHi : fv.whyEn}
+                    </div>
+                    <div style={{ padding: '9px 11px', borderRadius: '8px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border)' }}>
+                      <strong style={{ color: '#8a3b12' }}>{isHi ? 'क्या करें (अगला कदम):' : 'Recommended Action:'}</strong>{' '}
+                      {isHi ? fv.nextStepHi : fv.nextStepEn}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Question Intent Understanding Card */}
             <div
@@ -994,7 +1052,7 @@ export const PrashnaNatalOracleWorksheet: React.FC<PrashnaNatalOracleWorksheetPr
                         </td>
                         <td style={{ padding: '7px 9px', verticalAlign: 'top' }}>
                           <div>
-                            D9: {g.d9SignName} ({g.d9Dignity}) · {executedResult.domain.vargaId}: {g.domainVargaSignName}
+                            D9: {g.d9SignName} ({g.d9Dignity}){executedResult.domain.vargaId !== 'D9' ? ` · ${executedResult.domain.vargaId}: ${g.domainVargaSignName}` : ''}
                           </div>
                           <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                             {isHi
